@@ -20,6 +20,14 @@ interface SpotifyDao {
     @Query("SELECT * FROM spotify_match WHERE spotifyId = :spotifyId")
     fun spotifyMatch(spotifyId: String): Flow<SpotifyMatchEntity?>
 
+    /**
+     * Scoped match rows for playlist badge observation — restricts the query
+     * strictly to the visible Spotify track IDs instead of scanning the whole
+     * `spotify_match` table on every emission.
+     */
+    @Query("SELECT * FROM spotify_match WHERE spotifyId IN (:spotifyIds)")
+    fun spotifyMatchesByIdsFlow(spotifyIds: List<String>): Flow<List<SpotifyMatchEntity>>
+
     @Query("SELECT * FROM spotify_match WHERE spotifyId = :spotifyId")
     fun getSpotifyMatch(spotifyId: String): SpotifyMatchEntity?
 

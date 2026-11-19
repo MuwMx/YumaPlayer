@@ -6,40 +6,12 @@
 
 package moe.rukamori.archivetune.ui.utils
 
+import moe.rukamori.archivetune.core.utils.formatFileSize as coreFormatFileSize
 import java.text.DecimalFormat
 import kotlin.math.absoluteValue
 import kotlin.math.floor
 
-fun formatFileSize(sizeBytes: Long): String {
-    val prefix = if (sizeBytes < 0) "-" else ""
-    val absBytes = sizeBytes.absoluteValue.toDouble()
-
-    return when {
-        absBytes < 1024 -> {
-            "$prefix${absBytes.toLong()} B"
-        }
-
-        absBytes < 1024 * 1024 -> {
-            val kb = absBytes / 1024
-            "$prefix${DecimalFormat("#.#").format(kb)} KB"
-        }
-
-        absBytes < 1024 * 1024 * 1024 -> {
-            val mb = absBytes / (1024 * 1024)
-            "$prefix${DecimalFormat("#.#").format(mb)} MB"
-        }
-
-        absBytes < 1024L * 1024 * 1024 * 1024 -> {
-            val gb = absBytes / (1024 * 1024 * 1024)
-            "$prefix${DecimalFormat("#.##").format(gb)} GB"
-        }
-
-        else -> {
-            val tb = absBytes / (1024L * 1024 * 1024 * 1024)
-            "$prefix${DecimalFormat("#.##").format(tb)} TB"
-        }
-    }
-}
+fun formatFileSize(sizeBytes: Long): String = coreFormatFileSize(sizeBytes)
 
 fun numberFormatter(n: Int) =
     DecimalFormat("#,###")

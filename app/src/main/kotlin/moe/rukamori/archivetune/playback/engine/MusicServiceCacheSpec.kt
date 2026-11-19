@@ -6,16 +6,24 @@ import android.net.Uri
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.cache.Cache
 import moe.rukamori.archivetune.constants.PlaybackSource
+import moe.rukamori.archivetune.core.utils.LEGACY_FLAC_CACHE_KEY_PREFIX as CORE_LEGACY_FLAC_CACHE_KEY_PREFIX
+import moe.rukamori.archivetune.core.utils.STREAM_V2_FLAC_PREFIX as CORE_STREAM_V2_FLAC_PREFIX
+import moe.rukamori.archivetune.core.utils.STREAM_V2_YT_PREFIX as CORE_STREAM_V2_YT_PREFIX
+import moe.rukamori.archivetune.core.utils.extractMediaIdFromCacheKey as coreExtractMediaIdFromCacheKey
+import moe.rukamori.archivetune.core.utils.flacCacheKey as coreFlacCacheKey
+import moe.rukamori.archivetune.core.utils.flacStreamCacheKey as coreFlacStreamCacheKey
+import moe.rukamori.archivetune.core.utils.saturatingAdd as coreSaturatingAdd
+import moe.rukamori.archivetune.core.utils.ytStreamCacheKey as coreYtStreamCacheKey
 import java.io.File
 import java.util.Locale
 
-internal const val STREAM_V2_YT_PREFIX = "stream_v2_YT_MUSIC_"
-internal const val STREAM_V2_FLAC_PREFIX = "stream_v2_FLAC_"
-internal const val LEGACY_FLAC_CACHE_KEY_PREFIX = "flac_"
+internal const val STREAM_V2_YT_PREFIX = CORE_STREAM_V2_YT_PREFIX
+internal const val STREAM_V2_FLAC_PREFIX = CORE_STREAM_V2_FLAC_PREFIX
+internal const val LEGACY_FLAC_CACHE_KEY_PREFIX = CORE_LEGACY_FLAC_CACHE_KEY_PREFIX
 internal const val FLAC_CACHE_KEY_PREFIX = LEGACY_FLAC_CACHE_KEY_PREFIX
 
-internal fun ytStreamCacheKey(mediaId: String): String = "$STREAM_V2_YT_PREFIX$mediaId"
-internal fun flacStreamCacheKey(mediaId: String): String = "$STREAM_V2_FLAC_PREFIX$mediaId"
+internal fun ytStreamCacheKey(mediaId: String): String = coreYtStreamCacheKey(mediaId)
+internal fun flacStreamCacheKey(mediaId: String): String = coreFlacStreamCacheKey(mediaId)
 internal fun streamCacheKey(mediaId: String, source: PlaybackSource): String =
     when (source) {
         PlaybackSource.YT_MUSIC -> ytStreamCacheKey(mediaId)
@@ -28,15 +36,9 @@ internal fun legacyDataKey(mediaId: String, source: PlaybackSource): String =
         PlaybackSource.FLAC -> flacCacheKey(mediaId)
     }
 
-internal fun flacCacheKey(mediaId: String): String = "$LEGACY_FLAC_CACHE_KEY_PREFIX$mediaId"
+internal fun flacCacheKey(mediaId: String): String = coreFlacCacheKey(mediaId)
 
-internal fun extractMediaIdFromCacheKey(key: String): String =
-    when {
-        key.startsWith(STREAM_V2_YT_PREFIX) -> key.removePrefix(STREAM_V2_YT_PREFIX)
-        key.startsWith(STREAM_V2_FLAC_PREFIX) -> key.removePrefix(STREAM_V2_FLAC_PREFIX)
-        key.startsWith(LEGACY_FLAC_CACHE_KEY_PREFIX) -> key.removePrefix(LEGACY_FLAC_CACHE_KEY_PREFIX)
-        else -> key
-    }
+internal fun extractMediaIdFromCacheKey(key: String): String = coreExtractMediaIdFromCacheKey(key)
 
 private val FLAC_SIGNATURE = byteArrayOf('f'.code.toByte(), 'L'.code.toByte(), 'a'.code.toByte(), 'C'.code.toByte())
 private val EBML_SIGNATURE = byteArrayOf(0x1A.toByte(), 0x45.toByte(), 0xDF.toByte(), 0xA3.toByte())
@@ -164,11 +166,7 @@ internal fun MusicService.getContinuousCachedLength(
     return (cursor - position).coerceAtLeast(0L)
 }
 
-internal fun Long.saturatingAdd(value: Long): Long {
-    if (value <= 0L) return this
-    val result = this + value
-    return if (result < this) Long.MAX_VALUE else result
-}
+internal fun Long.saturatingAdd(value: Long): Long = coreSaturatingAdd(value)
 
 internal fun Uri.shouldBypassYouTubeResolver(): Boolean {
     val normalizedScheme = scheme?.lowercase(Locale.US)
