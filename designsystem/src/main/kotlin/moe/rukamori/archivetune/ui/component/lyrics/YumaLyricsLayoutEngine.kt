@@ -581,6 +581,14 @@ internal fun prepareLyricsLine(
 
     appendFlow(mainToks, mainStyle, fontSizePx, lineHeightPx)
 
+    var bgBlockHeightPx = 0f
+    if (bgToks.any { !it.isSpace }) {
+        val beforeBgY = curY
+        curY += fontSizePx * visual.backgroundGapEm
+        appendFlow(bgToks, bgStyle, bgFontSizePx, lineHeightPx * visual.backgroundEm)
+        bgBlockHeightPx = curY - beforeBgY
+    }
+
     val decos = ArrayList<PreparedDeco>()
     val decoGapPx = fontSizePx * visual.decoGapEm
 
@@ -703,14 +711,6 @@ internal fun prepareLyricsLine(
             ),
         )
         curY += textH
-    }
-
-    var bgBlockHeightPx = 0f
-    if (bgToks.any { !it.isSpace }) {
-        val beforeBgY = curY
-        curY += fontSizePx * visual.backgroundGapEm
-        appendFlow(bgToks, bgStyle, bgFontSizePx, lineHeightPx * visual.backgroundEm)
-        bgBlockHeightPx = curY - beforeBgY
     }
 
     val totalHeightPx = curY + verticalPadPx

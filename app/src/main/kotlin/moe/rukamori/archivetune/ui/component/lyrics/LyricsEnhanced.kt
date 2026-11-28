@@ -31,6 +31,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.mocharealm.accompanist.lyrics.core.model.SyncedLyrics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -59,6 +61,7 @@ fun LyricsEnhanced(
     isReadyToParse: Boolean = true,
     isLyricsVisible: Boolean = true,
     lazyListState: LazyListState? = null,
+    bottomOverlayPadding: Dp = 0.dp,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val player = playerConnection.player
@@ -306,6 +309,7 @@ fun LyricsEnhanced(
             }
         },
         onYumaLineLongPress = selectionState.onYumaLinePressed,
+        bottomOverlayPadding = bottomOverlayPadding,
         modifier = modifier,
     )
 

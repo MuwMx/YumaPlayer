@@ -63,6 +63,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -102,6 +103,7 @@ fun YumaKaraokeView(
     autoScrollEnabled: Boolean = true,
     resumeAutoscrollLabel: String = "Resume Autoscroll",
     writtenByFormat: String = "Written by %s",
+    bottomOverlayPadding: Dp = 0.dp,
     @Suppress("UNUSED_PARAMETER") listState: LazyListState? = null,
     onSeek: (Long) -> Unit = {},
     onLineLongPress: ((YumaLyricsLine) -> Unit)? = null,
@@ -609,7 +611,7 @@ fun YumaKaraokeView(
             exit = fadeOut() + slideOutVertically { it / 2 },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 16.dp),
+                .padding(bottom = bottomOverlayPadding + 16.dp),
         ) {
             Surface(
                 onClick = {

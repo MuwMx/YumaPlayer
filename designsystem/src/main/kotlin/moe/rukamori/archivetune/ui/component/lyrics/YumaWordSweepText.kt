@@ -71,7 +71,6 @@ internal class LinePlaybackTracker {
     var selected: Boolean = false
     var exitStartWallSec: Double? = null
     var exitSongSec: Double = 0.0
-    var decoBornWallSec: Double? = null
     var lastLineIndex: Int = -1
     val alphaTrans: AlphaTransState = AlphaTransState()
 }
@@ -117,7 +116,6 @@ internal fun YumaLyricsLineCanvas(
             tracker.lastLineIndex = prepared.lineIndex
             tracker.selected = false
             tracker.exitStartWallSec = null
-            tracker.decoBornWallSec = null
         }
 
         var bgLastEndSec = Double.NEGATIVE_INFINITY
@@ -178,17 +176,15 @@ internal fun YumaLyricsLineCanvas(
             activeAlpha = visual.activeAlpha,
             glowFromPx = glowFromPx,
             bgPhraseFactor = bgPhraseFactor,
+            bgBlockHeightPx = prepared.bgBlockHeightPx,
         )
 
         // Decorations (romanization pill + translation)
         if (prepared.decos.isNotEmpty()) {
-            val born = tracker.decoBornWallSec ?: nowWallSec.also { tracker.decoBornWallSec = it }
-            val enterP = ((nowWallSec - born) / timing.decoEntrySec.coerceAtLeast(0.01f)).toFloat().coerceIn(0f, 1f)
-            val e = motion.decoEase.at(enterP)
-            val decoVis = e * lineOpacity
+            val decoVis = lineOpacity
 
             for (deco in prepared.decos) {
-                val dy = visual.decoEnterOffsetEm * deco.fontSizePx * (1f - e)
+                val dy = if (prepared.bgBlockHeightPx > 0f) -prepared.bgBlockHeightPx * (1f - bgPhraseFactor) else 0f
                 if (deco.isPill && deco.pillRect != null) {
                     val r = deco.pillRect.translate(0f, dy)
                     val cornerRadiusPx = deco.fontSizePx * visual.romanizationPillCornerEm
@@ -224,6 +220,7 @@ internal fun YumaLyricsLineCanvas(
                             activeAlpha = 1f,
                             glowFromPx = deco.fontSizePx * visual.glowRemRatio,
                             bgPhraseFactor = 1f,
+                            bgBlockHeightPx = 0f,
                         )
                     }
                 } else {
@@ -252,6 +249,7 @@ private fun DrawScope.drawWordRun(
     activeAlpha: Float,
     glowFromPx: Float,
     bgPhraseFactor: Float,
+    bgBlockHeightPx: Float = 0f,
 ) {
     val tokens = style.tokens
     val motion = tokens.motion
@@ -273,14 +271,19 @@ private fun DrawScope.drawWordRun(
         }
     }
 
+    val bgAlphaFactor = ((bgPhraseFactor - visual.backgroundAlphaFadeFloor) / (1f - visual.backgroundAlphaFadeFloor).coerceAtLeast(0.01f)).coerceIn(0f, 1f)
     val dimColor = style.textColor.copy(alpha = (visual.dimAlpha * baseOpacity).coerceIn(0f, 1f))
-    val bgDimColor = style.textColor.copy(alpha = (visual.dimAlpha * visual.backgroundAlpha * baseOpacity * bgPhraseFactor).coerceIn(0f, 1f))
+    val bgDimColor = style.textColor.copy(alpha = (visual.dimAlpha * visual.backgroundAlpha * baseOpacity * bgAlphaFactor).coerceIn(0f, 1f))
 
     // Pass 1: dim layer
     for (word in words) {
-        if (word.isBackground && bgPhraseFactor <= 0.001f) continue
+        if (word.isBackground && bgAlphaFactor <= 0.001f) continue
         val wobble = groupWobbles.getOrNull(word.groupIndex)
-        val bgSlidePx = if (word.isBackground) -(1f - bgPhraseFactor) * visual.backgroundSlideEm * word.fontSizePx else 0f
+        val bgSlidePx = if (word.isBackground) {
+            if (bgBlockHeightPx > 0f) -(1f - bgPhraseFactor) * bgBlockHeightPx else -(1f - bgPhraseFactor) * visual.backgroundSlideEm * word.fontSizePx
+        } else {
+            0f
+        }
         val pass1Color = if (word.isBackground) bgDimColor else dimColor
         drawWordPass(
             word = word,
@@ -298,7 +301,7 @@ private fun DrawScope.drawWordRun(
 
     // Pass 2: lit layer + glyph-contour glow
     for (word in words) {
-        if (word.isBackground && bgPhraseFactor <= 0.001f) continue
+        if (word.isBackground && bgAlphaFactor <= 0.001f) continue
         val look = computeWordLook(
             wordStartSec = word.startSec,
             wordDurSec = word.durSec,
@@ -314,15 +317,19 @@ private fun DrawScope.drawWordRun(
         if (look.opacity <= 0f || look.end <= 0f) continue
 
         val wobble = groupWobbles.getOrNull(word.groupIndex)
-        val bgSlidePx = if (word.isBackground) -(1f - bgPhraseFactor) * visual.backgroundSlideEm * word.fontSizePx else 0f
+        val bgSlidePx = if (word.isBackground) {
+            if (bgBlockHeightPx > 0f) -(1f - bgPhraseFactor) * bgBlockHeightPx else -(1f - bgPhraseFactor) * visual.backgroundSlideEm * word.fontSizePx
+        } else {
+            0f
+        }
         val litAlpha = look.opacity * baseOpacity *
-            (if (word.isBackground) visual.backgroundAlpha * bgPhraseFactor else activeAlpha)
+            (if (word.isBackground) visual.backgroundAlpha * bgAlphaFactor else activeAlpha)
         val litColor = style.textColor.copy(alpha = litAlpha.coerceIn(0f, 1f))
         val isFullyLit = look.start >= 1f
 
         val shouldDrawGlow = glowFromPx > 0f && look.glowRadiusPx > 0.05f && look.glowAlpha >= visual.glowInvisibleAlpha
         if (shouldDrawGlow) {
-            val glowAlpha = (look.glowAlpha * look.opacity * baseOpacity).coerceIn(0f, 1f)
+            val glowAlpha = (look.glowAlpha * look.opacity * baseOpacity * (if (word.isBackground) bgAlphaFactor else 1f)).coerceIn(0f, 1f)
             val glowColor = style.textColor.copy(alpha = glowAlpha)
             val sigma = look.glowRadiusPx * 0.5f
             val pad = 3f * sigma
@@ -426,9 +433,10 @@ internal fun backgroundPhraseFactor(
         if (endSec > bgEnd) bgEnd = endSec
     }
     if (!hasBg) return 1f
-    if (tSec < bgStart) return 0f
+    val revealStart = bgStart - tokens.timing.backgroundPreRevealSec.toDouble().coerceAtLeast(0.0)
+    if (tSec < revealStart) return 0f
     val enterSec = tokens.timing.backgroundEnterSec.toDouble().coerceAtLeast(1e-4)
-    val enterP = ((tSec - bgStart) / enterSec).toFloat().coerceIn(0f, 1f)
+    val enterP = ((tSec - revealStart) / enterSec).toFloat().coerceIn(0f, 1f)
     val enterK = tokens.motion.ease.at(enterP)
     if (tSec <= bgEnd) return enterK
     val hideDelaySec = tokens.timing.backgroundHideDelaySec.toDouble()

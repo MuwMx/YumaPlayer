@@ -24,6 +24,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mocharealm.accompanist.lyrics.core.model.ISyncedLine
 import com.mocharealm.accompanist.lyrics.core.model.SyncedLyrics
@@ -66,6 +67,7 @@ internal fun LyricsDisplayView(
     autoScrollEnabled: Boolean = true,
     onYumaSeek: (Long) -> Unit = {},
     onYumaLineLongPress: ((YumaLyricsLine) -> Unit)? = null,
+    bottomOverlayPadding: Dp = 0.dp,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -132,6 +134,7 @@ internal fun LyricsDisplayView(
                         autoScrollEnabled = autoScrollEnabled,
                         resumeAutoscrollLabel = stringResource(R.string.resume_autoscroll),
                         writtenByFormat = stringResource(R.string.written_by),
+                        bottomOverlayPadding = bottomOverlayPadding,
                         listState = listState,
                         onSeek = onYumaSeek,
                         onLineLongPress = onYumaLineLongPress,

@@ -43,6 +43,7 @@ data class TimingTokens(
     val driftSnapThresholdMs: Long = 250L,
     val driftCorrectionFactor: Float = 0.5f,
     val backgroundEnterSec: Float = 0.25f,
+    val backgroundPreRevealSec: Float = 0.5f,
     val backgroundHideDelaySec: Float = 0.15f,
     val backgroundHideSec: Float = 0.5f,
 )
@@ -120,6 +121,7 @@ data class VisualTokens(
     val longGroupMaxChars: Int = 20,
     val backgroundEm: Float = 0.75f,
     val backgroundAlpha: Float = 0.78f,
+    val backgroundAlphaFadeFloor: Float = 0.35f,
     val backgroundGapEm: Float = 0.1f,
     val backgroundSlideEm: Float = 0.25f,
     val romanizationScale: Float = 1.6f / 3.0f,
