@@ -29,9 +29,10 @@ import moe.rukamori.archivetune.innertube.YouTube
 import moe.rukamori.archivetune.models.toMediaMetadata
 import moe.rukamori.archivetune.spotify.SpotifyPageTargets
 import moe.rukamori.archivetune.ui.component.BottomSheetPageState
+import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
 import moe.rukamori.archivetune.ui.component.NewMenuItem
-import moe.rukamori.archivetune.ui.utils.ShowMediaInfo
+import moe.rukamori.archivetune.ui.utils.ShowMediaInfoContent
 import moe.rukamori.archivetune.utils.SpeedDialPin
 import moe.rukamori.archivetune.utils.serializeSpeedDialPins
 import moe.rukamori.archivetune.utils.toggleSpeedDialPin
@@ -225,6 +226,7 @@ internal fun SongMenuRefetchAndDetailsSection(
     onRotateRefetch: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val menuState = LocalMenuState.current
     val infoItemCount = (if (!isLocalSong) 1 else 0) + 1
     MenuSurfaceSection {
         if (!isLocalSong) {
@@ -264,9 +266,11 @@ internal fun SongMenuRefetchAndDetailsSection(
                 )
             },
             onClick = {
-                onDismiss()
-                bottomSheetPageState.show {
-                    ShowMediaInfo(song.id)
+                menuState.show {
+                    ShowMediaInfoContent(
+                        videoId = song.id,
+                        onDismiss = { menuState.dismiss() },
+                    )
                 }
             },
             index = if (!isLocalSong) 1 else 0,

@@ -27,9 +27,10 @@ import moe.rukamori.archivetune.innertube.YouTube
 import moe.rukamori.archivetune.innertube.models.SongItem
 import moe.rukamori.archivetune.models.toMediaMetadata
 import moe.rukamori.archivetune.ui.component.BottomSheetPageState
+import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
 import moe.rukamori.archivetune.ui.component.NewMenuItem
-import moe.rukamori.archivetune.ui.utils.ShowMediaInfo
+import moe.rukamori.archivetune.ui.utils.ShowMediaInfoContent
 import java.time.LocalDateTime
 
 @Composable
@@ -134,6 +135,7 @@ internal fun YouTubeSongDetailsSection(
     bottomSheetPageState: BottomSheetPageState,
     onDismiss: () -> Unit,
 ) {
+    val menuState = LocalMenuState.current
     MenuSurfaceSection {
         NewMenuItem(
             headlineContent = { Text(text = stringResource(R.string.details)) },
@@ -144,9 +146,11 @@ internal fun YouTubeSongDetailsSection(
                 )
             },
             onClick = {
-                onDismiss()
-                bottomSheetPageState.show {
-                    ShowMediaInfo(songId)
+                menuState.show {
+                    ShowMediaInfoContent(
+                        videoId = songId,
+                        onDismiss = { menuState.dismiss() },
+                    )
                 }
             },
             index = 0,
