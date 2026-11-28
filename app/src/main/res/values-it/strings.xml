@@ -2203,4 +2203,21 @@
     <string name="audiopass_bt_reencoded">Il Bluetooth ricodifica la musica, quindi la riproduzione non è mai bit-perfect. Un codec migliore comporta una perdita minore.</string>
     <string name="audiopass_bt_lossless">aptX Lossless mantiene la qualità CD mentre il segnale è forte.</string>
     <string name="audiopass_bt_better">Le cuffie possono usare %1$s, ma %2$s ora è in riproduzione. Puoi cambiare nelle Opzioni Sviluppatore.</string>
+    <string name="enable_portato_lyrics">Abilita Enable Better Lyrics Portato</string>
+    <string name="written_by">Scritto da %1$s</string>
+    <string name="audiopass_bt_open_developer">Apri Opzioni Sviluppatore</string>
+    <string name="audiopass_bt_developer_off">Prima abilita le Opzioni Sviluppatore: premi Build 7 volte in Info.</string>
+    <string name="audiopass_bt_permission">Mostra il codec</string>
+    <string name="audiopass_bt_permission_hint">YumaPlayer ha bisogno dei permessi per rilevare dispositivi vicini.</string>
+    <string name="audiopass_bt_unknown_hint">Il telefono non comunica subito il codec alle app. Viene visualizzato qui non appena cambia.</string>
+    <string name="audiopass_options">Opzioni</string>
+    <string name="audiopass_prefer_usb">Usa il DAC quando connesso</string>
+    <string name="audiopass_hires">Hi-res output (32-bit)</string>
+    <string name="audiopass_exclusive">Modalità esclusiva</string>
+    <string name="audiopass_resampler">Hi-fi resampler</string>
+    <string name="audiopass_resampler_desc">Solo altoparlante e jack per le cuffie. I brani vengono adattati alla frequenza del telefono con un filtro più pulito rispetto a quello di Android.</string>
+    <string name="audiopass_passthrough">Bit-perfect passthrough</string>
+    <string name="audiopass_modes">Modalità</string>
+    <string name="audiopass_mode_song_rate">Valutazione</string>
+    <string name="audiopass_mode_bit_perfect">Bit-perfect</string>
 </resources>
