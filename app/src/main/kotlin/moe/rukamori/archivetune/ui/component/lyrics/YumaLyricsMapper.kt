@@ -11,6 +11,10 @@ import moe.rukamori.archivetune.lyrics.language.Romanizer.providedRomanizedTextF
 import moe.rukamori.archivetune.lyrics.language.Romanizer.providedTranslationTextForEntry
 import moe.rukamori.archivetune.lyrics.model.LyricsEntry
 
+internal const val MAX_SYNCED_LYRICS_LINES = 800
+internal const val MAX_LINE_CHARACTERS = 600
+internal const val MAX_SYLLABLES_PER_LINE = 120
+
 internal fun List<LyricsEntry>.toYumaLyricsDocument(
     romanizationPreferences: LyricsRomanizationPreferences,
     romanizedLines: Map<Int, List<String?>> = emptyMap(),

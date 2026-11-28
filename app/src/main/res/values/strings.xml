@@ -1274,6 +1274,10 @@
     <string name="lyrics_auto_download_desc">Automatically search and cache lyrics when a new track starts.</string>
     <string name="lyrics_player_controls">Player Controls</string>
     <string name="lyrics_player_controls_desc">Show playback controls panel over lyrics.</string>
+    <string name="lyrics_show_romanization">Romanization</string>
+    <string name="lyrics_show_romanization_desc">Show romanized pronunciation under lyrics.</string>
+    <string name="lyrics_show_translation">Translation</string>
+    <string name="lyrics_show_translation_desc">Show translated lines under lyrics.</string>
     <string name="edit_lyrics">Edit Lyrics</string>
     <string name="edit_lyrics_desc">Modify the lyric lines of this track manually</string>
     <string name="translate_lyrics">Translate Lyrics</string>
@@ -1566,8 +1570,6 @@
     <string name="lyrics_share_background_blur">Background blur</string>
     <string name="lyrics_share_background_blur_value">%1$d px</string>
     <string name="lyrics_line_blur">Blur lyrics lines</string>
-    <string name="use_native_lyrics_renderer">Native Compose lyrics renderer</string>
-    <string name="use_native_lyrics_renderer_desc">Use experimental YumaKaraoke renderer instead of legacy view</string>
     <string name="written_by">Written by %1$s</string>
     <string name="lyrics_share_background_dim">Background dim</string>
     <string name="lyrics_share_background_dim_value">%1$d%%</string>

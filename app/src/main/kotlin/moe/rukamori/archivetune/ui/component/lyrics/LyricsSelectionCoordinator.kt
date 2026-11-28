@@ -19,8 +19,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import com.mocharealm.accompanist.lyrics.core.model.ISyncedLine
-import com.mocharealm.accompanist.lyrics.core.model.SyncedLyrics
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.lyrics.model.LyricsEntry
 import moe.rukamori.archivetune.lyrics.language.Romanizer.providedTranslationTextForEntry
@@ -37,8 +35,6 @@ internal class LyricsSelectionState(
     val shareSelectedLyrics: () -> Unit,
     val onPlainLineClicked: (String) -> Unit,
     val onPlainLinePressed: (String) -> Unit,
-    val onKaraokeLineClicked: (ISyncedLine) -> Unit,
-    val onKaraokeLinePressed: (ISyncedLine) -> Unit,
     val onYumaLinePressed: (YumaLyricsLine) -> Unit,
 )
 
@@ -50,13 +46,9 @@ internal fun rememberLyricsSelectionState(
     mediaMetadata: MediaMetadata?,
     lyricsEntries: List<LyricsEntry>,
     isSynced: Boolean,
-    syncedLyrics: SyncedLyrics,
     showTranslations: Boolean,
-    lyricsClick: Boolean,
-    useNativeLyricsRenderer: Boolean = false,
     yumaDocument: YumaLyricsDocument = YumaLyricsDocument(emptyList()),
     maxSelectionLimit: Int = 5,
-    onSeekTo: (Long) -> Unit,
     onShareLyrics: (Triple<String, String, String>) -> Unit,
 ): LyricsSelectionState {
     var isSelectionModeActive by rememberSaveable { mutableStateOf(false) }
@@ -97,33 +89,19 @@ internal fun rememberLyricsSelectionState(
         }
 
     val selectionLines =
-        remember(isSynced, useNativeLyricsRenderer, yumaDocument, syncedLyrics, plainLyrics) {
-            when {
-                isSynced && useNativeLyricsRenderer -> {
-                    yumaDocument.lines.mapIndexedNotNull { index, line ->
-                        if (line.isInstrumental || line.text.isBlank()) {
-                            null
-                        } else {
-                            val selectionId = line.selectionKey()
-                            LyricSelectionLine(itemId = "$selectionId#$index", selectionId = selectionId, text = line.text)
-                        }
+        remember(isSynced, yumaDocument, plainLyrics) {
+            if (isSynced) {
+                yumaDocument.lines.mapIndexedNotNull { index, line ->
+                    if (line.isInstrumental || line.text.isBlank()) {
+                        null
+                    } else {
+                        val selectionId = line.selectionKey()
+                        LyricSelectionLine(itemId = "$selectionId#$index", selectionId = selectionId, text = line.text)
                     }
                 }
-                isSynced -> {
-                    syncedLyrics.lines.mapIndexedNotNull { index, line ->
-                        val text = line.lineText()
-                        if (text.isBlank()) {
-                            null
-                        } else {
-                            val selectionId = line.selectionKey(text)
-                            LyricSelectionLine(itemId = "$selectionId#$index", selectionId = selectionId, text = text)
-                        }
-                    }
-                }
-                else -> {
-                    plainLyrics.items.map { line ->
-                        LyricSelectionLine(itemId = line.itemId, selectionId = line.selectionId, text = line.text)
-                    }
+            } else {
+                plainLyrics.items.map { line ->
+                    LyricSelectionLine(itemId = line.itemId, selectionId = line.selectionId, text = line.text)
                 }
             }
         }
@@ -192,30 +170,6 @@ internal fun rememberLyricsSelectionState(
             }
         }
 
-    val onKaraokeLineClicked: (ISyncedLine) -> Unit =
-        remember(lyricsClick, isSynced) {
-            { line ->
-                if (isSelectionModeActive) {
-                    toggleSelectedLine(line.selectionKey())
-                } else if (lyricsClick && isSynced && line.start > 0) {
-                    onSeekTo(line.start.toLong())
-                }
-            }
-        }
-
-    val onKaraokeLinePressed: (ISyncedLine) -> Unit =
-        remember {
-            { line ->
-                val lineKey = line.selectionKey()
-                if (!isSelectionModeActive) {
-                    isSelectionModeActive = true
-                    if (!selectedLineKeys.contains(lineKey)) selectedLineKeys.add(lineKey)
-                } else if (!selectedLineKeys.contains(lineKey)) {
-                    toggleSelectedLine(lineKey)
-                }
-            }
-        }
-
     val onYumaLinePressed: (YumaLyricsLine) -> Unit =
         remember {
             { line ->
@@ -257,8 +211,6 @@ internal fun rememberLyricsSelectionState(
         shareSelectedLyrics,
         onPlainLineClicked,
         onPlainLinePressed,
-        onKaraokeLineClicked,
-        onKaraokeLinePressed,
         onYumaLinePressed,
     ) {
         LyricsSelectionState(
@@ -271,8 +223,6 @@ internal fun rememberLyricsSelectionState(
             shareSelectedLyrics = shareSelectedLyrics,
             onPlainLineClicked = onPlainLineClicked,
             onPlainLinePressed = onPlainLinePressed,
-            onKaraokeLineClicked = onKaraokeLineClicked,
-            onKaraokeLinePressed = onKaraokeLinePressed,
             onYumaLinePressed = onYumaLinePressed,
         )
     }

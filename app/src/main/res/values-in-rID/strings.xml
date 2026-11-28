@@ -2286,6 +2286,4 @@
     <string name="audiopass_title_second">lainnya</string>
     <string name="written_by">Ditulis oleh %1$s</string>
     <string name="enable_portato_lyrics">Aktifkan lirik Better Portato</string>
-    <string name="use_native_lyrics_renderer">Perender lirik Native Compose</string>
-    <string name="use_native_lyrics_renderer_desc">Gunakan perender eksperimental YumaKaraoke alih-alih tampilan lama</string>
 </resources>

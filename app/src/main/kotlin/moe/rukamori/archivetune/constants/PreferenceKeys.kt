@@ -712,7 +712,6 @@ enum class LyricsAnimationStyle {
 val LyricsTextSizeKey = floatPreferencesKey("lyricsTextSize")
 val LyricsLineSpacingKey = floatPreferencesKey("lyricsLineSpacing")
 val LyricsLineBlurKey = booleanPreferencesKey("lyricsLineBlur")
-val UseNativeLyricsRendererKey = booleanPreferencesKey("useNativeLyricsRenderer")
 
 val TopSize = stringPreferencesKey("topSize")
 
@@ -723,6 +722,8 @@ val PlayerButtonsStyleKey = stringPreferencesKey("player_buttons_style")
 val PlayerBackgroundStyleKey = stringPreferencesKey("playerBackgroundStyle")
 val ShowLyricsKey = booleanPreferencesKey("showLyrics")
 val ShowLyricsPlayerControlsKey = booleanPreferencesKey("showLyricsPlayerControls")
+val ShowLyricsRomanizationKey = booleanPreferencesKey("showLyricsRomanization")
+val ShowLyricsTranslationKey = booleanPreferencesKey("showLyricsTranslation")
 val LyricsTextPositionKey = stringPreferencesKey("lyricsTextPosition")
 val LyricsClickKey = booleanPreferencesKey("lyricsClick")
 val LyricsScrollKey = booleanPreferencesKey("lyricsScrollKey")

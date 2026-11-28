@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.ShowLyricsPlayerControlsKey
+import moe.rukamori.archivetune.constants.ShowLyricsRomanizationKey
+import moe.rukamori.archivetune.constants.ShowLyricsTranslationKey
 import moe.rukamori.archivetune.ui.player.player_0.buttons.LyricsMenuScreen
 import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
 import moe.rukamori.archivetune.ui.player.player_0.sett.SettingsMenuRow
@@ -30,12 +32,14 @@ import moe.rukamori.archivetune.utils.rememberPreference
 internal fun LyricsMenuMain(
     state: PlayerUiState,
     onAction: (PlayerAction) -> Unit,
-    onDismiss: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") onDismiss: () -> Unit,
     onNavigateTo: (LyricsMenuScreen) -> Unit
 ) {
     val font = LocalArchiveTuneFontFamily.current
     val count = 7
     val (showPlayerControls, setShowPlayerControls) = rememberPreference(ShowLyricsPlayerControlsKey, true)
+    val (showRomanization, setShowRomanization) = rememberPreference(ShowLyricsRomanizationKey, true)
+    val (showTranslation, setShowTranslation) = rememberPreference(ShowLyricsTranslationKey, true)
 
     Column(
         modifier = Modifier
@@ -52,10 +56,10 @@ internal fun LyricsMenuMain(
         )
 
         SettingsSwitchRow(
-            title = stringResource(R.string.lyrics_auto_download),
-            subtitle = stringResource(R.string.lyrics_auto_download_desc),
-            checked = state.isAutoDownloadEnabled,
-            onCheckedChange = { onAction(PlayerAction.ToggleAutoDownload) },
+            title = stringResource(R.string.lyrics_player_controls),
+            subtitle = stringResource(R.string.lyrics_player_controls_desc),
+            checked = showPlayerControls,
+            onCheckedChange = setShowPlayerControls,
             vibrantColor = Color(state.vibrantColor),
             index = 0,
             count = count,
@@ -64,10 +68,10 @@ internal fun LyricsMenuMain(
         Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
 
         SettingsSwitchRow(
-            title = stringResource(R.string.lyrics_player_controls),
-            subtitle = stringResource(R.string.lyrics_player_controls_desc),
-            checked = showPlayerControls,
-            onCheckedChange = setShowPlayerControls,
+            title = stringResource(R.string.lyrics_show_romanization),
+            subtitle = stringResource(R.string.lyrics_show_romanization_desc),
+            checked = showRomanization,
+            onCheckedChange = setShowRomanization,
             vibrantColor = Color(state.vibrantColor),
             index = 1,
             count = count,
@@ -75,14 +79,12 @@ internal fun LyricsMenuMain(
 
         Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
 
-        SettingsMenuRow(
-            title = stringResource(R.string.edit_lyrics),
-            subtitle = stringResource(R.string.edit_lyrics_desc),
-            iconResId = R.drawable.edit,
-            onClick = {
-                onAction(PlayerAction.PrepareLyricsEdit)
-                onNavigateTo(LyricsMenuScreen.EDIT)
-            },
+        SettingsSwitchRow(
+            title = stringResource(R.string.lyrics_show_translation),
+            subtitle = stringResource(R.string.lyrics_show_translation_desc),
+            checked = showTranslation,
+            onCheckedChange = setShowTranslation,
+            vibrantColor = Color(state.vibrantColor),
             index = 2,
             count = count,
         )
@@ -103,13 +105,27 @@ internal fun LyricsMenuMain(
         Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
 
         SettingsMenuRow(
+            title = stringResource(R.string.edit_lyrics),
+            subtitle = stringResource(R.string.edit_lyrics_desc),
+            iconResId = R.drawable.edit,
+            onClick = {
+                onAction(PlayerAction.PrepareLyricsEdit)
+                onNavigateTo(LyricsMenuScreen.EDIT)
+            },
+            index = 4,
+            count = count,
+        )
+
+        Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
+
+        SettingsMenuRow(
             title = stringResource(R.string.sync_offset),
             subtitle = stringResource(R.string.sync_offset_desc),
             iconResId = R.drawable.speed,
             onClick = {
                 onNavigateTo(LyricsMenuScreen.SYNC_OFFSET)
             },
-            index = 4,
+            index = 5,
             count = count,
         )
 
@@ -121,20 +137,6 @@ internal fun LyricsMenuMain(
             iconResId = R.drawable.queue_music,
             onClick = {
                 onNavigateTo(LyricsMenuScreen.PROVIDERS)
-            },
-            index = 5,
-            count = count,
-        )
-
-        Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
-
-        SettingsMenuRow(
-            title = stringResource(R.string.search_refresh_lyrics),
-            subtitle = stringResource(R.string.search_refresh_lyrics_desc),
-            iconResId = R.drawable.ic_search,
-            onClick = {
-                onAction(PlayerAction.SearchLyrics)
-                onDismiss()
             },
             index = 6,
             count = count,

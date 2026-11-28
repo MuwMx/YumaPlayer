@@ -43,19 +43,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.mocharealm.accompanist.lyrics.core.model.ISyncedLine
-import com.mocharealm.accompanist.lyrics.core.model.karaoke.KaraokeLine
-import com.mocharealm.accompanist.lyrics.core.model.synced.SyncedLine
 import moe.rukamori.archivetune.R
-
-internal fun ISyncedLine.lineText(): String =
-    when (this) {
-        is KaraokeLine -> syllables.joinToString("") { it.content }
-        is SyncedLine -> content
-        else -> ""
-    }
-
-internal fun ISyncedLine.selectionKey(text: String = lineText()): String = "$start:$end:${text.hashCode()}"
 
 @Immutable
 internal data class LyricSelectionLine(

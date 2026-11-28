@@ -1053,6 +1053,10 @@
     <string name="lastfm_api_credentials_custom">Используются свои учётные данные</string>
     <string name="unsaved_account_dialog_save_yes">Да, сохранить текущий аккаунт</string>
     <string name="lyrics_player_controls">Управление плеером</string>
+    <string name="lyrics_show_romanization">Романизация</string>
+    <string name="lyrics_show_romanization_desc">Показывать транскрипцию под текстом.</string>
+    <string name="lyrics_show_translation">Перевод</string>
+    <string name="lyrics_show_translation_desc">Показывать перевод под текстом.</string>
     <string name="discord_image_album_artwork">Обложка альбома</string>
     <string name="standard_download">Стандартная загрузка</string>
     <string name="playback_speed_desc">Настройки темпа и тона</string>
@@ -1330,8 +1334,6 @@
     <string name="settings_graphics_blur_group">Эффекты размытия</string>
     <string name="settings_graphics_performance_group">Производительность и анимации</string>
     <string name="lyrics_line_blur">Размывать строки текста</string>
-    <string name="use_native_lyrics_renderer">Нативный рендерер текста</string>
-    <string name="use_native_lyrics_renderer_desc">Экспериментальный движок YumaKaraoke вместо старого рендерера</string>
     <string name="written_by">Авторы: %1$s</string>
     <string name="lyrics_provider">Источник текста</string>
     <string name="lyrics_provider_desc">Выбор провайдера для загрузки текстов</string>
