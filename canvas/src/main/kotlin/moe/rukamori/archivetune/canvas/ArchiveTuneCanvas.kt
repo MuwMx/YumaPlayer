@@ -19,8 +19,6 @@ import io.ktor.client.request.parameter
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import moe.rukamori.archivetune.canvas.models.CanvasArtwork
@@ -29,8 +27,7 @@ import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
 object ArchiveTuneCanvas {
-    private const val BASE_URL = "https://artwork-archivetune.koiiverse.cloud/"
-    private const val FALLBACK_URL = "https://artwork.boidu.dev/"
+    private const val BASE_URL = "https://artwork.boidu.dev/"
     private const val PROVIDER_TIMEOUT_MS = 20_000L
     private const val CACHE_TTL_MS = 60_000L
 
@@ -67,26 +64,6 @@ object ArchiveTuneCanvas {
             install(HttpCache)
             defaultRequest {
                 url(BASE_URL)
-            }
-            expectSuccess = false
-        }
-    }
-
-    private val fallbackClient by lazy {
-        HttpClient(OkHttp) {
-            install(ContentNegotiation) { json(json) }
-            install(HttpTimeout) {
-                connectTimeoutMillis = 12_000
-                requestTimeoutMillis = 18_000
-                socketTimeoutMillis = 18_000
-            }
-            install(ContentEncoding) {
-                gzip()
-                deflate()
-            }
-            install(HttpCache)
-            defaultRequest {
-                url(FALLBACK_URL)
             }
             expectSuccess = false
         }
@@ -156,21 +133,28 @@ object ArchiveTuneCanvas {
 
         val providersToTry =
             when (source) {
+                CanvasSource.SPOTIFY -> listOf(CanvasSource.SPOTIFY)
                 CanvasSource.BETTER_LYRICS -> listOf(CanvasSource.BETTER_LYRICS)
                 CanvasSource.APPLE_MUSIC -> listOf(CanvasSource.APPLE_MUSIC)
                 CanvasSource.TIDAL -> listOf(CanvasSource.TIDAL)
-                CanvasSource.SPOTIFY -> emptyList()
-                CanvasSource.ALL -> listOf(CanvasSource.BETTER_LYRICS, CanvasSource.APPLE_MUSIC, CanvasSource.TIDAL)
+                CanvasSource.ALL ->
+                    listOf(
+                        CanvasSource.SPOTIFY,
+                        CanvasSource.BETTER_LYRICS,
+                        CanvasSource.APPLE_MUSIC,
+                        CanvasSource.TIDAL,
+                    )
             }
 
         for (provider in providersToTry) {
             val result =
                 executeProviderAttempt(provider, requireVertical) {
                     when (provider) {
+                        CanvasSource.SPOTIFY -> SpotifyCanvasProvider.getBySongArtist(song, artist)
                         CanvasSource.BETTER_LYRICS -> fetchBetterLyricsSong(song, artist, storefront)
                         CanvasSource.APPLE_MUSIC -> AppleMusicProvider.getBySongArtist(song, artist, null, storefront)
                         CanvasSource.TIDAL -> TidalCanvasProvider.getBySongArtist(song, artist, storefront)
-                        CanvasSource.SPOTIFY, CanvasSource.ALL -> null
+                        CanvasSource.ALL -> null
                     }
                 }
 
@@ -279,100 +263,58 @@ object ArchiveTuneCanvas {
             false
         }
 
+    suspend fun isSpotifyHealthy(): Boolean = SpotifyCanvasProvider.isHealthy()
+
     private suspend fun fetchBetterLyricsSong(
         song: String,
         artist: String,
         storefront: String,
-    ): CanvasArtwork? {
-        val primary =
-            try {
-                val response =
-                    client.get {
-                        parameter("s", song)
-                        parameter("a", artist)
-                        parameter("storefront", storefront)
-                    }
-                if (response.status == HttpStatusCode.OK) response.body<CanvasArtwork>() else null
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
+    ): CanvasArtwork? =
+        try {
+            val response =
+                client.get {
+                    parameter("s", song)
+                    parameter("a", artist)
+                    parameter("storefront", storefront)
+                }
+            if (response.status == HttpStatusCode.OK) {
+                response.body<CanvasArtwork>().copy(source = CanvasSource.BETTER_LYRICS)
+            } else {
                 null
             }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
 
-        if (primary != null) return primary.copy(source = CanvasSource.BETTER_LYRICS)
-        currentCoroutineContext().ensureActive()
-
-        val fallback =
-            try {
-                val fallbackResponse =
-                    fallbackClient.get {
-                        parameter("s", song)
-                        parameter("a", artist)
-                        parameter("storefront", storefront)
-                    }
-                if (fallbackResponse.status == HttpStatusCode.OK) fallbackResponse.body<CanvasArtwork>() else null
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
+    private suspend fun fetchBetterLyricsAlbumId(albumId: String): CanvasArtwork? =
+        try {
+            val response = client.get { parameter("id", albumId) }
+            if (response.status == HttpStatusCode.OK) {
+                response.body<CanvasArtwork>().copy(source = CanvasSource.BETTER_LYRICS)
+            } else {
                 null
             }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
 
-        return fallback?.copy(source = CanvasSource.BETTER_LYRICS)
-    }
-
-    private suspend fun fetchBetterLyricsAlbumId(albumId: String): CanvasArtwork? {
-        val primary =
-            try {
-                val response = client.get { parameter("id", albumId) }
-                if (response.status == HttpStatusCode.OK) response.body<CanvasArtwork>() else null
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
+    private suspend fun fetchBetterLyricsAlbumUrl(url: String): CanvasArtwork? =
+        try {
+            val response = client.get { parameter("url", url) }
+            if (response.status == HttpStatusCode.OK) {
+                response.body<CanvasArtwork>().copy(source = CanvasSource.BETTER_LYRICS)
+            } else {
                 null
             }
-
-        if (primary != null) return primary.copy(source = CanvasSource.BETTER_LYRICS)
-        currentCoroutineContext().ensureActive()
-
-        val fallback =
-            try {
-                val fallbackResponse = fallbackClient.get { parameter("id", albumId) }
-                if (fallbackResponse.status == HttpStatusCode.OK) fallbackResponse.body<CanvasArtwork>() else null
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                null
-            }
-
-        return fallback?.copy(source = CanvasSource.BETTER_LYRICS)
-    }
-
-    private suspend fun fetchBetterLyricsAlbumUrl(url: String): CanvasArtwork? {
-        val primary =
-            try {
-                val response = client.get { parameter("url", url) }
-                if (response.status == HttpStatusCode.OK) response.body<CanvasArtwork>() else null
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                null
-            }
-
-        if (primary != null) return primary.copy(source = CanvasSource.BETTER_LYRICS)
-        currentCoroutineContext().ensureActive()
-
-        val fallback =
-            try {
-                val fallbackResponse = fallbackClient.get { parameter("url", url) }
-                if (fallbackResponse.status == HttpStatusCode.OK) fallbackResponse.body<CanvasArtwork>() else null
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                null
-            }
-
-        return fallback?.copy(source = CanvasSource.BETTER_LYRICS)
-    }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
 
     private fun parseAppleMusicAlbumUrl(url: String): Pair<String, String>? {
         if (!url.contains("music.apple.com")) return null

@@ -80,6 +80,7 @@ class CanvasSettingsViewModel @Inject constructor(
                                 betterLyrics = CanvasHealth.DISABLED,
                                 appleMusic = CanvasHealth.DISABLED,
                                 tidal = CanvasHealth.DISABLED,
+                                spotify = CanvasHealth.DISABLED,
                             )
                     } else if (isScreenActive.value) {
                         if (!lastCheckedEnabled || lastCheckedSource != config.source) {
@@ -209,6 +210,7 @@ class CanvasSettingsViewModel @Inject constructor(
                     betterLyrics = CanvasHealth.DISABLED,
                     appleMusic = CanvasHealth.DISABLED,
                     tidal = CanvasHealth.DISABLED,
+                    spotify = CanvasHealth.DISABLED,
                 )
             return
         }
@@ -226,6 +228,7 @@ class CanvasSettingsViewModel @Inject constructor(
                         betterLyrics = initialStatus(CanvasSource.BETTER_LYRICS),
                         appleMusic = initialStatus(CanvasSource.APPLE_MUSIC),
                         tidal = initialStatus(CanvasSource.TIDAL),
+                        spotify = initialStatus(CanvasSource.SPOTIFY),
                     )
 
                 try {
@@ -240,6 +243,7 @@ class CanvasSettingsViewModel @Inject constructor(
                             betterLyrics = CanvasHealth.UNAVAILABLE,
                             appleMusic = CanvasHealth.UNAVAILABLE,
                             tidal = CanvasHealth.UNAVAILABLE,
+                            spotify = CanvasHealth.UNAVAILABLE,
                         )
                 }
             }

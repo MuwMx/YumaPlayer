@@ -32,6 +32,7 @@ import moe.rukamori.archivetune.ui.utils.formatFileSize
 
 internal val SupportedCanvasSources = listOf(
     CanvasSource.ALL,
+    CanvasSource.SPOTIFY,
     CanvasSource.BETTER_LYRICS,
     CanvasSource.APPLE_MUSIC,
     CanvasSource.TIDAL,
@@ -85,6 +86,7 @@ internal fun CanvasHealthSection(
     val betterLyricsTitle = stringResource(R.string.canvas_better_lyrics)
     val appleMusicTitle = stringResource(R.string.canvas_apple_music)
     val tidalTitle = stringResource(R.string.canvas_tidal)
+    val spotifyTitle = stringResource(R.string.canvas_spotify)
 
     PreferenceGroup(title = stringResource(R.string.canvas_provider_health)) {
         item {
@@ -98,6 +100,14 @@ internal fun CanvasHealthSection(
                 },
                 onClick = onRefresh,
                 isEnabled = !health.checking && !isBusy,
+            )
+        }
+
+        if (selectedSource.accepts(CanvasSource.SPOTIFY)) {
+            canvasHealthItem(
+                title = spotifyTitle,
+                health = health.spotify,
+                iconRes = R.drawable.music_note,
             )
         }
 
@@ -215,7 +225,7 @@ internal fun CanvasSource.labelResource(): Int = when (this) {
     CanvasSource.APPLE_MUSIC -> R.string.canvas_apple_music
     CanvasSource.TIDAL -> R.string.canvas_tidal
     CanvasSource.ALL -> R.string.canvas_source_all
-    CanvasSource.SPOTIFY -> R.string.canvas_source_all
+    CanvasSource.SPOTIFY -> R.string.canvas_spotify
 }
 
 internal fun CanvasHealth.labelResource(): Int = when (this) {

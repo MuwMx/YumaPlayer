@@ -28,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.canvas.ArchiveTuneCanvas
+import moe.rukamori.archivetune.canvas.SpotifyCanvasProvider
 import moe.rukamori.archivetune.cipher.CipherBootstrap
 import moe.rukamori.archivetune.cipher.CipherEngineType
 import moe.rukamori.archivetune.constants.*
@@ -39,6 +40,7 @@ import moe.rukamori.archivetune.spotify.Spotify
 import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
 import moe.rukamori.archivetune.spotify.SpotifyHashDiscovery
 import moe.rukamori.archivetune.spotify.SpotifyHashRefresher
+import moe.rukamori.archivetune.spotify.sync.SpotifyTokenManager
 import moe.rukamori.archivetune.ui.player.CanvasArtworkPlaybackCache
 import moe.rukamori.archivetune.ui.screens.settings.graphics.DeviceGraphicsClassifier
 import moe.rukamori.archivetune.utils.PreferenceStore
@@ -118,6 +120,13 @@ class App :
         ArchiveTuneCanvas.initialize(
             bearerToken = BuildConfig.CANVAS_BEARER_TOKEN,
             tidalToken = BuildConfig.CANVAS_TIDAL_TOKEN,
+        )
+        SpotifyCanvasProvider.initialize(
+            provider = {
+                SpotifyTokenManager.ensureToken(this)
+                Spotify.accessToken
+            },
+            logger = { Timber.tag("SpotifyCanvas").d(it) },
         )
 
         val locale = Locale.getDefault()

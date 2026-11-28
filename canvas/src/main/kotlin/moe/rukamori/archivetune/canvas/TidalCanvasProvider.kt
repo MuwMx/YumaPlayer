@@ -26,13 +26,14 @@ import java.util.Locale
 
 object TidalCanvasProvider {
     private const val SEARCH_URL = "https://api.tidal.com/v1/search"
+    private const val DEFAULT_TIDAL_EMBED_TOKEN = "vNVdglQOjFJJGG2U"
     private val coverIdPattern = Regex("[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 
     @Volatile
-    private var embedToken: String? = null
+    private var embedToken: String = DEFAULT_TIDAL_EMBED_TOKEN
 
     fun initialize(token: String?) {
-        embedToken = token?.trim()?.takeIf { it.isNotEmpty() }
+        embedToken = token?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_TIDAL_EMBED_TOKEN
     }
 
     private val client by lazy {
@@ -52,7 +53,7 @@ object TidalCanvasProvider {
         artist: String,
         storefront: String = "us",
     ): CanvasArtwork? {
-        val token = embedToken ?: return null
+        val token = embedToken
         return try {
             val results = search("$artist $song", storefront, 10, token)
             val items = results.tracks?.items ?: emptyList()
@@ -80,7 +81,7 @@ object TidalCanvasProvider {
     }
 
     suspend fun isHealthy(): Boolean {
-        val token = embedToken ?: return false
+        val token = embedToken
         return try {
             val response = search("music", "US", 1, token)
             (response.tracks?.items?.size ?: 0) > 0

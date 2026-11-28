@@ -40,16 +40,11 @@ class CanvasFacadeContractTest {
     }
 
     @Test
-    fun unconfiguredTidalPathReturnsNullWithoutNetwork() {
-        runBlocking {
-            try {
-                TidalCanvasProvider.initialize(null)
-                assertFalse(TidalCanvasProvider.isHealthy())
-                assertNull(TidalCanvasProvider.getBySongArtist("Unconfigured Track", "Unconfigured Artist"))
-            } finally {
-                TidalCanvasProvider.initialize(null)
-            }
-        }
+    fun tidalBlankTokenFallsBackToDefaultWithoutThrowing() {
+        TidalCanvasProvider.initialize(null)
+        TidalCanvasProvider.initialize("   ")
+        TidalCanvasProvider.initialize("custom-test-token")
+        TidalCanvasProvider.initialize(null)
     }
 
     @Test

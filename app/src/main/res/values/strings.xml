@@ -1329,8 +1329,9 @@
     <string name="canvas_better_lyrics">BetterLyrics</string>
     <string name="canvas_apple_music">Apple Music</string>
     <string name="canvas_tidal">TIDAL</string>
+    <string name="canvas_spotify" translatable="false">Spotify</string>
     <string name="canvas_source_all">All</string>
-    <string name="canvas_source_all_desc">Try BetterLyrics, Apple Music, then TIDAL</string>
+    <string name="canvas_source_all_desc">Try Spotify, BetterLyrics, Apple Music, then TIDAL</string>
     <string name="canvas_provider_health">Provider health</string>
     <string name="canvas_health_not_checked">Not checked</string>
     <string name="canvas_health_checking">Checking…</string>

@@ -24,6 +24,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import moe.rukamori.archivetune.canvas.AppleMusicProvider
 import moe.rukamori.archivetune.canvas.ArchiveTuneCanvas
 import moe.rukamori.archivetune.canvas.CanvasSource
+import moe.rukamori.archivetune.canvas.SpotifyCanvasProvider
 import moe.rukamori.archivetune.canvas.TidalCanvasProvider
 import moe.rukamori.archivetune.constants.ArchiveTuneCanvasKey
 import moe.rukamori.archivetune.constants.CanvasSourceKey
@@ -51,11 +52,10 @@ class CanvasSettingsRepository @Inject constructor(
                 if (exception is CancellationException) throw exception
                 emit(emptyPreferences())
             }.map { preferences ->
-                val rawSource = CanvasSource.fromPreference(preferences[CanvasSourceKey])
-                val safeSource = if (rawSource == CanvasSource.SPOTIFY) CanvasSource.ALL else rawSource
+                val source = CanvasSource.fromPreference(preferences[CanvasSourceKey])
                 CanvasSettingsConfiguration(
                     enabled = preferences[ArchiveTuneCanvasKey] ?: false,
-                    source = safeSource,
+                    source = source,
                     cacheLimitMb = (preferences[MaxCanvasCacheSizeKey] ?: CanvasArtworkPlaybackCache.DEFAULT_MAX_SIZE_MEGABYTES).coerceAtLeast(-1),
                 )
             }.distinctUntilChanged()
@@ -67,9 +67,8 @@ class CanvasSettingsRepository @Inject constructor(
     }
 
     suspend fun setSource(source: CanvasSource) {
-        val safeSource = if (source == CanvasSource.SPOTIFY) CanvasSource.ALL else source
         withContext(Dispatchers.IO) {
-            context.dataStore.edit { it[CanvasSourceKey] = safeSource.name }
+            context.dataStore.edit { it[CanvasSourceKey] = source.name }
         }
     }
 
@@ -99,6 +98,7 @@ class CanvasSettingsRepository @Inject constructor(
                     betterLyrics = CanvasHealth.OFFLINE,
                     appleMusic = CanvasHealth.OFFLINE,
                     tidal = CanvasHealth.OFFLINE,
+                    spotify = CanvasHealth.OFFLINE,
                 )
             }
 
@@ -124,10 +124,18 @@ class CanvasSettingsRepository @Inject constructor(
                         null
                     }
 
+                val spotify =
+                    if (selectedSource.accepts(CanvasSource.SPOTIFY)) {
+                        async { checkProvider { SpotifyCanvasProvider.isHealthy() } }
+                    } else {
+                        null
+                    }
+
                 CanvasHealthStatus(
                     betterLyrics = betterLyrics?.await() ?: CanvasHealth.NOT_SELECTED,
                     appleMusic = appleMusic?.await() ?: CanvasHealth.NOT_SELECTED,
                     tidal = tidal?.await() ?: CanvasHealth.NOT_SELECTED,
+                    spotify = spotify?.await() ?: CanvasHealth.NOT_SELECTED,
                 )
             }
         }
