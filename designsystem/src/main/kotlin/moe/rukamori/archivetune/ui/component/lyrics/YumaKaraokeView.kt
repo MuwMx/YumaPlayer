@@ -99,6 +99,7 @@ fun YumaKaraokeView(
     document: YumaLyricsDocument,
     positionMsProvider: () -> Long,
     modifier: Modifier = Modifier,
+    sessionKey: Any = document,
     style: YumaLyricsStyle = YumaLyricsStyle(),
     autoScrollEnabled: Boolean = true,
     resumeAutoscrollLabel: String = "Resume Autoscroll",
@@ -111,7 +112,7 @@ fun YumaKaraokeView(
     val lines = document.lines
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    val textMeasurer = rememberTextMeasurer(cacheSize = 0)
+    val textMeasurer = rememberTextMeasurer()
 
     val tokens = style.tokens
     val timing = tokens.timing
@@ -204,7 +205,18 @@ fun YumaKaraokeView(
         val anchorOffsetPx = (viewportHeightPx * visual.anchorRatio).roundToInt()
         val bottomPaddingDp = maxHeight * (1f - visual.anchorRatio)
 
-        val preparedLines = remember(lines, lineFullWidthPx, style, layoutDirection) {
+        val preparedLines = remember(
+            lines,
+            lineFullWidthPx,
+            style.textScale,
+            style.alignment,
+            style.showTranslation,
+            style.showRomanization,
+            style.fontFamily,
+            style.lineSpacingMultiplier,
+            style.tokens,
+            layoutDirection,
+        ) {
             lines.mapIndexed { index, line ->
                 prepareLyricsLine(
                     line = line,
@@ -270,11 +282,11 @@ fun YumaKaraokeView(
         val maxScrollTop = (totalContentHeight - viewportHeightPx).coerceAtLeast(0f)
 
         val scrollStateBridge = LocalYumaLyricsScrollState.current
-        var scrollTop by remember(document) { mutableFloatStateOf(0f) }
-        var hasInitialScroll by remember(document) { mutableStateOf(false) }
-        var lastScrollActive by remember(document) { mutableStateOf(emptyList<Int>()) }
-        var prevPosMs by remember(document) { mutableLongStateOf(Long.MIN_VALUE) }
-        var wasUserScroll by remember(document) { mutableStateOf(false) }
+        var scrollTop by remember(sessionKey) { mutableFloatStateOf(0f) }
+        var hasInitialScroll by remember(sessionKey) { mutableStateOf(false) }
+        var lastScrollActive by remember(sessionKey) { mutableStateOf(emptyList<Int>()) }
+        var prevPosMs by remember(sessionKey) { mutableLongStateOf(Long.MIN_VALUE) }
+        var wasUserScroll by remember(sessionKey) { mutableStateOf(false) }
 
         val isAtTop by remember { derivedStateOf { scrollTop <= 0.5f } }
         LaunchedEffect(scrollStateBridge, isAtTop) {
@@ -284,15 +296,16 @@ fun YumaKaraokeView(
             onDispose { scrollStateBridge?.isAtTop = true }
         }
 
-        LaunchedEffect(document, isAutoscrollPaused) {
+        LaunchedEffect(sessionKey, isAutoscrollPaused) {
             if (isAutoscrollPaused) {
                 wasUserScroll = true
             }
         }
 
         LaunchedEffect(maxScrollTop) {
-            if (scrollTop > maxScrollTop) {
-                scrollTop = maxScrollTop
+            val clamped = scrollTop.coerceIn(0f, maxScrollTop)
+            if (scrollTop != clamped) {
+                scrollTop = clamped
             }
         }
 

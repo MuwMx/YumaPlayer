@@ -37,7 +37,9 @@ internal fun LyricsDisplayView(
     normalTextStyle: TextStyle,
     onPlainLineClicked: (String) -> Unit,
     onPlainLinePressed: (String) -> Unit,
+    isParsing: Boolean = false,
     yumaDocument: YumaLyricsDocument = YumaLyricsDocument(emptyList()),
+    lyricsSessionKey: Any = yumaDocument,
     yumaPositionMsProvider: () -> Long = { 0L },
     yumaStyle: YumaLyricsStyle = YumaLyricsStyle(),
     autoScrollEnabled: Boolean = true,
@@ -62,7 +64,7 @@ internal fun LyricsDisplayView(
                 }
             }
 
-            lyrics == null -> {
+            lyrics == null || isParsing -> {
                 ShimmerHost { repeat(6) { TextPlaceholder() } }
             }
 
@@ -105,6 +107,7 @@ internal fun LyricsDisplayView(
                 YumaKaraokeView(
                     document = yumaDocument,
                     positionMsProvider = yumaPositionMsProvider,
+                    sessionKey = lyricsSessionKey,
                     style = yumaStyle,
                     autoScrollEnabled = autoScrollEnabled,
                     resumeAutoscrollLabel = stringResource(R.string.resume_autoscroll),

@@ -238,6 +238,13 @@ class ExoDeckController(
         }
     }
 
+    fun promoteDeck(incoming: ExoPlayer, filter: DjFilterAudioProcessor) {
+        activeDeck = ExoDeck(incoming, filter, isIncoming = false)
+        transitionDeck = null
+        secondaryCrossfadeTarget = null
+        dualPlayerRoleHolder.reset()
+    }
+
     fun releaseTransitionDeck() {
         val deckToRelease = transitionDeck ?: return
         transitionDeck = null

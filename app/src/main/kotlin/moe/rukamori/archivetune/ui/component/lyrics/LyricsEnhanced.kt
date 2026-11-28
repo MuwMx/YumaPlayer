@@ -94,12 +94,12 @@ fun LyricsEnhanced(
     val isTtmlFormat = remember(lyrics) { lyrics != null && isTtml(lyrics) }
 
     val parsedLyrics by produceState(
-        initialValue = emptyList<LyricsEntry>() to emptyList<String>(),
+        initialValue = Triple<String?, List<LyricsEntry>, List<String>>(null, emptyList(), emptyList()),
         key1 = lyrics,
     ) {
         val raw = lyrics
         if (raw == null || raw == LYRICS_NOT_FOUND) {
-            value = emptyList<LyricsEntry>() to emptyList()
+            value = Triple(raw, emptyList(), emptyList())
         } else {
             value =
                 withContext(Dispatchers.Default) {
@@ -109,12 +109,13 @@ fun LyricsEnhanced(
                         else -> raw.lines().filter { it.isNotBlank() }.map { LyricsEntry(time = -1L, text = it.trim()) }
                     }
                     val writers = parseSongwriters(raw)
-                    entries to writers
+                    Triple(raw, entries, writers)
                 }
         }
     }
-    val lyricsEntries = parsedLyrics.first
-    val songwriters = parsedLyrics.second
+    val isParsing = lyrics != null && lyrics != LYRICS_NOT_FOUND && parsedLyrics.first != lyrics
+    val lyricsEntries = parsedLyrics.second
+    val songwriters = parsedLyrics.third
 
     var romanizedLines by remember(lyricsSessionKey) { mutableStateOf<Map<Int, List<String?>>>(emptyMap()) }
 
@@ -225,6 +226,8 @@ fun LyricsEnhanced(
 
     LyricsDisplayView(
         lyrics = lyrics,
+        isParsing = isParsing,
+        lyricsSessionKey = lyricsSessionKey,
         isSynced = isSynced,
         plainLyrics = selectionState.plainLyrics,
         listState = listState,

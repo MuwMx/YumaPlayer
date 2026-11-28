@@ -1251,13 +1251,16 @@ class MusicService :
             incoming.shuffleModeEnabled = outgoing.shuffleModeEnabled
             runCatching { incoming.setShuffleOrder(outgoing.shuffleOrder) }
 
-            playerEngineHolder.dualForwardingPlayer.attachPlayer(incoming)
             localPlayer = incoming
+            playerEngineHolder.dualForwardingPlayer.attachPlayer(incoming)
 
-            if (controller is ExoDeckController) {
+            val exoDeckController = controller as? ExoDeckController
+            if (exoDeckController != null) {
                 val filter = djFilterFor(incoming) ?: DjFilterAudioProcessor()
-                (controller as ExoDeckController).activeDeck = ExoDeck(incoming, filter, isIncoming = false)
+                exoDeckController.promoteDeck(incoming, filter)
             }
+
+            applyEffectiveVolumeImmediately()
 
             incoming.addListener(object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
