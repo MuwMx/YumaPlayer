@@ -674,11 +674,39 @@ object Romanizer {
                 )
             }
 
-    fun providedTranslationTextForEntry(entry: LyricsEntry): String? =
-        entry.providerTranslationText
-            ?.replace(WHITESPACE_REGEX, " ")
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() && !it.equals(entry.text.trim(), ignoreCase = true) }
+    fun providedTranslationTextForEntry(
+        entry: LyricsEntry,
+        targetLanguageTag: String? = null,
+    ): String? {
+        fun normalizeTranslation(raw: String?): String? =
+            raw
+                ?.replace(WHITESPACE_REGEX, " ")
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() && !it.equals(entry.text.trim(), ignoreCase = true) }
+
+        val target = targetLanguageTag?.trim()?.takeIf { it.isNotEmpty() }
+        if (target != null && entry.providerTranslations.isNotEmpty()) {
+            val exactMatch =
+                entry.providerTranslations.entries
+                    .firstOrNull { it.key.equals(target, ignoreCase = true) }
+                    ?.value
+                    ?.let(::normalizeTranslation)
+            if (exactMatch != null) return exactMatch
+
+            val targetBase = target.split('-', '_').firstOrNull()?.lowercase()
+            if (!targetBase.isNullOrEmpty()) {
+                val baseMatch =
+                    entry.providerTranslations.entries
+                        .firstOrNull {
+                            it.key.split('-', '_').firstOrNull()?.lowercase() == targetBase
+                        }?.value
+                        ?.let(::normalizeTranslation)
+                if (baseMatch != null) return baseMatch
+            }
+        }
+
+        return normalizeTranslation(entry.providerTranslationText)
+    }
 
     fun providedRomanizedWordsForEntry(
         entry: LyricsEntry,

@@ -255,7 +255,7 @@ class LyricsDelegate(
                         throw IllegalStateException("Lyrics are empty")
                     }
 
-                    val translatedLyrics = lyricsTranslationUseCase.translateStandard(rawText, langCode)
+                    val translatedLyrics = lyricsTranslationUseCase.translateStandard(rawText, langCode, trackId)
                     lyricsRepository.replaceLyrics(
                         id = trackId,
                         lyrics = translatedLyrics,

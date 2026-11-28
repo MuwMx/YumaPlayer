@@ -32,7 +32,6 @@ dependencyResolutionManagement {
                 }
             }
             filter {
-                includeGroup("com.github.therealbush")
                 includeGroup("com.github.TeamNewPipe")
             }
         }

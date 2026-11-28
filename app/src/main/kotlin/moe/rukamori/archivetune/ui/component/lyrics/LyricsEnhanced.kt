@@ -35,6 +35,8 @@ import com.mocharealm.accompanist.lyrics.core.model.SyncedLyrics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import moe.rukamori.archivetune.LocalAnimationsDisabled
+import moe.rukamori.archivetune.constants.AppLanguageKey
+import moe.rukamori.archivetune.constants.SYSTEM_DEFAULT
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.db.entities.LyricsEntity
 import moe.rukamori.archivetune.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
@@ -45,6 +47,7 @@ import moe.rukamori.archivetune.lyrics.parsing.LrcParser.parseSongwriters
 import moe.rukamori.archivetune.lyrics.parsing.LrcParser.parseTtml
 import moe.rukamori.archivetune.lyrics.model.LyricsEntry
 import moe.rukamori.archivetune.ui.component.shareLyricsAsText
+import moe.rukamori.archivetune.utils.rememberPreference
 
 @Composable
 fun LyricsEnhanced(
@@ -162,6 +165,38 @@ fun LyricsEnhanced(
             isSelectionModeActive = false,
         )
 
+    val (appLanguage) = rememberPreference(AppLanguageKey, defaultValue = SYSTEM_DEFAULT)
+    val targetLanguageTag =
+        remember(context, appLanguage) {
+            appLanguage
+                .takeIf { it != SYSTEM_DEFAULT && it.isNotBlank() }
+                ?: context.resources.configuration.locales
+                    .takeUnless { it.isEmpty }
+                    ?.get(0)
+                    ?.toLanguageTag()
+        }
+
+    val yumaDocument =
+        remember(
+            styleState.useNativeLyricsRenderer,
+            lyricsEntries,
+            songwriters,
+            styleState.romanizationPreferences,
+            romanizedLines,
+            targetLanguageTag,
+        ) {
+            if (styleState.useNativeLyricsRenderer) {
+                lyricsEntries.toYumaLyricsDocument(
+                    romanizationPreferences = styleState.romanizationPreferences,
+                    romanizedLines = romanizedLines,
+                    songwriters = songwriters,
+                    targetLanguageTag = targetLanguageTag,
+                )
+            } else {
+                YumaLyricsDocument(emptyList())
+            }
+        }
+
     val selectionState =
         rememberLyricsSelectionState(
             context = context,
@@ -171,6 +206,8 @@ fun LyricsEnhanced(
             syncedLyrics = syncedLyrics,
             showTranslations = showTranslations,
             lyricsClick = styleState.lyricsClick,
+            useNativeLyricsRenderer = styleState.useNativeLyricsRenderer,
+            yumaDocument = yumaDocument,
             onSeekTo = timingState.seekTo,
             onShareLyrics = { data ->
                 shareDialogData = data
@@ -190,25 +227,6 @@ fun LyricsEnhanced(
         isSelectionModeActive = selectionState.isSelectionModeActive,
         lineFocusPosition = timingState.lineFocusPosition,
     )
-
-    val yumaDocument =
-        remember(
-            styleState.useNativeLyricsRenderer,
-            lyricsEntries,
-            songwriters,
-            styleState.romanizationPreferences,
-            romanizedLines,
-        ) {
-            if (styleState.useNativeLyricsRenderer) {
-                lyricsEntries.toYumaLyricsDocument(
-                    romanizationPreferences = styleState.romanizationPreferences,
-                    romanizedLines = romanizedLines,
-                    songwriters = songwriters,
-                )
-            } else {
-                YumaLyricsDocument(emptyList())
-            }
-        }
 
     val yumaStyle =
         remember(
@@ -287,6 +305,7 @@ fun LyricsEnhanced(
                 timingState.seekTo(positionMs)
             }
         },
+        onYumaLineLongPress = selectionState.onYumaLinePressed,
         modifier = modifier,
     )
 

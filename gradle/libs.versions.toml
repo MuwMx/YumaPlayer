@@ -42,7 +42,6 @@ turbine = "1.2.1"
 timber = "5.0.1"
 kuromojiIpadic = "0.9.0"
 extractor = "0.26.3"
-translator = "1.1.1"
 rhino = "1.9.1"
 quickjsKt = "1.0.15"
 markwon = "4.6.2"
@@ -163,7 +162,6 @@ turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
 
 newpipe-extractor = { module = "com.github.TeamNewPipe:NewPipeExtractor", version.ref = "extractor" }
-translator = { module = "com.github.therealbush:translator", version.ref = "translator" }
 
 kuromoji-ipadic = { module = "com.atilika.kuromoji:kuromoji-ipadic", version.ref = "kuromojiIpadic" }
 

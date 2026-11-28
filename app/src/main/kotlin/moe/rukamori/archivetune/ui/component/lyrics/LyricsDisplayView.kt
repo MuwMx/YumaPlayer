@@ -65,6 +65,7 @@ internal fun LyricsDisplayView(
     yumaStyle: YumaLyricsStyle = YumaLyricsStyle(),
     autoScrollEnabled: Boolean = true,
     onYumaSeek: (Long) -> Unit = {},
+    onYumaLineLongPress: ((YumaLyricsLine) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -133,6 +134,7 @@ internal fun LyricsDisplayView(
                         writtenByFormat = stringResource(R.string.written_by),
                         listState = listState,
                         onSeek = onYumaSeek,
+                        onLineLongPress = onYumaLineLongPress,
                         modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp),
                     )
                 } else {

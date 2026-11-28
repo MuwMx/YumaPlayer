@@ -15,6 +15,7 @@ internal fun List<LyricsEntry>.toYumaLyricsDocument(
     romanizationPreferences: LyricsRomanizationPreferences,
     romanizedLines: Map<Int, List<String?>> = emptyMap(),
     songwriters: List<String> = emptyList(),
+    targetLanguageTag: String? = null,
 ): YumaLyricsDocument {
     if (isEmpty()) return YumaLyricsDocument(lines = emptyList(), songwriters = songwriters)
 
@@ -67,6 +68,18 @@ internal fun List<LyricsEntry>.toYumaLyricsDocument(
                     null
                 }
 
+        val romanizedWords =
+            entry.providerRomanizedTimedWords
+                ?.take(MAX_SYLLABLES_PER_LINE)
+                ?.map { word ->
+                    YumaLyricsWord(
+                        text = if (word.text.length > 100) word.text.take(100) else word.text,
+                        startMs = (word.startTime * 1000.0).roundToLong().coerceAtLeast(0L),
+                        endMs = (word.endTime * 1000.0).roundToLong().coerceAtLeast(0L),
+                        isBackground = word.isBackground,
+                    )
+                }.orEmpty()
+
         val boundedText =
             if (entry.text.length > MAX_LINE_CHARACTERS) entry.text.take(MAX_LINE_CHARACTERS) else entry.text
 
@@ -79,7 +92,8 @@ internal fun List<LyricsEntry>.toYumaLyricsDocument(
                 agent = entry.agent,
                 isInstrumental = entry.isInstrumental,
                 romanizedText = romanizedText,
-                translationText = providedTranslationTextForEntry(entry),
+                romanizedWords = romanizedWords,
+                translationText = providedTranslationTextForEntry(entry, targetLanguageTag),
             ),
         )
     }

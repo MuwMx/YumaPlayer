@@ -157,6 +157,18 @@ object LrcParser {
                             )
                         }.takeIf { it.isNotEmpty() }
 
+                val romanizedTimedWords =
+                    line.providerRomanizedTimedWords
+                        ?.filter { it.text.isNotEmpty() }
+                        ?.map { word ->
+                            WordTimestamp(
+                                text = word.text,
+                                startTime = word.startTime * scale,
+                                endTime = word.endTime * scale,
+                                isBackground = word.isBackground,
+                            )
+                        }?.takeIf { it.isNotEmpty() }
+
                 LyricsEntry(
                     time = (line.startTime * scale * 1000.0).toLong(),
                     text = line.text,
@@ -164,8 +176,10 @@ object LrcParser {
                     agent = line.agent,
                     providerRomanizedText = line.providerRomanizedText,
                     providerRomanizedWords = line.providerRomanizedWords,
+                    providerRomanizedTimedWords = romanizedTimedWords,
                     providerRomanizedLanguage = line.providerRomanizedLanguage,
                     providerTranslationText = line.providerTranslationText,
+                    providerTranslations = line.providerTranslations,
                 )
             }.sorted()
         return result

@@ -12,7 +12,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import me.bush.translator.Language
 import moe.rukamori.archivetune.ai.AiLyricsTranslator
 import moe.rukamori.archivetune.ai.AiServiceConfig
 import moe.rukamori.archivetune.constants.AiApiKeyKey
@@ -31,7 +30,7 @@ import javax.inject.Singleton
 interface LyricsTranslationUseCase {
     suspend fun translateAi(lyrics: String, targetLanguage: String): String
     suspend fun onAiTranslationFailed()
-    suspend fun translateStandard(lyrics: String, targetLanguage: String): String
+    suspend fun translateStandard(lyrics: String, targetLanguage: String, trackId: String? = null): String
 }
 
 @Singleton
@@ -67,12 +66,24 @@ class LyricsTranslationUseCaseImpl @Inject constructor(
         }
     }
 
-    override suspend fun translateStandard(lyrics: String, targetLanguage: String): String = withContext(Dispatchers.IO) {
-        val lang = try {
-            Language(targetLanguage)
-        } catch (_: Exception) {
-            null
-        } ?: throw IllegalArgumentException("Unsupported language code: $targetLanguage")
-        LyricsTranslator.translate(lyrics, lang)
+    override suspend fun translateStandard(
+        lyrics: String,
+        targetLanguage: String,
+        trackId: String?,
+    ): String = withContext(Dispatchers.IO) {
+        val resolvedTarget = targetLanguage.ifBlank {
+            context.resources.configuration.locales[0]?.toLanguageTag().orEmpty().ifBlank { "en" }
+        }
+        val cacheKey = if (!trackId.isNullOrBlank()) {
+            "${trackId}_${lyrics.hashCode()}"
+        } else {
+            lyrics.hashCode().toString()
+        }
+        LyricsTranslator.translate(
+            lyrics = lyrics,
+            targetLanguage = resolvedTarget,
+            cacheDir = context.cacheDir,
+            cacheKey = cacheKey,
+        )
     }
 }

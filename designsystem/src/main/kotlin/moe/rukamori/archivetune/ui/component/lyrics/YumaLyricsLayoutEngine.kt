@@ -61,6 +61,8 @@ internal data class PreparedDeco(
     val isPill: Boolean,
     val isRomanization: Boolean,
     val pillRect: Rect?,
+    val timedWords: List<PreparedWord> = emptyList(),
+    val timedGroups: List<PreparedGroup> = emptyList(),
 )
 
 @Immutable
@@ -377,13 +379,25 @@ internal fun prepareLyricsLine(
     val preparedGroups = ArrayList<PreparedGroup>()
     var curY = verticalPadPx
 
-    fun appendFlow(
+    data class FlowLayoutResult(
+        val words: List<PreparedWord>,
+        val groups: List<PreparedGroup>,
+        val flowWidth: Float,
+        val flowHeight: Float,
+    )
+
+    fun layoutTokenFlow(
         toks: List<YumaToken>,
         flowStyle: TextStyle,
         flowFontPx: Float,
         flowLineHeight: Float,
-    ) {
-        if (toks.none { !it.isSpace }) return
+        maxFlowWidth: Float,
+        enableLetters: Boolean,
+        baseWordIndex: Int,
+        baseGroupIndex: Int,
+        computeOffset: (minOutX: Float, flowW: Float) -> Pair<Float, Float>,
+    ): FlowLayoutResult {
+        if (toks.none { !it.isSpace }) return FlowLayoutResult(emptyList(), emptyList(), 0f, 0f)
 
         val spaceLayout = textMeasurer.measure(
             text = " ",
@@ -405,7 +419,7 @@ internal fun prepareLyricsLine(
                     softWrap = false,
                     layoutDirection = layoutDirection,
                 )
-                if (measured.size.width <= contentWidth) {
+                if (measured.size.width <= maxFlowWidth) {
                     listOf(t)
                 } else {
                     val n = t.text.length
@@ -442,15 +456,20 @@ internal fun prepareLyricsLine(
         val (outputs, flowH) = layoutTokenBoxes(
             items = boxInputs,
             spaceWidth = spaceW,
-            maxWidth = contentWidth,
+            maxWidth = maxFlowWidth,
             lineHeight = flowLineHeight,
             alignment = resolvedAlign,
             lineIsRtl = lineRtl,
             longGroupMaxChars = visual.longGroupMaxChars,
         )
 
-        val baseWordIdx = preparedWords.size
-        val baseGroupIdx = preparedGroups.size
+        val minOutX = outputs.minOfOrNull { it.x } ?: 0f
+        val maxOutRight = outputs.maxOfOrNull { it.x + it.width } ?: 0f
+        val flowW = (maxOutRight - minOutX).coerceAtLeast(0f)
+        val (offsetX, offsetY) = computeOffset(minOutX, flowW)
+
+        val flowWords = ArrayList<PreparedWord>(outputs.size)
+        val flowGroups = ArrayList<PreparedGroup>()
         val groupBuckets = LinkedHashMap<Int, MutableList<Int>>()
 
         var outIdx = 0
@@ -458,8 +477,8 @@ internal fun prepareLyricsLine(
             if (tok.isSpace) continue
             val out = outputs[outIdx++]
             val layout = wordLayouts[tokIdx] ?: continue
-            val globalGroup = baseGroupIdx + out.groupIndex
-            val useLetters = motion.letterWave.enabled &&
+            val globalGroup = baseGroupIndex + out.groupIndex
+            val useLetters = enableLetters &&
                 !isJoiningScript(tok.text) &&
                 !out.isRtl
             val glyphBoxes = List(tok.text.length) { charIdx ->
@@ -485,13 +504,13 @@ internal fun prepareLyricsLine(
             } else {
                 emptyList()
             }
-            val wordGlobalIdx = preparedWords.size
-            preparedWords.add(
+            val wordGlobalIdx = baseWordIndex + flowWords.size
+            flowWords.add(
                 PreparedWord(
                     text = tok.text,
                     textLayout = layout,
-                    x = out.x + inset,
-                    y = curY + out.y,
+                    x = offsetX + out.x,
+                    y = offsetY + out.y,
                     width = out.width,
                     height = out.height,
                     fontSizePx = flowFontPx,
@@ -518,12 +537,12 @@ internal fun prepareLyricsLine(
             var minX = Float.POSITIVE_INFINITY
             var maxX = Float.NEGATIVE_INFINITY
             for (wi in firstIdx..lastIdx) {
-                val pw = preparedWords[wi]
+                val pw = flowWords[wi - baseWordIndex]
                 minX = minOf(minX, pw.x)
                 maxX = maxOf(maxX, pw.x + pw.width)
             }
-            val wobbles = outputs.getOrNull(firstIdx - baseWordIdx)?.wobbles ?: false
-            preparedGroups.add(
+            val wobbles = outputs.getOrNull(firstIdx - baseWordIndex)?.wobbles ?: false
+            flowGroups.add(
                 PreparedGroup(
                     firstWordIndex = firstIdx,
                     wordRange = firstIdx..lastIdx,
@@ -533,7 +552,29 @@ internal fun prepareLyricsLine(
             )
         }
 
-        curY += flowH
+        return FlowLayoutResult(flowWords, flowGroups, flowW, flowH)
+    }
+
+    fun appendFlow(
+        toks: List<YumaToken>,
+        flowStyle: TextStyle,
+        flowFontPx: Float,
+        flowLineHeight: Float,
+    ) {
+        val result = layoutTokenFlow(
+            toks = toks,
+            flowStyle = flowStyle,
+            flowFontPx = flowFontPx,
+            flowLineHeight = flowLineHeight,
+            maxFlowWidth = contentWidth,
+            enableLetters = motion.letterWave.enabled,
+            baseWordIndex = preparedWords.size,
+            baseGroupIndex = preparedGroups.size,
+            computeOffset = { _, _ -> inset to curY },
+        )
+        preparedWords.addAll(result.words)
+        preparedGroups.addAll(result.groups)
+        curY += result.flowHeight
     }
 
     appendFlow(mainToks, mainStyle, fontSizePx, lineHeightPx)
@@ -550,6 +591,7 @@ internal fun prepareLyricsLine(
         curY += decoGapPx
         val romanFontSizeSp = fontSizeSp * visual.romanizationScale
         val romanFontSizePx = fontSizePx * visual.romanizationScale
+        val romanLineHeightPx = romanFontSizePx * style.lineSpacingMultiplier
         val romanStyle = TextStyle(
             fontSize = romanFontSizeSp.sp,
             lineHeight = (romanFontSizeSp * style.lineSpacingMultiplier).sp,
@@ -570,15 +612,33 @@ internal fun prepareLyricsLine(
             constraints = Constraints(maxWidth = innerMaxW),
             layoutDirection = layoutDirection,
         )
-        val textW = layout.size.width.toFloat()
-        val textH = layout.size.height.toFloat()
+        val romanToks = if (line.romanizedWords.isNotEmpty()) {
+            line.romanizedWords.flatMap { w ->
+                splitPartIntoTokens(w.text, w.startMs, w.endMs, isBackground = false)
+            }
+        } else {
+            splitPartIntoTokens(line.romanizedText, line.timeMs, line.endTimeMs, isBackground = false)
+        }
+        val romanFlow = layoutTokenFlow(
+            toks = romanToks,
+            flowStyle = romanStyle,
+            flowFontPx = romanFontSizePx,
+            flowLineHeight = romanLineHeightPx,
+            maxFlowWidth = innerMaxW.toFloat(),
+            enableLetters = false,
+            baseWordIndex = 0,
+            baseGroupIndex = 0,
+            computeOffset = { minOutX, flowW ->
+                val bW = flowW + padX * 2f + 2f
+                val bX = computeAlignedRowShift(resolvedAlign, contentWidth, bW) + inset
+                (bX + padX + 1f - minOutX) to (curY + padY + 1f)
+            },
+        )
+        val textW = if (romanFlow.words.isNotEmpty()) romanFlow.flowWidth else layout.size.width.toFloat()
+        val textH = if (romanFlow.words.isNotEmpty()) romanFlow.flowHeight else layout.size.height.toFloat()
         val boxW = textW + padX * 2f + 2f
         val boxH = textH + padY * 2f + 2f
-        val boxX = when (resolvedAlign) {
-            YumaLyricsAlignment.End -> contentWidth - boxW
-            YumaLyricsAlignment.Center -> (contentWidth - boxW) * 0.5f
-            else -> 0f
-        } + inset
+        val boxX = computeAlignedRowShift(resolvedAlign, contentWidth, boxW) + inset
         val pillRect = if (visual.romanizationPill) {
             Rect(boxX, curY, boxX + boxW, curY + boxH)
         } else {
@@ -596,6 +656,8 @@ internal fun prepareLyricsLine(
                 isPill = visual.romanizationPill,
                 isRomanization = true,
                 pillRect = pillRect,
+                timedWords = romanFlow.words,
+                timedGroups = romanFlow.groups,
             ),
         )
         curY += boxH
@@ -605,6 +667,7 @@ internal fun prepareLyricsLine(
         curY += decoGapPx
         val transFontSizeSp = fontSizeSp * visual.translationScale
         val transFontSizePx = fontSizePx * visual.translationScale
+        val transLineHeightPx = transFontSizePx * style.lineSpacingMultiplier
         val transStyle = TextStyle(
             fontSize = transFontSizeSp.sp,
             lineHeight = (transFontSizeSp * style.lineSpacingMultiplier).sp,
@@ -623,13 +686,21 @@ internal fun prepareLyricsLine(
             constraints = Constraints(maxWidth = maxWInt),
             layoutDirection = layoutDirection,
         )
-        val textW = layout.size.width.toFloat()
-        val textH = layout.size.height.toFloat()
-        val boxX = when (resolvedAlign) {
-            YumaLyricsAlignment.End -> contentWidth - textW
-            YumaLyricsAlignment.Center -> (contentWidth - textW) * 0.5f
-            else -> 0f
-        } + inset
+        val transToks = splitPartIntoTokens(line.translationText, line.timeMs, line.endTimeMs, isBackground = false)
+        val transFlow = layoutTokenFlow(
+            toks = transToks,
+            flowStyle = transStyle,
+            flowFontPx = transFontSizePx,
+            flowLineHeight = transLineHeightPx,
+            maxFlowWidth = contentWidth,
+            enableLetters = false,
+            baseWordIndex = 0,
+            baseGroupIndex = 0,
+            computeOffset = { _, _ -> inset to curY },
+        )
+        val textW = if (transFlow.words.isNotEmpty()) transFlow.flowWidth else layout.size.width.toFloat()
+        val textH = if (transFlow.words.isNotEmpty()) transFlow.flowHeight else layout.size.height.toFloat()
+        val boxX = computeAlignedRowShift(resolvedAlign, contentWidth, textW) + inset
         decos.add(
             PreparedDeco(
                 text = line.translationText,
@@ -642,6 +713,8 @@ internal fun prepareLyricsLine(
                 isPill = false,
                 isRomanization = false,
                 pillRect = null,
+                timedWords = transFlow.words,
+                timedGroups = transFlow.groups,
             ),
         )
         curY += textH

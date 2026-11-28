@@ -323,11 +323,74 @@ internal fun YumaLyricsLineCanvas(
                     )
                 }
                 val baseAlpha = if (deco.isRomanization) visual.romanizationAlpha else visual.translationAlpha
-                drawText(
-                    textLayoutResult = deco.textLayout,
-                    color = style.textColor.copy(alpha = (baseAlpha * decoVis).coerceIn(0f, 1f)),
-                    topLeft = Offset(deco.x, deco.y + dy),
-                )
+                if (deco.timedWords.isNotEmpty()) {
+                    val exitSinceWallSec = tracker.exitStartWallSec?.let { nowWallSec - it }
+                    val isExiting = tracker.exitStartWallSec != null
+                    val decoDimColor = style.textColor.copy(alpha = (visual.dimAlpha * baseAlpha * decoVis).coerceIn(0f, 1f))
+                    withTransform({
+                        if (dy != 0f) translate(top = dy)
+                    }) {
+                        for (word in deco.timedWords) {
+                            drawWordPass(
+                                word = word,
+                                wobble = null,
+                                tSec = tSec,
+                                isLive = isLive,
+                                isExiting = isExiting,
+                                tokens = tokens,
+                                color = decoDimColor,
+                                brush = null,
+                                shadow = null,
+                            )
+                        }
+                        for (word in deco.timedWords) {
+                            val look = computeWordLook(
+                                wordStartSec = word.startSec,
+                                wordDurSec = word.durSec,
+                                isLineSynced = word.isLineSynced,
+                                isLong = word.isLong,
+                                tSec = tSec,
+                                isLive = isLive,
+                                exitSinceWallSec = exitSinceWallSec,
+                                exitSongSec = tracker.exitSongSec,
+                                glowFromPx = 0f,
+                                tokens = tokens,
+                            )
+                            if (look.opacity <= 0f || look.end <= 0f) continue
+                            val litColor = style.textColor.copy(alpha = (look.opacity * baseAlpha * decoVis).coerceIn(0f, 1f))
+                            if (look.start >= 1f) {
+                                drawWordPass(
+                                    word = word,
+                                    wobble = null,
+                                    tSec = tSec,
+                                    isLive = isLive,
+                                    isExiting = isExiting,
+                                    tokens = tokens,
+                                    color = litColor,
+                                    brush = null,
+                                    shadow = null,
+                                )
+                            } else {
+                                drawWordSweepPass(
+                                    word = word,
+                                    wobble = null,
+                                    tSec = tSec,
+                                    isLive = isLive,
+                                    isExiting = isExiting,
+                                    tokens = tokens,
+                                    look = look,
+                                    litColor = litColor,
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    drawText(
+                        textLayoutResult = deco.textLayout,
+                        color = style.textColor.copy(alpha = (baseAlpha * decoVis).coerceIn(0f, 1f)),
+                        topLeft = Offset(deco.x, deco.y + dy),
+                    )
+                }
             }
         }
     }

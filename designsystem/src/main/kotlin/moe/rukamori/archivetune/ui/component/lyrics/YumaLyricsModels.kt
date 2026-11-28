@@ -24,6 +24,7 @@ data class YumaLyricsLine(
     val agent: String? = null,
     val isInstrumental: Boolean = false,
     val romanizedText: String? = null,
+    val romanizedWords: List<YumaLyricsWord> = emptyList(),
     val translationText: String? = null,
 )
 

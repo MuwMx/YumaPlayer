@@ -24,8 +24,10 @@ data class LyricsEntry(
     val durationMs: Long = 0L,
     val providerRomanizedText: String? = null,
     val providerRomanizedWords: List<String>? = null,
+    val providerRomanizedTimedWords: List<WordTimestamp>? = null,
     val providerRomanizedLanguage: String? = null,
     val providerTranslationText: String? = null,
+    val providerTranslations: Map<String, String> = emptyMap(),
     val romanizedTextFlow: MutableStateFlow<String?> = MutableStateFlow(null),
 ) : Comparable<LyricsEntry> {
     override fun compareTo(other: LyricsEntry): Int = (time - other.time).toInt()

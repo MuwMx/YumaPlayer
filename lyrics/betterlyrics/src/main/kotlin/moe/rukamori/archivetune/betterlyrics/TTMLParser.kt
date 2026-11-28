@@ -17,8 +17,10 @@ object TTMLParser {
         val agent: String? = null,
         val providerRomanizedText: String? = null,
         val providerRomanizedWords: List<String>? = null,
+        val providerRomanizedTimedWords: List<ParsedWord>? = null,
         val providerRomanizedLanguage: String? = null,
         val providerTranslationText: String? = null,
+        val providerTranslations: Map<String, String> = emptyMap(),
     )
 
     data class ParsedWord(
@@ -135,6 +137,29 @@ object TTMLParser {
                         }
                     }
                 val romanization = TtmlSpanHandler.chooseRomanization(line.romanizations)
+                val romanizedTimedWords =
+                    romanization
+                        ?.segments
+                        ?.mapNotNull { segment ->
+                            segment.timing?.let { timing ->
+                                ParsedWord(
+                                    text = segment.text,
+                                    startTime = timing.startMs / TtmlTimeParser.MILLIS_PER_SECOND,
+                                    endTime = timing.endMs / TtmlTimeParser.MILLIS_PER_SECOND,
+                                    isBackground = false,
+                                )
+                            }
+                        }?.takeIf { it.isNotEmpty() }
+                val translations =
+                    buildMap {
+                        line.translations.forEach { track ->
+                            val text = track.text.normalizedText()
+                            if (text.isNotEmpty()) {
+                                val langKey = track.language?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return@forEach
+                                putIfAbsent(langKey, text)
+                            }
+                        }
+                    }
 
                 ParsedLine(
                     text = line.text,
@@ -149,8 +174,10 @@ object TTMLParser {
                             ?.map { it.text.normalizedText() }
                             ?.filter(String::isNotEmpty)
                             ?.takeIf { words -> words.isNotEmpty() },
+                    providerRomanizedTimedWords = romanizedTimedWords,
                     providerRomanizedLanguage = romanization?.language,
                     providerTranslationText = line.translations.firstOrNull()?.text?.normalizedText(),
+                    providerTranslations = translations,
                 )
             }
 
