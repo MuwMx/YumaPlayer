@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -25,7 +24,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
@@ -161,9 +159,9 @@ internal fun YumaLyricsLineCanvas(
         for (gr in groups) {
             if (motion.wobble.enabled && gr.wobbles && isLive && tracker.exitStartWallSec == null) {
                 val firstWord = words[gr.firstWordIndex]
-                val (txEm, sx) = wobble(tSec - firstWord.startSec, motion.wobble, motion.ease, motion.easeInOut)
-                if (abs(sx - 1f) > 1e-4f || abs(txEm) > 1e-4f) {
-                    groupWobbles.add(Triple(gr.centerX, txEm * firstWord.fontSizePx, sx))
+                val wob = wobble(tSec - firstWord.startSec, motion.wobble, motion.ease, motion.easeInOut)
+                if (abs(wob.second - 1f) > 1e-4f || abs(wob.first) > 1e-4f) {
+                    groupWobbles.add(Triple(gr.centerX, wob.first * firstWord.fontSizePx, wob.second))
                 } else {
                     groupWobbles.add(null)
                 }
@@ -175,7 +173,13 @@ internal fun YumaLyricsLineCanvas(
         // Pass 1: dim layer
         for (word in words) {
             val wobble = groupWobbles.getOrNull(word.groupIndex)
-            val pass1Color = if (word.isBackground) bgDimColor else dimColor
+            val bgFactor = backgroundVocalFactor(word, tSec, isLive, tracker.exitStartWallSec != null, tokens)
+            if (bgFactor <= 0.001f) continue
+            val pass1Color = if (word.isBackground) {
+                bgDimColor.copy(alpha = (bgDimColor.alpha * bgFactor).coerceIn(0f, 1f))
+            } else {
+                dimColor
+            }
             drawWordPass(
                 word = word,
                 wobble = wobble,
@@ -207,7 +211,11 @@ internal fun YumaLyricsLineCanvas(
             if (look.opacity <= 0f || look.end <= 0f) continue
 
             val wobble = groupWobbles.getOrNull(word.groupIndex)
-            val litAlpha = look.opacity * lineOpacity * (if (word.isBackground) visual.backgroundAlpha else visual.activeAlpha)
+            val bgFactor = backgroundVocalFactor(word, tSec, isLive, tracker.exitStartWallSec != null, tokens)
+            if (bgFactor <= 0.001f) continue
+            val litAlpha = look.opacity * lineOpacity *
+                    (if (word.isBackground) visual.backgroundAlpha * bgFactor else visual.activeAlpha)
+
             val litColor = style.textColor.copy(alpha = litAlpha.coerceIn(0f, 1f))
             val isFullyLit = look.start >= 1f
 
@@ -327,13 +335,28 @@ internal fun YumaLyricsLineCanvas(
                     val exitSinceWallSec = tracker.exitStartWallSec?.let { nowWallSec - it }
                     val isExiting = tracker.exitStartWallSec != null
                     val decoDimColor = style.textColor.copy(alpha = (visual.dimAlpha * baseAlpha * decoVis).coerceIn(0f, 1f))
+                    val decoGlowFromPx = deco.fontSizePx * visual.glowRemRatio
+                    val decoGroupWobbles = ArrayList<Triple<Float, Float, Float>?>(deco.timedGroups.size)
+                    for (gr in deco.timedGroups) {
+                        if (motion.wobble.enabled && gr.wobbles && isLive && !isExiting) {
+                            val firstWord = deco.timedWords[gr.firstWordIndex]
+                            val wob = wobble(tSec - firstWord.startSec, motion.wobble, motion.ease, motion.easeInOut)
+                            if (abs(wob.second - 1f) > 1e-4f || abs(wob.first) > 1e-4f) {
+                                decoGroupWobbles.add(Triple(gr.centerX, wob.first * firstWord.fontSizePx, wob.second))
+                            } else {
+                                decoGroupWobbles.add(null)
+                            }
+                        } else {
+                            decoGroupWobbles.add(null)
+                        }
+                    }
                     withTransform({
                         if (dy != 0f) translate(top = dy)
                     }) {
                         for (word in deco.timedWords) {
                             drawWordPass(
                                 word = word,
-                                wobble = null,
+                                wobble = decoGroupWobbles.getOrNull(word.groupIndex),
                                 tSec = tSec,
                                 isLive = isLive,
                                 isExiting = isExiting,
@@ -353,15 +376,74 @@ internal fun YumaLyricsLineCanvas(
                                 isLive = isLive,
                                 exitSinceWallSec = exitSinceWallSec,
                                 exitSongSec = tracker.exitSongSec,
-                                glowFromPx = 0f,
+                                glowFromPx = decoGlowFromPx,
                                 tokens = tokens,
                             )
                             if (look.opacity <= 0f || look.end <= 0f) continue
+                            val wobble = decoGroupWobbles.getOrNull(word.groupIndex)
                             val litColor = style.textColor.copy(alpha = (look.opacity * baseAlpha * decoVis).coerceIn(0f, 1f))
-                            if (look.start >= 1f) {
+                            val isFullyLit = look.start >= 1f
+                            val shouldDrawGlow = look.glowRadiusPx > 0.05f && look.glowAlpha >= visual.glowInvisibleAlpha
+                            if (shouldDrawGlow) {
+                                val glowAlpha = (look.glowAlpha * look.opacity * baseAlpha * decoVis).coerceIn(0f, 1f)
+                                val glowColor = style.textColor.copy(alpha = glowAlpha)
+                                val sigma = look.glowRadiusPx * 0.5f
+                                val pad = 3f * sigma
+                                val wordBox = transformedWordRect(word, wobble)
+                                val layerRect = Rect(
+                                    left = wordBox.left - pad,
+                                    top = wordBox.top - pad,
+                                    right = wordBox.right + pad,
+                                    bottom = wordBox.bottom + pad,
+                                )
+                                if (isFullyLit) {
+                                    drawWordPass(
+                                        word = word,
+                                        wobble = wobble,
+                                        tSec = tSec,
+                                        isLive = isLive,
+                                        isExiting = isExiting,
+                                        tokens = tokens,
+                                        color = glowColor,
+                                        brush = null,
+                                        shadow = Shadow(color = glowColor, offset = Offset.Zero, blurRadius = look.glowRadiusPx),
+                                    )
+                                } else {
+                                    drawContext.canvas.saveLayer(layerRect, layerPaint)
+                                    drawWordPass(
+                                        word = word,
+                                        wobble = wobble,
+                                        tSec = tSec,
+                                        isLive = isLive,
+                                        isExiting = isExiting,
+                                        tokens = tokens,
+                                        color = glowColor,
+                                        brush = null,
+                                        shadow = Shadow(color = glowColor, offset = Offset.Zero, blurRadius = look.glowRadiusPx),
+                                    )
+                                    val maskBrush = buildWordSweepBrush(
+                                        word = word,
+                                        wordBox = wordBox,
+                                        startFrac = look.start,
+                                        endFrac = look.end,
+                                        color = Color.White,
+                                        originX = wordBox.left,
+                                    )
+                                    if (maskBrush != null) {
+                                        drawRect(
+                                            brush = maskBrush,
+                                            topLeft = layerRect.topLeft,
+                                            size = layerRect.size,
+                                            blendMode = BlendMode.DstIn,
+                                        )
+                                    }
+                                    drawContext.canvas.restore()
+                                }
+                            }
+                            if (isFullyLit) {
                                 drawWordPass(
                                     word = word,
-                                    wobble = null,
+                                    wobble = wobble,
                                     tSec = tSec,
                                     isLive = isLive,
                                     isExiting = isExiting,
@@ -373,7 +455,7 @@ internal fun YumaLyricsLineCanvas(
                             } else {
                                 drawWordSweepPass(
                                     word = word,
-                                    wobble = null,
+                                    wobble = wobble,
                                     tSec = tSec,
                                     isLive = isLive,
                                     isExiting = isExiting,
@@ -428,21 +510,21 @@ private fun DrawScope.drawInstrumentalBreak(
     val dim = visual.dimAlpha * lineOpacity
     val periodSec = visual.instrumentalDotWavePeriodSec.toDouble().coerceAtLeast(0.1)
     val leadSec = timing.instrumentalCollapseLeadSec.toDouble().coerceAtLeast(0.001)
-    val (collapseScale, collapseDy, collapseAlpha) = if (d > leadSec && e > d - leadSec) {
+    val (collapseScale, collapseAlpha) = if (d > leadSec && e > d - leadSec) {
         val cp = ((e - (d - leadSec)) / leadSec).toFloat().coerceIn(0f, 1f)
         val c = motion.easeIn.at(cp)
-        Triple((1f - c).coerceAtLeast(0f), em * visual.instrumentalCollapseDropEm * c, (1f - c).coerceIn(0f, 1f))
+        (1f - c).coerceAtLeast(0f) to (1f - c).coerceIn(0f, 1f)
     } else {
-        Triple(1f, 0f, 1f)
+        1f to 1f
     }
 
     for (i in 0 until 3) {
         val phase = 2.0 * PI * max(e, 0.0) / periodSec + i * visual.instrumentalDotPhaseOffsetRad
         val wave = sin(phase).toFloat()
         val cx = prepared.instrumentalX + baseR + step * i
-        val floatDy = if (lit > 0f) wave * em * visual.instrumentalDotFloatEm * lit else 0f
-        val cy = prepared.instrumentalCenterY + floatDy + collapseDy
-        val pulseR = baseR * (1f + visual.instrumentalDotPulseScale * wave * lit)
+        val floatDy = if (lit > 0f && collapseScale > 0.999f) wave * em * visual.instrumentalDotFloatEm * lit else 0f
+        val cy = prepared.instrumentalCenterY + floatDy
+        val pulseR = if (collapseScale > 0.999f) baseR * (1f + visual.instrumentalDotPulseScale * wave * lit) else baseR
         val r = pulseR * collapseScale
         val fill = ((p * 3f - i).coerceIn(0f, 1f) * lit).coerceAtLeast(0f)
         val alpha = ((dim + (lineOpacity - dim) * fill) * collapseAlpha).coerceIn(0f, 1f)
@@ -537,7 +619,9 @@ private fun DrawScope.drawWordPass(
     val canUseLetters = word.useLetters && word.letterLayouts.size == word.text.length
     val effectiveShadow = shadow ?: Shadow.None
     val effectiveBrush = brush ?: SolidColor(color)
-    withWobbleAndBounce(word, wobble, bounce) {
+    val bgFactor = backgroundVocalFactor(word, tSec, isLive, isExiting, tokens)
+    val bgSlidePx = if (word.isBackground) -(1f - bgFactor) * tokens.visual.backgroundSlideEm * word.fontSizePx else 0f
+    withWobbleAndBounce(word, wobble, bounce, bgSlidePx) {
         if (!canUseLetters) {
             drawText(word.textLayout, brush = effectiveBrush, topLeft = Offset(word.x, word.y), shadow = effectiveShadow)
         } else {
@@ -586,6 +670,28 @@ private fun DrawScope.drawWordPass(
     }
 }
 
+private fun backgroundVocalFactor(
+    word: PreparedWord,
+    tSec: Double,
+    isLive: Boolean,
+    isExiting: Boolean,
+    tokens: YumaLyricsTokens,
+): Float {
+    if (!word.isBackground) return 1f
+    if (isExiting || !isLive) return 0f
+    val elapsed = tSec - word.startSec
+    if (elapsed < 0.0) return 0f
+    val dur = max(word.durSec, 0.0)
+    val enterSec = tokens.timing.backgroundEnterSec.toDouble().coerceAtLeast(1e-4)
+    val hideDelaySec = tokens.timing.backgroundHideDelaySec.toDouble()
+    val hideSec = tokens.timing.backgroundHideSec.toDouble().coerceAtLeast(1e-4)
+    val enterP = (elapsed / enterSec).toFloat().coerceIn(0f, 1f)
+    val enterK = tokens.motion.ease.at(enterP)
+    if (dur <= 0.0 || elapsed <= dur) return enterK
+    val hideP = (((elapsed - dur) - hideDelaySec) / hideSec).toFloat().coerceIn(0f, 1f)
+    return (enterK * (1f - tokens.motion.easeIn.at(hideP))).coerceIn(0f, 1f)
+}
+
 private fun DrawScope.drawWordSweepPass(
     word: PreparedWord,
     wobble: Triple<Float, Float, Float>?,
@@ -599,12 +705,14 @@ private fun DrawScope.drawWordSweepPass(
     val motion = tokens.motion
     val bounce = motion.wordBounce?.takeIf { isLive && !isExiting && !word.isLineSynced }
         ?.let { wordBounce(tSec - word.startSec, word.durSec, it) }
+    val bgFactor = backgroundVocalFactor(word, tSec, isLive, isExiting, tokens)
+    val bgSlidePx = if (word.isBackground) -(1f - bgFactor) * tokens.visual.backgroundSlideEm * word.fontSizePx else 0f
 
     val canUseLetters = word.useLetters && word.letterLayouts.size == word.text.length
     if (!canUseLetters) {
         val wordBox = transformedWordRect(word, wobble)
         val brush = buildWordSweepBrush(word, wordBox, look.start, look.end, litColor, originX = 0f) ?: return
-        withWobbleAndBounce(word, wobble, bounce) {
+        withWobbleAndBounce(word, wobble, bounce, bgSlidePx) {
             drawText(word.textLayout, brush = brush, topLeft = Offset(word.x, word.y), shadow = Shadow.None)
         }
         return
@@ -626,7 +734,7 @@ private fun DrawScope.drawWordSweepPass(
     val elapsed = tSec - word.startSec
     val transparent = litColor.copy(alpha = 0f)
 
-    withWobbleAndBounce(word, wobble, bounce) {
+    withWobbleAndBounce(word, wobble, bounce, bgSlidePx) {
         for (idx in word.text.indices) {
             val charLayout = word.letterLayouts[idx]
             val charX = word.x + word.letterStartXs[idx]
@@ -676,13 +784,15 @@ private inline fun DrawScope.withWobbleAndBounce(
     word: PreparedWord,
     wobble: Triple<Float, Float, Float>?,
     bounce: Pair<Float, Float>?,
+    translateY: Float = 0f,
     block: DrawScope.() -> Unit,
 ) {
-    if (wobble == null && bounce == null) {
+    if (wobble == null && bounce == null && translateY == 0f) {
         block()
         return
     }
     withTransform({
+        if (translateY != 0f) translate(top = translateY)
         if (wobble != null) {
             val (cx, tx, sx) = wobble
             if (tx != 0f) translate(left = tx)

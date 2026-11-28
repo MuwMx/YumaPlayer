@@ -617,7 +617,7 @@ internal fun prepareLyricsLine(
                 splitPartIntoTokens(w.text, w.startMs, w.endMs, isBackground = false)
             }
         } else {
-            splitPartIntoTokens(line.romanizedText, line.timeMs, line.endTimeMs, isBackground = false)
+            buildDecoTokens(line.romanizedText, line, timing.lineStaggerSec.toDouble())
         }
         val romanFlow = layoutTokenFlow(
             toks = romanToks,
@@ -625,7 +625,7 @@ internal fun prepareLyricsLine(
             flowFontPx = romanFontSizePx,
             flowLineHeight = romanLineHeightPx,
             maxFlowWidth = innerMaxW.toFloat(),
-            enableLetters = false,
+            enableLetters = motion.letterWave.enabled,
             baseWordIndex = 0,
             baseGroupIndex = 0,
             computeOffset = { minOutX, flowW ->
@@ -686,14 +686,14 @@ internal fun prepareLyricsLine(
             constraints = Constraints(maxWidth = maxWInt),
             layoutDirection = layoutDirection,
         )
-        val transToks = splitPartIntoTokens(line.translationText, line.timeMs, line.endTimeMs, isBackground = false)
+        val transToks = buildDecoTokens(line.translationText, line, timing.lineStaggerSec.toDouble())
         val transFlow = layoutTokenFlow(
             toks = transToks,
             flowStyle = transStyle,
             flowFontPx = transFontSizePx,
             flowLineHeight = transLineHeightPx,
             maxFlowWidth = contentWidth,
-            enableLetters = false,
+            enableLetters = motion.letterWave.enabled,
             baseWordIndex = 0,
             baseGroupIndex = 0,
             computeOffset = { _, _ -> inset to curY },
@@ -737,4 +737,18 @@ internal fun prepareLyricsLine(
         instrumentalCenterY = 0f,
         instrumentalSizePx = 0f,
     )
+}
+
+private fun buildDecoTokens(
+    text: String,
+    line: YumaLyricsLine,
+    staggerSec: Double,
+): List<YumaToken> {
+    if (line.words.isEmpty()) {
+        return buildLineSyncedParts(line.copy(text = text, words = emptyList()), staggerSec)
+            .flatMap { w -> splitPartIntoTokens(w.text, w.startMs, w.endMs, isBackground = false) }
+    }
+    val spanStartMs = line.words.first().startMs
+    val spanEndMs = line.words.last().endMs.coerceAtLeast(spanStartMs + 1L)
+    return splitPartIntoTokens(text, spanStartMs, spanEndMs, isBackground = false)
 }
