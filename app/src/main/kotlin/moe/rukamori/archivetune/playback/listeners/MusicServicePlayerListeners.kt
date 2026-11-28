@@ -38,6 +38,7 @@ import moe.rukamori.archivetune.playback.listeners.PlayerStateHandler
 import moe.rukamori.archivetune.playback.listeners.PlayerTransitionHandler
 import moe.rukamori.archivetune.playback.listeners.QueueBackwardPaging
 import moe.rukamori.archivetune.playback.listeners.TogetherPlaybackEchoPolicy
+import moe.rukamori.archivetune.playback.crossmix.CrossmixTransitionAudioProcessor
 import moe.rukamori.archivetune.playback.queues.Queue
 import moe.rukamori.archivetune.together.ControlAction
 import moe.rukamori.archivetune.together.TogetherRoomState
@@ -148,9 +149,15 @@ internal class MusicServicePlayerListeners(
         var hasPreparedSecondaryPlayer: Boolean
         var isCrossfading: Boolean
         val crossfadeHandoffInProgress: Boolean
+        val isCrossmixTransitioning: Boolean
         var crossfadePlaybackRequested: Boolean
         var crossfadeTriggerJob: Job?
         var activeCrossfadeScheduledKey: Pair<String, CrossfadeTarget>?
+        fun currentEffectivePlayerVolume(): Float
+        fun audioFocusVolumeFactor(): Float
+        fun playerVolumeSetting(): Float
+        fun applyEffectiveVolumeImmediately()
+        fun crossmixProcessorFor(player: Player?): CrossmixTransitionAudioProcessor?
         fun scheduleCrossfade()
         fun cancelCrossfade(resetVolume: Boolean = true, resetPauseAtEnd: Boolean = true)
         fun cancelSecondaryCrossfadePreparation()

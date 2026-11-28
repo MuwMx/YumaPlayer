@@ -78,7 +78,8 @@ class CrossmixTransitionAudioProcessor : AudioProcessor {
     @Volatile private var finishing = false
     @Volatile private var fadingOut = false
     // the outgoing side, once its part is over, stays silent for good: whatever its clock does next
-    @Volatile private var silenced = false
+    @Volatile var silenced = false
+        private set
 
     /** what this side is doing right now, for the service's beat lock and its clean-up */
     @Volatile var currentBeat = Float.NaN

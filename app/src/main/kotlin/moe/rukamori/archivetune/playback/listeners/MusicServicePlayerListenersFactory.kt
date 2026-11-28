@@ -7,6 +7,7 @@
 package moe.rukamori.archivetune.playback.listeners
 
 import moe.rukamori.archivetune.playback.crossfade.*
+import moe.rukamori.archivetune.playback.crossmix.CrossmixTransitionAudioProcessor
 import moe.rukamori.archivetune.playback.together.*
 import moe.rukamori.archivetune.playback.engine.*
 import moe.rukamori.archivetune.playback.host.*
@@ -178,6 +179,8 @@ internal fun MusicService.createMusicServicePlayerListeners(): MusicServicePlaye
                     service.isCrossfading = value
                 }
             override val crossfadeHandoffInProgress: Boolean get() = service.crossfadeHandoffInProgress
+            override val isCrossmixTransitioning: Boolean
+                get() = service.isCrossmixDirectorInitialized && service.crossmixDirector.isTransitioning
             override var crossfadePlaybackRequested: Boolean
                 get() = service.crossfadePlaybackRequested
                 set(value) {
@@ -193,6 +196,12 @@ internal fun MusicService.createMusicServicePlayerListeners(): MusicServicePlaye
                 set(value) {
                     service.activeCrossfadeScheduledKey = value
                 }
+            override fun currentEffectivePlayerVolume(): Float = service.currentEffectivePlayerVolume()
+            override fun audioFocusVolumeFactor(): Float = service.audioFocusVolumeFactor.value
+            override fun playerVolumeSetting(): Float = service.playerVolume.value
+            override fun applyEffectiveVolumeImmediately() = service.applyEffectiveVolumeImmediately()
+            override fun crossmixProcessorFor(player: Player?): CrossmixTransitionAudioProcessor? =
+                service.crossmixProcessorFor(player)
             override fun scheduleCrossfade() = service.scheduleCrossfade()
             override fun cancelCrossfade(resetVolume: Boolean, resetPauseAtEnd: Boolean) {
                 service.cancelCrossfade(resetVolume, resetPauseAtEnd)

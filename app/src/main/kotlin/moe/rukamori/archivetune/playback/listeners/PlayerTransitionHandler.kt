@@ -43,6 +43,7 @@ import moe.rukamori.archivetune.together.TogetherSessionState
 import moe.rukamori.archivetune.utils.get
 import moe.rukamori.archivetune.playback.queue.buildAppendShuffleOrder
 import moe.rukamori.archivetune.playback.queue.songsLeftInPlayOrder
+import timber.log.Timber
 
 @OptIn(UnstableApi::class)
 internal class PlayerTransitionHandler(
@@ -180,6 +181,29 @@ internal class PlayerTransitionHandler(
         crossfadeHooks.secondaryPreparationFailedMediaId = null
         crossfadeHooks.hasPreparedSecondaryPlayer = false
 
+        if (!crossfadeHooks.isCrossfading &&
+            !crossfadeHooks.crossfadeHandoffInProgress &&
+            !crossfadeHooks.isCrossmixTransitioning
+        ) {
+            val localPlayer = playerDelegate.localPlayer
+            if (crossfadeHooks.currentEffectivePlayerVolume() > 0f && localPlayer.volume <= 0f) {
+                Timber.tag(TAG).w(
+                    "Silent deck on transition: player.volume=%.3f localPlayer.volume=%.3f focus=%.3f playerVolume=%.3f handoff=%s",
+                    player.volume,
+                    localPlayer.volume,
+                    crossfadeHooks.audioFocusVolumeFactor(),
+                    crossfadeHooks.playerVolumeSetting(),
+                    crossfadeHooks.crossfadeHandoffInProgress,
+                )
+            }
+            crossfadeHooks.applyEffectiveVolumeImmediately()
+            crossfadeHooks.crossmixProcessorFor(localPlayer)?.let { processor ->
+                if (!processor.idle || processor.silenced) {
+                    processor.clear()
+                }
+            }
+        }
+
         historyDelegate.beginHistorySession(mediaItem?.mediaId, forceNew = true)
 
         val currentIndex = player.currentMediaItemIndex
@@ -285,6 +309,10 @@ internal class PlayerTransitionHandler(
         if (!crossfadeHooks.isCrossfading) {
             crossfadeHooks.scheduleCrossfade()
         }
+    }
+
+    private companion object {
+        private const val TAG = "PlayerTransitionHandler"
     }
 
     fun onMediaItemTransitionInternal() {
