@@ -36,21 +36,17 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -59,11 +55,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -92,19 +86,18 @@ import moe.rukamori.archivetune.constants.PlaybackSource
 import moe.rukamori.archivetune.innertube.YouTube
 import moe.rukamori.archivetune.innertube.models.MediaInfo
 import moe.rukamori.archivetune.playback.resolvers.formatForSource
-import moe.rukamori.archivetune.ui.component.LocalBottomSheetPageState
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
-import moe.rukamori.archivetune.utils.makeTimeString
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.shape.CircleShape
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import moe.rukamori.archivetune.ui.component.LocalBottomSheetPageState
+import moe.rukamori.archivetune.ui.component.YumaPopupSheet
+import moe.rukamori.archivetune.ui.main.LocalDatabase
+import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
+import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
+import moe.rukamori.archivetune.utils.makeTimeString
 import moe.rukamori.archivetune.utils.reportException
 
 private enum class MediaInfoTab(
@@ -142,10 +135,31 @@ fun ShowMediaInfo(
     onDismiss: (() -> Unit)? = null,
 ) {
     if (videoId.isBlank()) return
+    val bottomSheetPageState = LocalBottomSheetPageState.current
+    val dismissAction: () -> Unit = {
+        if (onDismiss != null) onDismiss() else bottomSheetPageState.dismiss()
+    }
+    YumaPopupSheet(
+        visible = true,
+        onDismiss = dismissAction,
+    ) {
+        ShowMediaInfoContent(
+            videoId = videoId,
+            onDismiss = dismissAction,
+        )
+    }
+}
+
+@Composable
+fun ShowMediaInfoContent(
+    videoId: String,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (videoId.isBlank()) return
 
     val context = LocalContext.current
     val database = LocalDatabase.current
-    val bottomSheetPageState = LocalBottomSheetPageState.current
     val playerConnection = LocalPlayerConnection.current
     val mediaMetadataFlow = remember(playerConnection) { playerConnection?.mediaMetadata ?: flowOf(null) }
     val currentFormatFlow = remember(playerConnection) { playerConnection?.currentFormat ?: flowOf(null) }
@@ -295,52 +309,12 @@ fun ShowMediaInfo(
         (overviewDetails + technicalDetails).joinToString("\n") { "${it.label}: ${it.value}" }
     }
 
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-
-    ModalBottomSheet(
-        onDismissRequest = {
-            if (onDismiss != null) onDismiss() else bottomSheetPageState.dismiss()
-        },
-        sheetState = sheetState,
-        sheetMaxWidth = 600.dp,
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        dragHandle = null,
-        modifier = Modifier
-            .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(top = 48.dp),
+    LazyColumn(
+        state = rememberLazyListState(),
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = 600.dp)
-                .padding(horizontal = 16.dp),
-            shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius),
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(
-                width = SettingsDimensions.GlassBorderThickness,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-            ),
-            tonalElevation = 6.dp,
-            shadowElevation = 10.dp,
-        ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(top = 14.dp, bottom = 10.dp)
-                        .size(width = 40.dp, height = 4.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)),
-                )
-                LazyColumn(
-                    state = rememberLazyListState(),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    contentPadding = PaddingValues(bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
             item(contentType = "Header") {
                 MediaInfoCompactHeader(
                     title = heroTitle,
@@ -476,10 +450,7 @@ fun ShowMediaInfo(
                 }
             }
         }
-            }
-        }
     }
-}
 
 @Composable
 private fun MediaInfoCompactHeader(
