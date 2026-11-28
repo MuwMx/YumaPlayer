@@ -72,6 +72,8 @@ internal class PlayerSheetMotionScope(
     val queueFraction: Animatable<Float, AnimationVector1D>,
     val lyricsFractionProvider: () -> Float,
     val queueFractionProvider: () -> Float,
+    val isPreparingLyricsProvider: () -> Boolean,
+    val isPreparingQueueProvider: () -> Boolean,
     val motionController: SheetMotionController,
     val sheetVisualState: SheetVisualState,
     val fullPlayerVisualState: FullPlayerVisualState,
@@ -200,15 +202,31 @@ internal fun rememberPlayerSheetMotionScope(
 
     val lyricsFraction = remember { Animatable(0f) }
     val queueFraction = remember { Animatable(0f) }
+    val isPreparingLyricsState = remember { mutableStateOf(false) }
+    val isPreparingQueueState = remember { mutableStateOf(false) }
 
     LaunchedEffect(state.isLyricsVisible) {
         if (state.isLyricsVisible) {
-            withFrameNanos { }
-            lyricsFraction.animateTo(
-                targetValue = 1f,
-                animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
-            )
+            if (lyricsFraction.value <= 0.001f) {
+                isPreparingLyricsState.value = true
+                try {
+                    withFrameNanos { }
+                    withFrameNanos { }
+                    lyricsFraction.animateTo(
+                        targetValue = 1f,
+                        animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
+                    )
+                } finally {
+                    isPreparingLyricsState.value = false
+                }
+            } else {
+                lyricsFraction.animateTo(
+                    targetValue = 1f,
+                    animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
+                )
+            }
         } else {
+            isPreparingLyricsState.value = false
             lyricsFraction.animateTo(
                 targetValue = 0f,
                 animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
@@ -218,6 +236,7 @@ internal fun rememberPlayerSheetMotionScope(
 
     LaunchedEffect(state.isQueueVisible) {
         if (!state.isQueueVisible) {
+            isPreparingQueueState.value = false
             if (queueFraction.targetValue != 0f) {
                 queueFraction.animateTo(
                     targetValue = 0f,
@@ -225,7 +244,19 @@ internal fun rememberPlayerSheetMotionScope(
                 )
             }
         } else {
-            if (queueFraction.value < 0.05f && queueFraction.targetValue < 0.05f) {
+            if (queueFraction.value <= 0.001f && !isPreparingQueueState.value) {
+                isPreparingQueueState.value = true
+                try {
+                    withFrameNanos { }
+                    withFrameNanos { }
+                    queueFraction.animateTo(
+                        targetValue = 0.45f,
+                        animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
+                    )
+                } finally {
+                    isPreparingQueueState.value = false
+                }
+            } else if (queueFraction.value < 0.05f && queueFraction.targetValue < 0.05f && !isPreparingQueueState.value) {
                 queueFraction.animateTo(
                     targetValue = 0.45f,
                     animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
@@ -236,14 +267,34 @@ internal fun rememberPlayerSheetMotionScope(
 
     val lyricsFractionProvider = { lyricsFraction.value }
     val queueFractionProvider = { queueFraction.value }
+    val isPreparingLyricsProvider = { isPreparingLyricsState.value }
+    val isPreparingQueueProvider = { isPreparingQueueState.value }
 
     val handleOpenQueue: () -> Unit = {
         scope.launch {
             val target = if (queueFraction.value < 0.40f) 0.45f else 1f
-            queueFraction.animateTo(
-                targetValue = target,
-                animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
-            )
+            if (queueFraction.value <= 0.001f) {
+                if (!isPreparingQueueState.value) {
+                    isPreparingQueueState.value = true
+                    try {
+                        withFrameNanos { }
+                        withFrameNanos { }
+                        if (currentState.isQueueVisible) {
+                            queueFraction.animateTo(
+                                targetValue = target,
+                                animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
+                            )
+                        }
+                    } finally {
+                        isPreparingQueueState.value = false
+                    }
+                }
+            } else {
+                queueFraction.animateTo(
+                    targetValue = target,
+                    animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
+                )
+            }
         }
         currentOnOpenQueue()
     }
@@ -372,6 +423,8 @@ internal fun rememberPlayerSheetMotionScope(
             queueFraction = queueFraction,
             lyricsFractionProvider = lyricsFractionProvider,
             queueFractionProvider = queueFractionProvider,
+            isPreparingLyricsProvider = isPreparingLyricsProvider,
+            isPreparingQueueProvider = isPreparingQueueProvider,
             motionController = motionController,
             sheetVisualState = sheetVisualState,
             fullPlayerVisualState = fullPlayerVisualState,

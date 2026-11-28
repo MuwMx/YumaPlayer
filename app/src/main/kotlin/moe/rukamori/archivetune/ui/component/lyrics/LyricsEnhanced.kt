@@ -23,29 +23,26 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.constants.AppLanguageKey
 import moe.rukamori.archivetune.constants.SYSTEM_DEFAULT
+import moe.rukamori.archivetune.ui.ParsedLyricsState
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
-import moe.rukamori.archivetune.lyrics.parsing.LrcParser.isLineSyncedLrc
-import moe.rukamori.archivetune.lyrics.parsing.LrcParser.isTtml
-import moe.rukamori.archivetune.lyrics.parsing.LrcParser.parseLyrics
-import moe.rukamori.archivetune.lyrics.parsing.LrcParser.parseSongwriters
-import moe.rukamori.archivetune.lyrics.parsing.LrcParser.parseTtml
-import moe.rukamori.archivetune.lyrics.model.LyricsEntry
 import moe.rukamori.archivetune.ui.component.shareLyricsAsText
 import moe.rukamori.archivetune.utils.rememberPreference
+
+val LocalParsedLyrics = staticCompositionLocalOf<StateFlow<ParsedLyricsState>?> { null }
 
 @Composable
 fun LyricsEnhanced(
@@ -77,45 +74,23 @@ fun LyricsEnhanced(
     var shareDialogData by remember { mutableStateOf<Triple<String, String, String>?>(null) }
     var showShareImageDialog by remember { mutableStateOf(false) }
 
-    val currentLyrics by playerConnection.currentLyrics.collectAsState(initial = null)
-    val lyrics =
-        remember(currentLyrics, mediaMetadata?.id) {
-            currentLyrics
-                ?.takeIf { lyricsEntity -> lyricsEntity.id == mediaMetadata?.id }
-                ?.lyrics
-        }
+    val parsedLyricsFlow = LocalParsedLyrics.current
+    val fallbackParsedLyrics = remember { MutableStateFlow(ParsedLyricsState()) }
+    val parsedLyricsState by (parsedLyricsFlow ?: fallbackParsedLyrics).collectAsStateWithLifecycle()
+    val currentTrackId = mediaMetadata?.id.orEmpty()
+    val isMatchingTrack = parsedLyricsState.trackId == currentTrackId || parsedLyricsState.trackId.isEmpty()
+    val lyrics = if (isMatchingTrack) parsedLyricsState.rawLyrics else null
     val showTranslations = styleState.showLyricsTranslation
     val lyricsSessionKey =
-        remember(mediaMetadata?.id, lyrics) {
-            mediaMetadata?.id.orEmpty() to lyrics
+        remember(currentTrackId, lyrics) {
+            currentTrackId to lyrics
         }
 
-    val isSynced = remember(lyrics) { lyrics != null && (isLineSyncedLrc(lyrics) || isTtml(lyrics)) }
-    val isTtmlFormat = remember(lyrics) { lyrics != null && isTtml(lyrics) }
-
-    val parsedLyrics by produceState(
-        initialValue = Triple<String?, List<LyricsEntry>, List<String>>(null, emptyList(), emptyList()),
-        key1 = lyrics,
-    ) {
-        val raw = lyrics
-        if (raw == null || raw == LYRICS_NOT_FOUND) {
-            value = Triple(raw, emptyList(), emptyList())
-        } else {
-            value =
-                withContext(Dispatchers.Default) {
-                    val entries = when {
-                        isTtml(raw) -> parseTtml(raw)
-                        isLineSyncedLrc(raw) -> parseLyrics(raw)
-                        else -> raw.lines().filter { it.isNotBlank() }.map { LyricsEntry(time = -1L, text = it.trim()) }
-                    }
-                    val writers = parseSongwriters(raw)
-                    Triple(raw, entries, writers)
-                }
-        }
-    }
-    val isParsing = lyrics != null && lyrics != LYRICS_NOT_FOUND && parsedLyrics.first != lyrics
-    val lyricsEntries = parsedLyrics.second
-    val songwriters = parsedLyrics.third
+    val isSynced = isMatchingTrack && parsedLyricsState.isSynced
+    val isTtmlFormat = isMatchingTrack && parsedLyricsState.isTtmlFormat
+    val isParsing = !isMatchingTrack || parsedLyricsState.isParsing
+    val lyricsEntries = if (isMatchingTrack) parsedLyricsState.entries else emptyList()
+    val songwriters = if (isMatchingTrack) parsedLyricsState.writers else emptyList()
 
     var romanizedLines by remember(lyricsSessionKey) { mutableStateOf<Map<Int, List<String?>>>(emptyMap()) }
 

@@ -2,6 +2,7 @@ package moe.rukamori.archivetune.ui.player.host
 
 import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,6 +19,7 @@ import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.playback.PlayerConnection
 import moe.rukamori.archivetune.spotify.SpotifyPageTargets
 import moe.rukamori.archivetune.ui.PlayerViewModel
+import moe.rukamori.archivetune.ui.component.lyrics.LocalParsedLyrics
 import moe.rukamori.archivetune.ui.player.player_0.UnifiedPlayerSheetV2
 import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
 import moe.rukamori.archivetune.ui.player.player_0.sheets.PlayerArtistChoiceSheet
@@ -49,10 +51,11 @@ internal fun ScopedPlayerSheet(
         currentMetadata?.artists.orEmpty().filter { !it.id.isNullOrBlank() }
     }
 
-    UnifiedPlayerSheetV2(
-        state = uiState,
-        queueState = queueState,
-        playbackProgress = playerViewModel.playbackProgress,
+    CompositionLocalProvider(LocalParsedLyrics provides playerViewModel.parsedLyrics) {
+        UnifiedPlayerSheetV2(
+            state = uiState,
+            queueState = queueState,
+            playbackProgress = playerViewModel.playbackProgress,
         onAction = { action ->
             when (action) {
                 is PlayerAction.StartRadio -> {
@@ -138,7 +141,8 @@ internal fun ScopedPlayerSheet(
         blurRadius = blurRadius,
         dropState = dropState,
         onExpansionFractionChanged = onExpansionFractionChanged,
-    )
+        )
+    }
 
     PlayerArtistChoiceSheet(
         isVisible = showArtistChoiceSheet,

@@ -185,6 +185,8 @@ fun UnifiedPlayerSheetV2(
                             expansionFractionProvider = { motionScope.expansionFraction.value },
                             lyricsFractionProvider = motionScope.lyricsFractionProvider,
                             queueFractionProvider = motionScope.queueFractionProvider,
+                            isPreparingLyricsProvider = motionScope.isPreparingLyricsProvider,
+                            isPreparingQueueProvider = motionScope.isPreparingQueueProvider,
                             playbackProgress = playbackProgress,
                             fullPlayerVisualState = motionScope.fullPlayerVisualState,
                             onAction = onAction,

@@ -144,6 +144,8 @@ class PlayerViewModel @Inject constructor(
         defaultDispatcher = defaultDispatcher,
     )
 
+    val parsedLyrics: StateFlow<ParsedLyricsState> = lyricsDelegate.parsedLyrics
+
     val progressTicker = ProgressTicker(
         coroutineScope = viewModelScope,
         audioPlayerProvider = { audioPlayer },
@@ -412,6 +414,7 @@ class PlayerViewModel @Inject constructor(
         }
 
         lyricsDelegate.cancelJobs()
+        lyricsDelegate.onTrackChanged(trackUrl)
 
         _uiState.update {
             it.copy(

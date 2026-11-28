@@ -1,5 +1,6 @@
 package moe.rukamori.archivetune.ui
 
+import androidx.compose.runtime.Immutable
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import kotlinx.coroutines.CancellationException
@@ -9,7 +10,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -28,6 +31,17 @@ import moe.rukamori.archivetune.ui.state.PlayerUiState
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
 
+@Immutable
+data class ParsedLyricsState(
+    val trackId: String = "",
+    val rawLyrics: String? = null,
+    val entries: List<LyricsEntry> = emptyList(),
+    val writers: List<String> = emptyList(),
+    val isSynced: Boolean = false,
+    val isTtmlFormat: Boolean = false,
+    val isParsing: Boolean = false,
+)
+
 class LyricsDelegate(
     private val coroutineScope: CoroutineScope,
     private val lyricsHelper: LyricsHelper,
@@ -45,10 +59,19 @@ class LyricsDelegate(
     private var romanizationJob: Job? = null
     private val lyricsFetchGeneration = AtomicLong(0)
 
+    private val _parsedLyrics = MutableStateFlow(ParsedLyricsState())
+    val parsedLyrics: StateFlow<ParsedLyricsState> = _parsedLyrics.asStateFlow()
+
     val currentGeneration: Long
         get() = lyricsFetchGeneration.get()
 
     fun nextGeneration(): Long = lyricsFetchGeneration.incrementAndGet()
+
+    fun onTrackChanged(trackId: String) {
+        if (_parsedLyrics.value.trackId != trackId) {
+            _parsedLyrics.value = ParsedLyricsState(trackId = trackId)
+        }
+    }
 
     fun cancelJobs() {
         lyricsFetchGeneration.incrementAndGet()
@@ -58,6 +81,7 @@ class LyricsDelegate(
 
     fun resetLyrics() {
         cancelJobs()
+        _parsedLyrics.value = ParsedLyricsState()
         updateUiState {
             it.copy(
                 lyricsList = emptyList(),
@@ -70,6 +94,7 @@ class LyricsDelegate(
     }
 
     fun deleteLyricsCache() {
+        _parsedLyrics.value = ParsedLyricsState(trackId = uiState.value.trackUrl)
         updateUiState {
             it.copy(lyricsList = emptyList(), currentLineIndex = -1, lyricsError = null)
         }
@@ -109,6 +134,11 @@ class LyricsDelegate(
         if (cached != null && cached.id.isNotEmpty() && cached.id != expectedMediaId) return
 
         if (cached == null || cached.lyrics == LYRICS_NOT_FOUND || cached.lyrics.isBlank()) {
+            _parsedLyrics.value = ParsedLyricsState(
+                trackId = expectedMediaId,
+                rawLyrics = cached?.lyrics,
+                isParsing = false,
+            )
             updateUiState { current ->
                 if (generation != lyricsFetchGeneration.get() || current.trackUrl != expectedMediaId) return@updateUiState current
                 current.copy(
@@ -122,12 +152,50 @@ class LyricsDelegate(
             return
         }
 
+        val raw = cached.lyrics
+        val alreadyParsed = _parsedLyrics.value.let {
+            it.trackId == expectedMediaId && it.rawLyrics == raw && !it.isParsing
+        }
+        if (!alreadyParsed) {
+            _parsedLyrics.value = if (_parsedLyrics.value.trackId == expectedMediaId) {
+                _parsedLyrics.value.copy(isParsing = true)
+            } else {
+                ParsedLyricsState(trackId = expectedMediaId, isParsing = true)
+            }
+        }
+
         val durationMs = audioPlayer?.duration?.takeIf { it > 0L && it != C.TIME_UNSET } ?: 0L
-        val parsedLines =
+        val (parsedLines, parsedState) =
             withContext(defaultDispatcher) {
-                parseLyrics(cached.lyrics, durationMs)
+                val lines = parseLyrics(raw, durationMs)
+                val state = if (alreadyParsed) {
+                    _parsedLyrics.value
+                } else {
+                    val isTtmlFormat = LrcParser.isTtml(raw)
+                    val isLineSynced = LrcParser.isLineSyncedLrc(raw)
+                    val entries = when {
+                        isTtmlFormat -> LrcParser.parseTtml(raw)
+                        isLineSynced -> LrcParser.parseLyrics(raw)
+                        else -> raw.lines().filter { it.isNotBlank() }.map { LyricsEntry(time = -1L, text = it.trim()) }
+                    }
+                    val writers = LrcParser.parseSongwriters(raw)
+                    ParsedLyricsState(
+                        trackId = expectedMediaId,
+                        rawLyrics = raw,
+                        entries = entries,
+                        writers = writers,
+                        isSynced = isLineSynced || isTtmlFormat,
+                        isTtmlFormat = isTtmlFormat,
+                        isParsing = false,
+                    )
+                }
+                lines to state
             }
         if (generation != lyricsFetchGeneration.get() || uiState.value.trackUrl != expectedMediaId) return
+
+        if (!alreadyParsed) {
+            _parsedLyrics.value = parsedState
+        }
 
         val isSynced = parsedLines.any { line -> line.time > 0 }
         startRomanizationJob(parsedLines, generation)
