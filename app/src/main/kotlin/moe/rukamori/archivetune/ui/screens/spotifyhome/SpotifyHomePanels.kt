@@ -91,7 +91,10 @@ internal fun SpotifyRecentPanel(
     onPlaylistClick: (SpotifyRecentItem.Playlist) -> Unit,
     onAlbumClick: (SpotifyRecentItem.Album) -> Unit,
     onArtistClick: (SpotifyArtist) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onPlaylistLongClick: ((SpotifyRecentItem.Playlist) -> Unit)? = null,
+    onAlbumLongClick: ((SpotifyRecentItem.Album) -> Unit)? = null,
+    onArtistLongClick: ((SpotifyArtist) -> Unit)? = null,
 ) {
     Column(modifier = modifier) {
         if (recentItems.isNotEmpty()) {
@@ -109,6 +112,7 @@ internal fun SpotifyRecentPanel(
                             title = item.title,
                             imageUrl = item.thumbnailUrl,
                             onClick = { onPlaylistClick(item) },
+                            onLongClick = onPlaylistLongClick?.let { cb -> { cb(item) } },
                             isArtist = false,
                             transformKey = "playlist-${item.id}",
                         )
@@ -118,6 +122,7 @@ internal fun SpotifyRecentPanel(
                             title = item.title,
                             imageUrl = item.thumbnailUrl,
                             onClick = { onAlbumClick(item) },
+                            onLongClick = onAlbumLongClick?.let { cb -> { cb(item) } },
                             isArtist = false,
                             transformKey = "album-${item.id}",
                         )
@@ -143,6 +148,7 @@ internal fun SpotifyRecentPanel(
                     title = artist.name,
                     imageUrl = thumbnail,
                     onClick = { onArtistClick(artist) },
+                    onLongClick = onArtistLongClick?.let { cb -> { cb(artist) } },
                     isArtist = true,
                     transformKey = "artist-${artist.id}",
                 )

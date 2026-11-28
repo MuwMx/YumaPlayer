@@ -88,6 +88,7 @@ internal fun SpotifyQuickGridCell(
     onClick: () -> Unit,
     isArtist: Boolean,
     transformKey: String? = null,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -111,7 +112,10 @@ internal fun SpotifyQuickGridCell(
                 cornerRadius = SettingsDimensions.BadgeCornerRadius,
                 coverUrl = imageUrl,
             )
-            .yumaClickable(onClick = onClick)
+            .yumaClickable(
+                onLongClick = onLongClick,
+                onClick = onClick,
+            )
             .clip(cardShape)
             .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.7f))
             .glassBorder(shape = cardShape, strokeWidth = SettingsDimensions.GlassBorderThickness)

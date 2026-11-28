@@ -47,8 +47,11 @@ import moe.rukamori.archivetune.spotify.toPlaceholderMetadata
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
 import moe.rukamori.archivetune.ui.component.ExpressivePullToRefreshBox
 import moe.rukamori.archivetune.ui.component.LibraryEmptyState
+import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.SpotifyLibraryPlaylistListItem
 import moe.rukamori.archivetune.ui.component.SpotifyLikedSongsListCard
+import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
+import moe.rukamori.archivetune.ui.menu.SpotifyPlaylistMenu
 import moe.rukamori.archivetune.ui.screens.settings.SpotifyLoginFallback
 import moe.rukamori.archivetune.ui.screens.settings.SpotifyLoginSheet
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
@@ -64,6 +67,8 @@ fun LibrarySpotifyPlaylistsScreen(
     val context = LocalContext.current
     val playerConnection = LocalPlayerConnection.current
     val coroutineScope = rememberCoroutineScope()
+    val menuState = LocalMenuState.current
+    val haptics = rememberYumaHaptics()
     val playlists by viewModel.sortedPlaylists.collectAsStateWithLifecycle()
     val sortType by viewModel.sortType.collectAsStateWithLifecycle()
     val sortDescending by viewModel.sortDescending.collectAsStateWithLifecycle()
@@ -177,6 +182,17 @@ fun LibrarySpotifyPlaylistsScreen(
                             SpotifyLibraryPlaylistGridCard(
                                 playlist = playlist,
                                 onClick = { navController.navigate("spotify_playlist/${playlist.id}") },
+                                onLongClick = {
+                                    haptics.longPress()
+                                    menuState.show {
+                                        SpotifyPlaylistMenu(
+                                            playlist = playlist,
+                                            navController = navController,
+                                            onOpen = { navController.navigate("spotify_playlist/${playlist.id}") },
+                                            onDismiss = menuState::dismiss,
+                                        )
+                                    }
+                                },
                                 onPlay = { playPlaylist(playlist) },
                             )
                         }
@@ -221,6 +237,17 @@ fun LibrarySpotifyPlaylistsScreen(
                                 position = YumaSegmentPosition.Single,
                                 navController = navController,
                                 onPlay = { playPlaylist(playlist) },
+                                onLongClick = {
+                                    haptics.longPress()
+                                    menuState.show {
+                                        SpotifyPlaylistMenu(
+                                            playlist = playlist,
+                                            navController = navController,
+                                            onOpen = { navController.navigate("spotify_playlist/${playlist.id}") },
+                                            onDismiss = menuState::dismiss,
+                                        )
+                                    }
+                                },
                             )
                         }
                     }

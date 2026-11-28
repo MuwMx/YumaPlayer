@@ -6,7 +6,6 @@
 
 package moe.rukamori.archivetune.ui.screens.playlist.spotify
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -17,6 +16,7 @@ import moe.rukamori.archivetune.models.MediaMetadata
 import moe.rukamori.archivetune.spotify.models.SpotifyTrack
 import moe.rukamori.archivetune.ui.component.SpotifyTrackListItem
 import moe.rukamori.archivetune.ui.screens.playlist.isResolvedAs
+import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.utils.isTrackLiked
 
 @Composable
@@ -26,6 +26,7 @@ internal fun SpotifyPlaylistTrackRow(
     isPlaying: Boolean,
     isLiked: Boolean = false,
     onToggleLike: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -38,7 +39,10 @@ internal fun SpotifyPlaylistTrackRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clickable(onClick = onClick),
+                .yumaClickable(
+                    onLongClick = onLongClick,
+                    onClick = onClick,
+                ),
     )
 }
 
@@ -48,6 +52,7 @@ internal fun LazyListScope.spotifyPlaylistTrackRows(
     isPlaying: Boolean,
     likedKeys: Set<String> = emptySet(),
     onToggleLike: ((SpotifyTrack) -> Unit)? = null,
+    onTrackLongClick: ((SpotifyTrack) -> Unit)? = null,
     onTrackClick: (track: SpotifyTrack, index: Int, isActive: Boolean) -> Unit,
 ) {
     itemsIndexed(
@@ -67,6 +72,7 @@ internal fun LazyListScope.spotifyPlaylistTrackRows(
             isPlaying = isPlaying,
             isLiked = isLiked,
             onToggleLike = onToggleLike?.let { toggle -> { toggle(track) } },
+            onLongClick = onTrackLongClick?.let { cb -> { cb(track) } },
             onClick = {
                 onTrackClick(track, index, trackIsActive)
             },

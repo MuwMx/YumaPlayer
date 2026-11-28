@@ -64,6 +64,7 @@ fun SpotifyLibraryPlaylistListItem(
     onPlay: () -> Unit,
     modifier: Modifier = Modifier,
     position: YumaSegmentPosition = YumaSegmentPosition.Single,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val thumbnailUrl = remember(playlist) { SpotifyMapper.getPlaylistThumbnail(playlist) }
     val yumaColors = LocalYumaColors.current
@@ -79,6 +80,7 @@ fun SpotifyLibraryPlaylistListItem(
                 )
                 .yumaClickable(
                     pressedScale = SettingsAnimations.PressScale,
+                    onLongClick = onLongClick,
                     onClick = { navController.navigate("spotify_playlist/${playlist.id}") },
                 )
                 .yumaGlassCard(

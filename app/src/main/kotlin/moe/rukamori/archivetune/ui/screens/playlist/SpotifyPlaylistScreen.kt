@@ -84,11 +84,14 @@ import moe.rukamori.archivetune.ui.component.DraggableScrollbar
 import moe.rukamori.archivetune.ui.component.ExpressivePullToRefreshBox
 import moe.rukamori.archivetune.ui.component.IconButton
 import moe.rukamori.archivetune.ui.component.ImmersiveArtworkTokens
+import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.ProvideArtworkSurface
 import moe.rukamori.archivetune.ui.component.YumaEmptyState
 import moe.rukamori.archivetune.ui.component.YumaMood
 import moe.rukamori.archivetune.ui.component.artworkBackground
 import moe.rukamori.archivetune.ui.component.rememberArtworkBackground
+import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
+import moe.rukamori.archivetune.ui.menu.SpotifyTrackMenu
 import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
 import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
 import moe.rukamori.archivetune.ui.menu.PlaylistCopyDialog
@@ -115,6 +118,8 @@ fun SpotifyPlaylistScreen(
         database?.likedSpotifyTrackKeys()?.map { it.toSet() } ?: kotlinx.coroutines.flow.flowOf(emptySet())
     }.collectAsStateWithLifecycle(initialValue = emptySet())
     val scope = rememberCoroutineScope()
+    val menuState = LocalMenuState.current
+    val haptics = rememberYumaHaptics()
     val isPlaying by playerConnection?.isPlaying?.collectAsStateWithLifecycle()
         ?: remember { mutableStateOf(false) }
     val mediaMetadata by playerConnection?.mediaMetadata?.collectAsStateWithLifecycle()
@@ -297,6 +302,24 @@ fun SpotifyPlaylistScreen(
                         }
                     }
                 } else null,
+                onTrackLongClick = { track ->
+                    haptics.longPress()
+                    menuState.show {
+                        SpotifyTrackMenu(
+                            track = track,
+                            navController = navController,
+                            onPlay = {
+                                val startIndex =
+                                    tracks
+                                        .indexOfFirst { item -> item.id == track.id }
+                                        .takeIf { itemIndex -> itemIndex >= 0 }
+                                        ?: 0
+                                playPlaylist(startIndex = startIndex)
+                            },
+                            onDismiss = menuState::dismiss,
+                        )
+                    }
+                },
                 onTrackClick = { track, index, trackIsActive ->
                     if (trackIsActive) {
                         playerConnection?.player?.togglePlayPause()

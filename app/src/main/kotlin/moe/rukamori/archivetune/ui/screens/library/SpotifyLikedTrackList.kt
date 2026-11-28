@@ -6,7 +6,6 @@
 
 package moe.rukamori.archivetune.ui.screens.library
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,6 +29,7 @@ import moe.rukamori.archivetune.spotify.models.SpotifyTrack
 import moe.rukamori.archivetune.ui.component.LibraryEmptyState
 import moe.rukamori.archivetune.ui.component.SpotifyTrackListItem
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.utils.isTrackLiked
 import kotlin.math.abs
 
@@ -45,6 +45,7 @@ fun LazyListScope.spotifyLikedTrackList(
     isPlaying: Boolean,
     likedKeys: Set<String> = emptySet(),
     onToggleLike: ((SpotifyTrack) -> Unit)? = null,
+    onTrackLongClick: ((SpotifyTrack) -> Unit)? = null,
     onTrackClick: (track: SpotifyTrack, index: Int, isResolved: Boolean) -> Unit,
 ) {
     if (isLoading && tracksIsEmpty) {
@@ -117,9 +118,13 @@ fun LazyListScope.spotifyLikedTrackList(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clickable(enabled = resolvingTrackId == null || trackIsActive) {
-                        onTrackClick(track, index, trackIsActive)
-                    },
+                    .yumaClickable(
+                        enabled = resolvingTrackId == null || trackIsActive,
+                        onLongClick = onTrackLongClick?.let { cb -> { cb(track) } },
+                        onClick = {
+                            onTrackClick(track, index, trackIsActive)
+                        },
+                    ),
         )
     }
 }

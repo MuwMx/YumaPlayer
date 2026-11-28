@@ -71,13 +71,17 @@ import moe.rukamori.archivetune.utils.isTrackLiked
 import moe.rukamori.archivetune.ui.component.ExpressivePullToRefreshBox
 import moe.rukamori.archivetune.ui.component.IconButton
 import moe.rukamori.archivetune.ui.component.ImmersiveArtworkTokens
+import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.ProvideArtworkSurface
 import moe.rukamori.archivetune.ui.component.SpotifyTrackListItem
 import moe.rukamori.archivetune.ui.component.artworkBackground
 import moe.rukamori.archivetune.ui.component.rememberArtworkBackground
+import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
+import moe.rukamori.archivetune.ui.menu.SpotifyTrackMenu
 import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
 import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
 import moe.rukamori.archivetune.ui.screens.playlist.isResolvedAs
+import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.ui.utils.backToMain
 import moe.rukamori.archivetune.utils.rememberPreference
 import moe.rukamori.archivetune.spotify.SpotifyAlbumUiState
@@ -100,6 +104,8 @@ fun SpotifyAlbumScreen(
     val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
     val (disableBlur) = rememberPreference(DisableBlurKey, false)
     val coroutineScope = rememberCoroutineScope()
+    val menuState = LocalMenuState.current
+    val haptics = rememberYumaHaptics()
     val lazyListState = rememberLazyListState()
     val hazeState = remember { HazeState() }
     val systemBarsTopPadding = WindowInsets.systemBars.asPaddingValues().calculateTopPadding()
@@ -244,13 +250,29 @@ fun SpotifyAlbumScreen(
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
-                                        .clickable(enabled = resolvingTrackId == null || isActive) {
-                                            if (isActive) {
-                                                playerConnection.player.togglePlayPause()
-                                            } else {
-                                                playTracks(state.tracks, startIndex = index, shuffled = false)
-                                            }
-                                        },
+                                        .yumaClickable(
+                                            enabled = resolvingTrackId == null || isActive,
+                                            onLongClick = {
+                                                haptics.longPress()
+                                                menuState.show {
+                                                    SpotifyTrackMenu(
+                                                        track = track,
+                                                        navController = navController,
+                                                        onPlay = {
+                                                            playTracks(state.tracks, startIndex = index, shuffled = false)
+                                                        },
+                                                        onDismiss = menuState::dismiss,
+                                                    )
+                                                }
+                                            },
+                                            onClick = {
+                                                if (isActive) {
+                                                    playerConnection.player.togglePlayPause()
+                                                } else {
+                                                    playTracks(state.tracks, startIndex = index, shuffled = false)
+                                                }
+                                            },
+                                        ),
                             )
                         }
                     }

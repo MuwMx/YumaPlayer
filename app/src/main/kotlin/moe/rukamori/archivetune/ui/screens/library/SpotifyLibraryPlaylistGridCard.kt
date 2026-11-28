@@ -52,6 +52,7 @@ fun SpotifyLibraryPlaylistGridCard(
     onClick: () -> Unit,
     onPlay: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val yumaColors = LocalYumaColors.current
     val thumbnailUrl = remember(playlist) { SpotifyMapper.getPlaylistThumbnail(playlist) }
@@ -67,6 +68,7 @@ fun SpotifyLibraryPlaylistGridCard(
                 )
                 .yumaClickable(
                     pressedScale = SettingsAnimations.PressScale,
+                    onLongClick = onLongClick,
                     onClick = onClick,
                 )
                 .yumaGlassCard(

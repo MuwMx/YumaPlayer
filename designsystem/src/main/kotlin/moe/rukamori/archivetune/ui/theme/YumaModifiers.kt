@@ -178,22 +178,34 @@ fun Modifier.yumaGlassCard(
     topAlpha = topAlpha,
     bottomAlpha = bottomAlpha,
 )
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Modifier.yumaClickable(
     enabled: Boolean = true,
     pressedScale: Float = SettingsAnimations.PressScale,
+    onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit
 ): Modifier {
     val interactionSource = remember { MutableInteractionSource() }
     val disableAnimations = LocalDisableAnimations.current
 
     if (disableAnimations || !enabled) {
-        return this.clickable(
-            interactionSource = interactionSource,
-            indication = null,
-            enabled = enabled,
-            onClick = onClick
-        )
+        return if (onLongClick != null) {
+            this.combinedClickable(
+                interactionSource = interactionSource,
+                indication = null,
+                enabled = enabled,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            )
+        } else {
+            this.clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                enabled = enabled,
+                onClick = onClick
+            )
+        }
     }
 
     val isPressedState = interactionSource.collectIsPressedAsState()
@@ -207,17 +219,27 @@ fun Modifier.yumaClickable(
         label = "yumaClickScale",
     )
 
-    return this
-        .graphicsLayer {
-            scaleX = scale
-            scaleY = scale
-        }
-        .clickable(
+    val scaled = this.graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
+
+    return if (onLongClick != null) {
+        scaled.combinedClickable(
+            interactionSource = interactionSource,
+            indication = null,
+            enabled = true,
+            onClick = onClick,
+            onLongClick = onLongClick,
+        )
+    } else {
+        scaled.clickable(
             interactionSource = interactionSource,
             indication = null,
             enabled = true,
             onClick = onClick
         )
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
