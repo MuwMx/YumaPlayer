@@ -26,7 +26,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -69,6 +71,7 @@ object YumaSheetTokens {
     val HandleWidth = 40.dp
     val HandleHeight = 4.dp
     val HandleBottomPadding = 12.dp
+    val DismissExtraClearance = 24.dp
     const val ScrimMaxAlpha = 0.55f
     const val DismissDragFraction = 0.35f
     const val DismissVelocityPx = 1200f
@@ -96,6 +99,11 @@ fun YumaPopupSheet(
     if (!isMounted) return
 
     val scope = rememberCoroutineScope()
+
+    val density = LocalDensity.current
+    val navBarBottomPx = WindowInsets.navigationBars.getBottom(density).toFloat()
+    val extraClearancePx = with(density) { YumaSheetTokens.DismissExtraClearance.toPx() }
+
     var sheetHeightPx by remember { mutableFloatStateOf(0f) }
     var hasInitializedEnter by remember { mutableStateOf(false) }
     val offsetY = remember { Animatable(0f) }
@@ -122,16 +130,17 @@ fun YumaPopupSheet(
             dampingRatio = Spring.DampingRatioNoBouncy,
             stiffness = Spring.StiffnessMediumLow,
         )
+        val offscreenY = sheetHeightPx + navBarBottomPx + extraClearancePx
         if (visible) {
             if (sheetHeightPx <= 0f) return@LaunchedEffect
             if (!hasInitializedEnter) {
+                offsetY.snapTo(offscreenY)
                 hasInitializedEnter = true
-                offsetY.snapTo(sheetHeightPx)
             }
             offsetY.animateTo(0f, animSpec)
         } else {
             if (sheetHeightPx > 0f && hasInitializedEnter) {
-                offsetY.animateTo(sheetHeightPx, animSpec)
+                offsetY.animateTo(offscreenY, animSpec)
             }
             hasInitializedEnter = false
             isMounted = false
