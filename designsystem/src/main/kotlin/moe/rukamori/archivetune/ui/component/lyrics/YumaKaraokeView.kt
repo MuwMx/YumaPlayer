@@ -14,6 +14,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableDefaults
@@ -56,6 +57,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -222,7 +224,7 @@ fun YumaKaraokeView(
 
         val lineHeights = remember(preparedLines, minLineHeightPx) {
             FloatArray(preparedLines.size) { i ->
-                max(preparedLines[i].totalHeightPx, minLineHeightPx)
+                max(preparedLines[i].baseHeightPx, minLineHeightPx)
             }
         }
         val firstLineHeight = lineHeights.firstOrNull() ?: 0f
@@ -365,9 +367,11 @@ fun YumaKaraokeView(
         val visibleLineRange by remember(
             lineTops,
             lineHeights,
+            preparedLines,
             viewportHeightPx,
             cullMarginPx,
             motion,
+            tokens,
         ) {
             derivedStateOf {
                 if (lineTops.isEmpty()) {
@@ -376,9 +380,11 @@ fun YumaKaraokeView(
                     scrollAnimVersion.intValue
                     val frameNanos = animFrameState.longValue
                     val nowNanos = if (frameNanos != 0L) frameNanos else System.nanoTime()
+                    val tSec = positionMsProvider() / 1000.0
                     val currentScroll = scrollTop
                     val minVisY = -cullMarginPx
                     val maxVisY = viewportHeightPx + cullMarginPx
+                    var bgShiftAbove = 0f
                     var first = -1
                     var last = -1
                     for (i in lineTops.indices) {
@@ -387,12 +393,19 @@ fun YumaKaraokeView(
                         } else {
                             computeStaggerDy(i, nowNanos, scrollAnims, motion)
                         }
-                        val visualTop = lineTops[i] - currentScroll + dy
-                        val visualBottom = visualTop + lineHeights[i]
+                        val prepared = preparedLines[i]
+                        val bgExpand = if (prepared.bgBlockHeightPx > 0f) {
+                            prepared.bgBlockHeightPx * backgroundPhraseFactor(prepared.words, tSec, tokens)
+                        } else {
+                            0f
+                        }
+                        val visualTop = lineTops[i] - currentScroll + dy + bgShiftAbove
+                        val visualBottom = visualTop + lineHeights[i] + bgExpand
                         if (visualBottom >= minVisY && visualTop <= maxVisY) {
                             if (first == -1) first = i
                             last = i
                         }
+                        bgShiftAbove += bgExpand
                     }
                     if (first == -1) IntRange.EMPTY else first..last
                 }
@@ -405,8 +418,9 @@ fun YumaKaraokeView(
             footerHeightPx,
             viewportHeightPx,
             cullMarginPx,
-            preparedLines.size,
+            preparedLines,
             motion,
+            tokens,
         ) {
             derivedStateOf {
                 if (writersText.isEmpty()) {
@@ -415,12 +429,14 @@ fun YumaKaraokeView(
                     scrollAnimVersion.intValue
                     val frameNanos = animFrameState.longValue
                     val nowNanos = if (frameNanos != 0L) frameNanos else System.nanoTime()
+                    val tSec = positionMsProvider() / 1000.0
                     val dy = if (scrollAnims.isEmpty()) {
                         0f
                     } else {
                         computeStaggerDy(preparedLines.size, nowNanos, scrollAnims, motion)
                     }
-                    val visualTop = linesEndTop - scrollTop + dy
+                    val bgShiftAbove = computeBgShiftAbove(preparedLines.size, preparedLines, tSec, tokens)
+                    val visualTop = linesEndTop - scrollTop + dy + bgShiftAbove
                     val visualBottom = visualTop + footerHeightPx
                     visualBottom >= -cullMarginPx && visualTop <= viewportHeightPx + cullMarginPx
                 }
@@ -502,13 +518,14 @@ fun YumaKaraokeView(
                                 scaleX = scale
                                 scaleY = scale
                                 translationY = (lineTops[index] - scrollTop) +
-                                    computeStaggerDy(index, nowNanos, scrollAnims, motion)
+                                    computeStaggerDy(index, nowNanos, scrollAnims, motion) +
+                                    computeBgShiftAbove(index, preparedLines, tSec, tokens)
                                 this.transformOrigin = transformOrigin
                             }
                             .clip(MaterialTheme.shapes.medium)
                             .combinedClickable(
                                 interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
+                                indication = LocalIndication.current,
                                 enabled = !line.isInstrumental,
                                 onClick = {
                                     if (!line.isInstrumental && line.timeMs >= 0L) {
@@ -517,6 +534,24 @@ fun YumaKaraokeView(
                                     }
                                 },
                                 onLongClick = onLineLongPress?.let { handler -> { handler(line) } },
+                            )
+                            .then(
+                                if (prepared.bgBlockHeightPx > 0f) {
+                                    Modifier.layout { measurable, constraints ->
+                                        animFrameState.longValue
+                                        val tSec = positionMsProvider() / 1000.0
+                                        val bgFactor = backgroundPhraseFactor(prepared.words, tSec, tokens)
+                                        val targetH = (prepared.baseHeightPx + prepared.bgBlockHeightPx * bgFactor)
+                                            .roundToInt()
+                                            .coerceAtLeast(1)
+                                        val placeable = measurable.measure(constraints)
+                                        layout(placeable.width, targetH) {
+                                            placeable.placeRelative(0, 0)
+                                        }
+                                    }
+                                } else {
+                                    Modifier
+                                },
                             )
                             .padding(horizontal = visual.horizontalPaddingDp.dp)
                             .then(
@@ -558,8 +593,10 @@ fun YumaKaraokeView(
                             scrollAnimVersion.intValue
                             val frameNanos = animFrameState.longValue
                             val nowNanos = if (frameNanos != 0L) frameNanos else System.nanoTime()
+                            val tSec = positionMsProvider() / 1000.0
                             translationY = (linesEndTop - scrollTop) +
-                                computeStaggerDy(preparedLines.size, nowNanos, scrollAnims, motion)
+                                computeStaggerDy(preparedLines.size, nowNanos, scrollAnims, motion) +
+                                computeBgShiftAbove(preparedLines.size, preparedLines, tSec, tokens)
                         }
                         .padding(horizontal = visual.horizontalPaddingDp.dp, vertical = visual.footerVerticalPaddingDp.dp),
                 )
@@ -615,6 +652,23 @@ fun YumaKaraokeView(
             }
         }
     }
+}
+
+private fun computeBgShiftAbove(
+    index: Int,
+    preparedLines: List<PreparedLyricsLine>,
+    tSec: Double,
+    tokens: YumaLyricsTokens,
+): Float {
+    var shift = 0f
+    val limit = index.coerceAtMost(preparedLines.size)
+    for (j in 0 until limit) {
+        val line = preparedLines[j]
+        if (line.bgBlockHeightPx > 0f) {
+            shift += line.bgBlockHeightPx * backgroundPhraseFactor(line.words, tSec, tokens)
+        }
+    }
+    return shift
 }
 
 private fun pruneExpiredScrollAnims(

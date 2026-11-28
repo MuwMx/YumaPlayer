@@ -82,6 +82,8 @@ internal data class PreparedLyricsLine(
     val instrumentalX: Float,
     val instrumentalCenterY: Float,
     val instrumentalSizePx: Float,
+    val bgBlockHeightPx: Float = 0f,
+    val baseHeightPx: Float = totalHeightPx,
 )
 
 internal fun resolveEffectiveAlignment(
@@ -579,11 +581,6 @@ internal fun prepareLyricsLine(
 
     appendFlow(mainToks, mainStyle, fontSizePx, lineHeightPx)
 
-    if (bgToks.any { !it.isSpace }) {
-        curY += fontSizePx * visual.backgroundGapEm
-        appendFlow(bgToks, bgStyle, bgFontSizePx, lineHeightPx * visual.backgroundEm)
-    }
-
     val decos = ArrayList<PreparedDeco>()
     val decoGapPx = fontSizePx * visual.decoGapEm
 
@@ -612,30 +609,31 @@ internal fun prepareLyricsLine(
             constraints = Constraints(maxWidth = innerMaxW),
             layoutDirection = layoutDirection,
         )
-        val romanToks = if (line.romanizedWords.isNotEmpty()) {
-            line.romanizedWords.flatMap { w ->
+        val romanFlow = if (line.romanizedWords.isNotEmpty()) {
+            val romanLineHeightPx = romanFontSizePx * style.lineSpacingMultiplier
+            val romanToks = line.romanizedWords.flatMap { w ->
                 splitPartIntoTokens(w.text, w.startMs, w.endMs, isBackground = false)
             }
+            layoutTokenFlow(
+                toks = romanToks,
+                flowStyle = romanStyle,
+                flowFontPx = romanFontSizePx,
+                flowLineHeight = romanLineHeightPx,
+                maxFlowWidth = innerMaxW.toFloat(),
+                enableLetters = false,
+                baseWordIndex = 0,
+                baseGroupIndex = 0,
+                computeOffset = { minOutX, flowW ->
+                    val bW = flowW + padX * 2f + 2f
+                    val bX = computeAlignedRowShift(resolvedAlign, contentWidth, bW) + inset
+                    (bX + padX + 1f - minOutX) to (curY + padY + 1f)
+                },
+            )
         } else {
-            buildDecoTokens(line.romanizedText, line, timing.lineStaggerSec.toDouble())
+            null
         }
-        val romanFlow = layoutTokenFlow(
-            toks = romanToks,
-            flowStyle = romanStyle,
-            flowFontPx = romanFontSizePx,
-            flowLineHeight = romanLineHeightPx,
-            maxFlowWidth = innerMaxW.toFloat(),
-            enableLetters = motion.letterWave.enabled,
-            baseWordIndex = 0,
-            baseGroupIndex = 0,
-            computeOffset = { minOutX, flowW ->
-                val bW = flowW + padX * 2f + 2f
-                val bX = computeAlignedRowShift(resolvedAlign, contentWidth, bW) + inset
-                (bX + padX + 1f - minOutX) to (curY + padY + 1f)
-            },
-        )
-        val textW = if (romanFlow.words.isNotEmpty()) romanFlow.flowWidth else layout.size.width.toFloat()
-        val textH = if (romanFlow.words.isNotEmpty()) romanFlow.flowHeight else layout.size.height.toFloat()
+        val textW = if (romanFlow != null && romanFlow.words.isNotEmpty()) romanFlow.flowWidth else layout.size.width.toFloat()
+        val textH = if (romanFlow != null && romanFlow.words.isNotEmpty()) romanFlow.flowHeight else layout.size.height.toFloat()
         val boxW = textW + padX * 2f + 2f
         val boxH = textH + padY * 2f + 2f
         val boxX = computeAlignedRowShift(resolvedAlign, contentWidth, boxW) + inset
@@ -656,8 +654,8 @@ internal fun prepareLyricsLine(
                 isPill = visual.romanizationPill,
                 isRomanization = true,
                 pillRect = pillRect,
-                timedWords = romanFlow.words,
-                timedGroups = romanFlow.groups,
+                timedWords = romanFlow?.words ?: emptyList(),
+                timedGroups = romanFlow?.groups ?: emptyList(),
             ),
         )
         curY += boxH
@@ -667,7 +665,6 @@ internal fun prepareLyricsLine(
         curY += decoGapPx
         val transFontSizeSp = fontSizeSp * visual.translationScale
         val transFontSizePx = fontSizePx * visual.translationScale
-        val transLineHeightPx = transFontSizePx * style.lineSpacingMultiplier
         val transStyle = TextStyle(
             fontSize = transFontSizeSp.sp,
             lineHeight = (transFontSizeSp * style.lineSpacingMultiplier).sp,
@@ -686,20 +683,8 @@ internal fun prepareLyricsLine(
             constraints = Constraints(maxWidth = maxWInt),
             layoutDirection = layoutDirection,
         )
-        val transToks = buildDecoTokens(line.translationText, line, timing.lineStaggerSec.toDouble())
-        val transFlow = layoutTokenFlow(
-            toks = transToks,
-            flowStyle = transStyle,
-            flowFontPx = transFontSizePx,
-            flowLineHeight = transLineHeightPx,
-            maxFlowWidth = contentWidth,
-            enableLetters = motion.letterWave.enabled,
-            baseWordIndex = 0,
-            baseGroupIndex = 0,
-            computeOffset = { _, _ -> inset to curY },
-        )
-        val textW = if (transFlow.words.isNotEmpty()) transFlow.flowWidth else layout.size.width.toFloat()
-        val textH = if (transFlow.words.isNotEmpty()) transFlow.flowHeight else layout.size.height.toFloat()
+        val textW = layout.size.width.toFloat()
+        val textH = layout.size.height.toFloat()
         val boxX = computeAlignedRowShift(resolvedAlign, contentWidth, textW) + inset
         decos.add(
             PreparedDeco(
@@ -713,13 +698,22 @@ internal fun prepareLyricsLine(
                 isPill = false,
                 isRomanization = false,
                 pillRect = null,
-                timedWords = transFlow.words,
-                timedGroups = transFlow.groups,
+                timedWords = emptyList(),
+                timedGroups = emptyList(),
             ),
         )
         curY += textH
     }
 
+    var bgBlockHeightPx = 0f
+    if (bgToks.any { !it.isSpace }) {
+        val beforeBgY = curY
+        curY += fontSizePx * visual.backgroundGapEm
+        appendFlow(bgToks, bgStyle, bgFontSizePx, lineHeightPx * visual.backgroundEm)
+        bgBlockHeightPx = curY - beforeBgY
+    }
+
+    val totalHeightPx = curY + verticalPadPx
     return PreparedLyricsLine(
         lineIndex = lineIndex,
         startSec = startSec,
@@ -729,26 +723,14 @@ internal fun prepareLyricsLine(
         isRtl = lineRtl,
         fullWidthPx = safeFullWidth,
         contentWidthPx = contentWidth,
-        totalHeightPx = curY + verticalPadPx,
+        totalHeightPx = totalHeightPx,
         words = preparedWords,
         groups = preparedGroups,
         decos = decos,
         instrumentalX = 0f,
         instrumentalCenterY = 0f,
         instrumentalSizePx = 0f,
+        bgBlockHeightPx = bgBlockHeightPx,
+        baseHeightPx = totalHeightPx - bgBlockHeightPx,
     )
-}
-
-private fun buildDecoTokens(
-    text: String,
-    line: YumaLyricsLine,
-    staggerSec: Double,
-): List<YumaToken> {
-    if (line.words.isEmpty()) {
-        return buildLineSyncedParts(line.copy(text = text, words = emptyList()), staggerSec)
-            .flatMap { w -> splitPartIntoTokens(w.text, w.startMs, w.endMs, isBackground = false) }
-    }
-    val spanStartMs = line.words.first().startMs
-    val spanEndMs = line.words.last().endMs.coerceAtLeast(spanStartMs + 1L)
-    return splitPartIntoTokens(text, spanStartMs, spanEndMs, isBackground = false)
 }
