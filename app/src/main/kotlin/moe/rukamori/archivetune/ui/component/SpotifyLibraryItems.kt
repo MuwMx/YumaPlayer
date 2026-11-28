@@ -300,6 +300,7 @@ fun SpotifyTrackListItem(
     isActive: Boolean = false,
     isPlaying: Boolean = false,
     showSongIconPlaceholder: Boolean = true,
+    onMoreClick: (() -> Unit)? = null,
     trailingContent: @Composable RowScope.() -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -345,6 +346,14 @@ fun SpotifyTrackListItem(
                 }
             }
             trailingContent()
+            if (onMoreClick != null) {
+                IconButton(onClick = onMoreClick) {
+                    Icon(
+                        painter = painterResource(R.drawable.more_vert),
+                        contentDescription = null,
+                    )
+                }
+            }
         },
         modifier = modifier,
         isActive = isActive,

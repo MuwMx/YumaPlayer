@@ -61,6 +61,7 @@ import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.DisableBlurKey
+import moe.rukamori.archivetune.constants.SwipeToSongKey
 import moe.rukamori.archivetune.extensions.togglePlayPause
 import moe.rukamori.archivetune.spotify.SpotifyMapper
 import moe.rukamori.archivetune.spotify.SpotifyPlaybackResolver
@@ -74,10 +75,12 @@ import moe.rukamori.archivetune.ui.component.ImmersiveArtworkTokens
 import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.ProvideArtworkSurface
 import moe.rukamori.archivetune.ui.component.SpotifyTrackListItem
+import moe.rukamori.archivetune.ui.component.SwipeToSongBox
 import moe.rukamori.archivetune.ui.component.artworkBackground
 import moe.rukamori.archivetune.ui.component.rememberArtworkBackground
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.menu.SpotifyTrackMenu
+import moe.rukamori.archivetune.ui.menu.enqueueSpotifyTrack
 import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
 import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
 import moe.rukamori.archivetune.ui.screens.playlist.isResolvedAs
@@ -103,6 +106,7 @@ fun SpotifyAlbumScreen(
     val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
     val (disableBlur) = rememberPreference(DisableBlurKey, false)
+    val swipeEnabled by rememberPreference(SwipeToSongKey, defaultValue = false)
     val coroutineScope = rememberCoroutineScope()
     val menuState = LocalMenuState.current
     val haptics = rememberYumaHaptics()
@@ -231,49 +235,68 @@ fun SpotifyAlbumScreen(
                             val isActive = remember(track, mediaMetadata) { track.isResolvedAs(mediaMetadata) }
                             val isResolving = resolvingTrackId == track.id
                             val isLiked = remember(track, likedKeys) { likedKeys.isTrackLiked(track) }
-                            SpotifyTrackListItem(
-                                track = track,
-                                albumIndex = track.trackNumber ?: (index + 1),
-                                isActive = isActive || isResolving,
-                                isPlaying = isPlaying && !isResolving,
-                                isLiked = isLiked,
-                                onToggleLike = {
-                                    coroutineScope.launch(Dispatchers.IO) {
-                                        SpotifyLibraryMutations.toggleTrackLike(track, database, syncUtils)
-                                    }
-                                },
-                                trailingContent = {
-                                    if (isResolving) {
-                                        CircularWavyProgressIndicator(modifier = Modifier.size(24.dp))
-                                    }
-                                },
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .yumaClickable(
-                                            enabled = resolvingTrackId == null || isActive,
-                                            onLongClick = {
-                                                haptics.longPress()
-                                                menuState.show {
-                                                    SpotifyTrackMenu(
-                                                        track = track,
-                                                        navController = navController,
-                                                        onPlay = {
-                                                            playTracks(state.tracks, startIndex = index, shuffled = false)
-                                                        },
-                                                        onDismiss = menuState::dismiss,
-                                                    )
-                                                }
-                                            },
-                                            onClick = {
-                                                if (isActive) {
-                                                    playerConnection.player.togglePlayPause()
-                                                } else {
-                                                    playTracks(state.tracks, startIndex = index, shuffled = false)
-                                                }
-                                            },
-                                        ),
-                            )
+                            val openTrackMenu = {
+                                haptics.longPress()
+                                menuState.show {
+                                    SpotifyTrackMenu(
+                                        track = track,
+                                        navController = navController,
+                                        onPlay = {
+                                            playTracks(state.tracks, startIndex = index, shuffled = false)
+                                        },
+                                        onDismiss = menuState::dismiss,
+                                    )
+                                }
+                            }
+                            @Composable
+                            fun trackItem() {
+                                SpotifyTrackListItem(
+                                    track = track,
+                                    albumIndex = track.trackNumber ?: (index + 1),
+                                    isActive = isActive || isResolving,
+                                    isPlaying = isPlaying && !isResolving,
+                                    isLiked = isLiked,
+                                    onToggleLike = {
+                                        coroutineScope.launch(Dispatchers.IO) {
+                                            SpotifyLibraryMutations.toggleTrackLike(track, database, syncUtils)
+                                        }
+                                    },
+                                    onMoreClick = openTrackMenu,
+                                    trailingContent = {
+                                        if (isResolving) {
+                                            CircularWavyProgressIndicator(modifier = Modifier.size(24.dp))
+                                        }
+                                    },
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .yumaClickable(
+                                                enabled = resolvingTrackId == null || isActive,
+                                                onLongClick = openTrackMenu,
+                                                onClick = {
+                                                    if (isActive) {
+                                                        playerConnection.player.togglePlayPause()
+                                                    } else {
+                                                        playTracks(state.tracks, startIndex = index, shuffled = false)
+                                                    }
+                                                },
+                                            ),
+                                )
+                            }
+                            if (swipeEnabled) {
+                                SwipeToSongBox(
+                                    onPlayNext = {
+                                        enqueueSpotifyTrack(coroutineScope, track, database, playerConnection, playNext = true)
+                                    },
+                                    onAddToQueue = {
+                                        enqueueSpotifyTrack(coroutineScope, track, database, playerConnection, playNext = false)
+                                    },
+                                ) {
+                                    trackItem()
+                                }
+                            } else {
+                                trackItem()
+                            }
                         }
                     }
                 }

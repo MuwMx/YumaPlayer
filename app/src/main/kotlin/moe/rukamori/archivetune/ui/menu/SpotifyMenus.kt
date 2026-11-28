@@ -38,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -45,6 +46,9 @@ import kotlinx.coroutines.withContext
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.ListThumbnailSize
 import moe.rukamori.archivetune.constants.ThumbnailCornerRadius
+import moe.rukamori.archivetune.db.MusicDatabase
+import moe.rukamori.archivetune.playback.PlayerConnection
+import moe.rukamori.archivetune.playback.queues.YouTubeQueue
 import moe.rukamori.archivetune.spotify.SpotifyMapper
 import moe.rukamori.archivetune.spotify.SpotifyPageTargets
 import moe.rukamori.archivetune.spotify.SpotifyPlaybackResolver
@@ -57,15 +61,37 @@ import moe.rukamori.archivetune.spotify.sync.SpotifyLibraryMutations
 import moe.rukamori.archivetune.spotify.toPlaceholderId
 import moe.rukamori.archivetune.ui.component.ItemThumbnail
 import moe.rukamori.archivetune.ui.component.ListItem
+import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
 import moe.rukamori.archivetune.ui.component.NewAction
 import moe.rukamori.archivetune.ui.component.NewActionGrid
 import moe.rukamori.archivetune.ui.component.NewMenuItem
 import moe.rukamori.archivetune.ui.main.LocalDatabase
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
+import moe.rukamori.archivetune.ui.utils.ShowMediaInfoContent
 import moe.rukamori.archivetune.ui.utils.resize
 import moe.rukamori.archivetune.utils.isTrackLiked
 import moe.rukamori.archivetune.utils.joinByBullet
+
+internal fun enqueueSpotifyTrack(
+    scope: CoroutineScope,
+    track: SpotifyTrack,
+    database: MusicDatabase,
+    playerConnection: PlayerConnection?,
+    playNext: Boolean,
+) {
+    if (playerConnection == null) return
+    scope.launch {
+        val item = SpotifyPlaybackResolver.resolveToMediaItem(track, database) ?: return@launch
+        withContext(Dispatchers.Main) {
+            if (playNext) {
+                playerConnection.playNext(item)
+            } else {
+                playerConnection.addToQueue(item)
+            }
+        }
+    }
+}
 
 @Composable
 fun SpotifyTrackMenu(
@@ -75,6 +101,7 @@ fun SpotifyTrackMenu(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    val menuState = LocalMenuState.current
     val playerConnection = LocalPlayerConnection.current
     val database = playerConnection?.service?.database ?: LocalDatabase.current
     val syncUtils = playerConnection?.service?.syncUtils
@@ -161,14 +188,7 @@ fun SpotifyTrackMenu(
                                 text = stringResource(R.string.play_next),
                                 onClick = {
                                     onDismiss()
-                                    scope.launch {
-                                        val item = SpotifyPlaybackResolver.resolveToMediaItem(track, database)
-                                        if (item != null) {
-                                            withContext(Dispatchers.Main) {
-                                                playerConnection.playNext(item)
-                                            }
-                                        }
-                                    }
+                                    enqueueSpotifyTrack(scope, track, database, playerConnection, playNext = true)
                                 },
                             ),
                         )
@@ -178,11 +198,21 @@ fun SpotifyTrackMenu(
                                 text = stringResource(R.string.add_to_queue),
                                 onClick = {
                                     onDismiss()
+                                    enqueueSpotifyTrack(scope, track, database, playerConnection, playNext = false)
+                                },
+                            ),
+                        )
+                        add(
+                            NewAction(
+                                icon = { MenuActionIcon(R.drawable.radio) },
+                                text = stringResource(R.string.start_radio),
+                                onClick = {
+                                    onDismiss()
                                     scope.launch {
-                                        val item = SpotifyPlaybackResolver.resolveToMediaItem(track, database)
-                                        if (item != null) {
+                                        val meta = SpotifyPlaybackResolver.resolveToMetadata(track, database)
+                                        if (meta != null) {
                                             withContext(Dispatchers.Main) {
-                                                playerConnection.addToQueue(item)
+                                                playerConnection.playQueue(YouTubeQueue.radio(meta))
                                             }
                                         }
                                     }
@@ -202,6 +232,30 @@ fun SpotifyTrackMenu(
                             ),
                         )
                     }
+                    add(
+                        NewAction(
+                            icon = { MenuActionIcon(R.drawable.ic_about) },
+                            text = stringResource(R.string.details),
+                            onClick = {
+                                scope.launch {
+                                    val meta = SpotifyPlaybackResolver.resolveToMetadata(track, database)
+                                    withContext(Dispatchers.Main) {
+                                        if (meta != null) {
+                                            menuState.show {
+                                                ShowMediaInfoContent(
+                                                    videoId = meta.id,
+                                                    onDismiss = menuState::dismiss,
+                                                )
+                                            }
+                                        } else {
+                                            onDismiss()
+                                            Toast.makeText(context, R.string.page_not_found_on_youtube, Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                }
+                            },
+                        ),
+                    )
                 },
             )
         }

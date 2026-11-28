@@ -78,9 +78,9 @@ private val ButtonGlyphWidth = 18.dp
 private val ParticleWidth = 14.dp
 private const val ParticleCount = 8
 
-private const val TravelMs = 460
-private const val FloatMs = 640
-private const val HomeMs = 540
+private const val TravelMs = 270
+private const val FloatMs = 370
+private const val HomeMs = 310
 
 /** Shoots a touch past the centre and settles back: the flight in. */
 private val TravelEasing = CubicBezierEasing(0.3f, 1.22f, 0.5f, 1f)
@@ -259,15 +259,15 @@ private fun HeartFlight(
 
             // The thump: red, a beat bigger, a ring and a spray of little hearts.
             haptics.confirm()
-            launch { redness.animateTo(1f, tween(110)) }
-            launch { burst.animateTo(1f, tween(620, easing = LinearOutSlowInEasing)) }
-            scale.animateTo(1.32f, tween(110, easing = LinearOutSlowInEasing))
-            launch { scale.animateTo(1f, spring(dampingRatio = 0.3f, stiffness = 360f)) }
+            launch { redness.animateTo(1f, tween(65)) }
+            launch { burst.animateTo(1f, tween(360, easing = LinearOutSlowInEasing)) }
+            scale.animateTo(1.32f, tween(65, easing = LinearOutSlowInEasing))
+            launch { scale.animateTo(1f, spring(dampingRatio = 0.3f, stiffness = 620f)) }
 
             // Float: bobs and wobbles while the red drains back to white.
             launch {
-                delay(160)
-                redness.animateTo(0f, tween(520))
+                delay(95)
+                redness.animateTo(0f, tween(300))
             }
             float.animateTo(1f, tween(FloatMs, easing = LinearEasing))
 
@@ -276,8 +276,8 @@ private fun HeartFlight(
             haptics.segmentTick()
             bounceScope.launch {
                 state.landing.snapTo(1f)
-                state.landing.animateTo(1.3f, tween(90, easing = LinearOutSlowInEasing))
-                state.landing.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 520f))
+                state.landing.animateTo(1.3f, tween(55, easing = LinearOutSlowInEasing))
+                state.landing.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 880f))
             }
         }
         onDone()

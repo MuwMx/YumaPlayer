@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -35,6 +36,7 @@ import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.ui.scaffold.BindHeaderScroll
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.spotify.SectionType
+import moe.rukamori.archivetune.spotify.Spotify
 import moe.rukamori.archivetune.spotify.SpotifyHomeAction
 import moe.rukamori.archivetune.spotify.SpotifyHomeNavigationEvent
 import moe.rukamori.archivetune.spotify.SpotifyHomeScreenState
@@ -44,7 +46,11 @@ import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
 import moe.rukamori.archivetune.spotify.models.SpotifyImage
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistTracksRef
+import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import moe.rukamori.archivetune.spotify.spotifyAwareQueue
 import moe.rukamori.archivetune.spotify.sync.SpotifyLibraryMutations
+import moe.rukamori.archivetune.spotify.toPlaceholderMetadata
+import moe.rukamori.archivetune.utils.reportException
 import moe.rukamori.archivetune.ui.component.ExpressivePullToRefreshBox
 import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
@@ -83,6 +89,36 @@ fun SpotifyHomeScreen(
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val hazeState = LocalScaffoldHazeState.current
     val lazyListState = rememberLazyListState()
+    val onPlayAlbum: (SpotifyAlbum) -> Unit = { album ->
+        scope.launch {
+            Spotify.album(album.id)
+                .onSuccess { fullAlbum ->
+                    val items = fullAlbum.tracks?.items.orEmpty().mapNotNull { it.toPlaceholderMetadata() }
+                    if (items.isNotEmpty()) {
+                        playerConnection.playQueue(spotifyAwareQueue(fullAlbum.name, items))
+                    }
+                }
+                .onFailure { error ->
+                    if (error is CancellationException) throw error
+                    reportException(error)
+                }
+        }
+    }
+    val onPlayPlaylist: (SpotifyPlaylist) -> Unit = { playlist ->
+        scope.launch {
+            Spotify.playlistTracks(playlist.id)
+                .onSuccess { page ->
+                    val items = page.items.mapNotNull { it.track?.takeUnless(SpotifyTrack::isLocal)?.toPlaceholderMetadata() }
+                    if (items.isNotEmpty()) {
+                        playerConnection.playQueue(spotifyAwareQueue(playlist.name, items))
+                    }
+                }
+                .onFailure { error ->
+                    if (error is CancellationException) throw error
+                    reportException(error)
+                }
+        }
+    }
     BindHeaderScroll(
         connection = headerScrollConnection,
         lazyListState = lazyListState,
@@ -293,6 +329,7 @@ fun SpotifyHomeScreen(
                                         SpotifyAlbumSectionRow(
                                             albums = section.albums,
                                             onAlbumClick = { album -> navController.navigate("spotify_album/${album.id}") },
+                                            onPlayAlbum = onPlayAlbum,
                                             onAlbumLongClick = { album ->
                                                 haptics.longPress()
                                                 menuState.show {
@@ -313,6 +350,7 @@ fun SpotifyHomeScreen(
                                             onPlaylistClick = { playlist ->
                                                 navController.navigate("spotify_playlist/${playlist.id}")
                                             },
+                                            onPlayPlaylist = onPlayPlaylist,
                                             onPlaylistLongClick = { playlist ->
                                                 haptics.longPress()
                                                 menuState.show {

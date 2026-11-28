@@ -10,14 +10,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import moe.rukamori.archivetune.constants.SwipeToSongKey
 import moe.rukamori.archivetune.models.MediaMetadata
 import moe.rukamori.archivetune.spotify.models.SpotifyTrack
 import moe.rukamori.archivetune.ui.component.SpotifyTrackListItem
+import moe.rukamori.archivetune.ui.component.SwipeToSongBox
+import moe.rukamori.archivetune.ui.main.LocalDatabase
+import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
+import moe.rukamori.archivetune.ui.menu.enqueueSpotifyTrack
 import moe.rukamori.archivetune.ui.screens.playlist.isResolvedAs
 import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.utils.isTrackLiked
+import moe.rukamori.archivetune.utils.rememberPreference
 
 @Composable
 internal fun SpotifyPlaylistTrackRow(
@@ -30,20 +38,41 @@ internal fun SpotifyPlaylistTrackRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    SpotifyTrackListItem(
-        track = track,
-        isActive = isActive,
-        isPlaying = isPlaying,
-        isLiked = isLiked,
-        onToggleLike = onToggleLike,
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .yumaClickable(
-                    onLongClick = onLongClick,
-                    onClick = onClick,
-                ),
-    )
+    val swipeEnabled by rememberPreference(SwipeToSongKey, defaultValue = false)
+
+    @Composable
+    fun rowContent(rowModifier: Modifier) {
+        SpotifyTrackListItem(
+            track = track,
+            isActive = isActive,
+            isPlaying = isPlaying,
+            isLiked = isLiked,
+            onToggleLike = onToggleLike,
+            onMoreClick = onLongClick,
+            modifier =
+                rowModifier
+                    .fillMaxWidth()
+                    .yumaClickable(
+                        onLongClick = onLongClick,
+                        onClick = onClick,
+                    ),
+        )
+    }
+
+    if (swipeEnabled) {
+        val playerConnection = LocalPlayerConnection.current
+        val database = playerConnection?.service?.database ?: LocalDatabase.current
+        val scope = rememberCoroutineScope()
+        SwipeToSongBox(
+            modifier = modifier,
+            onPlayNext = { enqueueSpotifyTrack(scope, track, database, playerConnection, playNext = true) },
+            onAddToQueue = { enqueueSpotifyTrack(scope, track, database, playerConnection, playNext = false) },
+        ) {
+            rowContent(Modifier)
+        }
+    } else {
+        rowContent(modifier)
+    }
 }
 
 internal fun LazyListScope.spotifyPlaylistTrackRows(

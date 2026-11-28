@@ -59,8 +59,25 @@ fun SwipeToSongBox(
     contentBackgroundColor: Color? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val ctx = LocalContext.current
     val player = LocalPlayerConnection.current
+    SwipeToSongBox(
+        modifier = modifier,
+        onPlayNext = { player?.playNext(listOf(mediaItem)) },
+        onAddToQueue = { player?.addToQueue(listOf(mediaItem)) },
+        contentBackgroundColor = contentBackgroundColor,
+        content = content,
+    )
+}
+
+@Composable
+fun SwipeToSongBox(
+    modifier: Modifier = Modifier,
+    onPlayNext: () -> Unit,
+    onAddToQueue: () -> Unit,
+    contentBackgroundColor: Color? = null,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val offset = remember { mutableStateOf(0f) }
     val threshold = 300f
@@ -81,13 +98,13 @@ fun SwipeToSongBox(
                     onDragStopped = {
                         when {
                             offset.value >= threshold -> {
-                                player?.playNext(listOf(mediaItem))
+                                onPlayNext()
                                 Toast.makeText(ctx, R.string.play_next, Toast.LENGTH_SHORT).show()
                                 reset(offset, scope)
                             }
 
                             offset.value <= -threshold -> {
-                                player?.addToQueue(listOf(mediaItem))
+                                onAddToQueue()
                                 Toast.makeText(ctx, R.string.add_to_queue, Toast.LENGTH_SHORT).show()
                                 reset(offset, scope)
                             }

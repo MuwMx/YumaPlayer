@@ -9,7 +9,10 @@ package moe.rukamori.archivetune.ui.screens.playlist
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import moe.rukamori.archivetune.innertube.models.SongItem
 import moe.rukamori.archivetune.download.DownloadUtil
 
@@ -19,20 +22,24 @@ fun OnlinePlaylistContinuationEffect(
     songsCount: Int,
     onLoadMore: () -> Unit,
 ) {
+    val currentSongsCount by rememberUpdatedState(songsCount)
+    val currentOnLoadMore by rememberUpdatedState(onLoadMore)
     LaunchedEffect(lazyListState) {
         snapshotFlow {
             lazyListState.layoutInfo.visibleItemsInfo
                 .lastOrNull()
-                ?.index
-        }.collect { lastVisibleIndex ->
-            if (
-                songsCount >= 5 &&
-                lastVisibleIndex != null &&
-                lastVisibleIndex >= songsCount - 5
-            ) {
-                onLoadMore()
-            }
+                ?.index to currentSongsCount
         }
+            .distinctUntilChanged()
+            .collect { (lastVisibleIndex, count) ->
+                if (
+                    count >= 5 &&
+                    lastVisibleIndex != null &&
+                    lastVisibleIndex >= count - 5
+                ) {
+                    currentOnLoadMore()
+                }
+            }
     }
 }
 

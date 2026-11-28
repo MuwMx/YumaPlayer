@@ -103,14 +103,16 @@ internal fun SpotifyTrackSectionRow(
                     .width(horizontalItemWidth),
             ) {
                 val isLiked = remember(track, likedKeys) { likedKeys.isTrackLiked(track) }
+                val openTrackMenu = onTrackLongClick?.let { cb -> { cb(track) } }
                 SpotifyTrackListItem(
                     track = track,
                     isLiked = isLiked,
                     onToggleLike = onToggleLike?.let { toggle -> { toggle(track) } },
+                    onMoreClick = openTrackMenu,
                     modifier = Modifier
                         .fillMaxWidth()
                         .yumaClickable(
-                            onLongClick = onTrackLongClick?.let { cb -> { cb(track) } },
+                            onLongClick = openTrackMenu,
                             onClick = { onTrackClick(track) },
                         ),
                 )
@@ -180,6 +182,7 @@ internal fun SpotifyArtistSectionRow(
 internal fun SpotifyAlbumSectionRow(
     albums: List<SpotifyAlbum>,
     onAlbumClick: (SpotifyAlbum) -> Unit,
+    onPlayAlbum: (SpotifyAlbum) -> Unit,
     modifier: Modifier = Modifier,
     onAlbumLongClick: ((SpotifyAlbum) -> Unit)? = null,
 ) {
@@ -207,6 +210,7 @@ internal fun SpotifyAlbumSectionRow(
                 isActive = false,
                 isPlaying = false,
                 fillMaxWidth = true,
+                onPlayClick = { onPlayAlbum(album) },
                 modifier = Modifier
                     .width(150.dp)
                     .containerTransformSource(
@@ -227,6 +231,7 @@ internal fun SpotifyAlbumSectionRow(
 internal fun SpotifyPlaylistSectionRow(
     playlists: List<SpotifyPlaylist>,
     onPlaylistClick: (SpotifyPlaylist) -> Unit,
+    onPlayPlaylist: (SpotifyPlaylist) -> Unit,
     modifier: Modifier = Modifier,
     onPlaylistLongClick: ((SpotifyPlaylist) -> Unit)? = null,
 ) {
@@ -257,6 +262,7 @@ internal fun SpotifyPlaylistSectionRow(
                 isActive = false,
                 isPlaying = false,
                 fillMaxWidth = true,
+                onPlayClick = { onPlayPlaylist(playlist) },
                 modifier = Modifier
                     .width(150.dp)
                     .containerTransformSource(
