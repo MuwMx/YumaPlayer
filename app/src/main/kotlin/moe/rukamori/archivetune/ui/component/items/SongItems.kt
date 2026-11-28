@@ -47,8 +47,7 @@ import moe.rukamori.archivetune.innertube.models.SongItem
 import moe.rukamori.archivetune.innertube.models.YTItem
 import moe.rukamori.archivetune.models.MediaMetadata
 import moe.rukamori.archivetune.playback.queues.LocalAlbumRadio
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.glassBorder
+import moe.rukamori.archivetune.ui.theme.coverBorder
 import moe.rukamori.archivetune.ui.utils.resize
 import moe.rukamori.archivetune.utils.joinByBullet
 import moe.rukamori.archivetune.utils.makeTimeString
@@ -212,12 +211,7 @@ fun SongGridItem(
             modifier =
                 Modifier
                     .size(thumbnailHeight)
-                    .glassBorder(
-                        shape = shape,
-                        strokeWidth = SettingsDimensions.CoverBorderThickness,
-                        topAlpha = SettingsDimensions.CoverBorderTopAlpha,
-                        bottomAlpha = SettingsDimensions.CoverBorderBottomAlpha,
-                    ),
+                    .coverBorder(shape = shape),
         )
         if (!isActive) {
             OverlayPlayButton(
@@ -439,13 +433,8 @@ fun YouTubeGridItem(
             shape = shape,
             thumbnailRatio = thumbnailRatio,
             modifier =
-                if (item !is ArtistItem && thumbnailRatio == 1f) {
-                    Modifier.glassBorder(
-                        shape = shape,
-                        strokeWidth = SettingsDimensions.CoverBorderThickness,
-                        topAlpha = SettingsDimensions.CoverBorderTopAlpha,
-                        bottomAlpha = SettingsDimensions.CoverBorderBottomAlpha,
-                    )
+                if (thumbnailRatio == 1f) {
+                    Modifier.coverBorder(shape = shape)
                 } else {
                     Modifier
                 },

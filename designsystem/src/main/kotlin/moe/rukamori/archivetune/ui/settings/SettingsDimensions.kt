@@ -128,9 +128,8 @@ object SettingsDimensions {
     // -- Yuma glass preferences --------------------------------------------
     val GlassCornerRadius = 18.dp
     val GlassBorderThickness = 0.dp
-    val CoverBorderThickness = 0.75.dp
-    const val CoverBorderTopAlpha = 0.14f
-    const val CoverBorderBottomAlpha = 0.05f
+    val CoverBorderThickness = 1.dp
+    const val CoverBorderAlpha = 0.14f
     val GlassStartColor = Color(0x1AFFFFFF)
     val GlassEndColor = Color(0x08FFFFFF)
     const val ExpansionThresholdFraction = 0.15f

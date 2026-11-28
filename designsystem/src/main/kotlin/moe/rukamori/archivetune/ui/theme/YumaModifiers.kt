@@ -112,6 +112,16 @@ fun Modifier.glassBorder(
     bottomColor = Color.Black
 )
 
+fun Modifier.coverBorder(
+    shape: Shape,
+    strokeWidth: Dp = SettingsDimensions.CoverBorderThickness,
+    alpha: Float = SettingsDimensions.CoverBorderAlpha,
+): Modifier = border(
+    width = strokeWidth,
+    color = Color.White.copy(alpha = alpha),
+    shape = shape,
+)
+
 @Composable
 fun Modifier.pseudoGlass(
     shape: Shape = RoundedCornerShape(SettingsDimensions.GlassCornerRadius),

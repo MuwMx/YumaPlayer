@@ -52,6 +52,7 @@ import moe.rukamori.archivetune.utils.isTrackLiked
 import moe.rukamori.archivetune.ui.component.SpotifyTrackListItem
 import moe.rukamori.archivetune.ui.component.YouTubeGridItem
 import moe.rukamori.archivetune.ui.navigation.containerTransformSource
+import moe.rukamori.archivetune.ui.theme.coverBorder
 import moe.rukamori.archivetune.ui.theme.yumaClickable
 
 @Composable
@@ -162,7 +163,8 @@ internal fun SpotifyArtistSectionRow(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(140.dp)
-                        .clip(CircleShape),
+                        .clip(CircleShape)
+                        .coverBorder(shape = CircleShape),
                 )
                 Text(
                     text = artist.name,
