@@ -1846,7 +1846,6 @@
     <string name="transitions_player_summary_crossmix">Кроссмикс</string>
     <string name="mixing">Микширование</string>
     <string name="signal_path_title">Аудиосигнальный путь</string>
-    <string name="signal_path_close">Закрыть</string>
     <string name="signal_path_stage_source">Источник</string>
     <string name="signal_path_stage_decoder">Декодер</string>
     <string name="signal_path_stage_resampler">Ресемплер</string>

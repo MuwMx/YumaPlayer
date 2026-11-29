@@ -43,8 +43,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,7 +61,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -83,6 +81,7 @@ import moe.rukamori.archivetune.playback.audio.AudioSignalPathState
 import moe.rukamori.archivetune.playback.audio.pass.AudioPass
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AudioSignalPathOverlay(
     visible: Boolean,
@@ -114,9 +113,11 @@ fun AudioSignalPathOverlay(
             )
         }
 
+        val motionScheme = MaterialTheme.motionScheme
         AnimatedVisibility(
             visible = visible,
-            enter = slideInVertically(tween(260)) { -it } + fadeIn(tween(220)),
+            enter = slideInVertically(animationSpec = motionScheme.defaultSpatialSpec()) { -it } +
+                fadeIn(animationSpec = motionScheme.defaultEffectsSpec()),
             exit = slideOutVertically(tween(200)) { -it } + fadeOut(tween(160)),
             modifier = Modifier.align(Alignment.TopCenter),
         ) {
@@ -239,48 +240,32 @@ private fun SignalPathSheetCard(
                 modifier = Modifier.weight(1f),
             )
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val badgeBg = if (isBitPerfect) {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.88f)
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.72f)
-                }
-                val badgeFg = if (isBitPerfect) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                }
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(SettingsDimensions.SegmentedBadgeCornerPercent))
-                        .background(badgeBg)
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                ) {
-                    Text(
-                        text = if (isBitPerfect) {
-                            stringResource(R.string.signal_path_bit_perfect)
-                        } else {
-                            formatOutputModeLabel(signalPath.output.passStatus)
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = badgeFg,
-                    )
-                }
-
-                Spacer(Modifier.width(4.dp))
-
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.size(32.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.close),
-                        contentDescription = stringResource(R.string.signal_path_close),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
+            val badgeBg = if (isBitPerfect) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.88f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.72f)
+            }
+            val badgeFg = if (isBitPerfect) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(SettingsDimensions.SegmentedBadgeCornerPercent))
+                    .background(badgeBg)
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+            ) {
+                Text(
+                    text = if (isBitPerfect) {
+                        stringResource(R.string.signal_path_bit_perfect)
+                    } else {
+                        formatOutputModeLabel(signalPath.output.passStatus)
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = badgeFg,
+                )
             }
         }
 

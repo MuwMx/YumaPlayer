@@ -1022,7 +1022,6 @@
     <string name="sort_z_to_a">Я → А</string>
     <string name="mixing">Мікшування</string>
     <string name="signal_path_title">Аудіосигнальний шлях</string>
-    <string name="signal_path_close">Закрити</string>
     <string name="signal_path_stage_source">Джерело</string>
     <string name="signal_path_stage_decoder">Декодер</string>
     <string name="signal_path_stage_resampler">Ресемплер</string>

@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.flow.StateFlow
+import moe.rukamori.archivetune.constants.BlurNavBarKey
+import moe.rukamori.archivetune.constants.DisableBlurKey
 import moe.rukamori.archivetune.constants.EnableHapticFeedbackKey
 import moe.rukamori.archivetune.playback.audio.AudioSignalPathState
 import moe.rukamori.archivetune.ui.component.LikeBurstOverlay
@@ -77,6 +79,8 @@ fun UnifiedPlayerSheetV2(
     val density = LocalDensity.current
     val view = LocalView.current
     val (hapticFeedbackEnabled) = rememberPreference(EnableHapticFeedbackKey, true)
+    val (blurNavBar) = rememberPreference(BlurNavBarKey, defaultValue = true)
+    val (disableBlur) = rememberPreference(DisableBlurKey, defaultValue = false)
 
     var isLyricsMenuVisible by remember { mutableStateOf(false) }
     var isQueueMenuVisible by remember { mutableStateOf(false) }
@@ -258,7 +262,7 @@ fun UnifiedPlayerSheetV2(
             signalPath = audioSignalPath,
             accentColor = Color(state.vibrantColor),
             hazeState = hazeState,
-            blurEnabled = state.isBlurBackgroundEnabled,
+            blurEnabled = blurNavBar && !disableBlur,
             blurRadius = blurRadius,
             onDismiss = { showSignalPathOverlay = false },
         )

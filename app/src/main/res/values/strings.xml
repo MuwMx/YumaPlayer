@@ -2340,7 +2340,6 @@
     <string name="duration_hours_minutes_seconds">%1$dh %2$dm %3$ds</string>
     <string name="mixing">Mixing</string>
     <string name="signal_path_title">Audio Signal Path</string>
-    <string name="signal_path_close">Close</string>
     <string name="signal_path_stage_source">Source</string>
     <string name="signal_path_stage_decoder">Decoder</string>
     <string name="signal_path_stage_resampler">Resampler</string>

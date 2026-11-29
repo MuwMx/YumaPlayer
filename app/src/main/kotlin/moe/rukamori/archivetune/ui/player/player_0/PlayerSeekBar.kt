@@ -211,9 +211,9 @@ fun PlayerSeekBar(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .clip(CircleShape)
                                     .yumaClickable(enabled = enabled, onClick = onBadgeClick)
-                                    .background(Color(0x1AFFFFFF))
+                                    .clip(CircleShape)
+                                    .background(Color(0x1AFFFFFF), CircleShape)
                                     .padding(horizontal = 8.dp, vertical = 2.dp),
                                 contentAlignment = Alignment.Center
                             ) {
