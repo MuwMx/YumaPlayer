@@ -23,6 +23,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import moe.rukamori.archivetune.playback.TransitionMarker
 import moe.rukamori.archivetune.playback.smart.TrackAnalyzer
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -77,7 +78,7 @@ class CrossmixDirector(
         fun learnedStartLatencyMs(): Double?
         fun onStartLatencyLearned(ms: Double)
         fun kickOffAnalysis(item: MediaItem) {}
-        fun onPlannedMarkerChanged(markerMs: Long?) {}
+        fun onPlannedMarkerChanged(marker: TransitionMarker?) {}
         fun fallbackDurationMs(): Long
     }
 
@@ -90,6 +91,7 @@ class CrossmixDirector(
     // the test tool's jump to just before the next planned hand-over
     private var testJump = false
     private var selfSeeking = false
+    private var selfChangingSpeed = false
     private var planPublished = false
     private var isFallbackPlan = false
     private var fallbackAttempted = false
@@ -194,6 +196,11 @@ class CrossmixDirector(
             return
         }
         if (running != null) abortRunning("seek") else { cancelPending(clearMarker = false); schedule(clearMarker = false) }
+    }
+
+    fun onPlaybackParametersChanged() {
+        if (selfChangingSpeed) return
+        schedule()
     }
 
     /**
@@ -408,7 +415,7 @@ class CrossmixDirector(
                 return
             }
         }
-        host.onPlannedMarkerChanged(plan.outStartMs)
+        host.onPlannedMarkerChanged(TransitionMarker(item.mediaId, plan.outStartMs))
         planPublished = true
         publishedFirstMoveMs = firstMoveMs
         publishedOutStartMs = plan.outStartMs
@@ -446,7 +453,7 @@ class CrossmixDirector(
                         0.0
                     }
                     reportPlan(updatedPlan, settings)
-                    host.onPlannedMarkerChanged(updatedPlan.outStartMs)
+                    host.onPlannedMarkerChanged(TransitionMarker(item.mediaId, updatedPlan.outStartMs))
                     planPublished = true
                     publishedFirstMoveMs = firstMoveMs
                     publishedOutStartMs = updatedPlan.outStartMs
@@ -513,7 +520,7 @@ class CrossmixDirector(
                 return false
             }
             val speed = if (index == steps - 1) target else base.speed + (target - base.speed) * (index + 1) / steps
-            outgoing.playbackParameters = PlaybackParameters(speed, base.pitch)
+            applyPlaybackParameters(outgoing, PlaybackParameters(speed, base.pitch))
             ramp.lastSet = speed
             if (index < steps - 1 && !waitForOutgoing(outgoing, item, outgoing.currentPosition + plan.outBeatMs)) return false
         }
@@ -525,7 +532,18 @@ class CrossmixDirector(
         val ramp = speedRamp ?: return
         speedRamp = null
         runCatching {
-            if (abs(ramp.player.playbackParameters.speed - ramp.lastSet) < 0.0005f) ramp.player.playbackParameters = ramp.base
+            if (abs(ramp.player.playbackParameters.speed - ramp.lastSet) < 0.0005f) {
+                applyPlaybackParameters(ramp.player, ramp.base)
+            }
+        }
+    }
+
+    private fun applyPlaybackParameters(player: ExoPlayer, parameters: PlaybackParameters) {
+        selfChangingSpeed = true
+        try {
+            player.playbackParameters = parameters
+        } finally {
+            selfChangingSpeed = false
         }
     }
 
@@ -556,7 +574,7 @@ class CrossmixDirector(
             return null
         }
         reportPlan(fallbackPlan, settings)
-        host.onPlannedMarkerChanged(fallbackPlan.outStartMs)
+        host.onPlannedMarkerChanged(TransitionMarker(item.mediaId, fallbackPlan.outStartMs))
         planPublished = true
         publishedFirstMoveMs = fallbackPlan.outStartMs.toDouble()
         publishedOutStartMs = fallbackPlan.outStartMs
@@ -811,12 +829,12 @@ class CrossmixDirector(
             if (abs(current.speed - session.lastSetSpeed) > 0.0005f) break
             val gap = base.speed - current.speed
             if (abs(gap) < 0.0005f) {
-                if (current.speed != base.speed || current.pitch != base.pitch) incoming.playbackParameters = base
+                if (current.speed != base.speed || current.pitch != base.pitch) applyPlaybackParameters(incoming, base)
                 break
             }
             val step = gap.coerceIn(-SpeedStep, SpeedStep)
             val nextSpeed = current.speed + step
-            incoming.playbackParameters = PlaybackParameters(nextSpeed, base.pitch)
+            applyPlaybackParameters(incoming, PlaybackParameters(nextSpeed, base.pitch))
             session.lastSetSpeed = nextSpeed
             // two bars between steps
             delay((8 * session.plan.inMediaPerBeat / max(0.25f, nextSpeed)).toLong().coerceIn(1_000L, 8_000L))
@@ -887,7 +905,7 @@ class CrossmixDirector(
         }
         // whatever plays next plays at the listener's own tempo
         val current = session.incoming.playbackParameters
-        if (current.speed != session.base.speed) session.incoming.playbackParameters = session.base
+        if (current.speed != session.base.speed) applyPlaybackParameters(session.incoming, session.base)
         scope.launch { delay(150); schedule() }
     }
 

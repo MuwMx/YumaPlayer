@@ -15,14 +15,23 @@ import org.junit.Test
 import moe.rukamori.archivetune.audiodsp.CrossfadeConstants
 import moe.rukamori.archivetune.audiodsp.TrackAnalysisResult
 import moe.rukamori.archivetune.audiodsp.TransitionPlanner
+import moe.rukamori.archivetune.playback.TransitionMarker
 import moe.rukamori.archivetune.playback.crossfade.resolveCrossfadeTriggerAt
 
 class TransitionMarkerTest {
 
     private val aggressiveness = CrossfadeConstants.Aggressiveness.STANDARD.name.lowercase()
 
-    private fun clampMarker(markerMs: Long?, durationMs: Long): Long? =
-        markerMs?.takeIf { it in 1L until durationMs }
+    private fun clampMarker(
+        markerMs: Long?,
+        durationMs: Long,
+        markerMediaId: String = "track-1",
+        currentTrackId: String = "track-1",
+    ): Long? = resolveTransitionMarkerMs(
+        marker = markerMs?.let { TransitionMarker(markerMediaId, it) },
+        currentTrackId = currentTrackId,
+        durationMs = durationMs,
+    )
 
     @Test
     fun theMarkerLandsExactlyOnTheTriggerTheServiceWillUse() {
@@ -88,5 +97,17 @@ class TransitionMarkerTest {
 
         assertEquals(true, marker > 0L)
         assertEquals(true, marker < durationMs)
+    }
+
+    @Test
+    fun theMarkerIsRejectedWhenMediaIdDoesNotMatchCurrentTrack() {
+        val marker = clampMarker(
+            markerMs = 170_000L,
+            durationMs = 180_000L,
+            markerMediaId = "track-old",
+            currentTrackId = "track-new",
+        )
+
+        assertNull(marker)
     }
 }

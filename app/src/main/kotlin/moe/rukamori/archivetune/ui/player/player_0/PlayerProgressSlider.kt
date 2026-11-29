@@ -36,6 +36,7 @@ internal fun PlayerProgressSlider(
     onValueChangeFinished: () -> Unit,
     accentColor: Color,
     progressFractionProvider: () -> Float,
+    trackKey: String,
     markerMs: Long?,
     durationMs: Long,
     maxRange: Float,
@@ -57,8 +58,8 @@ internal fun PlayerProgressSlider(
     } else {
         1f
     }
-    val markerStartAnimatable = remember(durationMs) { Animatable(targetMarkerStart) }
-    LaunchedEffect(durationMs, targetMarkerStart) {
+    val markerStartAnimatable = remember(trackKey, durationMs) { Animatable(targetMarkerStart) }
+    LaunchedEffect(trackKey, durationMs, targetMarkerStart) {
         markerStartAnimatable.animateTo(
             targetValue = targetMarkerStart,
             animationSpec = tween(durationMillis = 220, easing = LinearEasing),

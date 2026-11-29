@@ -478,16 +478,16 @@ class MusicService :
 
     val crossmixMixing = MutableStateFlow(false)
 
-    private val _transitionMarkerMs = MutableStateFlow<Long?>(null)
-    val transitionMarkerMs: StateFlow<Long?> = _transitionMarkerMs.asStateFlow()
+    private val _transitionMarker = MutableStateFlow<TransitionMarker?>(null)
+    val transitionMarker: StateFlow<TransitionMarker?> = _transitionMarker.asStateFlow()
 
-    internal fun updateTransitionMarker(markerMs: Long?) {
+    internal fun updateTransitionMarker(marker: TransitionMarker?) {
         val blocked = when (transitionMode) {
             TransitionMode.OFF -> true
             TransitionMode.CROSSMIX -> isCrossmixLogicallyBlocked() || isCrossfading
             TransitionMode.CROSSFADE, TransitionMode.AUTOMIX -> !crossfadeEnabled
         }
-        _transitionMarkerMs.value = if (blocked) null else markerMs?.takeIf { it > 0L }
+        _transitionMarker.value = if (blocked) null else marker?.takeIf { it.mediaId.isNotBlank() && it.positionMs > 0L }
     }
 
     internal fun isCrossmixLogicallyBlocked(): Boolean =
@@ -754,7 +754,7 @@ class MusicService :
 
                     override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
                         if (::crossmixDirector.isInitialized && transitionMode == TransitionMode.CROSSMIX) {
-                            crossmixDirector.schedule()
+                            crossmixDirector.onPlaybackParametersChanged()
                         }
                     }
 
@@ -1373,8 +1373,8 @@ class MusicService :
             this@MusicService.kickOffTrackAnalysis(item)
         }
 
-        override fun onPlannedMarkerChanged(markerMs: Long?) {
-            updateTransitionMarker(markerMs)
+        override fun onPlannedMarkerChanged(marker: TransitionMarker?) {
+            updateTransitionMarker(marker)
         }
 
         override fun fallbackDurationMs(): Long =

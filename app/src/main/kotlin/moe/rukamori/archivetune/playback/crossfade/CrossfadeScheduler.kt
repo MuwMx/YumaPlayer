@@ -22,6 +22,7 @@ import moe.rukamori.archivetune.audiodsp.CrossfadeConstants
 import moe.rukamori.archivetune.audiodsp.TransitionPlanner
 import moe.rukamori.archivetune.constants.TransitionMode
 import moe.rukamori.archivetune.playback.MusicService
+import moe.rukamori.archivetune.playback.TransitionMarker
 import moe.rukamori.archivetune.playback.bumpCrossfadePlanGeneration
 import moe.rukamori.archivetune.playback.crossfadePlanGeneration
 import moe.rukamori.archivetune.playback.crossfade.effectiveCrossfadeDuration
@@ -137,7 +138,7 @@ internal fun MusicService.scheduleCrossfade() {
         triggerOffset = triggerOffset,
         automixPlanTriggerAtMs = automixPlan?.triggerAtMs,
     )
-    updateTransitionMarker(triggerAt)
+    updateTransitionMarker(TransitionMarker(currentMediaId, triggerAt))
     var prepareAhead = automixPlan?.prepareAheadMs ?: PlaybackConstants.CROSSFADE_PREPARE_AHEAD_MS
 
     activeCrossfadeScheduledKey = currentMediaId to target
@@ -188,7 +189,7 @@ internal fun MusicService.scheduleCrossfade() {
                                     triggerOffset = triggerOffset,
                                     automixPlanTriggerAtMs = newPlan.triggerAtMs,
                                 )
-                                updateTransitionMarker(triggerAt)
+                                updateTransitionMarker(TransitionMarker(currentMediaId, triggerAt))
                                 prepareAhead = newPlan.prepareAheadMs ?: PlaybackConstants.CROSSFADE_PREPARE_AHEAD_MS
                             }
                         } else {
@@ -214,7 +215,7 @@ internal fun MusicService.scheduleCrossfade() {
                                         triggerOffset = triggerOffset,
                                         automixPlanTriggerAtMs = newPlan.triggerAtMs,
                                     )
-                                    updateTransitionMarker(triggerAt)
+                                    updateTransitionMarker(TransitionMarker(currentMediaId, triggerAt))
                                     prepareAhead = newPlan.prepareAheadMs ?: PlaybackConstants.CROSSFADE_PREPARE_AHEAD_MS
                                 }
                             }
@@ -285,7 +286,7 @@ internal fun MusicService.scheduleCrossfade() {
                                         triggerOffset = triggerOffset,
                                         automixPlanTriggerAtMs = newPlan.triggerAtMs,
                                     )
-                                    updateTransitionMarker(triggerAt)
+                                    updateTransitionMarker(TransitionMarker(currentMediaId, triggerAt))
                                     prepareAhead = newPlan.prepareAheadMs ?: PlaybackConstants.CROSSFADE_PREPARE_AHEAD_MS
                                 }
                             }

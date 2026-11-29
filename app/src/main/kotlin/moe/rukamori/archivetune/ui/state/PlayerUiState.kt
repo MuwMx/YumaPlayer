@@ -5,6 +5,7 @@ import android.graphics.drawable.Drawable
 import moe.rukamori.archivetune.lyrics.model.LyricsEntry
 import moe.rukamori.archivetune.lyrics.language.LyricsRomanizationPreferences
 import moe.rukamori.archivetune.audiodsp.TrackAnalysisResult
+import moe.rukamori.archivetune.playback.TransitionMarker
 import androidx.compose.runtime.Immutable
 /**
  * Единый источник правды (State) для всего интерфейса Spot.
@@ -75,7 +76,7 @@ data class PlayerUiState(
     val coverDrawable: android.graphics.drawable.Drawable? = null,
     val isSheetCollapseRequested: Boolean = false,
     val trackAnalysis: TrackAnalysisResult? = null,
-    val transitionMarkerMs: Long? = null,
+    val transitionMarker: TransitionMarker? = null,
     val playbackError: androidx.media3.common.PlaybackException? = null,
 )
 

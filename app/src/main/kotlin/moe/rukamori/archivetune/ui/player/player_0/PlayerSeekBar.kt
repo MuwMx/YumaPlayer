@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
+import moe.rukamori.archivetune.playback.TransitionMarker
 import moe.rukamori.archivetune.ui.player.player_0.buttons.SleepTimerTopBadge
 import moe.rukamori.archivetune.ui.state.PlayerUiState
 import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
@@ -30,6 +31,12 @@ internal object PlayerSeekBarDefaults {
     val TimeRowLift = 8.dp
     val HorizontalPadding = 16.dp
 }
+
+internal fun resolveTransitionMarkerMs(
+    marker: TransitionMarker?,
+    currentTrackId: String,
+    durationMs: Long,
+): Long? = marker?.takeIf { it.mediaId == currentTrackId && it.positionMs in 1L until durationMs }?.positionMs
 
 @Composable
 fun PlayerSeekBar(
@@ -92,7 +99,7 @@ fun PlayerSeekBar(
         else -> progressMs.toFloat()
     }
 
-    val markerMs = state.transitionMarkerMs?.takeIf { it in 1L until durationMs }
+    val markerMs = resolveTransitionMarkerMs(state.transitionMarker, state.trackUrl, durationMs)
 
     val shouldSnap = isDragging || baseProgress <= 500f
     val animatedProgress by animateFloatAsState(
@@ -130,6 +137,7 @@ fun PlayerSeekBar(
             },
             accentColor = animatedAccentColor,
             progressFractionProvider = progressFractionProvider,
+            trackKey = state.trackUrl,
             markerMs = markerMs,
             durationMs = durationMs,
             maxRange = maxRange,

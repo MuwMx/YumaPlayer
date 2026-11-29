@@ -67,9 +67,9 @@ class PlaybackStateHolder(
         coroutineScope.launch {
             connectionFlow
                 .filterNotNull()
-                .flatMapLatest { it.service.transitionMarkerMs }
-                .collect { markerMs ->
-                    updateUiState { it.copy(transitionMarkerMs = markerMs) }
+                .flatMapLatest { it.service.transitionMarker }
+                .collect { marker ->
+                    updateUiState { it.copy(transitionMarker = marker) }
                 }
         }
 
