@@ -7,12 +7,18 @@ package moe.rukamori.archivetune.ui.player.player_0
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -49,6 +55,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -56,19 +68,29 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.chrisbanes.haze.ExperimentalHazeApi
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazePerformanceMode
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
+import dev.chrisbanes.haze.blur.hazeBlur
 import java.util.Locale
+import kotlin.math.abs
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.AudioPassMode
 import moe.rukamori.archivetune.playback.audio.AudioSignalPathState
 import moe.rukamori.archivetune.playback.audio.pass.AudioPass
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
 
 @Composable
 fun AudioSignalPathOverlay(
     visible: Boolean,
     signalPath: AudioSignalPathState,
+    accentColor: Color = MaterialTheme.colorScheme.primary,
+    hazeState: HazeState? = null,
+    blurEnabled: Boolean = false,
+    blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -100,27 +122,73 @@ fun AudioSignalPathOverlay(
         ) {
             SignalPathSheetCard(
                 signalPath = signalPath,
+                accentColor = accentColor,
+                hazeState = hazeState,
+                blurEnabled = blurEnabled,
+                blurRadius = blurRadius,
                 onDismiss = onDismiss,
             )
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalHazeApi::class)
 @Composable
 private fun SignalPathSheetCard(
     signalPath: AudioSignalPathState,
+    accentColor: Color,
+    hazeState: HazeState?,
+    blurEnabled: Boolean,
+    blurRadius: Float,
     onDismiss: () -> Unit,
 ) {
-    val yumaColors = LocalYumaColors.current
     val isBitPerfect = signalPath.output.isBitPerfect
-    val borderColor = if (isBitPerfect) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
+    val resolvedAccent = if (accentColor == Color.Transparent) {
+        MaterialTheme.colorScheme.primary
     } else {
-        yumaColors.glassBorder
+        accentColor
+    }
+    val tintedSurface = remember(resolvedAccent) {
+        lerp(Color(0xFF101014), resolvedAccent, 0.14f)
+    }
+    val isHazeActive = blurEnabled && hazeState != null
+    val hazeModifier = if (isHazeActive) {
+        val blurStyle = remember(tintedSurface, blurRadius) {
+            val tintEffect = HazeColorEffect.tint(tintedSurface.copy(alpha = 0.78f))
+            HazeBlurStyle {
+                backgroundColor(tintedSurface.copy(alpha = 0.88f))
+                colorEffects(listOf(tintEffect))
+                fallbackColorEffect(tintEffect)
+                blurRadius(blurRadius.dp)
+                noiseFactor(SettingsDimensions.HazeNoiseFactor)
+            }
+        }
+        Modifier.hazeBlur(
+            input = HazeInput.Sources(hazeState),
+            style = blurStyle,
+            performanceMode = HazePerformanceMode.Fixed(SettingsDimensions.HazeQualityFraction),
+        )
+    } else {
+        Modifier
+    }
+    val borderColor = if (isBitPerfect) {
+        resolvedAccent.copy(alpha = 0.6f)
+    } else {
+        Color.White.copy(alpha = 0.12f)
     }
     val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
     var cumulativeDrag by remember { mutableFloatStateOf(0f) }
+
+    val flowTransition = rememberInfiniteTransition(label = "SignalFlow")
+    val flowProgress by flowTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "SignalFlowProgress",
+    )
 
     Column(
         modifier = Modifier
@@ -128,11 +196,14 @@ private fun SignalPathSheetCard(
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .widthIn(max = 440.dp)
             .fillMaxWidth()
-            .yumaGlassCard(
-                shape = cardShape,
-                borderColor = borderColor,
-            )
             .clip(cardShape)
+            .then(hazeModifier)
+            .background(if (isHazeActive) Color.Transparent else tintedSurface)
+            .border(
+                width = SettingsDimensions.GlassBorderThickness,
+                color = borderColor,
+                shape = cardShape,
+            )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -158,32 +229,15 @@ private fun SignalPathSheetCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+            Text(
+                text = stringResource(R.string.signal_path_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (isBitPerfect) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
-                            },
-                        ),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.signal_path_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            )
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val badgeBg = if (isBitPerfect) {
@@ -314,6 +368,10 @@ private fun SignalPathSheetCard(
             tags = sourceTags,
             highlighted = source.isLossless,
             showConnector = true,
+            stageIndex = 0,
+            totalStages = 5,
+            flowProgress = flowProgress,
+            accentColor = resolvedAccent,
         )
         SignalStageRow(
             stageTitle = stringResource(R.string.signal_path_stage_decoder),
@@ -321,6 +379,10 @@ private fun SignalPathSheetCard(
             tags = decoderTags,
             highlighted = decoder.isFloat || decoder.bitDepth >= 24,
             showConnector = true,
+            stageIndex = 1,
+            totalStages = 5,
+            flowProgress = flowProgress,
+            accentColor = resolvedAccent,
         )
         SignalStageRow(
             stageTitle = stringResource(R.string.signal_path_stage_resampler),
@@ -328,6 +390,10 @@ private fun SignalPathSheetCard(
             tags = resamplerTags,
             highlighted = resampler.resamplerType == AudioSignalPathState.ResamplerType.SINC || !resampler.isActive,
             showConnector = true,
+            stageIndex = 2,
+            totalStages = 5,
+            flowProgress = flowProgress,
+            accentColor = resolvedAccent,
         )
         SignalStageRow(
             stageTitle = stringResource(R.string.signal_path_stage_dsp),
@@ -335,6 +401,10 @@ private fun SignalPathSheetCard(
             tags = emptyList(),
             highlighted = dsp.activeProcessors.isEmpty(),
             showConnector = true,
+            stageIndex = 3,
+            totalStages = 5,
+            flowProgress = flowProgress,
+            accentColor = resolvedAccent,
         )
         SignalStageRow(
             stageTitle = stringResource(R.string.signal_path_stage_output),
@@ -342,6 +412,10 @@ private fun SignalPathSheetCard(
             tags = outputTags,
             highlighted = output.isBitPerfect,
             showConnector = false,
+            stageIndex = 4,
+            totalStages = 5,
+            flowProgress = flowProgress,
+            accentColor = resolvedAccent,
         )
     }
 }
@@ -354,12 +428,19 @@ private fun SignalStageRow(
     tags: List<String>,
     highlighted: Boolean,
     showConnector: Boolean,
+    stageIndex: Int,
+    totalStages: Int,
+    flowProgress: Float,
+    accentColor: Color,
 ) {
-    val dotColor = if (highlighted) {
-        MaterialTheme.colorScheme.primary
+    val stagePos = stageIndex.toFloat() / (totalStages - 1).coerceAtLeast(1)
+    val dotPulse = (1f - abs(flowProgress - stagePos) / 0.2f).coerceIn(0f, 1f)
+    val baseDotColor = if (highlighted) {
+        accentColor
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
     }
+    val dotColor = lerp(baseDotColor, accentColor, dotPulse * 0.9f)
     val lineColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
 
     Row(
@@ -377,16 +458,41 @@ private fun SignalStageRow(
             Box(
                 modifier = Modifier
                     .size(8.dp)
+                    .graphicsLayer {
+                        val scale = 1f + 0.25f * dotPulse
+                        scaleX = scale
+                        scaleY = scale
+                    }
                     .clip(CircleShape)
                     .background(dotColor),
             )
             if (showConnector) {
+                val segStart = stagePos
+                val segEnd = (stageIndex + 1).toFloat() / (totalStages - 1).coerceAtLeast(1)
                 Box(
                     modifier = Modifier
                         .width(1.5.dp)
                         .weight(1f)
                         .padding(vertical = 3.dp)
-                        .background(lineColor),
+                        .drawBehind {
+                            drawRect(color = lineColor)
+                            val localT = (flowProgress - segStart) / (segEnd - segStart)
+                            if (localT in -0.35f..1.35f) {
+                                val centerY = localT * size.height
+                                val halfSpan = size.height * 0.45f
+                                drawRect(
+                                    brush = Brush.verticalGradient(
+                                        colors = listOf(
+                                            Color.Transparent,
+                                            accentColor.copy(alpha = 0.9f),
+                                            Color.Transparent,
+                                        ),
+                                        startY = centerY - halfSpan,
+                                        endY = centerY + halfSpan,
+                                    ),
+                                )
+                            }
+                        },
                 )
             }
         }

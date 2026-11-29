@@ -197,6 +197,7 @@ class ExoDeckController(
         dualPlayerRoleHolder.reset()
 
         service.localPlayer = incomingPlayer
+        service.publishStreamTelemetry(incomingPlayer)
 
         dualForwardingPlayer.attachPlayer(incomingPlayer)
 
@@ -257,6 +258,7 @@ class ExoDeckController(
         runCatching { playerToRelease.stop() }
         runCatching { playerToRelease.clearMediaItems() }
         runCatching { playerToRelease.release() }
+        service.unregisterStreamInspector(playerToRelease)
         service.djFilterByPlayer.remove(playerToRelease)
     }
 
@@ -265,6 +267,7 @@ class ExoDeckController(
         reserveDeck = null
         deck.clearAutomation()
         val player = deck.player
+        runCatching { service.unregisterStreamInspector(player) }
         runCatching { service.djFilterByPlayer.remove(player) }
         runCatching { player.release() }
     }

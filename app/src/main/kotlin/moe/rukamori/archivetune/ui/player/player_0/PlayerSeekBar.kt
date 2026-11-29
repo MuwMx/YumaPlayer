@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -27,6 +26,7 @@ import moe.rukamori.archivetune.playback.TransitionMarker
 import moe.rukamori.archivetune.ui.player.player_0.buttons.SleepTimerTopBadge
 import moe.rukamori.archivetune.ui.state.PlayerUiState
 import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
+import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.utils.TimeUtils
 import kotlinx.coroutines.flow.StateFlow
 
@@ -212,13 +212,13 @@ fun PlayerSeekBar(
                             Box(
                                 modifier = Modifier
                                     .clip(CircleShape)
-                                    .clickable(enabled = enabled, onClick = onBadgeClick)
+                                    .yumaClickable(enabled = enabled, onClick = onBadgeClick)
                                     .background(Color(0x1AFFFFFF))
                                     .padding(horizontal = 8.dp, vertical = 2.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 AnimatedContent(
-                                    targetState = state.isMixing,
+                                    targetState = state.isMixing || !showCodecInfo || codecInfo.isEmpty(),
                                     transitionSpec = {
                                         fadeIn(tween(240)) togetherWith fadeOut(tween(240))
                                     },

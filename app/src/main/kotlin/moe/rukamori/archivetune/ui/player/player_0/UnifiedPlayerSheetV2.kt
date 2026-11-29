@@ -7,6 +7,7 @@
 package moe.rukamori.archivetune.ui.player.player_0
 
 import android.annotation.SuppressLint
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,6 +40,7 @@ import moe.rukamori.archivetune.ui.player.host.PlayerDockGeometry
 import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
 import moe.rukamori.archivetune.ui.player.player_0.sett.PlayerMenuScreen
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import moe.rukamori.archivetune.ui.state.PlayerSheetState
 import moe.rukamori.archivetune.ui.state.PlayerUiState
 import moe.rukamori.archivetune.ui.state.QueueUiState
 import moe.rukamori.archivetune.ui.state.UpdateState
@@ -110,6 +113,16 @@ fun UnifiedPlayerSheetV2(
             onOpenQueue = onOpenQueue,
             onCloseQueueClick = onCloseQueueClick,
         )
+
+        BackHandler(enabled = showSignalPathOverlay) {
+            showSignalPathOverlay = false
+        }
+
+        LaunchedEffect(motionScope.currentSheetState) {
+            if (motionScope.currentSheetState == PlayerSheetState.COLLAPSED) {
+                showSignalPathOverlay = false
+            }
+        }
 
         val gestures = PlayerSheetGestures(
             motionScope = motionScope,
@@ -243,6 +256,10 @@ fun UnifiedPlayerSheetV2(
         AudioSignalPathOverlay(
             visible = showSignalPathOverlay,
             signalPath = audioSignalPath,
+            accentColor = Color(state.vibrantColor),
+            hazeState = hazeState,
+            blurEnabled = state.isBlurBackgroundEnabled,
+            blurRadius = blurRadius,
             onDismiss = { showSignalPathOverlay = false },
         )
     }

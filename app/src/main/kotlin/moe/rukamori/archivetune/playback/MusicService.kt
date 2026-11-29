@@ -496,34 +496,75 @@ class MusicService :
             crossmix || crossfade
         }.stateIn(scope, SharingStarted.Eagerly, false)
 
-    private data class StreamProcessingSnapshot(
+    internal data class StreamProcessingSnapshot(
         val isResampling: Boolean = false,
         val inRate: Int = 0,
         val outRate: Int = 0,
         val dithered: Boolean = false,
     )
 
-    private val streamSourceFormatFlow = MutableStateFlow<Format?>(null)
-    private val streamSinkFormatFlow = MutableStateFlow<Format?>(null)
-    private val streamProcessingFlow = MutableStateFlow(StreamProcessingSnapshot())
+    internal data class PlayerStreamTelemetry(
+        val sourceFormat: Format? = null,
+        val sinkFormat: Format? = null,
+        val processing: StreamProcessingSnapshot = StreamProcessingSnapshot(),
+    )
 
-    private val streamInspector = object : StreamInspector {
+    internal inner class DeckStreamInspector : StreamInspector {
+        @Volatile
+        var owner: ExoPlayer? = null
+
+        @Volatile
+        var snapshot = PlayerStreamTelemetry()
+
         override fun onSourceFormatChanged(format: Format?) {
-            streamSourceFormatFlow.value = format
+            snapshot = snapshot.copy(sourceFormat = format)
+            if (isPlayerInitialized() && owner === localPlayer) {
+                streamSourceFormatFlow.value = format
+            }
         }
 
         override fun onSinkConfigured(format: Format) {
-            streamSinkFormatFlow.value = format
+            snapshot = snapshot.copy(sinkFormat = format)
+            if (isPlayerInitialized() && owner === localPlayer) {
+                streamSinkFormatFlow.value = format
+            }
         }
 
         override fun onProcessing(resampler: SincResampler?, dithered: Boolean) {
-            streamProcessingFlow.value = StreamProcessingSnapshot(
+            val proc = StreamProcessingSnapshot(
                 isResampling = resampler != null,
                 inRate = resampler?.inRate ?: 0,
                 outRate = resampler?.outRate ?: 0,
                 dithered = dithered,
             )
+            snapshot = snapshot.copy(processing = proc)
+            if (isPlayerInitialized() && owner === localPlayer) {
+                streamProcessingFlow.value = proc
+            }
         }
+    }
+
+    private val streamSourceFormatFlow = MutableStateFlow<Format?>(null)
+    private val streamSinkFormatFlow = MutableStateFlow<Format?>(null)
+    private val streamProcessingFlow = MutableStateFlow(StreamProcessingSnapshot())
+    private val streamInspectorsByPlayer = ConcurrentHashMap<ExoPlayer, DeckStreamInspector>()
+
+    internal fun createDeckStreamInspector(): DeckStreamInspector = DeckStreamInspector()
+
+    internal fun registerStreamInspector(player: ExoPlayer, inspector: DeckStreamInspector) {
+        inspector.owner = player
+        streamInspectorsByPlayer[player] = inspector
+    }
+
+    internal fun unregisterStreamInspector(player: ExoPlayer) {
+        streamInspectorsByPlayer.remove(player)?.owner = null
+    }
+
+    internal fun publishStreamTelemetry(player: ExoPlayer) {
+        val snapshot = streamInspectorsByPlayer[player]?.snapshot ?: PlayerStreamTelemetry()
+        streamSourceFormatFlow.value = snapshot.sourceFormat
+        streamSinkFormatFlow.value = snapshot.sinkFormat
+        streamProcessingFlow.value = snapshot.processing
     }
 
     private val _audioSignalPath = MutableStateFlow(AudioSignalPathState())
@@ -736,12 +777,13 @@ class MusicService :
 
         val localDjFilter = DjFilterAudioProcessor()
         val localCrossmixProcessor = CrossmixTransitionAudioProcessor()
+        val localInspector = createDeckStreamInspector()
         playerListeners = createMusicServicePlayerListeners()
         localPlayer =
             ExoPlayer
                 .Builder(this)
                 .setMediaSourceFactory(createMediaSourceFactory())
-                .setRenderersFactory(createRenderersFactory(localDjFilter, localCrossmixProcessor))
+                .setRenderersFactory(createRenderersFactory(localDjFilter, localCrossmixProcessor, localInspector))
                 .setLoadControl(createPrimaryLoadControl())
                 .setTrackSelector(DefaultTrackSelector(this, SafeTrackSelectionFactory()))
                 .setHandleAudioBecomingNoisy(false)
@@ -757,6 +799,7 @@ class MusicService :
                     addListener(playerListeners.audioEffectPlayerListener)
                     setOffloadEnabled(false)
                 }
+        registerStreamInspector(localPlayer, localInspector)
         djFilterByPlayer[localPlayer] = localDjFilter
         crossmixProcessorByPlayer[localPlayer] = localCrossmixProcessor
         if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
@@ -1026,14 +1069,6 @@ class MusicService :
         val passStatus = route.status
         val mixer = route.mixer
         val resamplerStage = when {
-            proc.isResampling -> AudioSignalPathState.ResamplerStage(
-                isActive = true,
-                inputSampleRateHz = proc.inRate,
-                outputSampleRateHz = proc.outRate,
-                resamplerType = AudioSignalPathState.ResamplerType.SINC,
-                isDithered = proc.dithered,
-                isFloatOutput = !proc.dithered && (decoderFloat || audioOutputs.floatAllowed),
-            )
             passStatus is AudioPass.Status.Playing -> AudioSignalPathState.ResamplerStage(
                 isActive = false,
                 inputSampleRateHz = decoderRate,
@@ -1041,6 +1076,14 @@ class MusicService :
                 resamplerType = AudioSignalPathState.ResamplerType.NONE,
                 isDithered = false,
                 isFloatOutput = decoderFloat,
+            )
+            proc.isResampling -> AudioSignalPathState.ResamplerStage(
+                isActive = true,
+                inputSampleRateHz = proc.inRate,
+                outputSampleRateHz = proc.outRate,
+                resamplerType = AudioSignalPathState.ResamplerType.SINC,
+                isDithered = proc.dithered,
+                isFloatOutput = !proc.dithered && (decoderFloat || audioOutputs.floatAllowed),
             )
             else -> {
                 val mixerRate = mixer?.sampleRate ?: audioOutputs.fixedOutputRate ?: 0
@@ -1070,7 +1113,9 @@ class MusicService :
                 if (dsp.labState.eightD.enabled) add(AudioSignalPathState.DspProcessor.EIGHT_D)
             }
             if (dsp.mixing) add(AudioSignalPathState.DspProcessor.CROSSMIX)
-            if (dsp.normalizeAudio) add(AudioSignalPathState.DspProcessor.NORMALIZATION)
+            if (dsp.normalizeAudio && !dsp.bypassed && passStatus !is AudioPass.Status.Playing) {
+                add(AudioSignalPathState.DspProcessor.NORMALIZATION)
+            }
         }
         val dspStage = AudioSignalPathState.DspStage(
             activeProcessors = activeProcessors,
@@ -1266,6 +1311,7 @@ class MusicService :
     internal fun createRenderersFactory(
         djFilter: DjFilterAudioProcessor,
         crossmixProcessor: CrossmixTransitionAudioProcessor? = null,
+        streamInspector: StreamInspector? = null,
     ): androidx.media3.exoplayer.DefaultRenderersFactory {
         val eq = CustomEqualizerAudioProcessor()
         if (::equalizerService.isInitialized) {
@@ -1501,10 +1547,11 @@ class MusicService :
         override fun createIncoming(index: Int, positionMs: Long, parameters: PlaybackParameters): ExoPlayer {
             val incomingDjFilter = DjFilterAudioProcessor()
             val incomingCrossmixProcessor = CrossmixTransitionAudioProcessor()
+            val incomingInspector = createDeckStreamInspector()
             val incoming = ExoPlayer
                 .Builder(this@MusicService)
                 .setMediaSourceFactory(createMediaSourceFactory())
-                .setRenderersFactory(createRenderersFactory(incomingDjFilter, incomingCrossmixProcessor))
+                .setRenderersFactory(createRenderersFactory(incomingDjFilter, incomingCrossmixProcessor, incomingInspector))
                 .setLoadControl(createPrimaryLoadControl())
                 .setTrackSelector(DefaultTrackSelector(this@MusicService, SafeTrackSelectionFactory()))
                 .setHandleAudioBecomingNoisy(false)
@@ -1516,6 +1563,7 @@ class MusicService :
                 .apply {
                     setOffloadEnabled(false)
                 }
+            registerStreamInspector(incoming, incomingInspector)
             djFilterByPlayer[incoming] = incomingDjFilter
             crossmixProcessorByPlayer[incoming] = incomingCrossmixProcessor
 
@@ -1541,6 +1589,7 @@ class MusicService :
             runCatching { incoming.setShuffleOrder(outgoing.shuffleOrder) }
 
             localPlayer = incoming
+            publishStreamTelemetry(incoming)
             playerEngineHolder.dualForwardingPlayer.attachPlayer(incoming)
 
             val exoDeckController = controller as? ExoDeckController
@@ -1575,6 +1624,7 @@ class MusicService :
         }
 
         override fun release(outgoing: ExoPlayer) {
+            unregisterStreamInspector(outgoing)
             runCatching {
                 outgoing.stop()
                 outgoing.clearMediaItems()

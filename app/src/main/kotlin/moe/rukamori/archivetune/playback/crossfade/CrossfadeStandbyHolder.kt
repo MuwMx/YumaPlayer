@@ -50,10 +50,11 @@ internal fun MusicService.prepareSecondaryCrossfadePlayer(
 
 internal fun MusicService.createSecondaryCrossfadePlayer(): ExoPlayer {
     val djFilter = DjFilterAudioProcessor()
+    val inspector = createDeckStreamInspector()
     return ExoPlayer
         .Builder(this)
         .setMediaSourceFactory(createMediaSourceFactory())
-        .setRenderersFactory(createRenderersFactory(djFilter))
+        .setRenderersFactory(createRenderersFactory(djFilter, streamInspector = inspector))
         .setLoadControl(createCrossfadeLoadControl())
         .setTrackSelector(DefaultTrackSelector(this, SafeTrackSelectionFactory()))
         .setHandleAudioBecomingNoisy(false)
@@ -63,6 +64,7 @@ internal fun MusicService.createSecondaryCrossfadePlayer(): ExoPlayer {
         .setSeekForwardIncrementMs(5000)
         .build()
         .apply {
+            registerStreamInspector(this, inspector)
             djFilterByPlayer[this] = djFilter
             addListener(secondaryCrossfadeListener)
             setOffloadEnabled(false)
