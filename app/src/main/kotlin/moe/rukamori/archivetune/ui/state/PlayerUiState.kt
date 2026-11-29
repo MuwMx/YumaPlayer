@@ -75,6 +75,7 @@ data class PlayerUiState(
     val coverDrawable: android.graphics.drawable.Drawable? = null,
     val isSheetCollapseRequested: Boolean = false,
     val trackAnalysis: TrackAnalysisResult? = null,
+    val transitionMarkerMs: Long? = null,
     val playbackError: androidx.media3.common.PlaybackException? = null,
 )
 

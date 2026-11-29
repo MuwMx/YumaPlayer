@@ -182,6 +182,7 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
     }
 
     override fun queueEndOfStream() {
+        if (inputEnded) return
         inputEnded = true
         tailPending = limiter.latencyFrames > 0
     }

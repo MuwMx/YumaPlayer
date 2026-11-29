@@ -43,10 +43,10 @@ internal fun MusicService.startCrossfade(
     plan: AutomixPlan? = activeAutomixPlan,
     triggerAtMs: Long? = null,
 ) {
-    if (isCrossfading || !crossfadeEnabled) return
+    if (isCrossfading || !isEffectiveCrossfadeEnabled) return
     if (secondaryPreparationFailedMediaId == target.mediaId) return
 
-    val incomingAnalysis = if (automixEnabled) TrackAnalyzer.getCached(target.mediaId) else null
+    val incomingAnalysis = if (isEffectiveAutomixEnabled) TrackAnalyzer.getCached(target.mediaId) else null
     val cueInMs = resolveIncomingCueInMs(plan ?: activeAutomixPlan, incomingAnalysis, incomingStartMs)
 
     val incomingPlayer = prepareSecondaryCrossfadePlayer(target, cueInMs) ?: return
@@ -74,12 +74,12 @@ internal fun MusicService.startCrossfade(
                     return@launch
                 }
 
-                val effectivePlan = plan ?: AutomixPlan(
+                val effectivePlan = (plan ?: AutomixPlan(
                     triggerOffsetMs = 0L,
                     durationMs = durationMs,
                     incomingStartMs = cueInMs,
-                    enableBassSwap = false,
-                )
+                    enableBassSwap = crossmixFallbackActive,
+                )).let { if (crossmixFallbackActive) it.copy(enableBassSwap = true) else it }
                 controller.startCrossfade(effectivePlan)
                 val standbyPlayer = incomingPlayer
 
@@ -228,6 +228,8 @@ internal fun MusicService.cancelCrossfade(
     crossfadeJob?.cancel()
     crossfadeJob = null
     isCrossfading = false
+    crossmixFallbackActive = false
+    updateTransitionMarker(null)
     crossfadeHandoffInProgress = false
     activeAutomixPlan = null
     crossfadeProgress = 0f

@@ -17,10 +17,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
-import moe.rukamori.archivetune.audiodsp.CrossfadeConstants
-import moe.rukamori.archivetune.audiodsp.TrackAnalysisResult
-import moe.rukamori.archivetune.audiodsp.TransitionPlanner
-import moe.rukamori.archivetune.playback.smart.TrackAnalyzer
 import moe.rukamori.archivetune.ui.player.player_0.buttons.SleepTimerTopBadge
 import moe.rukamori.archivetune.ui.state.PlayerUiState
 import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
@@ -33,24 +29,6 @@ internal object PlayerSeekBarDefaults {
     val CompactProgressToTimeGap = 0.dp
     val TimeRowLift = 8.dp
     val HorizontalPadding = 16.dp
-}
-
-// The marker has to sit exactly where the ear hears the effect begin, so it comes from the same
-// planner the service uses rather than the raw mixOutTime, which the service is free to reject.
-internal fun resolveTransitionMarkerMs(
-    analysis: TrackAnalysisResult?,
-    durationMs: Long,
-    currentPositionMs: Long,
-): Long? {
-    if (analysis == null || durationMs <= 0L) return null
-    val plan = TransitionPlanner.planSmartTransition(
-        outgoingAnalysis = analysis,
-        incomingAnalysis = null,
-        currentDurationMs = durationMs,
-        aggressiveness = CrossfadeConstants.Aggressiveness.STANDARD.name.lowercase(),
-        currentPositionMs = currentPositionMs,
-    )
-    return plan.triggerAtMs?.takeIf { it in 1L until durationMs }
 }
 
 @Composable
@@ -69,26 +47,17 @@ fun PlayerSeekBar(
     isVisible: Boolean = true,
     enabled: Boolean = true,
     codecFractionProvider: () -> Float = { 0f },
-    trackAnalysis: TrackAnalysisResult? = state.trackAnalysis,
 ) {
     var progressMs by remember { mutableLongStateOf(playbackProgress.value) }
     var sliderPosition by remember { mutableFloatStateOf(0f) }
     var isDragging by remember { mutableStateOf(false) }
     var localSeekTarget by remember { mutableStateOf<Float?>(null) }
-    var dynamicAnalysis by remember(state.trackUrl) {
-        mutableStateOf(
-            trackAnalysis
-                ?: state.trackAnalysis
-                ?: TrackAnalyzer.getCached(state.trackUrl)
-        )
-    }
 
     LaunchedEffect(state.trackUrl) {
         progressMs = 0L
         sliderPosition = 0f
         localSeekTarget = null
         isDragging = false
-        dynamicAnalysis = trackAnalysis ?: state.trackAnalysis ?: TrackAnalyzer.getCached(state.trackUrl)
     }
 
     LaunchedEffect(isVisible, playbackProgress, state.trackUrl) {
@@ -97,12 +66,6 @@ fun PlayerSeekBar(
         playbackProgress.collect { current ->
             if (!isDragging && progressMs != current) {
                 progressMs = current
-            }
-            if (dynamicAnalysis == null && state.trackUrl.isNotEmpty()) {
-                val cached = TrackAnalyzer.getCached(state.trackUrl)
-                if (cached != null) {
-                    dynamicAnalysis = cached
-                }
             }
         }
     }
@@ -129,17 +92,7 @@ fun PlayerSeekBar(
         else -> progressMs.toFloat()
     }
 
-    val markerAnalysis =
-        trackAnalysis
-            ?: state.trackAnalysis
-            ?: dynamicAnalysis
-    val markerMs = remember(markerAnalysis, durationMs) {
-        resolveTransitionMarkerMs(
-            analysis = markerAnalysis,
-            durationMs = durationMs,
-            currentPositionMs = 0L,
-        )
-    }
+    val markerMs = state.transitionMarkerMs?.takeIf { it in 1L until durationMs }
 
     val shouldSnap = isDragging || baseProgress <= 500f
     val animatedProgress by animateFloatAsState(

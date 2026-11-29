@@ -20,6 +20,7 @@ import androidx.media3.common.Player
 import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.cache.ContentMetadata
 import java.io.File
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.extensions.metadata
 import moe.rukamori.archivetune.playback.MusicService
@@ -40,12 +41,19 @@ import moe.rukamori.archivetune.utils.isLocalMediaId
 import timber.log.Timber
 
 internal fun MusicService.kickOffUpcomingTrackAnalysis(currentIndex: Int) {
-    if (!automixEnabled) return
-    val nextIndex = player.nextMediaItemIndex
-    if (nextIndex == C.INDEX_UNSET || nextIndex !in 0 until player.mediaItemCount) return
-    if (player.repeatMode == Player.REPEAT_MODE_ONE || nextIndex == currentIndex) return
-    val nextMediaItem = runCatching { player.getMediaItemAt(nextIndex) }.getOrNull() ?: return
-    kickOffTrackAnalysis(nextMediaItem)
+    if (!(automixEnabled || transitionMode == TransitionMode.CROSSMIX)) return
+    upcomingAnalysisDebounceJob?.cancel()
+    upcomingAnalysisDebounceJob = scope.launch {
+        delay(2_500L)
+        if (!isPlayerInitialized()) return@launch
+        if (!(automixEnabled || transitionMode == TransitionMode.CROSSMIX)) return@launch
+        val activeIndex = player.currentMediaItemIndex
+        val nextIndex = player.nextMediaItemIndex
+        if (nextIndex == C.INDEX_UNSET || nextIndex !in 0 until player.mediaItemCount) return@launch
+        if (player.repeatMode == Player.REPEAT_MODE_ONE || nextIndex == activeIndex) return@launch
+        val nextMediaItem = runCatching { player.getMediaItemAt(nextIndex) }.getOrNull() ?: return@launch
+        kickOffTrackAnalysis(nextMediaItem)
+    }
 }
 
 internal fun isFullyCached(cache: Cache, key: String): Boolean = runCatching {
@@ -87,7 +95,7 @@ internal fun MusicService.registerCacheListenersForMediaItem(mediaItem: MediaIte
 }
 
 internal fun MusicService.checkTrackCacheReadiness(mediaItem: MediaItem?) {
-    if (mediaItem == null || !automixEnabled) return
+    if (mediaItem == null || !(automixEnabled || transitionMode == TransitionMode.CROSSMIX)) return
     val mediaId = mediaItem.mediaId.ifBlank { mediaItem.metadata?.id.orEmpty() }
     if (mediaId.isBlank() || TrackAnalyzer.hasCached(mediaId)) return
 
@@ -97,7 +105,7 @@ internal fun MusicService.checkTrackCacheReadiness(mediaItem: MediaItem?) {
 }
 
 internal fun MusicService.recheckCacheReadinessForCurrentAndNext() {
-    if (!isPlayerInitialized() || !automixEnabled) return
+    if (!isPlayerInitialized() || !(automixEnabled || transitionMode == TransitionMode.CROSSMIX)) return
     val currentItem = player.currentMediaItem
     registerCacheListenersForMediaItem(currentItem)
     checkTrackCacheReadiness(currentItem)

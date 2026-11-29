@@ -185,6 +185,7 @@ internal class PlayerTransitionHandler(
             !crossfadeHooks.crossfadeHandoffInProgress &&
             !crossfadeHooks.isCrossmixTransitioning
         ) {
+            crossfadeHooks.crossmixFallbackActive = false
             val localPlayer = playerDelegate.localPlayer
             if (crossfadeHooks.currentEffectivePlayerVolume() > 0f && localPlayer.volume <= 0f) {
                 Timber.tag(TAG).w(

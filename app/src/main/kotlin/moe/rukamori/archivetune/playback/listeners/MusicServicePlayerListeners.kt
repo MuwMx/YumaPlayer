@@ -148,6 +148,7 @@ internal class MusicServicePlayerListeners(
         var secondaryPreparationFailedMediaId: String?
         var hasPreparedSecondaryPlayer: Boolean
         var isCrossfading: Boolean
+        var crossmixFallbackActive: Boolean
         val crossfadeHandoffInProgress: Boolean
         val isCrossmixTransitioning: Boolean
         var crossfadePlaybackRequested: Boolean

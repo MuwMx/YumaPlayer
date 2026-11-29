@@ -34,17 +34,18 @@ private const val FAST_ANALYSIS_TIMEOUT_MS = 500L
 
 internal fun MusicService.scheduleCrossfade() {
     if (!isPlayerInitialized()) return
-    if (transitionMode == TransitionMode.CROSSMIX) {
+    if (transitionMode == TransitionMode.CROSSMIX && !crossmixFallbackActive) {
         if (isCrossmixDirectorInitialized && !isCrossfading) {
             crossmixDirector.schedule()
         }
         return
     }
-    if (!crossfadeEnabled) {
+    if (!isEffectiveCrossfadeEnabled) {
         crossfadeTriggerJob?.cancel()
         crossfadeTriggerJob = null
         activeCrossfadeScheduledKey = null
         releaseSecondaryCrossfadePlayer()
+        updateTransitionMarker(null)
         return
     }
     if (isCrossfading) {
@@ -78,32 +79,38 @@ internal fun MusicService.scheduleCrossfade() {
 
     val target = resolveCrossfadeTarget()
     val duration = player.duration
-    val effectiveDuration = effectiveCrossfadeDuration(duration)
+    val effectiveDuration = moe.rukamori.archivetune.audiodsp.effectiveCrossfadeDuration(
+        duration,
+        effectiveFallbackCrossfadeDurationMs,
+    )
     if (target == null || effectiveDuration == null) {
         Timber.tag("MusicServiceCrossfade").d("scheduleCrossfade bail: target=${target?.mediaId} effectiveDuration=$effectiveDuration duration=$duration items=${player.mediaItemCount} state=${player.playbackState}")
         localPlayer.pauseAtEndOfMediaItems = false
         releaseSecondaryCrossfadePlayer()
         activeAutomixPlan = null
         activeCrossfadeScheduledKey = null
+        crossmixFallbackActive = false
+        updateTransitionMarker(null)
         return
     }
-    Timber.tag("MusicServiceCrossfade").d("scheduleCrossfade: enabled=$crossfadeEnabled, durationMs=$crossfadeDurationMs, automix=$automixEnabled")
+    val useAutomix = isEffectiveAutomixEnabled
+    Timber.tag("MusicServiceCrossfade").d("scheduleCrossfade: enabled=$isEffectiveCrossfadeEnabled, durationMs=$effectiveFallbackCrossfadeDurationMs, automix=$useAutomix, fallback=$crossmixFallbackActive")
     Timber.tag("MusicServiceCrossfade").d("scheduleCrossfade armed for target: ${target.mediaId} at index ${target.index}")
 
     val currentMediaId = player.currentMediaItem?.mediaId ?: return
     val currentIndex = player.currentMediaItemIndex
 
-    if (automixEnabled) {
+    if (useAutomix) {
         kickOffTrackAnalysis(player.currentMediaItem)
         kickOffTrackAnalysis(runCatching { player.getMediaItemAt(target.index) }.getOrNull())
     }
 
-    var outgoingAnalysis = if (automixEnabled) TrackAnalyzer.getCached(currentMediaId) else null
-    var incomingAnalysis = if (automixEnabled) TrackAnalyzer.getCached(target.mediaId) else null
+    var outgoingAnalysis = if (useAutomix) TrackAnalyzer.getCached(currentMediaId) else null
+    var incomingAnalysis = if (useAutomix) TrackAnalyzer.getCached(target.mediaId) else null
     val automixAggr = CrossfadeConstants.Aggressiveness.STANDARD.name.lowercase()
     val resolvedPreferred = TransitionPlanner.resolvePreferredDurationMs(automixTransitionPreset, effectiveDuration)
 
-    var automixPlan = if (automixEnabled && outgoingAnalysis != null) {
+    var automixPlan = if (useAutomix && outgoingAnalysis != null) {
         TransitionPlanner.planSmartTransition(
             outgoingAnalysis = outgoingAnalysis,
             incomingAnalysis = incomingAnalysis,
@@ -111,13 +118,15 @@ internal fun MusicService.scheduleCrossfade() {
             preferredDurationMs = resolvedPreferred,
             aggressiveness = automixAggr,
             currentPositionMs = player.currentPosition,
-        ).also { activeAutomixPlan = it }
-    } else if (automixEnabled) {
+        ).let { if (crossmixFallbackActive) it.copy(enableBassSwap = true) else it }
+            .also { activeAutomixPlan = it }
+    } else if (useAutomix) {
         TransitionPlanner.planTransition(
             currentDurationMs = duration,
             preferredDurationMs = resolvedPreferred,
             aggressiveness = automixAggr,
-        ).also { activeAutomixPlan = it }
+        ).let { if (crossmixFallbackActive) it.copy(enableBassSwap = true) else it }
+            .also { activeAutomixPlan = it }
     } else {
         activeAutomixPlan = null
         null
@@ -131,6 +140,7 @@ internal fun MusicService.scheduleCrossfade() {
         triggerOffset = triggerOffset,
         automixPlanTriggerAtMs = automixPlan?.triggerAtMs,
     )
+    updateTransitionMarker(triggerAt)
     var prepareAhead = automixPlan?.prepareAheadMs ?: PlaybackConstants.CROSSFADE_PREPARE_AHEAD_MS
 
     activeCrossfadeScheduledKey = currentMediaId to target
@@ -142,7 +152,7 @@ internal fun MusicService.scheduleCrossfade() {
             var handedOffToCrossfade = false
             try {
                 while (isActive) {
-                    if (!crossfadeEnabled || isCrossfading) return@launch
+                    if (!isEffectiveCrossfadeEnabled || isCrossfading) return@launch
                     if (crossfadePlanGeneration.get() != currentGeneration) return@launch
                     if (player.currentMediaItem?.mediaId != currentMediaId || player.currentMediaItemIndex != currentIndex) {
                         return@launch
@@ -154,7 +164,7 @@ internal fun MusicService.scheduleCrossfade() {
                         return@launch
                     }
 
-                    if (automixEnabled && !isPlanFrozen && (outgoingAnalysis == null || (incomingAnalysis == null && (automixPlan?.incomingStartMs ?: 0L) == 0L))) {
+                    if (useAutomix && !isPlanFrozen && (outgoingAnalysis == null || (incomingAnalysis == null && (automixPlan?.incomingStartMs ?: 0L) == 0L))) {
                         val recomputeStartGeneration = crossfadePlanGeneration.get()
                         val recomputeStartPosition = player.currentPosition
                         val latestOutgoing = TrackAnalyzer.getCached(currentMediaId)
@@ -167,7 +177,7 @@ internal fun MusicService.scheduleCrossfade() {
                                 preferredDurationMs = TransitionPlanner.resolvePreferredDurationMs(automixTransitionPreset, effectiveDuration),
                                 aggressiveness = automixAggr,
                                 currentPositionMs = recomputeStartPosition,
-                            )
+                            ).let { if (crossmixFallbackActive) it.copy(enableBassSwap = true) else it }
                             if (!isPlanFrozen && isPlanGenerationCurrent(recomputeStartGeneration, currentMediaId, target.mediaId, recomputeStartPosition)) {
                                 outgoingAnalysis = latestOutgoing
                                 incomingAnalysis = latestIncoming
@@ -181,6 +191,7 @@ internal fun MusicService.scheduleCrossfade() {
                                     triggerOffset = triggerOffset,
                                     automixPlanTriggerAtMs = newPlan.triggerAtMs,
                                 )
+                                updateTransitionMarker(triggerAt)
                                 prepareAhead = newPlan.prepareAheadMs ?: PlaybackConstants.CROSSFADE_PREPARE_AHEAD_MS
                             }
                         } else {
@@ -193,7 +204,7 @@ internal fun MusicService.scheduleCrossfade() {
                                     preferredDurationMs = TransitionPlanner.resolvePreferredDurationMs(automixTransitionPreset, effectiveDuration),
                                     aggressiveness = automixAggr,
                                     currentPositionMs = recomputeStartPosition,
-                                )
+                                ).let { if (crossmixFallbackActive) it.copy(enableBassSwap = true) else it }
                                 if (!isPlanFrozen && isPlanGenerationCurrent(recomputeStartGeneration, currentMediaId, target.mediaId, recomputeStartPosition)) {
                                     incomingAnalysis = latestIncoming
                                     automixPlan = newPlan
@@ -206,6 +217,7 @@ internal fun MusicService.scheduleCrossfade() {
                                         triggerOffset = triggerOffset,
                                         automixPlanTriggerAtMs = newPlan.triggerAtMs,
                                     )
+                                    updateTransitionMarker(triggerAt)
                                     prepareAhead = newPlan.prepareAheadMs ?: PlaybackConstants.CROSSFADE_PREPARE_AHEAD_MS
                                 }
                             }
@@ -234,7 +246,7 @@ internal fun MusicService.scheduleCrossfade() {
                         if (secondaryPreparationFailedMediaId == target.mediaId) {
                             return@launch
                         }
-                        if (automixEnabled && outgoingAnalysis == null && isTrackFullyCached(currentMediaId)) {
+                        if (useAutomix && outgoingAnalysis == null && isTrackFullyCached(currentMediaId)) {
                             val currentDurationSec = if (duration > 0L && duration != C.TIME_UNSET) duration.toDouble() / 1000.0 else null
                             val recomputeStartGeneration = crossfadePlanGeneration.get()
                             val recomputeStartPosition = player.currentPosition
@@ -265,7 +277,7 @@ internal fun MusicService.scheduleCrossfade() {
                                         preferredDurationMs = TransitionPlanner.resolvePreferredDurationMs(automixTransitionPreset, effectiveDuration),
                                         aggressiveness = automixAggr,
                                         currentPositionMs = recomputeStartPosition,
-                                    )
+                                    ).let { if (crossmixFallbackActive) it.copy(enableBassSwap = true) else it }
                                     automixPlan = newPlan
                                     activeAutomixPlan = newPlan
                                     plannedDuration = newPlan.durationMs
@@ -303,6 +315,9 @@ internal fun MusicService.scheduleCrossfade() {
             } finally {
                 if (hasPrimedIncomingPlayer && !handedOffToCrossfade) {
                     controller.stopIncoming()
+                }
+                if (!handedOffToCrossfade && crossfadePlanGeneration.get() == currentGeneration) {
+                    updateTransitionMarker(null)
                 }
             }
         }

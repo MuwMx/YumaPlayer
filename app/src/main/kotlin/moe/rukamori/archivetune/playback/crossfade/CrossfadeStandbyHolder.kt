@@ -39,7 +39,7 @@ internal fun MusicService.prepareSecondaryCrossfadePlayer(
     startPositionMs: Long = 0L,
 ): ExoPlayer? {
     if (secondaryPreparationFailedMediaId == target.mediaId) return null
-    val incomingAnalysis = if (automixEnabled) TrackAnalyzer.getCached(target.mediaId) else null
+    val incomingAnalysis = if (isEffectiveAutomixEnabled) TrackAnalyzer.getCached(target.mediaId) else null
     val cueInMs = resolveIncomingCueInMs(activeAutomixPlan, incomingAnalysis, startPositionMs)
     val player = prepareNext(target)
     if (player != null && cueInMs > 0L && player.currentPosition != cueInMs) {

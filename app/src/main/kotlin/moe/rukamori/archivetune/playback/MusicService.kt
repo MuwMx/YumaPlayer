@@ -154,6 +154,7 @@ import moe.rukamori.archivetune.playback.audio.pass.passBlockersOf
 import moe.rukamori.archivetune.playback.audio.pass.restorePassBlockers
 import moe.rukamori.archivetune.playback.crossfade.isFullyCached
 import moe.rukamori.archivetune.playback.crossfade.kickOffTrackAnalysis
+import moe.rukamori.archivetune.playback.crossfade.kickOffUpcomingTrackAnalysis
 import moe.rukamori.archivetune.playback.crossfade.registerCacheListenerForKey
 import moe.rukamori.archivetune.playback.crossfade.unregisterAllCacheListeners
 import moe.rukamori.archivetune.playback.crossmix.CrossmixDirector
@@ -435,6 +436,7 @@ class MusicService :
     override var crossfadeDurationMs = 0L
     override var crossfadeGapless = false
     internal var crossfadeTriggerJob: Job? = null
+    internal var upcomingAnalysisDebounceJob: Job? = null
     internal var activeCrossfadeScheduledKey: Pair<String, CrossfadeTarget>? = null
     internal var crossfadeJob: Job? = null
     internal var controller: DeckController get() = playerEngineHolder.controller; set(v) { playerEngineHolder.controller = v }
@@ -449,6 +451,11 @@ class MusicService :
     internal var secondaryPreparationFailedMediaId: String? = null
     internal var hasPreparedSecondaryPlayer: Boolean = false
     internal var isCrossfading = false
+    internal var crossmixFallbackActive = false
+    internal val isEffectiveCrossfadeEnabled: Boolean get() = crossfadeEnabled || crossmixFallbackActive
+    internal val isEffectiveAutomixEnabled: Boolean get() = automixEnabled || crossmixFallbackActive
+    internal val effectiveFallbackCrossfadeDurationMs: Long
+        get() = if (crossmixFallbackActive && crossfadeDurationMs <= 0L) 5_000L else crossfadeDurationMs
     internal var crossfadeHandoffInProgress = false
     internal var crossfadeBaseVolume = 1f
     internal var crossfadeIncomingBaseVolume = 1f
@@ -475,6 +482,29 @@ class MusicService :
     val crossmixStatus: StateFlow<String?> = _crossmixStatus.asStateFlow()
 
     val crossmixMixing = MutableStateFlow(false)
+
+    private val _transitionMarkerMs = MutableStateFlow<Long?>(null)
+    val transitionMarkerMs: StateFlow<Long?> = _transitionMarkerMs.asStateFlow()
+
+    internal fun updateTransitionMarker(markerMs: Long?) {
+        val blocked = when (transitionMode) {
+            TransitionMode.OFF -> true
+            TransitionMode.CROSSMIX ->
+                if (crossmixFallbackActive) {
+                    isCrossmixLogicallyBlocked()
+                } else {
+                    isCrossmixLogicallyBlocked() || isCrossfading
+                }
+            TransitionMode.CROSSFADE, TransitionMode.AUTOMIX -> !crossfadeEnabled
+        }
+        _transitionMarkerMs.value = if (blocked) null else markerMs?.takeIf { it > 0L }
+    }
+
+    internal fun isCrossmixLogicallyBlocked(): Boolean =
+        !isPlayerInitialized() ||
+            player.repeatMode == Player.REPEAT_MODE_ONE ||
+            (castPlaybackRepository.screenState.value as? CastScreenState.Success)?.uiState != null ||
+            sleepTimer.pauseWhenSongEnd.value
 
     fun testCrossmix() {
         if (::crossmixDirector.isInitialized) {
@@ -1178,6 +1208,8 @@ class MusicService :
             .collect(scope) { (mode, settings) ->
                 transitionMode = mode
                 crossmixSettings = settings
+                crossmixFallbackActive = false
+                updateTransitionMarker(null)
                 when (mode) {
                     TransitionMode.CROSSMIX -> {
                         crossfadeEnabled = false
@@ -1279,6 +1311,10 @@ class MusicService :
             })
 
             currentMediaMetadata.value = incoming.currentMetadata
+            if (transitionMode == TransitionMode.CROSSMIX) {
+                this@MusicService.kickOffTrackAnalysis(incoming.currentMediaItem)
+                this@MusicService.kickOffUpcomingTrackAnalysis(incoming.currentMediaItemIndex)
+            }
         }
 
         override fun release(outgoing: ExoPlayer) {
@@ -1303,6 +1339,7 @@ class MusicService :
 
         override fun crossmixBlocker(): String? = when {
             transitionMode != TransitionMode.CROSSMIX -> "Crossfade is set to ${transitionMode.name.lowercase()}, not Crossmix"
+            crossmixFallbackActive -> "Fallback automix is active"
             isCrossfading -> "A plain crossfade is running"
             player.repeatMode == Player.REPEAT_MODE_ONE -> "Repeat one plays the song straight round"
             (castPlaybackRepository.screenState.value as? CastScreenState.Success)?.uiState != null -> "Casting: Crossmix waits until you're back"
@@ -1317,7 +1354,7 @@ class MusicService :
             val stored = runCatching { database.lyrics(item.mediaId).first()?.lyrics }.getOrNull()
             if (stored != null) return@withContext stored.takeUnless { it == LyricsEntity.LYRICS_NOT_FOUND }
             val metadata = item.metadata ?: return@withContext null
-            val lyrics = kotlinx.coroutines.withTimeoutOrNull(10_000L) {
+            val lyrics = kotlinx.coroutines.withTimeoutOrNull(1_500L) {
                 runCatching { lyricsHelper.getLyrics(metadata) }.getOrNull()
             } ?: return@withContext null
             lyrics.takeUnless { it == LyricsEntity.LYRICS_NOT_FOUND }
@@ -1346,6 +1383,18 @@ class MusicService :
 
         override fun kickOffAnalysis(item: MediaItem) {
             this@MusicService.kickOffTrackAnalysis(item)
+        }
+
+        override fun onPlannedMarkerChanged(markerMs: Long?) {
+            updateTransitionMarker(markerMs)
+        }
+
+        override fun onMixDeclined(reason: String) {
+            if (crossmixDirector.isTransitioning || isCrossfading) return
+            if (transitionMode != TransitionMode.CROSSMIX) return
+            if (isCrossmixLogicallyBlocked()) return
+            crossmixFallbackActive = true
+            scheduleCrossfade()
         }
     }
 
