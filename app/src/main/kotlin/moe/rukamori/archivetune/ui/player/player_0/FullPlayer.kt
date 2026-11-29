@@ -51,6 +51,7 @@ fun FullPlayer(
     queueFractionProvider: () -> Float = { 0f },
     isVisible: Boolean = true,
     likeBurst: LikeBurstState? = null,
+    onBadgeClick: () -> Unit = {},
 ) {
     val motionState = rememberFullPlayerMotionState(
         state = state,
@@ -138,6 +139,7 @@ fun FullPlayer(
                         capsuleHeaderHeightPx = capsuleHeaderHeightPx,
                         toolbarBottomInRootPx = toolbarBottomInRoot,
                         rootCoordinates = rootCoordinates,
+                        onBadgeClick = onBadgeClick,
                     )
                 }
             )

@@ -1,22 +1,28 @@
 package moe.rukamori.archivetune.ui.player.player_0
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.*
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
+import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.playback.TransitionMarker
 import moe.rukamori.archivetune.ui.player.player_0.buttons.SleepTimerTopBadge
 import moe.rukamori.archivetune.ui.state.PlayerUiState
@@ -54,6 +60,7 @@ fun PlayerSeekBar(
     isVisible: Boolean = true,
     enabled: Boolean = true,
     codecFractionProvider: () -> Float = { 0f },
+    onBadgeClick: () -> Unit = {},
 ) {
     var progressMs by remember { mutableLongStateOf(playbackProgress.value) }
     var sliderPosition by remember { mutableFloatStateOf(0f) }
@@ -196,20 +203,55 @@ fun PlayerSeekBar(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        val isBadgeVisible = state.isMixing || (showCodecInfo && codecInfo.isNotEmpty())
                         AnimatedVisibility(
-                            visible = showCodecInfo && codecInfo.isNotEmpty(),
+                            visible = isBadgeVisible,
                             enter = fadeIn(tween(300)),
                             exit = fadeOut(tween(300))
                         ) {
-                            Text(
-                                text = codecInfo,
-                                color = Color(0x80FFFFFF),
-                                fontFamily = LocalArchiveTuneFontFamily.current,
-                                fontSize = 10.sp,
+                            Box(
                                 modifier = Modifier
-                                    .background(Color(0x1AFFFFFF), CircleShape)
-                                    .padding(horizontal = 8.dp, vertical = 2.dp)
-                            )
+                                    .clip(CircleShape)
+                                    .clickable(enabled = enabled, onClick = onBadgeClick)
+                                    .background(Color(0x1AFFFFFF))
+                                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                AnimatedContent(
+                                    targetState = state.isMixing,
+                                    transitionSpec = {
+                                        fadeIn(tween(240)) togetherWith fadeOut(tween(240))
+                                    },
+                                    label = "QualityBadgeContent"
+                                ) { mixing ->
+                                    if (mixing) {
+                                        val pulseTransition = rememberInfiniteTransition(label = "MixingPulse")
+                                        val pulseAlpha by pulseTransition.animateFloat(
+                                            initialValue = 0.45f,
+                                            targetValue = 1.0f,
+                                            animationSpec = infiniteRepeatable(
+                                                animation = tween(durationMillis = 700, easing = FastOutSlowInEasing),
+                                                repeatMode = RepeatMode.Reverse
+                                            ),
+                                            label = "MixingAlpha"
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.mixing),
+                                            color = Color(0xCCFFFFFF),
+                                            fontFamily = LocalArchiveTuneFontFamily.current,
+                                            fontSize = 10.sp,
+                                            modifier = Modifier.graphicsLayer { alpha = pulseAlpha }
+                                        )
+                                    } else {
+                                        Text(
+                                            text = codecInfo,
+                                            color = Color(0x80FFFFFF),
+                                            fontFamily = LocalArchiveTuneFontFamily.current,
+                                            fontSize = 10.sp
+                                        )
+                                    }
+                                }
+                            }
                         }
 
                         AnimatedVisibility(

@@ -58,6 +58,7 @@ internal fun UnifiedPlayerSheetLayers(
     modifier: Modifier = Modifier,
     onSeekStarted: () -> Unit,
     dragHandler: SheetVerticalDragGestureHandler? = null,
+    onBadgeClick: () -> Unit = {},
 ) {
     val density = LocalDensity.current.density
     val canvasState = rememberPlayerCanvasState(state.trackUrl, state.title, state.artist)
@@ -163,6 +164,7 @@ internal fun UnifiedPlayerSheetLayers(
                         queueFractionProvider = queueFractionProvider,
                         isVisible = isFullPlayerVisible,
                         likeBurst = likeBurst,
+                        onBadgeClick = onBadgeClick,
                     )
                 }
 

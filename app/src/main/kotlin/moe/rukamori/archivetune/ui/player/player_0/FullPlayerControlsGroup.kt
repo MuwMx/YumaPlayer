@@ -129,6 +129,7 @@ internal fun FullPlayerControlsGroup(
     capsuleHeaderHeightPx: Float = 0f,
     toolbarBottomInRootPx: Float = 0f,
     rootCoordinates: LayoutCoordinates? = null,
+    onBadgeClick: () -> Unit = {},
 ) {
     val density = LocalDensity.current
     val transportLiftDp = 10.dp
@@ -256,6 +257,7 @@ internal fun FullPlayerControlsGroup(
                         isVisible = isVisible,
                         enabled = isMainControlsInteractive,
                         codecFractionProvider = queueFractionProvider,
+                        onBadgeClick = onBadgeClick,
                     )
                 }
 

@@ -76,6 +76,15 @@ class PlaybackStateHolder(
         coroutineScope.launch {
             connectionFlow
                 .filterNotNull()
+                .flatMapLatest { it.isMixing }
+                .collect { mixing ->
+                    updateUiState { it.copy(isMixing = mixing) }
+                }
+        }
+
+        coroutineScope.launch {
+            connectionFlow
+                .filterNotNull()
                 .flatMapLatest { connection -> connection.mediaMetadata }
                 .collect { metadata ->
                     if (metadata == null) {

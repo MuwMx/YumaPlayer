@@ -45,6 +45,7 @@ import moe.rukamori.archivetune.innertube.YouTube
 import moe.rukamori.archivetune.playback.PlaybackConstants
 import moe.rukamori.archivetune.playback.audio.AudioOutputs
 import moe.rukamori.archivetune.playback.audio.PrecisionSink
+import moe.rukamori.archivetune.playback.audio.StreamInspector
 import moe.rukamori.archivetune.playback.audio.pass.AudioPass
 import moe.rukamori.archivetune.playback.audio.pass.PassRouterSink
 import moe.rukamori.archivetune.playback.audio.pass.PassSink
@@ -257,6 +258,7 @@ class PlayerEngineHolder {
         audioOutputs: AudioOutputs? = null,
         audioPass: AudioPass? = null,
         crossmixProcessor: CrossmixTransitionAudioProcessor? = null,
+        streamInspector: StreamInspector? = null,
     ) =
         object : DefaultRenderersFactory(context) {
             private var router: PassRouterSink? = null
@@ -286,7 +288,7 @@ class PlayerEngineHolder {
                     ).build()
 
                 val baseSink = if (audioOutputs != null && audioPass != null) {
-                    val precision = PrecisionSink(defaultAudioSink, audioOutputs)
+                    val precision = PrecisionSink(defaultAudioSink, audioOutputs, streamInspector)
                     PassRouterSink(precision, PassSink(audioPass), audioPass).also { router = it }
                 } else {
                     defaultAudioSink
@@ -322,6 +324,7 @@ class PlayerEngineHolder {
                     ) {
                         override fun onInputFormatChanged(formatHolder: FormatHolder): DecoderReuseEvaluation? {
                             songs?.sourceFormat = formatHolder.format
+                            streamInspector?.onSourceFormatChanged(formatHolder.format)
                             return super.onInputFormatChanged(formatHolder)
                         }
                     },

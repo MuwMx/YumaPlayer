@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.flow.StateFlow
 import moe.rukamori.archivetune.constants.EnableHapticFeedbackKey
+import moe.rukamori.archivetune.playback.audio.AudioSignalPathState
 import moe.rukamori.archivetune.ui.component.LikeBurstOverlay
 import moe.rukamori.archivetune.ui.component.LikeBurstState
 import moe.rukamori.archivetune.ui.player.host.MiniPlayerDropState
@@ -68,6 +69,7 @@ fun UnifiedPlayerSheetV2(
     onOpenQueue: () -> Unit = {},
     onCloseQueueClick: () -> Unit = {},
     dropState: MiniPlayerDropState = MiniPlayerDropState.Default,
+    audioSignalPath: AudioSignalPathState = AudioSignalPathState(),
 ) {
     val density = LocalDensity.current
     val view = LocalView.current
@@ -76,6 +78,7 @@ fun UnifiedPlayerSheetV2(
     var isLyricsMenuVisible by remember { mutableStateOf(false) }
     var isQueueMenuVisible by remember { mutableStateOf(false) }
     var showSettingsMenu by remember { mutableStateOf(false) }
+    var showSignalPathOverlay by remember { mutableStateOf(false) }
     var menuInitialScreen by remember { mutableStateOf(PlayerMenuScreen.SETTINGS) }
     val likeBurstState = remember { LikeBurstState() }
     val carousel = rememberSongCarousel(
@@ -207,6 +210,7 @@ fun UnifiedPlayerSheetV2(
                                 showSettingsMenu = true
                             },
                             dragHandler = gestures.dragHandler,
+                            onBadgeClick = { showSignalPathOverlay = !showSignalPathOverlay },
                         )
                     }
 
@@ -234,6 +238,12 @@ fun UnifiedPlayerSheetV2(
             showSettingsMenu = showSettingsMenu,
             menuInitialScreen = menuInitialScreen,
             onDismissSettingsMenu = { showSettingsMenu = false }
+        )
+
+        AudioSignalPathOverlay(
+            visible = showSignalPathOverlay,
+            signalPath = audioSignalPath,
+            onDismiss = { showSignalPathOverlay = false },
         )
     }
 }

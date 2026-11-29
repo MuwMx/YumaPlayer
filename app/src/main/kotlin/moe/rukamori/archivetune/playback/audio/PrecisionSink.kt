@@ -18,6 +18,7 @@ import java.nio.ByteOrder
 import kotlin.math.roundToInt
 
 interface StreamInspector {
+    fun onSourceFormatChanged(format: Format?) {}
     fun onSinkConfigured(format: Format) {}
     fun onProcessing(resampler: SincResampler?, dithered: Boolean) {}
 }

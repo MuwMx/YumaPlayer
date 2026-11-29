@@ -77,6 +77,7 @@ data class PlayerUiState(
     val isSheetCollapseRequested: Boolean = false,
     val trackAnalysis: TrackAnalysisResult? = null,
     val transitionMarker: TransitionMarker? = null,
+    val isMixing: Boolean = false,
     val playbackError: androidx.media3.common.PlaybackException? = null,
 )
 
