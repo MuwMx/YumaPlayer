@@ -357,7 +357,7 @@ class CrossmixDirector(
             host.onMixDeclined(reason)
             return
         }
-        host.onPlannedMarkerChanged(firstMoveMs.toLong())
+        host.onPlannedMarkerChanged(plan.outStartMs)
 
         val outMediaId = item.mediaId.ifBlank { item.localConfiguration?.uri?.toString().orEmpty() }
         val inMediaId = next.mediaId.ifBlank { next.localConfiguration?.uri?.toString().orEmpty() }
@@ -391,7 +391,7 @@ class CrossmixDirector(
                         0.0
                     }
                     reportPlan(updatedPlan, settings)
-                    host.onPlannedMarkerChanged(firstMoveMs.toLong())
+                    host.onPlannedMarkerChanged(updatedPlan.outStartMs)
                     replanSignal.trySend(Unit)
                 }
             }

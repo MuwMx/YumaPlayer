@@ -282,6 +282,13 @@ internal fun MusicService.scheduleCrossfade() {
                                     activeAutomixPlan = newPlan
                                     plannedDuration = newPlan.durationMs
                                     triggerOffset = newPlan.triggerOffsetMs
+                                    triggerAt = computeCrossfadeTriggerAt(
+                                        outgoingAnalysis = fastAnalysis,
+                                        duration = duration,
+                                        triggerOffset = triggerOffset,
+                                        automixPlanTriggerAtMs = newPlan.triggerAtMs,
+                                    )
+                                    updateTransitionMarker(triggerAt)
                                     prepareAhead = newPlan.prepareAheadMs ?: PlaybackConstants.CROSSFADE_PREPARE_AHEAD_MS
                                 }
                             }
@@ -317,6 +324,7 @@ internal fun MusicService.scheduleCrossfade() {
                     controller.stopIncoming()
                 }
                 if (!handedOffToCrossfade && crossfadePlanGeneration.get() == currentGeneration) {
+                    crossmixFallbackActive = false
                     updateTransitionMarker(null)
                 }
             }
