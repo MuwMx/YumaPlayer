@@ -78,7 +78,7 @@ class CrossmixDirector(
         fun onStartLatencyLearned(ms: Double)
         fun kickOffAnalysis(item: MediaItem) {}
         fun onPlannedMarkerChanged(markerMs: Long?) {}
-        fun onMixDeclined(reason: String) {}
+        fun fallbackDurationMs(): Long
     }
 
     private var planningJob: Job? = null
@@ -90,6 +90,12 @@ class CrossmixDirector(
     // the test tool's jump to just before the next planned hand-over
     private var testJump = false
     private var selfSeeking = false
+    private var planPublished = false
+    private var isFallbackPlan = false
+    private var fallbackAttempted = false
+    private var publishedFirstMoveMs = 0.0
+    private var publishedOutStartMs = 0L
+    private var activeReplanSignal: Channel<Unit>? = null
 
     // how long play() takes to be heard, learnt from each transition's first beat-lock reading and kept across launches
     private var startLatencyMs = host.learnedStartLatencyMs() ?: DefaultStartLatencyMs
@@ -140,7 +146,7 @@ class CrossmixDirector(
     }
 
     /** called whenever the playing song, its position or its state may have changed */
-    fun schedule() {
+    fun schedule(clearMarker: Boolean = true) {
         if (promoting) return
         if (running != null) return
         val player = host.currentPlayer
@@ -165,7 +171,7 @@ class CrossmixDirector(
         // decided already (planned, armed, or found it can't be mixed): only a seek or a new song
         // asks again, not every pause or buffering blip
         if (key == planningKey) return
-        cancelPending()
+        cancelPending(clearMarker = clearMarker)
         planningKey = key
         val jump = testJump
         testJump = false
@@ -175,7 +181,19 @@ class CrossmixDirector(
     /** the listener moved the playhead: a planned transition is re-timed, a running one ends cleanly */
     fun onUserSeek() {
         if (selfSeeking) return
-        if (running != null) abortRunning("seek") else { cancelPending(); schedule() }
+        if (
+            armed == null &&
+            running == null &&
+            speedRamp == null &&
+            planningJob?.isActive == true &&
+            planPublished &&
+            !isFallbackPlan &&
+            host.currentPlayer.currentPosition < publishedOutStartMs - MinArmLeadMs
+        ) {
+            activeReplanSignal?.trySend(Unit)
+            return
+        }
+        if (running != null) abortRunning("seek") else { cancelPending(clearMarker = false); schedule(clearMarker = false) }
     }
 
     /**
@@ -206,12 +224,23 @@ class CrossmixDirector(
     fun release() {
         cancelPending()
         running?.let { abortRunning("service released") }
+        resetPlanState()
     }
 
-    private fun cancelPending() {
+    private fun resetPlanState() {
+        planPublished = false
+        isFallbackPlan = false
+        fallbackAttempted = false
+        publishedFirstMoveMs = 0.0
+        publishedOutStartMs = 0L
+        activeReplanSignal = null
+    }
+
+    private fun cancelPending(clearMarker: Boolean = true) {
         planningJob?.cancel()
         planningJob = null
         planningKey = null
+        resetPlanState()
         restoreSpeed()
         armed?.let { incoming ->
             host.processorFor(incoming)?.clear()
@@ -221,7 +250,7 @@ class CrossmixDirector(
         // the outgoing side is only ever armed right before the hand-over starts; if a transition
         // was called off after that, the song must play on untouched
         host.processorFor(host.currentPlayer)?.let { if (running == null) it.clear() }
-        if (running == null) host.onPlannedMarkerChanged(null)
+        if (clearMarker && running == null) host.onPlannedMarkerChanged(null)
     }
 
     private suspend fun getAnalysis(item: MediaItem, wholeTrack: Boolean): CrossmixTrackAnalysis? {
@@ -350,18 +379,44 @@ class CrossmixDirector(
             if (!outgoing.playWhenReady) outgoing.play()
             android.util.Log.i(Tag, "test: jumped to ${clock(target.toDouble())}, the mix starts at ${clock(firstMoveMs)}")
         }
-        if (outgoing.currentPosition > firstMoveMs - MinArmLeadMs) {
-            val reason = "Too close to the end to mix this one"
-            report(reason)
-            host.onPlannedMarkerChanged(null)
-            host.onMixDeclined(reason)
-            return
+        if (outgoing.currentPosition >= firstMoveMs - MinArmLeadMs) {
+            if (outgoing.currentPosition < plan.outStartMs - MinArmLeadMs) {
+                plan = plan.copy(inStartBeat = 0f)
+                firstMoveMs = plan.outStartMs.toDouble()
+                publishedFirstMoveMs = firstMoveMs
+            } else {
+                val fallbackPlan = tryBuildFallbackPlan(outgoing, item, next, durationMs, outAnalysis, inAnalysis, settings)
+                if (fallbackPlan != null) {
+                    prepareAndStart(
+                        outgoing = outgoing,
+                        item = item,
+                        next = next,
+                        nextIndex = nextIndex,
+                        durationMs = durationMs,
+                        outAnalysis = outAnalysis,
+                        inAnalysis = inAnalysis,
+                        settings = settings,
+                        plan = fallbackPlan,
+                        base = base,
+                        firstMoveMs = fallbackPlan.outStartMs.toDouble(),
+                    )
+                } else {
+                    report("Too close to the end to mix this one")
+                    host.onPlannedMarkerChanged(null)
+                    resetPlanState()
+                }
+                return
+            }
         }
         host.onPlannedMarkerChanged(plan.outStartMs)
+        planPublished = true
+        publishedFirstMoveMs = firstMoveMs
+        publishedOutStartMs = plan.outStartMs
 
         val outMediaId = item.mediaId.ifBlank { item.localConfiguration?.uri?.toString().orEmpty() }
         val inMediaId = next.mediaId.ifBlank { next.localConfiguration?.uri?.toString().orEmpty() }
         val replanSignal = Channel<Unit>(Channel.CONFLATED)
+        activeReplanSignal = replanSignal
         var continuousAlbumDetected = false
         val replanJob = if (outAnalysis == null || inAnalysis == null) {
             scope.launch {
@@ -392,6 +447,9 @@ class CrossmixDirector(
                     }
                     reportPlan(updatedPlan, settings)
                     host.onPlannedMarkerChanged(updatedPlan.outStartMs)
+                    planPublished = true
+                    publishedFirstMoveMs = firstMoveMs
+                    publishedOutStartMs = updatedPlan.outStartMs
                     replanSignal.trySend(Unit)
                 }
             }
@@ -408,20 +466,34 @@ class CrossmixDirector(
             if (continuousAlbumDetected) {
                 report("Continuous album: playing straight through")
                 host.onPlannedMarkerChanged(null)
+                resetPlanState()
                 return
             }
             if (rampMs > 0.0) {
-                host.crossmixBlocker()?.let { report(it); host.onPlannedMarkerChanged(null); return }
+                host.crossmixBlocker()?.let { report(it); host.onPlannedMarkerChanged(null); resetPlanState(); return }
                 report("Bringing this song up to the next one's tempo…")
                 if (!rampOutgoing(outgoing, item, plan, base, firstMoveMs - ArmLeadMs)) {
                     android.util.Log.i(Tag, "prepareTransition: bailed out, rampOutgoing failed")
                     return
                 }
             }
-            prepareAndStart(outgoing, item, nextIndex, plan, base, firstMoveMs)
+            prepareAndStart(
+                outgoing = outgoing,
+                item = item,
+                next = next,
+                nextIndex = nextIndex,
+                durationMs = durationMs,
+                outAnalysis = outAnalysis,
+                inAnalysis = inAnalysis,
+                settings = settings,
+                plan = plan,
+                base = base,
+                firstMoveMs = firstMoveMs,
+            )
         } finally {
             replanJob?.cancel()
             replanSignal.close()
+            if (activeReplanSignal === replanSignal) activeReplanSignal = null
             // called off at any point before the mix took this song over: it plays on at the listener's own speed
             if (running?.outgoing !== outgoing) restoreSpeed()
         }
@@ -457,51 +529,119 @@ class CrossmixDirector(
         }
     }
 
+    private fun tryBuildFallbackPlan(
+        outgoing: ExoPlayer,
+        item: MediaItem,
+        next: MediaItem,
+        durationMs: Long,
+        outAnalysis: CrossmixTrackAnalysis?,
+        inAnalysis: CrossmixTrackAnalysis?,
+        settings: CrossmixSettings,
+    ): CrossmixPlan? {
+        if (fallbackAttempted) return null
+        val fallbackMs = host.fallbackDurationMs()
+        if (durationMs - outgoing.currentPosition < fallbackMs + MinArmLeadMs) return null
+        fallbackAttempted = true
+        isFallbackPlan = true
+        val fallbackPlan = CrossmixPlanner.planFallback(
+            outgoingId = item.mediaId,
+            incomingId = next.mediaId,
+            durationMs = durationMs,
+            fallbackDurationMs = fallbackMs,
+            outAnalysis = outAnalysis,
+            inAnalysis = inAnalysis,
+            settings = settings,
+        ) ?: run {
+            isFallbackPlan = false
+            return null
+        }
+        reportPlan(fallbackPlan, settings)
+        host.onPlannedMarkerChanged(fallbackPlan.outStartMs)
+        planPublished = true
+        publishedFirstMoveMs = fallbackPlan.outStartMs.toDouble()
+        publishedOutStartMs = fallbackPlan.outStartMs
+        return fallbackPlan
+    }
+
     private suspend fun prepareAndStart(
         outgoing: ExoPlayer,
         item: MediaItem,
+        next: MediaItem,
         nextIndex: Int,
+        durationMs: Long,
+        outAnalysis: CrossmixTrackAnalysis?,
+        inAnalysis: CrossmixTrackAnalysis?,
+        settings: CrossmixSettings,
         plan: CrossmixPlan,
         base: PlaybackParameters,
         firstMoveMs: Double,
     ) {
-        if (!waitForOutgoing(outgoing, item, firstMoveMs - ArmLeadMs)) {
+        var activePlan = plan
+        var activeFirstMoveMs = firstMoveMs
+        if (!waitForOutgoing(outgoing, item, activeFirstMoveMs - ArmLeadMs)) {
             android.util.Log.i(Tag, "prepareAndStart: bailed out, waitForOutgoing before arm lead failed")
             return
         }
-        host.crossmixBlocker()?.let { report(it); host.onPlannedMarkerChanged(null); return }
-        if (outgoing.currentPosition > firstMoveMs - MinArmLeadMs) {
-            val reason = "Too close to the end to mix this one"
-            report(reason)
-            host.onPlannedMarkerChanged(null)
-            host.onMixDeclined(reason)
-            return
+        host.crossmixBlocker()?.let { report(it); host.onPlannedMarkerChanged(null); resetPlanState(); return }
+        if (outgoing.currentPosition >= activeFirstMoveMs - MinArmLeadMs) {
+            if (outgoing.currentPosition < activePlan.outStartMs - MinArmLeadMs) {
+                activePlan = activePlan.copy(inStartBeat = 0f)
+                activeFirstMoveMs = activePlan.outStartMs.toDouble()
+                publishedFirstMoveMs = activeFirstMoveMs
+                if (!waitForOutgoing(outgoing, item, activeFirstMoveMs - ArmLeadMs)) {
+                    android.util.Log.i(Tag, "prepareAndStart: bailed out, waitForOutgoing after preRoll trim failed")
+                    return
+                }
+                host.crossmixBlocker()?.let { report(it); host.onPlannedMarkerChanged(null); resetPlanState(); return }
+            } else {
+                val fallbackPlan = tryBuildFallbackPlan(outgoing, item, next, durationMs, outAnalysis, inAnalysis, settings)
+                if (fallbackPlan != null) {
+                    prepareAndStart(
+                        outgoing = outgoing,
+                        item = item,
+                        next = next,
+                        nextIndex = nextIndex,
+                        durationMs = durationMs,
+                        outAnalysis = outAnalysis,
+                        inAnalysis = inAnalysis,
+                        settings = settings,
+                        plan = fallbackPlan,
+                        base = base,
+                        firstMoveMs = fallbackPlan.outStartMs.toDouble(),
+                    )
+                } else {
+                    report("Too close to the end to mix this one")
+                    host.onPlannedMarkerChanged(null)
+                    resetPlanState()
+                }
+                return
+            }
         }
-        report("Getting the next song ready for ${plan.style.label}…")
+        report("Getting the next song ready for ${activePlan.style.label}…")
 
         val outProcessor = host.processorFor(outgoing)
         if (outProcessor == null || !outProcessor.canRender) {
             val reason = "This song's audio (${outProcessor?.format ?: "no renderer"}) can't be mixed: played through"
             report(reason)
             host.onPlannedMarkerChanged(null)
-            host.onMixDeclined(reason)
+            resetPlanState()
             return
         }
 
         // the incoming side starts on a delay with room to move both ways, plus room for any drift
         // the delay will have to absorb when the tempos are a hair apart but not stretched
-        val overlapMediaMs = (plan.lengthBeats + 8) * plan.outBeatMs
-        val inRate = plan.inMediaPerBeat / plan.outBeatMs
-        val drift = (inRate - plan.inSpeed / plan.outSpeed) * overlapMediaMs
+        val overlapMediaMs = (activePlan.lengthBeats + 8) * activePlan.outBeatMs
+        val inRate = activePlan.inMediaPerBeat / activePlan.outBeatMs
+        val drift = (inRate - activePlan.inSpeed / activePlan.outSpeed) * overlapMediaMs
         val initialDelayMs = (BaseDelayMs + max(0.0, drift)).coerceAtMost(400.0)
 
-        val parameters = PlaybackParameters((base.speed * plan.inSpeed).coerceIn(0.25f, 4f), base.pitch)
-        val incoming = runCatching { host.createIncoming(nextIndex, plan.inStartMs, parameters) }.getOrNull()
+        val parameters = PlaybackParameters((base.speed * activePlan.inSpeed).coerceIn(0.25f, 4f), base.pitch)
+        val incoming = runCatching { host.createIncoming(nextIndex, activePlan.inStartMs, parameters) }.getOrNull()
         if (incoming == null) {
             val reason = "Couldn't open a player for the next song: played through"
             report(reason)
             host.onPlannedMarkerChanged(null)
-            host.onMixDeclined(reason)
+            resetPlanState()
             return
         }
         armed = incoming
@@ -509,13 +649,12 @@ class CrossmixDirector(
         if (inProcessor == null) {
             android.util.Log.i(Tag, "prepareAndStart: bailed out, processorFor(incoming) is null")
             giveUp(incoming)
-            host.onMixDeclined("processorFor(incoming) is null")
             return
         }
         // armed before it has decoded a thing: a paused player still fills its audio buffer, and
         // that audio is the first heard on play(), so it must already be the transition's (silent
         // before the next song's entry), never a blip of the next song at full volume
-        inProcessor.arm(script(plan, CrossmixRole.Incoming, plan.inStartMs.toDouble(), 0L))
+        inProcessor.arm(script(activePlan, CrossmixRole.Incoming, activePlan.inStartMs.toDouble(), 0L))
         inProcessor.setBeatLockDelay(initialDelayMs)
         var failed = false
         val errorListener = object : Player.Listener {
@@ -526,11 +665,11 @@ class CrossmixDirector(
 
         // go or no-go, decided before the outgoing side is touched. READY isn't enough: a paused
         // player can be READY before its renderer has decoded anything and been set up for it
-        val goDeadline = firstMoveMs - GoMarginMs
+        val goDeadline = activeFirstMoveMs - GoMarginMs
         while (incoming.playbackState != Player.STATE_READY || !inProcessor.configured) {
             if (failed || !stillCurrent(outgoing, item) || outgoing.currentPosition > goDeadline) {
                 incoming.removeListener(errorListener)
-                val declineReason = if (stillCurrent(outgoing, item)) {
+                if (stillCurrent(outgoing, item)) {
                     when {
                         failed -> "The next song failed to load: played through"
                         incoming.playbackState == Player.STATE_READY -> "The next song's audio didn't start in time: played through"
@@ -538,12 +677,8 @@ class CrossmixDirector(
                     }.also { report(it) }
                 } else {
                     android.util.Log.i(Tag, "prepareAndStart: bailed out, outgoing song no longer current")
-                    null
                 }
                 giveUp(incoming)
-                if (declineReason != null) {
-                    host.onMixDeclined(declineReason)
-                }
                 return
             }
             delay(40)
@@ -554,29 +689,25 @@ class CrossmixDirector(
             val reason = "The next song's audio (${inProcessor.format}) can't be mixed: played through"
             report(reason)
             giveUp(incoming)
-            host.onMixDeclined(reason)
             return
         }
         android.util.Log.i(Tag, "next song ready: ${inProcessor.format}, this song ${outProcessor.format}")
 
-        outProcessor.arm(script(plan, CrossmixRole.Outgoing, outgoing.currentPosition.toDouble(), System.nanoTime()))
+        outProcessor.arm(script(activePlan, CrossmixRole.Outgoing, outgoing.currentPosition.toDouble(), System.nanoTime()))
 
         // start the next player early by its start latency and by the delay it begins with, both counted on this song's clock
-        val playAt = plan.outMediaAt(plan.inStartBeat) - initialDelayMs * plan.outSpeed / plan.inSpeed -
-            startLatencyMs * base.speed * plan.outSpeed
+        val playAt = activePlan.outMediaAt(activePlan.inStartBeat) - initialDelayMs * activePlan.outSpeed / activePlan.inSpeed -
+            startLatencyMs * base.speed * activePlan.outSpeed
         if (!waitForOutgoing(outgoing, item, playAt, precise = true)) {
             android.util.Log.i(Tag, "prepareAndStart: bailed out, waitForOutgoing at playAt failed")
             // the song changed in the last moment: put everything back
             outProcessor.clear()
             giveUp(incoming)
-            if (stillCurrent(outgoing, item)) {
-                host.onMixDeclined("waitForOutgoing abort at playAt")
-            }
             return
         }
 
         armed = null
-        val session = Running(plan, outgoing, incoming, outProcessor, inProcessor, base)
+        val session = Running(activePlan, outgoing, incoming, outProcessor, inProcessor, base)
         running = session
         // the mix owns the outgoing song now: it goes when the mix is over, at whatever speed it had
         speedRamp = null
@@ -591,7 +722,7 @@ class CrossmixDirector(
             promoting = false
         }
         host.onMixingChanged(true)
-        report("Mixing · ${plan.style.label}")
+        report("Mixing · ${activePlan.style.label}")
         session.lastSetSpeed = incoming.playbackParameters.speed
 
         session.jobs += scope.launch { lockBeat(session) }
@@ -600,6 +731,7 @@ class CrossmixDirector(
 
     private fun giveUp(incoming: ExoPlayer) {
         armed = null
+        resetPlanState()
         host.processorFor(incoming)?.clear()
         host.discard(incoming)
         host.onPlannedMarkerChanged(null)
@@ -730,6 +862,7 @@ class CrossmixDirector(
         if (running !== session) return
         if (!session.released || !session.tempoSettled) return
         running = null
+        resetPlanState()
         host.onPlannedMarkerChanged(null)
         // the incoming song is the current one now; plan its own hand-over
         schedule()
@@ -739,6 +872,7 @@ class CrossmixDirector(
         val session = running ?: return
         report("Mix stopped early ($reason)")
         running = null
+        resetPlanState()
         session.jobs.forEach { it.cancel() }
         host.onMixingChanged(false)
         host.onPlannedMarkerChanged(null)

@@ -669,6 +669,43 @@ object CrossmixPlanner {
         )
     }
 
+    fun planFallback(
+        outgoingId: String,
+        incomingId: String,
+        durationMs: Long,
+        fallbackDurationMs: Long,
+        outAnalysis: CrossmixTrackAnalysis?,
+        inAnalysis: CrossmixTrackAnalysis?,
+        settings: CrossmixSettings = CrossmixSettings.Default,
+    ): CrossmixPlan? {
+        if (durationMs <= 0L || fallbackDurationMs <= 0L) return null
+        val style = settings.style ?: if (settings.alwaysMix) CrossmixStyle.FilterSweep else CrossmixStyle.Dampen
+        val rawBeatMs = outAnalysis?.bpm?.takeIf { it in 70f..180f }?.let { 60_000.0 / it } ?: 625.0
+        val lengthBeats = max(style.lengths.first(), (fallbackDurationMs / rawBeatMs).roundToInt())
+        val outBeatMs = if (lengthBeats * rawBeatMs > fallbackDurationMs) {
+            fallbackDurationMs.toDouble() / lengthBeats
+        } else {
+            rawBeatMs
+        }
+        val outStartMs = (durationMs - fallbackDurationMs).coerceAtLeast(0L)
+        val swap = style.swapAt(lengthBeats)
+        val cue = inAnalysis?.leadingSilenceEndMs?.coerceAtMost(MaxEntryMs) ?: 0L
+        return CrossmixPlan(
+            style = style,
+            variation = 0,
+            lengthBeats = lengthBeats,
+            swapBeat = swap,
+            outStartMs = outStartMs,
+            outBeatMs = outBeatMs,
+            inCueMs = (cue + swap * outBeatMs).toLong(),
+            inMediaPerBeat = outBeatMs,
+            inSpeed = 1f,
+            outSpeed = 1f,
+            beatMatched = false,
+            inStartBeat = 0f,
+        )
+    }
+
     private const val ForcedBlendMs = 10_000.0
 
     /** where the song really ends: before any trailing silence */

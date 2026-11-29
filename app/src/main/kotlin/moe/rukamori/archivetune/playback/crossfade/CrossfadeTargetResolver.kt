@@ -76,7 +76,7 @@ internal fun MusicService.computeCrossfadeTriggerAt(
     triggerOffset: Long,
     automixPlanTriggerAtMs: Long?,
 ): Long = resolveCrossfadeTriggerAt(
-    automixEnabled = isEffectiveAutomixEnabled,
+    automixEnabled = automixEnabled,
     outgoingAnalysis = outgoingAnalysis,
     durationMs = duration,
     triggerOffsetMs = triggerOffset,
@@ -104,7 +104,7 @@ internal fun resolveIncomingCueInMs(
 }
 
 internal fun MusicService.resolveCrossfadeTarget(): CrossfadeTarget? {
-    if (!isEffectiveCrossfadeEnabled || effectiveFallbackCrossfadeDurationMs <= 0L) return null
+    if (!crossfadeEnabled || crossfadeDurationMs <= 0L) return null
     if (player.mediaItemCount == 0 || player.currentTimeline.isEmpty) return null
     if (player.playbackState == Player.STATE_IDLE || player.playbackState == Player.STATE_ENDED) return null
 

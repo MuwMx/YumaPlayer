@@ -178,11 +178,6 @@ internal fun MusicService.createMusicServicePlayerListeners(): MusicServicePlaye
                 set(value) {
                     service.isCrossfading = value
                 }
-            override var crossmixFallbackActive: Boolean
-                get() = service.crossmixFallbackActive
-                set(value) {
-                    service.crossmixFallbackActive = value
-                }
             override val crossfadeHandoffInProgress: Boolean get() = service.crossfadeHandoffInProgress
             override val isCrossmixTransitioning: Boolean
                 get() = service.isCrossmixDirectorInitialized && service.crossmixDirector.isTransitioning

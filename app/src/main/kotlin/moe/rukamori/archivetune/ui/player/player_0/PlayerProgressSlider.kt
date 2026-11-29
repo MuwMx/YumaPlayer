@@ -1,5 +1,7 @@
 package moe.rukamori.archivetune.ui.player.player_0
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -8,6 +10,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,6 +51,19 @@ internal fun PlayerProgressSlider(
         animationSpec = tween(durationMillis = 250),
         label = "PlayerProgressSliderTrackHeight",
     )
+
+    val targetMarkerStart = if (markerMs != null && durationMs > 0L && maxRange > 0f) {
+        (markerMs / maxRange).coerceIn(0f, 1f)
+    } else {
+        1f
+    }
+    val markerStartAnimatable = remember(durationMs) { Animatable(targetMarkerStart) }
+    LaunchedEffect(durationMs, targetMarkerStart) {
+        markerStartAnimatable.animateTo(
+            targetValue = targetMarkerStart,
+            animationSpec = tween(durationMillis = 220, easing = LinearEasing),
+        )
+    }
 
     val currentOnValueChange by rememberUpdatedState(onValueChange)
     val currentOnValueChangeStarted by rememberUpdatedState(onValueChangeStarted)
@@ -135,17 +151,15 @@ internal fun PlayerProgressSlider(
             cornerRadius = CornerRadius(trackHeightPx / 2f, trackHeightPx / 2f),
         )
 
-        if (markerMs != null && durationMs > 0L) {
-            val markerFraction = (markerMs / maxRange).coerceIn(0f, 1f)
-            if (markerFraction < 1f) {
-                val startX = size.width * markerFraction
-                drawRoundRect(
-                    color = accentColor.copy(alpha = 0.45f),
-                    topLeft = Offset(startX, top),
-                    size = Size(size.width - startX, trackHeightPx),
-                    cornerRadius = CornerRadius(trackHeightPx / 2f, trackHeightPx / 2f),
-                )
-            }
+        val animatedMarkerStart = markerStartAnimatable.value
+        if (animatedMarkerStart < 0.999f) {
+            val startX = size.width * animatedMarkerStart
+            drawRoundRect(
+                color = accentColor.copy(alpha = 0.45f),
+                topLeft = Offset(startX, top),
+                size = Size(size.width - startX, trackHeightPx),
+                cornerRadius = CornerRadius(trackHeightPx / 2f, trackHeightPx / 2f),
+            )
         }
 
         val fraction = progressFractionProvider()

@@ -72,7 +72,6 @@ internal suspend fun MusicService.finishCrossfade(
     }
 
     isCrossfading = false
-    crossmixFallbackActive = false
     crossfadeHandoffInProgress = false
     crossfadeProgress = 0f
     crossfadeIncomingBaseVolume = 1f

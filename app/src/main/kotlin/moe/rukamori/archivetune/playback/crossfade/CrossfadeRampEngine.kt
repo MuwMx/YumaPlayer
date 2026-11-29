@@ -24,6 +24,7 @@ import moe.rukamori.archivetune.audiodsp.CrossfadeConstants
 import moe.rukamori.archivetune.audiodsp.CrossfadeTarget
 import moe.rukamori.archivetune.audiodsp.boundedFoldMs
 import moe.rukamori.archivetune.audiodsp.fadeProgress
+import moe.rukamori.archivetune.constants.TransitionMode
 import moe.rukamori.archivetune.playback.MusicService
 import moe.rukamori.archivetune.playback.engine.ExoDeckController
 import moe.rukamori.archivetune.playback.bumpCrossfadePlanGeneration
@@ -43,10 +44,10 @@ internal fun MusicService.startCrossfade(
     plan: AutomixPlan? = activeAutomixPlan,
     triggerAtMs: Long? = null,
 ) {
-    if (isCrossfading || !isEffectiveCrossfadeEnabled) return
+    if (isCrossfading || !crossfadeEnabled) return
     if (secondaryPreparationFailedMediaId == target.mediaId) return
 
-    val incomingAnalysis = if (isEffectiveAutomixEnabled) TrackAnalyzer.getCached(target.mediaId) else null
+    val incomingAnalysis = if (automixEnabled) TrackAnalyzer.getCached(target.mediaId) else null
     val cueInMs = resolveIncomingCueInMs(plan ?: activeAutomixPlan, incomingAnalysis, incomingStartMs)
 
     val incomingPlayer = prepareSecondaryCrossfadePlayer(target, cueInMs) ?: return
@@ -74,12 +75,12 @@ internal fun MusicService.startCrossfade(
                     return@launch
                 }
 
-                val effectivePlan = (plan ?: AutomixPlan(
+                val effectivePlan = plan ?: AutomixPlan(
                     triggerOffsetMs = 0L,
                     durationMs = durationMs,
                     incomingStartMs = cueInMs,
-                    enableBassSwap = crossmixFallbackActive,
-                )).let { if (crossmixFallbackActive) it.copy(enableBassSwap = true) else it }
+                    enableBassSwap = false,
+                )
                 controller.startCrossfade(effectivePlan)
                 val standbyPlayer = incomingPlayer
 
@@ -228,8 +229,9 @@ internal fun MusicService.cancelCrossfade(
     crossfadeJob?.cancel()
     crossfadeJob = null
     isCrossfading = false
-    crossmixFallbackActive = false
-    updateTransitionMarker(null)
+    if (transitionMode != TransitionMode.CROSSMIX) {
+        updateTransitionMarker(null)
+    }
     crossfadeHandoffInProgress = false
     activeAutomixPlan = null
     crossfadeProgress = 0f

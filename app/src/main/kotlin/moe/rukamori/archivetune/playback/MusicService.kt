@@ -451,11 +451,6 @@ class MusicService :
     internal var secondaryPreparationFailedMediaId: String? = null
     internal var hasPreparedSecondaryPlayer: Boolean = false
     internal var isCrossfading = false
-    internal var crossmixFallbackActive = false
-    internal val isEffectiveCrossfadeEnabled: Boolean get() = crossfadeEnabled || crossmixFallbackActive
-    internal val isEffectiveAutomixEnabled: Boolean get() = automixEnabled || crossmixFallbackActive
-    internal val effectiveFallbackCrossfadeDurationMs: Long
-        get() = if (crossmixFallbackActive && crossfadeDurationMs <= 0L) 5_000L else crossfadeDurationMs
     internal var crossfadeHandoffInProgress = false
     internal var crossfadeBaseVolume = 1f
     internal var crossfadeIncomingBaseVolume = 1f
@@ -489,12 +484,7 @@ class MusicService :
     internal fun updateTransitionMarker(markerMs: Long?) {
         val blocked = when (transitionMode) {
             TransitionMode.OFF -> true
-            TransitionMode.CROSSMIX ->
-                if (crossmixFallbackActive) {
-                    isCrossmixLogicallyBlocked()
-                } else {
-                    isCrossmixLogicallyBlocked() || isCrossfading
-                }
+            TransitionMode.CROSSMIX -> isCrossmixLogicallyBlocked() || isCrossfading
             TransitionMode.CROSSFADE, TransitionMode.AUTOMIX -> !crossfadeEnabled
         }
         _transitionMarkerMs.value = if (blocked) null else markerMs?.takeIf { it > 0L }
@@ -1208,7 +1198,6 @@ class MusicService :
             .collect(scope) { (mode, settings) ->
                 transitionMode = mode
                 crossmixSettings = settings
-                crossmixFallbackActive = false
                 updateTransitionMarker(null)
                 when (mode) {
                     TransitionMode.CROSSMIX -> {
@@ -1339,7 +1328,6 @@ class MusicService :
 
         override fun crossmixBlocker(): String? = when {
             transitionMode != TransitionMode.CROSSMIX -> "Crossfade is set to ${transitionMode.name.lowercase()}, not Crossmix"
-            crossmixFallbackActive -> "Fallback automix is active"
             isCrossfading -> "A plain crossfade is running"
             player.repeatMode == Player.REPEAT_MODE_ONE -> "Repeat one plays the song straight round"
             (castPlaybackRepository.screenState.value as? CastScreenState.Success)?.uiState != null -> "Casting: Crossmix waits until you're back"
@@ -1389,13 +1377,8 @@ class MusicService :
             updateTransitionMarker(markerMs)
         }
 
-        override fun onMixDeclined(reason: String) {
-            if (crossmixDirector.isTransitioning || isCrossfading) return
-            if (transitionMode != TransitionMode.CROSSMIX) return
-            if (isCrossmixLogicallyBlocked()) return
-            crossmixFallbackActive = true
-            scheduleCrossfade()
-        }
+        override fun fallbackDurationMs(): Long =
+            if (crossfadeDurationMs > 0L) crossfadeDurationMs else 5_000L
     }
 
     fun updateWidget() = widgetUpdater.update()

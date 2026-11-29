@@ -94,4 +94,26 @@ class CrossmixPlannerTest {
         assertNotNull(plan)
         assertNotNull(plan.style)
     }
+
+    @Test
+    fun planFallback_respectsDurationAndStyle() {
+        val plan = CrossmixPlanner.planFallback(
+            outgoingId = "out",
+            incomingId = "inc",
+            durationMs = 180_000L,
+            fallbackDurationMs = 5_000L,
+            outAnalysis = makeAnalysis(120f),
+            inAnalysis = null,
+            settings = CrossmixSettings(style = CrossmixStyle.BassSwap, alwaysMix = true),
+        )
+
+        assertNotNull(plan)
+        requireNotNull(plan)
+        assertEquals(CrossmixStyle.BassSwap, plan.style)
+        assertEquals(175_000L, plan.outStartMs)
+        assertEquals(0f, plan.inStartBeat, 0.0001f)
+        assertEquals(1f, plan.inSpeed, 0.0001f)
+        assertEquals(1f, plan.outSpeed, 0.0001f)
+        assertTrue(plan.lengthBeats * plan.outBeatMs <= 5_000.0 + 0.001)
+    }
 }
