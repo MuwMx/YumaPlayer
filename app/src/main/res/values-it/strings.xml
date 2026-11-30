@@ -1290,7 +1290,7 @@
     <string name="canvas_apple_music">Apple Music</string>
     <string name="canvas_tidal">TIDAL</string>
     <string name="canvas_source_all">Tutti</string>
-    <string name="canvas_source_all_desc">Prova BetterLyrics, Apple Music, poi TIDAL</string>
+    <string name="canvas_source_all_desc">Prova Spotify, BetterLyrics, Apple Music, poi TIDAL</string>
     <string name="canvas_provider_health">Salute del provider</string>
     <string name="canvas_health_not_checked">Non verificato</string>
     <string name="canvas_health_checking">Controllando…</string>
