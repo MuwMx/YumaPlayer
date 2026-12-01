@@ -1260,7 +1260,7 @@
     <string name="release_state_collapsed">Diciutkan</string>
     <string name="release_notes_section_build_ci">Versi / CI</string>
     <string name="home_background_none">Tidak ada</string>
-    <string name="home_background_lava">Lampu Lava</string>
+    <string name="home_background_lava">Lampu lava</string>
     <string name="canvas_better_lyrics">BetterLyrics</string>
     <string name="canvas_apple_music">Apple Music</string>
     <string name="canvas_tidal">TIDAL</string>
