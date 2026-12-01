@@ -16,7 +16,7 @@ This document serves as the official reference for the modular structure of Yuma
 
 ## 2. Architecture & Category Hierarchy
 
-YumaPlayer consists of **21 Gradle modules** (verified against `settings.gradle.kts`: `:app`, `:designsystem`, `:database`, `:core`, `:core:innertube`, `:core:audio-dsp`, `:lyrics:*` ×6, `:spotifycore`, `:shazamkit`, `:canvas`, `:lastfm`, `:flaccore`, `:addons`, `:moriextractor`, `:morideobfuscator`). Dependencies point inward toward shared core abstractions. There are no `:feature:*`, `:service:*`, `:core:model`, `:core:domain`, `:core:data`, or `:data` modules — those names are reserved for a possible future split (see §6).
+YumaPlayer consists of **22 Gradle modules** (SSoT: `settings.gradle.kts` — `:app`, `:designsystem`, `:database`, `:core`, `:core:innertube`, `:core:audio-dsp`, `:lyrics:*` ×6, `:spotifycore`, `:shazamkit`, `:canvas`, `:lastfm`, `:flaccore`, `:addons`, `:moriextractor`, `:morideobfuscator`, `:morideobfuscator-quickjs`, `:cipher-api`). Dependencies point inward toward shared core abstractions. There are no `:feature:*`, `:service:*`, `:core:model`, `:core:domain`, `:core:data`, or `:data` modules — those names are reserved for a possible future split (see §6).
 
 ```
                  ┌──────────────┐
@@ -26,22 +26,23 @@ YumaPlayer consists of **21 Gradle modules** (verified against `settings.gradle.
  ┌──────────────────────┼──────────────────────────────────┐
  ▼                      ▼                                  ▼
 ┌──────────────┐ ┌──────────────┐ ┌───────────────────────────────────────┐
-│:designsystem │ │  :database  │ │ Integrations & Lyrics                 │
-│ (YDS tokens, │ │ (Room, v38) │ │ (:lyrics:* ×7, :spotifycore,          │
+│:designsystem │ │  :database   │ │ Integrations & Lyrics                 │
+│ (YDS tokens, │ │ (Room, v39)  │ │ (:lyrics:* ×6, :spotifycore,          │
 │  UI Kit)     │ │              │ │  :shazamkit, :canvas, :lastfm,        │
-└──────────────┘ └──────────────┘ │  :flaccore)                           │
+└──────────────┘ └──────────────┘ │  :flaccore, :addons)                  │
                                   └───────────────────┬───────────────────┘
                                                       ▼
                           ┌────────────────────────────────────────────┐
-                          │  :core + :core:innertube + :core:audio-dsp   │
-                          │   (shared logic, InnerTube API client,       │
-                          │    playback DSP/math, packed models)         │
-                         └──────────────────────┬─────────────────────┘
-                                                ▼
-                         ┌────────────────────────────────────────────┐
-                         │            Low-Level Data Engines            │
-                         │       (:moriextractor, :morideobfuscator)   │
-                         └────────────────────────────────────────────┘
+                          │  :core + :core:innertube + :core:audio-dsp │
+                          │   (shared logic, InnerTube API client,     │
+                          │    playback DSP/math, packed models)       │
+                          └──────────────────────┬─────────────────────┘
+                                                 ▼
+                          ┌────────────────────────────────────────────┐
+                          │            Low-Level Data Engines          │
+                          │  (:moriextractor, :morideobfuscator,       │
+                          │   :morideobfuscator-quickjs, :cipher-api)  │
+                          └────────────────────────────────────────────┘
 ```
 
 ---
@@ -59,8 +60,8 @@ YumaPlayer consists of **21 Gradle modules** (verified against `settings.gradle.
   - **Rule:** Pure UI, no business logic, no dependency on `:app` or `:database`.
 
 ### 💾 Persistence
-- **`:database`** (`namespace moe.rukamori.archivetune.database`, Room `CURRENT_VERSION = 36`)
-  - **Responsibility:** Room facade (`db/MusicDatabase.kt`), `db/entities/` (33 files), KSP schema snapshots (`schemas/`).
+- **`:database`** (`namespace moe.rukamori.archivetune.database`, Room `CURRENT_VERSION = 39`; SSoT: `MusicDatabase.kt`)
+  - **Responsibility:** Room facade (`db/MusicDatabase.kt`), `db/entities/`, KSP schema snapshots (`schemas/`).
   - **Rule:** Entities must not leak into Composables unmapped (known debt, see `LEGACY_WARNING.md` §B6).
 
 ### 🔌 Integrations & Extensions
@@ -83,6 +84,8 @@ YumaPlayer consists of **21 Gradle modules** (verified against `settings.gradle.
 ### 🛠️ Low-Level Engines
 - **`:moriextractor`** — Media extraction engine and stream link resolution utilities.
 - **`:morideobfuscator`** — Low-level code execution engine for decoding streaming signatures.
+- **`:morideobfuscator-quickjs`** — QuickJS-backed runtime for `:morideobfuscator`.
+- **`:cipher-api`** — Shared cipher/deobfuscation contract interfaces.
 - **Rule:** Isolated data components. Independent of Android UI and upper layers.
 
 ---
@@ -100,12 +103,6 @@ YumaPlayer consists of **21 Gradle modules** (verified against `settings.gradle.
 
 ---
 
-## 6. Reserved Target Names (Not Real Modules)
-
-The names `:feature:*`, `:service:*` (e.g. `:service:playback`), `:core:model`, `:core:domain`, `:core:data`, `:core:network`, `:core:database`, and `:data` do **not** exist in `settings.gradle.kts`. They describe a possible future split (UI features, playback service, domain/data layers) and must not be referenced as real dependency targets in code or new docs. Until the split happens, their responsibilities live inside `:app` (screens, `playback/`, colocated domain packages) and `:core` / `:core:innertube` / `:database`.
-
----
-
 ## 5. Anti-Patterns & Enforcement Rules
 
 1. **Cross-Provider / Cross-Feature Imports:** Direct imports between `:lyrics:*` submodules or between distinct `:feature:*` modules are forbidden. Shared functionality must be hoisted to `:core:*`.
@@ -113,3 +110,9 @@ The names `:feature:*`, `:service:*` (e.g. `:service:playback`), `:core:model`, 
 3. **Leaky Integration Models:** Exposing third-party DTOs or network response models directly to UI features instead of mapping them through Domain models defined in `:core:*`.
 4. **Shared Utility Duplication:** Common utilities, models, or helpers must not be duplicated across modules. Shared functionality belongs in `:core:*`.
 5. **Playback DSP Outside `:core:audio-dsp`:** Crossfade math/planner (`TransitionPlanner`, `MusicServiceCrossfadeMath`, `CrossfadeConstants`), `DjFilterAudioProcessor`, and the dual-player forwarding set must not be duplicated or reimplemented in `:app` — `:app` keeps only orchestration (`MusicService`, deck impl, DataStore mapping).
+
+---
+
+## 6. Reserved Target Names (Not Real Modules)
+
+The names `:feature:*`, `:service:*` (e.g. `:service:playback`), `:core:model`, `:core:domain`, `:core:data`, `:core:network`, `:core:database`, and `:data` do **not** exist in `settings.gradle.kts`. They describe a possible future split (UI features, playback service, domain/data layers) and must not be referenced as real dependency targets in code or new docs. Until the split happens, their responsibilities live inside `:app` (screens, `playback/`, colocated domain packages) and `:core` / `:core:innertube` / `:database`.

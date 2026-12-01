@@ -1,6 +1,6 @@
 # Yuma UI Kit Component Guide
 
-This guide defines the standard workflow and technical requirements for building, documenting, and testing UI components in the Yuma Design System (YDS 2.1).
+This guide defines the standard workflow and technical requirements for building, documenting, and testing UI components in the Yuma Design System (YDS 2.2).
 
 ---
 

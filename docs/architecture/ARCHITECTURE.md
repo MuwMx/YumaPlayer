@@ -51,7 +51,7 @@ To keep the codebase maintainable as it grows, all modules and layers must stric
 
 ### Data Layer (`:core:innertube`, `:database`, `:app` data sources)
 - **Responsibilities:** Fetching, caching, persisting, and transforming data from local databases and remote network APIs.
-- **Components:** Repository Implementations, Room Entities in `:database` (`db/entities/`, `MusicDatabase.kt` v38), InnerTube client in `:core:innertube`, Ktor Data Sources, Network DTOs, Mappers.
+- **Components:** Repository Implementations, Room Entities in `:database` (`db/entities/`, `MusicDatabase.kt` v39; SSoT: `MusicDatabase.kt`), InnerTube client in `:core:innertube`, Ktor Data Sources, Network DTOs, Mappers.
 
 ### Playback Subsystem (`:app` `playback/` + `:core:audio-dsp`)
 - **Responsibilities:** Android Media3 session lifecycle, audio focus and hardware effects, stream resolving (FLAC/YT/Extractor), queue orchestration, dual-engine crossfade, and background integrations.
@@ -66,7 +66,9 @@ To keep the codebase maintainable as it grows, all modules and layers must stric
 
 #### Spotify Queue Lazy Matching (forward + backward)
 
-`SpotifyTracksQueue`, `SpotifyLikedSongsQueue`, and `SpotifyPlaylistQueue` share `SpotifyLazyTrackMatcher` for resolving Spotify entries into Media3 items. Source adapters still own their transport (liked-tracks pages, playlist GraphQL pages, or a caller-provided custom order) and retain their public constructors.
+YumaPlayer uses two complementary Spotify queue strategies depending on the entry point:
+- **Placeholder queue (`spotifyAwareQueue` / `SpotifyPlaceholderQueue`):** used when playing Spotify playlists/albums represented as `spotify:<trackId>` placeholders (`SpotifyPlaylistScreen`, `LibrarySpotifyPlaylistsScreen`, `SpotifyHomeScreen`). It queues the full list up front without paging and resolves placeholders on demand (see `docs/development/PLAYLIST_COPY.md`).
+- **Lazy-paged queues (`SpotifyTracksQueue`, `SpotifyLikedSongsQueue`, `SpotifyPlaylistQueue`):** share `SpotifyLazyTrackMatcher` for resolving Spotify entries into Media3 items with forward and backward paging (used by `SpotifyAlbumScreen`, `SpotifyMenus`, and `SpotifyHomeScreen` track/liked flows). Source adapters still own their transport (liked-tracks pages, playlist GraphQL pages, or a caller-provided custom order) and retain their public constructors.
 
 - **Initial window:** the first `Queue.Status` resolves at most 5 loaded entries before the selected index, the selected entry, and 10 entries after it (11–16 items). The selected entry reuses the caller's `preloadItem` when present; the rest of the loaded collection is not resolved before the first status. The 5/10 split matches the existing playlist window and keeps more than the orchestrator's 5-remaining pagination trigger available ahead of playback.
 - **Forward batches:** each `nextPage()` resolves at most 20 already-loaded entries. When no unmatched loaded entries remain, the queue fetches one source page of 50 entries first, then resolves its next batch. Both counts reuse the existing playlist resolve batch and Spotify page size.

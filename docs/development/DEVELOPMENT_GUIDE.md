@@ -22,11 +22,14 @@ All lyrics provider implementations reside under the `:lyrics:*` submodule names
    class MyLyricsProvider(
        private val client: HttpClient
    ) : LyricsProvider {
-       override suspend fun getLyrics(track: Track): Result<Lyrics> {
-           return runCatching {
-               client.fetchLyricsPayload(track.id).toDomain()
+       override suspend fun getLyrics(track: Track): Result<Lyrics> =
+           try {
+               Result.success(client.fetchLyricsPayload(track.id).toDomain())
+           } catch (e: CancellationException) {
+               throw e
+           } catch (e: IOException) {
+               Result.failure(e)
            }
-       }
    }
    ```
 
@@ -147,6 +150,6 @@ All lyrics provider implementations reside under the `:lyrics:*` submodule names
 
 Documentation must stay in sync with the codebase as the system evolves:
 
-1. **Code Changes:** When modifying architectural boundaries, workflows, or layer contracts, update the relevant files under `docs/` in the same pull request.
+1. **Code Changes:** When modifying architectural boundaries, workflows, or layer contracts, update the relevant files under `docs/` in the same change.
 2. **Architectural Shifts:** If an architectural pattern or library decision changes, draft or update an Architecture Decision Record (ADR) in `docs/architecture/DECISIONS.md`.
 3. **Module Catalog:** When adding, removing, or renaming modules, update the matrix in `MODULES.md`.

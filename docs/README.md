@@ -20,10 +20,10 @@ The codebase is organized into independent modules with clearly defined responsi
 
 - **`:app`** — Entry point, application class, and DI composition root (UI, playback, colocated domain).
 - **`:designsystem`** — YDS tokens and Yuma UI Kit.
-- **`:database`** — Room persistence (v38).
-- **`:core` / `:core:innertube`** — Shared logic and InnerTube API client.
+- **`:database`** — Room persistence (v39; SSoT: `MusicDatabase.kt`).
+- **`:core` / `:core:innertube` / `:core:audio-dsp`** — Shared logic, InnerTube API client, and playback DSP/math.
 - **`:lyrics:*`** — Isolated lyrics providers (`lrclib`, `kugou`, `simpmusic`, `betterlyrics`, `unison`, `youlyplus`).
-- **`:spotifycore` / `:shazamkit` / `:canvas` / `:lastfm` / `:flaccore`** — Dedicated third-party, recognition, visual, scrobbling, and lossless integrations (18 modules total, see `architecture/MODULES.md`).
+- **`:spotifycore` / `:shazamkit` / `:canvas` / `:lastfm` / `:flaccore` / `:addons`** — Dedicated third-party, recognition, visual, scrobbling, lossless, and JS addon integrations (see `architecture/MODULES.md` and `settings.gradle.kts` for the full module list).
 
 ---
 
@@ -36,6 +36,8 @@ System design, module boundaries, dependencies, and architectural decision recor
 - **ARCHITECTURE.md** — High-level Clean Architecture rules and data flow.
 - **MODULES.md** — Comprehensive catalog of all project modules and dependency matrix.
 - **DECISIONS.md** — Architectural Decision Records (ADRs: M3 Expressive, HCT, Media3, UDF).
+- **EDGE_CASES.md** — Mandatory failure-first scenarios for playback, network, and gestures.
+- **LEGACY_WARNING.md** — Fragile zone registry and agent freeze policy.
 
 ### 2. 🛠️ [Development](./development/)
 Development rules, standards, step-by-step guides, and agent guidelines.
@@ -43,10 +45,11 @@ Development rules, standards, step-by-step guides, and agent guidelines.
 - **CODING_STANDARD.md** — Code style, ViewModel conventions, Mappers, and Coroutine safety.
 - **DEVELOPMENT_GUIDE.md** — Step-by-step recipes (adding screens, lyrics providers, new modules).
 - **PLAYLIST_COPY.md** — How Spotify placeholders, playlist copies and editable Spotify copies work.
+- **TECHSTACK.md** — Pinned toolchain versions, approved libraries, and forbidden dependencies.
 
 ### 3. 🎨 [Design](./design/)
 UI design system, tokens, and component guidelines.
-- **YDS.md** — Yuma Design System 2.1 specification (tokens, HCT color engine, elevation, motion).
+- **YDS.md** — Yuma Design System 2.2 specification (tokens, HCT color engine, elevation, motion).
 - **COMPONENT_GUIDE.md** — Guidelines for creating stateless Yuma UI Kit components.
 
 ---
@@ -88,4 +91,4 @@ UI design system, tokens, and component guidelines.
 
 Documentation is considered part of the source code.
 
-Any architectural, UI, or workflow change must update the relevant documentation within the same pull request.
+Any architectural, UI, or workflow change must update the relevant documentation within the same change.

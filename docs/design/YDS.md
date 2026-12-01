@@ -148,7 +148,7 @@ Interactive music provider toggle (YouTube Music / Spotify):
 
 ### 5.4 Dropdowns & Selection Dialogs
 
-Dropdowns, context dialogs, and single-choice selectors follow **YDS 2.1 segmented glass patterns**:
+Dropdowns, context dialogs, and single-choice selectors follow **YDS 2.2 segmented glass patterns**:
 * Each selection option is an independent segmented glass card with position-aware lighting (`YumaSegmentPosition`).
 * Outer modal surface utilizes solid `surfaceContainerHigh` with 28dp corner radius and 0.5dp border (`SettingsDimensions.GlassBorderThickness`).
 * Total elimination of `HorizontalDivider` between options; separation is maintained by `SegmentGap = 1.5dp`.
