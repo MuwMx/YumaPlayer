@@ -8,6 +8,9 @@
 
 package moe.rukamori.archivetune.ui.screens.playlist
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Row
@@ -155,12 +158,18 @@ fun LazyItemScope.LocalPlaylistSongItem(
 ) {
     ReorderableItem(
         state = reorderableState,
-        key = "${song.map.id}_$index",
-        modifier =
-            modifier.graphicsLayer {
-                compositingStrategy = CompositingStrategy.Offscreen
-            },
-    ) {
+        key = song.map.id,
+        modifier = modifier.then(if (reorderableState.isAnyItemDragging) Modifier else Modifier.animateItem()),
+    ) { isDragging ->
+        val scale by animateFloatAsState(
+            targetValue = if (isDragging) 1.02f else 1f,
+            animationSpec =
+                spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow,
+                ),
+            label = "localPlaylistItemScale",
+        )
         val currentOnDelete by rememberUpdatedState(onDelete)
         val currentIsScrollInProgress by rememberUpdatedState(isScrollInProgress)
 
@@ -236,6 +245,13 @@ fun LazyItemScope.LocalPlaylistSongItem(
                 modifier =
                     Modifier
                         .fillMaxWidth()
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                            compositingStrategy =
+                                if (isDragging) CompositingStrategy.Offscreen
+                                else CompositingStrategy.Auto
+                        }
                         .combinedClickable(
                             onClick = onClick,
                             onLongClick = onLongClick,
@@ -280,7 +296,7 @@ fun LazyListScope.localPlaylistSongs(
 ) {
     itemsIndexed(
         items = songs,
-        key = { index, song -> "${song.map.id}_$index" },
+        key = { _, song -> song.map.id },
         contentType = { _, _ -> CONTENT_TYPE_LOCAL_PLAYLIST_SONG },
     ) { index, song ->
         LocalPlaylistSongItem(

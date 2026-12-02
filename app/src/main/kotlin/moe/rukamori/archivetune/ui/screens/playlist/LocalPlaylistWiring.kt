@@ -836,13 +836,16 @@ fun LocalPlaylistDownloadSyncEffect(
     songs: List<PlaylistSong>,
     mutableSongs: SnapshotStateList<PlaylistSong>,
     downloadUtil: DownloadUtil,
+    isDragging: Boolean,
     onDownloadsChange: (Map<String, Download>) -> Unit,
     onDownloadStateChange: (HeaderDownloadState) -> Unit,
 ) {
     LaunchedEffect(songs) {
-        mutableSongs.apply {
-            clear()
-            addAll(songs)
+        if (!isDragging) {
+            mutableSongs.apply {
+                clear()
+                addAll(songs)
+            }
         }
         val songIds = songs.map { it.song.id }
         if (songIds.isEmpty()) {
@@ -908,6 +911,7 @@ fun LocalPlaylistEffects(
         songs = songs,
         mutableSongs = downloadState.mutableSongs,
         downloadUtil = downloadUtil,
+        isDragging = isDragging,
         onDownloadsChange = { downloadState.downloads = it },
         onDownloadStateChange = { downloadState.downloadState = it },
     )
