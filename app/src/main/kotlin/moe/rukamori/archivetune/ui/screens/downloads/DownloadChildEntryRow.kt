@@ -34,9 +34,11 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.downloads.DownloadEntryUiModel
+import moe.rukamori.archivetune.ui.settings.SettingsAnimations
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.ui.theme.YumaSegmentPosition
+import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.ui.theme.yumaGlassCard
 import moe.rukamori.archivetune.utils.makeTimeString
 
@@ -45,6 +47,7 @@ internal fun DownloadChildEntryRow(
     child: DownloadEntryUiModel,
     shape: Shape,
     position: YumaSegmentPosition,
+    onOpen: () -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -54,6 +57,10 @@ internal fun DownloadChildEntryRow(
         modifier =
             modifier
                 .fillMaxWidth()
+                .yumaClickable(
+                    pressedScale = SettingsAnimations.PressScale,
+                    onClick = onOpen,
+                )
                 .yumaGlassCard(
                     shape = shape,
                     backgroundColor = colors.glassBackground.copy(alpha = 0.5f),

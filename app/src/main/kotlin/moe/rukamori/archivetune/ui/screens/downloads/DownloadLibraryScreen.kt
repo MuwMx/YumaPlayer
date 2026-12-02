@@ -4,26 +4,22 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package moe.rukamori.archivetune.ui.screens.downloads
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,9 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -45,6 +39,8 @@ import moe.rukamori.archivetune.downloads.DownloadSectionUiModel
 import moe.rukamori.archivetune.extensions.toMediaItem
 import moe.rukamori.archivetune.playback.queues.ListQueue
 import moe.rukamori.archivetune.ui.component.EmptyPlaceholder
+import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
+import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.ui.utils.backToMain
 import moe.rukamori.archivetune.viewmodels.DownloadLibraryEvent
@@ -94,6 +90,7 @@ fun DownloadLibraryScreen(
     )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DownloadLibraryScreenContent(
     state: DownloadLibraryScreenState,
@@ -108,7 +105,15 @@ private fun DownloadLibraryScreenContent(
     val tabs = remember { DownloadLibraryTab.entries }
     val pagerState = rememberPagerState(initialPage = tabs.indexOf(selectedTab), pageCount = { tabs.size })
     val scope = rememberCoroutineScope()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val downloadedListState = rememberLazyListState()
+    val progressListState = rememberLazyListState()
+    val activeListState =
+        if (pagerState.currentPage == DownloadLibraryTab.PROGRESS.ordinal) {
+            progressListState
+        } else {
+            downloadedListState
+        }
+    val collapseProgressState = rememberCollapseProgress(activeListState)
 
     BackHandler(enabled = isSearchActive, onBack = viewModel::closeSearch)
 
@@ -122,31 +127,42 @@ private fun DownloadLibraryScreenContent(
             .collect { page -> viewModel.selectTab(tabs[page]) }
     }
 
-    Scaffold(
+    YumaCollapsingScaffold(
+        title = stringResource(R.string.downloads),
         modifier = Modifier.fillMaxSize(),
-        containerColor = Color.Transparent,
-        topBar = {
-            DownloadLibraryTopBar(
-                isSearchActive = isSearchActive,
-                query = query,
+        onBack = onBack,
+        onBackLongClick = onBackToMain,
+        progressProvider = { collapseProgressState.value },
+        actions = {
+            DownloadLibraryActions(
                 sort = state.sort,
-                tabs = tabs,
-                pagerState = pagerState,
-                scrollBehavior = scrollBehavior,
-                onBack = onBack,
-                onBackToMain = onBackToMain,
-                onActivateSearch = viewModel::activateSearch,
-                onCloseSearch = viewModel::closeSearch,
-                onSubmitSearch = viewModel::submitSearch,
-                onQueryChange = viewModel::updateQuery,
-                onClearQuery = viewModel::clearQuery,
                 onSelectSortField = viewModel::selectSortField,
                 onSelectSortOrder = viewModel::selectSortOrder,
-                onSelectTab = { index -> scope.launch { pagerState.animateScrollToPage(index) } },
+                onActivateSearch = viewModel::activateSearch,
+            )
+        },
+        searchBar =
+            if (isSearchActive) {
+                {
+                    DownloadSearchBar(
+                        query = query,
+                        onQueryChange = viewModel::updateQuery,
+                        onSubmitSearch = viewModel::submitSearch,
+                        onCloseSearch = viewModel::closeSearch,
+                        onClearQuery = viewModel::clearQuery,
+                    )
+                }
+            } else {
+                null
+            },
+        subHeader = {
+            DownloadTabs(
+                tabs = tabs,
+                pagerState = pagerState,
+                onSelect = { index -> scope.launch { pagerState.animateScrollToPage(index) } },
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        contentWindowInsets = WindowInsets(0.dp),
     ) { innerPadding ->
         when (state) {
             is DownloadLibraryScreenState.Loading -> {
@@ -176,6 +192,8 @@ private fun DownloadLibraryScreenContent(
                     query = query,
                     downloadedSections = downloadedSections,
                     progressSections = progressSections,
+                    downloadedListState = downloadedListState,
+                    progressListState = progressListState,
                     contentPadding = innerPadding,
                     viewModel = viewModel,
                 )
@@ -198,6 +216,8 @@ private fun DownloadPager(
     query: String,
     downloadedSections: List<DownloadSectionUiModel>,
     progressSections: List<DownloadSectionUiModel>,
+    downloadedListState: LazyListState,
+    progressListState: LazyListState,
     contentPadding: PaddingValues,
     viewModel: DownloadLibraryViewModel,
 ) {
@@ -211,6 +231,7 @@ private fun DownloadPager(
             sections = if (inProgress) progressSections else downloadedSections,
             inProgress = inProgress,
             query = query,
+            listState = if (inProgress) progressListState else downloadedListState,
             contentPadding = contentPadding,
             onOpenEntry = viewModel::open,
             onPauseEntry = viewModel::pause,
