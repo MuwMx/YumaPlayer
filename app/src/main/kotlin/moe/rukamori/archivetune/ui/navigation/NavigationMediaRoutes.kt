@@ -204,7 +204,7 @@ internal fun NavGraphBuilder.mediaNavigationRoutes(
                 },
             ),
     ) {
-        CachePlaylistScreen(navController, scrollBehavior)
+        CachePlaylistScreen(navController)
     }
 
     yumaComposable(

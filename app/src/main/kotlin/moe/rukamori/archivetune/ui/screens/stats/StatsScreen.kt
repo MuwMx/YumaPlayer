@@ -15,21 +15,16 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import moe.rukamori.archivetune.constants.AppBarHeight
-import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
-import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,6 +38,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -58,14 +54,17 @@ import moe.rukamori.archivetune.extensions.toMediaItem
 import moe.rukamori.archivetune.models.toMediaMetadata
 import moe.rukamori.archivetune.playback.queues.ListQueue
 import moe.rukamori.archivetune.ui.component.HideOnScrollFAB
+import moe.rukamori.archivetune.ui.component.IconButton as AppIconButton
 import moe.rukamori.archivetune.ui.component.LocalMenuState
+import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
 import moe.rukamori.archivetune.ui.component.asScrollContract
+import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
+import moe.rukamori.archivetune.ui.utils.backToMain
 import moe.rukamori.archivetune.utils.rememberPreference
 import moe.rukamori.archivetune.ui.screens.stats.StatsViewModel
 import java.time.LocalDateTime
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatsScreen(
     navController: NavController,
@@ -105,48 +104,61 @@ fun StatsScreen(
     val tonalStart = MaterialTheme.colorScheme.primaryContainer
     val tonalMiddle = MaterialTheme.colorScheme.secondaryContainer
 
-    val statusBarTop = WindowInsets.systemBars.asPaddingValues().calculateTopPadding()
-    val headerHeight = AppBarHeight + statusBarTop
-    val headerProgress = rememberHeaderScrollProgress(
-        lazyListState = lazyListState,
-        hasCollapsibleHeader = false,
-    )
+    val collapseProgressState = rememberCollapseProgress(lazyListState)
 
     Box(modifier = Modifier.fillMaxSize()) {
-        if (!disableBlur) {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(430.dp)
-                        .align(Alignment.TopCenter)
-                        .drawWithCache {
-                            val brush =
-                                Brush.verticalGradient(
-                                    0f to tonalStart.copy(alpha = 0.30f),
-                                    0.42f to tonalMiddle.copy(alpha = 0.14f),
-                                    1f to Color.Transparent,
-                                )
-                            onDrawBehind { drawRect(brush) }
-                        },
-            )
-        }
-
-        LazyColumn(
-            state = lazyListState,
-            contentPadding =
-                PaddingValues(
-                    top = headerHeight + 8.dp,
-                    bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding(),
-                ),
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(
-                        LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal),
+        YumaCollapsingScaffold(
+            title = stringResource(R.string.stats),
+            onBack = navController::navigateUp,
+            onBackLongClick = navController::backToMain,
+            progressProvider = { collapseProgressState.value },
+            actions = {
+                AppIconButton(
+                    onClick = { isYearPickerOpen = true },
+                    onLongClick = {},
+                ) {
+                    Icon(
+                        painterResource(R.drawable.auto_awesome),
+                        contentDescription = stringResource(R.string.year_in_music),
                     )
-                    .hazeSource(fabHazeState),
-        ) {
+                }
+            },
+        ) { headerPadding ->
+            Box(modifier = Modifier.fillMaxSize()) {
+                if (!disableBlur) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(430.dp)
+                                .align(Alignment.TopCenter)
+                                .drawWithCache {
+                                    val brush =
+                                        Brush.verticalGradient(
+                                            0f to tonalStart.copy(alpha = 0.30f),
+                                            0.42f to tonalMiddle.copy(alpha = 0.14f),
+                                            1f to Color.Transparent,
+                                        )
+                                    onDrawBehind { drawRect(brush) }
+                                },
+                    )
+                }
+
+                LazyColumn(
+                    state = lazyListState,
+                    contentPadding =
+                        PaddingValues(
+                            top = headerPadding.calculateTopPadding() + 8.dp,
+                            bottom = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding(),
+                        ),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .windowInsetsPadding(
+                                LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal),
+                            )
+                            .hazeSource(fabHazeState),
+                ) {
             item(contentType = "chips") {
                 StatsPeriodSelector(
                     selectedOption = selectedOption,
@@ -225,6 +237,8 @@ fun StatsScreen(
                 menuState = menuState,
                 haptics = haptics,
             )
+            }
+        }
         }
 
         if (mostPlayedSongs.isNotEmpty()) {
@@ -242,19 +256,6 @@ fun StatsScreen(
                         ),
                     )
                 },
-            )
-        }
-
-        Box(modifier = Modifier.align(Alignment.TopCenter)) {
-            HeaderHazeBackdrop(
-                progress = headerProgress,
-                hazeState = fabHazeState,
-                alwaysShowFallback = true,
-                modifier = Modifier.align(Alignment.TopCenter),
-            )
-            StatsTopAppBar(
-                navController = navController,
-                onOpenYearPicker = { isYearPickerOpen = true },
             )
         }
 

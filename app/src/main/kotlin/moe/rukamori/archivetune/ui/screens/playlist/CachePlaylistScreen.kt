@@ -27,10 +27,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -45,9 +46,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -74,6 +72,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -86,8 +85,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
@@ -109,15 +106,15 @@ import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.ProvideArtworkSurface
 import moe.rukamori.archivetune.ui.component.SongListItem
 import moe.rukamori.archivetune.ui.component.SortHeader
+import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
 import moe.rukamori.archivetune.ui.component.YumaEmptyState
 import moe.rukamori.archivetune.ui.component.YumaImmersiveArtworkHeader
 import moe.rukamori.archivetune.ui.component.YumaMood
 import moe.rukamori.archivetune.ui.component.artworkBackground
 import moe.rukamori.archivetune.ui.component.rememberArtworkBackground
+import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.menu.SelectionSongMenu
-import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
-import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
 import moe.rukamori.archivetune.ui.menu.SongMenu
 import moe.rukamori.archivetune.ui.screens.playlist.MetadataChip
 import moe.rukamori.archivetune.ui.utils.ItemWrapper
@@ -132,7 +129,6 @@ import java.time.LocalDateTime
 @Composable
 fun CachePlaylistScreen(
     navController: NavController,
-    scrollBehavior: TopAppBarScrollBehavior,
     viewModel: CachePlaylistViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -227,32 +223,12 @@ fun CachePlaylistScreen(
             }
         }
 
-    val showTopBarTitle by remember {
-        derivedStateOf {
-            lazyListState.firstVisibleItemIndex > 0
-        }
-    }
-
-    val systemBarsTopPadding = WindowInsets.systemBars.asPaddingValues().calculateTopPadding()
-    val hazeState = remember { HazeState() }
     val headerItems = if (filteredSongs.isNotEmpty() && !isSearching) 2 else 0
-    val hasHeader = headerItems > 0
     val firstSongThumbnail = filteredSongs.firstOrNull()?.item?.thumbnailUrl
-    val hasArtworkBackdrop = hasHeader && !firstSongThumbnail.isNullOrBlank()
-    val headerProgress = rememberHeaderScrollProgress(
-        lazyListState = lazyListState,
-        hasCollapsibleHeader = hasArtworkBackdrop,
-        collapseDistance = ImmersiveArtworkTokens.BackdropHeight,
-        standardThreshold = 48.dp,
-    )
+    val collapseProgressState = rememberCollapseProgress(lazyListState)
     val playerAwareInsets = LocalPlayerAwareWindowInsets.current
     val imeInsets = WindowInsets.ime
-    val contentInsets = if (hasArtworkBackdrop) {
-        playerAwareInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
-    } else {
-        playerAwareInsets
-    }
-    val contentPadding = contentInsets.union(imeInsets).asPaddingValues()
+    val bottomContentPadding = playerAwareInsets.only(WindowInsetsSides.Bottom).union(imeInsets).asPaddingValues().calculateBottomPadding()
 
     val artworkBackground = rememberArtworkBackground(firstSongThumbnail)
 
@@ -263,11 +239,175 @@ fun CachePlaylistScreen(
                 .artworkBackground(artworkBackground),
     ) {
         ProvideArtworkSurface(artworkBackground) {
-            LazyColumn(
-            state = lazyListState,
-            contentPadding = contentPadding,
-            modifier = Modifier.fillMaxSize().hazeSource(hazeState),
-        ) {
+            YumaCollapsingScaffold(
+                title =
+                    if (selection) {
+                        val count = wrappedSongs.count { it.isSelected }
+                        pluralStringResource(R.plurals.n_song, count, count)
+                    } else {
+                        stringResource(R.string.cached_playlist)
+                    },
+                onBack = {
+                    when {
+                        isSearching -> {
+                            isSearching = false
+                            query = TextFieldValue()
+                            focusManager.clearFocus()
+                        }
+
+                        selection -> {
+                            selection = false
+                        }
+
+                        else -> {
+                            navController.navigateUp()
+                        }
+                    }
+                },
+                onBackLongClick = {
+                    if (!isSearching && !selection) {
+                        navController.backToMain()
+                    }
+                },
+                progressProvider = { collapseProgressState.value },
+                actions = {
+                    if (selection) {
+                        val count = wrappedSongs.count { it.isSelected }
+                        androidx.compose.material3.IconButton(onClick = {
+                            wrappedSongs.filter { it.isSelected }.forEach {
+                                viewModel.removeSongFromCache(it.item.id)
+                            }
+                            selection = false
+                        }) {
+                            Icon(
+                                painter = painterResource(R.drawable.delete),
+                                contentDescription = stringResource(R.string.remove_from_cache),
+                            )
+                        }
+
+                        androidx.compose.material3.IconButton(onClick = {
+                            if (count == wrappedSongs.size) {
+                                wrappedSongs.forEach { it.isSelected = false }
+                                selection = false
+                            } else {
+                                wrappedSongs.forEach { it.isSelected = true }
+                            }
+                        }) {
+                            Icon(
+                                painter =
+                                    painterResource(
+                                        if (count == wrappedSongs.size) R.drawable.deselect else R.drawable.select_all,
+                                    ),
+                                contentDescription = null,
+                            )
+                        }
+
+                        androidx.compose.material3.IconButton(onClick = {
+                            menuState.show {
+                                SelectionSongMenu(
+                                    songSelection = wrappedSongs.filter { it.isSelected }.map { it.item.song },
+                                    onDismiss = menuState::dismiss,
+                                    clearAction = { selection = false },
+                                    isFromCache = true,
+                                    onRemoveFromCache = { songs ->
+                                        songs.forEach { viewModel.removeSongFromCache(it.id) }
+                                    },
+                                )
+                            }
+                        }) {
+                            Icon(
+                                painter = painterResource(R.drawable.more_vert),
+                                contentDescription = null,
+                            )
+                        }
+                    } else if (!isSearching) {
+                        androidx.compose.material3.IconButton(onClick = { isSearching = true }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_search),
+                                contentDescription = null,
+                            )
+                        }
+                    }
+                },
+                searchBar =
+                    if (isSearching) {
+                        {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(AppBarHeight)
+                                        .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding),
+                            ) {
+                                IconButton(
+                                    onClick = {
+                                        isSearching = false
+                                        query = TextFieldValue()
+                                        focusManager.clearFocus()
+                                    },
+                                    onLongClick = {},
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_arrow_right),
+                                        contentDescription = null,
+                                        modifier = Modifier.graphicsLayer(scaleX = -1f),
+                                    )
+                                }
+                                TextField(
+                                    value = query,
+                                    onValueChange = { query = it },
+                                    placeholder = {
+                                        Text(
+                                            text = stringResource(R.string.search),
+                                            style = MaterialTheme.typography.titleLarge,
+                                        )
+                                    },
+                                    singleLine = true,
+                                    textStyle = MaterialTheme.typography.titleLarge,
+                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                    colors =
+                                        TextFieldDefaults.colors(
+                                            focusedContainerColor = Color.Transparent,
+                                            unfocusedContainerColor = Color.Transparent,
+                                            focusedIndicatorColor = Color.Transparent,
+                                            unfocusedIndicatorColor = Color.Transparent,
+                                            disabledIndicatorColor = Color.Transparent,
+                                        ),
+                                    modifier =
+                                        Modifier
+                                            .weight(1f)
+                                            .focusRequester(focusRequester),
+                                )
+                                if (query.text.isNotEmpty()) {
+                                    androidx.compose.material3.IconButton(onClick = { query = TextFieldValue() }) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.close),
+                                            contentDescription = null,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        null
+                    },
+            ) { headerPadding ->
+                Box(modifier = Modifier.fillMaxSize()) {
+                    LazyColumn(
+                        state = lazyListState,
+                        contentPadding =
+                            PaddingValues(
+                                top = headerPadding.calculateTopPadding(),
+                                bottom = bottomContentPadding,
+                            ),
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .windowInsetsPadding(
+                                    playerAwareInsets.only(WindowInsetsSides.Horizontal),
+                                ),
+                    ) {
             if (filteredSongs.isEmpty() && !isSearching) {
                 item(key = "empty") {
                     YumaEmptyState(
@@ -294,8 +434,7 @@ fun CachePlaylistScreen(
                             songsCount = filteredSongs.size,
                             totalDuration = totalDuration,
                             hasSongs = filteredSongs.isNotEmpty(),
-                            systemBarsTopPadding = systemBarsTopPadding,
-                            headerProgress = headerProgress,
+                            headerProgress = { collapseProgressState.value },
                             disableBlur = disableBlur,
                             onPlay = {
                                 playerConnection.playQueue(
@@ -418,169 +557,19 @@ fun CachePlaylistScreen(
             }
         }
 
-        DraggableScrollbar(
-            modifier =
-                Modifier
-                    .padding(
-                        LocalPlayerAwareWindowInsets.current
-                            .union(WindowInsets.ime)
-                            .asPaddingValues(),
-                    ).align(Alignment.CenterEnd),
-            scrollState = lazyListState,
-            headerItems = headerItems,
-        )
-
-        HeaderHazeBackdrop(
-            progress = headerProgress,
-            hasCollapsibleHeader = hasArtworkBackdrop,
-            hazeState = hazeState,
-            alwaysShowFallback = true,
-            modifier = Modifier.align(Alignment.TopCenter),
-        )
-
-        TopAppBar(
-            colors =
-                TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
-                    scrolledContainerColor = Color.Transparent,
-                ),
-            title = {
-                when {
-                    selection -> {
-                        val count = wrappedSongs.count { it.isSelected }
-                        Text(
-                            text = pluralStringResource(R.plurals.n_song, count, count),
-                            style = MaterialTheme.typography.titleLarge,
-                        )
-                    }
-
-                    isSearching -> {
-                        TextField(
-                            value = query,
-                            onValueChange = { query = it },
-                            placeholder = {
-                                Text(
-                                    text = stringResource(R.string.search),
-                                    style = MaterialTheme.typography.titleLarge,
-                                )
-                            },
-                            singleLine = true,
-                            textStyle = MaterialTheme.typography.titleLarge,
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                            colors =
-                                TextFieldDefaults.colors(
-                                    focusedContainerColor = Color.Transparent,
-                                    unfocusedContainerColor = Color.Transparent,
-                                    focusedIndicatorColor = Color.Transparent,
-                                    unfocusedIndicatorColor = Color.Transparent,
-                                    disabledIndicatorColor = Color.Transparent,
-                                ),
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .focusRequester(focusRequester),
-                        )
-                    }
-
-                    showTopBarTitle -> {
-                        Text(
-                            text = stringResource(R.string.cached_playlist),
-                            style = MaterialTheme.typography.titleLarge,
-                        )
-                    }
-                }
-            },
-            navigationIcon = {
-                IconButton(onClick = {
-                    when {
-                        isSearching -> {
-                            isSearching = false
-                            query = TextFieldValue()
-                            focusManager.clearFocus()
-                        }
-
-                        selection -> {
-                            selection = false
-                        }
-
-                        else -> {
-                            navController.navigateUp()
-                        }
-                    }
-                }, onLongClick = {
-                    if (!isSearching && !selection) {
-                        navController.backToMain()
-                    }
-                }) {
-                    Icon(
-                        painter =
-                            painterResource(
-                                if (selection) R.drawable.close else R.drawable.arrow_back,
-                            ),
-                        contentDescription = null,
+                    DraggableScrollbar(
+                        modifier =
+                            Modifier
+                                .padding(
+                                    LocalPlayerAwareWindowInsets.current
+                                        .union(WindowInsets.ime)
+                                        .asPaddingValues(),
+                                ).align(Alignment.CenterEnd),
+                        scrollState = lazyListState,
+                        headerItems = headerItems,
                     )
                 }
-            },
-            actions = {
-                if (selection) {
-                    val count = wrappedSongs.count { it.isSelected }
-                    androidx.compose.material3.IconButton(onClick = {
-                        wrappedSongs.filter { it.isSelected }.forEach {
-                            viewModel.removeSongFromCache(it.item.id)
-                        }
-                        selection = false
-                    }) {
-                        Icon(
-                            painter = painterResource(R.drawable.delete),
-                            contentDescription = stringResource(R.string.remove_from_cache),
-                        )
-                    }
-
-                    androidx.compose.material3.IconButton(onClick = {
-                        if (count == wrappedSongs.size) {
-                            wrappedSongs.forEach { it.isSelected = false }
-                            selection = false
-                        } else {
-                            wrappedSongs.forEach { it.isSelected = true }
-                        }
-                    }) {
-                        Icon(
-                            painter =
-                                painterResource(
-                                    if (count == wrappedSongs.size) R.drawable.deselect else R.drawable.select_all,
-                                ),
-                            contentDescription = null,
-                        )
-                    }
-
-                    androidx.compose.material3.IconButton(onClick = {
-                        menuState.show {
-                            SelectionSongMenu(
-                                songSelection = wrappedSongs.filter { it.isSelected }.map { it.item.song },
-                                onDismiss = menuState::dismiss,
-                                clearAction = { selection = false },
-                                isFromCache = true,
-                                onRemoveFromCache = { songs ->
-                                    songs.forEach { viewModel.removeSongFromCache(it.id) }
-                                },
-                            )
-                        }
-                    }) {
-                        Icon(
-                            painter = painterResource(R.drawable.more_vert),
-                            contentDescription = null,
-                        )
-                    }
-                } else if (!isSearching) {
-                    androidx.compose.material3.IconButton(onClick = { isSearching = true }) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_search),
-                            contentDescription = null,
-                        )
-                    }
-                }
-            },
-        )
+            }
         }
     }
 }
@@ -591,7 +580,6 @@ private fun CachePlaylistHeroSection(
     songsCount: Int,
     totalDuration: Int,
     hasSongs: Boolean,
-    systemBarsTopPadding: Dp,
     headerProgress: () -> Float,
     disableBlur: Boolean,
     onPlay: () -> Unit,
@@ -627,7 +615,7 @@ private fun CachePlaylistHeroSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    top = if (hasArtwork) systemBarsTopPadding + AppBarHeight else 16.dp,
+                    top = if (hasArtwork) 8.dp else 16.dp,
                     bottom = 16.dp,
                 ),
             verticalArrangement = Arrangement.Bottom,

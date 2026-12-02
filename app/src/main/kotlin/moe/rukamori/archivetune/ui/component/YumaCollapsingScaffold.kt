@@ -33,6 +33,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -202,7 +203,47 @@ fun YumaCollapsingScaffold(
     snackbarHost: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val hazeState = remember { HazeState() }
+    YumaCollapsingScaffoldInternal(
+        titleContent = {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        modifier = modifier,
+        onBack = onBack,
+        onBackLongClick = onBackLongClick,
+        progressProvider = progressProvider,
+        actions = actions,
+        searchBar = searchBar,
+        subHeader = subHeader,
+        snackbarHost = snackbarHost,
+        externalHazeState = null,
+        content = content,
+    )
+}
+
+@Composable
+internal fun YumaCollapsingScaffoldInternal(
+    titleContent: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
+    onBackLongClick: (() -> Unit)? = null,
+    progressProvider: () -> Float = { 0f },
+    actions: @Composable RowScope.() -> Unit = {},
+    searchBar: (@Composable () -> Unit)? = null,
+    subHeader: (@Composable () -> Unit)? = null,
+    snackbarHost: @Composable () -> Unit = {},
+    externalHazeState: HazeState? = null,
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    val internalHazeState = remember { HazeState() }
+    val hazeState = externalHazeState ?: internalHazeState
+    val applyContentHazeSource = externalHazeState == null
     val (disableBlur) = rememberPreference(DisableBlurKey, false)
     val (blurNavBar) = rememberPreference(BlurNavBarKey, true)
     val (pureBlack) = rememberPreference(PureBlackKey, false)
@@ -316,14 +357,14 @@ fun YumaCollapsingScaffold(
             val titleConstraints = looseConstraints.copy(maxWidth = titleMaxWidthPx)
 
             subcompose("title") {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                ProvideTextStyle(
+                    value = MaterialTheme.typography.headlineLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    ),
+                ) {
+                    titleContent()
+                }
             }.map { it.measure(titleConstraints) }
         } else {
             emptyList()
@@ -345,7 +386,7 @@ fun YumaCollapsingScaffold(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .hazeSource(hazeState),
+                    .let { if (applyContentHazeSource) it.hazeSource(hazeState) else it },
             ) {
                 content(contentPadding)
             }

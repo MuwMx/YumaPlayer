@@ -18,7 +18,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -26,10 +25,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeFlexibleTopAppBar
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -40,14 +36,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -77,7 +71,9 @@ import moe.rukamori.archivetune.ui.component.HideOnScrollFAB
 import moe.rukamori.archivetune.ui.component.IconButton as AppIconButton
 import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.TopSearch
+import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
 import moe.rukamori.archivetune.ui.component.asScrollContract
+import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.menu.SelectionMediaMetadataMenu
 import moe.rukamori.archivetune.ui.menu.SongMenu
@@ -86,7 +82,6 @@ import moe.rukamori.archivetune.ui.screens.history.HistoryOverviewCard
 import moe.rukamori.archivetune.ui.screens.history.HistorySelectionToolbar
 import moe.rukamori.archivetune.ui.screens.history.LocalHistoryFeed
 import moe.rukamori.archivetune.ui.screens.history.RemoteHistoryFeed
-import moe.rukamori.archivetune.ui.utils.appBarScrollBehavior
 import moe.rukamori.archivetune.ui.utils.backToMain
 import moe.rukamori.archivetune.utils.rememberPreference
 import moe.rukamori.archivetune.ui.screens.history.DateAgo
@@ -127,10 +122,6 @@ fun HistoryScreen(
     val localListState = rememberLazyListState()
     val remoteListState = rememberLazyListState()
     val fabHazeState = remember { HazeState() }
-    val scrollBehavior =
-        appBarScrollBehavior(
-            canScroll = { !isSearching && selectedEventIds.isEmpty() },
-        )
 
     val searchQuery = query.text.trim()
     val showSearchBar = isSearching || searchQuery.isNotBlank()
@@ -191,6 +182,7 @@ fun HistoryScreen(
             }
         }
     val activeListState = if (historySource == HistorySource.REMOTE) remoteListState else localListState
+    val collapseProgressState = rememberCollapseProgress(activeListState)
     val motionDuration = if (animationsDisabled) 0 else 220
 
     val clearSelection =
@@ -423,189 +415,157 @@ fun HistoryScreen(
         clearSelection()
     }
 
-    Scaffold(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = Color.Transparent,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = {
-            if (!showSearchBar) {
-                LargeFlexibleTopAppBar(
-                    title = {
-                        Text(
-                            text =
-                                if (selectionCount > 0) {
-                                    pluralStringResource(R.plurals.n_song, selectionCount, selectionCount)
-                                } else {
-                                    stringResource(R.string.history)
-                                },
-                            fontWeight = FontWeight.Bold,
+    Box(modifier = Modifier.fillMaxSize()) {
+        YumaCollapsingScaffold(
+            title =
+                if (selectionCount > 0) {
+                    pluralStringResource(R.plurals.n_song, selectionCount, selectionCount)
+                } else {
+                    stringResource(R.string.history)
+                },
+            onBack = {
+                if (selectionCount > 0) {
+                    clearSelection()
+                } else {
+                    navController.navigateUp()
+                }
+            },
+            onBackLongClick = {
+                if (selectionCount == 0) {
+                    navController.backToMain()
+                }
+            },
+            progressProvider = { collapseProgressState.value },
+            actions = {
+                if (selectionCount == 0) {
+                    AppIconButton(
+                        onClick = { isSearching = true },
+                        onLongClick = {},
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_search),
+                            contentDescription = null,
                         )
+                    }
+                }
+            },
+        ) { headerPadding ->
+            Box(modifier = Modifier.fillMaxSize().hazeSource(fabHazeState)) {
+                if (!showSearchBar) {
+                    historyContent(headerPadding.calculateTopPadding())
+                }
+
+                HistorySelectionToolbar(
+                    visible = selectionCount > 0 && !showSearchBar && historySource == HistorySource.LOCAL,
+                    allVisibleSelected = localVisibleEvents.isNotEmpty() && selectionCount == localVisibleEvents.size,
+                    onToggleAll = {
+                        selectedEventIds =
+                            if (selectionCount == localVisibleEvents.size) {
+                                emptyList()
+                            } else {
+                                localVisibleEvents.map { it.event.id }
+                            }
                     },
-                    navigationIcon = {
-                        AppIconButton(
-                            onClick = {
-                                if (selectionCount > 0) {
-                                    clearSelection()
-                                } else {
-                                    navController.navigateUp()
-                                }
-                            },
-                            onLongClick = {
-                                if (selectionCount == 0) {
-                                    navController.backToMain()
-                                }
-                            },
-                        ) {
-                            Icon(
-                                painter =
-                                    painterResource(
-                                        if (selectionCount > 0) R.drawable.close else R.drawable.arrow_back,
-                                    ),
-                                contentDescription = null,
+                    onMoreClick = {
+                        menuState.show {
+                            SelectionMediaMetadataMenu(
+                                songSelection = selectedSongs.map { it.song.toMediaItem().metadata!! },
+                                onDismiss = menuState::dismiss,
+                                clearAction = clearSelection,
+                                currentItems = emptyList(),
+                                onRemoveFromHistory = {
+                                    viewModel.removeEventsFromHistory(selectedHistoryEventIds)
+                                },
                             )
                         }
                     },
-                    actions = {
-                        if (selectionCount == 0) {
-                            AppIconButton(
-                                onClick = { isSearching = true },
-                                onLongClick = {},
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_search),
-                                    contentDescription = null,
-                                )
-                            }
-                        }
-                    },
-                    scrollBehavior = scrollBehavior,
-                    colors =
-                        TopAppBarDefaults.topAppBarColors(
-                            containerColor = Color.Transparent,
-                            scrolledContainerColor = Color.Transparent,
-                        ),
                 )
             }
-        },
-        floatingActionButton = {
-            HideOnScrollFAB(
-                visible = !showSearchBar && selectionCount == 0 && currentVisibleCount > 0,
-                scrollContract = activeListState.asScrollContract(),
-                icon = R.drawable.shuffle,
-                label = stringResource(R.string.shuffle),
-                hazeState = fabHazeState,
-                onClick = {
-                    if (historySource == HistorySource.REMOTE) {
-                        if (remoteVisibleSongs.isNotEmpty()) {
-                            playerConnection.playQueue(
-                                ListQueue(
-                                    title = context.getString(R.string.history),
-                                    items = remoteVisibleSongs.map { it.toMediaItem() }.shuffled(),
-                                ),
-                            )
-                        }
-                    } else if (localVisibleEvents.isNotEmpty()) {
+        }
+
+        HideOnScrollFAB(
+            visible = !showSearchBar && selectionCount == 0 && currentVisibleCount > 0,
+            scrollContract = activeListState.asScrollContract(),
+            icon = R.drawable.shuffle,
+            label = stringResource(R.string.shuffle),
+            hazeState = fabHazeState,
+            onClick = {
+                if (historySource == HistorySource.REMOTE) {
+                    if (remoteVisibleSongs.isNotEmpty()) {
                         playerConnection.playQueue(
                             ListQueue(
                                 title = context.getString(R.string.history),
-                                items = localVisibleEvents.map { it.song.toMediaItem() }.shuffled(),
+                                items = remoteVisibleSongs.map { it.toMediaItem() }.shuffled(),
                             ),
                         )
                     }
-                },
-            )
-        },
-    ) { innerPadding ->
-        Box(modifier = Modifier.fillMaxSize().hazeSource(fabHazeState)) {
-            if (!showSearchBar) {
-                historyContent(innerPadding.calculateTopPadding())
-            }
-
-            AnimatedVisibility(
-                visible = showSearchBar,
-                enter = fadeIn(tween(durationMillis = motionDuration)),
-                exit = fadeOut(tween(durationMillis = motionDuration)),
-            ) {
-                TopSearch(
-                    query = query,
-                    onQueryChange = { query = it },
-                    onSearch = { focusManager.clearFocus() },
-                    active = showSearchBar,
-                    onActiveChange = { active ->
-                        if (active) {
-                            isSearching = true
-                        } else {
-                            resetSearch()
-                        }
-                    },
-                    searchContentDescription = stringResource(R.string.content_desc_search),
-                    suggestionsAvailableDescription = stringResource(R.string.content_desc_suggestions_available),
-                    modifier = Modifier.fillMaxSize(),
-                    placeholder = {
-                        Text(text = stringResource(R.string.search))
-                    },
-                    leadingIcon = {
-                        AppIconButton(
-                            onClick = { resetSearch() },
-                            onLongClick = {
-                                if (query.text.isBlank()) {
-                                    navController.backToMain()
-                                }
-                            },
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.arrow_back),
-                                contentDescription = null,
-                            )
-                        }
-                    },
-                    trailingIcon = {
-                        if (query.text.isNotBlank()) {
-                            AppIconButton(
-                                onClick = { query = TextFieldValue() },
-                                onLongClick = {},
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.close),
-                                    contentDescription = null,
-                                )
-                            }
-                        }
-                    },
-                    focusRequester = focusRequester,
-                ) {
-                    historyContent(0.dp)
+                } else if (localVisibleEvents.isNotEmpty()) {
+                    playerConnection.playQueue(
+                        ListQueue(
+                            title = context.getString(R.string.history),
+                            items = localVisibleEvents.map { it.song.toMediaItem() }.shuffled(),
+                        ),
+                    )
                 }
-            }
+            },
+        )
 
-            HistorySelectionToolbar(
-                visible = selectionCount > 0 && !showSearchBar && historySource == HistorySource.LOCAL,
-                allVisibleSelected = localVisibleEvents.isNotEmpty() && selectionCount == localVisibleEvents.size,
-                onToggleAll = {
-                    selectedEventIds =
-                        if (selectionCount == localVisibleEvents.size) {
-                            emptyList()
-                        } else {
-                            localVisibleEvents.map { it.event.id }
-                        }
+        AnimatedVisibility(
+            visible = showSearchBar,
+            enter = fadeIn(tween(durationMillis = motionDuration)),
+            exit = fadeOut(tween(durationMillis = motionDuration)),
+        ) {
+            TopSearch(
+                query = query,
+                onQueryChange = { query = it },
+                onSearch = { focusManager.clearFocus() },
+                active = showSearchBar,
+                onActiveChange = { active ->
+                    if (active) {
+                        isSearching = true
+                    } else {
+                        resetSearch()
+                    }
                 },
-                onMoreClick = {
-                    menuState.show {
-                        SelectionMediaMetadataMenu(
-                            songSelection = selectedSongs.map { it.song.toMediaItem().metadata!! },
-                            onDismiss = menuState::dismiss,
-                            clearAction = clearSelection,
-                            currentItems = emptyList(),
-                            onRemoveFromHistory = {
-                                viewModel.removeEventsFromHistory(selectedHistoryEventIds)
-                            },
+                searchContentDescription = stringResource(R.string.content_desc_search),
+                suggestionsAvailableDescription = stringResource(R.string.content_desc_suggestions_available),
+                modifier = Modifier.fillMaxSize(),
+                placeholder = {
+                    Text(text = stringResource(R.string.search))
+                },
+                leadingIcon = {
+                    AppIconButton(
+                        onClick = { resetSearch() },
+                        onLongClick = {
+                            if (query.text.isBlank()) {
+                                navController.backToMain()
+                            }
+                        },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_arrow_right),
+                            contentDescription = null,
+                            modifier = Modifier.graphicsLayer(scaleX = -1f),
                         )
                     }
                 },
-            )
+                trailingIcon = {
+                    if (query.text.isNotBlank()) {
+                        AppIconButton(
+                            onClick = { query = TextFieldValue() },
+                            onLongClick = {},
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.close),
+                                contentDescription = null,
+                            )
+                        }
+                    }
+                },
+                focusRequester = focusRequester,
+            ) {
+                historyContent(0.dp)
+            }
         }
     }
 }
