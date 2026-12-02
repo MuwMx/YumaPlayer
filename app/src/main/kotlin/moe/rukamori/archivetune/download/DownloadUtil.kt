@@ -10,8 +10,15 @@ import moe.rukamori.archivetune.playback.ExoDownloadService
 
 import moe.rukamori.archivetune.playback.MusicService
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.ConnectivityManager
+import android.os.Build
+import androidx.compose.runtime.Immutable
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
 import androidx.media3.database.DatabaseProvider
@@ -38,6 +45,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -58,6 +67,7 @@ import moe.rukamori.archivetune.innertube.YouTube
 import moe.rukamori.archivetune.playback.engine.ChunkedDataSource
 import moe.rukamori.archivetune.playback.engine.STREAM_CHUNK_BYTES
 import moe.rukamori.archivetune.playback.resolvers.formatIdForSource
+import moe.rukamori.archivetune.spotify.SpotifyPlaceholders
 import moe.rukamori.archivetune.utils.AuthScopedCacheValue
 import moe.rukamori.archivetune.utils.ProxyAuth
 import moe.rukamori.archivetune.utils.StreamClientUtils
@@ -75,8 +85,16 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import javax.inject.Inject
 import javax.inject.Singleton
+
+@Immutable
+data class DownloadBatchSummary(
+    val completed: Int,
+    val failed: Int,
+    val timestampMs: Long,
+)
 
 @Singleton
 class DownloadUtil
@@ -142,6 +160,15 @@ class DownloadUtil
 
         val downloads = MutableStateFlow<Map<String, Download>>(emptyMap())
         val completedDownloadIds = MutableStateFlow<Set<String>>(emptySet())
+        private val _batchSummary = MutableStateFlow<DownloadBatchSummary?>(null)
+        val batchSummary: StateFlow<DownloadBatchSummary?> = _batchSummary.asStateFlow()
+        private val batchLock = Any()
+        private val batchCompletedIds = mutableSetOf<String>()
+        private val batchFailedIds = mutableSetOf<String>()
+
+        fun dismissBatchSummary() {
+            _batchSummary.value = null
+        }
 
         private suspend fun resolveDownloadAudioQuality(lowDataModeActive: Boolean): AudioQuality =
             if (lowDataModeActive) {
@@ -152,13 +179,20 @@ class DownloadUtil
 
         private suspend fun resolveDownloadDataSpec(dataSpec: DataSpec): DataSpec {
             val mediaId = dataSpec.key ?: error("No media id")
+            val youtubeId =
+                if (SpotifyPlaceholders.isPlaceholder(mediaId)) {
+                    SpotifyPlaceholders.resolve(mediaId, database, force = true)?.id
+                        ?: throw IOException("Unable to match Spotify track: $mediaId")
+                } else {
+                    mediaId
+                }
             val length = if (dataSpec.length >= 0) dataSpec.length else 1
             if (playerCache.isCached(mediaId, dataSpec.position, length)) {
                 return dataSpec
             }
             val lowDataModeActive = context.isLowDataModeActive()
             val requestedAudioQuality = resolveDownloadAudioQuality(lowDataModeActive)
-            val streamCacheKey = buildSongUrlCacheKey(mediaId, requestedAudioQuality)
+            val streamCacheKey = buildSongUrlCacheKey(youtubeId, requestedAudioQuality)
             val authFingerprint = YouTube.currentPlaybackAuthState().fingerprint
             songUrlCache[streamCacheKey]
                 ?.takeIf {
@@ -173,7 +207,7 @@ class DownloadUtil
                 withContext(Dispatchers.IO) {
                     context.retryWithoutPlaybackLoginContext {
                         YTPlayerUtils.playerResponseForDownload(
-                            mediaId,
+                            youtubeId,
                             audioQuality = requestedAudioQuality,
                             connectivityManager = connectivityManager,
                             networkMetered = lowDataModeActive,
@@ -208,21 +242,26 @@ class DownloadUtil
                     ),
             ) { dataSpec ->
                 val future = CompletableFuture<DataSpec>()
-                downloadScope.launch(Dispatchers.IO) {
-                    try {
-                        future.complete(resolveDownloadDataSpec(dataSpec))
-                    } catch (e: Throwable) {
-                        future.completeExceptionally(e)
+                val resolveJob =
+                    downloadScope.launch(Dispatchers.IO) {
+                        try {
+                            future.complete(resolveDownloadDataSpec(dataSpec))
+                        } catch (e: Throwable) {
+                            future.completeExceptionally(e)
+                        }
                     }
-                }
                 try {
-                    future.get()
+                    future.get(DOWNLOAD_RESOLVE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                } catch (e: TimeoutException) {
+                    resolveJob.cancel()
+                    throw IOException("Timed out resolving download stream for ${dataSpec.key}", e)
                 } catch (e: ExecutionException) {
                     val cause = e.cause ?: e
                     if (cause is IOException) throw cause
                     if (cause is RuntimeException) throw cause
                     throw IOException(cause)
                 } catch (e: InterruptedException) {
+                    resolveJob.cancel()
                     Thread.currentThread().interrupt()
                     throw IOException("Interrupted resolving download stream", e)
                 }
@@ -259,10 +298,41 @@ class DownloadUtil
                             }
                             if (download.state == Download.STATE_COMPLETED) {
                                 completedDownloadIds.update { it + download.request.id }
-                            } else if (download.state == Download.STATE_FAILED || download.state == Download.STATE_STOPPED) {
+                                synchronized(batchLock) {
+                                    batchFailedIds.remove(download.request.id)
+                                    batchCompletedIds.add(download.request.id)
+                                }
+                            } else if (download.state == Download.STATE_FAILED) {
+                                completedDownloadIds.update { it - download.request.id }
+                                synchronized(batchLock) {
+                                    batchCompletedIds.remove(download.request.id)
+                                    batchFailedIds.add(download.request.id)
+                                }
+                            } else if (download.state == Download.STATE_STOPPED) {
                                 completedDownloadIds.update { it - download.request.id }
                             }
                             updateNextDownloadPreload(downloadManager)
+                        }
+
+                        override fun onIdle(downloadManager: DownloadManager) {
+                            val summary =
+                                synchronized(batchLock) {
+                                    val completed = batchCompletedIds.size
+                                    val failed = batchFailedIds.size
+                                    batchCompletedIds.clear()
+                                    batchFailedIds.clear()
+                                    if (completed + failed > 0) {
+                                        DownloadBatchSummary(
+                                            completed = completed,
+                                            failed = failed,
+                                            timestampMs = System.currentTimeMillis(),
+                                        )
+                                    } else {
+                                        null
+                                    }
+                                } ?: return
+                            _batchSummary.value = summary
+                            postBatchSummaryNotification(summary)
                         }
 
                         override fun onDownloadRemoved(
@@ -450,11 +520,65 @@ class DownloadUtil
             jobs.second?.start()
         }
 
+        private fun postBatchSummaryNotification(summary: DownloadBatchSummary) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                return
+            }
+            val (title, text, iconRes) =
+                when {
+                    summary.failed == 0 ->
+                        Triple(
+                            context.getString(R.string.download_complete),
+                            context.resources.getQuantityString(R.plurals.n_song, summary.completed, summary.completed),
+                            R.drawable.download,
+                        )
+
+                    summary.completed == 0 ->
+                        Triple(
+                            context.getString(R.string.download_failed_state),
+                            context.resources.getQuantityString(R.plurals.n_song, summary.failed, summary.failed),
+                            R.drawable.error,
+                        )
+
+                    else ->
+                        Triple(
+                            context.getString(R.string.downloads),
+                            "${context.getString(R.string.download_complete)}: ${summary.completed} · ${
+                                context.getString(R.string.download_failed_state)
+                            }: ${summary.failed}",
+                            R.drawable.download,
+                        )
+                }
+            val notification =
+                NotificationCompat
+                    .Builder(context, ExoDownloadService.CHANNEL_ID)
+                    .setSmallIcon(iconRes)
+                    .setContentTitle(title)
+                    .setContentText(text)
+                    .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                    .setAutoCancel(true)
+                    .build()
+            try {
+                NotificationManagerCompat.from(context).notify(BATCH_SUMMARY_NOTIFICATION_ID, notification)
+            } catch (_: SecurityException) {
+                // Missing POST_NOTIFICATIONS permission
+            }
+        }
+
         private suspend fun preloadStreamUrl(mediaId: String) {
             if (playerCache.isCached(mediaId, 0, 1)) return
+            val youtubeId =
+                if (SpotifyPlaceholders.isPlaceholder(mediaId)) {
+                    SpotifyPlaceholders.resolve(mediaId, database, force = true)?.id ?: return
+                } else {
+                    mediaId
+                }
             val lowDataModeActive = context.isLowDataModeActive()
             val requestedAudioQuality = resolveDownloadAudioQuality(lowDataModeActive)
-            val streamCacheKey = buildSongUrlCacheKey(mediaId, requestedAudioQuality)
+            val streamCacheKey = buildSongUrlCacheKey(youtubeId, requestedAudioQuality)
             val authFingerprint = YouTube.currentPlaybackAuthState().fingerprint
             if (songUrlCache[streamCacheKey]?.isValidFor(authFingerprint, YTPlayerUtils.STREAM_URL_EXPIRY_SAFETY_MS) == true) {
                 return
@@ -463,7 +587,7 @@ class DownloadUtil
                 withContext(Dispatchers.IO) {
                     context.retryWithoutPlaybackLoginContext {
                         YTPlayerUtils.playerResponseForDownload(
-                            mediaId,
+                            youtubeId,
                             audioQuality = requestedAudioQuality,
                             connectivityManager = connectivityManager,
                             networkMetered = lowDataModeActive,
@@ -485,5 +609,7 @@ class DownloadUtil
             private const val MAX_DOWNLOAD_HTTP_REQUESTS = 24
             private const val DOWNLOAD_CONNECTION_KEEP_ALIVE_MINUTES = 5L
             private const val DOWNLOAD_WRITE_BUFFER_SIZE = 256 * 1024
+            private const val DOWNLOAD_RESOLVE_TIMEOUT_SECONDS = 25L
+            private const val BATCH_SUMMARY_NOTIFICATION_ID = 2001
         }
     }

@@ -1429,7 +1429,7 @@ fun LocalPlaylistDownloadProgressToolbar(
                     ),
                 onPauseResume = {
                     if (downloadsPaused) {
-                        sendResumeDownloads(context, songIds)
+                        sendResumeDownloads(context, songIds, downloads)
                     } else {
                         sendPauseDownloads(context, songIds)
                     }

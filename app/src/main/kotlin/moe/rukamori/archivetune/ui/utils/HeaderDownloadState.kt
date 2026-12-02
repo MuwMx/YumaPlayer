@@ -183,15 +183,32 @@ fun sendPauseDownloads(
 fun sendResumeDownloads(
     context: Context,
     songIds: List<String>,
+    downloads: Map<String, Download>,
 ) {
     songIds.distinct().forEach { songId ->
-        DownloadService.sendSetStopReason(
-            context,
-            ExoDownloadService::class.java,
-            songId,
-            DOWNLOAD_STOP_REASON_NONE,
-            false,
-        )
+        val download = downloads[songId]
+        when (download?.state) {
+            Download.STATE_FAILED ->
+                DownloadService.sendAddDownload(
+                    context,
+                    ExoDownloadService::class.java,
+                    download.request,
+                    false,
+                )
+
+            Download.STATE_STOPPED,
+            null,
+            ->
+                DownloadService.sendSetStopReason(
+                    context,
+                    ExoDownloadService::class.java,
+                    songId,
+                    DOWNLOAD_STOP_REASON_NONE,
+                    false,
+                )
+
+            else -> Unit
+        }
     }
 }
 

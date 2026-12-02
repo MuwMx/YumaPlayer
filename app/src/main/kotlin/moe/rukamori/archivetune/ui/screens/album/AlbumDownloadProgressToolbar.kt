@@ -50,7 +50,7 @@ fun AlbumDownloadProgressToolbar(
                     ),
                 onPauseResume = {
                     if (downloadUiState.downloadsPaused) {
-                        sendResumeDownloads(context, songIds)
+                        sendResumeDownloads(context, songIds, downloadUiState.downloads)
                     } else {
                         sendPauseDownloads(context, songIds)
                     }
