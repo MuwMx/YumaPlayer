@@ -2330,4 +2330,6 @@
     <string name="signal_path_dsp_normalization">Normalisasi Volume</string>
     <string name="signal_path_channels_multi">%1$d ch</string>
     <string name="mixing">Mixing</string>
+    <string name="show_inline_lyrics">Lirik di pemutar</string>
+    <string name="show_inline_lyrics_desc">Tampilkan baris lirik saat ini di atas kontrol pemutaran</string>
 </resources>
