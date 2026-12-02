@@ -11,7 +11,9 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -127,32 +129,10 @@ fun AudioQualitySourcesScreen(
     )
     val ytMusicFallback = ProviderItemUi("yt_music", stringResource(R.string.provider_yt_music), stringResource(R.string.provider_status_yt_fallback), true)
 
-    when (activeSheet) {
-        "monochrome" -> MonochromeConfigSheet(enableMonochrome, onEnableMonochromeChange, monochromeServers, onMonochromeServersChange) { activeSheet = null }
-        "qbdlx" -> QobuzConfigSheet(enableQobuz, onEnableQobuzChange, qobuzAppId, onQobuzAppIdChange, qobuzAppSecret, onQobuzAppSecretChange, qobuzUserAuthToken, onQobuzUserAuthTokenChange) { activeSheet = null }
-        else -> AddonSheetHost(
-            activeSheet = activeSheet,
-            addonsState = addonsState,
-            addonsById = addonsById,
-            onAddRepository = { url, onSuccess ->
-                addonsViewModel.addRepository(url) { addedIds ->
-                    onProviderOrderRawChange(normalizeProviderOrder(providerOrderRaw, addonIds + addedIds).joinToString(","))
-                    onSuccess(addedIds)
-                }
-            },
-            onToggleRepository = addonsViewModel::setRepositoryEnabled,
-            onSetRepositoryQuality = addonsViewModel::setRepositoryQuality,
-            onRemoveRepository = addonsViewModel::removeRepository,
-            onTestAddon = addonsViewModel::testAddon,
-            onRefresh = addonsViewModel::refresh,
-            onClearError = addonsViewModel::clearError,
-            onDismiss = { activeSheet = null },
-        )
-    }
-
-    YumaSettingsScaffold(
-        title = { Text(stringResource(R.string.audio_quality_sources_title)) },
-        onBackClick = { navController.navigateUp() },
+    Box(modifier = Modifier.fillMaxSize()) {
+        YumaSettingsScaffold(
+            title = { Text(stringResource(R.string.audio_quality_sources_title)) },
+            onBackClick = { navController.navigateUp() },
     ) {
         PreferenceGroupTitle(title = stringResource(R.string.stream_priority_section))
         ProviderOrderCard(
@@ -247,6 +227,30 @@ fun AudioQualitySourcesScreen(
                     horizontal = SettingsDimensions.SectionHeaderHorizontalPadding,
                     vertical = SettingsDimensions.SectionHeaderBottomPadding,
                 ),
+            )
+        }
+        }
+
+        when (activeSheet) {
+            "monochrome" -> MonochromeConfigSheet(enableMonochrome, onEnableMonochromeChange, monochromeServers, onMonochromeServersChange) { activeSheet = null }
+            "qbdlx" -> QobuzConfigSheet(enableQobuz, onEnableQobuzChange, qobuzAppId, onQobuzAppIdChange, qobuzAppSecret, onQobuzAppSecretChange, qobuzUserAuthToken, onQobuzUserAuthTokenChange) { activeSheet = null }
+            else -> AddonSheetHost(
+                activeSheet = activeSheet,
+                addonsState = addonsState,
+                addonsById = addonsById,
+                onAddRepository = { url, onSuccess ->
+                    addonsViewModel.addRepository(url) { addedIds ->
+                        onProviderOrderRawChange(normalizeProviderOrder(providerOrderRaw, addonIds + addedIds).joinToString(","))
+                        onSuccess(addedIds)
+                    }
+                },
+                onToggleRepository = addonsViewModel::setRepositoryEnabled,
+                onSetRepositoryQuality = addonsViewModel::setRepositoryQuality,
+                onRemoveRepository = addonsViewModel::removeRepository,
+                onTestAddon = addonsViewModel::testAddon,
+                onRefresh = addonsViewModel::refresh,
+                onClearError = addonsViewModel::clearError,
+                onDismiss = { activeSheet = null },
             )
         }
     }

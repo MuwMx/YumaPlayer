@@ -16,7 +16,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +26,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -36,12 +34,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularWavyProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -52,7 +47,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -65,18 +59,19 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.localmedia.LocalSongScanConfig
+import moe.rukamori.archivetune.ui.component.YumaPopupSheet
 import moe.rukamori.archivetune.ui.settings.SettingsAnimations
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.localmedia.LocalSongsScanState
 
 @OptIn(
-    ExperimentalMaterial3Api::class,
     ExperimentalMaterial3ExpressiveApi::class,
     ExperimentalLayoutApi::class,
 )
 @Composable
 internal fun LocalSongScanSheet(
+    visible: Boolean,
     hasStoragePermission: Boolean,
     scanState: LocalSongsScanState,
     minimumDurationSeconds: Int,
@@ -87,7 +82,6 @@ internal fun LocalSongScanSheet(
     excludedFolders: Set<String>,
     onExcludedFoldersChange: (Set<String>) -> Unit,
     onAddExcludedFolder: () -> Unit,
-    sheetState: SheetState,
     onDismiss: () -> Unit,
     onPrimaryAction: () -> Unit,
 ) {
@@ -180,50 +174,18 @@ internal fun LocalSongScanSheet(
         label = "contentAlpha",
     )
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = Color.Transparent,
-        dragHandle = null,
+    YumaPopupSheet(
+        visible = visible,
+        onDismiss = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        Surface(
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
-                    .padding(bottom = SettingsDimensions.BottomSheetBottomPadding)
-                    .navigationBarsPadding(),
-            shape = RoundedCornerShape(SettingsDimensions.LibrarySheetRadius),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            border =
-                BorderStroke(
-                    width = SettingsDimensions.GlassBorderThickness,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-                ),
+                    .verticalScroll(rememberScrollState()),
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = SettingsDimensions.BottomSheetContentPaddingH)
-                        .padding(
-                            top = SettingsDimensions.BottomSheetContentPaddingTop,
-                            bottom = SettingsDimensions.BottomSheetContentPaddingBottom,
-                        ),
-            ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .padding(bottom = SettingsDimensions.BottomSheetDragHandleBottomPadding)
-                            .size(
-                                width = SettingsDimensions.BottomSheetDragHandleWidth,
-                                height = SettingsDimensions.BottomSheetDragHandleHeight,
-                            ).clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)),
-                )
 
                 Surface(
                     shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
@@ -623,5 +585,4 @@ internal fun LocalSongScanSheet(
                 }
             }
         }
-    }
 }

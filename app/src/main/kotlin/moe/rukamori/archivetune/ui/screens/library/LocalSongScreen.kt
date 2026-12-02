@@ -21,6 +21,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,7 +42,6 @@ import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -112,7 +112,6 @@ fun LocalSongScreen(
     val songs by viewModel.songs.collectAsState()
     val scanState by viewModel.scanState.collectAsState()
     val listState = rememberLazyListState()
-    val scanSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showScanSheet by rememberSaveable { mutableStateOf(false) }
     var isSearchActive by rememberSaveable { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -258,31 +257,8 @@ fun LocalSongScreen(
 
     val queueItems = remember(visibleSongs) { visibleSongs.map { it.toMediaItem() } }
 
-    if (showScanSheet) {
-        LocalSongScanSheet(
-            hasStoragePermission = hasStoragePermission,
-            scanState = scanState,
-            minimumDurationSeconds = minimumDurationSeconds,
-            onMinimumDurationSecondsChange = onMinimumDurationSecondsChange,
-            includedFolders = includedFolders,
-            onIncludedFoldersChange = onIncludedFoldersChange,
-            onAddIncludedFolder = { includedFolderPickerLauncher.launch(null) },
-            excludedFolders = excludedFolders,
-            onExcludedFoldersChange = onExcludedFoldersChange,
-            onAddExcludedFolder = { excludedFolderPickerLauncher.launch(null) },
-            sheetState = scanSheetState,
-            onDismiss = { showScanSheet = false },
-            onPrimaryAction = {
-                if (hasStoragePermission) {
-                    viewModel.scanDevice(scanConfig)
-                } else {
-                    permissionLauncher.launch(storagePermission)
-                }
-            },
-        )
-    }
-
-    Scaffold(
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
         modifier =
             Modifier
                 .fillMaxSize()
@@ -510,5 +486,28 @@ fun LocalSongScreen(
                 }
             }
         }
+        }
+
+        LocalSongScanSheet(
+            visible = showScanSheet,
+            hasStoragePermission = hasStoragePermission,
+            scanState = scanState,
+            minimumDurationSeconds = minimumDurationSeconds,
+            onMinimumDurationSecondsChange = onMinimumDurationSecondsChange,
+            includedFolders = includedFolders,
+            onIncludedFoldersChange = onIncludedFoldersChange,
+            onAddIncludedFolder = { includedFolderPickerLauncher.launch(null) },
+            excludedFolders = excludedFolders,
+            onExcludedFoldersChange = onExcludedFoldersChange,
+            onAddExcludedFolder = { excludedFolderPickerLauncher.launch(null) },
+            onDismiss = { showScanSheet = false },
+            onPrimaryAction = {
+                if (hasStoragePermission) {
+                    viewModel.scanDevice(scanConfig)
+                } else {
+                    permissionLauncher.launch(storagePermission)
+                }
+            },
+        )
     }
 }

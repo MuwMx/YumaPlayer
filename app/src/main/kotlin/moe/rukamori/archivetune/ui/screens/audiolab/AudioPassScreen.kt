@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -154,16 +155,6 @@ fun AudioPassScreen(navController: NavController) {
     }
 
     var showBlockersOffer by remember { mutableStateOf(false) }
-    if (showBlockersOffer && blockers.isNotEmpty()) {
-        PassBlockersOfferSheet(
-            blockers = blockers,
-            onTurnOff = {
-                service?.clearPassBlockers()
-                showBlockersOffer = false
-            },
-            onDismiss = { showBlockersOffer = false },
-        )
-    }
 
     val (preferUsb, onPreferUsb) = rememberPreference(PreferUsbDacKey, defaultValue = false)
     val (hiRes, onHiRes) = rememberPreference(HiResOutputKey, defaultValue = false)
@@ -174,9 +165,10 @@ fun AudioPassScreen(navController: NavController) {
         if (blockers.isNotEmpty()) showBlockersOffer = true
     }
 
-    YumaSettingsScaffold(
-        title = { Text(stringResource(R.string.audiopass_hub_title)) },
-        onBackClick = { navController.navigateUp() },
+    Box(modifier = Modifier.fillMaxSize()) {
+        YumaSettingsScaffold(
+            title = { Text(stringResource(R.string.audiopass_hub_title)) },
+            onBackClick = { navController.navigateUp() },
     ) {
         Column(
             modifier = Modifier
@@ -255,6 +247,17 @@ fun AudioPassScreen(navController: NavController) {
 
             Spacer(Modifier.height(SettingsDimensions.ScreenBottomPadding))
         }
+        }
+
+        PassBlockersOfferSheet(
+            visible = showBlockersOffer && blockers.isNotEmpty(),
+            blockers = blockers,
+            onTurnOff = {
+                service?.clearPassBlockers()
+                showBlockersOffer = false
+            },
+            onDismiss = { showBlockersOffer = false },
+        )
     }
 }
 

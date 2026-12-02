@@ -21,8 +21,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,17 +29,15 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -50,22 +46,18 @@ import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import moe.rukamori.archivetune.ui.component.YumaPopupSheet
 import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -128,7 +120,6 @@ fun PoTokenScreen(
     val tokenState by viewModel.state.collectAsState()
     var showRegenerateSheet by remember { mutableStateOf(false) }
     var showCookieBypassDialog by remember { mutableStateOf(false) }
-    val regenerateSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     var (webClientPoTokenEnabled, onWebClientPoTokenEnabledChange) =
         rememberPreference(
@@ -238,91 +229,6 @@ fun PoTokenScreen(
             else -> storedVisitorData
         }
 
-    if (showRegenerateSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showRegenerateSheet = false },
-            sheetState = regenerateSheetState,
-            containerColor = Color.Transparent,
-            dragHandle = null,
-        ) {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 20.dp)
-                    .navigationBarsPadding(),
-                shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-                ),
-                tonalElevation = 6.dp,
-                shadowElevation = 10.dp,
-            ) {
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                            .padding(top = 16.dp, bottom = 20.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .padding(bottom = 12.dp)
-                            .size(width = 40.dp, height = 4.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)),
-                    )
-
-                    Text(
-                        text = stringResource(R.string.source_url),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-
-                Spacer(Modifier.height(12.dp))
-
-                OutlinedTextField(
-                    value = sourceUrl,
-                    onValueChange = onSourceUrlChange,
-                    label = { Text(stringResource(R.string.source_url)) },
-                    placeholder = { Text(stringResource(R.string.source_url_placeholder)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors =
-                        OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                            focusedLabelColor = MaterialTheme.colorScheme.primary,
-                        ),
-                    shape = MaterialTheme.shapes.medium,
-                )
-
-                Spacer(Modifier.height(16.dp))
-
-                Button(
-                    onClick = {
-                        showRegenerateSheet = false
-                        launchExtraction()
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors =
-                        ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                        ),
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Text(stringResource(R.string.regenerate_token))
-                }
-
-                Spacer(Modifier.height(24.dp))
-            }
-        }
-    }
-}
-
     if (showCookieBypassDialog) {
         AlertDialog(
             onDismissRequest = { showCookieBypassDialog = false },
@@ -352,11 +258,12 @@ fun PoTokenScreen(
         )
     }
 
-    YumaSettingsScaffold(
-        title = { Text(stringResource(R.string.po_token_generation)) },
-        onBackClick = navController::navigateUp,
-        onBackLongClick = navController::backToMain,
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        YumaSettingsScaffold(
+            title = { Text(stringResource(R.string.po_token_generation)) },
+            onBackClick = navController::navigateUp,
+            onBackLongClick = navController::backToMain,
+        ) {
         PreferenceGroup {
                 item {
                     SwitchPreference(
@@ -495,6 +402,56 @@ fun PoTokenScreen(
                 }
             }
         }
+
+        YumaPopupSheet(
+            visible = showRegenerateSheet,
+            onDismiss = { showRegenerateSheet = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+        ) {
+            Text(
+                text = stringResource(R.string.source_url),
+                style = MaterialTheme.typography.titleMedium,
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            OutlinedTextField(
+                value = sourceUrl,
+                onValueChange = onSourceUrlChange,
+                label = { Text(stringResource(R.string.source_url)) },
+                placeholder = { Text(stringResource(R.string.source_url_placeholder)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                colors =
+                    OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary,
+                    ),
+                shape = MaterialTheme.shapes.medium,
+            )
+
+            Spacer(Modifier.height(16.dp))
+
+            Button(
+                onClick = {
+                    showRegenerateSheet = false
+                    launchExtraction()
+                },
+                modifier = Modifier.fillMaxWidth(),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                shapes = ButtonDefaults.shapes(),
+            ) {
+                Text(stringResource(R.string.regenerate_token))
+            }
+
+            Spacer(Modifier.height(24.dp))
+        }
+    }
 }
 
 @Composable

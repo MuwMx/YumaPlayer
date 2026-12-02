@@ -1,6 +1,5 @@
 package moe.rukamori.archivetune.ui.player.player_0.sheets
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,19 +8,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -50,6 +43,7 @@ import moe.rukamori.archivetune.db.entities.Artist
 import moe.rukamori.archivetune.db.entities.ArtistEntity
 import moe.rukamori.archivetune.innertube.YouTube
 import moe.rukamori.archivetune.models.MediaMetadata
+import moe.rukamori.archivetune.ui.component.YumaPopupSheet
 import moe.rukamori.archivetune.ui.main.LocalDatabase
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
@@ -60,7 +54,6 @@ import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
 import moe.rukamori.archivetune.ui.utils.resize
 import moe.rukamori.archivetune.utils.rememberPreference
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PlayerArtistChoiceSheet(
     isVisible: Boolean,
@@ -68,8 +61,6 @@ internal fun PlayerArtistChoiceSheet(
     onArtistSelect: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    if (!isVisible || artists.isEmpty()) return
-
     val (artistSeparators) = rememberPreference(ArtistSeparatorsKey, defaultValue = ",;/&")
     val splitArtists = remember(artists, artistSeparators) {
         val separatorRegex = if (artistSeparators.isNotEmpty()) "[${Regex.escape(artistSeparators)}]".toRegex() else null
@@ -89,68 +80,33 @@ internal fun PlayerArtistChoiceSheet(
         }.filter { !it.id.isNullOrBlank() }.distinctBy { it.name }
     }
 
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        dragHandle = null,
+    YumaPopupSheet(
+        visible = isVisible && splitArtists.isNotEmpty(),
+        onDismiss = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 20.dp)
-                .navigationBarsPadding(),
-            shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            border = BorderStroke(
-                width = SettingsDimensions.GlassBorderThickness,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-            ),
-            tonalElevation = 6.dp,
-            shadowElevation = 10.dp,
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 16.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(bottom = 12.dp)
-                        .size(width = 40.dp, height = 4.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)),
-                )
+        Text(
+            text = stringResource(R.string.artists),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+        )
 
-                Text(
-                    text = stringResource(R.string.artists),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
-                )
-
-                splitArtists.forEachIndexed { index, artist ->
-                    if (index > 0) {
-                        Spacer(modifier = Modifier.height(SettingsDimensions.SegmentGap))
-                    }
-                    ArtistChoiceItem(
-                        artist = artist,
-                        index = index,
-                        count = splitArtists.size,
-                        onClick = {
-                            artist.id?.let { id ->
-                                onArtistSelect(id)
-                                onDismiss()
-                            }
-                        },
-                    )
-                }
+        splitArtists.forEachIndexed { index, artist ->
+            if (index > 0) {
+                Spacer(modifier = Modifier.height(SettingsDimensions.SegmentGap))
             }
+            ArtistChoiceItem(
+                artist = artist,
+                index = index,
+                count = splitArtists.size,
+                onClick = {
+                    artist.id?.let { id ->
+                        onArtistSelect(id)
+                        onDismiss()
+                    }
+                },
+            )
         }
     }
 }

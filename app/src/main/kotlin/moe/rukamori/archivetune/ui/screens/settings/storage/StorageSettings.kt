@@ -19,10 +19,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -44,16 +44,14 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import moe.rukamori.archivetune.ui.component.YumaPopupSheet
 import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -143,7 +141,6 @@ fun StorageSettings(
         }
     val screenState by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val storagePickerSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     LaunchedEffect(viewModel, context) {
         viewModel.effects.collect { effect ->
@@ -322,8 +319,9 @@ fun StorageSettings(
         }
     }
 
-    YumaSettingsScaffold(
-        title = { Text(stringResource(R.string.storage)) },
+    Box(modifier = Modifier.fillMaxSize()) {
+        YumaSettingsScaffold(
+            title = { Text(stringResource(R.string.storage)) },
         onBackClick = navController::navigateUp,
         onBackLongClick = navController::backToMain,
         snackbarHost = {
@@ -567,21 +565,20 @@ fun StorageSettings(
         }
 
     val successState = screenState as? StorageSettingsScreenState.Success
-    if (successState?.model?.picker?.visible == true) {
-        StorageLocationPickerSheet(
-            options = successState.model.storageOptions,
-            selectedOptionId = successState.model.picker.selectedOptionId ?: successState.model.folder.selectedOptionId,
-            sheetState = storagePickerSheetState,
-            onOptionSelected = viewModel::chooseStorageLocation,
-            onDismiss = viewModel::dismissStorageLocationPicker,
-            onConfirm = viewModel::applyStorageLocationSelection,
-        )
-    }
+    StorageLocationPickerSheet(
+        visible = successState?.model?.picker?.visible == true,
+        options = successState?.model?.storageOptions,
+        selectedOptionId = successState?.model?.picker?.selectedOptionId ?: successState?.model?.folder?.selectedOptionId ?: "",
+        onOptionSelected = viewModel::chooseStorageLocation,
+        onDismiss = viewModel::dismissStorageLocationPicker,
+        onConfirm = viewModel::applyStorageLocationSelection,
+    )
     successState?.model?.migration?.let { migration ->
         StorageMigrationProgressDialog(migration = migration)
     }
     successState?.model?.cacheClear?.let { cacheClear ->
         StorageCacheClearProgressDialog(cacheClear = cacheClear)
+    }
     }
 }
 
@@ -771,75 +768,43 @@ private fun StorageCacheClearProgressDialog(cacheClear: StorageCacheClearUiModel
 
 @Composable
 private fun StorageLocationPickerSheet(
-    options: StorageLocationUiOptions,
+    visible: Boolean,
+    options: StorageLocationUiOptions?,
     selectedOptionId: String,
-    sheetState: SheetState,
     onOptionSelected: (String) -> Unit,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
-    val currentOptionId = options.firstOrNull { option -> option.isSelected }?.id
+    val currentOptionId = options?.firstOrNull { option -> option.isSelected }?.id
     val canApplySelection = currentOptionId != selectedOptionId
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = Color.Transparent,
-        dragHandle = null,
+    YumaPopupSheet(
+        visible = visible && options != null,
+        onDismiss = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = SettingsDimensions.BottomSheetHorizontalPadding)
-                .padding(bottom = SettingsDimensions.BottomSheetBottomPadding)
-                .navigationBarsPadding(),
-            shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            border = BorderStroke(
-                width = SettingsDimensions.GlassBorderThickness,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-            ),
-            tonalElevation = 6.dp,
-            shadowElevation = 10.dp,
+        Column(
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = SettingsDimensions.BottomSheetContentPaddingH)
-                        .padding(
-                            top = SettingsDimensions.BottomSheetContentPaddingTop,
-                            bottom = SettingsDimensions.BottomSheetContentPaddingBottom,
-                        ),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .size(
-                            width = SettingsDimensions.BottomSheetDragHandleWidth,
-                            height = SettingsDimensions.BottomSheetDragHandleHeight,
+            Text(
+                text = stringResource(R.string.storage_location_sheet_title),
+                style = MaterialTheme.typography.headlineSmall,
+            )
+
+            if (options != null) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    for (index in 0 until options.size) {
+                        val option = options[index]
+                        StorageLocationOptionRow(
+                            option = option,
+                            selected = option.id == selectedOptionId,
+                            onClick = { onOptionSelected(option.id) },
                         )
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)),
-                )
-
-                Text(
-                    text = stringResource(R.string.storage_location_sheet_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-
-            Column(
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                for (index in 0 until options.size) {
-                    val option = options[index]
-                    StorageLocationOptionRow(
-                        option = option,
-                        selected = option.id == selectedOptionId,
-                        onClick = { onOptionSelected(option.id) },
-                    )
+                    }
                 }
             }
 
@@ -857,7 +822,6 @@ private fun StorageLocationPickerSheet(
             }
         }
     }
-}
 }
 
 @Composable

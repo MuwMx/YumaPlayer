@@ -8,7 +8,9 @@
 
 package moe.rukamori.archivetune.ui.screens.audiolab.stage
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,23 +45,10 @@ fun StageScreen(
     var selectedKey by remember { mutableIntStateOf(ListenerKey) }
     var showAddSheet by remember { mutableStateOf(false) }
 
-    if (showAddSheet) {
-        StageAddSheet(
-            objects = stage.objects,
-            onAddSource = { source ->
-                if (viewModel.addStageObject(source)) {
-                    viewModel.state.value.stage.objects.lastOrNull()?.let { created ->
-                        selectedKey = created.id
-                    }
-                }
-            },
-            onDismiss = { showAddSheet = false },
-        )
-    }
-
-    YumaSettingsScaffold(
-        title = { Text(stringResource(R.string.stage_title)) },
-        onBackClick = { navController.navigateUp() },
+    Box(modifier = Modifier.fillMaxSize()) {
+        YumaSettingsScaffold(
+            title = { Text(stringResource(R.string.stage_title)) },
+            onBackClick = { navController.navigateUp() },
     ) {
         StageRoom(
             stage = stage,
@@ -106,6 +95,20 @@ fun StageScreen(
             stage = stage,
             onUpdateStage = viewModel::updateStage,
             onSetSpeakers = viewModel::setStageSpeakers,
+        )
+        }
+
+        StageAddSheet(
+            visible = showAddSheet,
+            objects = stage.objects,
+            onAddSource = { source ->
+                if (viewModel.addStageObject(source)) {
+                    viewModel.state.value.stage.objects.lastOrNull()?.let { created ->
+                        selectedKey = created.id
+                    }
+                }
+            },
+            onDismiss = { showAddSheet = false },
         )
     }
 }
