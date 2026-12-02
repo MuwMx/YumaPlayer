@@ -8,7 +8,6 @@ package moe.rukamori.archivetune.ui.screens.artist
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -67,6 +66,7 @@ import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
 import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
 import moe.rukamori.archivetune.ui.screens.artist.ArtistItemsViewModel
+import moe.rukamori.archivetune.ui.theme.yumaClickable
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -253,14 +253,8 @@ fun ArtistItemsScreen(
                                         },
                                     coverUrl = item.thumbnail,
                                 )
-                                .combinedClickable(
-                                    onClick = {
-                                        onYTItemClick(
-                                            item = item,
-                                            navController = navController,
-                                            playerConnection = playerConnection,
-                                        )
-                                    },
+                                .yumaClickable(
+                                    pressedScale = 0.96f,
                                     onLongClick = {
                                         haptics.longPress()
                                         showYTItemMenu(
@@ -268,6 +262,13 @@ fun ArtistItemsScreen(
                                             item = item,
                                             navController = navController,
                                             coroutineScope = coroutineScope,
+                                        )
+                                    },
+                                    onClick = {
+                                        onYTItemClick(
+                                            item = item,
+                                            navController = navController,
+                                            playerConnection = playerConnection,
                                         )
                                     },
                                 ).animateItem(),

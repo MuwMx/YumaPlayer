@@ -8,7 +8,6 @@ package moe.rukamori.archivetune.ui.screens.artist
 
 import android.net.Uri
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -46,6 +45,7 @@ import moe.rukamori.archivetune.ui.component.YumaTrackRow
 import moe.rukamori.archivetune.ui.haptics.YumaHaptics
 import moe.rukamori.archivetune.ui.navigation.containerTransformSource
 import moe.rukamori.archivetune.ui.screens.home.HomeLayoutConfig
+import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.utils.rememberPreference
 import timber.log.Timber
 
@@ -186,14 +186,8 @@ fun LazyListScope.artistOnlineSections(
                                                 },
                                             coverUrl = item.thumbnail,
                                         )
-                                        .combinedClickable(
-                                            onClick = {
-                                                onYTItemClick(
-                                                    item = item,
-                                                    navController = navController,
-                                                    playerConnection = playerConnection,
-                                                )
-                                            },
+                                        .yumaClickable(
+                                            pressedScale = 0.96f,
                                             onLongClick = {
                                                 haptics.longPress()
                                                 showYTItemMenu(
@@ -201,6 +195,13 @@ fun LazyListScope.artistOnlineSections(
                                                     item = item,
                                                     navController = navController,
                                                     coroutineScope = coroutineScope,
+                                                )
+                                            },
+                                            onClick = {
+                                                onYTItemClick(
+                                                    item = item,
+                                                    navController = navController,
+                                                    playerConnection = playerConnection,
                                                 )
                                             },
                                         ).animateItem(),

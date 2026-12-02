@@ -54,11 +54,11 @@ enum class YumaTrackRowStyle {
     Segmented,
 }
 
-private val TrackThumbnailSize = 52.dp
+private val TrackThumbnailSize = 54.dp
 private val TrackThumbnailCornerRadius = 12.dp
 private val TrackFlatCornerRadius = 14.dp
 private val TrackMenuButtonSize = 36.dp
-private val TrackRowMinHeight = 68.dp
+private val TrackRowMinHeight = 70.dp
 private const val TRACK_ROW_PRESSED_SCALE = 0.97f
 private const val TRACK_ACTION_PRESSED_SCALE = 0.88f
 
