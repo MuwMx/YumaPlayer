@@ -296,17 +296,6 @@ fun LocalPlaylistScreen(
             isEditable = playlist?.playlist?.isEditable == true,
         )
 
-        LocalPlaylistDownloadProgressToolbar(
-            downloadUiState = downloadUiState,
-            songs = songs,
-            context = context,
-            modifier =
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(LocalPlayerAwareWindowInsets.current.asPaddingValues())
-                    .padding(bottom = 16.dp),
-        )
-
             SnackbarHost(
                 hostState = snackbarHostState,
                 modifier =

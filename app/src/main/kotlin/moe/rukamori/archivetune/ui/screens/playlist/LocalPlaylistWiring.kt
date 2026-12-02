@@ -12,7 +12,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -88,18 +87,13 @@ import moe.rukamori.archivetune.ui.component.MenuState
 import moe.rukamori.archivetune.ui.haptics.YumaHaptics
 import moe.rukamori.archivetune.ui.menu.SelectionSongMenu
 import moe.rukamori.archivetune.ui.menu.removeSongFromRemotePlaylist
-import moe.rukamori.archivetune.ui.utils.DownloadProgressFloatingToolbar
-import moe.rukamori.archivetune.ui.utils.DownloadProgressToolbarState
 import moe.rukamori.archivetune.ui.utils.HeaderDownloadItem
 import moe.rukamori.archivetune.ui.utils.HeaderDownloadState
 import moe.rukamori.archivetune.ui.utils.activeDownloadIds
 import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.ui.utils.hasActiveDownloads
 import moe.rukamori.archivetune.ui.utils.headerDownloadState
 import moe.rukamori.archivetune.ui.utils.sendAddMissingDownloads
-import moe.rukamori.archivetune.ui.utils.sendPauseDownloads
 import moe.rukamori.archivetune.ui.utils.sendRemoveDownloads
-import moe.rukamori.archivetune.ui.utils.sendResumeDownloads
 import sh.calvin.reorderable.ReorderableLazyListState
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import java.time.LocalDateTime
@@ -1395,75 +1389,5 @@ fun LocalPlaylistTopBar(
         navController = navController,
         onEdit = onEdit,
         isEditable = isEditable,
-    )
-}
-
-@Composable
-fun LocalPlaylistDownloadProgressToolbar(
-    downloadState: HeaderDownloadState,
-    songs: List<PlaylistSong>,
-    downloads: Map<String, Download>,
-    downloadsPaused: Boolean,
-    dismissed: Boolean,
-    context: Context,
-    onDownloadsPausedChange: (Boolean) -> Unit,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val showDownloadProgressToolbar =
-        downloadState is HeaderDownloadState.Partial &&
-            songs.isNotEmpty() &&
-            !dismissed
-    AnimatedVisibility(
-        visible = showDownloadProgressToolbar,
-        modifier = modifier,
-    ) {
-        if (downloadState is HeaderDownloadState.Partial && songs.isNotEmpty()) {
-            val songIds = remember(songs) { songs.map { it.song.id } }
-            DownloadProgressFloatingToolbar(
-                state =
-                    DownloadProgressToolbarState(
-                        progress = downloadState.progress,
-                        paused = downloadsPaused,
-                        canPause = hasActiveDownloads(songIds, downloads),
-                    ),
-                onPauseResume = {
-                    if (downloadsPaused) {
-                        sendResumeDownloads(context, songIds, downloads)
-                    } else {
-                        sendPauseDownloads(context, songIds)
-                    }
-                    onDownloadsPausedChange(!downloadsPaused)
-                },
-                onDismiss = onDismiss,
-            )
-        }
-    }
-}
-
-@Composable
-fun LocalPlaylistDownloadProgressToolbar(
-    downloadUiState: LocalPlaylistDownloadUiState,
-    songs: List<PlaylistSong>,
-    context: Context,
-    modifier: Modifier = Modifier,
-) {
-    LocalPlaylistDownloadProgressToolbar(
-        downloadState = downloadUiState.downloadState,
-        songs = songs,
-        downloads = downloadUiState.downloads,
-        downloadsPaused = downloadUiState.downloadsPaused,
-        dismissed = downloadUiState.dismissed,
-        context = context,
-        onDownloadsPausedChange = { downloadUiState.downloadsPaused = it },
-        onDismiss = {
-            val activeIds = activeDownloadIds(songs.map { it.song.id }, downloadUiState.downloads)
-            if (activeIds.isNotEmpty()) {
-                sendRemoveDownloads(context, activeIds)
-            }
-            downloadUiState.downloadsPaused = false
-            downloadUiState.dismissed = true
-        },
-        modifier = modifier,
     )
 }

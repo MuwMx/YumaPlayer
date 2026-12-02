@@ -244,17 +244,6 @@ fun OnlinePlaylistScreen(
             onMenu = actions.onMenu,
         )
 
-        OnlinePlaylistDownloadProgressToolbar(
-            downloadUiState = downloadUiState,
-            songs = uiState.songs,
-            context = context,
-            modifier =
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(LocalPlayerAwareWindowInsets.current.asPaddingValues())
-                    .padding(bottom = 16.dp),
-        )
-
             SnackbarHost(
                 hostState = snackbarHostState,
                 modifier =

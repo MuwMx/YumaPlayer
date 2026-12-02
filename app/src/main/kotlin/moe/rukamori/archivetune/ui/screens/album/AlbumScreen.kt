@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -53,7 +52,6 @@ import moe.rukamori.archivetune.ui.menu.YouTubeAlbumMenu
 import moe.rukamori.archivetune.ui.navigation.containerTransformCover
 import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
 import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
-import moe.rukamori.archivetune.ui.screens.album.AlbumDownloadProgressToolbar
 import moe.rukamori.archivetune.ui.screens.album.AlbumEffects
 import moe.rukamori.archivetune.ui.screens.album.AlbumSelectionTopBarActions
 import moe.rukamori.archivetune.ui.screens.album.AlbumTopBarNavigationIcon
@@ -245,17 +243,6 @@ fun AlbumScreen(
                         )
                     }
                 },
-            )
-
-            AlbumDownloadProgressToolbar(
-                downloadUiState = downloadUiState,
-                albumWithSongs = screenUiState.albumWithSongs,
-                context = context,
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(LocalPlayerAwareWindowInsets.current.asPaddingValues())
-                        .padding(bottom = 16.dp),
             )
         }
     }
