@@ -81,6 +81,7 @@ import moe.rukamori.archivetune.constants.RepeatModeKey
 import moe.rukamori.archivetune.constants.ScrobbleDelayPercentKey
 import moe.rukamori.archivetune.constants.ScrobbleDelaySecondsKey
 import moe.rukamori.archivetune.constants.ScrobbleMinSongDurationKey
+import moe.rukamori.archivetune.constants.ShowInlineLyricsKey
 import moe.rukamori.archivetune.constants.ShowLyricsKey
 import moe.rukamori.archivetune.constants.SkipSilenceKey
 import moe.rukamori.archivetune.constants.SmartTrimmerKey
@@ -438,7 +439,7 @@ class MusicServiceLifecycle(
 
         combine(
             delegate.currentMediaMetadata.distinctUntilChangedBy { it?.id },
-            delegate.dataStore.data.map { it[ShowLyricsKey] ?: false }.distinctUntilChanged(),
+            delegate.dataStore.data.map { (it[ShowLyricsKey] ?: false) || (it[ShowInlineLyricsKey] ?: true) }.distinctUntilChanged(),
         ) { mediaMetadata, showLyrics ->
             mediaMetadata to showLyrics
         }.collectLatest(ioScope) { (mediaMetadata, showLyrics) ->
