@@ -16,7 +16,6 @@ import moe.rukamori.archivetune.lyrics.parsing.LrcParser
 import moe.rukamori.archivetune.lyrics.providers.BetterLyricsProvider
 import moe.rukamori.archivetune.lyrics.providers.KuGouLyricsProvider
 import moe.rukamori.archivetune.lyrics.providers.LrcLibLyricsProvider
-import moe.rukamori.archivetune.lyrics.providers.PortatoLyricsProvider
 import moe.rukamori.archivetune.lyrics.providers.SimpMusicLyricsProvider
 import moe.rukamori.archivetune.lyrics.providers.UnisonLyricsProvider
 import moe.rukamori.archivetune.lyrics.providers.YouLyPlusLyricsProvider
@@ -53,7 +52,6 @@ import moe.rukamori.archivetune.betterlyrics.BetterLyrics
 import moe.rukamori.archivetune.constants.EnableBetterLyricsKey
 import moe.rukamori.archivetune.constants.EnableKugouKey
 import moe.rukamori.archivetune.constants.EnableLrcLibKey
-import moe.rukamori.archivetune.constants.EnablePortatoLyricsKey
 import moe.rukamori.archivetune.constants.EnableSimpMusicLyricsKey
 import moe.rukamori.archivetune.constants.EnableUnisonLyricsKey
 import moe.rukamori.archivetune.constants.EnableYouLyPlusLyricsKey
@@ -93,7 +91,6 @@ class LyricsHelper
         private val baseProviders =
             listOf(
                 BetterLyricsProvider,
-                PortatoLyricsProvider,
                 YouLyPlusLyricsProvider,
                 LrcLibLyricsProvider,
                 KuGouLyricsProvider,
@@ -106,7 +103,6 @@ class LyricsHelper
         private val providerPreferenceKeys: Map<LyricsProvider, Preferences.Key<Boolean>> =
             mapOf(
                 BetterLyricsProvider to EnableBetterLyricsKey,
-                PortatoLyricsProvider to EnablePortatoLyricsKey,
                 YouLyPlusLyricsProvider to EnableYouLyPlusLyricsKey,
                 LrcLibLyricsProvider to EnableLrcLibKey,
                 KuGouLyricsProvider to EnableKugouKey,
@@ -279,7 +275,12 @@ class LyricsHelper
                         cache.put(
                             request,
                             CachedResults(
-                                results.sortedBy { it.index }.map { it.result },
+                                results
+                                    .sortedWith(
+                                        compareByDescending<IndexedLyrics> { lyricsQuality(it.result.lyrics) }
+                                            .thenBy { it.index },
+                                    )
+                                    .map { it.result },
                                 SystemClock.elapsedRealtime() + SEARCH_CACHE_TTL_MS,
                             ),
                         )
@@ -409,7 +410,6 @@ class LyricsHelper
                     PreferredLyricsProvider.LRCLIB to LrcLibLyricsProvider,
                     PreferredLyricsProvider.KUGOU to KuGouLyricsProvider,
                     PreferredLyricsProvider.BETTER_LYRICS to BetterLyricsProvider,
-                    PreferredLyricsProvider.PORTATO to PortatoLyricsProvider,
                     PreferredLyricsProvider.YOULY_PLUS to YouLyPlusLyricsProvider,
                     PreferredLyricsProvider.SIMPMUSIC to SimpMusicLyricsProvider,
                     PreferredLyricsProvider.UNISON to UnisonLyricsProvider,
@@ -473,7 +473,7 @@ class LyricsHelper
             private const val MAX_CONCURRENT_PROVIDERS = 6
             private const val FETCH_TIMEOUT_MS = 12_000L
             private const val PROVIDER_TIMEOUT_MS = 8_000L
-            private const val QUALITY_GRACE_MS = 1_500L
+            private const val QUALITY_GRACE_MS = 3_000L
             private const val PROVIDER_PRIORITY_GRACE_MS = 350L
             private const val SEARCH_CACHE_TTL_MS = 120_000L
             private const val WORD_SYNCED_QUALITY = 2

@@ -33,25 +33,12 @@ object BetterLyrics {
                 title = title,
                 album = album,
                 durationSeconds = durationSeconds,
-                endpoints = listOf(BetterLyricsClient.TTML_LYRICS_PATH, BetterLyricsClient.KUGOU_LYRICS_PATH),
+                endpoints = listOf(
+                    BetterLyricsClient.TTML_LYRICS_PATH,
+                    BetterLyricsClient.KUGOU_LYRICS_PATH,
+                    BetterLyricsClient.PORTATO_LYRICS_PATH,
+                ),
             ) ?: throw IllegalStateException("Lyrics unavailable")
-        }
-
-    suspend fun getPortatoLyrics(
-        title: String,
-        artist: String,
-        album: String? = null,
-        durationSeconds: Int = -1,
-    ): Result<String> =
-        BetterLyricsClient.runSuspendCatching {
-            require(title.isNotBlank() && artist.isNotBlank()) { "Song title and artist are required" }
-            BetterLyricsClient.fetchLyrics(
-                artist = artist,
-                title = title,
-                album = album,
-                durationSeconds = durationSeconds,
-                endpoints = listOf(BetterLyricsClient.PORTATO_LYRICS_PATH),
-            ) ?: throw IllegalStateException("Portato lyrics unavailable")
         }
 
     suspend fun getAllLyrics(
@@ -71,20 +58,5 @@ object BetterLyrics {
         result.onSuccess { ttml ->
             callback(ttml)
         }
-    }
-
-    suspend fun getAllPortatoLyrics(
-        title: String,
-        artist: String,
-        album: String? = null,
-        durationSeconds: Int = -1,
-        callback: (String) -> Unit,
-    ) {
-        getPortatoLyrics(
-            title = title,
-            artist = artist,
-            album = album,
-            durationSeconds = durationSeconds,
-        ).onSuccess(callback)
     }
 }
