@@ -6,11 +6,14 @@
 package moe.rukamori.archivetune.ui.component.lyrics
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -24,7 +27,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.abs
@@ -76,6 +81,59 @@ internal class LinePlaybackTracker {
 }
 
 @Composable
+fun YumaKaraokeSingleLine(
+    line: YumaLyricsLine,
+    nextLineStartSec: Double,
+    positionMsProvider: () -> Long,
+    modifier: Modifier = Modifier,
+    style: YumaLyricsStyle = YumaLyricsStyle(),
+    lineAlphaProvider: () -> Float = { 1f },
+    animFrameProvider: () -> Long = { 0L },
+) {
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
+    val textMeasurer = rememberTextMeasurer()
+
+    BoxWithConstraints(modifier = modifier) {
+        val maxWidthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(40f)
+        val prepared = remember(
+            line,
+            maxWidthPx,
+            style,
+            layoutDirection,
+        ) {
+            prepareLyricsLine(
+                line = line,
+                lineIndex = 0,
+                lines = listOf(line),
+                fullWidthPx = maxWidthPx,
+                style = style,
+                textMeasurer = textMeasurer,
+                density = density,
+                layoutDirection = layoutDirection,
+                singleLine = true,
+            )
+        }
+        val isOverflowing = prepared.measuredWidthPx > maxWidthPx
+        val widthDp = with(density) {
+            prepared.measuredWidthPx.coerceIn(1f, maxWidthPx).toDp()
+        }
+        YumaLyricsLineCanvas(
+            prepared = prepared,
+            nextLineStartSec = nextLineStartSec,
+            positionMsProvider = positionMsProvider,
+            lineAlphaProvider = lineAlphaProvider,
+            style = style,
+            fillMaxWidth = false,
+            animFrameProvider = animFrameProvider,
+            modifier = Modifier
+                .width(widthDp)
+                .then(if (isOverflowing) Modifier.clipToBounds() else Modifier),
+        )
+    }
+}
+
+@Composable
 internal fun YumaLyricsLineCanvas(
     prepared: PreparedLyricsLine,
     nextLineStartSec: Double,
@@ -83,6 +141,7 @@ internal fun YumaLyricsLineCanvas(
     lineAlphaProvider: () -> Float,
     style: YumaLyricsStyle,
     modifier: Modifier = Modifier,
+    fillMaxWidth: Boolean = true,
     animFrameProvider: () -> Long = { 0L },
 ) {
     val density = LocalDensity.current
@@ -92,7 +151,7 @@ internal fun YumaLyricsLineCanvas(
 
     Canvas(
         modifier = modifier
-            .fillMaxWidth()
+            .then(if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier)
             .height(heightDp.coerceAtLeast(1.dp)),
     ) {
         animFrameProvider()

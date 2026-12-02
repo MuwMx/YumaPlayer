@@ -11,11 +11,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
 
 /**
  * Custom single-pass Layout for the full-screen player.
  *
- * Slot order: toolbar (0), cover (1), controls (2).
+ * Slot order: toolbar (0), cover (1), controls (2), inlineLyrics (3).
  */
 @Composable
 fun PlayerLayout(
@@ -23,22 +24,25 @@ fun PlayerLayout(
     toolbar: @Composable () -> Unit,
     cover: @Composable () -> Unit,
     controls: @Composable () -> Unit,
+    inlineLyrics: @Composable () -> Unit = {},
 ) {
     Layout(
         content = {
             toolbar()
             cover()
             controls()
+            inlineLyrics()
         },
         modifier = modifier,
         measurePolicy = MeasurePolicy { measurables, constraints ->
-            check(measurables.size == 3) {
-                "PlayerLayout expects exactly 3 root children: toolbar, cover, controls"
+            check(measurables.size == 4) {
+                "PlayerLayout expects exactly 4 root children: toolbar, cover, controls, inlineLyrics"
             }
 
-            val toolbarMeasurable  = measurables[0]
-            val coverMeasurable    = measurables[1]
-            val controlsMeasurable = measurables[2]
+            val toolbarMeasurable      = measurables[0]
+            val coverMeasurable        = measurables[1]
+            val controlsMeasurable     = measurables[2]
+            val inlineLyricsMeasurable = measurables[3]
 
             val maxW = constraints.maxWidth
             val maxH = constraints.maxHeight
@@ -75,15 +79,30 @@ fun PlayerLayout(
             )
             val coverH = coverPlaceable.height
 
-            // ── 5. Place (all components centered horizontally) ───────────────
-            val toolbarX  = (maxW - toolbarPlaceable.width) / 2
-            val coverX    = (maxW - coverPlaceable.width) / 2
-            val coverY    = toolbarH + (availableCoverH - coverH) / 2
-            val controlsX = (maxW - controlsPlaceable.width) / 2
-            val controlsY = maxH - controlsH
+            // ── 5. Measure inline lyrics overlay without affecting cover/controls
+            val inlineLyricsPlaceable = inlineLyricsMeasurable.measure(
+                Constraints(
+                    minWidth  = 0,
+                    maxWidth  = maxW,
+                    minHeight = 0,
+                    maxHeight = maxH
+                )
+            )
+
+            // ── 6. Place (all components centered horizontally) ───────────────
+            val toolbarX      = (maxW - toolbarPlaceable.width) / 2
+            val coverX        = (maxW - coverPlaceable.width) / 2
+            val coverY        = toolbarH + (availableCoverH - coverH) / 2
+            val controlsX     = (maxW - controlsPlaceable.width) / 2
+            val controlsY     = maxH - controlsH
+            val inlineLyricsX = (maxW - inlineLyricsPlaceable.width) / 2
+            val inlineLyricsBottomMargin = 4.dp.roundToPx()
+            val inlineLyricsY = (controlsY - inlineLyricsPlaceable.height - inlineLyricsBottomMargin)
+                .coerceAtLeast(coverY)
 
             layout(maxW, maxH) {
                 coverPlaceable.placeRelative(x = coverX, y = coverY)
+                inlineLyricsPlaceable.placeRelative(x = inlineLyricsX, y = inlineLyricsY)
                 controlsPlaceable.placeRelative(x = controlsX, y = controlsY)
                 toolbarPlaceable.placeRelative(x = toolbarX, y = 0)
             }

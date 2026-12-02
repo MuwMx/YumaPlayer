@@ -912,6 +912,8 @@
     <string name="use_ai_translation">Использовать ИИ-перевод</string>
     <string name="home_screen_provider_desc">YouTube Music / Spotify</string>
     <string name="codec_info_desc">Показывать аудиоформат и частоту дискретизации над полосой перемотки</string>
+    <string name="show_inline_lyrics">Строка текста в плеере</string>
+    <string name="show_inline_lyrics_desc">Показывать текущую строку текста над полосой перемотки</string>
     <string name="lastfm_api_credentials_default">Используются стандартные учётные данные</string>
     <string name="cast_route_picker_unavailable">Трансляция сейчас недоступна.</string>
     <string name="discord_account_ready">YumaPlayer готов публиковать Rich Presence для вашей сессии прослушивания.</string>

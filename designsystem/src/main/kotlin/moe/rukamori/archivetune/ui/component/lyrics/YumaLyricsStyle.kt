@@ -8,6 +8,7 @@ package moe.rukamori.archivetune.ui.component.lyrics
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 
 @Immutable
 data class YumaCubicBezier(
@@ -184,6 +185,7 @@ data class YumaLyricsStyle(
     val showRomanization: Boolean = true,
     val textColor: Color = Color.White,
     val fontFamily: FontFamily? = null,
+    val fontWeight: FontWeight = FontWeight.Bold,
     val lineSpacingMultiplier: Float = 1.333f,
     val tokens: YumaLyricsTokens = YumaLyricsTokens.Default,
 )

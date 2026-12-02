@@ -9,9 +9,13 @@ package moe.rukamori.archivetune.ui.player.player_0
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -23,14 +27,18 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.StateFlow
+import moe.rukamori.archivetune.constants.ShowInlineLyricsKey
 import moe.rukamori.archivetune.ui.component.LikeBurstState
 import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
 import moe.rukamori.archivetune.ui.player.player_0.full.FullPlayerCoverSlot
 import moe.rukamori.archivetune.ui.player.player_0.full.FullPlayerToolbarSlot
 import moe.rukamori.archivetune.ui.player.player_0.sett.PlayerMenuScreen
+import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.state.PlayerUiState
 import moe.rukamori.archivetune.ui.state.UpdateState
+import moe.rukamori.archivetune.utils.rememberPreference
 
 @Composable
 fun FullPlayer(
@@ -62,6 +70,10 @@ fun FullPlayer(
 
     val localDensity = LocalDensity.current
     val capsuleHeaderHeightPx = with(localDensity) { CapsuleDefaults.totalHeaderHeight().roundToPx().toFloat() }
+    val (showInlineLyrics) = rememberPreference(ShowInlineLyricsKey, defaultValue = true)
+    val isInlineLyricsInteractive by remember {
+        derivedStateOf { queueFractionProvider() < 0.30f }
+    }
 
     var rootCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var rootHeightPx by remember { mutableFloatStateOf(0f) }
@@ -141,7 +153,31 @@ fun FullPlayer(
                         rootCoordinates = rootCoordinates,
                         onBadgeClick = onBadgeClick,
                     )
-                }
+                },
+                inlineLyrics = {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = SettingsDimensions.PlayerControlsHorizontalPadding)
+                            .widthIn(max = 420.dp)
+                            .graphicsLayer {
+                                val q = queueFractionProvider().coerceIn(0f, 1f)
+                                val p = (q / 0.30f).coerceIn(0f, 1f)
+                                alpha = 1f - p
+                                translationY = motionState.controlsOffsetY.toPx() - p * 12.dp.toPx()
+                            },
+                    ) {
+                        PlayerInlineLyricsStrip(
+                            trackId = state.trackUrl,
+                            playbackProgress = playbackProgress,
+                            isPlaying = state.isPlaying,
+                            lyricsSyncOffset = state.lyricsSyncOffset,
+                            visible = showInlineLyrics,
+                            enabled = isInlineLyricsInteractive,
+                            onOpenLyrics = { onAction(PlayerAction.Lyrics) },
+                        )
+                    }
+                },
             )
         }
     }

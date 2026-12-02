@@ -1253,6 +1253,8 @@
     <string name="theme_standard_desc">Current: Standard\nCompact player card.</string>
     <string name="codec_info">Codec Info</string>
     <string name="codec_info_desc">Show audio format and sample rate above seekbar</string>
+    <string name="show_inline_lyrics">Inline Lyrics</string>
+    <string name="show_inline_lyrics_desc">Show current lyric line above seekbar</string>
     <string name="ambient_glow">Ambient Glow</string>
     <string name="ambient_glow_desc">Soft neon light around the player card</string>
     <string name="live_background">Live Background</string>

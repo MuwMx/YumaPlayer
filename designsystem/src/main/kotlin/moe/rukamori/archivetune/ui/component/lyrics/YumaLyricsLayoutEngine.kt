@@ -84,6 +84,7 @@ internal data class PreparedLyricsLine(
     val instrumentalSizePx: Float,
     val bgBlockHeightPx: Float = 0f,
     val baseHeightPx: Float = totalHeightPx,
+    val measuredWidthPx: Float = contentWidthPx,
 )
 
 internal fun resolveEffectiveAlignment(
@@ -168,6 +169,7 @@ internal fun layoutTokenBoxes(
     alignment: YumaLyricsAlignment,
     lineIsRtl: Boolean,
     longGroupMaxChars: Int,
+    singleLine: Boolean = false,
 ): Pair<List<FlowBoxOutput>, Float> {
     val grouped = ArrayList<GroupOrSpace>()
     for (item in items) {
@@ -204,7 +206,7 @@ internal fun layoutTokenBoxes(
                 pendingSpace = false
 
                 val breakable = isLongGroup || groupWidth > maxWidth
-                if (curX > 0f && curX + sp + groupWidth > maxWidth && !breakable) {
+                if (!singleLine && curX > 0f && curX + sp + groupWidth > maxWidth && !breakable) {
                     curRow++
                     curX = 0f
                     rows.add(placed.size to 0f)
@@ -214,7 +216,7 @@ internal fun layoutTokenBoxes(
 
                 val gi = groupCounter++
                 for (box in entry.entries) {
-                    if (breakable && curX > 0f && curX + box.width > maxWidth) {
+                    if (!singleLine && breakable && curX > 0f && curX + box.width > maxWidth) {
                         curRow++
                         curX = 0f
                         rows.add(placed.size to 0f)
@@ -306,6 +308,7 @@ internal fun prepareLyricsLine(
     textMeasurer: TextMeasurer,
     density: Density,
     layoutDirection: LayoutDirection,
+    singleLine: Boolean = false,
 ): PreparedLyricsLine {
     val tokens = style.tokens
     val timing = tokens.timing
@@ -315,7 +318,11 @@ internal fun prepareLyricsLine(
     val fontSizeSp = visual.baseFontSizeSp * style.textScale
     val fontSizePx = with(density) { fontSizeSp.sp.toPx() }
     val lineHeightPx = fontSizePx * style.lineSpacingMultiplier
-    val verticalPadPx = fontSizePx * visual.lineVerticalPaddingEm * style.lineSpacingMultiplier
+    val verticalPadPx = if (singleLine) {
+        fontSizePx * 0.12f
+    } else {
+        fontSizePx * visual.lineVerticalPaddingEm * style.lineSpacingMultiplier
+    }
 
     val effectiveAgent = if (line.isInstrumental) nearestAgent(lines, lineIndex) else line.agent
     val lineRtl = hasRtl(line.text)
@@ -352,6 +359,7 @@ internal fun prepareLyricsLine(
             instrumentalX = rawX + inset,
             instrumentalCenterY = verticalPadPx + lineHeightPx * 0.5f,
             instrumentalSizePx = fontSizePx,
+            measuredWidthPx = instSize,
         )
     }
 
@@ -366,7 +374,7 @@ internal fun prepareLyricsLine(
 
     val mainStyle = TextStyle(
         fontSize = fontSizeSp.sp,
-        fontWeight = FontWeight.Bold,
+        fontWeight = style.fontWeight,
         fontFamily = style.fontFamily,
     )
     val bgFontSizeSp = fontSizeSp * visual.backgroundEm
@@ -463,6 +471,7 @@ internal fun prepareLyricsLine(
             alignment = resolvedAlign,
             lineIsRtl = lineRtl,
             longGroupMaxChars = visual.longGroupMaxChars,
+            singleLine = singleLine,
         )
 
         val minOutX = outputs.minOfOrNull { it.x } ?: 0f
@@ -562,7 +571,7 @@ internal fun prepareLyricsLine(
         flowStyle: TextStyle,
         flowFontPx: Float,
         flowLineHeight: Float,
-    ) {
+    ): Float {
         val result = layoutTokenFlow(
             toks = toks,
             flowStyle = flowStyle,
@@ -577,12 +586,13 @@ internal fun prepareLyricsLine(
         preparedWords.addAll(result.words)
         preparedGroups.addAll(result.groups)
         curY += result.flowHeight
+        return result.flowWidth
     }
 
-    appendFlow(mainToks, mainStyle, fontSizePx, lineHeightPx)
+    val mainFlowWidth = appendFlow(mainToks, mainStyle, fontSizePx, lineHeightPx)
 
     var bgBlockHeightPx = 0f
-    if (bgToks.any { !it.isSpace }) {
+    if (!singleLine && bgToks.any { !it.isSpace }) {
         val beforeBgY = curY
         curY += fontSizePx * visual.backgroundGapEm
         appendFlow(bgToks, bgStyle, bgFontSizePx, lineHeightPx * visual.backgroundEm)
@@ -732,5 +742,6 @@ internal fun prepareLyricsLine(
         instrumentalSizePx = 0f,
         bgBlockHeightPx = bgBlockHeightPx,
         baseHeightPx = totalHeightPx - bgBlockHeightPx,
+        measuredWidthPx = mainFlowWidth,
     )
 }

@@ -16,6 +16,7 @@ import java.time.LocalDateTime
 import java.time.ZoneOffset
 
 val ShowCodecInfoKey = booleanPreferencesKey("showCodecInfo")
+val ShowInlineLyricsKey = booleanPreferencesKey("showInlineLyrics")
 val AlbumCoverGlowKey = booleanPreferencesKey("albumCoverGlow")
 
 val LastVibrantColorKey = intPreferencesKey("lastVibrantColor")
