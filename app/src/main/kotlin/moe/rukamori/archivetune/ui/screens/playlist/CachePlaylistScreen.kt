@@ -107,7 +107,7 @@ import moe.rukamori.archivetune.ui.component.ImmersiveArtworkTokens
 import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.ProvideArtworkSurface
 import moe.rukamori.archivetune.ui.component.SongListItem
-import moe.rukamori.archivetune.ui.component.SortHeader
+import moe.rukamori.archivetune.ui.component.YumaSortHeader
 import moe.rukamori.archivetune.ui.component.YumaBackButton
 import moe.rukamori.archivetune.ui.component.YumaEmptyState
 import moe.rukamori.archivetune.ui.component.YumaImmersiveArtworkHeader
@@ -328,7 +328,7 @@ fun CachePlaylistScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(start = 16.dp),
                         ) {
-                            SortHeader(
+                            YumaSortHeader(
                                 sortType = sortType,
                                 sortDescending = sortDescending,
                                 onSortTypeChange = onSortTypeChange,

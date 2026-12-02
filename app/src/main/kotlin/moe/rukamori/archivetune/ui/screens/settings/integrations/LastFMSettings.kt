@@ -28,7 +28,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -58,6 +57,7 @@ import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.LastFmProvider
 import moe.rukamori.archivetune.ui.component.IconButton
+import moe.rukamori.archivetune.ui.component.YumaChip
 import moe.rukamori.archivetune.ui.component.InfoLabel
 import moe.rukamori.archivetune.ui.component.PreferenceEntry
 import moe.rukamori.archivetune.ui.component.PreferenceGroup
@@ -479,11 +479,15 @@ private fun LastFmServiceEditorDialog(
                 ) {
                     val providers = remember { LastFmProvider.entries.toList() }
                     providers.forEach { provider ->
-                        FilterChip(
+                        YumaChip(
+                            label = stringResource(provider.titleResId()),
                             selected = editor.provider == provider,
-                            onClick = { onProviderChange(provider) },
-                            enabled = !editor.isSaving,
-                            label = { Text(stringResource(provider.titleResId())) },
+                            onClick = {
+                                if (!editor.isSaving) {
+                                    onProviderChange(provider)
+                                }
+                            },
+                            modifier = if (editor.isSaving) Modifier.alpha(0.5f) else Modifier,
                         )
                     }
                 }

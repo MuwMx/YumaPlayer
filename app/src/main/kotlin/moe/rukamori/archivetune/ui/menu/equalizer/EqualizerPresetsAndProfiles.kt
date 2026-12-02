@@ -18,8 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -34,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.playback.EqCapabilities
 import moe.rukamori.archivetune.playback.PlayerConnection
+import moe.rukamori.archivetune.ui.component.YumaChip
 
 @Composable
 internal fun EqualizerPresetsSection(
@@ -50,43 +49,23 @@ internal fun EqualizerPresetsSection(
                     .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FilterChip(
+            YumaChip(
+                label = stringResource(R.string.eq_flat),
                 selected = selectedProfileId == "flat",
                 onClick = {
                     playerConnection.service.applyEqFlatPreset()
                     onSelectProfileId("flat")
                 },
-                label = { Text(text = stringResource(R.string.eq_flat)) },
-                colors =
-                    FilterChipDefaults.filterChipColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    ),
-                border = null,
             )
 
             caps.systemPresets.forEachIndexed { index, name ->
-                FilterChip(
+                YumaChip(
+                    label = name,
                     selected = selectedProfileId == "system:$index",
                     onClick = {
                         playerConnection.service.applySystemEqPreset(index)
                         onSelectProfileId("system:$index")
                     },
-                    label = {
-                        Text(
-                            text = name,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                    colors =
-                        FilterChipDefaults.filterChipColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        ),
-                    border = null,
                 )
             }
         }

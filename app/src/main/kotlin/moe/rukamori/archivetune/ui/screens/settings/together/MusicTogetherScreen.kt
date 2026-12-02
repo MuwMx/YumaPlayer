@@ -15,9 +15,9 @@ import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,12 +32,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,21 +46,16 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -68,17 +63,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -94,16 +87,21 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.window.core.layout.WindowSizeClass
+import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.ui.component.TextFieldDialog
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
-import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
+import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
+import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
+import moe.rukamori.archivetune.ui.screens.settings.components.SettingsScreenBackground
 import moe.rukamori.archivetune.ui.screens.settings.components.playerAwareBottomInset
 import moe.rukamori.archivetune.ui.screens.settings.components.playerAwareBottomPadding
-import moe.rukamori.archivetune.ui.utils.appBarScrollBehavior
+import moe.rukamori.archivetune.ui.screens.settings.components.segmentedSettingsItemShape
+import moe.rukamori.archivetune.ui.theme.YumaSegmentPosition
+import moe.rukamori.archivetune.ui.theme.yumaClickable
+import moe.rukamori.archivetune.ui.theme.yumaGlassCard
+import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
 import moe.rukamori.archivetune.ui.utils.backToMain
 import moe.rukamori.archivetune.together.MusicTogetherActivityLogItemUiModel
 import moe.rukamori.archivetune.together.MusicTogetherActivityLogUiModels
@@ -130,7 +128,6 @@ fun MusicTogetherScreen(
 ) {
     val context = LocalContext.current
     val playerConnection = LocalPlayerConnection.current
-    val scrollBehavior = appBarScrollBehavior()
     val screenState by viewModel.state.collectAsStateWithLifecycle()
     val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
     val useSupportingPane = windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
@@ -170,71 +167,50 @@ fun MusicTogetherScreen(
         MusicTogetherDialogs(model = model, viewModel = viewModel)
     }
 
-    val hazeState = remember { HazeState() }
+    val listState = rememberLazyListState()
+    val collapseProgressState = rememberCollapseProgress(listState)
 
-    Scaffold(
-        topBar = {
-            Box {
-                HeaderHazeBackdrop(
-                    progress = { scrollBehavior.state.collapsedFraction },
-                    hazeState = hazeState,
-                    alwaysShowFallback = true,
-                )
-                LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.music_together)) },
-                navigationIcon = {
-                    moe.rukamori.archivetune.ui.component.YumaBackButton(
-                        onClick = navController::navigateUp,
-                        onLongClick = navController::backToMain,
-                        modifier = Modifier.padding(start = 8.dp),
-                    )
-                },
-                colors =
-                    TopAppBarDefaults.largeTopAppBarColors(
-                        containerColor = Color.Transparent,
-                        scrolledContainerColor = Color.Transparent,
-                    ),
-                scrollBehavior = scrollBehavior,
-            )
-            }
-        },
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        containerColor = Color.Transparent,
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .nestedScroll(scrollBehavior.nestedScrollConnection),
-    ) { innerPadding ->
-        val headerTopPadding = innerPadding.calculateTopPadding()
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(
-                        LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal),
-                    )
-                    .hazeSource(hazeState),
-        ) {
-            when (val state = screenState) {
-                MusicTogetherScreenState.Loading -> {
-                    LoadingContent()
-                }
+    SettingsScreenBackground {
+        YumaCollapsingScaffold(
+            title = stringResource(R.string.music_together),
+            onBack = navController::navigateUp,
+            onBackLongClick = navController::backToMain,
+            progressProvider = { collapseProgressState.value },
+        ) { innerPadding ->
+            val headerTopPadding = innerPadding.calculateTopPadding()
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(
+                            LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal),
+                        ),
+            ) {
+                when (val state = screenState) {
+                    MusicTogetherScreenState.Loading -> {
+                        LoadingContent(modifier = Modifier.fillMaxSize().padding(innerPadding))
+                    }
 
-                MusicTogetherScreenState.Empty -> {
-                    EmptyContent()
-                }
+                    MusicTogetherScreenState.Empty -> {
+                        EmptyContent(modifier = Modifier.fillMaxSize().padding(innerPadding))
+                    }
 
-                is MusicTogetherScreenState.Error -> {
-                    ErrorContent(messageResId = state.messageResId)
-                }
+                    is MusicTogetherScreenState.Error -> {
+                        ErrorContent(
+                            messageResId = state.messageResId,
+                            modifier = Modifier.fillMaxSize().padding(innerPadding),
+                        )
+                    }
 
-                is MusicTogetherScreenState.Success -> {
-                    MusicTogetherContent(
-                        model = state.model,
-                        useSupportingPane = useSupportingPane,
-                        viewModel = viewModel,
-                        topPadding = headerTopPadding,
-                    )
+                    is MusicTogetherScreenState.Success -> {
+                        MusicTogetherContent(
+                            model = state.model,
+                            useSupportingPane = useSupportingPane,
+                            viewModel = viewModel,
+                            listState = listState,
+                            topPadding = headerTopPadding,
+                        )
+                    }
                 }
             }
         }
@@ -246,6 +222,7 @@ private fun MusicTogetherContent(
     model: MusicTogetherUiModel,
     useSupportingPane: Boolean,
     viewModel: MusicTogetherViewModel,
+    listState: LazyListState,
     topPadding: Dp = 0.dp,
 ) {
     if (useSupportingPane) {
@@ -258,6 +235,7 @@ private fun MusicTogetherContent(
             horizontalArrangement = Arrangement.spacedBy(MusicTogetherSpacing.md),
         ) {
             LazyColumn(
+                state = listState,
                 modifier =
                     Modifier
                         .weight(1.25f)
@@ -295,7 +273,8 @@ private fun MusicTogetherContent(
                     Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .widthIn(max = 480.dp),
+                        .widthIn(max = 480.dp)
+                        .padding(top = topPadding + MusicTogetherSpacing.sm),
                 verticalArrangement = Arrangement.spacedBy(MusicTogetherSpacing.sm),
             ) {
                 ParticipantsCard(
@@ -323,6 +302,7 @@ private fun MusicTogetherContent(
         }
     } else {
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding =
                 PaddingValues(
@@ -483,14 +463,17 @@ private fun StatusCard(
             status.active -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.onSurfaceVariant
         }
-    Card(
+    val animationsDisabled = LocalAnimationsDisabled.current
+    val cardShape = segmentedSettingsItemShape(0, 1)
+    Box(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .animateContentSize(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)),
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                .yumaGlassCard(shape = cardShape)
+                .clip(cardShape)
+                .animateContentSize(
+                    animationSpec = if (animationsDisabled) snap() else spring(stiffness = Spring.StiffnessMediumLow),
+                ),
     ) {
         Column(
             modifier = Modifier.padding(MusicTogetherSpacing.sm),
@@ -619,11 +602,13 @@ private fun SessionShareCard(
 
 @Composable
 private fun PlaybackCard(playback: MusicTogetherPlaybackUiModel) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    val cardShape = segmentedSettingsItemShape(0, 1)
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .yumaGlassCard(shape = cardShape)
+                .clip(cardShape),
     ) {
         Column(
             modifier = Modifier.padding(MusicTogetherSpacing.sm),
@@ -714,38 +699,52 @@ private fun HostControlsCard(
                 Text(text = stringResource(R.string.together_online))
             }
         }
-        SettingsRow(
-            iconResId = R.drawable.person,
-            titleResId = R.string.together_display_name,
-            subtitle = host.displayName,
-            onClick = viewModel::openDisplayNameDialog,
-        )
-        if (!host.onlineMode) {
+        val rowCount = if (!host.onlineMode) 5 else 4
+        var rowIndex = 0
+        Column(verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentGap)) {
             SettingsRow(
-                iconResId = R.drawable.link,
-                titleResId = R.string.together_port,
-                subtitle = host.port.toString(),
-                onClick = viewModel::openPortDialog,
+                iconResId = R.drawable.person,
+                titleResId = R.string.together_display_name,
+                subtitle = host.displayName,
+                shape = segmentedSettingsItemShape(rowIndex, rowCount),
+                position = yumaSegmentPosition(rowIndex++, rowCount),
+                onClick = viewModel::openDisplayNameDialog,
+            )
+            if (!host.onlineMode) {
+                SettingsRow(
+                    iconResId = R.drawable.link,
+                    titleResId = R.string.together_port,
+                    subtitle = host.port.toString(),
+                    shape = segmentedSettingsItemShape(rowIndex, rowCount),
+                    position = yumaSegmentPosition(rowIndex++, rowCount),
+                    onClick = viewModel::openPortDialog,
+                )
+            }
+            ToggleRow(
+                iconResId = R.drawable.playlist_add,
+                titleResId = R.string.together_allow_guests_add,
+                checked = host.allowGuestsToAddTracks,
+                shape = segmentedSettingsItemShape(rowIndex, rowCount),
+                position = yumaSegmentPosition(rowIndex++, rowCount),
+                onCheckedChange = viewModel::setAllowGuestsToAddTracks,
+            )
+            ToggleRow(
+                iconResId = R.drawable.play,
+                titleResId = R.string.together_allow_guests_control,
+                checked = host.allowGuestsToControlPlayback,
+                shape = segmentedSettingsItemShape(rowIndex, rowCount),
+                position = yumaSegmentPosition(rowIndex++, rowCount),
+                onCheckedChange = viewModel::setAllowGuestsToControlPlayback,
+            )
+            ToggleRow(
+                iconResId = R.drawable.lock,
+                titleResId = R.string.together_require_approval,
+                checked = host.requireHostApprovalToJoin,
+                shape = segmentedSettingsItemShape(rowIndex, rowCount),
+                position = yumaSegmentPosition(rowIndex, rowCount),
+                onCheckedChange = viewModel::setRequireHostApprovalToJoin,
             )
         }
-        ToggleRow(
-            iconResId = R.drawable.playlist_add,
-            titleResId = R.string.together_allow_guests_add,
-            checked = host.allowGuestsToAddTracks,
-            onCheckedChange = viewModel::setAllowGuestsToAddTracks,
-        )
-        ToggleRow(
-            iconResId = R.drawable.play,
-            titleResId = R.string.together_allow_guests_control,
-            checked = host.allowGuestsToControlPlayback,
-            onCheckedChange = viewModel::setAllowGuestsToControlPlayback,
-        )
-        ToggleRow(
-            iconResId = R.drawable.lock,
-            titleResId = R.string.together_require_approval,
-            checked = host.requireHostApprovalToJoin,
-            onCheckedChange = viewModel::setRequireHostApprovalToJoin,
-        )
         Button(
             enabled = host.startEnabled,
             onClick = viewModel::startSession,
@@ -808,6 +807,8 @@ private fun JoinControlsCard(
             titleResId = R.string.join_session,
             subtitle = join.input.trim().ifBlank { stringResource(join.hintResId) },
             subtitleMaxLines = 2,
+            shape = segmentedSettingsItemShape(0, 1),
+            position = yumaSegmentPosition(0, 1),
             onClick = if (!join.disabled && !join.joining && !join.joined && !join.waitingApproval) viewModel::openJoinDialog else null,
         )
         FilledTonalButton(
@@ -891,16 +892,19 @@ private fun ParticipantsCard(
                                 Modifier.heightIn(max = 280.dp)
                             },
                         ),
+                verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentGap),
             ) {
                 items(
                     count = participants.size,
                     key = { index -> participants[index].id },
                     contentType = { "participant" },
                 ) { index ->
-                    ParticipantRow(participant = participants[index], viewModel = viewModel)
-                    if (index < participants.size - 1) {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    }
+                    ParticipantRow(
+                        participant = participants[index],
+                        viewModel = viewModel,
+                        shape = segmentedSettingsItemShape(index, participants.size),
+                        position = yumaSegmentPosition(index, participants.size),
+                    )
                 }
             }
         }
@@ -911,8 +915,15 @@ private fun ParticipantsCard(
 private fun ParticipantRow(
     participant: MusicTogetherParticipantUiModel,
     viewModel: MusicTogetherViewModel,
+    shape: Shape,
+    position: YumaSegmentPosition,
 ) {
     ListItem(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .yumaGlassCard(shape = shape, position = position)
+                .clip(shape),
         headlineContent = {
             Text(
                 text = participant.name,
@@ -983,8 +994,7 @@ private fun ParticipantRow(
             }
         },
         colors =
-            androidx.compose.material3.ListItemDefaults
-                .colors(containerColor = Color.Transparent),
+            ListItemDefaults.colors(containerColor = Color.Transparent),
     )
 }
 
@@ -1090,14 +1100,17 @@ private fun SectionCard(
     subtitle: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Card(
+    val animationsDisabled = LocalAnimationsDisabled.current
+    val cardShape = segmentedSettingsItemShape(0, 1)
+    Box(
         modifier =
             modifier
                 .fillMaxWidth()
-                .animateContentSize(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)),
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                .yumaGlassCard(shape = cardShape)
+                .clip(cardShape)
+                .animateContentSize(
+                    animationSpec = if (animationsDisabled) snap() else spring(stiffness = Spring.StiffnessMediumLow),
+                ),
     ) {
         Column(
             modifier = Modifier.padding(MusicTogetherSpacing.sm),
@@ -1141,6 +1154,8 @@ private fun SettingsRow(
     @androidx.annotation.DrawableRes iconResId: Int,
     @StringRes titleResId: Int,
     subtitle: String,
+    shape: Shape,
+    position: YumaSegmentPosition,
     subtitleMaxLines: Int = 1,
     onClick: (() -> Unit)? = null,
 ) {
@@ -1172,11 +1187,11 @@ private fun SettingsRow(
         },
         modifier =
             Modifier
-                .clip(MaterialTheme.shapes.large)
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        colors =
-            androidx.compose.material3.ListItemDefaults
-                .colors(containerColor = Color.Transparent),
+                .fillMaxWidth()
+                .then(if (onClick != null) Modifier.yumaClickable(onClick = onClick) else Modifier)
+                .yumaGlassCard(shape = shape, position = position)
+                .clip(shape),
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
 }
 
@@ -1185,6 +1200,8 @@ private fun ToggleRow(
     @androidx.annotation.DrawableRes iconResId: Int,
     @StringRes titleResId: Int,
     checked: Boolean,
+    shape: Shape,
+    position: YumaSegmentPosition,
     onCheckedChange: (Boolean) -> Unit,
 ) {
     ListItem(
@@ -1205,15 +1222,16 @@ private fun ToggleRow(
         },
         modifier =
             Modifier
-                .clip(MaterialTheme.shapes.large)
+                .fillMaxWidth()
+                .yumaClickable(onClick = { onCheckedChange(!checked) })
+                .yumaGlassCard(shape = shape, position = position)
+                .clip(shape)
                 .toggleable(
                     value = checked,
                     role = Role.Switch,
                     onValueChange = onCheckedChange,
                 ),
-        colors =
-            androidx.compose.material3.ListItemDefaults
-                .colors(containerColor = Color.Transparent),
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
 }
 
@@ -1292,16 +1310,16 @@ private fun EmptyPanel(
 }
 
 @Composable
-private fun LoadingContent() {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+private fun LoadingContent(modifier: Modifier = Modifier) {
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
         CircularWavyProgressIndicator(modifier = Modifier.size(40.dp))
     }
 }
 
 @Composable
-private fun EmptyContent() {
+private fun EmptyContent(modifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier,
         contentAlignment = Alignment.Center,
     ) {
         EmptyPanel(
@@ -1315,9 +1333,10 @@ private fun EmptyContent() {
 @Composable
 private fun ErrorContent(
     @StringRes messageResId: Int,
+    modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier,
         contentAlignment = Alignment.Center,
     ) {
         EmptyPanel(

@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.AlbumFilter
 import moe.rukamori.archivetune.constants.AlbumSortType
+import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
+import moe.rukamori.archivetune.ui.component.YumaDropdownMenuItem
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.ui.theme.yumaClickable
@@ -147,7 +147,7 @@ fun AlbumsControlsRow(
                     )
                 }
 
-                DropdownMenu(
+                YumaDropdownMenu(
                     expanded = showSortMenu,
                     onDismissRequest = { showSortMenu = false },
                 ) {
@@ -162,8 +162,9 @@ fun AlbumsControlsRow(
                                 AlbumSortType.LENGTH -> stringResource(R.string.duration_sort)
                                 AlbumSortType.PLAY_TIME -> stringResource(R.string.most_played_sort)
                             }
-                        DropdownMenuItem(
-                            text = { Text(label) },
+                        YumaDropdownMenuItem(
+                            text = label,
+                            selected = filter != AlbumFilter.DOWNLOADED_FULL && sortType == type,
                             onClick = {
                                 onFilterChange(AlbumFilter.LIKED)
                                 onSortTypeChange(type)
@@ -172,17 +173,12 @@ fun AlbumsControlsRow(
                             },
                         )
                     }
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.filter_downloaded)) },
+                    YumaDropdownMenuItem(
+                        text = stringResource(R.string.filter_downloaded),
+                        selected = filter == AlbumFilter.DOWNLOADED_FULL,
                         onClick = {
                             onFilterChange(AlbumFilter.DOWNLOADED_FULL)
                             showSortMenu = false
-                        },
-                        leadingIcon = {
-                            Icon(
-                                painter = painterResource(R.drawable.offline),
-                                contentDescription = null,
-                            )
                         },
                     )
                 }

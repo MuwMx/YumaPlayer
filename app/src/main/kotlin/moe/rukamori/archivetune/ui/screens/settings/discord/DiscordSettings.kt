@@ -15,6 +15,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -24,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -32,9 +32,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
-import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
+import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
+import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
+import moe.rukamori.archivetune.ui.component.YumaDropdownMenuItem
+import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
 import moe.rukamori.archivetune.ui.screens.settings.components.SettingsScreenBackground
 import moe.rukamori.archivetune.ui.screens.settings.components.playerAwareBottomInset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,7 +60,6 @@ import moe.rukamori.archivetune.ui.component.PreferenceEntry
 import moe.rukamori.archivetune.ui.component.PreferenceGroup
 import moe.rukamori.archivetune.ui.component.PreferenceGroupScope
 import moe.rukamori.archivetune.ui.component.SwitchPreference
-import moe.rukamori.archivetune.ui.utils.appBarScrollBehavior
 import moe.rukamori.archivetune.ui.utils.backToMain
 import moe.rukamori.archivetune.utils.ArtworkStorage
 import moe.rukamori.archivetune.utils.discordAlbumMusicUrl
@@ -85,7 +85,6 @@ private val DiscordLargeTextOptions = listOf("song", "artist", "album", "app", "
 @Composable
 fun DiscordSettings(navController: NavController) {
     val playerConnection = LocalPlayerConnection.current ?: return
-    val scrollBehavior = appBarScrollBehavior()
     val song by playerConnection.currentSong.collectAsStateWithLifecycle(initialValue = null)
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -374,92 +373,58 @@ fun DiscordSettings(navController: NavController) {
         ArtworkStorage.removeBySongId(context, song?.song?.id ?: return@LaunchedEffect)
     }
 
-    val hazeState = remember { HazeState() }
+    val listState = rememberLazyListState()
+    val collapseProgressState = rememberCollapseProgress(listState)
 
     SettingsScreenBackground {
-        Scaffold(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .nestedScroll(scrollBehavior.nestedScrollConnection),
-            containerColor = Color.Transparent,
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            Box {
-                HeaderHazeBackdrop(
-                    progress = { scrollBehavior.state.collapsedFraction },
-                    hazeState = hazeState,
-                    alwaysShowFallback = true,
-                )
-                LargeFlexibleTopAppBar(
-                    title = {
-                        Text(
-                            text = stringResource(R.string.discord_integration),
-                            fontWeight = FontWeight.Bold,
-                        )
-                    },
-                    navigationIcon = {
-                        moe.rukamori.archivetune.ui.component.YumaBackButton(
-                            onClick = navController::navigateUp,
-                            onLongClick = navController::backToMain,
-                            modifier = Modifier.padding(start = 8.dp),
-                        )
-                    },
-                    actions = {
-                        var threeDotMenuExpanded by remember { mutableStateOf(false) }
+        YumaCollapsingScaffold(
+            title = stringResource(R.string.discord_integration),
+            onBack = navController::navigateUp,
+            onBackLongClick = navController::backToMain,
+            progressProvider = { collapseProgressState.value },
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            actions = {
+                var threeDotMenuExpanded by remember { mutableStateOf(false) }
 
-                        IconButton(onClick = { threeDotMenuExpanded = true }) {
-                            Icon(
-                                painter = painterResource(R.drawable.more_vert),
-                                contentDescription = null,
-                            )
-                        }
+                Box {
+                    IconButton(onClick = { threeDotMenuExpanded = true }) {
+                        Icon(
+                            painter = painterResource(R.drawable.more_vert),
+                            contentDescription = null,
+                        )
+                    }
 
-                        DropdownMenu(
-                            expanded = threeDotMenuExpanded,
-                            onDismissRequest = { threeDotMenuExpanded = false },
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.experiment_settings)) },
-                                onClick = {
-                                    threeDotMenuExpanded = false
-                                    navController.navigate("settings/discord/experimental")
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        painter = painterResource(R.drawable.experiment),
-                                        contentDescription = null,
-                                    )
-                                },
-                            )
-                        }
-                    },
-                    colors =
-                        TopAppBarDefaults.topAppBarColors(
-                            containerColor = Color.Transparent,
-                            scrolledContainerColor = Color.Transparent,
+                    YumaDropdownMenu(
+                        expanded = threeDotMenuExpanded,
+                        onDismissRequest = { threeDotMenuExpanded = false },
+                    ) {
+                        YumaDropdownMenuItem(
+                            text = stringResource(R.string.experiment_settings),
+                            selected = false,
+                            onClick = {
+                                threeDotMenuExpanded = false
+                                navController.navigate("settings/discord/experimental")
+                            },
+                        )
+                    }
+                }
+            },
+        ) { innerPadding ->
+            LazyColumn(
+                state = listState,
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(
+                            LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal),
                         ),
-                    scrollBehavior = scrollBehavior,
-                )
-            }
-        },
-    ) { innerPadding ->
-        LazyColumn(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(
-                        LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal),
-                    )
-                    .hazeSource(hazeState),
-            contentPadding =
-                PaddingValues(
-                    top = innerPadding.calculateTopPadding() + 16.dp,
-                    bottom = 32.dp + playerAwareBottomInset(),
-                ),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+                contentPadding =
+                    PaddingValues(
+                        top = innerPadding.calculateTopPadding() + 16.dp,
+                        bottom = 32.dp + playerAwareBottomInset(),
+                    ),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
             item {
                 PreferenceGroup(title = stringResource(R.string.account)) {
                     DiscordAccountGroupCard(

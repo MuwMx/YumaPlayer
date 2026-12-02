@@ -21,8 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.component.YumaChip
 
 @Composable
 internal fun AddToPlaylistHeader(
@@ -197,25 +196,21 @@ internal fun AddToPlaylistSortChip(
     modifier: Modifier = Modifier,
     minHeight: Dp = 40.dp,
 ) {
-    FilterChip(
+    YumaChip(
+        label = label,
         selected = selected,
         onClick = onClick,
-        label = { Text(label) },
-        leadingIcon = {
-            if (selected) {
+        modifier = modifier.heightIn(min = minHeight),
+        leadingIcon = if (selected) {
+            {
                 Icon(
                     painter = painterResource(R.drawable.done),
                     contentDescription = null,
-                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                    modifier = Modifier.size(18.dp),
                 )
             }
+        } else {
+            null
         },
-        modifier = modifier.heightIn(min = minHeight),
-        shape = RoundedCornerShape(16.dp),
-        border = null,
-        colors =
-            FilterChipDefaults.filterChipColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            ),
     )
 }

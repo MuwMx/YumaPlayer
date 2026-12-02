@@ -48,7 +48,7 @@ import moe.rukamori.archivetune.db.entities.Song
 import moe.rukamori.archivetune.ui.component.IconButton
 import moe.rukamori.archivetune.ui.component.MenuState
 import moe.rukamori.archivetune.ui.component.SongListItem
-import moe.rukamori.archivetune.ui.component.SortHeader
+import moe.rukamori.archivetune.ui.component.YumaSortHeader
 import moe.rukamori.archivetune.ui.component.YumaEmptyState
 import moe.rukamori.archivetune.ui.component.YumaMood
 import moe.rukamori.archivetune.ui.menu.SongMenu
@@ -71,7 +71,7 @@ fun LocalPlaylistSortHeader(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.padding(start = 16.dp),
     ) {
-        SortHeader(
+        YumaSortHeader(
             sortType = sortType,
             sortDescending = sortDescending,
             onSortTypeChange = onSortTypeChange,

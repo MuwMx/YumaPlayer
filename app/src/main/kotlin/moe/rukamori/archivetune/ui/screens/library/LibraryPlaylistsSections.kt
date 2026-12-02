@@ -28,8 +28,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -48,6 +46,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
+import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
+import moe.rukamori.archivetune.ui.component.YumaDropdownMenuItem
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -178,7 +178,7 @@ fun ControlRow(
                         )
                     }
 
-                    DropdownMenu(
+                    YumaDropdownMenu(
                         expanded = showSortMenu,
                         onDismissRequest = { showSortMenu = false },
                     ) {
@@ -191,8 +191,9 @@ fun ControlRow(
                                     PlaylistSortType.LAST_UPDATED -> stringResource(R.string.recently_updated)
                                     PlaylistSortType.CUSTOM -> stringResource(R.string.custom_order)
                                 }
-                            DropdownMenuItem(
-                                text = { Text(label) },
+                            YumaDropdownMenuItem(
+                                text = label,
+                                selected = sortType == type,
                                 onClick = {
                                     onSortTypeChange(type)
                                     if (type == PlaylistSortType.NAME) {

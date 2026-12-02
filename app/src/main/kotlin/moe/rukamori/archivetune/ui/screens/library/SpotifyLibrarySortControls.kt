@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.PlaylistSortType
 import moe.rukamori.archivetune.spotify.SPOTIFY_LIBRARY_PLAYLIST_SORT_TYPES
+import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
+import moe.rukamori.archivetune.ui.component.YumaDropdownMenuItem
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.ui.theme.yumaClickable
@@ -107,7 +107,7 @@ internal fun SpotifyLibrarySortControls(
                     )
                 }
 
-                DropdownMenu(
+                YumaDropdownMenu(
                     expanded = showSortMenu,
                     onDismissRequest = { showSortMenu = false },
                 ) {
@@ -119,8 +119,9 @@ internal fun SpotifyLibrarySortControls(
                                 PlaylistSortType.SONG_COUNT -> stringResource(R.string.tracks_count_label)
                                 else -> stringResource(R.string.custom_order)
                             }
-                        DropdownMenuItem(
-                            text = { Text(label) },
+                        YumaDropdownMenuItem(
+                            text = label,
+                            selected = sortType == type,
                             onClick = {
                                 onSortTypeChange(type)
                                 if (type == PlaylistSortType.NAME) onSortDescendingChange(false)

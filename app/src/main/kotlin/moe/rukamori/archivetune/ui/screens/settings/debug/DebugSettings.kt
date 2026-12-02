@@ -51,10 +51,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -72,6 +68,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import moe.rukamori.archivetune.ui.component.GlassDefaults
+import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
+import moe.rukamori.archivetune.ui.component.YumaDropdownMenuItem
 import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -567,7 +565,7 @@ private fun LogViewerPanel() {
                         )
                     }
 
-                    DropdownMenu(
+                    YumaDropdownMenu(
                         expanded = levelsMenuExpanded,
                         onDismissRequest = { levelsMenuExpanded = false },
                     ) {
@@ -636,24 +634,13 @@ private fun LogViewerPanel() {
                                     }
                             },
                         )
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                        DropdownMenuItem(
+                        Spacer(modifier = Modifier.height(4.dp))
+                        YumaDropdownMenuItem(
+                            text = stringResource(R.string.reset_to_default_levels),
+                            selected = false,
                             onClick = {
                                 selectedLevels = setOf(Log.INFO, Log.WARN, Log.ERROR)
                                 levelsMenuExpanded = false
-                            },
-                            text = {
-                                Text(
-                                    text = stringResource(R.string.reset_to_default_levels),
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    painter = painterResource(R.drawable.restore),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
                             },
                         )
                     }
@@ -867,31 +854,10 @@ private fun LogLevelMenuItem(
     selectedLevels: Set<Int>,
     onToggle: (Int) -> Unit,
 ) {
-    val cbStrokeWidthPx = with(LocalDensity.current) { floor(CheckboxDefaults.StrokeWidth.toPx()) }
-    val cbCheckmarkStroke =
-        remember(cbStrokeWidthPx) {
-            Stroke(width = cbStrokeWidthPx, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        }
-    val cbOutlineStroke = remember(cbStrokeWidthPx) { Stroke(width = cbStrokeWidthPx) }
-    DropdownMenuItem(
+    YumaDropdownMenuItem(
+        text = label,
+        selected = selectedLevels.contains(level),
         onClick = { onToggle(level) },
-        text = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Checkbox(
-                    checked = selectedLevels.contains(level),
-                    onCheckedChange = { onToggle(level) },
-                    checkmarkStroke = cbCheckmarkStroke,
-                    outlineStroke = cbOutlineStroke,
-                )
-                Text(label)
-            }
-        },
-        leadingIcon = {
-            LogLevelBadge(level = level, compact = true)
-        },
     )
 }
 

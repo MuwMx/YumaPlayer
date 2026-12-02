@@ -20,8 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -36,6 +34,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.ui.component.IconButton
+import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
+import moe.rukamori.archivetune.ui.component.YumaDropdownMenuItem
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.about.AboutUiModel
 
@@ -59,30 +59,20 @@ internal fun AboutOverflowMenu(
             )
         }
 
-        DropdownMenu(
+        YumaDropdownMenu(
             expanded = expanded,
             onDismissRequest = onDismissMenu,
         ) {
-            DropdownMenuItem(
-                text = { Text(text = stringResource(R.string.about_contributor_translation)) },
+            YumaDropdownMenuItem(
+                text = stringResource(R.string.about_contributor_translation),
+                selected = false,
                 onClick = onOpenTranslationContributors,
-                leadingIcon = {
-                    Icon(
-                        painter = painterResource(R.drawable.translate),
-                        contentDescription = null,
-                    )
-                },
             )
 
-            DropdownMenuItem(
-                text = { Text(text = stringResource(R.string.about_license)) },
+            YumaDropdownMenuItem(
+                text = stringResource(R.string.about_license),
+                selected = false,
                 onClick = onOpenDependencyLicenses,
-                leadingIcon = {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_about),
-                        contentDescription = null,
-                    )
-                },
             )
         }
     }

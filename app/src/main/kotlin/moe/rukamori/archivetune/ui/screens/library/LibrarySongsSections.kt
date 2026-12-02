@@ -27,8 +27,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +41,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import moe.rukamori.archivetune.ui.component.YumaChip
+import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
+import moe.rukamori.archivetune.ui.component.YumaDropdownMenuItem
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -81,17 +82,17 @@ fun SongsFilterRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SongSubFilterChip(
+        YumaChip(
             label = stringResource(R.string.filter_liked),
             selected = filter == SongFilter.LIKED,
             onClick = { onFilterChange(SongFilter.LIKED) },
         )
-        SongSubFilterChip(
+        YumaChip(
             label = stringResource(R.string.filter_downloaded),
             selected = filter == SongFilter.DOWNLOADED,
             onClick = { onFilterChange(SongFilter.DOWNLOADED) },
         )
-        SongSubFilterChip(
+        YumaChip(
             label = stringResource(R.string.all_songs),
             selected = filter == SongFilter.LIBRARY,
             onClick = { onFilterChange(SongFilter.LIBRARY) },
@@ -148,7 +149,7 @@ fun SongsFilterRow(
                 )
             }
 
-            DropdownMenu(
+            YumaDropdownMenu(
                 expanded = showSortMenu,
                 onDismissRequest = { showSortMenu = false },
             ) {
@@ -159,8 +160,9 @@ fun SongsFilterRow(
                         SongSortType.ARTIST -> stringResource(R.string.sort_artist)
                         SongSortType.PLAY_TIME -> stringResource(R.string.most_played_sort)
                     }
-                    DropdownMenuItem(
-                        text = { Text(label) },
+                    YumaDropdownMenuItem(
+                        text = label,
+                        selected = sortType == type,
                         onClick = {
                             onSortTypeChange(type)
                             if (type == SongSortType.NAME) onSortDescendingChange(false)
@@ -438,54 +440,5 @@ fun LazyItemScope.SongRow(
                 )
             }
         }
-    }
-}
-
-@Composable
-fun SongSubFilterChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val yumaColors = LocalYumaColors.current
-    val backgroundColor = if (selected) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        yumaColors.glassBackground
-    }
-    val borderColor = if (selected) {
-        Color.Transparent
-    } else {
-        yumaColors.glassBorder
-    }
-    val contentColor = if (selected) {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-
-    Row(
-        modifier = Modifier
-            .height(SettingsDimensions.LibraryChipHeight)
-            .yumaClickable(onClick = onClick)
-            .yumaGlassCard(
-                shape = CircleShape,
-                backgroundColor = backgroundColor,
-                borderColor = borderColor,
-                strokeWidth = SettingsDimensions.GlassBorderThickness,
-            )
-            .clip(CircleShape)
-            .padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge.copy(
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
-            ),
-            color = contentColor,
-            maxLines = 1,
-        )
     }
 }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.component.YumaChip
 import kotlin.math.abs
 
 @Composable
@@ -119,13 +119,13 @@ internal fun TempoControls(
         val presets = MultiplierPresets
         presets.forEach { preset ->
             val selected = abs(tempo - preset) < 0.005f
-            FilterChip(
+            YumaChip(
+                label = "x${formatMultiplier(preset)}",
                 selected = selected,
                 onClick = {
                     onTempoChange(preset)
                     applyPlaybackParameters(preset, pitch)
                 },
-                label = { Text("x${formatMultiplier(preset)}") },
             )
         }
     }

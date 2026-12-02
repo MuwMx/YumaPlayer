@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.component.YumaChip
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -81,15 +81,15 @@ internal fun PitchControls(
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState()),
     ) {
-        FilterChip(
+        YumaChip(
+            label = stringResource(R.string.pitch_mode_semitones_short),
             selected = pitchMode == PitchMode.Semitones,
             onClick = { onPitchModeChange(PitchMode.Semitones) },
-            label = { Text(stringResource(R.string.pitch_mode_semitones_short)) },
         )
-        FilterChip(
+        YumaChip(
+            label = stringResource(R.string.pitch_mode_multiplier_short),
             selected = pitchMode == PitchMode.Multiplier,
             onClick = { onPitchModeChange(PitchMode.Multiplier) },
-            label = { Text(stringResource(R.string.pitch_mode_multiplier_short)) },
         )
     }
 
@@ -123,14 +123,14 @@ internal fun PitchControls(
                 val presets = SemitonePresets
                 presets.forEach { preset ->
                     val selected = currentSemitones == preset
-                    FilterChip(
+                    YumaChip(
+                        label = "${if (preset > 0) "+" else ""}$preset",
                         selected = selected,
                         onClick = {
                             val updated = semitonesToPitch(preset)
                             onPitchChange(updated)
                             applyPlaybackParameters(tempo, updated)
                         },
-                        label = { Text("${if (preset > 0) "+" else ""}$preset") },
                     )
                 }
             }
@@ -196,13 +196,13 @@ internal fun PitchControls(
                 val presets = MultiplierPresets
                 presets.forEach { preset ->
                     val selected = abs(pitch - preset) < 0.005f
-                    FilterChip(
+                    YumaChip(
+                        label = "x${formatMultiplier(preset)}",
                         selected = selected,
                         onClick = {
                             onPitchChange(preset)
                             applyPlaybackParameters(tempo, preset)
                         },
-                        label = { Text("x${formatMultiplier(preset)}") },
                     )
                 }
             }

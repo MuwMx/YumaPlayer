@@ -27,8 +27,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -48,6 +46,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
+import moe.rukamori.archivetune.ui.component.YumaDropdownMenuItem
 import coil3.compose.AsyncImage
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.ArtistFilter
@@ -331,7 +331,7 @@ fun SortFilterBar(
                     )
                 }
 
-                DropdownMenu(
+                YumaDropdownMenu(
                     expanded = showSortMenu,
                     onDismissRequest = { showSortMenu = false },
                 ) {
@@ -343,8 +343,9 @@ fun SortFilterBar(
                                 ArtistSortType.SONG_COUNT -> stringResource(R.string.tracks_count_label)
                                 ArtistSortType.PLAY_TIME -> stringResource(R.string.play_time)
                             }
-                        DropdownMenuItem(
-                            text = { Text(label) },
+                        YumaDropdownMenuItem(
+                            text = label,
+                            selected = sortType == type,
                             onClick = {
                                 onSortTypeChange(type)
                                 if (type == ArtistSortType.NAME) onSortDescendingChange(false)

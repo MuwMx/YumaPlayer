@@ -37,7 +37,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
@@ -50,17 +52,12 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import moe.rukamori.archivetune.ui.component.GlassDefaults
-import moe.rukamori.archivetune.ui.component.GlassScaffold
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
-import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
+import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
+import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
 import moe.rukamori.archivetune.ui.screens.settings.components.playerAwareBottomInset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -69,7 +66,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -171,41 +167,14 @@ private fun IconScreenContent(
     onSelectIcon: (String) -> Unit,
     onOpenAuthorProfile: (String) -> Unit,
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val hazeState = remember { HazeState() }
+    val listState = rememberLazyListState()
+    val collapseProgressState = rememberCollapseProgress(listState)
 
-    GlassScaffold(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .nestedScroll(scrollBehavior.nestedScrollConnection),
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = {
-            Box {
-                HeaderHazeBackdrop(
-                    progress = { scrollBehavior.state.collapsedFraction },
-                    hazeState = hazeState,
-                    alwaysShowFallback = true,
-                )
-                MediumFlexibleTopAppBar(
-                    title = {
-                        Text(text = stringResource(R.string.app_icon))
-                    },
-                    subtitle = {
-                        Text(text = stringResource(R.string.app_icon_subtitle))
-                    },
-                    navigationIcon = {
-                        moe.rukamori.archivetune.ui.component.YumaBackButton(
-                            onClick = onNavigateUp,
-                            onLongClick = onNavigateHome,
-                            modifier = Modifier.padding(start = 8.dp),
-                        )
-                    },
-                    colors = GlassDefaults.topAppBarColors(),
-                    scrollBehavior = scrollBehavior,
-                )
-            }
-        },
+    YumaCollapsingScaffold(
+        title = stringResource(R.string.app_icon),
+        onBack = onNavigateUp,
+        onBackLongClick = onNavigateHome,
+        progressProvider = { collapseProgressState.value },
     ) { innerPadding ->
         when (state) {
             IconScreenState.Loading -> {
@@ -244,6 +213,7 @@ private fun IconScreenContent(
             is IconScreenState.Success -> {
                 AppIconList(
                     model = state.model,
+                    listState = listState,
                     contentPadding =
                         PaddingValues(
                             start = SettingsDimensions.ScreenHorizontalPadding,
@@ -256,8 +226,7 @@ private fun IconScreenContent(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .windowInsetsPadding(LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal))
-                            .hazeSource(hazeState),
+                            .windowInsetsPadding(LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal)),
                 )
             }
         }
@@ -267,12 +236,14 @@ private fun IconScreenContent(
 @Composable
 private fun AppIconList(
     model: IconScreenUiModel,
+    listState: LazyListState,
     contentPadding: PaddingValues,
     onSelectIcon: (String) -> Unit,
     onOpenAuthorProfile: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
+        state = listState,
         modifier = modifier.selectableGroup(),
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),

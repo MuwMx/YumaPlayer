@@ -12,6 +12,7 @@
 package moe.rukamori.archivetune.ui.screens.musicrecognition
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -19,37 +20,33 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
+import moe.rukamori.archivetune.LocalAnimationsDisabled
+import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.utils.appBarScrollBehavior
 import moe.rukamori.archivetune.musicrecognition.MusicRecognitionScreenState
+import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
+import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
+import moe.rukamori.archivetune.ui.screens.settings.components.playerAwareBottomInset
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,7 +60,9 @@ internal fun MusicRecognitionContent(
     onSearch: (String) -> Unit,
     onOpenUri: (String) -> Unit,
 ) {
-    val scrollBehavior = appBarScrollBehavior()
+    val listState = rememberLazyListState()
+    val collapseProgressState = rememberCollapseProgress(listState)
+    val animationsDisabled = LocalAnimationsDisabled.current
     val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
     val useWideLayout =
         windowSizeClass.isWidthAtLeastBreakpoint(
@@ -71,63 +70,40 @@ internal fun MusicRecognitionContent(
         )
     val maximumContentWidth = if (useWideLayout) 1_040.dp else 680.dp
 
-    Scaffold(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            LargeFlexibleTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.music_recognition),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                navigationIcon = {
-                    moe.rukamori.archivetune.ui.component.YumaBackButton(
-                        onClick = onNavigateBack,
-                        modifier = Modifier.padding(start = 8.dp),
-                    )
-                },
-                actions = {
-                    FilledTonalIconButton(onClick = onShowHistory) {
-                        Icon(
-                            painter = painterResource(R.drawable.history),
-                            contentDescription = stringResource(R.string.music_recognition_history),
-                        )
-                    }
-                },
-                colors =
-                    TopAppBarDefaults.largeTopAppBarColors(
-                        containerColor = Color.Transparent,
-                        scrolledContainerColor = Color.Transparent,
-                    ),
-                scrollBehavior = scrollBehavior,
-            )
+    YumaCollapsingScaffold(
+        title = stringResource(R.string.music_recognition),
+        onBack = onNavigateBack,
+        progressProvider = { collapseProgressState.value },
+        actions = {
+            FilledTonalIconButton(onClick = onShowHistory) {
+                Icon(
+                    painter = painterResource(R.drawable.history),
+                    contentDescription = stringResource(R.string.music_recognition_history),
+                )
+            }
         },
-        containerColor = Color.Transparent,
-        contentWindowInsets = WindowInsets.safeDrawing,
     ) { contentPadding ->
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(contentPadding),
+                    .windowInsetsPadding(
+                        LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal),
+                    ),
             contentAlignment = Alignment.TopCenter,
         ) {
             LazyColumn(
+                state = listState,
                 modifier =
                     Modifier
                         .widthIn(max = maximumContentWidth)
-                        .fillMaxWidth(),
+                        .fillMaxSize(),
                 contentPadding =
                     PaddingValues(
                         start = if (useWideLayout) 24.dp else 16.dp,
-                        top = 24.dp,
+                        top = contentPadding.calculateTopPadding() + 24.dp,
                         end = if (useWideLayout) 24.dp else 16.dp,
-                        bottom = 40.dp,
+                        bottom = 40.dp + playerAwareBottomInset(),
                     ),
             ) {
                 item(
@@ -139,19 +115,23 @@ internal fun MusicRecognitionContent(
                         targetState = state,
                         contentKey = MusicRecognitionScreenState::contentKey,
                         transitionSpec = {
-                            (
-                                fadeIn(motionScheme.defaultEffectsSpec()) +
-                                    scaleIn(
-                                        animationSpec = motionScheme.defaultSpatialSpec(),
-                                        initialScale = StateTransitionInitialScale,
-                                    )
-                            ).togetherWith(
-                                fadeOut(motionScheme.fastEffectsSpec()) +
-                                    scaleOut(
-                                        animationSpec = motionScheme.fastSpatialSpec(),
-                                        targetScale = StateTransitionTargetScale,
-                                    ),
-                            )
+                            if (animationsDisabled) {
+                                fadeIn(snap()) togetherWith fadeOut(snap())
+                            } else {
+                                (
+                                    fadeIn(motionScheme.defaultEffectsSpec()) +
+                                        scaleIn(
+                                            animationSpec = motionScheme.defaultSpatialSpec(),
+                                            initialScale = StateTransitionInitialScale,
+                                        )
+                                ).togetherWith(
+                                    fadeOut(motionScheme.fastEffectsSpec()) +
+                                        scaleOut(
+                                            animationSpec = motionScheme.fastSpatialSpec(),
+                                            targetScale = StateTransitionTargetScale,
+                                        ),
+                                )
+                            }
                         },
                         label = "MusicRecognitionState",
                     ) { animatedState ->
