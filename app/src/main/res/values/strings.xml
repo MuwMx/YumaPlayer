@@ -2380,4 +2380,14 @@
     <string name="signal_path_channels_stereo">Stereo</string>
     <string name="signal_path_channels_multi">%1$d ch</string>
     <string name="signal_path_unknown">Unknown</string>
+    <string name="download_batch_active_title">Downloading</string>
+    <string name="download_batch_active_progress">%1$d of %2$d · %3$d%%</string>
+    <string name="download_batch_failed_title">Downloads failed</string>
+    <string name="download_batch_partial_title">Downloads finished</string>
+    <string name="download_batch_completed_only">%1$d downloaded</string>
+    <string name="download_batch_failed_only">%1$d failed</string>
+    <string name="download_batch_mixed_counts">%1$d downloaded · %2$d failed</string>
+    <string name="download_batch_open">Open</string>
+    <string name="download_batch_cancel">Cancel</string>
+    <string name="download_batch_dismiss">Dismiss</string>
 </resources>

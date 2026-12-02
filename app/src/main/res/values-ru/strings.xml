@@ -1886,4 +1886,14 @@
     <string name="signal_path_channels_stereo">Стерео</string>
     <string name="signal_path_channels_multi">%1$d кан.</string>
     <string name="signal_path_unknown">Неизвестно</string>
+    <string name="download_batch_active_title">Скачивание</string>
+    <string name="download_batch_active_progress">%1$d из %2$d · %3$d%%</string>
+    <string name="download_batch_failed_title">Ошибка загрузки</string>
+    <string name="download_batch_partial_title">Загрузки завершены</string>
+    <string name="download_batch_completed_only">Скачано: %1$d</string>
+    <string name="download_batch_failed_only">Ошибок: %1$d</string>
+    <string name="download_batch_mixed_counts">Скачано: %1$d · Ошибок: %2$d</string>
+    <string name="download_batch_open">Открыть</string>
+    <string name="download_batch_cancel">Отмена</string>
+    <string name="download_batch_dismiss">Закрыть</string>
 </resources>

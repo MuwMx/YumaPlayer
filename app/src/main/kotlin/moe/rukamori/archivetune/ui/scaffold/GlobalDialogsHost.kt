@@ -60,6 +60,8 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.zIndex
 import androidx.datastore.preferences.core.edit
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.media3.exoplayer.offline.Download
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -84,6 +86,8 @@ import moe.rukamori.archivetune.storage.BackupCategory
 import moe.rukamori.archivetune.storage.BackupRestoreViewModel
 import moe.rukamori.archivetune.ui.component.BottomSheetMenu
 import moe.rukamori.archivetune.ui.component.BottomSheetPage
+import moe.rukamori.archivetune.ui.component.DownloadBatchSummaryPopup
+import moe.rukamori.archivetune.ui.component.DownloadPopupState
 import moe.rukamori.archivetune.ui.component.LocalBottomSheetPageState
 import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.MarkdownText
@@ -92,8 +96,10 @@ import moe.rukamori.archivetune.ui.component.SineWaveLine
 import moe.rukamori.archivetune.ui.component.StarDialog
 import moe.rukamori.archivetune.ui.component.YumaMascot
 import moe.rukamori.archivetune.ui.component.YumaMood
+import moe.rukamori.archivetune.ui.main.LocalDownloadUtil
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.ui.menu.YouTubeSongMenu
+import moe.rukamori.archivetune.ui.utils.sendRemoveDownloads
 import moe.rukamori.archivetune.utils.UpdateNotificationManager
 import moe.rukamori.archivetune.utils.Updater
 import moe.rukamori.archivetune.utils.dataStore
@@ -115,6 +121,75 @@ fun BoxScope.GlobalDialogsHost(
     coroutineScope: CoroutineScope = rememberCoroutineScope(),
 ) {
     val playerConnection = LocalPlayerConnection.current
+    val downloadUtil = LocalDownloadUtil.current
+    val downloads by downloadUtil.downloads.collectAsStateWithLifecycle()
+    val batchSummary by downloadUtil.batchSummary.collectAsStateWithLifecycle()
+    var batchTrackedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var activeSessionDismissed by remember { mutableStateOf(false) }
+    val activeDownloadIds =
+        remember(downloads) {
+            downloads.filterValues { it.isActiveDownload() }.keys
+        }
+
+    LaunchedEffect(activeDownloadIds) {
+        if (activeDownloadIds.isEmpty()) {
+            batchTrackedIds = emptySet()
+            activeSessionDismissed = false
+        } else {
+            if (batchTrackedIds.isEmpty()) {
+                activeSessionDismissed = false
+                downloadUtil.dismissBatchSummary()
+            }
+            batchTrackedIds = batchTrackedIds + activeDownloadIds
+        }
+    }
+
+    val downloadPopupState =
+        remember(downloads, activeDownloadIds, batchTrackedIds, activeSessionDismissed, batchSummary) {
+            when {
+                activeDownloadIds.isNotEmpty() && !activeSessionDismissed -> {
+                    val trackedIds = batchTrackedIds + activeDownloadIds
+                    val totalCount = trackedIds.size.coerceAtLeast(1)
+                    var finishedCount = 0
+                    var progressSum = 0f
+                    trackedIds.forEach { id ->
+                        val download = downloads[id]
+                        when (download?.state) {
+                            Download.STATE_COMPLETED,
+                            Download.STATE_FAILED,
+                            -> {
+                                finishedCount++
+                                progressSum += 1f
+                            }
+
+                            Download.STATE_QUEUED,
+                            Download.STATE_DOWNLOADING,
+                            Download.STATE_RESTARTING,
+                            -> {
+                                val itemProgress =
+                                    download.percentDownloaded
+                                        .takeIf { it >= 0f }
+                                        ?.div(100f)
+                                        ?: 0f
+                                progressSum += itemProgress.coerceIn(0f, 1f)
+                            }
+                        }
+                    }
+                    DownloadPopupState.Active(
+                        activeCount = activeDownloadIds.size,
+                        finishedCount = finishedCount,
+                        totalCount = totalCount,
+                        progress = (progressSum / totalCount).coerceIn(0f, 1f),
+                    )
+                }
+
+                activeDownloadIds.isEmpty() && batchSummary != null -> {
+                    batchSummary?.let { DownloadPopupState.Summary(it) }
+                }
+
+                else -> null
+            }
+        }
     val bottomSheetPageState = LocalBottomSheetPageState.current
     val menuState = LocalMenuState.current
     val context = LocalContext.current
@@ -381,6 +456,48 @@ fun BoxScope.GlobalDialogsHost(
                 ).zIndex(10f),
     )
 
+    DownloadBatchSummaryPopup(
+        state = downloadPopupState,
+        onOpenDownloads = {
+            val currentState = downloadPopupState
+            if (currentState is DownloadPopupState.Summary) {
+                downloadUtil.dismissBatchSummary()
+            }
+            val route =
+                when (currentState) {
+                    is DownloadPopupState.Active -> "auto_playlist/downloaded?tab=progress"
+                    is DownloadPopupState.Summary ->
+                        if (currentState.summary.failed > 0) {
+                            "auto_playlist/downloaded?tab=progress"
+                        } else {
+                            "auto_playlist/downloaded"
+                        }
+                    null -> "auto_playlist/downloaded"
+                }
+            navController.navigate(route) {
+                launchSingleTop = true
+            }
+        },
+        onCancelDownloads = {
+            val idsToCancel = activeDownloadIds.toList()
+            if (idsToCancel.isNotEmpty()) {
+                activeSessionDismissed = true
+                sendRemoveDownloads(context, idsToCancel)
+            }
+        },
+        onDismiss = {
+            when (downloadPopupState) {
+                is DownloadPopupState.Active -> activeSessionDismissed = true
+                is DownloadPopupState.Summary -> downloadUtil.dismissBatchSummary()
+                null -> Unit
+            }
+        },
+        modifier =
+            Modifier
+                .align(Alignment.TopCenter)
+                .zIndex(11f),
+    )
+
     pendingBackupRestoreUri?.let { uri ->
         BackupRestoreFromIntentDialog(
             uri = uri,
@@ -486,3 +603,8 @@ private fun BackupRestoreFromIntentDialog(
         },
     )
 }
+
+private fun Download.isActiveDownload(): Boolean =
+    state == Download.STATE_QUEUED ||
+        state == Download.STATE_DOWNLOADING ||
+        state == Download.STATE_RESTARTING
