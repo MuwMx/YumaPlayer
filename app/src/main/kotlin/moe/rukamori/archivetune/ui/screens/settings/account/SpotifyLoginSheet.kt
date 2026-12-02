@@ -63,6 +63,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.spotify.SpotifyAuth
+import moe.rukamori.archivetune.utils.getCleanChromeUserAgent
 import moe.rukamori.archivetune.utils.keepScrollGestures
 import moe.rukamori.archivetune.utils.resetAuthWebViewSession
 import androidx.webkit.WebSettingsCompat
@@ -132,6 +133,9 @@ fun SpotifyLoginSheet(
             mainWebView?.takeIf { it !== webView }?.destroySpotifyLoginWebView()
             webView = null
             mainWebView = null
+            CookieManager.getInstance().apply {
+                removeAllCookies { flush() }
+            }
         }
     }
 
@@ -315,6 +319,7 @@ private fun WebView.configureSpotifyLoginWebView() {
     keepScrollGestures()
 
     settings.apply {
+        userAgentString = getCleanChromeUserAgent(context)
         javaScriptEnabled = true
         domStorageEnabled = true
         databaseEnabled = true

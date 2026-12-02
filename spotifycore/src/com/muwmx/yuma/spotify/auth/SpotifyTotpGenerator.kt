@@ -7,6 +7,7 @@
 package moe.rukamori.archivetune.spotify.auth
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -168,35 +169,48 @@ object SpotifyTotpGenerator {
         return output.toByteArray()
     }
 
-    internal fun httpGet(
+    internal suspend fun httpGet(
         urlString: String,
         extraHeaders: Map<String, String>,
     ): String {
-        val connection = URL(urlString).openConnection() as HttpURLConnection
-        try {
-            connection.requestMethod = "GET"
-            connection.instanceFollowRedirects = true
-            connection.connectTimeout = 15_000
-            connection.readTimeout = 15_000
-            connection.setRequestProperty("User-Agent", USER_AGENT)
-            connection.setRequestProperty("Accept", "application/json, text/plain, */*")
-            connection.setRequestProperty("Accept-Language", "en")
-            for ((key, value) in extraHeaders) {
-                connection.setRequestProperty(key, value)
-            }
+        for (attempt in 0..1) {
+            val connection = URL(urlString).openConnection() as HttpURLConnection
+            val retryDelayMs: Long
+            try {
+                connection.requestMethod = "GET"
+                connection.instanceFollowRedirects = true
+                connection.connectTimeout = 15_000
+                connection.readTimeout = 15_000
+                connection.setRequestProperty("User-Agent", USER_AGENT)
+                connection.setRequestProperty("Accept", "application/json, text/plain, */*")
+                connection.setRequestProperty("Accept-Language", "en")
+                for ((key, value) in extraHeaders) {
+                    connection.setRequestProperty(key, value)
+                }
 
-            val responseCode = connection.responseCode
-            if (responseCode !in 200..299) {
-                val errorBody = connection.errorStream?.bufferedReader()?.use { it.readText() } ?: ""
-                throw Spotify.SpotifyException(
-                    responseCode,
-                    "HTTP $responseCode: $errorBody",
-                )
+                val responseCode = connection.responseCode
+                if (responseCode == 429 && attempt == 0) {
+                    val retryAfterSec =
+                        connection.getHeaderField("Retry-After")
+                            ?.trim()
+                            ?.toLongOrNull()
+                            ?.coerceIn(1L, 5L)
+                            ?: 2L
+                    retryDelayMs = retryAfterSec * 1000L
+                } else if (responseCode !in 200..299) {
+                    val errorBody = connection.errorStream?.bufferedReader()?.use { it.readText() } ?: ""
+                    throw Spotify.SpotifyException(
+                        responseCode,
+                        "HTTP $responseCode: $errorBody",
+                    )
+                } else {
+                    return connection.inputStream.bufferedReader().use { it.readText() }
+                }
+            } finally {
+                connection.disconnect()
             }
-
-            return connection.inputStream.bufferedReader().use { it.readText() }
-        } finally {
-            connection.disconnect()
+            delay(retryDelayMs)
         }
+        throw Spotify.SpotifyException(429, "HTTP 429: Rate limited")
     }
 }
