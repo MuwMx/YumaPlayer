@@ -218,6 +218,7 @@ fun Modifier.yumaClickable(
                 interactionSource = interactionSource,
                 indication = null,
                 enabled = enabled,
+                hapticFeedbackEnabled = false,
                 onClick = hapticOnClick,
                 onLongClick = onLongClick,
             )
@@ -282,6 +283,7 @@ fun Modifier.yumaClickable(
             interactionSource = interactionSource,
             indication = null,
             enabled = true,
+            hapticFeedbackEnabled = false,
             onClick = hapticOnClick,
             onLongClick = onLongClick,
         )
