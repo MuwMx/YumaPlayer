@@ -219,11 +219,10 @@ fun YumaTrackRow(
     val rowPressedScale = if (animationsDisabled) 1f else TRACK_ROW_PRESSED_SCALE
     val actionPressedScale = if (animationsDisabled) 1f else TRACK_ACTION_PRESSED_SCALE
 
-    val containerModifier =
+    val rowSurfaceModifier =
         when (style) {
             YumaTrackRowStyle.Segmented ->
-                modifier
-                    .fillMaxWidth()
+                Modifier
                     .yumaClickable(
                         enabled = enabled,
                         pressedScale = rowPressedScale,
@@ -239,8 +238,7 @@ fun YumaTrackRow(
                     )
                     .clip(segmentedShape)
             YumaTrackRowStyle.Flat ->
-                modifier
-                    .fillMaxWidth()
+                Modifier
                     .padding(horizontal = 8.dp)
                     .yumaClickable(
                         enabled = enabled,
@@ -265,13 +263,14 @@ fun YumaTrackRow(
         }
 
     Box(
-        modifier = containerModifier.heightIn(min = TrackRowMinHeight),
+        modifier = modifier.fillMaxWidth().heightIn(min = TrackRowMinHeight),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier =
-                Modifier
+                rowSurfaceModifier
                     .fillMaxWidth()
+                    .heightIn(min = TrackRowMinHeight)
                     .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = endPadding),
         ) {
             ItemThumbnail(
@@ -359,7 +358,7 @@ fun YumaTrackRow(
                 modifier =
                     Modifier
                         .align(Alignment.CenterEnd)
-                        .padding(end = 6.dp),
+                        .padding(end = if (style == YumaTrackRowStyle.Flat) 14.dp else 6.dp),
             ) {
                 if (onToggleLike != null) {
                     Box(
