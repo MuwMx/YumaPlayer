@@ -39,7 +39,6 @@ import moe.rukamori.archivetune.constants.PureBlackKey
 import moe.rukamori.archivetune.constants.SwipeToSongKey
 import moe.rukamori.archivetune.db.entities.Song
 import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.screens.settings.components.segmentedSettingsItemShape
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.ui.theme.YumaSegmentPosition
@@ -60,7 +59,7 @@ private val TrackThumbnailCornerRadius = 12.dp
 private val TrackFlatCornerRadius = 14.dp
 private val TrackMenuButtonSize = 36.dp
 private val TrackRowMinHeight = 68.dp
-private const val TRACK_ROW_PRESSED_SCALE = 0.985f
+private const val TRACK_ROW_PRESSED_SCALE = 0.97f
 private const val TRACK_ACTION_PRESSED_SCALE = 0.88f
 
 @Composable
@@ -191,7 +190,6 @@ fun YumaTrackRow(
     val animationsDisabled = LocalAnimationsDisabled.current
     val yumaColors = LocalYumaColors.current
     val context = LocalContext.current
-    val haptics = rememberYumaHaptics()
 
     val durationText =
         if (durationMs > 0L) {
@@ -218,11 +216,21 @@ fun YumaTrackRow(
             else -> yumaColors.glassBackground
         }
 
+    val rowPressedScale = if (animationsDisabled) 1f else TRACK_ROW_PRESSED_SCALE
+    val actionPressedScale = if (animationsDisabled) 1f else TRACK_ACTION_PRESSED_SCALE
+
     val containerModifier =
         when (style) {
             YumaTrackRowStyle.Segmented ->
                 modifier
                     .fillMaxWidth()
+                    .yumaClickable(
+                        enabled = enabled,
+                        pressedScale = rowPressedScale,
+                        immediatePress = true,
+                        onLongClick = onLongClick,
+                        onClick = onClick,
+                    )
                     .yumaGlassCard(
                         shape = segmentedShape,
                         backgroundColor = segmentedBgColor,
@@ -234,12 +242,16 @@ fun YumaTrackRow(
                 modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp)
+                    .yumaClickable(
+                        enabled = enabled,
+                        pressedScale = rowPressedScale,
+                        immediatePress = true,
+                        onLongClick = onLongClick,
+                        onClick = onClick,
+                    )
                     .clip(flatShape)
                     .background(activeBgColor)
         }
-
-    val rowPressedScale = if (animationsDisabled) 1f else TRACK_ROW_PRESSED_SCALE
-    val actionPressedScale = if (animationsDisabled) 1f else TRACK_ACTION_PRESSED_SCALE
 
     val trailingSlotCount =
         (if (onToggleLike != null) 1 else 0) +
@@ -260,17 +272,6 @@ fun YumaTrackRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .yumaClickable(
-                        enabled = enabled,
-                        pressedScale = rowPressedScale,
-                        immediatePress = false,
-                        onLongClick = onLongClick,
-                        onClick = {
-                            haptics.click()
-                            onClick()
-                        },
-                    )
-                    .clip(flatShape)
                     .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = endPadding),
         ) {
             ItemThumbnail(
@@ -368,10 +369,7 @@ fun YumaTrackRow(
                                 .size(TrackMenuButtonSize)
                                 .yumaClickable(
                                     pressedScale = actionPressedScale,
-                                    onClick = {
-                                        haptics.click()
-                                        onToggleLike()
-                                    },
+                                    onClick = onToggleLike,
                                 )
                                 .clip(CircleShape),
                     ) {
@@ -401,7 +399,6 @@ fun YumaTrackMenuButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val haptics = rememberYumaHaptics()
     Box(
         contentAlignment = Alignment.Center,
         modifier =
@@ -409,10 +406,7 @@ fun YumaTrackMenuButton(
                 .size(TrackMenuButtonSize)
                 .yumaClickable(
                     pressedScale = 1f,
-                    onClick = {
-                        haptics.click()
-                        onClick()
-                    },
+                    onClick = onClick,
                 )
                 .clip(CircleShape),
     ) {

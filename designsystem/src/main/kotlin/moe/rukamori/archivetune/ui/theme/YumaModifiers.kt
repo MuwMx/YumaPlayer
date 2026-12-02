@@ -28,9 +28,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -206,10 +204,10 @@ fun Modifier.yumaClickable(
 ): Modifier {
     val interactionSource = remember { MutableInteractionSource() }
     val disableAnimations = LocalDisableAnimations.current
-    val haptic = LocalHapticFeedback.current
-    val hapticOnClick = remember(onClick, haptic) {
+    val haptics = LocalYumaHaptics.current
+    val hapticOnClick = remember(onClick, haptics) {
         {
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            haptics.click()
             onClick()
         }
     }
