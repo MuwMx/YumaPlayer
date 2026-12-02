@@ -2220,4 +2220,8 @@
     <string name="audiopass_modes">Modalità</string>
     <string name="audiopass_mode_song_rate">Valutazione</string>
     <string name="audiopass_mode_bit_perfect">Bit-perfect</string>
+    <string name="lyrics_show_romanization">Romanizzazione</string>
+    <string name="lyrics_show_romanization_desc">Mostra la pronuncia romanizzata dei testi stranieri.</string>
+    <string name="lyrics_show_translation">Traduzione</string>
+    <string name="lyrics_show_translation_desc">Mostra traduzione sotto al testo.</string>
 </resources>
