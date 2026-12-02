@@ -7,9 +7,7 @@
 package moe.rukamori.archivetune.ui.screens.home
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -43,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import moe.rukamori.archivetune.ui.theme.yumaClickable
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -177,7 +176,6 @@ internal fun CommunityPlaylistSection(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun CommunityPlaylistCard(
     card: HomePage.Section.FeaturedCard,
@@ -233,9 +231,10 @@ internal fun CommunityPlaylistCard(
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .combinedClickable(
-                                onClick = { onPlaySong(song, index) },
+                            .yumaClickable(
+                                pressedScale = 0.96f,
                                 onLongClick = { onSongMenu(song) },
+                                onClick = { onPlaySong(song, index) },
                             ),
                     )
                 }
@@ -253,7 +252,6 @@ internal fun CommunityPlaylistCard(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun CommunityPlaylistCardHeader(
     card: HomePage.Section.FeaturedCard,
@@ -280,11 +278,10 @@ private fun CommunityPlaylistCardHeader(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = CommunityCoverSize)
-            .then(
-                Modifier.combinedClickable(
-                    onClick = onOpen,
-                    onLongClick = onLongClick,
-                ),
+            .yumaClickable(
+                pressedScale = 0.96f,
+                onLongClick = onLongClick,
+                onClick = onOpen,
             ),
     ) {
         PlaylistThumbnail(

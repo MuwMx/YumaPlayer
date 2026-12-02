@@ -8,7 +8,6 @@ package moe.rukamori.archivetune.ui.screens.home
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,6 +58,7 @@ import moe.rukamori.archivetune.playback.queues.YouTubeQueue
 import moe.rukamori.archivetune.ui.component.MenuState
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.menu.SongMenu
+import moe.rukamori.archivetune.ui.theme.yumaClickable
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -117,7 +117,18 @@ internal fun QuickPicksCardContent(
                             ),
                             MaterialTheme.shapes.extraLarge,
                         ).focusable()
-                        .combinedClickable(
+                        .yumaClickable(
+                            pressedScale = 0.96f,
+                            onLongClick = {
+                                haptics.longPress()
+                                menuState.show {
+                                    SongMenu(
+                                        originalSong = song,
+                                        navController = navController,
+                                        onDismiss = menuState::dismiss,
+                                    )
+                                }
+                            },
                             onClick = {
                                 if (isActive) {
                                     playerConnection.player.togglePlayPause()
@@ -128,16 +139,6 @@ internal fun QuickPicksCardContent(
                                         } else {
                                             YouTubeQueue.radio(song.toMediaMetadata())
                                         },
-                                    )
-                                }
-                            },
-                            onLongClick = {
-                                haptics.longPress()
-                                menuState.show {
-                                    SongMenu(
-                                        originalSong = song,
-                                        navController = navController,
-                                        onDismiss = menuState::dismiss,
                                     )
                                 }
                             },

@@ -46,6 +46,7 @@ import kotlinx.coroutines.withContext
 import moe.rukamori.archivetune.ui.main.LocalDatabase
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.constants.SwipeToSongKey
 import moe.rukamori.archivetune.extensions.toMediaItem
 import moe.rukamori.archivetune.extensions.togglePlayPause
 import moe.rukamori.archivetune.innertube.models.SongItem
@@ -53,8 +54,11 @@ import moe.rukamori.archivetune.playback.queues.ListQueue
 import moe.rukamori.archivetune.ui.component.DefaultDialog
 import moe.rukamori.archivetune.ui.component.IconButton
 import moe.rukamori.archivetune.ui.component.NavigationTitle
+import moe.rukamori.archivetune.ui.component.SwipeToSongBox
 import moe.rukamori.archivetune.ui.component.YouTubeListItem
+import moe.rukamori.archivetune.ui.component.YumaTrackRow
 import moe.rukamori.archivetune.ui.screens.playlist.LocalPlaylistViewModel
+import moe.rukamori.archivetune.utils.rememberPreference
 
 @Composable
 fun PlaylistSuggestionsSection(
@@ -67,6 +71,7 @@ fun PlaylistSuggestionsSection(
     val playerConnection = LocalPlayerConnection.current
     val isPlaying by playerConnection?.isPlaying?.collectAsState() ?: androidx.compose.runtime.mutableStateOf(false)
     val mediaMetadata by playerConnection?.mediaMetadata?.collectAsState() ?: androidx.compose.runtime.mutableStateOf(null)
+    val swipeEnabled by rememberPreference(SwipeToSongKey, defaultValue = false)
 
     val playlistSuggestions by viewModel.playlistSuggestions.collectAsState()
     val isLoading by viewModel.isLoadingSuggestions.collectAsState()
@@ -160,96 +165,130 @@ fun PlaylistSuggestionsSection(
         currentSuggestions?.let { suggestions ->
             // Suggestions List (Vertical)
             suggestions.items.forEach { item ->
-                YouTubeListItem(
-                    item = item,
-                    isActive = item.id == mediaMetadata?.id,
-                    isPlaying = isPlaying == true,
-                    trailingContent = {
-                        IconButton(
-                            onClick = {
-                                val songItem = item as? SongItem
-                                if (songItem != null) {
-                                    // Check for duplicates in current playlist first
-                                    songToCheck = songItem
-                                    coroutineScope.launch {
-                                        val isDuplicate =
-                                            withContext(Dispatchers.IO) {
-                                                val duplicates =
-                                                    database.playlistDuplicates(
-                                                        viewModel.playlistId,
-                                                        listOf(songItem.id),
-                                                    )
-                                                duplicates.isNotEmpty()
-                                            }
+                val addTrailingContent: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
+                    IconButton(
+                        onClick = {
+                            val songItem = item as? SongItem
+                            if (songItem != null) {
+                                // Check for duplicates in current playlist first
+                                songToCheck = songItem
+                                coroutineScope.launch {
+                                    val isDuplicate =
+                                        withContext(Dispatchers.IO) {
+                                            val duplicates =
+                                                database.playlistDuplicates(
+                                                    viewModel.playlistId,
+                                                    listOf(songItem.id),
+                                                )
+                                            duplicates.isNotEmpty()
+                                        }
 
-                                        if (isDuplicate) {
-                                            showDuplicateDialog = true
-                                        } else {
-                                            // No duplicate, add directly
-                                            val browseId =
+                                    if (isDuplicate) {
+                                        showDuplicateDialog = true
+                                    } else {
+                                        // No duplicate, add directly
+                                        val browseId =
+                                            viewModel.playlist.value
+                                                ?.playlist
+                                                ?.browseId
+                                        val success =
+                                            viewModel.addSongToPlaylist(
+                                                song = songItem,
+                                                browseId = browseId,
+                                            )
+
+                                        if (success) {
+                                            val playlistName =
                                                 viewModel.playlist.value
                                                     ?.playlist
-                                                    ?.browseId
-                                            val success =
-                                                viewModel.addSongToPlaylist(
-                                                    song = songItem,
-                                                    browseId = browseId,
-                                                )
+                                                    ?.name
+                                            val message =
+                                                if (playlistName != null) {
+                                                    context.getString(R.string.added_to_playlist, playlistName)
+                                                } else {
+                                                    context.getString(R.string.add_to_playlist)
+                                                }
+                                            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                                        } else {
+                                            Toast.makeText(context, R.string.error_unknown, Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                }
+                            } else {
+                                Toast.makeText(context, R.string.error_unknown, Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        onLongClick = {},
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.playlist_add),
+                            contentDescription = stringResource(R.string.add_to_playlist),
+                        )
+                    }
+                }
 
-                                            if (success) {
-                                                val playlistName =
-                                                    viewModel.playlist.value
-                                                        ?.playlist
-                                                        ?.name
-                                                val message =
-                                                    if (playlistName != null) {
-                                                        context.getString(R.string.added_to_playlist, playlistName)
-                                                    } else {
-                                                        context.getString(R.string.add_to_playlist)
-                                                    }
-                                                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                                            } else {
-                                                Toast.makeText(context, R.string.error_unknown, Toast.LENGTH_SHORT).show()
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    Toast.makeText(context, R.string.error_unknown, Toast.LENGTH_SHORT).show()
+                val onItemClick: () -> Unit = {
+                    if (playerConnection != null) {
+                        if (item.id == mediaMetadata?.id) {
+                            playerConnection.player.togglePlayPause()
+                        } else {
+                            if (item is SongItem) {
+                                val songItems = suggestions.items.filterIsInstance<SongItem>()
+                                val startIndex = songItems.indexOfFirst { it.id == item.id }
+                                if (startIndex != -1) {
+                                    playerConnection.playQueue(
+                                        ListQueue(
+                                            title = context.getString(R.string.you_might_like),
+                                            items = songItems.map { it.toMediaItem() },
+                                            startIndex = startIndex,
+                                        ),
+                                    )
                                 }
-                            },
-                            onLongClick = {},
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.playlist_add),
-                                contentDescription = stringResource(R.string.add_to_playlist),
-                            )
+                            }
                         }
-                    },
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(MaterialTheme.shapes.medium)
-                            .clickable {
-                                if (playerConnection == null) return@clickable
-                                if (item.id == mediaMetadata?.id) {
-                                    playerConnection.player.togglePlayPause()
-                                } else {
-                                    if (item is SongItem) {
-                                        val songItems = suggestions.items.filterIsInstance<SongItem>()
-                                        val startIndex = songItems.indexOfFirst { it.id == item.id }
-                                        if (startIndex != -1) {
-                                            playerConnection.playQueue(
-                                                ListQueue(
-                                                    title = context.getString(R.string.you_might_like),
-                                                    items = songItems.map { it.toMediaItem() },
-                                                    startIndex = startIndex,
-                                                ),
-                                            )
-                                        }
-                                    }
-                                }
-                            },
-                )
+                    }
+                }
+
+                if (item is SongItem) {
+                    @Composable
+                    fun rowContent(rowModifier: Modifier) {
+                        YumaTrackRow(
+                            title = item.title,
+                            subtitle = item.artists.joinToString { it.name },
+                            thumbnailUrl = item.thumbnail,
+                            durationMs = (item.duration ?: 0) * 1000L,
+                            isExplicit = item.explicit,
+                            isActive = item.id == mediaMetadata?.id,
+                            isPlaying = isPlaying == true,
+                            onClick = onItemClick,
+                            trailingContent = addTrailingContent,
+                            modifier = rowModifier,
+                        )
+                    }
+
+                    if (swipeEnabled) {
+                        SwipeToSongBox(
+                            mediaItem = item.toMediaItem(),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            rowContent(Modifier)
+                        }
+                    } else {
+                        rowContent(Modifier.fillMaxWidth())
+                    }
+                } else {
+                    YouTubeListItem(
+                        item = item,
+                        isActive = item.id == mediaMetadata?.id,
+                        isPlaying = isPlaying == true,
+                        trailingContent = addTrailingContent,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(MaterialTheme.shapes.medium)
+                                .clickable(onClick = onItemClick),
+                    )
+                }
             }
 
             Box(

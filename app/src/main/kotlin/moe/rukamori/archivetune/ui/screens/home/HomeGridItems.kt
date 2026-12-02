@@ -6,8 +6,6 @@
 
 package moe.rukamori.archivetune.ui.screens.home
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -46,8 +44,8 @@ import moe.rukamori.archivetune.ui.menu.YouTubeArtistMenu
 import moe.rukamori.archivetune.ui.menu.YouTubePlaylistMenu
 import moe.rukamori.archivetune.ui.menu.YouTubeSongMenu
 import moe.rukamori.archivetune.ui.navigation.containerTransformSource
+import moe.rukamori.archivetune.ui.theme.yumaClickable
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun YouTubeGridItemWrapper(
     item: YTItem,
@@ -91,31 +89,8 @@ internal fun YouTubeGridItemWrapper(
                     coverUrl = item.thumbnail,
                 )
                 .focusable()
-                .combinedClickable(
-                    onClick = {
-                        when (item) {
-                            is SongItem -> {
-                                playerConnection.playQueue(
-                                    YouTubeQueue(
-                                        item.endpoint ?: WatchEndpoint(videoId = item.id),
-                                        item.toMediaMetadata(),
-                                    ),
-                                )
-                            }
-
-                            is AlbumItem -> {
-                                navController.navigate("album/${item.id}")
-                            }
-
-                            is ArtistItem -> {
-                                navController.navigate("artist/${item.id}")
-                            }
-
-                            is PlaylistItem -> {
-                                navController.navigate("online_playlist/${item.id}")
-                            }
-                        }
-                    },
+                .yumaClickable(
+                    pressedScale = 0.96f,
                     onLongClick = {
                         haptics.longPress()
                         menuState.show {
@@ -153,11 +128,34 @@ internal fun YouTubeGridItemWrapper(
                             }
                         }
                     },
+                    onClick = {
+                        when (item) {
+                            is SongItem -> {
+                                playerConnection.playQueue(
+                                    YouTubeQueue(
+                                        item.endpoint ?: WatchEndpoint(videoId = item.id),
+                                        item.toMediaMetadata(),
+                                    ),
+                                )
+                            }
+
+                            is AlbumItem -> {
+                                navController.navigate("album/${item.id}")
+                            }
+
+                            is ArtistItem -> {
+                                navController.navigate("artist/${item.id}")
+                            }
+
+                            is PlaylistItem -> {
+                                navController.navigate("online_playlist/${item.id}")
+                            }
+                        }
+                    },
                 ),
     )
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun LocalGridItem(
     item: LocalItem,
@@ -181,14 +179,8 @@ internal fun LocalGridItem(
                     modifier
                         .fillMaxWidth()
                         .focusable()
-                        .combinedClickable(
-                            onClick = {
-                                if (item.id == mediaMetadata?.id) {
-                                    playerConnection.player.togglePlayPause()
-                                } else {
-                                    playerConnection.playQueue(YouTubeQueue.radio(item.toMediaMetadata()))
-                                }
-                            },
+                        .yumaClickable(
+                            pressedScale = 0.96f,
                             onLongClick = {
                                 haptics.longPress()
                                 menuState.show {
@@ -197,6 +189,13 @@ internal fun LocalGridItem(
                                         navController = navController,
                                         onDismiss = menuState::dismiss,
                                     )
+                                }
+                            },
+                            onClick = {
+                                if (item.id == mediaMetadata?.id) {
+                                    playerConnection.player.togglePlayPause()
+                                } else {
+                                    playerConnection.playQueue(YouTubeQueue.radio(item.toMediaMetadata()))
                                 }
                             },
                         ),
@@ -220,8 +219,8 @@ internal fun LocalGridItem(
                             coverUrl = item.album.thumbnailUrl,
                         )
                         .focusable()
-                        .combinedClickable(
-                            onClick = { navController.navigate("album/${item.id}") },
+                        .yumaClickable(
+                            pressedScale = 0.96f,
                             onLongClick = {
                                 haptics.longPress()
                                 menuState.show {
@@ -232,6 +231,7 @@ internal fun LocalGridItem(
                                     )
                                 }
                             },
+                            onClick = { navController.navigate("album/${item.id}") },
                         ),
             )
         }
@@ -248,8 +248,8 @@ internal fun LocalGridItem(
                             coverUrl = item.artist.thumbnailUrl,
                         )
                         .focusable()
-                        .combinedClickable(
-                            onClick = { navController.navigate("artist/${item.id}") },
+                        .yumaClickable(
+                            pressedScale = 0.96f,
                             onLongClick = {
                                 haptics.longPress()
                                 menuState.show {
@@ -260,6 +260,7 @@ internal fun LocalGridItem(
                                     )
                                 }
                             },
+                            onClick = { navController.navigate("artist/${item.id}") },
                         ),
             )
         }

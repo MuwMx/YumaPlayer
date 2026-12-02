@@ -4,12 +4,8 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-@file:OptIn(ExperimentalFoundationApi::class)
-
 package moe.rukamori.archivetune.ui.screens.history
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -22,22 +18,24 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.constants.SwipeToSongKey
+import moe.rukamori.archivetune.extensions.toMediaItem
 import moe.rukamori.archivetune.innertube.models.SongItem
 import moe.rukamori.archivetune.innertube.pages.HistoryPage
 import moe.rukamori.archivetune.ui.component.NavigationTitle
-import moe.rukamori.archivetune.ui.component.YouTubeListItem
+import moe.rukamori.archivetune.ui.component.SwipeToSongBox
+import moe.rukamori.archivetune.ui.component.YumaTrackRow
 import moe.rukamori.archivetune.ui.screens.history.RemoteHistoryUiState
+import moe.rukamori.archivetune.utils.rememberPreference
 
 @Composable
 internal fun RemoteHistoryFeed(
@@ -53,6 +51,7 @@ internal fun RemoteHistoryFeed(
     onSongMenu: (SongItem) -> Unit,
     onSongClick: (SongItem) -> Unit,
 ) {
+    val swipeEnabled by rememberPreference(SwipeToSongKey, defaultValue = false)
     LazyColumn(
         state = listState,
         modifier =
@@ -130,29 +129,42 @@ internal fun RemoteHistoryFeed(
                             key = { index, song -> "${section.title}_${song.id}_$index" },
                             contentType = { _, _ -> "remote_history_song" },
                         ) { index, song ->
-                            YouTubeListItem(
-                                item = song,
-                                isActive = song.id == activeMediaId,
-                                isPlaying = isPlaying,
-                                trailingContent = {
-                                    IconButton(
-                                        onClick = { onSongMenu(song) },
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(R.drawable.more_vert),
-                                            contentDescription = null,
-                                        )
-                                    }
-                                },
-                                modifier =
+                            @Composable
+                            fun rowContent(rowModifier: Modifier) {
+                                YumaTrackRow(
+                                    title = song.title,
+                                    subtitle = song.artists.joinToString { it.name },
+                                    thumbnailUrl = song.thumbnail,
+                                    durationMs = (song.duration ?: 0) * 1000L,
+                                    isExplicit = song.explicit,
+                                    onClick = { onSongClick(song) },
+                                    onLongClick = { onSongMenu(song) },
+                                    onMenuClick = { onSongMenu(song) },
+                                    isActive = song.id == activeMediaId,
+                                    isPlaying = isPlaying,
+                                    modifier = rowModifier,
+                                )
+                            }
+
+                            if (swipeEnabled) {
+                                SwipeToSongBox(
+                                    mediaItem = song.toMediaItem(),
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 8.dp)
+                                            .animateItem(),
+                                ) {
+                                    rowContent(Modifier)
+                                }
+                            } else {
+                                rowContent(
                                     Modifier
                                         .fillMaxWidth()
                                         .padding(horizontal = 8.dp)
-                                        .combinedClickable(
-                                            onClick = { onSongClick(song) },
-                                            onLongClick = { onSongMenu(song) },
-                                        ).animateItem(),
-                            )
+                                        .animateItem(),
+                                )
+                            }
                         }
                     }
                 }
