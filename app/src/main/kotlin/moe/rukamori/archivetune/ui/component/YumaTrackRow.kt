@@ -5,7 +5,6 @@
 package moe.rukamori.archivetune.ui.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -192,6 +191,7 @@ fun YumaTrackRow(
     val animationsDisabled = LocalAnimationsDisabled.current
     val yumaColors = LocalYumaColors.current
     val context = LocalContext.current
+    val haptics = rememberYumaHaptics()
 
     val durationText =
         if (durationMs > 0L) {
@@ -241,27 +241,37 @@ fun YumaTrackRow(
     val rowPressedScale = if (animationsDisabled) 1f else TRACK_ROW_PRESSED_SCALE
     val actionPressedScale = if (animationsDisabled) 1f else TRACK_ACTION_PRESSED_SCALE
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier =
-            containerModifier
-                .heightIn(min = TrackRowMinHeight)
-                .padding(start = 8.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+    val trailingSlotCount =
+        (if (onToggleLike != null) 1 else 0) +
+            (if (trailingContent != null) 1 else 0) +
+            (if (onMenuClick != null) 1 else 0)
+    val endPadding =
+        when {
+            trailingSlotCount >= 2 -> 84.dp
+            trailingSlotCount == 1 -> 48.dp
+            else -> 12.dp
+        }
+
+    Box(
+        modifier = containerModifier.heightIn(min = TrackRowMinHeight),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier =
                 Modifier
-                    .weight(1f)
+                    .fillMaxWidth()
                     .yumaClickable(
                         enabled = enabled,
                         pressedScale = rowPressedScale,
-                        onLongClick = onLongClick,
                         immediatePress = false,
-                        onClick = onClick,
+                        onLongClick = onLongClick,
+                        onClick = {
+                            haptics.click()
+                            onClick()
+                        },
                     )
                     .clip(flatShape)
-                    .padding(vertical = 2.dp, horizontal = 4.dp),
+                    .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = endPadding),
         ) {
             ItemThumbnail(
                 thumbnailUrl = thumbnailUrl?.resize(200, 200),
@@ -342,39 +352,46 @@ fun YumaTrackRow(
             }
         }
 
-        if (onToggleLike != null || trailingContent != null || onMenuClick != null) {
-            Spacer(Modifier.width(4.dp))
-        }
-
-        if (onToggleLike != null) {
-            Box(
-                contentAlignment = Alignment.Center,
+        if (trailingSlotCount > 0) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier =
                     Modifier
-                        .size(TrackMenuButtonSize)
-                        .yumaClickable(
-                            pressedScale = actionPressedScale,
-                            onClick = onToggleLike,
-                        )
-                        .clip(CircleShape),
+                        .align(Alignment.CenterEnd)
+                        .padding(end = 6.dp),
             ) {
-                Icon(
-                    painter = painterResource(if (isLiked) R.drawable.favorite else R.drawable.favorite_border),
-                    contentDescription = null,
-                    tint = if (isLiked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
+                if (onToggleLike != null) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier =
+                            Modifier
+                                .size(TrackMenuButtonSize)
+                                .yumaClickable(
+                                    pressedScale = actionPressedScale,
+                                    onClick = {
+                                        haptics.click()
+                                        onToggleLike()
+                                    },
+                                )
+                                .clip(CircleShape),
+                    ) {
+                        Icon(
+                            painter = painterResource(if (isLiked) R.drawable.favorite else R.drawable.favorite_border),
+                            contentDescription = null,
+                            tint = if (isLiked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+
+                trailingContent?.invoke(this)
+
+                if (onMenuClick != null) {
+                    YumaTrackMenuButton(
+                        onClick = onMenuClick,
+                    )
+                }
             }
-        }
-
-        if (trailingContent != null) {
-            trailingContent()
-        }
-
-        if (onMenuClick != null) {
-            YumaTrackMenuButton(
-                onClick = onMenuClick,
-            )
         }
     }
 }
@@ -390,17 +407,20 @@ fun YumaTrackMenuButton(
         modifier =
             modifier
                 .size(TrackMenuButtonSize)
-                .clip(CircleShape)
-                .clickable {
-                    haptics.click()
-                    onClick()
-                },
+                .yumaClickable(
+                    pressedScale = 1f,
+                    onClick = {
+                        haptics.click()
+                        onClick()
+                    },
+                )
+                .clip(CircleShape),
     ) {
         Icon(
             painter = painterResource(R.drawable.more_vert),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(22.dp),
         )
     }
 }
