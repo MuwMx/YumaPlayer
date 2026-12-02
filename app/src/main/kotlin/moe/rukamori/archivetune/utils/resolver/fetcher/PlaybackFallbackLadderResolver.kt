@@ -42,6 +42,7 @@ internal object PlaybackFallbackLadderResolver {
         preferredStreamClient: PlayerStreamClient,
         networkMetered: Boolean?,
         pinnedFormat: PinnedStreamFormat?,
+        allowVisionOs: Boolean = true,
     ): PlaybackData {
         Timber.tag(TAG).i("Fetching player response for videoId: $videoId, playlistId: $playlistId")
         val fetchAttemptId = if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
@@ -77,7 +78,7 @@ internal object PlaybackFallbackLadderResolver {
             }
         Timber.tag(TAG).v("Session authentication status: $authStatus (sessionId=${sessionId.orEmpty()})")
 
-        if (!(moe.rukamori.archivetune.BuildConfig.DEBUG && DISABLE_VISIONOS_FAST_START)) {
+        if (allowVisionOs && !(moe.rukamori.archivetune.BuildConfig.DEBUG && DISABLE_VISIONOS_FAST_START)) {
             val fastPathData =
                 VisionOsFastPathResolver.tryVisionOsFastPath(
                     videoId = videoId,
@@ -135,7 +136,12 @@ internal object PlaybackFallbackLadderResolver {
             )
         }
 
-        val orderedClients = PlaybackClientSelector.buildStreamClientOrder(preferredStreamClient, authState)
+        val orderedClients =
+            PlaybackClientSelector.buildStreamClientOrder(
+                preferredStreamClient = preferredStreamClient,
+                authState = authState,
+                includeVisionOs = allowVisionOs,
+            )
         if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
             moe.rukamori.archivetune.playback.PlaybackTiming.log(
                 "STREAM_CLIENT_ORDER",

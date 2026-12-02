@@ -10,6 +10,7 @@ import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
 
 internal const val STREAM_CHUNK_BYTES: Long = 1024 * 1024L
+private const val SMALL_STREAM_CHUNK_BYTES: Long = 512 * 1024L
 
 @UnstableApi
 class ChunkedDataSource(
@@ -65,7 +66,7 @@ class ChunkedDataSource(
             minOf(total, position + dataSpec.length)
         }
         bytesRemaining = (end - position).coerceAtLeast(0L)
-        rangeBytes = chunkBytes
+        rangeBytes = resolveChunkBytes(dataSpec.uri)
         if (bytesRemaining > 0L) {
             openChunk()
         }
@@ -86,8 +87,39 @@ class ChunkedDataSource(
             .setLength(length)
             .build()
         upstream.open(spec)
-        chunkRemaining = length
+        chunkRemaining = parseContentRangeLength(upstream.responseHeaders, length)
         chunkOpen = true
+    }
+
+    private fun resolveChunkBytes(uri: Uri): Long {
+        if (chunkBytes != STREAM_CHUNK_BYTES) return chunkBytes
+        val client = uri.getQueryParameter("c")?.trim() ?: return STREAM_CHUNK_BYTES
+        return if (
+            client.startsWith("ANDROID_VR", ignoreCase = true) ||
+            client.startsWith("TVHTML5_SIMPLY", ignoreCase = true)
+        ) {
+            SMALL_STREAM_CHUNK_BYTES
+        } else {
+            STREAM_CHUNK_BYTES
+        }
+    }
+
+    private fun parseContentRangeLength(
+        headers: Map<String, List<String>>,
+        fallbackLength: Long,
+    ): Long {
+        val headerValue = headers.entries
+            .firstOrNull { (key, _) -> key.equals("Content-Range", ignoreCase = true) }
+            ?.value
+            ?.firstOrNull()
+            ?.trim()
+            ?: return fallbackLength
+        val match = CONTENT_RANGE_REGEX.matchEntire(headerValue) ?: return fallbackLength
+        val start = match.groupValues[1].toLongOrNull() ?: return fallbackLength
+        val end = match.groupValues[2].toLongOrNull() ?: return fallbackLength
+        if (end < start) return fallbackLength
+        val returnedLength = end - start + 1L
+        return returnedLength.coerceIn(1L, fallbackLength)
     }
 
     override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
@@ -141,6 +173,7 @@ class ChunkedDataSource(
 
     private companion object {
         const val MAX_EMPTY_RANGES = 3
+        val CONTENT_RANGE_REGEX = Regex("""^bytes\s+(\d+)-(\d+)/(\d+|\*)$""", RegexOption.IGNORE_CASE)
     }
 
     class Factory(

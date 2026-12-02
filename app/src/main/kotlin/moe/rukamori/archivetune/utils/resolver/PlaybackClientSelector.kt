@@ -137,22 +137,33 @@ object PlaybackClientSelector {
     fun buildStreamClientOrder(
         preferredStreamClient: PlayerStreamClient,
         authState: PlaybackAuthState,
+        includeVisionOs: Boolean = true,
     ): List<YouTubeClient> {
         val preferredYouTubeClient = resolvePreferredPlaybackClient(preferredStreamClient, authState)
         val lastSuccessfulClient =
             StreamUrlCache.lastSuccessfulClientKey?.let { key ->
-                STREAM_FALLBACK_CLIENTS.find { StreamClientUtils.buildClientKey(it) == key }
+                STREAM_FALLBACK_CLIENTS
+                    .find { StreamClientUtils.buildClientKey(it) == key }
+                    ?.takeIf { includeVisionOs || it != VISIONOS }
             }
 
+        val fallbackPool =
+            if (includeVisionOs) {
+                STREAM_FALLBACK_CLIENTS.toList()
+            } else {
+                STREAM_FALLBACK_CLIENTS.filterNot { it == VISIONOS }
+            }
         val orderedFallbackClients =
             if (authState.hasPlaybackLoginContext) {
-                STREAM_FALLBACK_CLIENTS.filter { it.loginSupported } + STREAM_FALLBACK_CLIENTS.filterNot { it.loginSupported }
+                fallbackPool.filter { it.loginSupported } + fallbackPool.filterNot { it.loginSupported }
             } else {
-                STREAM_FALLBACK_CLIENTS.toList()
+                fallbackPool
             }
 
         val order = buildList {
-            add(VISIONOS)
+            if (includeVisionOs) {
+                add(VISIONOS)
+            }
 
             lastSuccessfulClient?.let { add(it) }
             if (authState.hasPlaybackLoginContext && PlaybackAuthCoordinator.hasCompleteWebPlaybackPoToken(authState)) {
@@ -162,7 +173,7 @@ object PlaybackClientSelector {
             addAll(orderedFallbackClients)
             if (preferredYouTubeClient != MAIN_CLIENT) add(MAIN_CLIENT)
             if (preferredStreamClient == PlayerStreamClient.WEB_REMIX) {
-                addAll(STREAM_FALLBACK_CLIENTS)
+                addAll(fallbackPool)
             }
         }.distinct().also { built ->
             if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
