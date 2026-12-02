@@ -75,10 +75,10 @@ internal fun rememberCanvasPlaybackController(
     val exoPlayer =
         remember(mediaSourceFactory) {
             val renderersFactory =
-                DefaultRenderersFactory(context)
+                DefaultRenderersFactory(context.applicationContext)
                     .setEnableDecoderFallback(true)
             ExoPlayer
-                .Builder(context, renderersFactory)
+                .Builder(context.applicationContext, renderersFactory)
                 .setMediaSourceFactory(mediaSourceFactory)
                 .build()
                 .apply {

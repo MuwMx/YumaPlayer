@@ -10,8 +10,12 @@ package moe.rukamori.archivetune.ui.screens.account
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -19,11 +23,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -42,10 +48,10 @@ import androidx.navigation.NavController
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.GridThumbnailHeight
-import moe.rukamori.archivetune.ui.component.ChipsRow
 import moe.rukamori.archivetune.ui.component.EmptyPlaceholder
 import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.YouTubeGridItem
+import moe.rukamori.archivetune.ui.component.YumaChip
 import moe.rukamori.archivetune.ui.component.shimmer.GridItemPlaceHolder
 import moe.rukamori.archivetune.ui.component.shimmer.ShimmerHost
 import moe.rukamori.archivetune.ui.navigation.containerTransformSource
@@ -109,14 +115,9 @@ fun AccountScreen(
             AccountScreenUiState.Loading -> {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Box(modifier = Modifier.padding(vertical = 12.dp)) {
-                        ChipsRow(
-                            chips = listOf(
-                                AccountContentType.PLAYLISTS to stringResource(R.string.filter_playlists),
-                                AccountContentType.ALBUMS to stringResource(R.string.filter_albums),
-                                AccountContentType.ARTISTS to stringResource(R.string.filter_artists),
-                            ),
-                            currentValue = AccountContentType.PLAYLISTS,
-                            onValueUpdate = {},
+                        AccountContentTypeChips(
+                            selectedType = AccountContentType.PLAYLISTS,
+                            onSelectType = {},
                         )
                     }
                 }
@@ -149,14 +150,9 @@ fun AccountScreen(
             is AccountScreenUiState.Success -> {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Box(modifier = Modifier.padding(vertical = 12.dp)) {
-                        ChipsRow(
-                            chips = listOf(
-                                AccountContentType.PLAYLISTS to stringResource(R.string.filter_playlists),
-                                AccountContentType.ALBUMS to stringResource(R.string.filter_albums),
-                                AccountContentType.ARTISTS to stringResource(R.string.filter_artists),
-                            ),
-                            currentValue = state.selectedContentType,
-                            onValueUpdate = { viewModel.setSelectedContentType(it) },
+                        AccountContentTypeChips(
+                            selectedType = state.selectedContentType,
+                            onSelectType = { viewModel.setSelectedContentType(it) },
                         )
                     }
                 }
@@ -259,5 +255,36 @@ fun AccountScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AccountContentTypeChips(
+    selectedType: AccountContentType,
+    onSelectType: (AccountContentType) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val chips = listOf(
+        AccountContentType.PLAYLISTS to stringResource(R.string.filter_playlists),
+        AccountContentType.ALBUMS to stringResource(R.string.filter_albums),
+        AccountContentType.ARTISTS to stringResource(R.string.filter_artists),
+    )
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Spacer(Modifier.width(4.dp))
+        chips.forEach { (type, label) ->
+            YumaChip(
+                label = label,
+                selected = selectedType == type,
+                onClick = { onSelectType(type) },
+            )
+        }
+        Spacer(Modifier.width(4.dp))
     }
 }

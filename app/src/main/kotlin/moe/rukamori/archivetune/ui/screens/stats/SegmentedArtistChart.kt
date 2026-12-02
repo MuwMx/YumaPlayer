@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +37,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.db.entities.Artist
+import moe.rukamori.archivetune.ui.screens.settings.components.segmentedSettingsItemShape
+import moe.rukamori.archivetune.ui.theme.yumaGlassCard
 import moe.rukamori.archivetune.utils.makeTimeString
 
 @Composable
@@ -92,10 +92,9 @@ internal fun SegmentedArtistChart(
         }
     val remainingColor = MaterialTheme.colorScheme.surfaceVariant
 
-    ElevatedCard(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.elevatedCardColors(),
+    Box(
+        modifier = modifier
+            .yumaGlassCard(shape = segmentedSettingsItemShape(0, 1)),
     ) {
         Row(
             modifier =

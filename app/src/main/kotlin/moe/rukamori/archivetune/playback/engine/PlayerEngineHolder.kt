@@ -260,7 +260,7 @@ class PlayerEngineHolder {
         crossmixProcessor: CrossmixTransitionAudioProcessor? = null,
         streamInspector: StreamInspector? = null,
     ) =
-        object : DefaultRenderersFactory(context) {
+        object : DefaultRenderersFactory(context.applicationContext) {
             private var router: PassRouterSink? = null
 
             override fun buildAudioSink(

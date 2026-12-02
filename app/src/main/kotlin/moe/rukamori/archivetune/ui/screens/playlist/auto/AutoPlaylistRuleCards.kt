@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.AutoPlaylistSongSortType
-import moe.rukamori.archivetune.ui.component.SortHeader
+import moe.rukamori.archivetune.ui.component.YumaSortHeader
 import moe.rukamori.archivetune.ui.screens.playlist.CONTENT_TYPE_HEADER
 
 @Composable
@@ -30,7 +30,7 @@ internal fun AutoPlaylistSortHeader(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.padding(start = 16.dp),
     ) {
-        SortHeader(
+        YumaSortHeader(
             sortType = sortType,
             sortDescending = sortDescending,
             onSortTypeChange = onSortTypeChange,

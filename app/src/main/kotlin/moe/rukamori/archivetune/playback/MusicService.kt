@@ -781,7 +781,7 @@ class MusicService :
         playerListeners = createMusicServicePlayerListeners()
         localPlayer =
             ExoPlayer
-                .Builder(this)
+                .Builder(applicationContext)
                 .setMediaSourceFactory(createMediaSourceFactory())
                 .setRenderersFactory(createRenderersFactory(localDjFilter, localCrossmixProcessor, localInspector))
                 .setLoadControl(createPrimaryLoadControl())
@@ -1549,7 +1549,7 @@ class MusicService :
             val incomingCrossmixProcessor = CrossmixTransitionAudioProcessor()
             val incomingInspector = createDeckStreamInspector()
             val incoming = ExoPlayer
-                .Builder(this@MusicService)
+                .Builder(applicationContext)
                 .setMediaSourceFactory(createMediaSourceFactory())
                 .setRenderersFactory(createRenderersFactory(incomingDjFilter, incomingCrossmixProcessor, incomingInspector))
                 .setLoadControl(createPrimaryLoadControl())

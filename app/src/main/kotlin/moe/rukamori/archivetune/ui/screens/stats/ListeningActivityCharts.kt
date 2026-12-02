@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +32,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.db.entities.ListeningBySlot
+import moe.rukamori.archivetune.ui.screens.settings.components.segmentedSettingsItemShape
+import moe.rukamori.archivetune.ui.theme.yumaGlassCard
 
 @Composable
 internal fun ListeningByDayChart(
@@ -56,10 +56,9 @@ internal fun ListeningByDayChart(
     val primaryColor = MaterialTheme.colorScheme.primary
     val containerColor = MaterialTheme.colorScheme.secondaryContainer
 
-    ElevatedCard(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.elevatedCardColors(),
+    Box(
+        modifier = modifier
+            .yumaGlassCard(shape = segmentedSettingsItemShape(0, 1)),
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Text(
@@ -137,10 +136,9 @@ internal fun ListeningByHourChart(
             }
         }
 
-    ElevatedCard(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.elevatedCardColors(),
+    Box(
+        modifier = modifier
+            .yumaGlassCard(shape = segmentedSettingsItemShape(0, 1)),
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(

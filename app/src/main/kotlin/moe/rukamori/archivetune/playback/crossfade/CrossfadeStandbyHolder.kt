@@ -52,7 +52,7 @@ internal fun MusicService.createSecondaryCrossfadePlayer(): ExoPlayer {
     val djFilter = DjFilterAudioProcessor()
     val inspector = createDeckStreamInspector()
     return ExoPlayer
-        .Builder(this)
+        .Builder(applicationContext)
         .setMediaSourceFactory(createMediaSourceFactory())
         .setRenderersFactory(createRenderersFactory(djFilter, streamInspector = inspector))
         .setLoadControl(createCrossfadeLoadControl())

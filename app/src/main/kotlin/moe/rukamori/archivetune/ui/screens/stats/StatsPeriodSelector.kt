@@ -6,15 +6,46 @@
 
 package moe.rukamori.archivetune.ui.screens.stats
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.StatPeriod
 import moe.rukamori.archivetune.db.entities.EventWithSong
-import moe.rukamori.archivetune.ui.component.ChoiceChipsRow
+import moe.rukamori.archivetune.ui.component.YumaChip
+import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
+import moe.rukamori.archivetune.ui.component.YumaDropdownMenuItem
 import moe.rukamori.archivetune.ui.screens.OptionStats
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -70,43 +101,107 @@ internal fun StatsPeriodSelector(
                 .toList()
         }
 
-    ChoiceChipsRow(
-        chips =
-            when (selectedOption) {
-                OptionStats.WEEKS -> {
-                    weeklyDates
-                }
+    val chips = when (selectedOption) {
+        OptionStats.WEEKS -> weeklyDates
+        OptionStats.MONTHS -> monthlyDates
+        OptionStats.YEARS -> yearlyDates
+        OptionStats.CONTINUOUS -> listOf(
+            StatPeriod.WEEK_1.ordinal to pluralStringResource(R.plurals.n_week, 1, 1),
+            StatPeriod.MONTH_1.ordinal to pluralStringResource(R.plurals.n_month, 1, 1),
+            StatPeriod.MONTH_3.ordinal to pluralStringResource(R.plurals.n_month, 3, 3),
+            StatPeriod.MONTH_6.ordinal to pluralStringResource(R.plurals.n_month, 6, 6),
+            StatPeriod.YEAR_1.ordinal to pluralStringResource(R.plurals.n_year, 1, 1),
+            StatPeriod.ALL.ordinal to stringResource(R.string.filter_all),
+        )
+    }
+    val options = listOf(
+        OptionStats.CONTINUOUS to stringResource(id = R.string.continuous),
+        OptionStats.WEEKS to stringResource(R.string.weeks),
+        OptionStats.MONTHS to stringResource(R.string.months),
+        OptionStats.YEARS to stringResource(R.string.years),
+    )
 
-                OptionStats.MONTHS -> {
-                    monthlyDates
-                }
+    val animationsDisabled = LocalAnimationsDisabled.current
+    var expandIconDegree by remember { mutableFloatStateOf(0f) }
+    val rotationState = animateFloatAsState(
+        targetValue = expandIconDegree,
+        animationSpec = if (animationsDisabled) snap() else tween(durationMillis = 400),
+        label = "statsOptionExpandRotation",
+    )
+    var expanded by remember { mutableStateOf(false) }
 
-                OptionStats.YEARS -> {
-                    yearlyDates
-                }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box {
+            YumaChip(
+                label = when (selectedOption) {
+                    OptionStats.WEEKS -> stringResource(id = R.string.weeks)
+                    OptionStats.MONTHS -> stringResource(id = R.string.months)
+                    OptionStats.YEARS -> stringResource(id = R.string.years)
+                    OptionStats.CONTINUOUS -> stringResource(id = R.string.continuous)
+                },
+                selected = expanded,
+                onClick = {
+                    expanded = !expanded
+                    expandIconDegree -= 180f
+                },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(R.drawable.expand_more),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(16.dp)
+                            .graphicsLayer { rotationZ = rotationState.value },
+                    )
+                },
+            )
 
-                OptionStats.CONTINUOUS -> {
-                    listOf(
-                        StatPeriod.WEEK_1.ordinal to pluralStringResource(R.plurals.n_week, 1, 1),
-                        StatPeriod.MONTH_1.ordinal to pluralStringResource(R.plurals.n_month, 1, 1),
-                        StatPeriod.MONTH_3.ordinal to pluralStringResource(R.plurals.n_month, 3, 3),
-                        StatPeriod.MONTH_6.ordinal to pluralStringResource(R.plurals.n_month, 6, 6),
-                        StatPeriod.YEAR_1.ordinal to pluralStringResource(R.plurals.n_year, 1, 1),
-                        StatPeriod.ALL.ordinal to stringResource(R.string.filter_all),
+            YumaDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = {
+                    expanded = false
+                    expandIconDegree -= 180f
+                },
+            ) {
+                options.forEach { option ->
+                    YumaDropdownMenuItem(
+                        text = option.second,
+                        selected = selectedOption == option.first,
+                        onClick = {
+                            onSelectionChange(option.first)
+                            expandIconDegree -= 180f
+                            expanded = false
+                        },
                     )
                 }
-            },
-        options =
-            listOf(
-                OptionStats.CONTINUOUS to stringResource(id = R.string.continuous),
-                OptionStats.WEEKS to stringResource(R.string.weeks),
-                OptionStats.MONTHS to stringResource(R.string.months),
-                OptionStats.YEARS to stringResource(R.string.years),
-            ),
-        selectedOption = selectedOption,
-        onSelectionChange = onSelectionChange,
-        currentValue = indexChips,
-        onValueUpdate = onValueUpdate,
-        modifier = modifier,
-    )
+            }
+        }
+
+        AnimatedContent(
+            targetState = selectedOption,
+            transitionSpec = { slideInHorizontally() + fadeIn() togetherWith slideOutHorizontally() + fadeOut() },
+            label = "statsPeriodChips",
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Spacer(Modifier.width(0.dp))
+                chips.forEach { (value, label) ->
+                    YumaChip(
+                        label = label,
+                        selected = indexChips == value,
+                        onClick = { onValueUpdate(value) },
+                    )
+                }
+                Spacer(Modifier.width(4.dp))
+            }
+        }
+    }
 }

@@ -6,19 +6,6 @@
 package moe.rukamori.archivetune.ui.component
 
 import android.os.Build
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,239 +17,37 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import kotlin.math.PI
 import kotlin.math.roundToInt
 import kotlin.math.sin
-import dev.chrisbanes.haze.hazeSource
 import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.AppBarHeight
 import moe.rukamori.archivetune.constants.BlurNavBarKey
 import moe.rukamori.archivetune.constants.DisableBlurKey
 import moe.rukamori.archivetune.constants.PureBlackKey
 import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
-import moe.rukamori.archivetune.ui.settings.SettingsAnimations
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.utils.rememberPreference
-
-@Composable
-fun rememberCollapseProgress(
-    listState: LazyListState,
-    enterThreshold: Dp = 24.dp,
-    exitThreshold: Dp = 6.dp,
-): State<Float> {
-    val density = LocalDensity.current
-    val enterPx = remember(density, enterThreshold) { with(density) { enterThreshold.toPx() } }
-    val exitPx = remember(density, exitThreshold) { with(density) { exitThreshold.toPx() } }
-    val animationsDisabled = LocalAnimationsDisabled.current
-
-    var isCollapsed by remember(listState) {
-        mutableStateOf(
-            listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset >= enterPx,
-        )
-    }
-
-    LaunchedEffect(listState, enterPx, exitPx) {
-        snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
-            .collect { (index, offset) ->
-                isCollapsed = when {
-                    index > 0 -> true
-                    !isCollapsed -> offset >= enterPx
-                    else -> offset > exitPx
-                }
-            }
-    }
-
-    return animateFloatAsState(
-        targetValue = if (isCollapsed) 1f else 0f,
-        animationSpec = if (animationsDisabled) {
-            snap()
-        } else {
-            spring(dampingRatio = 0.62f, stiffness = 320f)
-        },
-        label = "yumaCollapseProgress",
-    )
-}
-
-@Composable
-fun rememberCollapseProgress(
-    scrollState: ScrollState,
-    enterThreshold: Dp = 24.dp,
-    exitThreshold: Dp = 6.dp,
-): State<Float> {
-    val density = LocalDensity.current
-    val enterPx = remember(density, enterThreshold) { with(density) { enterThreshold.toPx() } }
-    val exitPx = remember(density, exitThreshold) { with(density) { exitThreshold.toPx() } }
-    val animationsDisabled = LocalAnimationsDisabled.current
-
-    var isCollapsed by remember(scrollState) {
-        mutableStateOf(scrollState.value >= enterPx)
-    }
-
-    LaunchedEffect(scrollState, enterPx, exitPx) {
-        snapshotFlow { scrollState.value }
-            .collect { offset ->
-                isCollapsed = if (!isCollapsed) {
-                    offset >= enterPx
-                } else {
-                    offset > exitPx
-                }
-            }
-    }
-
-    return animateFloatAsState(
-        targetValue = if (isCollapsed) 1f else 0f,
-        animationSpec = if (animationsDisabled) {
-            snap()
-        } else {
-            spring(dampingRatio = 0.72f, stiffness = 360f)
-        },
-        label = "yumaCollapseProgress",
-    )
-}
-
-@Composable
-fun rememberCollapseProgress(
-    gridState: LazyGridState,
-    enterThreshold: Dp = 24.dp,
-    exitThreshold: Dp = 6.dp,
-): State<Float> {
-    val density = LocalDensity.current
-    val enterPx = remember(density, enterThreshold) { with(density) { enterThreshold.toPx() } }
-    val exitPx = remember(density, exitThreshold) { with(density) { exitThreshold.toPx() } }
-    val animationsDisabled = LocalAnimationsDisabled.current
-
-    var isCollapsed by remember(gridState) {
-        mutableStateOf(
-            gridState.firstVisibleItemIndex > 0 || gridState.firstVisibleItemScrollOffset >= enterPx,
-        )
-    }
-
-    LaunchedEffect(gridState, enterPx, exitPx) {
-        snapshotFlow { gridState.firstVisibleItemIndex to gridState.firstVisibleItemScrollOffset }
-            .collect { (index, offset) ->
-                isCollapsed = when {
-                    index > 0 -> true
-                    !isCollapsed -> offset >= enterPx
-                    else -> offset > exitPx
-                }
-            }
-    }
-
-    return animateFloatAsState(
-        targetValue = if (isCollapsed) 1f else 0f,
-        animationSpec = if (animationsDisabled) {
-            snap()
-        } else {
-            spring(dampingRatio = 0.72f, stiffness = 360f)
-        },
-        label = "yumaCollapseProgress",
-    )
-}
-
-@Composable
-fun YumaBackButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    onLongClick: (() -> Unit)? = null,
-) {
-    Box(
-        modifier = modifier
-            .size(36.dp)
-            .yumaClickable(
-                pressedScale = SettingsAnimations.PressScale,
-                onLongClick = onLongClick,
-                onClick = onClick,
-            )
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_arrow_right),
-            contentDescription = null,
-            modifier = Modifier
-                .size(22.dp)
-                .graphicsLayer(scaleX = -1f),
-            tint = MaterialTheme.colorScheme.onSurface,
-        )
-    }
-}
-
-@Composable
-fun YumaTopBarTitle(
-    visible: Boolean,
-    text: String,
-    modifier: Modifier = Modifier,
-    style: TextStyle = MaterialTheme.typography.titleLarge,
-) {
-    val animationsDisabled = LocalAnimationsDisabled.current
-    AnimatedVisibility(
-        visible = visible,
-        modifier = modifier,
-        enter = if (animationsDisabled) {
-            EnterTransition.None
-        } else {
-            fadeIn(animationSpec = tween(durationMillis = 220)) +
-                    slideInVertically(
-                        animationSpec = tween(durationMillis = 220),
-                        initialOffsetY = { it / 4 },
-                    )
-        },
-        exit = if (animationsDisabled) {
-            ExitTransition.None
-        } else {
-            fadeOut(animationSpec = tween(durationMillis = 180)) +
-                    slideOutVertically(
-                        animationSpec = tween(durationMillis = 180),
-                        targetOffsetY = { it / 4 },
-                    )
-        },
-    ) {
-        Text(
-            text = text,
-            style = style,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
 
 @Composable
 fun YumaCollapsingScaffold(
