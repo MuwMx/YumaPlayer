@@ -23,9 +23,11 @@ import moe.rukamori.archivetune.download.DownloadUtil
 import moe.rukamori.archivetune.ui.utils.DownloadProgressFloatingToolbar
 import moe.rukamori.archivetune.ui.utils.DownloadProgressToolbarState
 import moe.rukamori.archivetune.ui.utils.HeaderDownloadState
+import moe.rukamori.archivetune.ui.utils.activeDownloadIds
 import moe.rukamori.archivetune.ui.utils.hasActiveDownloads
 import moe.rukamori.archivetune.ui.utils.headerDownloadState
 import moe.rukamori.archivetune.ui.utils.sendPauseDownloads
+import moe.rukamori.archivetune.ui.utils.sendRemoveDownloads
 import moe.rukamori.archivetune.ui.utils.sendResumeDownloads
 
 @Stable
@@ -124,6 +126,10 @@ fun OnlinePlaylistDownloadProgressToolbar(
                     downloadUiState.downloadsPaused = !downloadUiState.downloadsPaused
                 },
                 onDismiss = {
+                    val activeIds = activeDownloadIds(songIds, downloadUiState.downloads)
+                    if (activeIds.isNotEmpty()) {
+                        sendRemoveDownloads(context, activeIds)
+                    }
                     downloadUiState.downloadsPaused = false
                     downloadUiState.dismissed = true
                 },

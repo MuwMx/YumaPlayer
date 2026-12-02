@@ -129,6 +129,7 @@ import moe.rukamori.archivetune.ui.theme.yumaGlassCard
 import moe.rukamori.archivetune.ui.utils.HeaderDownloadItem
 import moe.rukamori.archivetune.ui.utils.HeaderDownloadState
 import moe.rukamori.archivetune.ui.utils.ItemWrapper
+import moe.rukamori.archivetune.ui.utils.activeDownloadIds
 import moe.rukamori.archivetune.ui.utils.backToMain
 import moe.rukamori.archivetune.ui.utils.headerDownloadState
 import moe.rukamori.archivetune.ui.utils.sendAddMissingDownloads
@@ -335,6 +336,32 @@ fun TopPlaylistScreen(
                                     when (downloadState) {
                                         HeaderDownloadState.Completed -> {
                                             showRemoveDownloadDialog = true
+                                        }
+
+                                        is HeaderDownloadState.Partial -> {
+                                            val activeIds =
+                                                activeDownloadIds(
+                                                    songs.orEmpty().map { it.song.id },
+                                                    downloads,
+                                                )
+                                            if (activeIds.isNotEmpty()) {
+                                                sendRemoveDownloads(
+                                                    context = context,
+                                                    songIds = activeIds,
+                                                )
+                                            } else {
+                                                sendAddMissingDownloads(
+                                                    context = context,
+                                                    songs =
+                                                        songs.orEmpty().map {
+                                                            HeaderDownloadItem(
+                                                                id = it.song.id,
+                                                                title = it.song.title,
+                                                            )
+                                                        },
+                                                    downloads = downloads,
+                                                )
+                                            }
                                         }
 
                                         else -> {

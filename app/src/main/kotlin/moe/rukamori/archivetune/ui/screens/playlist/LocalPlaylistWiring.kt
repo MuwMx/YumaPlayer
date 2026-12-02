@@ -92,6 +92,7 @@ import moe.rukamori.archivetune.ui.utils.DownloadProgressFloatingToolbar
 import moe.rukamori.archivetune.ui.utils.DownloadProgressToolbarState
 import moe.rukamori.archivetune.ui.utils.HeaderDownloadItem
 import moe.rukamori.archivetune.ui.utils.HeaderDownloadState
+import moe.rukamori.archivetune.ui.utils.activeDownloadIds
 import moe.rukamori.archivetune.ui.utils.backToMain
 import moe.rukamori.archivetune.ui.utils.hasActiveDownloads
 import moe.rukamori.archivetune.ui.utils.headerDownloadState
@@ -691,6 +692,15 @@ fun rememberLocalPlaylistActions(
                 when (downloadState) {
                     HeaderDownloadState.Completed -> {
                         onRemoveDownloadDialog()
+                    }
+
+                    is HeaderDownloadState.Partial -> {
+                        val activeIds = activeDownloadIds(songs.map { it.song.id }, downloads)
+                        if (activeIds.isNotEmpty()) {
+                            sendRemoveDownloads(context, activeIds)
+                        } else {
+                            onStartDownload()
+                        }
                     }
 
                     else -> {
@@ -1447,6 +1457,10 @@ fun LocalPlaylistDownloadProgressToolbar(
         context = context,
         onDownloadsPausedChange = { downloadUiState.downloadsPaused = it },
         onDismiss = {
+            val activeIds = activeDownloadIds(songs.map { it.song.id }, downloadUiState.downloads)
+            if (activeIds.isNotEmpty()) {
+                sendRemoveDownloads(context, activeIds)
+            }
             downloadUiState.downloadsPaused = false
             downloadUiState.dismissed = true
         },

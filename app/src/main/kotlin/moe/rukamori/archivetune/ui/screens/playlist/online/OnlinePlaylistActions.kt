@@ -32,6 +32,7 @@ import moe.rukamori.archivetune.ui.menu.YouTubePlaylistMenu
 import moe.rukamori.archivetune.ui.menu.YouTubeSongMenu
 import moe.rukamori.archivetune.ui.utils.HeaderDownloadItem
 import moe.rukamori.archivetune.ui.utils.HeaderDownloadState
+import moe.rukamori.archivetune.ui.utils.activeDownloadIds
 import moe.rukamori.archivetune.ui.utils.sendAddMissingDownloads
 import moe.rukamori.archivetune.ui.utils.sendRemoveDownloads
 
@@ -256,15 +257,41 @@ fun rememberOnlinePlaylistActions(
                 }
             },
             onDownload = {
+                val songIds = songs.map { it.id }
                 when (downloadUiState.downloadState) {
                     HeaderDownloadState.Completed -> {
                         sendRemoveDownloads(
                             context = context,
-                            songIds = songs.map { it.id },
+                            songIds = songIds,
                         )
                     }
 
-                    else -> {
+                    is HeaderDownloadState.Partial -> {
+                        val activeIds = activeDownloadIds(songIds, downloadUiState.downloads)
+                        if (activeIds.isNotEmpty()) {
+                            sendRemoveDownloads(
+                                context = context,
+                                songIds = activeIds,
+                            )
+                            downloadUiState.downloadsPaused = false
+                            downloadUiState.dismissed = true
+                        } else {
+                            downloadUiState.dismissed = false
+                            sendAddMissingDownloads(
+                                context = context,
+                                songs =
+                                    songs.map { song ->
+                                        HeaderDownloadItem(
+                                            id = song.id,
+                                            title = song.title,
+                                        )
+                                    },
+                                downloads = downloadUiState.downloads,
+                            )
+                        }
+                    }
+
+                    HeaderDownloadState.None -> {
                         downloadUiState.dismissed = false
                         sendAddMissingDownloads(
                             context = context,

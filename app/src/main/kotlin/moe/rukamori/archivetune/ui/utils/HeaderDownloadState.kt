@@ -144,13 +144,24 @@ fun sendRemoveDownloads(
     context: Context,
     songIds: List<String>,
 ) {
-    songIds.distinct().forEach { songId ->
-        DownloadService.sendRemoveDownload(
-            context,
-            ExoDownloadService::class.java,
-            songId,
-            false,
-        )
+    val idsToRemove = songIds.distinct()
+    if (idsToRemove.isEmpty()) return
+
+    val appContext = context.applicationContext
+    downloadDispatchScope.launch {
+        idsToRemove.chunked(30).forEachIndexed { index, batch ->
+            if (index > 0) {
+                delay(20L)
+            }
+            batch.forEach { songId ->
+                DownloadService.sendRemoveDownload(
+                    appContext,
+                    ExoDownloadService::class.java,
+                    songId,
+                    false,
+                )
+            }
+        }
     }
 }
 
@@ -184,11 +195,11 @@ fun sendResumeDownloads(
     }
 }
 
-fun hasActiveDownloads(
+fun activeDownloadIds(
     songIds: List<String>,
     downloads: Map<String, Download>,
-): Boolean =
-    songIds.distinct().any { songId ->
+): List<String> =
+    songIds.distinct().filter { songId ->
         when (downloads[songId]?.state) {
             Download.STATE_QUEUED,
             Download.STATE_DOWNLOADING,
@@ -200,6 +211,11 @@ fun hasActiveDownloads(
             else -> false
         }
     }
+
+fun hasActiveDownloads(
+    songIds: List<String>,
+    downloads: Map<String, Download>,
+): Boolean = activeDownloadIds(songIds, downloads).isNotEmpty()
 
 private fun Int?.shouldRequestDownload(): Boolean =
     when (this) {
