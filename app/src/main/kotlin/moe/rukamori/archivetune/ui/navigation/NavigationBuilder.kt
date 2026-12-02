@@ -121,7 +121,7 @@ fun NavGraphBuilder.navigationBuilder(
         AccountScreen(navController, scrollBehavior)
     }
     yumaComposable("new_release") {
-        NewReleaseScreen(navController, scrollBehavior)
+        NewReleaseScreen(navController)
     }
     yumaComposable("charts_screen") {
         ChartsScreen(navController)

@@ -54,14 +54,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.carousel.HorizontalCenteredHeroCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
@@ -77,7 +74,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -99,6 +96,8 @@ import coil3.request.crossfade
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.models.NewsItem
+import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
+import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.ui.theme.yumaGlassCard
@@ -127,26 +126,38 @@ fun NewsScreen(
 
     var isSearchActive by rememberSaveable { mutableStateOf(false) }
 
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val listState = rememberLazyListState()
+    val collapseProgressState = rememberCollapseProgress(listState)
 
-    Scaffold(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = Color.Transparent,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = {
-            AnimatedContent(
-                targetState = isSearchActive,
-                transitionSpec = {
-                    fadeIn(spring(stiffness = Spring.StiffnessMediumLow)) togetherWith
-                        fadeOut(spring(stiffness = Spring.StiffnessMediumLow))
-                },
-                label = "newsTopBar",
-            ) { searching ->
-                if (searching) {
+    YumaCollapsingScaffold(
+        title = stringResource(R.string.news),
+        modifier = Modifier.fillMaxSize(),
+        onBack = navController::navigateUp,
+        onBackLongClick = navController::backToMain,
+        progressProvider = { collapseProgressState.value },
+        actions = {
+            AppIconButton(
+                onClick = { isSearchActive = true },
+                onLongClick = {},
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_search),
+                    contentDescription = stringResource(R.string.search),
+                )
+            }
+            AppIconButton(
+                onClick = { viewModel.fetchNews() },
+                onLongClick = {},
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.sync),
+                    contentDescription = stringResource(R.string.news_retry),
+                )
+            }
+        },
+        searchBar =
+            if (isSearchActive) {
+                {
                     SearchBar(
                         inputField = {
                             SearchBarDefaults.InputField(
@@ -167,8 +178,9 @@ fun NewsScreen(
                                         onLongClick = {},
                                     ) {
                                         Icon(
-                                            painter = painterResource(R.drawable.arrow_back),
+                                            painter = painterResource(R.drawable.ic_arrow_right),
                                             contentDescription = stringResource(R.string.back_button_desc),
+                                            modifier = Modifier.graphicsLayer(scaleX = -1f),
                                         )
                                     }
                                 },
@@ -198,56 +210,10 @@ fun NewsScreen(
                                 .padding(horizontal = 16.dp)
                                 .padding(top = 8.dp, bottom = 4.dp),
                     ) {}
-                } else {
-                    LargeFlexibleTopAppBar(
-                        title = {
-                            Text(
-                                text = stringResource(R.string.news),
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        },
-                        navigationIcon = {
-                            AppIconButton(
-                                onClick = navController::navigateUp,
-                                onLongClick = navController::backToMain,
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.arrow_back),
-                                    contentDescription = stringResource(R.string.back_button_desc),
-                                )
-                            }
-                        },
-                        actions = {
-                            AppIconButton(
-                                onClick = { isSearchActive = true },
-                                onLongClick = {},
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_search),
-                                    contentDescription = stringResource(R.string.search),
-                                )
-                            }
-                            AppIconButton(
-                                onClick = { viewModel.fetchNews() },
-                                onLongClick = {},
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.sync),
-                                    contentDescription = stringResource(R.string.news_retry),
-                                )
-                            }
-                        },
-                        colors =
-                            TopAppBarDefaults.topAppBarColors(
-                                containerColor = Color.Transparent,
-                                scrolledContainerColor = Color.Transparent,
-                            ),
-                        scrollBehavior = scrollBehavior,
-                    )
                 }
-            }
-        },
+            } else {
+                null
+            },
     ) { innerPadding ->
         AnimatedContent(
             targetState = uiState,

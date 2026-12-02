@@ -10,9 +10,12 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
@@ -22,13 +25,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -37,8 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -56,10 +53,11 @@ import moe.rukamori.archivetune.innertube.models.SongItem
 import moe.rukamori.archivetune.innertube.models.WatchEndpoint
 import moe.rukamori.archivetune.models.toMediaMetadata
 import moe.rukamori.archivetune.playback.queues.YouTubeQueue
-import moe.rukamori.archivetune.ui.component.IconButton
 import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.NavigationTitle
 import moe.rukamori.archivetune.ui.component.YouTubeGridItem
+import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
+import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.navigation.containerTransformSource
 import moe.rukamori.archivetune.ui.menu.YouTubeSongMenu
@@ -73,7 +71,6 @@ import moe.rukamori.archivetune.ui.utils.backToMain
 import moe.rukamori.archivetune.ui.screens.charts.ChartsUiState
 import moe.rukamori.archivetune.ui.screens.charts.ChartsViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChartsScreen(
     navController: NavController,
@@ -139,40 +136,47 @@ fun ChartsScreen(
             }
         }
 
-    Scaffold(
-        containerColor = Color.Transparent,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.charts)) },
-                navigationIcon = {
-                    IconButton(
-                        onClick = { navController.navigateUp() },
-                        onLongClick = { navController.backToMain() },
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.arrow_back),
-                            contentDescription = null,
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+    val collapseProgressState = rememberCollapseProgress(lazyListState)
+
+    YumaCollapsingScaffold(
+        title = stringResource(R.string.charts),
+        onBack = navController::navigateUp,
+        onBackLongClick = navController::backToMain,
+        progressProvider = { collapseProgressState.value },
+    ) { headerPadding ->
+        val insetsPadding =
+            LocalPlayerAwareWindowInsets.current
+                .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                .asPaddingValues()
+        val layoutDirection = LocalLayoutDirection.current
+        val combinedPadding =
+            PaddingValues(
+                start = insetsPadding.calculateStartPadding(layoutDirection),
+                top = headerPadding.calculateTopPadding(),
+                end = insetsPadding.calculateEndPadding(layoutDirection),
+                bottom = insetsPadding.calculateBottomPadding(),
             )
-        },
-    ) { paddingValues ->
+
         Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
+            modifier = Modifier.fillMaxSize(),
         ) {
             when (val state = uiState) {
                 ChartsUiState.Loading -> {
-                    ChartsShimmer(modifier = Modifier.fillMaxSize())
+                    ChartsShimmer(
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .padding(combinedPadding),
+                    )
                 }
 
                 ChartsUiState.Empty -> {
                     Column(
-                        modifier = Modifier.fillMaxSize().padding(32.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .padding(combinedPadding)
+                                .padding(32.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
@@ -191,7 +195,11 @@ fun ChartsScreen(
 
                 is ChartsUiState.Error -> {
                     Column(
-                        modifier = Modifier.fillMaxSize().padding(32.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .padding(combinedPadding)
+                                .padding(32.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
@@ -212,10 +220,7 @@ fun ChartsScreen(
                     val page = state.page
                     LazyColumn(
                         state = lazyListState,
-                        contentPadding =
-                            LocalPlayerAwareWindowInsets.current
-                                .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
-                                .asPaddingValues(),
+                        contentPadding = combinedPadding,
                     ) {
                         chartsSongSections(
                             sections = page.sections.filter { it.title != TOP_MUSIC_VIDEOS_SECTION_TITLE },
