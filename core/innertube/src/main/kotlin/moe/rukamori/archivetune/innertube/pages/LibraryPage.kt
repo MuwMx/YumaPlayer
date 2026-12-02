@@ -18,6 +18,7 @@ import moe.rukamori.archivetune.innertube.models.YTItem
 data class LibraryPage(
     val items: List<YTItem>,
     val continuation: String?,
+    val isComplete: Boolean = true,
 ) {
     companion object {
         fun fromMusicTwoRowItemRenderer(renderer: MusicTwoRowItemRenderer): YTItem? {

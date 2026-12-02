@@ -23,6 +23,8 @@ import moe.rukamori.archivetune.db.entities.ArtistEntity
 import moe.rukamori.archivetune.db.entities.Playlist
 import moe.rukamori.archivetune.db.entities.PlaylistEntity
 import moe.rukamori.archivetune.db.entities.PlaylistSongMap
+import moe.rukamori.archivetune.db.entities.Song
+import moe.rukamori.archivetune.db.entities.SongEntity
 import moe.rukamori.archivetune.innertube.YouTube
 import moe.rukamori.archivetune.innertube.models.AlbumItem
 import moe.rukamori.archivetune.innertube.models.ArtistItem
@@ -154,7 +156,10 @@ class YtmSync
                     copies.reduce(::preferredPlaylistCopy)
                 }
 
-        suspend fun syncLikedSongs(authoritative: Boolean = false) =
+        suspend fun syncLikedSongs(
+            authoritative: Boolean = false,
+            onFirstPageCommitted: (() -> Unit)? = null,
+        ) =
             coroutineScope {
                 if (!state.isLoggedIn()) {
                     Timber.w("Skipping syncLikedSongs - user not logged in")
@@ -165,74 +170,262 @@ class YtmSync
                     return@coroutineScope
                 }
                 val gen = state.syncGeneration.get()
-                YouTube
-                    .playlist("LM")
-                    .completed()
-                    .onSuccess { page ->
-                        if (!state.isSyncStillEnabled(gen)) return@onSuccess
-                        val remoteSongs = page.songs.orEmpty()
-                        if (remoteSongs.isEmpty() && !authoritative) {
-                            Timber.w("syncLikedSongs: Remote playlist is empty")
-                            return@onSuccess
-                        }
-                        val remoteIds = remoteSongs.map { it.id }.toSet()
-                        val localLikedSongs = state.database.likedSongsByNameAsc(LikeSource.YTM).first()
-                        if (!state.isSyncStillEnabled(gen)) return@onSuccess
-                        val localLikedIds = localLikedSongs.map { it.id }.toSet()
+                val firstPage =
+                    YouTube
+                        .playlist("LM")
+                        .onFailure { e -> Timber.e(e, "syncLikedSongs: Failed to sync liked songs") }
+                        .getOrNull()
+                        ?: return@coroutineScope
+                if (!state.isSyncStillEnabled(gen)) return@coroutineScope
 
-                        val staleLikedSongs =
-                            if (authoritative) {
-                                localLikedSongs
-                                    .asSequence()
-                                    .map { it.song }
-                                    .filterNot { it.isLocal }
-                                    .filterNot { it.id in remoteIds }
-                                    .filterNot { state.hasRecentYtmLikeMutation(it.id) }
-                                    .map { it.copy(liked = it.likedSpotify, likedYtm = false, likedDate = if (it.likedSpotify) it.likedDate else null) }
-                                    .toList()
+                val firstPageSongs = firstPage.songs.orEmpty().distinctBy { it.id }
+                val initialContinuation =
+                    firstPage.songsContinuation?.takeIf { it.isNotBlank() }
+                        ?: firstPage.continuation?.takeIf { it.isNotBlank() }
+
+                if (firstPageSongs.isEmpty() && initialContinuation == null && !authoritative) {
+                    Timber.w("syncLikedSongs: Remote playlist is empty")
+                    onFirstPageCommitted?.invoke()
+                    return@coroutineScope
+                }
+
+                if (firstPageSongs.isNotEmpty()) {
+                    val localBeforePage1 = state.database.likedSongsByNameAsc(LikeSource.YTM).first()
+                    if (!state.isSyncStillEnabled(gen)) return@coroutineScope
+                    val localByIdBeforePage1 = localBeforePage1.associateBy { it.id }
+                    if (!isFirstPageAlreadyAtTop(firstPageSongs, localBeforePage1, localByIdBeforePage1)) {
+                        val firstPageIds = firstPageSongs.mapTo(HashSet(firstPageSongs.size)) { it.id }
+                        val maxOtherLikedDate =
+                            localBeforePage1
+                                .asSequence()
+                                .map { it.song }
+                                .filterNot { it.isLocal }
+                                .filterNot { it.id in firstPageIds }
+                                .filterNot { state.hasRecentYtmLikeMutation(it.id) }
+                                .mapNotNull { it.likedDate }
+                                .maxOrNull()
+                        val now = LocalDateTime.now()
+                        val minRequiredBase = maxOtherLikedDate?.plusSeconds(firstPageSongs.size.toLong())
+                        val firstPageBase =
+                            if (minRequiredBase != null && minRequiredBase.isAfter(now)) {
+                                minRequiredBase
                             } else {
-                                emptyList()
+                                now
                             }
-
-                        val newRemoteSongs = remoteSongs.filter {
-                            it.id !in localLikedIds && !state.hasRecentYtmLikeMutation(it.id)
-                        }
-
-                        if (staleLikedSongs.isEmpty() && newRemoteSongs.isEmpty()) {
-                            Timber.d("syncLikedSongs: No changes detected (stale: 0, new: 0), skipping database writes")
-                            return@onSuccess
-                        }
-
-                        val baseTimestamp = LocalDateTime.now()
-                        val newSongIds = newRemoteSongs.map { it.id }
-                        val dbSongsById =
-                            if (newSongIds.isNotEmpty()) {
-                                newSongIds.chunked(500).flatMap { state.database.getSongsByIds(it) }.associateBy { it.id }
-                            } else {
-                                emptyMap()
-                            }
-
-                        state.dbWriteSemaphore.withPermit {
-                            if (!state.isSyncStillEnabled(gen)) return@withPermit
-                            state.database.withTransaction {
-                                if (!state.isSyncStillEnabled(gen)) return@withTransaction
-                                staleLikedSongs.forEach { update(it) }
-                                newRemoteSongs.forEachIndexed { innerIndex, song ->
-                                    val timestamp = likedSongTimestamp(baseTimestamp, innerIndex)
-                                    val dbSong = dbSongsById[song.id]
-                                    if (dbSong == null) {
-                                        insert(song.toMediaMetadata()) { it.copy(liked = true, likedYtm = true, likedDate = timestamp) }
-                                    } else {
-                                        val finalTimestamp = dbSong.song.likedDate ?: timestamp
-                                        update(dbSong.song.copy(liked = true, likedYtm = true, likedDate = finalTimestamp))
-                                    }
-                                }
-                            }
-                        }
-                    }.onFailure { e ->
-                        Timber.e(e, "syncLikedSongs: Failed to sync liked songs")
+                        val firstPageUpserts =
+                            buildLikedSongUpserts(
+                                orderedRemoteSongs = firstPageSongs,
+                                baseTimestamp = firstPageBase,
+                            )
+                        commitLikedSongsBatch(
+                            gen = gen,
+                            songsToUpsert = firstPageUpserts,
+                            staleLikedSongs = emptyList(),
+                        )
                     }
+                }
+                onFirstPageCommitted?.invoke()
+
+                val allRemoteSongs = firstPageSongs.toMutableList()
+                var continuation = initialContinuation
+                val seenContinuations = mutableSetOf<String>()
+                var requestCount = 0
+                var consecutiveEmptyResponses = 0
+                var paginationComplete = true
+
+                while (continuation != null && requestCount < LIKED_PLAYLIST_MAX_CONTINUATIONS) {
+                    if (!state.isSyncStillEnabled(gen)) return@coroutineScope
+                    if (!seenContinuations.add(continuation)) {
+                        paginationComplete = false
+                        break
+                    }
+                    requestCount++
+
+                    val continuationPage =
+                        YouTube
+                            .playlistContinuation(continuation, firstPage.playlist.id)
+                            .onFailure { e ->
+                                Timber.e(e, "syncLikedSongs: Failed to fetch continuation page")
+                            }.getOrNull()
+                    if (continuationPage == null) {
+                        paginationComplete = false
+                        break
+                    }
+                    if (!state.isSyncStillEnabled(gen)) return@coroutineScope
+
+                    if (continuationPage.songs.isEmpty()) {
+                        consecutiveEmptyResponses++
+                        if (consecutiveEmptyResponses >= 2) {
+                            paginationComplete = false
+                            break
+                        }
+                    } else {
+                        consecutiveEmptyResponses = 0
+                        allRemoteSongs += continuationPage.songs
+                    }
+
+                    continuation = continuationPage.continuation?.takeIf { it.isNotBlank() }
+                }
+                if (continuation != null) {
+                    paginationComplete = false
+                }
+
+                val remoteSongs = allRemoteSongs.distinctBy { it.id }
+                if (remoteSongs.isEmpty() && !authoritative) {
+                    Timber.w("syncLikedSongs: Remote playlist is empty")
+                    return@coroutineScope
+                }
+
+                val advertisedCount =
+                    firstPage.playlist.songCountText
+                        ?.filter { it.isDigit() }
+                        ?.toIntOrNull()
+                val matchesAdvertisedCount = advertisedCount == null || remoteSongs.size >= advertisedCount
+                val isComplete = paginationComplete && matchesAdvertisedCount
+                if (!isComplete) {
+                    Timber.w(
+                        "syncLikedSongs: Incomplete pagination (fetched=%d, advertised=%s, paginationComplete=%s); preserving local liked songs",
+                        remoteSongs.size,
+                        advertisedCount?.toString() ?: "unknown",
+                        paginationComplete,
+                    )
+                }
+
+                val remoteIds = remoteSongs.mapTo(HashSet(remoteSongs.size)) { it.id }
+                val localLikedSongs = state.database.likedSongsByNameAsc(LikeSource.YTM).first()
+                if (!state.isSyncStillEnabled(gen)) return@coroutineScope
+                val localLikedById = localLikedSongs.associateBy { it.id }
+
+                val staleLikedSongs =
+                    if (authoritative && isComplete) {
+                        localLikedSongs
+                            .asSequence()
+                            .map { it.song }
+                            .filterNot { it.isLocal }
+                            .filterNot { it.id in remoteIds }
+                            .filterNot { state.hasRecentYtmLikeMutation(it.id) }
+                            .map {
+                                it.copy(
+                                    liked = it.likedSpotify,
+                                    likedYtm = false,
+                                    likedDate = if (it.likedSpotify) it.likedDate else null,
+                                )
+                            }.toList()
+                    } else {
+                        emptyList()
+                    }
+
+                if (isLikedOrderAndMembershipSynced(remoteSongs, localLikedById, staleLikedSongs.size)) {
+                    Timber.d("syncLikedSongs: Membership and order match, skipping database writes")
+                    return@coroutineScope
+                }
+
+                val baseTimestamp = LocalDateTime.now()
+                val songsToUpsert =
+                    buildLikedSongUpserts(
+                        orderedRemoteSongs = remoteSongs,
+                        baseTimestamp = baseTimestamp,
+                    )
+                commitLikedSongsBatch(
+                    gen = gen,
+                    songsToUpsert = songsToUpsert,
+                    staleLikedSongs = staleLikedSongs,
+                )
             }
+
+        private fun isFirstPageAlreadyAtTop(
+            firstPageSongs: List<SongItem>,
+            localLikedSongs: List<Song>,
+            localLikedById: Map<String, Song>,
+        ): Boolean {
+            if (!isLikedOrderAndMembershipSynced(firstPageSongs, localLikedById, staleCount = 0)) {
+                return false
+            }
+            val firstPageIds = firstPageSongs.mapTo(HashSet(firstPageSongs.size)) { it.id }
+            val minFirstPageDate =
+                firstPageSongs
+                    .asSequence()
+                    .filterNot { state.hasRecentYtmLikeMutation(it.id) }
+                    .mapNotNull { localLikedById[it.id]?.song?.likedDate }
+                    .minOrNull()
+                    ?: return true
+            val maxOtherDate =
+                localLikedSongs
+                    .asSequence()
+                    .map { it.song }
+                    .filterNot { it.isLocal }
+                    .filterNot { it.id in firstPageIds }
+                    .filterNot { state.hasRecentYtmLikeMutation(it.id) }
+                    .mapNotNull { it.likedDate }
+                    .maxOrNull()
+                    ?: return true
+            return minFirstPageDate.isAfter(maxOtherDate)
+        }
+
+        private fun isLikedOrderAndMembershipSynced(
+            orderedRemoteSongs: List<SongItem>,
+            localLikedById: Map<String, Song>,
+            staleCount: Int,
+        ): Boolean {
+            if (staleCount > 0) return false
+            var prevTimestamp: LocalDateTime? = null
+            for (song in orderedRemoteSongs) {
+                if (state.hasRecentYtmLikeMutation(song.id)) continue
+                val local = localLikedById[song.id]?.song ?: return false
+                if (!local.liked || !local.likedYtm) return false
+                val likedDate = local.likedDate ?: return false
+                if (prevTimestamp != null && !prevTimestamp.isAfter(likedDate)) {
+                    return false
+                }
+                prevTimestamp = likedDate
+            }
+            return true
+        }
+
+        private fun buildLikedSongUpserts(
+            orderedRemoteSongs: List<SongItem>,
+            baseTimestamp: LocalDateTime,
+        ): List<Pair<SongItem, LocalDateTime>> =
+            buildList(orderedRemoteSongs.size) {
+                orderedRemoteSongs.forEachIndexed { index, song ->
+                    if (!state.hasRecentYtmLikeMutation(song.id)) {
+                        add(song to likedSongTimestamp(baseTimestamp, index))
+                    }
+                }
+            }
+
+        private suspend fun commitLikedSongsBatch(
+            gen: Long,
+            songsToUpsert: List<Pair<SongItem, LocalDateTime>>,
+            staleLikedSongs: List<SongEntity>,
+        ) {
+            if (songsToUpsert.isEmpty() && staleLikedSongs.isEmpty()) return
+            val songIds = songsToUpsert.map { it.first.id }
+            val dbSongsById =
+                if (songIds.isNotEmpty()) {
+                    songIds.chunked(500).flatMap { state.database.getSongsByIds(it) }.associateBy { it.id }
+                } else {
+                    emptyMap()
+                }
+
+            state.dbWriteSemaphore.withPermit {
+                if (!state.isSyncStillEnabled(gen)) return@withPermit
+                state.database.withTransaction {
+                    if (!state.isSyncStillEnabled(gen)) return@withTransaction
+                    staleLikedSongs.forEach { update(it) }
+                    songsToUpsert.forEach { (song, timestamp) ->
+                        val dbSong = dbSongsById[song.id]
+                        if (dbSong == null) {
+                            insert(song.toMediaMetadata()) {
+                                it.copy(liked = true, likedYtm = true, likedDate = timestamp)
+                            }
+                        } else if (!dbSong.song.liked || !dbSong.song.likedYtm || dbSong.song.likedDate != timestamp) {
+                            update(dbSong.song.copy(liked = true, likedYtm = true, likedDate = timestamp))
+                        }
+                    }
+                }
+            }
+        }
 
         suspend fun syncLibrarySongs(authoritative: Boolean = false) =
             coroutineScope {
@@ -260,12 +453,17 @@ class YtmSync
 
                         if (!state.isSyncStillEnabled(gen)) return@onSuccess
                         val staleLibrarySongs =
-                            localSongs
-                                .asSequence()
-                                .filter { !authoritative || !it.song.isLocal }
-                                .filterNot { it.id in remoteIds }
-                                .map { it.song.copy(inLibrary = null) }
-                                .toList()
+                            if (page.isComplete) {
+                                localSongs
+                                    .asSequence()
+                                    .filter { !authoritative || !it.song.isLocal }
+                                    .filterNot { it.id in remoteIds }
+                                    .map { it.song.copy(inLibrary = null) }
+                                    .toList()
+                            } else {
+                                Timber.w("syncLibrarySongs: Incomplete pagination (fetched=%d); skipping inLibrary=null cleanup", remoteSongs.size)
+                                emptyList()
+                            }
                         if (staleLibrarySongs.isNotEmpty()) {
                             state.dbWriteSemaphore.withPermit {
                                 state.database.withTransaction {
@@ -696,6 +894,14 @@ class YtmSync
                     return@coroutineScope
                 }
             if (!state.isSyncStillEnabled(gen)) return@coroutineScope
+            if (!page.isComplete) {
+                Timber.w(
+                    "syncPlaylist: Incomplete pagination for browseId=%s (fetched=%d); skipping playlist overwrite",
+                    browseId,
+                    page.songs.size,
+                )
+                return@coroutineScope
+            }
             val songs =
                 page.songs
                     .orEmpty()
@@ -778,3 +984,5 @@ class YtmSync
             }
         }
     }
+
+private const val LIKED_PLAYLIST_MAX_CONTINUATIONS = 500

@@ -33,8 +33,14 @@ class SyncUtils
             syncLikes.likeSongs(songs, source)
         }
 
-        suspend fun syncLikedSongs(authoritative: Boolean = false) {
-            ytmSync.syncLikedSongs(authoritative)
+        suspend fun syncLikedSongs(
+            authoritative: Boolean = false,
+            onFirstPageCommitted: (() -> Unit)? = null,
+        ) {
+            ytmSync.syncLikedSongs(
+                authoritative = authoritative,
+                onFirstPageCommitted = onFirstPageCommitted,
+            )
         }
 
         suspend fun syncLibrarySongs(authoritative: Boolean = false) = ytmSync.syncLibrarySongs(authoritative)

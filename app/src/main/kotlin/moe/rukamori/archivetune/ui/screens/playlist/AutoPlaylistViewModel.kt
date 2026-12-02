@@ -153,7 +153,9 @@ class AutoPlaylistViewModel
                 try {
                     when (playlist) {
                         "liked" -> {
-                            syncUtils.syncLikedSongs()
+                            syncUtils.syncLikedSongs(
+                                onFirstPageCommitted = { _isRefreshing.value = false },
+                            )
                         }
                         else -> Unit
                     }

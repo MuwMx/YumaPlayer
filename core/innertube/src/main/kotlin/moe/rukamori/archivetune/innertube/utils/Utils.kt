@@ -37,19 +37,28 @@ internal suspend fun completePlaylistPage(
     var requestCount = 0
     val maxRequests = 500
     var consecutiveEmptyResponses = 0
+    var isComplete = true
 
     while (continuation != null && requestCount < maxRequests) {
         if (continuation in seenContinuations) {
+            isComplete = false
             break
         }
         seenContinuations.add(continuation)
         requestCount++
 
-        val continuationPage = fetchContinuationPage(continuation) ?: break
+        val continuationPage = fetchContinuationPage(continuation)
+        if (continuationPage == null) {
+            isComplete = false
+            break
+        }
 
         if (continuationPage.songs.isEmpty()) {
             consecutiveEmptyResponses++
-            if (consecutiveEmptyResponses >= 2) break
+            if (consecutiveEmptyResponses >= 2) {
+                isComplete = false
+                break
+            }
         } else {
             consecutiveEmptyResponses = 0
             songs += continuationPage.songs
@@ -57,11 +66,15 @@ internal suspend fun completePlaylistPage(
 
         continuation = continuationPage.continuation.normalizedContinuation()
     }
+    if (continuation != null) {
+        isComplete = false
+    }
 
     return page.copy(
         songs = songs,
         songsContinuation = null,
         continuation = null,
+        isComplete = isComplete,
     )
 }
 
@@ -75,19 +88,28 @@ suspend fun Result<LibraryPage>.completed(): Result<LibraryPage> =
         var requestCount = 0
         val maxRequests = LIBRARY_COMPLETION_MAX_REQUESTS
         var consecutiveEmptyResponses = 0
+        var isComplete = true
 
         while (continuation != null && requestCount < maxRequests) {
             if (continuation in seenContinuations) {
+                isComplete = false
                 break
             }
             seenContinuations.add(continuation)
             requestCount++
 
-            val continuationPage = YouTube.libraryContinuation(continuation).getOrNull() ?: break
+            val continuationPage = YouTube.libraryContinuation(continuation).getOrNull()
+            if (continuationPage == null) {
+                isComplete = false
+                break
+            }
 
             if (continuationPage.items.isEmpty()) {
                 consecutiveEmptyResponses++
-                if (consecutiveEmptyResponses >= 2) break
+                if (consecutiveEmptyResponses >= 2) {
+                    isComplete = false
+                    break
+                }
             } else {
                 consecutiveEmptyResponses = 0
                 items += continuationPage.items
@@ -95,9 +117,13 @@ suspend fun Result<LibraryPage>.completed(): Result<LibraryPage> =
 
             continuation = continuationPage.continuation
         }
+        if (continuation != null) {
+            isComplete = false
+        }
         LibraryPage(
             items = items,
             continuation = null,
+            isComplete = isComplete,
         )
     }
 

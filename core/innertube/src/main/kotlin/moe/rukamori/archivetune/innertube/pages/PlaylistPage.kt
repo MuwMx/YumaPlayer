@@ -23,6 +23,7 @@ data class PlaylistPage(
     val songs: List<SongItem>,
     val songsContinuation: String?,
     val continuation: String?,
+    val isComplete: Boolean = true,
 ) {
     companion object {
         fun fromMusicResponsiveListItemRenderer(

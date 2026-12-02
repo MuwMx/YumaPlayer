@@ -49,6 +49,7 @@ import moe.rukamori.archivetune.constants.DisableBlurKey
 import moe.rukamori.archivetune.constants.YtmSyncKey
 import moe.rukamori.archivetune.extensions.toMediaItem
 import moe.rukamori.archivetune.playback.queues.ListQueue
+import moe.rukamori.archivetune.ui.component.ExpressivePullToRefreshBox
 import moe.rukamori.archivetune.ui.component.ImmersiveArtworkTokens
 import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.ProvideArtworkSurface
@@ -69,8 +70,10 @@ import moe.rukamori.archivetune.ui.screens.playlist.auto.rememberAutoPlaylistDow
 import moe.rukamori.archivetune.ui.screens.playlist.auto.rememberAutoPlaylistSearchState
 import moe.rukamori.archivetune.ui.utils.HeaderDownloadItem
 import moe.rukamori.archivetune.ui.utils.HeaderDownloadState
+import moe.rukamori.archivetune.ui.utils.activeDownloadIds
 import moe.rukamori.archivetune.ui.utils.backToMain
 import moe.rukamori.archivetune.ui.utils.sendAddMissingDownloads
+import moe.rukamori.archivetune.ui.utils.sendRemoveDownloads
 import moe.rukamori.archivetune.utils.rememberEnumPreference
 import moe.rukamori.archivetune.utils.rememberPreference
 import moe.rukamori.archivetune.ui.screens.downloads.DownloadLibraryScreen
@@ -99,6 +102,7 @@ fun AutoPlaylistScreen(
         if (viewModel.playlist == "liked") stringResource(R.string.liked) else stringResource(R.string.offline)
 
     val songsState by viewModel.likedSongs.collectAsStateWithLifecycle()
+    val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val isLoading = songsState == null
     val songs = songsState.orEmpty()
 
@@ -193,7 +197,9 @@ fun AutoPlaylistScreen(
     val fallbackCover = remember(viewModel.playlist) { containerTransformCover("playlist-${viewModel.playlist}") }
     val artworkBackground = rememberArtworkBackground(firstSongThumbnail ?: fallbackCover)
 
-    Box(
+    ExpressivePullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = viewModel::refresh,
         modifier =
             Modifier
                 .fillMaxSize()
@@ -217,17 +223,29 @@ fun AutoPlaylistScreen(
                         globalProgress = (downloadUiState.globalDownloadState as? HeaderDownloadState.Partial)?.progress,
                         globalPaused = downloadUiState.globalPaused,
                         onDownloadToggle = {
-                            sendAddMissingDownloads(
-                                context = context,
-                                songs =
-                                    songs.map {
-                                        HeaderDownloadItem(
-                                            id = it.song.id,
-                                            title = it.song.title,
-                                        )
-                                    },
-                                downloads = downloadUiState.downloads,
-                            )
+                            val activeIds =
+                                activeDownloadIds(
+                                    songs.map { it.song.id },
+                                    downloadUiState.downloads,
+                                )
+                            if (activeIds.isNotEmpty()) {
+                                sendRemoveDownloads(
+                                    context = context,
+                                    songIds = activeIds,
+                                )
+                            } else {
+                                sendAddMissingDownloads(
+                                    context = context,
+                                    songs =
+                                        songs.map {
+                                            HeaderDownloadItem(
+                                                id = it.song.id,
+                                                title = it.song.title,
+                                            )
+                                        },
+                                    downloads = downloadUiState.downloads,
+                                )
+                            }
                         },
                         onRemoveConfirm = {
                             downloadUiState.showRemoveDownloadDialog = true
