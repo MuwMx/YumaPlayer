@@ -1589,6 +1589,7 @@ class MusicService :
             runCatching { incoming.setShuffleOrder(outgoing.shuffleOrder) }
 
             localPlayer = incoming
+            reconcileAudioEffectSession()
             publishStreamTelemetry(incoming)
             playerEngineHolder.dualForwardingPlayer.attachPlayer(incoming)
 

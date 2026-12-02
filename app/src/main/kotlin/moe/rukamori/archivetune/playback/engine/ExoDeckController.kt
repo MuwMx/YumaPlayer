@@ -23,8 +23,9 @@ import moe.rukamori.archivetune.extensions.setOffloadEnabled
 import moe.rukamori.archivetune.playback.MusicService
 import moe.rukamori.archivetune.playback.PlaybackConstants
 import moe.rukamori.archivetune.playback.audio.applyEffectiveVolumeImmediately
-import moe.rukamori.archivetune.playback.createSecondaryCrossfadePlayer
 import moe.rukamori.archivetune.playback.audio.isPlayerInitialized
+import moe.rukamori.archivetune.playback.audio.reconcileAudioEffectSession
+import moe.rukamori.archivetune.playback.createSecondaryCrossfadePlayer
 import timber.log.Timber
 
 class ExoDeckController(
@@ -197,6 +198,7 @@ class ExoDeckController(
         dualPlayerRoleHolder.reset()
 
         service.localPlayer = incomingPlayer
+        service.reconcileAudioEffectSession()
         service.publishStreamTelemetry(incomingPlayer)
 
         dualForwardingPlayer.attachPlayer(incomingPlayer)
