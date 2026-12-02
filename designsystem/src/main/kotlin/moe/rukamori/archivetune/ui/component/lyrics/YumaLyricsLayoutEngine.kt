@@ -170,6 +170,7 @@ internal fun layoutTokenBoxes(
     lineIsRtl: Boolean,
     longGroupMaxChars: Int,
     singleLine: Boolean = false,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
 ): Pair<List<FlowBoxOutput>, Float> {
     val grouped = ArrayList<GroupOrSpace>()
     for (item in items) {
@@ -206,7 +207,7 @@ internal fun layoutTokenBoxes(
                 pendingSpace = false
 
                 val breakable = isLongGroup || groupWidth > maxWidth
-                if (!singleLine && curX > 0f && curX + sp + groupWidth > maxWidth && !breakable) {
+                if (curRow + 1 < maxLines && curX > 0f && curX + sp + groupWidth > maxWidth && !breakable) {
                     curRow++
                     curX = 0f
                     rows.add(placed.size to 0f)
@@ -216,7 +217,7 @@ internal fun layoutTokenBoxes(
 
                 val gi = groupCounter++
                 for (box in entry.entries) {
-                    if (!singleLine && breakable && curX > 0f && curX + box.width > maxWidth) {
+                    if (curRow + 1 < maxLines && breakable && curX > 0f && curX + box.width > maxWidth) {
                         curRow++
                         curX = 0f
                         rows.add(placed.size to 0f)
@@ -309,6 +310,7 @@ internal fun prepareLyricsLine(
     density: Density,
     layoutDirection: LayoutDirection,
     singleLine: Boolean = false,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
 ): PreparedLyricsLine {
     val tokens = style.tokens
     val timing = tokens.timing
@@ -472,6 +474,7 @@ internal fun prepareLyricsLine(
             lineIsRtl = lineRtl,
             longGroupMaxChars = visual.longGroupMaxChars,
             singleLine = singleLine,
+            maxLines = maxLines,
         )
 
         val minOutX = outputs.minOfOrNull { it.x } ?: 0f

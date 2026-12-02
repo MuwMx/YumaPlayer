@@ -89,6 +89,7 @@ fun YumaKaraokeSingleLine(
     style: YumaLyricsStyle = YumaLyricsStyle(),
     lineAlphaProvider: () -> Float = { 1f },
     animFrameProvider: () -> Long = { 0L },
+    maxLines: Int = 2,
 ) {
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
@@ -101,6 +102,7 @@ fun YumaKaraokeSingleLine(
             maxWidthPx,
             style,
             layoutDirection,
+            maxLines,
         ) {
             prepareLyricsLine(
                 line = line,
@@ -112,6 +114,7 @@ fun YumaKaraokeSingleLine(
                 density = density,
                 layoutDirection = layoutDirection,
                 singleLine = true,
+                maxLines = maxLines,
             )
         }
         val isOverflowing = prepared.measuredWidthPx > maxWidthPx
