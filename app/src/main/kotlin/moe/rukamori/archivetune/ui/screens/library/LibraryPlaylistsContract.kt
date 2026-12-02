@@ -8,7 +8,6 @@ package moe.rukamori.archivetune.ui.screens.library
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.constants.PlaylistEditLockKey
 import moe.rukamori.archivetune.constants.PlaylistSortDescendingKey
 import moe.rukamori.archivetune.constants.PlaylistSortType
 import moe.rukamori.archivetune.constants.PlaylistSortTypeKey
@@ -23,7 +22,6 @@ internal const val CONTENT_TYPE_PLAYLIST_LIST = "playlist_list"
 
 val LibraryPlaylistSortTypeKey = PlaylistSortTypeKey
 val LibraryPlaylistSortDescendingKey = PlaylistSortDescendingKey
-val LibraryPlaylistEditLockKey = PlaylistEditLockKey
 val LibraryPlaylistPureBlackKey = PureBlackKey
 
 @Immutable
