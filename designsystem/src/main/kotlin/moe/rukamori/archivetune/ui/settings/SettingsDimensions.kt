@@ -195,6 +195,13 @@ object SettingsDimensions {
     val LibraryTabHeight = 44.dp
     val LibraryTabPaddingH = 18.dp
     val LibraryItemGap = 6.dp
+
+    // -- YumaChip (YDS) ----------------------------------------------------
+    val YumaChipHeight = 36.dp
+    val YumaChipUnselectedCornerRadius = 18.dp
+    val YumaChipSelectedCornerRadius = 12.dp
+    val YumaChipPaddingH = 14.dp
+    val YumaChipIconSpacing = 6.dp
 }
 
 object SettingsAnimations {
@@ -205,6 +212,9 @@ object SettingsAnimations {
 
     val ResizeDampingRatio = 0.8f
     val ResizeStiffness = Spring.StiffnessMedium
+
+    val ChipMorphDampingRatio = 0.62f
+    val ChipMorphStiffness = 320f
 
     @Composable
     fun <T> pressSpring(): FiniteAnimationSpec<T> =

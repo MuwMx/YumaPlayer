@@ -12,7 +12,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -47,10 +46,10 @@ import moe.rukamori.archivetune.db.entities.PlaylistSong
 import moe.rukamori.archivetune.db.entities.Song
 import moe.rukamori.archivetune.ui.component.IconButton
 import moe.rukamori.archivetune.ui.component.MenuState
-import moe.rukamori.archivetune.ui.component.SongListItem
 import moe.rukamori.archivetune.ui.component.YumaSortHeader
 import moe.rukamori.archivetune.ui.component.YumaEmptyState
 import moe.rukamori.archivetune.ui.component.YumaMood
+import moe.rukamori.archivetune.ui.component.YumaTrackRow
 import moe.rukamori.archivetune.ui.menu.SongMenu
 import moe.rukamori.archivetune.ui.utils.formatCompactCount
 import sh.calvin.reorderable.ReorderableItem
@@ -197,50 +196,47 @@ fun LazyItemScope.LocalPlaylistSongItem(
         }
 
         val content: @Composable () -> Unit = {
-            SongListItem(
+            YumaTrackRow(
                 song = song.song,
+                onClick = onClick,
+                onLongClick = onLongClick,
+                onMenuClick = {
+                    menuState.show {
+                        SongMenu(
+                            originalSong = song.song,
+                            playlistSong = if (!selection) song else null,
+                            playlistBrowseId = playlistBrowseId,
+                            navController = navController,
+                            onDismiss = menuState::dismiss,
+                        )
+                    }
+                },
                 viewCountText = viewCountText,
                 isActive = isActive,
                 isPlaying = isPlaying,
                 showInLibraryIcon = true,
+                isLiked = song.song.song.liked,
                 onToggleLike = onToggleLike,
-                trailingContent = {
-                    IconButton(
-                        onClick = {
-                            menuState.show {
-                                SongMenu(
-                                    originalSong = song.song,
-                                    playlistSong = if (!selection) song else null,
-                                    playlistBrowseId = playlistBrowseId,
-                                    navController = navController,
-                                    onDismiss = menuState::dismiss,
+                trailingContent =
+                    if (showDragHandle) {
+                        {
+                            IconButton(
+                                onClick = { },
+                                onLongClick = {},
+                                modifier =
+                                    Modifier
+                                        .draggableHandle()
+                                        .graphicsLayer { alpha = 0.99f },
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.drag_handle),
+                                    contentDescription = null,
                                 )
                             }
-                        },
-                        onLongClick = {},
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.more_vert),
-                            contentDescription = null,
-                        )
-                    }
-
-                    if (showDragHandle) {
-                        IconButton(
-                            onClick = { },
-                            onLongClick = {},
-                            modifier =
-                                Modifier
-                                    .draggableHandle()
-                                    .graphicsLayer { alpha = 0.99f },
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.drag_handle),
-                                contentDescription = null,
-                            )
                         }
-                    }
-                },
+                    } else {
+                        null
+                    },
                 isSelected = isSelected,
                 modifier =
                     Modifier
@@ -251,11 +247,7 @@ fun LazyItemScope.LocalPlaylistSongItem(
                             compositingStrategy =
                                 if (isDragging) CompositingStrategy.Offscreen
                                 else CompositingStrategy.Auto
-                        }
-                        .combinedClickable(
-                            onClick = onClick,
-                            onLongClick = onLongClick,
-                        ),
+                        },
             )
         }
 

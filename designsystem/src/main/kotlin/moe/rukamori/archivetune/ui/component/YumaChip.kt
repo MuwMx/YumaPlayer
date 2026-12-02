@@ -24,8 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.LocalAnimationsDisabled
+import moe.rukamori.archivetune.ui.settings.SettingsAnimations
+import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
 import moe.rukamori.archivetune.ui.theme.ThemePreviews
 import moe.rukamori.archivetune.ui.theme.yumaClickable
@@ -41,39 +43,51 @@ fun YumaChip(
 ) {
     val animationsDisabled = LocalAnimationsDisabled.current
     val cornerRadius by animateDpAsState(
-        targetValue = if (selected) 12.dp else 18.dp,
+        targetValue = if (selected) {
+            SettingsDimensions.YumaChipSelectedCornerRadius
+        } else {
+            SettingsDimensions.YumaChipUnselectedCornerRadius
+        },
         animationSpec = if (animationsDisabled) {
             snap()
         } else {
-            spring(dampingRatio = 0.62f, stiffness = 320f)
+            spring(
+                dampingRatio = SettingsAnimations.ChipMorphDampingRatio,
+                stiffness = SettingsAnimations.ChipMorphStiffness,
+            )
         },
         label = "yumaChipCornerRadius",
     )
     val shape = RoundedCornerShape(cornerRadius)
 
+    val yumaColors = LocalYumaColors.current
     val contentColor = if (selected) {
-        MaterialTheme.colorScheme.onPrimary
+        yumaColors.chipSelectedContent
     } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
+        yumaColors.chipUnselectedContent
     }
 
     val containerModifier = modifier
-        .height(36.dp)
+        .height(SettingsDimensions.YumaChipHeight)
         .yumaClickable(onClick = onClick)
         .let { clickableModifier ->
             if (selected) {
                 clickableModifier
                     .clip(shape)
-                    .background(MaterialTheme.colorScheme.primary, shape)
+                    .background(yumaColors.chipSelectedBackground, shape)
             } else {
-                clickableModifier.yumaGlassCard(shape = shape)
+                clickableModifier.yumaGlassCard(
+                    shape = shape,
+                    backgroundColor = yumaColors.chipUnselectedBackground,
+                    borderColor = yumaColors.chipUnselectedBorder,
+                )
             }
         }
 
     Row(
-        modifier = containerModifier.padding(horizontal = 14.dp),
+        modifier = containerModifier.padding(horizontal = SettingsDimensions.YumaChipPaddingH),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.YumaChipIconSpacing),
     ) {
         if (leadingIcon != null) {
             CompositionLocalProvider(LocalContentColor provides contentColor) {
@@ -97,8 +111,8 @@ fun YumaChip(
 private fun YumaChipPreview() {
     TestThemeWrapper {
         Row(
-            modifier = Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(SettingsDimensions.ScreenHorizontalPadding),
+            horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.YumaCategorySpacing),
         ) {
             YumaChip(
                 label = "Playlists",

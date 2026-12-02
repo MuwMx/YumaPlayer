@@ -94,6 +94,7 @@ import moe.rukamori.archivetune.ui.utils.backToMain
 import moe.rukamori.archivetune.ui.utils.headerDownloadState
 import moe.rukamori.archivetune.ui.utils.sendAddMissingDownloads
 import moe.rukamori.archivetune.ui.utils.sendRemoveDownloads
+import moe.rukamori.archivetune.utils.LikeSourceResolver
 import sh.calvin.reorderable.ReorderableLazyListState
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import java.time.LocalDateTime
@@ -567,9 +568,19 @@ fun LazyListScope.localPlaylistSongs(
             searchState.selectedSongMapIds = setOf(song.map.id)
         },
         onToggleLike = { song ->
-            val s = song.song.localToggleLike(LikeSource.YTM)
+            val source =
+                if (uiState.playlist?.playlist?.browseId?.startsWith("spotify:") == true) {
+                    LikeSource.SPOTIFY
+                } else {
+                    LikeSourceResolver.resolve(
+                        mediaId = song.song.id,
+                        isLocal = song.song.isLocal,
+                    )
+                }
+            val s = song.song.localToggleLike(source)
             database.query { update(s) }
-            playerConnection.service.syncUtils.likeSong(s, LikeSource.YTM)
+            val spotifyId = if (LikeSourceResolver.isSpotifyId(s.id, s.isLocal)) s.id else null
+            playerConnection.service.syncUtils.likeSong(s, source, spotifyId)
         },
     )
 }

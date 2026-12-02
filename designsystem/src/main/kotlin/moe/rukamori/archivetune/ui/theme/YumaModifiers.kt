@@ -201,6 +201,7 @@ fun Modifier.yumaClickable(
     enabled: Boolean = true,
     pressedScale: Float = SettingsAnimations.PressScale,
     onLongClick: (() -> Unit)? = null,
+    immediatePress: Boolean = true,
     onClick: () -> Unit
 ): Modifier {
     val interactionSource = remember { MutableInteractionSource() }
@@ -232,7 +233,10 @@ fun Modifier.yumaClickable(
         }
     }
 
-    var isPressed by remember { mutableStateOf(false) }
+    var isImmediatePressed by remember { mutableStateOf(false) }
+    val interactionPressed by interactionSource.collectIsPressedAsState()
+    val isPressed = if (immediatePress) isImmediatePressed else interactionPressed
+
     val scale by animateFloatAsState(
         targetValue = if (isPressed) pressedScale else 1f,
         animationSpec = if (isPressed) {
@@ -243,11 +247,11 @@ fun Modifier.yumaClickable(
         label = "yumaClickScale",
     )
 
-    val scaled = this
-        .pointerInput(Unit) {
+    val pressModifier = if (immediatePress) {
+        this.pointerInput(Unit) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
-                isPressed = true
+                isImmediatePressed = true
                 try {
                     val slop = viewConfiguration.touchSlop
                     while (true) {
@@ -262,14 +266,18 @@ fun Modifier.yumaClickable(
                         }
                     }
                 } finally {
-                    isPressed = false
+                    isImmediatePressed = false
                 }
             }
         }
-        .graphicsLayer {
-            scaleX = scale
-            scaleY = scale
-        }
+    } else {
+        this
+    }
+
+    val scaled = pressModifier.graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
 
     return if (onLongClick != null) {
         scaled.combinedClickable(

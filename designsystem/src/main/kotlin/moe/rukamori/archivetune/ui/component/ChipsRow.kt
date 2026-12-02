@@ -33,8 +33,6 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -74,33 +72,32 @@ fun <E> ChipsRow(
         chips.forEach { (value, label) ->
             val isSelected = currentValue == value
             val iconRes = icons[value]
-
-            FilterChip(
-                modifier = Modifier.height(38.dp),
-                selected = isSelected,
-                onClick = { onValueUpdate(value) },
-                label = { Text(label) },
-                leadingIcon = {
-                    if (isSelected) {
+            val leadingIcon: (@Composable () -> Unit)? =
+                if (isSelected) {
+                    {
                         Icon(
                             painter = painterResource(R.drawable.done),
                             contentDescription = null,
-                            modifier = Modifier.size(FilterChipDefaults.IconSize),
+                            modifier = Modifier.size(18.dp),
                         )
-                    } else if (iconRes != null) {
+                    }
+                } else if (iconRes != null) {
+                    {
                         Icon(
                             painter = painterResource(iconRes),
                             contentDescription = null,
-                            modifier = Modifier.size(FilterChipDefaults.IconSize),
+                            modifier = Modifier.size(18.dp),
                         )
                     }
-                },
-                shape = RoundedCornerShape(20.dp),
-                border = null,
-                colors =
-                    FilterChipDefaults.filterChipColors(
-                        containerColor = containerColor,
-                    ),
+                } else {
+                    null
+                }
+
+            YumaChip(
+                label = label,
+                selected = isSelected,
+                onClick = { onValueUpdate(value) },
+                leadingIcon = leadingIcon,
             )
 
             Spacer(Modifier.width(8.dp))
@@ -210,17 +207,10 @@ fun <Int> ChoiceChipsRow(
                 chips.forEach { (value, label) ->
                     Spacer(Modifier.width(8.dp))
 
-                    FilterChip(
-                        modifier = Modifier.height(38.dp),
-                        label = { Text(label) },
+                    YumaChip(
+                        label = label,
                         selected = currentValue == value,
-                        colors =
-                            FilterChipDefaults.filterChipColors(
-                                containerColor = containerColor,
-                            ),
                         onClick = { onValueUpdate(value) },
-                        shape = RoundedCornerShape(20.dp),
-                        border = null,
                     )
                 }
             }

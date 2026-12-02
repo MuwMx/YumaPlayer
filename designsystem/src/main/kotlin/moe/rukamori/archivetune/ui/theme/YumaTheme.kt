@@ -17,30 +17,53 @@ data class YumaColorScheme(
     val cardBackgroundOpaque: Color,
     val textPrimary: Color,
     val textSecondary: Color,
-    val rippleColor: Color
+    val rippleColor: Color,
+    val chipSelectedBackground: Color,
+    val chipSelectedContent: Color,
+    val chipUnselectedBackground: Color,
+    val chipUnselectedBorder: Color,
+    val chipUnselectedContent: Color,
 )
 
 fun lightYumaColorScheme(
     colorScheme: ColorScheme
-): YumaColorScheme = YumaColorScheme(
-    glassBackground = Color.White.copy(alpha = 0.65f),
-    glassBorder = colorScheme.primary.copy(alpha = 0.14f),
-    cardBackgroundOpaque = colorScheme.surfaceContainerLow,
-    textPrimary = colorScheme.onSurface,
-    textSecondary = colorScheme.onSurface.copy(alpha = 0.65f),
-    rippleColor = colorScheme.onSurface.copy(alpha = 0.12f)
-)
+): YumaColorScheme {
+    val glassBackground = Color.White.copy(alpha = 0.65f)
+    val glassBorder = colorScheme.primary.copy(alpha = 0.14f)
+    return YumaColorScheme(
+        glassBackground = glassBackground,
+        glassBorder = glassBorder,
+        cardBackgroundOpaque = colorScheme.surfaceContainerLow,
+        textPrimary = colorScheme.onSurface,
+        textSecondary = colorScheme.onSurface.copy(alpha = 0.65f),
+        rippleColor = colorScheme.onSurface.copy(alpha = 0.12f),
+        chipSelectedBackground = colorScheme.primary,
+        chipSelectedContent = colorScheme.onPrimary,
+        chipUnselectedBackground = glassBackground,
+        chipUnselectedBorder = glassBorder,
+        chipUnselectedContent = colorScheme.onSurfaceVariant,
+    )
+}
 
 fun darkYumaColorScheme(
     colorScheme: ColorScheme
-): YumaColorScheme = YumaColorScheme(
-    glassBackground = colorScheme.onSurface.copy(alpha = 0.08f), // или 0.12f, если нужно чуть плотнее
-    glassBorder = colorScheme.primary.copy(alpha = 0.10f),
-    cardBackgroundOpaque = Color(0xFF1C1C1E),
-    textPrimary = colorScheme.onSurface,
-    textSecondary = colorScheme.onSurface.copy(alpha = 0.65f),
-    rippleColor = colorScheme.onSurface.copy(alpha = 0.16f)
-)
+): YumaColorScheme {
+    val glassBackground = colorScheme.onSurface.copy(alpha = 0.08f) // или 0.12f, если нужно чуть плотнее
+    val glassBorder = colorScheme.primary.copy(alpha = 0.10f)
+    return YumaColorScheme(
+        glassBackground = glassBackground,
+        glassBorder = glassBorder,
+        cardBackgroundOpaque = Color(0xFF1C1C1E),
+        textPrimary = colorScheme.onSurface,
+        textSecondary = colorScheme.onSurface.copy(alpha = 0.65f),
+        rippleColor = colorScheme.onSurface.copy(alpha = 0.16f),
+        chipSelectedBackground = colorScheme.primary,
+        chipSelectedContent = colorScheme.onPrimary,
+        chipUnselectedBackground = glassBackground,
+        chipUnselectedBorder = glassBorder,
+        chipUnselectedContent = colorScheme.onSurfaceVariant,
+    )
+}
 
 val LocalYumaColors = staticCompositionLocalOf<YumaColorScheme> {
     error("No YumaColorScheme provided. Make sure to wrap content in YumaTheme.")

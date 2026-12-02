@@ -288,6 +288,7 @@ fun AutoPlaylistScreen(
                     haptics = haptics,
                     downloads = downloadUiState.downloads,
                     onSongClick = onSongClick,
+                    onToggleLike = viewModel::toggleLike,
                 )
             }
         }

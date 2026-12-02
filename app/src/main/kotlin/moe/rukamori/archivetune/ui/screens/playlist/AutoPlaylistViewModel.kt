@@ -40,6 +40,7 @@ import moe.rukamori.archivetune.extensions.filterExplicit
 import moe.rukamori.archivetune.extensions.reversed
 import moe.rukamori.archivetune.extensions.toEnum
 import moe.rukamori.archivetune.download.DownloadUtil
+import moe.rukamori.archivetune.utils.LikeSourceResolver
 import moe.rukamori.archivetune.utils.SyncUtils
 import moe.rukamori.archivetune.utils.dataStore
 import moe.rukamori.archivetune.utils.get
@@ -54,7 +55,7 @@ class AutoPlaylistViewModel
     @Inject
     constructor(
         @ApplicationContext private val context: Context,
-        database: MusicDatabase,
+        private val database: MusicDatabase,
         downloadUtil: DownloadUtil,
         savedStateHandle: SavedStateHandle,
         private val syncUtils: SyncUtils,
@@ -169,6 +170,18 @@ class AutoPlaylistViewModel
 
         fun syncLikedSongs() {
             refresh()
+        }
+
+        fun toggleLike(song: Song) {
+            val source =
+                LikeSourceResolver.resolve(
+                    mediaId = song.song.id,
+                    isLocal = song.song.isLocal,
+                )
+            val updated = song.song.localToggleLike(source)
+            database.query { update(updated) }
+            val spotifyId = if (LikeSourceResolver.isSpotifyId(updated.id, updated.isLocal)) updated.id else null
+            syncUtils.likeSong(updated, source, spotifyId)
         }
 
         private companion object {
