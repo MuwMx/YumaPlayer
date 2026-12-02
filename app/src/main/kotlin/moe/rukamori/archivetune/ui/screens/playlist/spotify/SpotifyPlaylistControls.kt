@@ -53,11 +53,8 @@ internal fun SpotifyPlaylistControls(
     val shuffleLabel = stringResource(R.string.shuffle)
 
     Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(

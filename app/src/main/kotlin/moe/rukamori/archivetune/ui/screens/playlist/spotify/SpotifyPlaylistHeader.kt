@@ -8,13 +8,11 @@ package moe.rukamori.archivetune.ui.screens.playlist.spotify
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,12 +32,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AppBarHeight
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
-import moe.rukamori.archivetune.ui.component.ImmersiveArtworkTokens
-import moe.rukamori.archivetune.ui.component.YumaImmersiveArtworkHeader
+import moe.rukamori.archivetune.ui.component.YumaHeroHeaderContainer
 import moe.rukamori.archivetune.ui.screens.playlist.MetadataChip
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.utils.makeTimeString
 
 @Composable
@@ -59,136 +54,103 @@ internal fun SpotifyPlaylistHeader(
 ) {
     val hasArtwork = !thumbnailUrl.isNullOrBlank()
 
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(
-                if (hasArtwork) {
-                    Modifier.heightIn(min = ImmersiveArtworkTokens.HeaderMinHeight)
-                } else {
-                    Modifier
-                },
-            ),
-        contentAlignment = Alignment.BottomCenter,
+    YumaHeroHeaderContainer(
+        systemBarsTopPadding = systemBarsTopPadding,
+        headerProgress = headerProgress,
+        thumbnailUrl = thumbnailUrl,
+        disableBlur = disableBlur,
+        modifier = modifier,
     ) {
-        if (hasArtwork) {
-            YumaImmersiveArtworkHeader(
-                thumbnailUrl = thumbnailUrl,
-                progress = headerProgress,
-                disableBlur = disableBlur,
-                modifier = Modifier.matchParentSize(),
-            )
-        }
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    top = if (hasArtwork) systemBarsTopPadding + AppBarHeight else 16.dp,
-                    bottom = 16.dp,
-                ),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Bottom,
-        ) {
-            if (!hasArtwork) {
-                Surface(
-                    modifier = Modifier
-                        .size(120.dp)
-                        .padding(bottom = 16.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                ) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.queue_music),
-                            contentDescription = null,
-                            modifier = Modifier.size(64.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-
-            Text(
-                text = playlist.name,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 32.dp),
-            )
-
-            playlist.owner?.displayName?.takeIf(String::isNotBlank)?.let { owner ->
-                Text(
-                    text = owner,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier =
-                        Modifier
-                            .padding(top = 8.dp)
-                            .padding(horizontal = 32.dp),
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(
+        if (!hasArtwork) {
+            Surface(
                 modifier =
                     Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
+                        .size(120.dp)
+                        .padding(bottom = 16.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
             ) {
-                val trackCount = playlist.tracks?.total ?: tracksCount
-                MetadataChip(
-                    icon = R.drawable.music_note,
-                    text = pluralStringResource(R.plurals.n_song, trackCount, trackCount),
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-
-                if (loadedDurationMs > 0L) {
-                    val context = LocalContext.current
-                    MetadataChip(
-                        icon = R.drawable.timer,
-                        text = makeTimeString(loadedDurationMs, context),
-                        modifier = Modifier.weight(1f, fill = false),
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.queue_music),
+                        contentDescription = null,
+                        modifier = Modifier.size(64.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
+        }
 
-            playlist.description?.takeIf(String::isNotBlank)?.let { description ->
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier =
-                        Modifier
-                            .padding(top = 16.dp)
-                            .padding(horizontal = 32.dp),
-                )
-            }
+        Text(
+            text = playlist.name,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 12.dp),
+        )
 
-            Spacer(modifier = Modifier.height(24.dp))
+        playlist.owner?.displayName?.takeIf(String::isNotBlank)?.let { owner ->
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = owner,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 12.dp),
+            )
+        }
 
-            SpotifyPlaylistControls(
-                hasTracks = hasTracks,
-                onReload = onReload,
-                onPlay = onPlay,
-                onShuffle = onShuffle,
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val trackCount = playlist.tracks?.total ?: tracksCount
+            MetadataChip(
+                icon = R.drawable.music_note,
+                text = pluralStringResource(R.plurals.n_song, trackCount, trackCount),
+                modifier = Modifier.weight(1f, fill = false),
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            if (loadedDurationMs > 0L) {
+                val context = LocalContext.current
+                MetadataChip(
+                    icon = R.drawable.timer,
+                    text = makeTimeString(loadedDurationMs, context),
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+            }
         }
+
+        playlist.description?.takeIf(String::isNotBlank)?.let { description ->
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 12.dp),
+            )
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        SpotifyPlaylistControls(
+            hasTracks = hasTracks,
+            onReload = onReload,
+            onPlay = onPlay,
+            onShuffle = onShuffle,
+        )
     }
 }

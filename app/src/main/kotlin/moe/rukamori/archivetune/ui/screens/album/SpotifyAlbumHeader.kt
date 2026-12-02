@@ -9,12 +9,10 @@ package moe.rukamori.archivetune.ui.screens.album
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -40,11 +38,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AppBarHeight
 import moe.rukamori.archivetune.spotify.SpotifyMapper
 import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
-import moe.rukamori.archivetune.ui.component.ImmersiveArtworkTokens
-import moe.rukamori.archivetune.ui.component.YumaImmersiveArtworkHeader
+import moe.rukamori.archivetune.ui.component.YumaHeroHeaderContainer
 import moe.rukamori.archivetune.ui.settings.SettingsAnimations
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
@@ -64,84 +60,60 @@ internal fun SpotifyAlbumHeader(
     modifier: Modifier = Modifier,
 ) {
     val thumbnailUrl = remember(album) { SpotifyMapper.getAlbumThumbnail(album)?.resize(544, 544) }
-    val hasArtwork = !thumbnailUrl.isNullOrBlank()
     val artists = remember(album.artists) { album.artists.joinToString { it.name } }
     val shuffleLabel = stringResource(R.string.shuffle)
 
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(
-                if (hasArtwork) {
-                    Modifier.heightIn(min = ImmersiveArtworkTokens.HeaderMinHeight)
-                } else {
-                    Modifier
-                },
-            ),
-        contentAlignment = Alignment.BottomCenter,
+    YumaHeroHeaderContainer(
+        systemBarsTopPadding = systemBarsTopPadding,
+        headerProgress = headerProgress,
+        thumbnailUrl = thumbnailUrl,
+        disableBlur = disableBlur,
+        modifier = modifier,
     ) {
-        if (hasArtwork) {
-            YumaImmersiveArtworkHeader(
-                thumbnailUrl = thumbnailUrl,
-                progress = headerProgress,
-                disableBlur = disableBlur,
-                modifier = Modifier.matchParentSize(),
-            )
-        }
+        Text(
+            text = album.name,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 12.dp),
+        )
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    top = if (hasArtwork) systemBarsTopPadding + AppBarHeight else 16.dp,
-                    bottom = 16.dp,
-                ),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Bottom,
-        ) {
+        if (artists.isNotBlank()) {
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = album.name,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
+                text = artists,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 32.dp),
+                modifier = Modifier.padding(horizontal = 12.dp),
             )
+        }
 
-            if (artists.isNotBlank()) {
-                Text(
-                    text = artists,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 8.dp).padding(horizontal = 32.dp),
-                )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val total = if (album.totalTracks > 0) album.totalTracks else tracksCount
+            MetadataChip(icon = R.drawable.music_note, text = pluralStringResource(R.plurals.n_song, total, total))
+            album.releaseDate?.takeIf(String::isNotBlank)?.let { date ->
+                MetadataChip(icon = R.drawable.calendar_today, text = date)
             }
+        }
 
-            Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = SettingsDimensions.ScreenHorizontalPadding),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val total = if (album.totalTracks > 0) album.totalTracks else tracksCount
-                MetadataChip(icon = R.drawable.music_note, text = pluralStringResource(R.plurals.n_song, total, total))
-                album.releaseDate?.takeIf(String::isNotBlank)?.let { date ->
-                    MetadataChip(icon = R.drawable.calendar_today, text = date)
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = SettingsDimensions.ScreenHorizontalPadding),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
                 Box(
                     modifier =
                         Modifier
@@ -213,7 +185,6 @@ internal fun SpotifyAlbumHeader(
                         modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
                     )
                 }
-            }
         }
     }
 }

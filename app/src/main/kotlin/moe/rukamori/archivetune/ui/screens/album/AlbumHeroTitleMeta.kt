@@ -74,7 +74,7 @@ internal fun AlbumHeroTitleMeta(
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 32.dp),
+            modifier = Modifier.padding(horizontal = 12.dp),
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -105,16 +105,15 @@ internal fun AlbumHeroTitleMeta(
                     }
                 },
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 32.dp),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 12.dp),
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 16.dp, horizontal = SettingsDimensions.ScreenHorizontalPadding),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
