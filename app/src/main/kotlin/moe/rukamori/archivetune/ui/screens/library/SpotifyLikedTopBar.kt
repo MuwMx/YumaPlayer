@@ -7,6 +7,7 @@
 package moe.rukamori.archivetune.ui.screens.library
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -27,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.ui.component.GlassDefaults
 import moe.rukamori.archivetune.ui.component.IconButton
@@ -78,25 +80,29 @@ fun SpotifyLikedTopBar(
                             .fillMaxWidth()
                             .focusRequester(focusRequester),
                 )
-            } else if (showTopBarTitle) {
-                Text(
+            } else {
+                moe.rukamori.archivetune.ui.component.YumaTopBarTitle(
+                    visible = showTopBarTitle,
                     text = stringResource(R.string.spotify_liked_songs),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
         },
         navigationIcon = {
-            IconButton(
-                onClick = onNavigationClick,
-                onLongClick = onNavigationLongClick,
-            ) {
-                Icon(
-                    painter =
-                        painterResource(
-                            if (isSearching) R.drawable.close else R.drawable.arrow_back,
-                        ),
-                    contentDescription = null,
+            if (isSearching) {
+                IconButton(
+                    onClick = onNavigationClick,
+                    onLongClick = onNavigationLongClick,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.close),
+                        contentDescription = null,
+                    )
+                }
+            } else {
+                moe.rukamori.archivetune.ui.component.YumaBackButton(
+                    onClick = onNavigationClick,
+                    onLongClick = onNavigationLongClick,
+                    modifier = Modifier.padding(start = 8.dp),
                 )
             }
         },
@@ -113,6 +119,6 @@ fun SpotifyLikedTopBar(
                 }
             }
         },
-        scrollBehavior = scrollBehavior,
+        scrollBehavior = null,
     )
 }

@@ -9,6 +9,7 @@
 package moe.rukamori.archivetune.ui.screens.playlist
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -27,6 +28,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.LikeSource
@@ -86,33 +88,39 @@ fun OnlinePlaylistTopBar(
                             .fillMaxWidth()
                             .focusRequester(searchState.focusRequester),
                 )
-            } else if (showTopBarTitle) {
-                Text(playlist?.title.orEmpty())
+            } else {
+                moe.rukamori.archivetune.ui.component.YumaTopBarTitle(
+                    visible = showTopBarTitle,
+                    text = playlist?.title.orEmpty(),
+                )
             }
         },
         navigationIcon = {
-            IconButton(
-                onClick = {
-                    if (searchState.isSearching) {
-                        searchState.closeSearch()
-                    } else if (searchState.selection) {
-                        searchState.selection = false
-                    } else {
-                        navController.navigateUp()
-                    }
-                },
-                onLongClick = {
-                    if (!searchState.isSearching && !searchState.selection) {
-                        navController.backToMain()
-                    }
-                },
-            ) {
-                Icon(
-                    painter =
-                        painterResource(
-                            if (searchState.selection) R.drawable.close else R.drawable.arrow_back,
-                        ),
-                    contentDescription = null,
+            if (searchState.selection) {
+                IconButton(
+                    onClick = { searchState.selection = false },
+                    onLongClick = {},
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.close),
+                        contentDescription = null,
+                    )
+                }
+            } else {
+                moe.rukamori.archivetune.ui.component.YumaBackButton(
+                    onClick = {
+                        if (searchState.isSearching) {
+                            searchState.closeSearch()
+                        } else {
+                            navController.navigateUp()
+                        }
+                    },
+                    onLongClick = {
+                        if (!searchState.isSearching) {
+                            navController.backToMain()
+                        }
+                    },
+                    modifier = Modifier.padding(start = 8.dp),
                 )
             }
         },

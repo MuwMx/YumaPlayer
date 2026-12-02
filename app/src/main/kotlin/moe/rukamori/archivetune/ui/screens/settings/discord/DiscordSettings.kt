@@ -400,15 +400,11 @@ fun DiscordSettings(navController: NavController) {
                         )
                     },
                     navigationIcon = {
-                        IconButton(
+                        moe.rukamori.archivetune.ui.component.YumaBackButton(
                             onClick = navController::navigateUp,
                             onLongClick = navController::backToMain,
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.arrow_back),
-                                contentDescription = null,
-                            )
-                        }
+                            modifier = Modifier.padding(start = 8.dp),
+                        )
                     },
                     actions = {
                         var threeDotMenuExpanded by remember { mutableStateOf(false) }

@@ -66,17 +66,18 @@ fun HeaderHazeBackdrop(
     val statusBarTop = with(LocalDensity.current) { WindowInsets.systemBars.getTop(this).toDp() }
     val effectiveHeight = (height ?: (AppBarHeight + statusBarTop)) + SettingsDimensions.HeaderFadeFeather
 
+    val effectiveSurfaceColor = if (effectivePureBlack) Color.Black else surfaceColor
     val hazeStyle = if (isBlurActive) {
-        remember(surfaceColor, effectiveBlurRadius, effectivePureBlack) {
+        remember(effectiveSurfaceColor, effectiveBlurRadius) {
             val fixedTintAlpha = if (effectivePureBlack) {
                 SettingsDimensions.HazePureBlackTintAlpha
             } else {
                 SettingsDimensions.HazeDefaultTintAlpha
             }
-            val tintEffect = HazeColorEffect.tint(surfaceColor.copy(alpha = fixedTintAlpha))
+            val tintEffect = HazeColorEffect.tint(effectiveSurfaceColor.copy(alpha = fixedTintAlpha))
             HazeBlurStyle {
                 blurEnabled(true)
-                backgroundColor(if (effectivePureBlack) Color.Black else surfaceColor)
+                backgroundColor(effectiveSurfaceColor)
                 colorEffects(listOf(tintEffect))
                 fallbackColorEffect(tintEffect)
                 blurRadius(effectiveBlurRadius.dp)
@@ -117,14 +118,14 @@ fun HeaderHazeBackdrop(
                         .background(
                             Brush.verticalGradient(
                                 listOf(
-                                    surfaceColor.copy(alpha = 0.75f),
-                                    surfaceColor.copy(alpha = 0.50f),
-                                    surfaceColor.copy(alpha = 0.20f),
+                                    effectiveSurfaceColor.copy(alpha = 0.75f),
+                                    effectiveSurfaceColor.copy(alpha = 0.50f),
+                                    effectiveSurfaceColor.copy(alpha = 0.20f),
                                     Color.Transparent,
                                 ),
                             ),
                         )
-                } else if (alwaysShowFallback || !blurNavBar) {
+                } else {
                     Modifier
                         .graphicsLayer {
                             val p = progress()
@@ -137,15 +138,13 @@ fun HeaderHazeBackdrop(
                         .background(
                             Brush.verticalGradient(
                                 listOf(
-                                    surfaceColor.copy(alpha = 0.95f),
-                                    surfaceColor.copy(alpha = 0.85f),
-                                    surfaceColor.copy(alpha = 0.6f),
+                                    effectiveSurfaceColor.copy(alpha = 0.95f),
+                                    effectiveSurfaceColor.copy(alpha = 0.85f),
+                                    effectiveSurfaceColor.copy(alpha = 0.6f),
                                     Color.Transparent,
                                 ),
                             ),
                         )
-                } else {
-                    Modifier
                 },
             ),
     )

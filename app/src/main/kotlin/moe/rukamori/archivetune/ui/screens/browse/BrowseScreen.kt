@@ -178,9 +178,11 @@ fun BrowseScreen(
         TopAppBar(
             title = { Text((uiState as? YouTubeBrowseUiState.Success)?.result?.title.orEmpty()) },
             navigationIcon = {
-                IconButton(onClick = navController::navigateUp, onLongClick = navController::backToMain) {
-                    Icon(painterResource(R.drawable.arrow_back), contentDescription = null)
-                }
+                moe.rukamori.archivetune.ui.component.YumaBackButton(
+                    onClick = navController::navigateUp,
+                    onLongClick = navController::backToMain,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
             },
             scrollBehavior = scrollBehavior,
             modifier = Modifier.align(Alignment.TopCenter),

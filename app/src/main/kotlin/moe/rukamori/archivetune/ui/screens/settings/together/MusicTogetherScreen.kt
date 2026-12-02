@@ -183,23 +183,11 @@ fun MusicTogetherScreen(
                 LargeFlexibleTopAppBar(
                 title = { Text(stringResource(R.string.music_together)) },
                 navigationIcon = {
-                    AtIconButton(
+                    moe.rukamori.archivetune.ui.component.YumaBackButton(
                         onClick = navController::navigateUp,
                         onLongClick = navController::backToMain,
-                        modifier =
-                            Modifier
-                                .padding(horizontal = 4.dp)
-                                .size(40.dp),
-                        colors =
-                            IconButtonDefaults.iconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            ),
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.arrow_back),
-                            contentDescription = null,
-                        )
-                    }
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
                 },
                 colors =
                     TopAppBarDefaults.largeTopAppBarColors(

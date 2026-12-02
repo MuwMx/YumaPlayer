@@ -386,34 +386,32 @@ fun SpotifyPlaylistScreen(
                                 .fillMaxWidth()
                                 .focusRequester(focusRequester),
                     )
-                } else if (showTopBarTitle) {
-                    Text(
+                } else {
+                    moe.rukamori.archivetune.ui.component.YumaTopBarTitle(
+                        visible = showTopBarTitle,
                         text = playlist?.name ?: stringResource(R.string.spotify_playlists),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             },
             navigationIcon = {
-                IconButton(
-                    onClick = {
-                        if (isSearching) {
+                if (isSearching) {
+                    IconButton(
+                        onClick = {
                             isSearching = false
                             query = TextFieldValue()
-                        } else {
-                            navController.navigateUp()
-                        }
-                    },
-                    onLongClick = {
-                        if (!isSearching) navController.backToMain()
-                    },
-                ) {
-                    Icon(
-                        painter =
-                            painterResource(
-                                if (isSearching) R.drawable.close else R.drawable.arrow_back,
-                            ),
-                        contentDescription = null,
+                        },
+                        onLongClick = {},
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.close),
+                            contentDescription = null,
+                        )
+                    }
+                } else {
+                    moe.rukamori.archivetune.ui.component.YumaBackButton(
+                        onClick = { navController.navigateUp() },
+                        onLongClick = { navController.backToMain() },
+                        modifier = Modifier.padding(start = 8.dp),
                     )
                 }
             },
@@ -439,7 +437,7 @@ fun SpotifyPlaylistScreen(
                     }
                 }
             },
-            scrollBehavior = scrollBehavior,
+            scrollBehavior = null,
         )
 
         if (showCopyDialog) {

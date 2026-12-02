@@ -562,45 +562,42 @@ fun TopPlaylistScreen(
                         )
                     }
 
-                    showTopBarTitle -> {
-                        Text(
+                    else -> {
+                        moe.rukamori.archivetune.ui.component.YumaTopBarTitle(
+                            visible = showTopBarTitle,
                             text = name,
-                            style = MaterialTheme.typography.titleLarge,
                         )
                     }
                 }
             },
             navigationIcon = {
-                IconButton(
-                    onClick = {
-                        when {
-                            isSearching -> {
+                if (selection) {
+                    IconButton(
+                        onClick = { selection = false },
+                        onLongClick = {},
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.close),
+                            contentDescription = null,
+                        )
+                    }
+                } else {
+                    moe.rukamori.archivetune.ui.component.YumaBackButton(
+                        onClick = {
+                            if (isSearching) {
                                 isSearching = false
                                 query = TextFieldValue()
                                 focusManager.clearFocus()
-                            }
-
-                            selection -> {
-                                selection = false
-                            }
-
-                            else -> {
+                            } else {
                                 navController.navigateUp()
                             }
-                        }
-                    },
-                    onLongClick = {
-                        if (!isSearching && !selection) {
-                            navController.backToMain()
-                        }
-                    },
-                ) {
-                    Icon(
-                        painter =
-                            painterResource(
-                                if (selection) R.drawable.close else R.drawable.arrow_back,
-                            ),
-                        contentDescription = null,
+                        },
+                        onLongClick = {
+                            if (!isSearching) {
+                                navController.backToMain()
+                            }
+                        },
+                        modifier = Modifier.padding(start = 8.dp),
                     )
                 }
             },

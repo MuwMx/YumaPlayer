@@ -12,6 +12,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,9 +26,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAny
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
@@ -101,7 +104,17 @@ fun ScaffoldSearchBarHost(
                         },
                         label = "LeadingIconMorph",
                     ) { isExpanded ->
-                        Icon(painterResource(if (isExpanded) R.drawable.arrow_back else R.drawable.ic_search), null)
+                        if (isExpanded) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_arrow_right),
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .graphicsLayer(scaleX = -1f),
+                            )
+                        } else {
+                            Icon(painterResource(R.drawable.ic_search), null)
+                        }
                     }
                 }
             },

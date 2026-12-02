@@ -7,14 +7,16 @@
 package moe.rukamori.archivetune.ui.screens.album
 
 import android.content.Context
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.db.MusicDatabase
@@ -25,6 +27,8 @@ import moe.rukamori.archivetune.playback.PlayerConnection
 import moe.rukamori.archivetune.playback.queues.LocalAlbumRadio
 import moe.rukamori.archivetune.ui.component.IconButton
 import moe.rukamori.archivetune.ui.component.MenuState
+import moe.rukamori.archivetune.ui.component.YumaBackButton
+import moe.rukamori.archivetune.ui.component.YumaTopBarTitle
 import moe.rukamori.archivetune.ui.menu.AlbumMenu
 import moe.rukamori.archivetune.ui.menu.SelectionSongMenu
 import moe.rukamori.archivetune.ui.utils.HeaderDownloadItem
@@ -173,12 +177,10 @@ fun AlbumTopBarTitle(
             text = pluralStringResource(R.plurals.n_song, selectedCount, selectedCount),
             style = MaterialTheme.typography.titleLarge,
         )
-    } else if (showTitle) {
-        Text(
+    } else {
+        YumaTopBarTitle(
+            visible = showTitle,
             text = title,
-            style = MaterialTheme.typography.titleLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -187,26 +189,21 @@ fun AlbumTopBarNavigationIcon(
     selectionState: AlbumSelectionState,
     navController: NavController,
 ) {
-    IconButton(
-        onClick = {
-            if (selectionState.selection) {
-                selectionState.clearSelection()
-            } else {
-                navController.navigateUp()
-            }
-        },
-        onLongClick = {
-            if (!selectionState.selection) {
-                navController.backToMain()
-            }
-        },
-    ) {
-        Icon(
-            painter =
-                painterResource(
-                    if (selectionState.selection) R.drawable.close else R.drawable.arrow_back,
-                ),
-            contentDescription = null,
+    if (selectionState.selection) {
+        IconButton(
+            onClick = { selectionState.clearSelection() },
+            onLongClick = {},
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.close),
+                contentDescription = null,
+            )
+        }
+    } else {
+        YumaBackButton(
+            onClick = { navController.navigateUp() },
+            onLongClick = { navController.backToMain() },
+            modifier = Modifier.padding(start = 8.dp),
         )
     }
 }

@@ -210,6 +210,7 @@ fun AlbumScreen(
                 progress = headerProgress,
                 hasCollapsibleHeader = hasArtworkBackdrop,
                 hazeState = hazeState,
+                alwaysShowFallback = true,
                 modifier = Modifier.align(Alignment.TopCenter),
             )
 
@@ -220,7 +221,7 @@ fun AlbumScreen(
                         containerColor = Color.Transparent,
                         scrolledContainerColor = Color.Transparent,
                     ),
-                scrollBehavior = scrollBehavior,
+                scrollBehavior = null,
                 title = {
                     AlbumTopBarTitle(
                         selection = selectionState.selection,

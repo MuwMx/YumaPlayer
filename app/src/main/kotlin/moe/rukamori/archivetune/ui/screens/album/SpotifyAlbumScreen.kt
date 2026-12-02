@@ -318,26 +318,19 @@ fun SpotifyAlbumScreen(
                     containerColor = Color.Transparent,
                     scrolledContainerColor = Color.Transparent,
                 ),
-            scrollBehavior = scrollBehavior,
+            scrollBehavior = null,
             navigationIcon = {
-                IconButton(
+                moe.rukamori.archivetune.ui.component.YumaBackButton(
                     onClick = { navController.navigateUp() },
                     onLongClick = { navController.backToMain() },
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.arrow_back),
-                        contentDescription = null,
-                    )
-                }
+                    modifier = Modifier.padding(start = 8.dp),
+                )
             },
             title = {
-                if (showTopBarTitle && successState != null) {
-                    Text(
-                        text = successState.album.name,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+                moe.rukamori.archivetune.ui.component.YumaTopBarTitle(
+                    visible = showTopBarTitle && successState != null,
+                    text = successState?.album?.name.orEmpty(),
+                )
             },
         )
         }

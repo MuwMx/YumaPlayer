@@ -117,15 +117,11 @@ fun YouTubeBrowseScreen(
                     Text(title)
                 },
                 navigationIcon = {
-                    IconButton(
+                    moe.rukamori.archivetune.ui.component.YumaBackButton(
                         onClick = navController::navigateUp,
                         onLongClick = navController::backToMain,
-                    ) {
-                        Icon(
-                            painterResource(R.drawable.arrow_back),
-                            contentDescription = null,
-                        )
-                    }
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             )

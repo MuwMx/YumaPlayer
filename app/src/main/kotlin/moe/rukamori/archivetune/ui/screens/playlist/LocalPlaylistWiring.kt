@@ -1214,33 +1214,35 @@ fun LocalPlaylistTopBar(
                             .fillMaxWidth()
                             .focusRequester(focusRequester),
                 )
-            } else if (showTopBarTitle) {
-                Text(playlistTitle)
+            } else {
+                moe.rukamori.archivetune.ui.component.YumaTopBarTitle(
+                    visible = showTopBarTitle,
+                    text = playlistTitle,
+                )
             }
         },
         navigationIcon = {
-            IconButton(
-                onClick = {
-                    if (isSearching) {
-                        onCloseSearch()
-                    } else if (selection) {
-                        onCloseSelection()
-                    } else {
-                        navController.navigateUp()
-                    }
-                },
-                onLongClick = {
-                    if (!isSearching) {
-                        navController.backToMain()
-                    }
-                },
-            ) {
-                Icon(
-                    painter =
-                        painterResource(
-                            if (selection || isSearching) R.drawable.close else R.drawable.arrow_back,
-                        ),
-                    contentDescription = null,
+            if (selection || isSearching) {
+                IconButton(
+                    onClick = {
+                        if (isSearching) {
+                            onCloseSearch()
+                        } else {
+                            onCloseSelection()
+                        }
+                    },
+                    onLongClick = {},
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.close),
+                        contentDescription = null,
+                    )
+                }
+            } else {
+                moe.rukamori.archivetune.ui.component.YumaBackButton(
+                    onClick = { navController.navigateUp() },
+                    onLongClick = { navController.backToMain() },
+                    modifier = Modifier.padding(start = 8.dp),
                 )
             }
         },

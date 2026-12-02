@@ -1,6 +1,7 @@
 package moe.rukamori.archivetune.ui.screens.playlist
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -23,6 +24,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.ui.component.IconButton
 
@@ -62,7 +64,7 @@ fun AutoPlaylistSelectionTopBar(
 ) {
     TopAppBar(
         modifier = modifier,
-        scrollBehavior = scrollBehavior,
+        scrollBehavior = null,
         colors =
             TopAppBarDefaults.topAppBarColors(
                 containerColor = Color.Transparent,
@@ -105,43 +107,40 @@ fun AutoPlaylistSelectionTopBar(
                     )
                 }
 
-                state.showTopBarTitle -> {
-                    Text(
+                else -> {
+                    moe.rukamori.archivetune.ui.component.YumaTopBarTitle(
+                        visible = state.showTopBarTitle,
                         text = state.title,
-                        style = MaterialTheme.typography.titleLarge,
                     )
                 }
             }
         },
         navigationIcon = {
-            IconButton(
-                onClick = {
-                    when {
-                        state.isSearching -> {
+            if (state.selection) {
+                IconButton(
+                    onClick = { callbacks.onSelectionClear() },
+                    onLongClick = {},
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.close),
+                        contentDescription = null,
+                    )
+                }
+            } else {
+                moe.rukamori.archivetune.ui.component.YumaBackButton(
+                    onClick = {
+                        if (state.isSearching) {
                             callbacks.onSearchClose()
-                        }
-
-                        state.selection -> {
-                            callbacks.onSelectionClear()
-                        }
-
-                        else -> {
+                        } else {
                             callbacks.onNavigateUp()
                         }
-                    }
-                },
-                onLongClick = {
-                    if (!state.isSearching && !state.selection) {
-                        callbacks.onBackToMain()
-                    }
-                },
-            ) {
-                Icon(
-                    painter =
-                        painterResource(
-                            if (state.selection) R.drawable.close else R.drawable.arrow_back,
-                        ),
-                    contentDescription = null,
+                    },
+                    onLongClick = {
+                        if (!state.isSearching) {
+                            callbacks.onBackToMain()
+                        }
+                    },
+                    modifier = Modifier.padding(start = 8.dp),
                 )
             }
         },

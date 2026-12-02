@@ -6,10 +6,10 @@
 
 package moe.rukamori.archivetune.ui.screens.artist
 
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
 import moe.rukamori.archivetune.R
@@ -27,8 +27,8 @@ import moe.rukamori.archivetune.models.MediaMetadata
 import moe.rukamori.archivetune.models.toMediaMetadata
 import moe.rukamori.archivetune.playback.PlayerConnection
 import moe.rukamori.archivetune.playback.queues.YouTubeQueue
-import moe.rukamori.archivetune.ui.component.IconButton
 import moe.rukamori.archivetune.ui.component.MenuState
+import moe.rukamori.archivetune.ui.component.YumaBackButton
 import moe.rukamori.archivetune.ui.menu.YouTubeAlbumMenu
 import moe.rukamori.archivetune.ui.menu.YouTubeArtistMenu
 import moe.rukamori.archivetune.ui.menu.YouTubePlaylistMenu
@@ -40,16 +40,11 @@ fun TopAppBarBackButton(
     navController: NavController,
     modifier: Modifier = Modifier,
 ) {
-    IconButton(
+    YumaBackButton(
         onClick = navController::navigateUp,
         onLongClick = navController::backToMain,
-        modifier = modifier,
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.arrow_back),
-            contentDescription = null,
-        )
-    }
+        modifier = modifier.padding(start = 8.dp),
+    )
 }
 
 @Composable

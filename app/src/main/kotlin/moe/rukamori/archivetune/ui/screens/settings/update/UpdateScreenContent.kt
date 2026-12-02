@@ -17,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -31,6 +30,7 @@ import moe.rukamori.archivetune.constants.UpdateChannel
 import moe.rukamori.archivetune.ui.component.BottomSheetPage
 import moe.rukamori.archivetune.ui.component.BottomSheetPageState
 import moe.rukamori.archivetune.ui.component.SwitchPreference
+import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
 import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
 import moe.rukamori.archivetune.ui.screens.settings.components.playerAwareBottomInset
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
@@ -61,8 +61,7 @@ internal fun UpdateScreenContent(
 
     val listState = rememberLazyListState()
     val hazeState = remember { HazeState() }
-    val density = LocalDensity.current
-    val thresholdPx = remember(density) { with(density) { 48.dp.toPx() } }
+    val collapseProgressState = rememberCollapseProgress(listState)
 
     Box(modifier = Modifier.fillMaxSize()) {
         YumaSettingsScaffold(
@@ -76,9 +75,7 @@ internal fun UpdateScreenContent(
             onBackLongClick = navController::backToMain,
             scrollable = false,
             hazeState = hazeState,
-            scrollProgress = {
-                if (listState.firstVisibleItemIndex > 0) 1f else (listState.firstVisibleItemScrollOffset / thresholdPx).coerceIn(0f, 1f)
-            },
+            scrollProgress = { collapseProgressState.value },
         ) { headerPadding ->
             LazyColumn(
                 state = listState,

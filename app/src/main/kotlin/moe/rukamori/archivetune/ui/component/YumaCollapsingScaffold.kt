@@ -3,13 +3,20 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package moe.rukamori.archivetune.ui.component
 
 import android.os.Build
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +24,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,7 +36,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -52,6 +57,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -108,7 +114,7 @@ fun rememberCollapseProgress(
         animationSpec = if (animationsDisabled) {
             snap()
         } else {
-            MaterialTheme.motionScheme.defaultSpatialSpec()
+            spring(dampingRatio = 0.62f, stiffness = 320f)
         },
         label = "yumaCollapseProgress",
     )
@@ -145,7 +151,7 @@ fun rememberCollapseProgress(
         animationSpec = if (animationsDisabled) {
             snap()
         } else {
-            MaterialTheme.motionScheme.defaultSpatialSpec()
+            spring(dampingRatio = 0.72f, stiffness = 360f)
         },
         label = "yumaCollapseProgress",
     )
@@ -184,10 +190,78 @@ fun rememberCollapseProgress(
         animationSpec = if (animationsDisabled) {
             snap()
         } else {
-            MaterialTheme.motionScheme.defaultSpatialSpec()
+            spring(dampingRatio = 0.72f, stiffness = 360f)
         },
         label = "yumaCollapseProgress",
     )
+}
+
+@Composable
+fun YumaBackButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+) {
+    Box(
+        modifier = modifier
+            .size(36.dp)
+            .yumaClickable(
+                pressedScale = SettingsAnimations.PressScale,
+                onLongClick = onLongClick,
+                onClick = onClick,
+            )
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_arrow_right),
+            contentDescription = null,
+            modifier = Modifier
+                .size(22.dp)
+                .graphicsLayer(scaleX = -1f),
+            tint = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+@Composable
+fun YumaTopBarTitle(
+    visible: Boolean,
+    text: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.titleLarge,
+) {
+    val animationsDisabled = LocalAnimationsDisabled.current
+    AnimatedVisibility(
+        visible = visible,
+        modifier = modifier,
+        enter = if (animationsDisabled) {
+            EnterTransition.None
+        } else {
+            fadeIn(animationSpec = tween(durationMillis = 220)) +
+                    slideInVertically(
+                        animationSpec = tween(durationMillis = 220),
+                        initialOffsetY = { it / 4 },
+                    )
+        },
+        exit = if (animationsDisabled) {
+            ExitTransition.None
+        } else {
+            fadeOut(animationSpec = tween(durationMillis = 180)) +
+                    slideOutVertically(
+                        animationSpec = tween(durationMillis = 180),
+                        targetOffsetY = { it / 4 },
+                    )
+        },
+    ) {
+        Text(
+            text = text,
+            style = style,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }
 
 @Composable
@@ -286,27 +360,10 @@ internal fun YumaCollapsingScaffoldInternal(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (onBack != null) {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .yumaClickable(
-                                    pressedScale = SettingsAnimations.PressScale,
-                                    onLongClick = onBackLongClick,
-                                    onClick = onBack,
-                                )
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f)),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_arrow_right),
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(22.dp)
-                                    .graphicsLayer(scaleX = -1f),
-                                tint = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
+                        YumaBackButton(
+                            onClick = onBack,
+                            onLongClick = onBackLongClick,
+                        )
                     }
                 }
             }
@@ -339,7 +396,6 @@ internal fun YumaCollapsingScaffoldInternal(
         }
         val subHeaderHeightPx = subHeaderPlaceables.maxOfOrNull { it.height } ?: 0
 
-        val expandedX = horizontalPaddingPx
         val expandedY = topBarHeightPx.toFloat()
         val collapsedX = if (onBack != null) {
             horizontalPaddingPx + backButtonSizePx + backTitleGapPx
@@ -350,7 +406,7 @@ internal fun YumaCollapsingScaffoldInternal(
         val titlePlaceables = if (searchBar == null) {
             val actionsStartX = constraints.maxWidth - horizontalPaddingPx - actionsWidthPx
             val availableCollapsedWidth = (actionsStartX - titleClearancePx - collapsedX).coerceAtLeast(0f)
-            val maxExpandedWidth = (constraints.maxWidth - expandedX - horizontalPaddingPx).coerceAtLeast(0f)
+            val maxExpandedWidth = (constraints.maxWidth - horizontalPaddingPx - horizontalPaddingPx).coerceAtLeast(0f)
             val titleMaxWidthPx = minOf(maxExpandedWidth, availableCollapsedWidth / targetScale)
                 .toInt()
                 .coerceAtLeast(0)
@@ -428,11 +484,11 @@ internal fun YumaCollapsingScaffoldInternal(
             }
             titlePlaceables.forEach { placeable ->
                 placeable.placeRelativeWithLayer(
-                    x = expandedX.roundToInt(),
+                    x = horizontalPaddingPx.roundToInt(),
                     y = expandedY.roundToInt(),
                 ) {
                     val p = progressProvider().coerceIn(0f, 1f)
-                    translationX = lerp(0f, collapsedX - expandedX, p)
+                    translationX = lerp(0f, collapsedX - horizontalPaddingPx, p)
                     translationY = lerp(0f, collapsedY - expandedY, p)
                     val scale = lerp(1f, targetScale, p)
                     scaleX = scale

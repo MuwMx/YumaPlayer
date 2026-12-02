@@ -86,12 +86,10 @@ internal fun MusicRecognitionContent(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            painter = painterResource(R.drawable.arrow_back),
-                            contentDescription = stringResource(R.string.back_button_desc),
-                        )
-                    }
+                    moe.rukamori.archivetune.ui.component.YumaBackButton(
+                        onClick = onNavigateBack,
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
                 },
                 actions = {
                     FilledTonalIconButton(onClick = onShowHistory) {

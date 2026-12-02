@@ -42,7 +42,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -247,6 +246,7 @@ fun ArtistScreen(
             progress = { collapseFraction },
             hasCollapsibleHeader = true,
             hazeState = fabHazeState,
+            alwaysShowFallback = true,
             modifier = Modifier.align(Alignment.TopCenter),
         )
 
@@ -257,18 +257,11 @@ fun ArtistScreen(
                     containerColor = Color.Transparent,
                     scrolledContainerColor = Color.Transparent,
                 ),
-            scrollBehavior = scrollBehavior,
+            scrollBehavior = null,
             title = {
-                val animatedAlpha by animateFloatAsState(
-                    targetValue = if (!transparentAppBar) 1f else 0f,
-                    animationSpec = tween(200),
-                    label = "titleAlpha",
-                )
-                Text(
+                moe.rukamori.archivetune.ui.component.YumaTopBarTitle(
+                    visible = !transparentAppBar,
                     text = uiState.artistPage?.artist?.title ?: uiState.libraryArtist?.artist?.name ?: "",
-                    modifier = Modifier.alpha(animatedAlpha),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
             },
             navigationIcon = {

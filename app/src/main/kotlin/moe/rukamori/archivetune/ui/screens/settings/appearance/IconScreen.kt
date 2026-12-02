@@ -195,17 +195,11 @@ private fun IconScreenContent(
                         Text(text = stringResource(R.string.app_icon_subtitle))
                     },
                     navigationIcon = {
-                        IconButton(
+                        moe.rukamori.archivetune.ui.component.YumaBackButton(
                             onClick = onNavigateUp,
                             onLongClick = onNavigateHome,
-                            modifier = Modifier.padding(start = 5.dp),
-                            colors = IconButtonDefaults.filledTonalIconButtonColors(),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.arrow_back),
-                                contentDescription = stringResource(R.string.back_button_desc),
-                            )
-                        }
+                            modifier = Modifier.padding(start = 8.dp),
+                        )
                     },
                     colors = GlassDefaults.topAppBarColors(),
                     scrollBehavior = scrollBehavior,
