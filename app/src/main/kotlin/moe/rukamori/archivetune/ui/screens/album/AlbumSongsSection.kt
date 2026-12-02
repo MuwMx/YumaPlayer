@@ -7,7 +7,6 @@
 package moe.rukamori.archivetune.ui.screens.album
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -16,13 +15,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.ui.component.IconButton
 import moe.rukamori.archivetune.ui.component.NavigationTitle
-import moe.rukamori.archivetune.ui.component.SongListItem
+import moe.rukamori.archivetune.ui.component.YumaTrackRow
 
 @OptIn(ExperimentalFoundationApi::class)
 fun LazyListScope.albumSongsSection(
@@ -77,47 +74,33 @@ internal fun AlbumSongRow(
     modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
-    SongListItem(
+    YumaTrackRow(
         song = songWrapper.item,
+        onClick = {
+            if (!selection) {
+                if (isActive) {
+                    onTogglePlayPause()
+                } else {
+                    onSongClick(index)
+                }
+            } else {
+                songWrapper.isSelected = !songWrapper.isSelected
+            }
+        },
+        onLongClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            if (!selection) {
+                onSelectionChange(true)
+            }
+            allWrappedSongs.forEach { it.isSelected = false }
+            songWrapper.isSelected = true
+        },
+        onMenuClick = { onSongMenu(songWrapper.item) },
         albumIndex = index + 1,
         isActive = isActive,
         isPlaying = isPlaying,
         showInLibraryIcon = true,
-        trailingContent = {
-            IconButton(
-                onClick = { onSongMenu(songWrapper.item) },
-                onLongClick = {},
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.more_vert),
-                    contentDescription = null,
-                )
-            }
-        },
         isSelected = songWrapper.isSelected && selection,
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .combinedClickable(
-                    onClick = {
-                        if (!selection) {
-                            if (isActive) {
-                                onTogglePlayPause()
-                            } else {
-                                onSongClick(index)
-                            }
-                        } else {
-                            songWrapper.isSelected = !songWrapper.isSelected
-                        }
-                    },
-                    onLongClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        if (!selection) {
-                            onSelectionChange(true)
-                        }
-                        allWrappedSongs.forEach { it.isSelected = false }
-                        songWrapper.isSelected = true
-                    },
-                ),
+        modifier = modifier.fillMaxWidth(),
     )
 }

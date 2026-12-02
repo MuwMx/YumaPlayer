@@ -31,13 +31,12 @@ import moe.rukamori.archivetune.models.MediaMetadata
 import moe.rukamori.archivetune.spotify.SpotifyMapper
 import moe.rukamori.archivetune.spotify.models.SpotifyTrack
 import moe.rukamori.archivetune.ui.component.LibraryEmptyState
-import moe.rukamori.archivetune.ui.component.SpotifyTrackListItem
 import moe.rukamori.archivetune.ui.component.SwipeToSongBox
+import moe.rukamori.archivetune.ui.component.YumaTrackRow
 import moe.rukamori.archivetune.ui.main.LocalDatabase
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.ui.menu.enqueueSpotifyTrack
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.utils.isTrackLiked
 import moe.rukamori.archivetune.utils.rememberPreference
 import kotlin.math.abs
@@ -117,28 +116,31 @@ fun LazyListScope.spotifyLikedTrackList(
 
         @Composable
         fun trackItem() {
-            SpotifyTrackListItem(
-                track = track,
-                isActive = trackIsActive || trackIsResolving,
-                isPlaying = isPlaying && !trackIsResolving,
+            YumaTrackRow(
+                title = track.name,
+                subtitle = track.artists.joinToString { it.name },
+                thumbnailUrl = SpotifyMapper.getTrackThumbnailMedium(track),
+                durationMs = track.durationMs.toLong(),
+                isExplicit = track.explicit,
+                onClick = {
+                    onTrackClick(track, index, trackIsActive)
+                },
+                onLongClick = openTrackMenu,
+                onMenuClick = openTrackMenu,
                 isLiked = isLiked,
                 onToggleLike = onToggleLike?.let { toggle -> { toggle(track) } },
-                onMoreClick = openTrackMenu,
-                trailingContent = {
+                isActive = trackIsActive || trackIsResolving,
+                isPlaying = isPlaying && !trackIsResolving,
+                showSongIconPlaceholder = true,
+                enabled = resolvingTrackId == null || trackIsActive,
+                trailingContent =
                     if (trackIsResolving) {
-                        CircularWavyProgressIndicator(modifier = Modifier.size(24.dp))
-                    }
-                },
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .yumaClickable(
-                            enabled = resolvingTrackId == null || trackIsActive,
-                            onLongClick = openTrackMenu,
-                            onClick = {
-                                onTrackClick(track, index, trackIsActive)
-                            },
-                        ),
+                        {
+                            CircularWavyProgressIndicator(modifier = Modifier.size(24.dp))
+                        }
+                    } else {
+                        null
+                    },
             )
         }
 

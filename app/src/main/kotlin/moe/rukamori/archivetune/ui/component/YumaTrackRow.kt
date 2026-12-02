@@ -67,7 +67,7 @@ private const val TRACK_ACTION_PRESSED_SCALE = 0.88f
 @Composable
 fun YumaTrackRow(
     song: Song,
-    onClick: () -> Unit,
+    onClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
     onMenuClick: (() -> Unit)? = null,
@@ -77,6 +77,7 @@ fun YumaTrackRow(
     segmentCount: Int = 1,
     albumIndex: Int? = null,
     viewCountText: String? = null,
+    showBadges: Boolean = true,
     showLikedIcon: Boolean = true,
     showInLibraryIcon: Boolean = false,
     showDownloadIcon: Boolean = true,
@@ -97,17 +98,107 @@ fun YumaTrackRow(
 ) {
     val swipeEnabled by rememberPreference(SwipeToSongKey, defaultValue = false)
     val pureBlack by rememberPreference(PureBlackKey, defaultValue = false)
-    val animationsDisabled = LocalAnimationsDisabled.current
-    val yumaColors = LocalYumaColors.current
-    val context = LocalContext.current
-    val haptics = rememberYumaHaptics()
 
     val subtitle =
         joinByBullet(
             song.artists.joinToString { it.name },
-            makeTimeString(song.song.duration * 1000L, context),
             viewCountText,
         )
+    val durationMs = if (song.song.duration > 0) song.song.duration * 1000L else 0L
+    val resolvedDownloadState = downloadState ?: if (isDownloaded) Download.STATE_COMPLETED else null
+
+    val rowContent: @Composable () -> Unit = {
+        YumaTrackRow(
+            title = song.song.title,
+            subtitle = subtitle,
+            thumbnailUrl = song.song.thumbnailUrl,
+            durationMs = durationMs,
+            isExplicit = song.song.explicit,
+            onClick = onClick,
+            onLongClick = onLongClick,
+            onMenuClick = onMenuClick,
+            isLiked = isLiked,
+            onToggleLike = onToggleLike,
+            albumIndex = albumIndex,
+            showLikedIcon = showLikedIcon,
+            showInLibraryIcon = showInLibraryIcon,
+            inLibrary = inLibrary,
+            showDownloadIcon = showDownloadIcon,
+            downloadState = resolvedDownloadState,
+            downloadProgress = downloadProgress,
+            showSongIconPlaceholder = showSongIconPlaceholder,
+            showBadges = showBadges,
+            isSelected = isSelected,
+            isActive = isActive,
+            isPlaying = isPlaying,
+            style = style,
+            segmentPosition = segmentPosition,
+            segmentIndex = segmentIndex,
+            segmentCount = segmentCount,
+            trailingContent = trailingContent,
+            modifier = modifier,
+        )
+    }
+
+    if (isSwipeable && swipeEnabled) {
+        val resolvedSwipeBg =
+            swipeContentBackgroundColor
+                ?: if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
+        SwipeToSongBox(
+            mediaItem = song.toMediaItem(),
+            modifier = Modifier.fillMaxWidth(),
+            contentBackgroundColor = resolvedSwipeBg,
+        ) {
+            rowContent()
+        }
+    } else {
+        rowContent()
+    }
+}
+
+@Composable
+fun YumaTrackRow(
+    title: String,
+    subtitle: String,
+    thumbnailUrl: String?,
+    durationMs: Long,
+    isExplicit: Boolean = false,
+    onClick: () -> Unit = {},
+    onLongClick: (() -> Unit)? = null,
+    onMenuClick: (() -> Unit)? = null,
+    isLiked: Boolean = false,
+    onToggleLike: (() -> Unit)? = null,
+    albumIndex: Int? = null,
+    showLikedIcon: Boolean = true,
+    showInLibraryIcon: Boolean = false,
+    inLibrary: Boolean = false,
+    showDownloadIcon: Boolean = false,
+    downloadState: Int? = null,
+    downloadProgress: Float = -1f,
+    showSongIconPlaceholder: Boolean = false,
+    showBadges: Boolean = true,
+    isSelected: Boolean = false,
+    isActive: Boolean = false,
+    isPlaying: Boolean = false,
+    style: YumaTrackRowStyle = YumaTrackRowStyle.Flat,
+    segmentPosition: YumaSegmentPosition = YumaSegmentPosition.Single,
+    segmentIndex: Int = 0,
+    segmentCount: Int = 1,
+    trailingContent: (@Composable RowScope.() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val pureBlack by rememberPreference(PureBlackKey, defaultValue = false)
+    val animationsDisabled = LocalAnimationsDisabled.current
+    val yumaColors = LocalYumaColors.current
+    val context = LocalContext.current
+
+    val durationText =
+        if (durationMs > 0L) {
+            makeTimeString(durationMs, context)
+        } else {
+            ""
+        }
 
     val flatShape = RoundedCornerShape(TrackFlatCornerRadius)
     val segmentedShape = segmentedSettingsItemShape(segmentIndex, segmentCount)
@@ -150,136 +241,141 @@ fun YumaTrackRow(
     val rowPressedScale = if (animationsDisabled) 1f else TRACK_ROW_PRESSED_SCALE
     val actionPressedScale = if (animationsDisabled) 1f else TRACK_ACTION_PRESSED_SCALE
 
-    val content: @Composable () -> Unit = {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+            containerModifier
+                .heightIn(min = TrackRowMinHeight)
+                .padding(start = 8.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier =
-                containerModifier
-                    .heightIn(min = TrackRowMinHeight)
-                    .padding(start = 8.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                Modifier
+                    .weight(1f)
+                    .yumaClickable(
+                        enabled = enabled,
+                        pressedScale = rowPressedScale,
+                        onLongClick = onLongClick,
+                        immediatePress = false,
+                        onClick = onClick,
+                    )
+                    .clip(flatShape)
+                    .padding(vertical = 2.dp, horizontal = 4.dp),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .yumaClickable(
-                            pressedScale = rowPressedScale,
-                            onLongClick = onLongClick,
-                            immediatePress = false,
-                            onClick = onClick,
-                        )
-                        .clip(flatShape)
-                        .padding(vertical = 2.dp, horizontal = 4.dp),
+            ItemThumbnail(
+                thumbnailUrl = thumbnailUrl?.resize(200, 200),
+                albumIndex = albumIndex,
+                isSelected = isSelected,
+                isActive = isActive,
+                isPlaying = isPlaying,
+                shape = RoundedCornerShape(TrackThumbnailCornerRadius),
+                placeholderIconRes = if (showSongIconPlaceholder) R.drawable.music_note else null,
+                modifier = Modifier.size(TrackThumbnailSize),
+            )
+
+            Spacer(Modifier.width(14.dp))
+
+            Column(
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier.weight(1f),
             ) {
-                ItemThumbnail(
-                    thumbnailUrl = song.song.thumbnailUrl?.resize(200, 200),
-                    albumIndex = albumIndex,
-                    isSelected = isSelected,
-                    isActive = isActive,
-                    isPlaying = isPlaying,
-                    shape = RoundedCornerShape(TrackThumbnailCornerRadius),
-                    placeholderIconRes = if (showSongIconPlaceholder) R.drawable.music_note else null,
-                    modifier = Modifier.size(TrackThumbnailSize),
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
 
-                Spacer(Modifier.width(14.dp))
-
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                    modifier = Modifier.weight(1f),
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text(
-                        text = song.song.title,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+                    if (showBadges) {
                         if (showLikedIcon && isLiked && onToggleLike == null) {
                             ItemFavoriteBadge()
                         }
-                        if (song.song.explicit) {
+                        if (isExplicit) {
                             ItemExplicitBadge()
                         }
                         if (showInLibraryIcon && inLibrary) {
                             ItemLibraryBadge()
                         }
-                        if (showDownloadIcon && (downloadState != null || isDownloaded)) {
+                        if (showDownloadIcon && downloadState != null) {
                             ItemDownloadBadge(
-                                downloadState ?: Download.STATE_COMPLETED,
+                                downloadState,
                                 percent = downloadProgress,
                             )
                         }
-                        Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                    }
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (durationText.isNotEmpty()) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.55f))
+                                    .padding(horizontal = 6.dp, vertical = 1.dp),
+                        ) {
+                            Text(
+                                text = durationText,
+                                style =
+                                    MaterialTheme.typography.labelSmall.copy(
+                                        fontFeatureSettings = "tnum",
+                                    ),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
                     }
                 }
             }
+        }
 
-            if (onToggleLike != null || trailingContent != null || onMenuClick != null) {
-                Spacer(Modifier.width(4.dp))
-            }
+        if (onToggleLike != null || trailingContent != null || onMenuClick != null) {
+            Spacer(Modifier.width(4.dp))
+        }
 
-            if (onToggleLike != null) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier =
-                        Modifier
-                            .size(TrackMenuButtonSize)
-                            .yumaClickable(
-                                pressedScale = actionPressedScale,
-                                onClick = {
-                                    haptics.click()
-                                    onToggleLike()
-                                },
-                            )
-                            .clip(CircleShape),
-                ) {
-                    Icon(
-                        painter = painterResource(if (isLiked) R.drawable.favorite else R.drawable.favorite_border),
-                        contentDescription = null,
-                        tint = if (isLiked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
-
-            if (trailingContent != null) {
-                trailingContent()
-            }
-
-            if (onMenuClick != null) {
-                YumaTrackMenuButton(
-                    onClick = onMenuClick,
+        if (onToggleLike != null) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                    Modifier
+                        .size(TrackMenuButtonSize)
+                        .yumaClickable(
+                            pressedScale = actionPressedScale,
+                            onClick = onToggleLike,
+                        )
+                        .clip(CircleShape),
+            ) {
+                Icon(
+                    painter = painterResource(if (isLiked) R.drawable.favorite else R.drawable.favorite_border),
+                    contentDescription = null,
+                    tint = if (isLiked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
                 )
             }
         }
-    }
 
-    if (isSwipeable && swipeEnabled) {
-        val resolvedSwipeBg =
-            swipeContentBackgroundColor
-                ?: if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
-        SwipeToSongBox(
-            mediaItem = song.toMediaItem(),
-            modifier = Modifier.fillMaxWidth(),
-            contentBackgroundColor = resolvedSwipeBg,
-        ) {
-            content()
+        if (trailingContent != null) {
+            trailingContent()
         }
-    } else {
-        content()
+
+        if (onMenuClick != null) {
+            YumaTrackMenuButton(
+                onClick = onMenuClick,
+            )
+        }
     }
 }
 

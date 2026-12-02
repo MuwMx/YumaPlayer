@@ -9,15 +9,12 @@ package moe.rukamori.archivetune.ui.screens.search
 import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import moe.rukamori.archivetune.R
@@ -35,7 +32,7 @@ import moe.rukamori.archivetune.ui.component.ArtistListItem
 import moe.rukamori.archivetune.ui.component.EmptyPlaceholder
 import moe.rukamori.archivetune.ui.component.MenuState
 import moe.rukamori.archivetune.ui.component.PlaylistListItem
-import moe.rukamori.archivetune.ui.component.SongListItem
+import moe.rukamori.archivetune.ui.component.YumaTrackRow
 import moe.rukamori.archivetune.ui.menu.SongMenu
 import moe.rukamori.archivetune.ui.navigation.containerTransformSource
 
@@ -87,64 +84,52 @@ internal fun LazyItemScope.LocalSearchSongItem(
     isFromCache: Boolean,
     context: Context,
 ) {
-    SongListItem(
+    YumaTrackRow(
         song = song,
-        showInLibraryIcon = true,
-        isActive = song.id == mediaMetadata?.id,
-        isPlaying = isPlaying,
-        trailingContent = {
-            IconButton(
-                onClick = {
-                    menuState.show {
-                        SongMenu(
-                            originalSong = song,
-                            navController = navController,
-                            onDismiss = {
-                                onDismiss()
-                                menuState.dismiss()
-                            },
-                            isFromCache = isFromCache,
-                        )
-                    }
-                },
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.more_vert),
-                    contentDescription = null,
+        onClick = {
+            if (song.id == mediaMetadata?.id) {
+                playerConnection.player.togglePlayPause()
+            } else {
+                val songs = allSongs.map { it.toMediaItem() }
+                playerConnection.playQueue(
+                    ListQueue(
+                        title = context.getString(R.string.queue_searched_songs),
+                        items = songs,
+                        startIndex = songs.indexOfFirst { it.mediaId == song.id },
+                    ),
                 )
             }
         },
-        modifier =
-            Modifier
-                .combinedClickable(
-                    onClick = {
-                        if (song.id == mediaMetadata?.id) {
-                            playerConnection.player.togglePlayPause()
-                        } else {
-                            val songs = allSongs.map { it.toMediaItem() }
-                            playerConnection.playQueue(
-                                ListQueue(
-                                    title = context.getString(R.string.queue_searched_songs),
-                                    items = songs,
-                                    startIndex = songs.indexOfFirst { it.mediaId == song.id },
-                                ),
-                            )
-                        }
+        onLongClick = {
+            menuState.show {
+                SongMenu(
+                    originalSong = song,
+                    navController = navController,
+                    onDismiss = {
+                        onDismiss()
+                        menuState.dismiss()
                     },
-                    onLongClick = {
-                        menuState.show {
-                            SongMenu(
-                                originalSong = song,
-                                navController = navController,
-                                onDismiss = {
-                                    onDismiss()
-                                    menuState.dismiss()
-                                },
-                                isFromCache = isFromCache,
-                            )
-                        }
+                    isFromCache = isFromCache,
+                )
+            }
+        },
+        onMenuClick = {
+            menuState.show {
+                SongMenu(
+                    originalSong = song,
+                    navController = navController,
+                    onDismiss = {
+                        onDismiss()
+                        menuState.dismiss()
                     },
-                ).animateItem(),
+                    isFromCache = isFromCache,
+                )
+            }
+        },
+        showInLibraryIcon = true,
+        isActive = song.id == mediaMetadata?.id,
+        isPlaying = isPlaying,
+        modifier = Modifier.animateItem(),
     )
 }
 @Composable

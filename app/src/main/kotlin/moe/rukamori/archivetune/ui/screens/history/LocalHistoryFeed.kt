@@ -9,7 +9,6 @@
 package moe.rukamori.archivetune.ui.screens.history
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -23,10 +22,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -35,7 +32,7 @@ import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.db.entities.EventWithSong
 import moe.rukamori.archivetune.ui.component.NavigationTitle
-import moe.rukamori.archivetune.ui.component.SongListItem
+import moe.rukamori.archivetune.ui.component.YumaTrackRow
 import moe.rukamori.archivetune.ui.screens.history.DateAgo
 
 @Composable
@@ -106,42 +103,32 @@ internal fun LocalHistoryFeed(
                     key = { index, event -> "${event.event.id}_$index" },
                     contentType = { _, _ -> "local_history_song" },
                 ) { index, event ->
-                    SongListItem(
+                    YumaTrackRow(
                         song = event.song,
+                        onClick = {
+                            if (isSelectionMode) {
+                                onToggleSelection(event.event.id)
+                            } else {
+                                onSongClick(dateAgo, songsForDate, index, event)
+                            }
+                        },
+                        onLongClick = {
+                            onStartSelection(event.event.id)
+                        },
+                        onMenuClick = {
+                            if (!isSelectionMode) {
+                                onSongMenu(event)
+                            }
+                        },
                         isActive = event.song.id == activeMediaId,
                         isPlaying = isPlaying,
                         showInLibraryIcon = true,
                         isSelected = event.event.id in selectedEventIds,
-                        trailingContent = {
-                            IconButton(
-                                onClick = {
-                                    if (!isSelectionMode) {
-                                        onSongMenu(event)
-                                    }
-                                },
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.more_vert),
-                                    contentDescription = null,
-                                )
-                            }
-                        },
                         modifier =
                             Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 8.dp)
-                                .combinedClickable(
-                                    onClick = {
-                                        if (isSelectionMode) {
-                                            onToggleSelection(event.event.id)
-                                        } else {
-                                            onSongClick(dateAgo, songsForDate, index, event)
-                                        }
-                                    },
-                                    onLongClick = {
-                                        onStartSelection(event.event.id)
-                                    },
-                                ).animateItem(),
+                                .animateItem(),
                     )
                 }
             }

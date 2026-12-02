@@ -74,8 +74,8 @@ import moe.rukamori.archivetune.ui.component.IconButton
 import moe.rukamori.archivetune.ui.component.ImmersiveArtworkTokens
 import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.ProvideArtworkSurface
-import moe.rukamori.archivetune.ui.component.SpotifyTrackListItem
 import moe.rukamori.archivetune.ui.component.SwipeToSongBox
+import moe.rukamori.archivetune.ui.component.YumaTrackRow
 import moe.rukamori.archivetune.ui.component.artworkBackground
 import moe.rukamori.archivetune.ui.component.rememberArtworkBackground
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
@@ -84,7 +84,6 @@ import moe.rukamori.archivetune.ui.menu.enqueueSpotifyTrack
 import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
 import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
 import moe.rukamori.archivetune.ui.screens.playlist.isResolvedAs
-import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.ui.utils.backToMain
 import moe.rukamori.archivetune.utils.rememberPreference
 import moe.rukamori.archivetune.spotify.SpotifyAlbumUiState
@@ -250,37 +249,40 @@ fun SpotifyAlbumScreen(
                             }
                             @Composable
                             fun trackItem() {
-                                SpotifyTrackListItem(
-                                    track = track,
-                                    albumIndex = track.trackNumber ?: (index + 1),
-                                    isActive = isActive || isResolving,
-                                    isPlaying = isPlaying && !isResolving,
+                                YumaTrackRow(
+                                    title = track.name,
+                                    subtitle = track.artists.joinToString { it.name },
+                                    thumbnailUrl = SpotifyMapper.getTrackThumbnailMedium(track),
+                                    durationMs = track.durationMs.toLong(),
+                                    isExplicit = track.explicit,
+                                    onClick = {
+                                        if (isActive) {
+                                            playerConnection.player.togglePlayPause()
+                                        } else {
+                                            playTracks(state.tracks, startIndex = index, shuffled = false)
+                                        }
+                                    },
+                                    onLongClick = openTrackMenu,
+                                    onMenuClick = openTrackMenu,
                                     isLiked = isLiked,
                                     onToggleLike = {
                                         coroutineScope.launch(Dispatchers.IO) {
                                             SpotifyLibraryMutations.toggleTrackLike(track, database, syncUtils)
                                         }
                                     },
-                                    onMoreClick = openTrackMenu,
-                                    trailingContent = {
+                                    albumIndex = track.trackNumber ?: (index + 1),
+                                    isActive = isActive || isResolving,
+                                    isPlaying = isPlaying && !isResolving,
+                                    showSongIconPlaceholder = true,
+                                    enabled = resolvingTrackId == null || isActive,
+                                    trailingContent =
                                         if (isResolving) {
-                                            CircularWavyProgressIndicator(modifier = Modifier.size(24.dp))
-                                        }
-                                    },
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .yumaClickable(
-                                                enabled = resolvingTrackId == null || isActive,
-                                                onLongClick = openTrackMenu,
-                                                onClick = {
-                                                    if (isActive) {
-                                                        playerConnection.player.togglePlayPause()
-                                                    } else {
-                                                        playTracks(state.tracks, startIndex = index, shuffled = false)
-                                                    }
-                                                },
-                                            ),
+                                            {
+                                                CircularWavyProgressIndicator(modifier = Modifier.size(24.dp))
+                                            }
+                                        } else {
+                                            null
+                                        },
                                 )
                             }
                             if (swipeEnabled) {

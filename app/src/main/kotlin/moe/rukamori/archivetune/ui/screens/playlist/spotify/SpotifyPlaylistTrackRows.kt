@@ -6,7 +6,6 @@
 
 package moe.rukamori.archivetune.ui.screens.playlist.spotify
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
@@ -16,14 +15,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import moe.rukamori.archivetune.constants.SwipeToSongKey
 import moe.rukamori.archivetune.models.MediaMetadata
+import moe.rukamori.archivetune.spotify.SpotifyMapper
 import moe.rukamori.archivetune.spotify.models.SpotifyTrack
-import moe.rukamori.archivetune.ui.component.SpotifyTrackListItem
 import moe.rukamori.archivetune.ui.component.SwipeToSongBox
+import moe.rukamori.archivetune.ui.component.YumaTrackRow
 import moe.rukamori.archivetune.ui.main.LocalDatabase
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.ui.menu.enqueueSpotifyTrack
 import moe.rukamori.archivetune.ui.screens.playlist.isResolvedAs
-import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.utils.isTrackLiked
 import moe.rukamori.archivetune.utils.rememberPreference
 
@@ -42,20 +41,21 @@ internal fun SpotifyPlaylistTrackRow(
 
     @Composable
     fun rowContent(rowModifier: Modifier) {
-        SpotifyTrackListItem(
-            track = track,
-            isActive = isActive,
-            isPlaying = isPlaying,
+        YumaTrackRow(
+            title = track.name,
+            subtitle = track.artists.joinToString { it.name },
+            thumbnailUrl = SpotifyMapper.getTrackThumbnailMedium(track),
+            durationMs = track.durationMs.toLong(),
+            isExplicit = track.explicit,
+            onClick = onClick,
+            onLongClick = onLongClick,
+            onMenuClick = onLongClick,
             isLiked = isLiked,
             onToggleLike = onToggleLike,
-            onMoreClick = onLongClick,
-            modifier =
-                rowModifier
-                    .fillMaxWidth()
-                    .yumaClickable(
-                        onLongClick = onLongClick,
-                        onClick = onClick,
-                    ),
+            isActive = isActive,
+            isPlaying = isPlaying,
+            showSongIconPlaceholder = true,
+            modifier = rowModifier,
         )
     }
 

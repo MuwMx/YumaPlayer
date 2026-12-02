@@ -13,7 +13,6 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -68,7 +67,7 @@ import moe.rukamori.archivetune.localmedia.SupportedLocalAudio
 import moe.rukamori.archivetune.playback.queues.ListQueue
 import moe.rukamori.archivetune.ui.component.LibraryEmptyState
 import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.component.SongListItem
+import moe.rukamori.archivetune.ui.component.YumaTrackRow
 import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
 import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
@@ -385,67 +384,55 @@ fun LocalSongScreen(
                     contentType = { _, _ -> CONTENT_TYPE_SONG },
                 ) { index, song ->
                     val isActive = song.id == mediaMetadata?.id
-                    SongListItem(
+                    YumaTrackRow(
                         song = song,
+                        onClick = {
+                            if (song.id == mediaMetadata?.id) {
+                                playerConnection.player.togglePlayPause()
+                            } else {
+                                playerConnection.playQueue(
+                                    ListQueue(
+                                        title =
+                                            if (query.isBlank()) {
+                                                context.getString(R.string.local_history)
+                                            } else {
+                                                context.getString(R.string.queue_searched_songs)
+                                            },
+                                        items = queueItems,
+                                        startIndex = index,
+                                    ),
+                                )
+                            }
+                        },
+                        onLongClick = {
+                            haptics.longPress()
+                            menuState.show {
+                                SongMenu(
+                                    originalSong = song,
+                                    navController = navController,
+                                    onDismiss = menuState::dismiss,
+                                )
+                            }
+                        },
+                        onMenuClick = {
+                            menuState.show {
+                                SongMenu(
+                                    originalSong = song,
+                                    navController = navController,
+                                    onDismiss = menuState::dismiss,
+                                )
+                            }
+                        },
                         showInLibraryIcon = false,
                         showDownloadIcon = false,
                         showSongIconPlaceholder = true,
                         isActive = isActive,
                         isPlaying = isPlaying,
-                        trailingContent = {
-                            IconButton(
-                                onClick = {
-                                    menuState.show {
-                                        SongMenu(
-                                            originalSong = song,
-                                            navController = navController,
-                                            onDismiss = menuState::dismiss,
-                                        )
-                                    }
-                                },
-                                modifier = Modifier.size(SettingsDimensions.RowIconSize),
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.more_vert),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
-                                )
-                            }
-                        },
                         modifier =
                             Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
-                                .combinedClickable(
-                                    onClick = {
-                                        if (song.id == mediaMetadata?.id) {
-                                            playerConnection.player.togglePlayPause()
-                                        } else {
-                                            playerConnection.playQueue(
-                                                ListQueue(
-                                                    title =
-                                                        if (query.isBlank()) {
-                                                            context.getString(R.string.local_history)
-                                                        } else {
-                                                            context.getString(R.string.queue_searched_songs)
-                                                        },
-                                                    items = queueItems,
-                                                    startIndex = index,
-                                                ),
-                                            )
-                                        }
-                                    },
-                                    onLongClick = {
-                                        haptics.longPress()
-                                        menuState.show {
-                                            SongMenu(
-                                                originalSong = song,
-                                                navController = navController,
-                                                onDismiss = menuState::dismiss,
-                                            )
-                                        }
-                                    },
-                                ).animateItem(),
+                                .animateItem(),
                     )
                 }
             }

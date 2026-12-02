@@ -36,7 +36,7 @@ import moe.rukamori.archivetune.constants.ListThumbnailSize
 import moe.rukamori.archivetune.db.entities.ArtistEntity
 import moe.rukamori.archivetune.db.entities.Song
 import moe.rukamori.archivetune.ui.component.ListDialog
-import moe.rukamori.archivetune.ui.component.SongListItem
+import moe.rukamori.archivetune.ui.component.YumaTrackRow
 import moe.rukamori.archivetune.ui.menu.AddToPlaylistDialog
 import moe.rukamori.archivetune.ui.utils.resize
 import androidx.compose.runtime.rememberCoroutineScope
@@ -121,7 +121,7 @@ internal fun SongMenuErrorDialog(
         }
 
         items(listOf(song)) { s ->
-            SongListItem(song = s)
+            YumaTrackRow(song = s)
         }
     }
 }

@@ -49,8 +49,8 @@ import moe.rukamori.archivetune.spotify.models.SpotifyArtist
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
 import moe.rukamori.archivetune.spotify.models.SpotifyTrack
 import moe.rukamori.archivetune.utils.isTrackLiked
-import moe.rukamori.archivetune.ui.component.SpotifyTrackListItem
 import moe.rukamori.archivetune.ui.component.YouTubeGridItem
+import moe.rukamori.archivetune.ui.component.YumaTrackRow
 import moe.rukamori.archivetune.ui.navigation.containerTransformSource
 import moe.rukamori.archivetune.ui.theme.coverBorder
 import moe.rukamori.archivetune.ui.theme.yumaClickable
@@ -105,17 +105,19 @@ internal fun SpotifyTrackSectionRow(
             ) {
                 val isLiked = remember(track, likedKeys) { likedKeys.isTrackLiked(track) }
                 val openTrackMenu = onTrackLongClick?.let { cb -> { cb(track) } }
-                SpotifyTrackListItem(
-                    track = track,
+                YumaTrackRow(
+                    title = track.name,
+                    subtitle = track.artists.joinToString { it.name },
+                    thumbnailUrl = SpotifyMapper.getTrackThumbnailMedium(track),
+                    durationMs = track.durationMs.toLong(),
+                    isExplicit = track.explicit,
+                    onClick = { onTrackClick(track) },
+                    onLongClick = openTrackMenu,
+                    onMenuClick = openTrackMenu,
                     isLiked = isLiked,
                     onToggleLike = onToggleLike?.let { toggle -> { toggle(track) } },
-                    onMoreClick = openTrackMenu,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .yumaClickable(
-                            onLongClick = openTrackMenu,
-                            onClick = { onTrackClick(track) },
-                        ),
+                    showSongIconPlaceholder = true,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }

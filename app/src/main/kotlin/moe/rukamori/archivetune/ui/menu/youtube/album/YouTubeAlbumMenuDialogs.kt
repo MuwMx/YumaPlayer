@@ -36,7 +36,7 @@ import moe.rukamori.archivetune.constants.ListThumbnailSize
 import moe.rukamori.archivetune.db.entities.ArtistEntity
 import moe.rukamori.archivetune.db.entities.Song
 import moe.rukamori.archivetune.ui.component.ListDialog
-import moe.rukamori.archivetune.ui.component.SongListItem
+import moe.rukamori.archivetune.ui.component.YumaTrackRow
 import moe.rukamori.archivetune.ui.menu.AddToPlaylistDialog
 import moe.rukamori.archivetune.ui.menu.album.SplitArtist
 
@@ -133,7 +133,7 @@ internal fun YouTubeAlbumErrorPlaylistAddDialog(
         }
 
         items(notAddedList) { song ->
-            SongListItem(song = song)
+            YumaTrackRow(song = song)
         }
     }
 }
