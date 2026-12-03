@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,9 +40,12 @@ import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.constants.BlurNavBarKey
 import moe.rukamori.archivetune.constants.BlurRadiusKey
 import moe.rukamori.archivetune.constants.DisableBlurKey
+import moe.rukamori.archivetune.constants.PureBlackKey
 import moe.rukamori.archivetune.models.MediaMetadata
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import moe.rukamori.archivetune.ui.utils.LocalAppContentObscured
 import moe.rukamori.archivetune.utils.rememberPreference
+import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
@@ -49,8 +53,8 @@ internal fun HeroCarousel(
     items: List<HeroItem>,
     rollCandidates: List<HeroItem>,
     rollState: HeroRollState,
-    mediaMetadata: MediaMetadata?,
-    isPlaying: Boolean,
+    mediaMetadata: () -> MediaMetadata?,
+    isPlaying: () -> Boolean,
     isCarouselActive: Boolean,
     onTrackClick: (String) -> Unit,
     onTrackLongClick: (String) -> Unit,
@@ -78,7 +82,12 @@ internal fun HeroCarousel(
     val (disableBlur) = rememberPreference(DisableBlurKey, false)
     val (blurNavBar) = rememberPreference(BlurNavBarKey, true)
     val (blurRadius) = rememberPreference(BlurRadiusKey, SettingsDimensions.BlurRadiusDefault)
+    val (pureBlack) = rememberPreference(PureBlackKey, false)
+    val surfaceColor = MaterialTheme.colorScheme.surface
+    val effectiveSurfaceColor = if (pureBlack) Color.Black else surfaceColor
     val animationsDisabled = LocalAnimationsDisabled.current
+    val isAppObscured by LocalAppContentObscured.current
+    val effectiveCarouselActive = isCarouselActive && !isAppObscured
     val edgeBlur = blurNavBar && !disableBlur && !animationsDisabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val blurFactor = (blurRadius / SettingsDimensions.BlurRadiusDefault).coerceIn(0.1f, 3.0f)
 
@@ -99,8 +108,8 @@ internal fun HeroCarousel(
     val wipeCurveProvider = remember(wipeCurveState) { { wipeCurveState.value } }
 
     if (!isSingleItem && !animationsDisabled) {
-        LaunchedEffect(pagerState, displayItems.size, isDragged, rollState.phase, isCarouselActive) {
-            if (isDragged || !isCarouselActive) return@LaunchedEffect
+        LaunchedEffect(pagerState, displayItems.size, isDragged, rollState.phase, effectiveCarouselActive) {
+            if (isDragged || !effectiveCarouselActive) return@LaunchedEffect
             while (true) {
                 val currentItem = displayItems[pagerState.currentPage.mod(displayItems.size)]
                 val onRoll = currentItem is HeroDisplayItem.RollCard
@@ -137,12 +146,18 @@ internal fun HeroCarousel(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    compositingStrategy = CompositingStrategy.Offscreen
+                    val isTransitioning = pagerState.isScrollInProgress ||
+                        abs(pagerState.currentPageOffsetFraction) > HeroCarouselTokens.PageWipeSettled
+                    compositingStrategy = if (isTransitioning) {
+                        CompositingStrategy.Offscreen
+                    } else {
+                        CompositingStrategy.Auto
+                    }
                 }
                 .drawWithCache {
                     val fadeStart = HeroCarouselTokens.BottomShadeStart
                     val fadeMid = fadeStart + (1f - fadeStart) * 0.55f
-                    val mask = Brush.verticalGradient(
+                    val dstInMask = Brush.verticalGradient(
                         colorStops = arrayOf(
                             0f to Color.Black,
                             fadeStart to Color.Black,
@@ -152,12 +167,28 @@ internal fun HeroCarousel(
                         startY = 0f,
                         endY = size.height,
                     )
+                    val restFadeOverlay = Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0f to Color.Transparent,
+                            fadeStart to Color.Transparent,
+                            fadeMid to effectiveSurfaceColor.copy(alpha = 0.55f),
+                            1f to effectiveSurfaceColor,
+                        ),
+                        startY = 0f,
+                        endY = size.height,
+                    )
                     onDrawWithContent {
+                        val isTransitioning = pagerState.isScrollInProgress ||
+                            abs(pagerState.currentPageOffsetFraction) > HeroCarouselTokens.PageWipeSettled
                         drawContent()
-                        drawRect(
-                            brush = mask,
-                            blendMode = BlendMode.DstIn,
-                        )
+                        if (isTransitioning) {
+                            drawRect(
+                                brush = dstInMask,
+                                blendMode = BlendMode.DstIn,
+                            )
+                        } else {
+                            drawRect(brush = restFadeOverlay)
+                        }
                     }
                 },
         ) { page ->
@@ -167,10 +198,10 @@ internal fun HeroCarousel(
                         state = rollState,
                         pageOffset = { pagerState.offsetOf(page) },
                         wipeCurve = wipeCurveProvider,
-                        isResultPlaying = isPlaying && rollState.result != null && mediaMetadata?.id == rollState.result?.id,
+                        isResultPlaying = isPlaying() && rollState.result != null && mediaMetadata()?.id == rollState.result?.id,
                         edgeBlur = edgeBlur,
                         blurFactor = blurFactor,
-                        isCarouselActive = isCarouselActive,
+                        isCarouselActive = effectiveCarouselActive,
                         animationsDisabled = animationsDisabled,
                         onRoll = onRoll,
                         onPlayResult = onTrackClick,
@@ -183,7 +214,7 @@ internal fun HeroCarousel(
                         item = displayItem.item,
                         pageOffset = { pagerState.offsetOf(page) },
                         wipeCurve = wipeCurveProvider,
-                        isThisPlaying = isPlaying && mediaMetadata?.id == displayItem.item.id,
+                        isThisPlaying = isPlaying() && mediaMetadata()?.id == displayItem.item.id,
                         edgeBlur = edgeBlur,
                         blurFactor = blurFactor,
                         onPrimaryClick = { onTrackClick(displayItem.item.id) },

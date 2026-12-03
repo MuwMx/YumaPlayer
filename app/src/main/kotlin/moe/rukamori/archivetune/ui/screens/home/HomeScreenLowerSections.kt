@@ -48,8 +48,8 @@ internal val HomeSectionSpacing = 18.dp
 
 @Immutable
 internal data class HomeFeedMediaContext(
-    val mediaMetadata: MediaMetadata?,
-    val isPlaying: Boolean,
+    val mediaMetadata: () -> MediaMetadata?,
+    val isPlaying: () -> Boolean,
     val navController: NavController,
     val playerConnection: PlayerConnection,
     val menuState: MenuState,

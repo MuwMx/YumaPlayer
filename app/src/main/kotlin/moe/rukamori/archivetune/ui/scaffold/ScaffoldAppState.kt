@@ -3,7 +3,6 @@ package moe.rukamori.archivetune.ui.scaffold
 import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
@@ -111,7 +110,7 @@ fun rememberScaffoldAppState(
     onHandleIntent: (Intent?, NavHostController) -> Unit,
 ): ScaffoldAppState {
     val density = LocalDensity.current
-    val windowsInsets = WindowInsets.systemBars
+    val windowsInsets = YdsInsets.stableSystemBars
     val topInset = with(density) { windowsInsets.getTop(density).toDp() }
     val bottomInset = with(density) { windowsInsets.getBottom(density).toDp() }
     val isTvDevice = remember { activity.applicationContext.isTvDevice() }

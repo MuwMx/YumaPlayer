@@ -133,9 +133,9 @@ internal fun CommunityPlaylistSection(
                         }
                     }
                 }
-                val onPlaySong: (SongItem, Int) -> Unit = remember(card.id, mediaContext.playerConnection, mediaContext.mediaMetadata?.id) {
+                val onPlaySong: (SongItem, Int) -> Unit = remember(card.id, mediaContext.playerConnection, mediaContext.mediaMetadata) {
                     { song, index ->
-                        if (song.id == mediaContext.mediaMetadata?.id) {
+                        if (song.id == mediaContext.mediaMetadata()?.id) {
                             mediaContext.playerConnection.player.togglePlayPause()
                         } else {
                             val songEndpoint = song.endpoint?.let { endpoint ->
@@ -160,8 +160,8 @@ internal fun CommunityPlaylistSection(
                 CommunityPlaylistCard(
                     card = card,
                     songs = songs,
-                    isPlaying = mediaContext.isPlaying,
-                    activeSongId = mediaContext.mediaMetadata?.id,
+                    isPlaying = mediaContext.isPlaying(),
+                    activeSongId = mediaContext.mediaMetadata()?.id,
                     onOpen = openPlaylist,
                     onPlay = playPlaylist,
                     onSecondaryPlay = playSecondary,

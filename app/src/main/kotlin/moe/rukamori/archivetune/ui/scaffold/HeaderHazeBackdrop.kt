@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.systemBars
+import moe.rukamori.archivetune.ui.theme.YdsInsets
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -63,7 +63,7 @@ fun HeaderHazeBackdrop(
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
         hazeState != null
 
-    val statusBarTop = with(LocalDensity.current) { WindowInsets.systemBars.getTop(this).toDp() }
+    val statusBarTop = with(LocalDensity.current) { YdsInsets.stableSystemBars.getTop(this).toDp() }
     val effectiveHeight = (height ?: (AppBarHeight + statusBarTop)) + SettingsDimensions.HeaderFadeFeather
 
     val effectiveSurfaceColor = if (effectivePureBlack) Color.Black else surfaceColor

@@ -11,9 +11,11 @@ import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.disk.DiskCache
 import coil3.disk.directory
+import coil3.memory.MemoryCache
 import coil3.request.CachePolicy
 import coil3.request.allowHardware
 import coil3.request.crossfade
+import coil3.size.Precision
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.App
@@ -43,7 +45,14 @@ internal fun App.createAppImageLoader(context: PlatformContext): ImageLoader {
     return ImageLoader
         .Builder(this)
         .crossfade(true)
+        .precision(Precision.INEXACT)
         .allowHardware(Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
+        .memoryCache {
+            MemoryCache
+                .Builder()
+                .maxSizePercent(this, 0.25)
+                .build()
+        }
         .diskCache(diskCache)
         .diskCachePolicy(imageCacheConfig.policy)
         .build()

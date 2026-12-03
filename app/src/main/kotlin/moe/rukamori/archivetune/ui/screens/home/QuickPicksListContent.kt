@@ -47,8 +47,8 @@ import moe.rukamori.archivetune.ui.utils.SnapLayoutInfoProvider as buildSnapLayo
 @Composable
 internal fun QuickPicksListContent(
     distinctQuickPicks: List<Song>,
-    mediaMetadata: MediaMetadata?,
-    isPlaying: Boolean,
+    mediaMetadata: () -> MediaMetadata?,
+    isPlaying: () -> Boolean,
     navController: NavController,
     playerConnection: PlayerConnection,
     menuState: MenuState,
@@ -88,10 +88,11 @@ internal fun QuickPicksListContent(
                 key = { index, song -> "${song.id}_$index" },
                 contentType = { _, _ -> "quick_pick_song" },
             ) { index, song ->
+                val currentMetadata = mediaMetadata()
                 YumaTrackRow(
                     song = song,
                     onClick = {
-                        if (song.id == mediaMetadata?.id) {
+                        if (song.id == mediaMetadata()?.id) {
                             playerConnection.player.togglePlayPause()
                         } else {
                             playerConnection.playQueue(
@@ -123,8 +124,8 @@ internal fun QuickPicksListContent(
                         }
                     },
                     showInLibraryIcon = true,
-                    isActive = song.id == mediaMetadata?.id,
-                    isPlaying = isPlaying,
+                    isActive = song.id == currentMetadata?.id,
+                    isPlaying = isPlaying(),
                     isSwipeable = false,
                     modifier = Modifier.width(itemWidth),
                 )

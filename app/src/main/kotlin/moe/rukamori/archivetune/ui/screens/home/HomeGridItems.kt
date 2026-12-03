@@ -49,8 +49,8 @@ import moe.rukamori.archivetune.ui.theme.yumaClickable
 @Composable
 internal fun YouTubeGridItemWrapper(
     item: YTItem,
-    mediaMetadata: MediaMetadata?,
-    isPlaying: Boolean,
+    mediaMetadata: () -> MediaMetadata?,
+    isPlaying: () -> Boolean,
     navController: NavController,
     playerConnection: PlayerConnection,
     menuState: MenuState,
@@ -69,10 +69,11 @@ internal fun YouTubeGridItemWrapper(
             else -> cardWidth
         }
 
+    val currentMetadata = mediaMetadata()
     YouTubeGridItem(
         item = item,
-        isActive = item.id in listOf(mediaMetadata?.album?.id, mediaMetadata?.id),
-        isPlaying = isPlaying,
+        isActive = item.id in listOf(currentMetadata?.album?.id, currentMetadata?.id),
+        isPlaying = isPlaying(),
         coroutineScope = scope,
         thumbnailRatio = 1f,
         thumbnailHeight = thumbnailHeight,
@@ -159,8 +160,8 @@ internal fun YouTubeGridItemWrapper(
 @Composable
 internal fun LocalGridItem(
     item: LocalItem,
-    mediaMetadata: MediaMetadata?,
-    isPlaying: Boolean,
+    mediaMetadata: () -> MediaMetadata?,
+    isPlaying: () -> Boolean,
     navController: NavController,
     playerConnection: PlayerConnection,
     menuState: MenuState,
@@ -192,23 +193,23 @@ internal fun LocalGridItem(
                                 }
                             },
                             onClick = {
-                                if (item.id == mediaMetadata?.id) {
+                                if (item.id == mediaMetadata()?.id) {
                                     playerConnection.player.togglePlayPause()
                                 } else {
                                     playerConnection.playQueue(YouTubeQueue.radio(item.toMediaMetadata()))
                                 }
                             },
                         ),
-                isActive = item.id == mediaMetadata?.id,
-                isPlaying = isPlaying,
+                isActive = item.id == mediaMetadata()?.id,
+                isPlaying = isPlaying(),
             )
         }
 
         is Album -> {
             AlbumGridItem(
                 album = item,
-                isActive = item.id == mediaMetadata?.album?.id,
-                isPlaying = isPlaying,
+                isActive = item.id == mediaMetadata()?.album?.id,
+                isPlaying = isPlaying(),
                 coroutineScope = scope,
                 thumbnailHeight = cardWidth,
                 modifier =

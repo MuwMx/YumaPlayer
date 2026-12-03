@@ -15,15 +15,17 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
-import androidx.navigation.compose.currentBackStackEntryAsState
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.home.HomeAction
@@ -44,23 +46,26 @@ fun HomeScreen(
     val menuState = LocalMenuState.current
 
     val screenState by viewModel.screenState.collectAsStateWithLifecycle()
-    val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
-    val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val isPlayingState = playerConnection.isPlaying.collectAsStateWithLifecycle()
+    val mediaMetadataState = playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val isPlayingProvider = remember(isPlayingState) { { isPlayingState.value } }
+    val mediaMetadataProvider = remember(mediaMetadataState) { { mediaMetadataState.value } }
 
     val lazyListState = rememberLazyListState()
     val forgottenFavoritesGridState = rememberLazyGridState()
     val scope = rememberCoroutineScope()
-    val backStackEntry by navController.currentBackStackEntryAsState()
-    val scrollToTop =
-        backStackEntry
-            ?.savedStateHandle
-            ?.getStateFlow("scrollToTop", false)
-            ?.collectAsStateWithLifecycle()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val homeBackStackEntry = remember(lifecycleOwner, navController) {
+        lifecycleOwner as? NavBackStackEntry ?: navController.currentBackStackEntry
+    }
 
-    LaunchedEffect(scrollToTop?.value) {
-        if (scrollToTop?.value == true) {
-            lazyListState.animateScrollToItem(0)
-            backStackEntry?.savedStateHandle?.set("scrollToTop", false)
+    LaunchedEffect(homeBackStackEntry) {
+        val handle = homeBackStackEntry?.savedStateHandle ?: return@LaunchedEffect
+        handle.getStateFlow("scrollToTop", false).collect { shouldScroll ->
+            if (shouldScroll) {
+                lazyListState.animateScrollToItem(0)
+                handle["scrollToTop"] = false
+            }
         }
     }
 
@@ -144,8 +149,8 @@ fun HomeScreen(
             is HomeScreenState.Success -> {
                 HomeContent(
                     uiState = state.uiState,
-                    mediaMetadata = mediaMetadata,
-                    isPlaying = isPlaying,
+                    mediaMetadata = mediaMetadataProvider,
+                    isPlaying = isPlayingProvider,
                     navController = navController,
                     playerConnection = playerConnection,
                     menuState = menuState,

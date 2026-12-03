@@ -111,6 +111,13 @@ class App :
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
+        if (currentProcessName()?.endsWith(":crash") == true) return
+        val memoryCache = SingletonImageLoader.get(this).memoryCache ?: return
+        when (level) {
+            TRIM_MEMORY_BACKGROUND -> memoryCache.clear()
+            TRIM_MEMORY_UI_HIDDEN -> memoryCache.trimToSize(memoryCache.maxSize / 4)
+            TRIM_MEMORY_RUNNING_LOW -> memoryCache.trimToSize(memoryCache.maxSize / 2)
+        }
     }
 
     private fun initializeCriticalSync() {

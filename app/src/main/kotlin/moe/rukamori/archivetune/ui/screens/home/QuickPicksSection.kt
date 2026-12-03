@@ -43,8 +43,8 @@ import moe.rukamori.archivetune.ui.component.MenuState
 @Composable
 fun QuickPicksSection(
     quickPicks: List<Song>,
-    mediaMetadata: MediaMetadata?,
-    isPlaying: Boolean,
+    mediaMetadata: () -> MediaMetadata?,
+    isPlaying: () -> Boolean,
     displayMode: QuickPicksDisplayMode,
     navController: NavController,
     playerConnection: PlayerConnection,

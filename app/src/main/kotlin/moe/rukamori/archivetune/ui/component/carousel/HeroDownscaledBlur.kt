@@ -30,11 +30,23 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
+import moe.rukamori.archivetune.ui.component.BlurEffectCache
+import moe.rukamori.archivetune.ui.component.BlurQuality
 
-internal fun heroGlassDownscale(effectiveRadius: Float): Int = when {
-    effectiveRadius >= 64f -> 4
-    effectiveRadius >= 16f -> 2
-    else -> 1
+internal fun heroGlassDownscale(
+    effectiveRadius: Float,
+    quality: BlurQuality = BlurEffectCache.defaultQuality,
+): Int = when (quality) {
+    BlurQuality.LOW -> when {
+        effectiveRadius >= 32f -> 4
+        effectiveRadius >= 2f -> 2
+        else -> 1
+    }
+    BlurQuality.HIGH -> when {
+        effectiveRadius >= 64f -> 4
+        effectiveRadius >= 16f -> 2
+        else -> 1
+    }
 }
 
 private class FullSize(var width: Int = 0, var height: Int = 0)
@@ -67,11 +79,12 @@ internal fun HeroDownscaledBlur(
     tileMode: Shader.TileMode = Shader.TileMode.CLAMP,
     mask: Brush? = null,
     offscreen: (() -> Boolean)? = null,
+    quality: BlurQuality = BlurEffectCache.defaultQuality,
     draw: DrawScope.(fullSize: Size) -> Unit,
 ) {
     val currentRadius by rememberUpdatedState(radius)
     val currentOffscreen by rememberUpdatedState(offscreen)
-    val downscale by remember { derivedStateOf { heroGlassDownscale(currentRadius()) } }
+    val downscale by remember(quality) { derivedStateOf { heroGlassDownscale(currentRadius(), quality) } }
     val full = remember { FullSize() }
     val maskCache = remember { MaskedEffectCache() }
 

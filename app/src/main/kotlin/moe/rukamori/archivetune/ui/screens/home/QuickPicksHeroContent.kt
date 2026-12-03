@@ -45,13 +45,14 @@ import moe.rukamori.archivetune.ui.component.carousel.HeroRollPhase
 import moe.rukamori.archivetune.ui.component.carousel.rememberHeroRollController
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.menu.SongMenu
+import moe.rukamori.archivetune.ui.utils.LocalAppContentObscured
 import moe.rukamori.archivetune.ui.utils.LocalPlayerIsExpanded
 
 @Composable
 internal fun QuickPicksHeroContent(
     distinctQuickPicks: List<Song>,
-    mediaMetadata: MediaMetadata?,
-    isPlaying: Boolean,
+    mediaMetadata: () -> MediaMetadata?,
+    isPlaying: () -> Boolean,
     navController: NavController,
     playerConnection: PlayerConnection,
     menuState: MenuState,
@@ -60,6 +61,7 @@ internal fun QuickPicksHeroContent(
     val haptics = rememberYumaHaptics()
     val animationsDisabled = LocalAnimationsDisabled.current
     val isPlayerExpanded = LocalPlayerIsExpanded.current
+    val isAppObscured by LocalAppContentObscured.current
 
     val lifecycleOwner = LocalLifecycleOwner.current
     var isLifecycleResumed by remember {
@@ -78,7 +80,7 @@ internal fun QuickPicksHeroContent(
     val screenHeightPx = with(density) { configuration.screenHeightDp.dp.toPx() }
     var isSectionInViewport by remember { mutableStateOf(true) }
 
-    val isCarouselActive = isLifecycleResumed && !isPlayerExpanded && isSectionInViewport
+    val isCarouselActive = isLifecycleResumed && !isPlayerExpanded && !isAppObscured && isSectionInViewport
 
     val heroItems = remember(distinctQuickPicks) {
         distinctQuickPicks.map { song ->
@@ -105,7 +107,7 @@ internal fun QuickPicksHeroContent(
 
     fun playTrack(id: String, toggleIfCurrent: Boolean = true) {
         val song = songMap[id] ?: return
-        if (id == mediaMetadata?.id) {
+        if (id == mediaMetadata()?.id) {
             if (toggleIfCurrent) {
                 playerConnection.player.togglePlayPause()
             } else if (!playerConnection.player.playWhenReady) {

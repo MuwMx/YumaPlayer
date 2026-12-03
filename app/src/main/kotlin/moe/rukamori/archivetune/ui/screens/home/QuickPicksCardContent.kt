@@ -64,8 +64,8 @@ import moe.rukamori.archivetune.ui.theme.yumaClickable
 @Composable
 internal fun QuickPicksCardContent(
     distinctQuickPicks: List<Song>,
-    mediaMetadata: MediaMetadata?,
-    isPlaying: Boolean,
+    mediaMetadata: () -> MediaMetadata?,
+    isPlaying: () -> Boolean,
     navController: NavController,
     playerConnection: PlayerConnection,
     menuState: MenuState,
@@ -93,7 +93,7 @@ internal fun QuickPicksCardContent(
                     .height(heroHeight),
         ) { index ->
             val song = distinctQuickPicks[index]
-            val isActive = song.id == mediaMetadata?.id
+            val isActive = song.id == mediaMetadata()?.id
             val context = LocalContext.current
             val imageRequest =
                 remember(song.song.thumbnailUrl, requestWidthPx, requestHeightPx) {
@@ -164,7 +164,7 @@ internal fun QuickPicksCardContent(
                             ),
                 )
 
-                if (isActive && isPlaying) {
+                if (isActive && isPlaying()) {
                     Surface(
                         color = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,

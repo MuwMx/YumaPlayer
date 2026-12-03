@@ -17,8 +17,8 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import moe.rukamori.archivetune.ui.theme.YdsInsets
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
@@ -59,8 +59,8 @@ import moe.rukamori.archivetune.ui.menu.SongMenu
 @Composable
 fun KeepListeningSection(
     keepListening: List<LocalItem>,
-    mediaMetadata: MediaMetadata?,
-    isPlaying: Boolean,
+    mediaMetadata: () -> MediaMetadata?,
+    isPlaying: () -> Boolean,
     navController: NavController,
     playerConnection: PlayerConnection,
     menuState: MenuState,
@@ -122,8 +122,8 @@ fun KeepListeningSection(
 @Composable
 fun ForgottenFavoritesSection(
     forgottenFavorites: List<Song>,
-    mediaMetadata: MediaMetadata?,
-    isPlaying: Boolean,
+    mediaMetadata: () -> MediaMetadata?,
+    isPlaying: () -> Boolean,
     horizontalLazyGridItemWidth: Dp,
     lazyGridState: LazyGridState,
     snapLayoutInfoProvider: SnapLayoutInfoProvider,
@@ -141,7 +141,7 @@ fun ForgottenFavoritesSection(
         rows = GridCells.Fixed(rows),
         flingBehavior = rememberSnapFlingBehavior(snapLayoutInfoProvider),
         contentPadding =
-            WindowInsets.systemBars
+            YdsInsets.stableSystemBars
                 .only(WindowInsetsSides.Horizontal)
                 .asPaddingValues(),
         modifier =
@@ -154,10 +154,11 @@ fun ForgottenFavoritesSection(
             key = { index, song -> "${song.id}_$index" },
             contentType = { _, _ -> "forgotten_favorite_song" },
         ) { index, song ->
+            val currentMetadata = mediaMetadata()
             YumaTrackRow(
                 song = song,
                 onClick = {
-                    if (song.id == mediaMetadata?.id) {
+                    if (song.id == mediaMetadata()?.id) {
                         playerConnection.player.togglePlayPause()
                     } else {
                         playerConnection.playQueue(
@@ -190,8 +191,8 @@ fun ForgottenFavoritesSection(
                     }
                 },
                 showInLibraryIcon = true,
-                isActive = song.id == mediaMetadata?.id,
-                isPlaying = isPlaying,
+                isActive = song.id == currentMetadata?.id,
+                isPlaying = isPlaying(),
                 isSwipeable = false,
                 modifier =
                     Modifier

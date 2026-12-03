@@ -164,8 +164,8 @@ private const val SpeedDialItemsPerPage = SpeedDialGridRows * SpeedDialGridColum
 @Composable
 fun SpeedDialSection(
     speedDialItems: List<LocalItem>,
-    mediaMetadata: MediaMetadata?,
-    isPlaying: Boolean,
+    mediaMetadata: () -> MediaMetadata?,
+    isPlaying: () -> Boolean,
     navController: NavController,
     playerConnection: PlayerConnection,
     menuState: MenuState,
@@ -366,10 +366,11 @@ fun SpeedDialSection(
                                                 modifier = Modifier.size(tileSize),
                                             )
                                         } else {
+                                            val currentMetadata = mediaMetadata()
                                             val isActive =
                                                 when (localItem) {
-                                                    is Song -> localItem.id == mediaMetadata?.id
-                                                    is Album -> localItem.id == mediaMetadata?.album?.id
+                                                    is Song -> localItem.id == currentMetadata?.id
+                                                    is Album -> localItem.id == currentMetadata?.album?.id
                                                     is Artist -> false
                                                     is Playlist -> false
                                                 }
@@ -469,7 +470,7 @@ fun SpeedDialSection(
                                                     item = ytItem,
                                                     isPinned = true,
                                                     isActive = isActive,
-                                                    isPlaying = isPlaying,
+                                                    isPlaying = isPlaying(),
                                                 )
                                             }
                                         }

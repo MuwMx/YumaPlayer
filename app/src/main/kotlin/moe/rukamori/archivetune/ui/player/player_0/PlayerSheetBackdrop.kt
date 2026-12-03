@@ -38,6 +38,7 @@ import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
 import moe.rukamori.archivetune.constants.BlurNavBarKey
+import moe.rukamori.archivetune.constants.DisableBlurKey
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.utils.rememberPreference
 
@@ -91,6 +92,7 @@ internal fun Modifier.playerSheetBackdrop(
     expansionFractionProvider: () -> Float = { 0f },
 ): Modifier = this.composed {
     val (blurNavBarPref) = rememberPreference(BlurNavBarKey, defaultValue = true)
+    val (disableBlur) = rememberPreference(DisableBlurKey, defaultValue = false)
     val effectiveBlurNavBar = blurNavBar ?: blurNavBarPref
 
     val baseBackground = if (pureBlack) {
@@ -98,8 +100,13 @@ internal fun Modifier.playerSheetBackdrop(
     } else {
         Modifier.background(backgroundBrush)
     }
+    val opaqueMiniFallback = if (pureBlack) {
+        Modifier.background(Color.Black)
+    } else {
+        Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
+    }
 
-    if (hazeState != null && !pureBlack && effectiveBlurNavBar) {
+    if (hazeState != null && !pureBlack && effectiveBlurNavBar && !disableBlur) {
         val currentProvider by rememberUpdatedState(expansionFractionProvider)
         val isBlurEnabled by remember {
             derivedStateOf { currentProvider() < 0.99f }
@@ -118,6 +125,8 @@ internal fun Modifier.playerSheetBackdrop(
         } else {
             baseBackground
         }
+    } else if (expansionFractionProvider() < 0.99f) {
+        opaqueMiniFallback
     } else {
         baseBackground
     }

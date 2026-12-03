@@ -13,8 +13,26 @@ import androidx.compose.ui.graphics.asComposeRenderEffect
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
 
+internal enum class BlurQuality {
+    LOW,
+    HIGH,
+}
+
 internal object BlurEffectCache {
     private val composeCache = ConcurrentHashMap<Int, RenderEffect>()
+
+    val defaultQuality: BlurQuality by lazy { resolveDefaultQuality() }
+
+    private fun resolveDefaultQuality(): BlurQuality {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return BlurQuality.LOW
+        if (Build.VERSION.MEDIA_PERFORMANCE_CLASS >= Build.VERSION_CODES.S) return BlurQuality.HIGH
+        val soc = Build.SOC_MODEL.uppercase()
+        val isFlagshipSoc = soc.startsWith("SM8") ||
+            soc.startsWith("MT69") ||
+            soc.startsWith("S5E99") ||
+            soc.contains("TENSOR")
+        return if (isFlagshipSoc) BlurQuality.HIGH else BlurQuality.LOW
+    }
 
     fun get(
         radius: Float,

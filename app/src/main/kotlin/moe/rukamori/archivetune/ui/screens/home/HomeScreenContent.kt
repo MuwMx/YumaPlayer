@@ -48,8 +48,8 @@ import moe.rukamori.archivetune.ui.utils.SnapLayoutInfoProvider
 @Composable
 internal fun HomeContent(
     uiState: HomeUiState,
-    mediaMetadata: MediaMetadata?,
-    isPlaying: Boolean,
+    mediaMetadata: () -> MediaMetadata?,
+    isPlaying: () -> Boolean,
     navController: NavController,
     playerConnection: PlayerConnection,
     menuState: MenuState,

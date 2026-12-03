@@ -78,6 +78,7 @@ fun FloatingNavigationToolbar(
 ) {
     val hasOverflow = false
     val containerColor = NavBarColors.container(pureBlack)
+    val fallbackContainerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh
 
     val fixedTintAlpha = if (pureBlack) SettingsDimensions.HazePureBlackTintAlpha else SettingsDimensions.HazeDefaultTintAlpha
     val hazeStyle = remember(containerColor, blurRadius, pureBlack, blurEnabled) {
@@ -152,7 +153,7 @@ fun FloatingNavigationToolbar(
                         performanceMode = HazePerformanceMode.Fixed(SettingsDimensions.HazeQualityFraction),
                     )
                 } else {
-                    Modifier.background(containerColor)
+                    Modifier.background(fallbackContainerColor)
                 },
             )
             .then(
