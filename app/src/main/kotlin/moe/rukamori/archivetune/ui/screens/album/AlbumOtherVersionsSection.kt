@@ -8,7 +8,6 @@ package moe.rukamori.archivetune.ui.screens.album
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -49,6 +48,7 @@ import moe.rukamori.archivetune.ui.component.shimmer.ShimmerHost
 import moe.rukamori.archivetune.ui.component.shimmer.TextPlaceholder
 import moe.rukamori.archivetune.ui.navigation.containerTransformSource
 import moe.rukamori.archivetune.ui.screens.home.HomeLayoutConfig
+import moe.rukamori.archivetune.ui.theme.yumaClickable
 
 @OptIn(ExperimentalFoundationApi::class)
 fun LazyListScope.albumOtherVersionsSection(
@@ -92,7 +92,8 @@ fun LazyListScope.albumOtherVersionsSection(
                                         key = "album-${item.id}",
                                         coverUrl = item.thumbnail,
                                     )
-                                    .combinedClickable(
+                                    .yumaClickable(
+                                        pressedScale = 0.96f,
                                         onClick = { onAlbumClick(item.id) },
                                         onLongClick = {
                                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)

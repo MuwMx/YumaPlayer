@@ -43,7 +43,7 @@ import coil3.size.Size
 import kotlinx.coroutines.CoroutineScope
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.ListThumbnailSize
-import moe.rukamori.archivetune.constants.ThumbnailCornerRadius
+import moe.rukamori.archivetune.constants.YumaThumbnailCornerRadius
 import moe.rukamori.archivetune.db.entities.Album
 import moe.rukamori.archivetune.db.entities.Artist
 import moe.rukamori.archivetune.db.entities.Playlist
@@ -217,7 +217,7 @@ fun SimilarRecommendationsTitle(
                         if (recommendation.title is Artist) {
                             CircleShape
                         } else {
-                            RoundedCornerShape(ThumbnailCornerRadius)
+                            RoundedCornerShape(YumaThumbnailCornerRadius)
                         }
                     AsyncImage(
                         model = thumbnailUrl,

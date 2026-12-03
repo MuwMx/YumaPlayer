@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -36,8 +37,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -50,6 +53,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.R
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
@@ -78,10 +82,11 @@ fun SwipeToSongBox(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val ctx = LocalContext.current
+    val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val offset = remember { mutableStateOf(0f) }
     val threshold = 300f
-    val resolvedContentBackgroundColor = contentBackgroundColor ?: MaterialTheme.colorScheme.surface
+    val resolvedContentBackgroundColor = contentBackgroundColor ?: Color.Transparent
 
     val dragState =
         rememberDraggableState { delta ->
@@ -117,6 +122,8 @@ fun SwipeToSongBox(
                 ),
     ) {
         if (offset.value != 0f) {
+            val swipeProgress = (abs(offset.value) / threshold).coerceIn(0f, 1f)
+            val revealedWidthDp = with(density) { abs(offset.value).toDp() }
             val (iconRes, bg, tint, align) =
                 if (offset.value > 0) {
                     Quadruple(
@@ -137,9 +144,11 @@ fun SwipeToSongBox(
             Box(
                 modifier =
                     Modifier
-                        .fillMaxWidth()
+                        .width(revealedWidthDp)
                         .height(60.dp)
-                        .align(Alignment.Center)
+                        .align(align)
+                        .clipToBounds()
+                        .alpha(swipeProgress)
                         .background(bg),
                 contentAlignment = align,
             ) {

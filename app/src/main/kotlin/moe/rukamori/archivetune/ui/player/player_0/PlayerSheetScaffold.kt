@@ -38,6 +38,7 @@ internal fun PlayerSheetScaffold(
     density: Density,
     pillShape: Shape,
     modifier: Modifier = Modifier,
+    backdropModifier: Modifier = Modifier,
     dropState: MiniPlayerDropState = MiniPlayerDropState.Default,
     content: @Composable () -> Unit,
 ) {
@@ -73,6 +74,7 @@ internal fun PlayerSheetScaffold(
                     shape = pillShape
                     clip = expansionFraction.value < 0.99f
                 }
+                .then(backdropModifier)
                 .miniPlayerDismissHorizontalGesture(
                     enabled = currentSheetState == PlayerSheetState.COLLAPSED,
                     handler = miniDismissGestureHandler

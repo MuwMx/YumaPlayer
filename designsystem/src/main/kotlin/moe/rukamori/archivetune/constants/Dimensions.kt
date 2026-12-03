@@ -76,6 +76,8 @@ val AlbumThumbnailSize = 144.dp
 
 val ThumbnailCornerRadius = 10.dp
 val GridThumbnailCornerRadius = 8.dp
+val YumaThumbnailCornerRadius = 12.dp
+val YumaTrackFlatCornerRadius = 14.dp
 
 val PlayerHorizontalPadding = 32.dp
 

@@ -109,13 +109,15 @@ internal fun Modifier.playerSheetBackdrop(
                 blurEnabled(isBlurEnabled)
             }
         }
-        baseBackground.then(
+        if (isBlurEnabled) {
             Modifier.hazeBlur(
                 input = HazeInput.Sources(hazeState),
                 style = dynamicStyle,
                 performanceMode = HazePerformanceMode.Fixed(SettingsDimensions.HazeQualityFraction),
-            ),
-        )
+            )
+        } else {
+            baseBackground
+        }
     } else {
         baseBackground
     }

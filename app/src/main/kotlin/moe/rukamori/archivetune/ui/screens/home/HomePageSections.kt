@@ -31,7 +31,7 @@ import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.CoroutineScope
 import moe.rukamori.archivetune.constants.ListThumbnailSize
-import moe.rukamori.archivetune.constants.ThumbnailCornerRadius
+import moe.rukamori.archivetune.constants.YumaThumbnailCornerRadius
 import moe.rukamori.archivetune.innertube.models.BrowseEndpoint
 import moe.rukamori.archivetune.innertube.pages.HomePage
 import moe.rukamori.archivetune.models.MediaMetadata
@@ -130,7 +130,7 @@ fun HomePageSectionTitle(
                         if (section.endpoint?.isArtistEndpoint == true) {
                             CircleShape
                         } else {
-                            RoundedCornerShape(ThumbnailCornerRadius)
+                            RoundedCornerShape(YumaThumbnailCornerRadius)
                         }
                     AsyncImage(
                         model = thumbnailUrl,

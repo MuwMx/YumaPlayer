@@ -9,7 +9,6 @@
 package moe.rukamori.archivetune.ui.screens.playlist
 
 import android.widget.Toast
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,6 +57,7 @@ import moe.rukamori.archivetune.ui.component.SwipeToSongBox
 import moe.rukamori.archivetune.ui.component.YouTubeListItem
 import moe.rukamori.archivetune.ui.component.YumaTrackRow
 import moe.rukamori.archivetune.ui.screens.playlist.LocalPlaylistViewModel
+import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.utils.rememberPreference
 
 @Composable
@@ -285,8 +285,11 @@ fun PlaylistSuggestionsSection(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.medium)
-                                .clickable(onClick = onItemClick),
+                                .yumaClickable(
+                                    pressedScale = 0.96f,
+                                    onClick = onItemClick,
+                                )
+                                .clip(MaterialTheme.shapes.medium),
                     )
                 }
             }

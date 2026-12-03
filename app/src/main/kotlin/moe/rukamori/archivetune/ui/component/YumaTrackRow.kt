@@ -37,6 +37,8 @@ import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.PureBlackKey
 import moe.rukamori.archivetune.constants.SwipeToSongKey
+import moe.rukamori.archivetune.constants.YumaThumbnailCornerRadius
+import moe.rukamori.archivetune.constants.YumaTrackFlatCornerRadius
 import moe.rukamori.archivetune.db.entities.Song
 import moe.rukamori.archivetune.extensions.toMediaItem
 import moe.rukamori.archivetune.ui.screens.settings.components.segmentedSettingsItemShape
@@ -55,8 +57,6 @@ enum class YumaTrackRowStyle {
 }
 
 private val TrackThumbnailSize = 54.dp
-private val TrackThumbnailCornerRadius = 12.dp
-private val TrackFlatCornerRadius = 14.dp
 private val TrackMenuButtonSize = 36.dp
 private val TrackRowMinHeight = 70.dp
 private const val TRACK_ROW_PRESSED_SCALE = 0.97f
@@ -91,11 +91,10 @@ fun YumaTrackRow(
     isActive: Boolean = false,
     isPlaying: Boolean = false,
     isSwipeable: Boolean = true,
-    swipeContentBackgroundColor: Color? = null,
+    swipeContentBackgroundColor: Color = Color.Transparent,
     trailingContent: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val swipeEnabled by rememberPreference(SwipeToSongKey, defaultValue = false)
-    val pureBlack by rememberPreference(PureBlackKey, defaultValue = false)
 
     val subtitle =
         joinByBullet(
@@ -139,13 +138,10 @@ fun YumaTrackRow(
     }
 
     if (isSwipeable && swipeEnabled) {
-        val resolvedSwipeBg =
-            swipeContentBackgroundColor
-                ?: if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
         SwipeToSongBox(
             mediaItem = song.toMediaItem(),
             modifier = Modifier.fillMaxWidth(),
-            contentBackgroundColor = resolvedSwipeBg,
+            contentBackgroundColor = swipeContentBackgroundColor,
         ) {
             rowContent()
         }
@@ -198,7 +194,7 @@ fun YumaTrackRow(
             ""
         }
 
-    val flatShape = RoundedCornerShape(TrackFlatCornerRadius)
+    val flatShape = RoundedCornerShape(YumaTrackFlatCornerRadius)
     val segmentedShape = segmentedSettingsItemShape(segmentIndex, segmentCount)
 
     val activeBgColor =
@@ -279,7 +275,7 @@ fun YumaTrackRow(
                 isSelected = isSelected,
                 isActive = isActive,
                 isPlaying = isPlaying,
-                shape = RoundedCornerShape(TrackThumbnailCornerRadius),
+                shape = RoundedCornerShape(YumaThumbnailCornerRadius),
                 placeholderIconRes = if (showSongIconPlaceholder) R.drawable.music_note else null,
                 modifier = Modifier.size(TrackThumbnailSize),
             )

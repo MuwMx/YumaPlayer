@@ -178,22 +178,22 @@ fun UnifiedPlayerSheetV2(
             screenWidthPx = motionScope.screenWidthPx,
             density = density,
             pillShape = pillShape,
+            backdropModifier = Modifier
+                .playerSheetBackdrop(
+                    hazeState = hazeState,
+                    hazeStyle = miniHazeStyle,
+                    backgroundBrush = backgroundGradient,
+                    pureBlack = pureBlack,
+                    expansionFractionProvider = { motionScope.expansionFraction.value },
+                )
+                .playerSheetGlassBorder(
+                    expansionFractionProvider = { motionScope.expansionFraction.value },
+                    density = density
+                ),
             dropState = dropState,
             content = {
                 Box(
-                    modifier = Modifier
-                        .playerSheetBackdrop(
-                            hazeState = hazeState,
-                            hazeStyle = miniHazeStyle,
-                            backgroundBrush = backgroundGradient,
-                            pureBlack = pureBlack,
-                            expansionFractionProvider = { motionScope.expansionFraction.value },
-                        )
-                        .playerSheetGlassBorder(
-                            expansionFractionProvider = { motionScope.expansionFraction.value },
-                            density = density
-                        )
-                        .hazeSource(overlayHazeState)
+                    modifier = Modifier.hazeSource(overlayHazeState)
                 ) {
                     CompositionLocalProvider(
                         LocalSongCarousel provides carousel,
