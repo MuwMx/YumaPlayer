@@ -1,10 +1,11 @@
-// YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
+// Based on Mochy-Music (GPL-3.0) | Modified by MuwMix for Yuma (2026)
 
 package moe.rukamori.archivetune.ui.screens.recap
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,309 +18,340 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.ui.AspectRatioFrameLayout
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.component.BlurEffectCache
-import moe.rukamori.archivetune.ui.player.canvas.ui.CanvasArtworkPlayer
+import coil3.compose.AsyncImage
 import java.text.NumberFormat
+import java.time.DayOfWeek
+import java.time.LocalDateTime
 import java.time.Month
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlin.math.PI
 import kotlin.math.ceil
+import kotlin.math.cos
 import kotlin.math.floor
+import kotlin.math.hypot
 import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlinx.coroutines.launch
+import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.component.BlurEffectCache
+import moe.rukamori.archivetune.ui.player.canvas.ui.CanvasArtworkPlayer
+import moe.rukamori.archivetune.ui.theme.AppFontFamily
+import moe.rukamori.archivetune.ui.utils.resize
 
-private val SpotlightCardShape = RoundedCornerShape(26.dp)
-private val SpotlightCoverShape = RoundedCornerShape(20.dp)
+// ---------------------------------------------------------------------------------------------
+// Songs: the tilted grid, then "Hear the melody..", then the #1 song
 
-@Composable
-internal fun RecapSpotlightCard(
-    coverUrl: String?,
-    title: String,
-    subtitle: String,
-    modifier: Modifier = Modifier,
-    coverModifier: Modifier = Modifier,
-    titleModifier: Modifier = Modifier,
-    subtitleModifier: Modifier = Modifier,
-    titleAlignment: TextAlign = TextAlign.Start,
-    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
-    header: (@Composable () -> Unit)? = null,
-    footer: (@Composable () -> Unit)? = null,
-) {
-    Column(
-        horizontalAlignment = horizontalAlignment,
-        modifier = modifier
-            .clip(SpotlightCardShape)
-            .background(Color.Black.copy(alpha = 0.34f))
-            .border(1.dp, Color.White.copy(alpha = 0.18f), SpotlightCardShape)
-            .padding(20.dp),
-    ) {
-        if (header != null) {
-            header()
-            Spacer(Modifier.height(14.dp))
-        }
-        BoxWithConstraints(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-        ) {
-            val aspectModifier = if (maxWidth <= maxHeight) {
-                Modifier.fillMaxWidth().aspectRatio(1f)
-            } else {
-                Modifier.size(maxHeight)
-            }
-            Picture(
-                url = coverUrl,
-                size = 544,
-                shape = SpotlightCoverShape,
-                modifier = aspectModifier.then(coverModifier),
-            )
-        }
-        Spacer(Modifier.height(14.dp))
-        BasicText(
-            text = title,
-            style = recapBold(28f, lineHeight = 31f, tracking = -1.0f).copy(textAlign = titleAlignment),
-            maxLines = 2,
-            autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 28.sp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(titleModifier),
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = subtitle,
-            style = recapBold(16f).copy(color = Color.White.copy(alpha = 0.72f)),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = titleAlignment,
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(subtitleModifier),
-        )
-        if (footer != null) {
-            Spacer(Modifier.height(10.dp))
-            footer()
-        }
-    }
-}
+private const val GridTilt = -30f
+
+private const val GridCols = 2
+private const val GridRows = 4
 
 @Composable
-internal fun FirstSongPage(
-    s: StoryState,
-    data: RecapStoryData,
-    bottomInsetDp: Dp = 0.dp,
-) {
-    val first = data.stats.firstSong ?: return
-    val geo = s.geo
-    val anim = s.pages[P_FIRST_SONG]
-    val av = geo.avatar(P_FIRST_SONG)
-    val drag = { s.dragX }
-    val n = 4
-
-    val context = LocalContext.current
-    val is24Hour = DateFormat.is24HourFormat(context)
-    val formattedTime = remember(first.timestampMs, is24Hour) {
-        val pattern = if (is24Hour) "MMM d, HH:mm" else "MMM d, h:mm a"
-        storedMillisToDateTime(first.timestampMs)
-            .format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
-    }
-    val topOffsetDp = with(LocalDensity.current) { (av[1] + av[2] / 2f + geo.dp(26f)).toDp() }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = topOffsetDp, bottom = bottomInsetDp + 16.dp, start = 36.dp, end = 36.dp)
-            .slideAway { anim.exit.value },
-    ) {
-        Text(
-            text = stringResource(R.string.rc_story_first_song_intro),
-            style = recapBold(26f, lineHeight = 30f),
-            modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = stringResource(R.string.rc_story_first_song_time, formattedTime),
-            style = MonoHint.copy(fontSize = 14.sp, color = Color.White.copy(alpha = 0.72f)),
-            modifier = Modifier.lineMotion(anim, 1, n, drag = drag),
-        )
-        Spacer(Modifier.height(20.dp))
-        RecapSpotlightCard(
-            coverUrl = first.song.thumbnailUrl,
-            title = first.song.title,
-            subtitle = first.song.artistName,
-            titleAlignment = TextAlign.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .lineMotion(anim, 2, n, enterFromDp = 40f, drag = drag),
-            footer = {
-                Text(
-                    text = "${pluralStringResource(R.plurals.rc_story_plays, first.song.plays, first.song.plays)} · ${formatHoursMinutes(first.song.playTimeMs)}",
-                    style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.68f)),
-                    textAlign = TextAlign.Center,
-                )
-            },
-        )
-    }
-}
-
-@Composable
-internal fun MinutesCascadePage(
+internal fun SongSequence(
     s: StoryState,
     data: RecapStoryData,
     time: RecapTime,
 ) {
     val geo = s.geo
-    val anim = s.pages[P_MINUTES_CASCADE]
-    val av = geo.avatar(P_MINUTES_CASCADE)
-    val drag = { s.dragX }
-    val stats = data.stats
-    val totalMinutes = (stats.totalMs / 60_000L).coerceAtLeast(1L)
-    val milestones = remember(totalMinutes) {
-        val steps = listOf(100L, 500L, 2_000L, 5_000L, 10_000L, 25_000L, 50_000L, 100_000L)
-            .filter { it < totalMinutes }
-        steps + totalMinutes
-    }
-    val formatter = remember { NumberFormat.getIntegerInstance() }
-    val displayMinutesText by remember(anim, milestones) {
-        derivedStateOf {
-            val t = easeOutCubic((anim.enter.value / 0.85f).coerceIn(0f, 1f))
-            val idx = ((milestones.size - 1) * t).roundToInt().coerceIn(0, milestones.lastIndex)
-            formatter.format(milestones[idx])
-        }
-    }
-    val prev = stats.previousTotalMs
-    val deltaPct = if (prev != null && prev > 0L) ((stats.totalMs - prev) * 100f / prev).roundToInt() else null
-    val n = 4
+    val grid = s.pages[P_SONGS]
+    val melody = s.pages[P_MELODY]
+    val songPage = s.pages[P_SONG]
+    val songs = data.songs
+    val hero = data.heroSong ?: return
+    val n = songs.size.coerceAtLeast(1)
+    val density = LocalDensity.current
+    val cover = geo.dp(163f)
+    val colPitch = geo.dp(184f)
+    val rowPitch = geo.dp(184f)
+    val coverDp = with(density) { cover.toDp() }
+    val driftPx = geo.dp(150f)
+    val cx = geo.width / 2f
+    val cy = geo.height / 2f
+    val rad = Math.toRadians(GridTilt.toDouble())
+    val cosT = cos(rad).toFloat()
+    val sinT = sin(rad).toFloat()
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .at(0f, av[1] + av[2] / 2f + geo.dp(28f))
-            .padding(horizontal = 36.dp)
-            .slideAway { anim.exit.value },
-    ) {
-        Text(
-            text = stringResource(R.string.rc_story_minutes_label),
-            style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.7f)),
-            modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
-        )
-        Spacer(Modifier.height(10.dp))
-        val panBlurModifier = Modifier.graphicsLayer {
-            val e = easeOutCubic(stagger(anim.enter.value, 1, n))
-            val x = easeInCubic(stagger(anim.exit.value, 1, n, length = 0.7f))
-            val blurPx = ((1f - e) * 14f + x * 18f).coerceIn(0f, 18f)
-            renderEffect = if (blurPx > 0.6f) BlurEffectCache.get(blurPx) else null
-        }
-        BasicText(
-            text = displayMinutesText,
-            style = recapBold(76f, lineHeight = 80f, tracking = -3f, weight = FontWeight.ExtraBold),
-            maxLines = 1,
-            autoSize = TextAutoSize.StepBased(minFontSize = 38.sp, maxFontSize = 76.sp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .lineMotion(anim, 1, n, enterFromDp = 120f, exitToDp = -160f, riseDp = 8f, drag = drag)
-                .then(panBlurModifier),
-        )
-        Text(
-            text = stringResource(R.string.rc_story_minutes_of_music),
-            style = recapBold(24f, lineHeight = 28f).copy(color = Color.White.copy(alpha = 0.8f)),
-            modifier = Modifier
-                .lineMotion(anim, 1, n, enterFromDp = 120f, exitToDp = -160f, riseDp = 8f, drag = drag)
-                .then(panBlurModifier),
-        )
-        Spacer(Modifier.height(22.dp))
-        Spacer(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(34.dp)
-                .lineMotion(anim, 2, n, drag = drag)
-                .drawWithCache {
-                    val r = CornerRadius(size.height / 2f)
-                    val fill = Brush.horizontalGradient(listOf(Color(0xFF46E68F), Color(0xFF88FF76), Color(0xFFD4FF73)))
-                    onDrawBehind {
-                        drawRoundRect(Color.White.copy(alpha = 0.16f), cornerRadius = r)
-                        val f = easeInOutCubic(((anim.enter.value - 0.15f) / 0.75f).coerceIn(0f, 1f))
-                        if (f <= 0.001f) return@onDrawBehind
-                        val w = maxOf(size.height, size.width * f)
-                        val bar = Size(w, size.height)
-                        drawRoundRect(fill, size = bar, cornerRadius = r)
-                        val sweep = (((time.seconds * 0.55) % 1.5) - 0.25).toFloat() * w
-                        drawRoundRect(
-                            Brush.linearGradient(
-                                listOf(Color.Transparent, Color.White.copy(alpha = 0.45f), Color.Transparent),
-                                start = Offset(sweep - size.height * 1.4f, 0f),
-                                end = Offset(sweep + size.height * 0.4f, size.height),
-                            ),
-                            size = bar,
-                            cornerRadius = r,
+    // grid space -> screen, about the screen centre
+    fun columnEnter(c: Int): Float = easeOutCubic(stagger(grid.enter.value, c + GridCols, 2 * GridCols + 1, length = 0.7f))
+
+    fun column(c: Int): Float {
+        val dir = if (c % 2 == 0) -1f else 1f
+        return dir * driftPx * (s.gridDrift.value - 1f) + (1f - columnEnter(c)) * dir * geo.height * 1.3f
+    }
+
+    // and the whole grid slides in from the right while the artist page slides off to the left
+    fun enterX(c: Int): Float = (1f - columnEnter(c)) * geo.width * 0.9f
+
+    val melodySize = geo.dp(212f)
+    val melodyCx = geo.width - geo.dp(42f) - melodySize / 2f
+    val melodyCy = geo.fy(229f) + melodySize / 2f
+    val songCy = geo.fy(151f) + melodySize / 2f
+
+    Box(modifier = Modifier
+        .fillMaxSize()
+        .zoomBlurOut { songPage.exit.value }) {
+        if (visible(grid)) {
+            for (c in -GridCols..GridCols) {
+                for (r in -GridRows..GridRows) {
+                    if (c == 0 && r == 0) continue
+                    val slot = (c + GridCols) * (2 * GridRows + 1) + (r + GridRows)
+                    val song = songs[Math.floorMod(slot - (GridCols * (2 * GridRows + 1) + GridRows), n)]
+                    key(c, r) {
+                        Picture(
+                            url = song.thumbnailUrl,
+                            size = 360,
+                            shape = RoundedCornerShape(26.dp),
+                            modifier =
+                                Modifier
+                                    .requiredSize(coverDp)
+                                    .at(0f, 0f)
+                                    .graphicsLayer {
+                                        val pickEase = easeInOutCubic(s.gridPick.value)
+                                        val zoomSpread = 1f + 0.18f * pickEase
+                                        val gx = c * colPitch * zoomSpread
+                                        val gy =
+                                            ((r + if (c % 2 != 0) 0.5f else 0f) * rowPitch + column(
+                                                c
+                                            )) * zoomSpread
+                                        translationX =
+                                            cx + gx * cosT - gy * sinT - cover / 2f + enterX(c)
+                                        translationY = cy + gx * sinT + gy * cosT - cover / 2f
+                                        rotationZ = GridTilt
+                                        // magnifying zoom: surrounding tiles dim and recede as #1 zooms in
+                                        val dist = hypot(c.toFloat(), r.toFloat()) / 5f
+                                        val p =
+                                            ((s.gridPick.value - (1f - dist) * 0.35f) / 0.65f).coerceIn(
+                                                0f,
+                                                1f
+                                            )
+                                        val k = 1f - 0.25f * easeInCubic(p)
+                                        scaleX = k
+                                        scaleY = k
+                                        alpha = (1f - p) * (1f - 0.55f * pickEase)
+                                    },
                         )
                     }
-                },
-        )
-        if (deltaPct != null) {
-            Spacer(Modifier.height(20.dp))
-            val sign = if (deltaPct >= 0) "+" else ""
-            Box(
-                modifier = Modifier
-                    .lineMotion(anim, 3, n, drag = drag)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.14f))
-                    .border(1.dp, Color.White.copy(alpha = 0.22f), CircleShape)
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-            ) {
+                }
+            }
+            Column(modifier = Modifier
+                .at(geo.inset, geo.fy(628f))
+                .padding(end = 36.dp)) {
                 Text(
-                    text = stringResource(R.string.rc_story_minutes_vs_prev, "$sign$deltaPct%"),
-                    style = recapBold(15f, lineHeight = 18f),
+                    stringResource(R.string.rc_story_might_recognize),
+                    style = recapBold(40f, lineHeight = 42f),
+                    modifier = Modifier.lineMotion(grid, 0, 2, enterFromDp = 120f),
+                )
+                Spacer(Modifier.height(14.dp))
+                Text(
+                    stringResource(R.string.rc_story_which_one),
+                    style = recapBold(24f),
+                    modifier = Modifier.lineMotion(grid, 1, 2, enterFromDp = 120f),
                 )
             }
         }
+
+        if (visible(melody)) {
+            Text(
+                stringResource(R.string.rc_story_hear_melody),
+                style = recapBold(34f, lineHeight = 37f),
+                textAlign = TextAlign.End,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .at(0f, geo.top + geo.dp(80f))
+                        .padding(end = 42.dp)
+                        .lineMotion(melody, 0, 2, enterFromDp = 90f, exitToDp = 60f),
+            )
+            Text(
+                stringResource(R.string.rc_story_title_by, hero.title, hero.artistName),
+                style = recapBold(30f, lineHeight = 34f),
+                textAlign = TextAlign.End,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .at(0f, melodyCy + melodySize / 2f + geo.dp(18f))
+                        .padding(start = 60.dp, end = 42.dp)
+                        .lineMotion(melody, 1, 2, enterFromDp = 90f, exitToDp = 60f),
+            )
+        }
+
+        if (visible(songPage)) SongReveal(s, hero, songPage, melodyCx, songCy, melodySize, time, isYear = data.stats.range.kind == StatsRange.Kind.Year)
+
+        // the hero cover: picked from the grid, then the melody cover, then up to the song page
+        Picture(
+            url = hero.thumbnailUrl,
+            size = 544,
+            shape = RoundedCornerShape(30.dp),
+            modifier =
+                Modifier
+                    .requiredSize(with(density) { melodySize.toDp() })
+                    .at(0f, 0f)
+                    .graphicsLayer {
+                        val m = s.heroCover.value
+                        val u = s.heroCoverUp.value
+                        val gy = column(0)
+                        val gridCx = cx - gy * sinT
+                        val gridCy = cy + gy * cosT
+                        val pickZoom = 1f + 0.28f * easeOutCubic(s.gridPick.value)
+                        val size = lerpF(cover * pickZoom, melodySize, m)
+                        val x = lerpF(gridCx, melodyCx, m)
+                        val y = lerpF(lerpF(gridCy, melodyCy, m), songCy, u)
+                        translationX = x - melodySize / 2f + enterX(0) * (1f - m)
+                        translationY = y - melodySize / 2f
+                        scaleX = size / melodySize
+                        scaleY = size / melodySize
+                        rotationZ = GridTilt * (1f - m)
+                        alpha = easeOutCubic(
+                            stagger(
+                                grid.enter.value,
+                                GridCols,
+                                2 * GridCols + 1,
+                                length = 0.7f
+                            )
+                        )
+                    },
+        )
+    }
+}
+
+@Composable
+private fun SongReveal(
+    s: StoryState,
+    hero: RecapSong,
+    anim: PageAnim,
+    coverCx: Float,
+    coverCy: Float,
+    coverSize: Float,
+    time: RecapTime,
+    isYear: Boolean,
+) {
+    val geo = s.geo
+    val density = LocalDensity.current
+    val drag = { s.dragX }
+    val n = 4
+    val discD = geo.dp(160f)
+    val discEndCx = geo.dp(47f) + discD / 2f
+    val discEndCy = geo.fy(176f) + discD / 2f
+    // the artist slides out from behind the cover (it's composed first, so it sits underneath)
+    Picture(
+        url = hero.artistThumbnailUrl ?: hero.thumbnailUrl,
+        size = 400,
+        shape = CircleShape,
+        modifier =
+            Modifier
+                .requiredSize(with(density) { discD.toDp() })
+                .at(0f, 0f)
+                .graphicsLayer {
+                    val e = easeOutCubic(stagger(anim.enter.value, 0, n, length = 0.6f))
+                    translationX = lerpF(coverCx, discEndCx, e) - discD / 2f + drag()
+                    translationY = lerpF(coverCy, discEndCy, e) - discD / 2f
+                    val k = 0.75f + 0.25f * e
+                    scaleX = k
+                    scaleY = k
+                    alpha = (e * 3f).coerceAtMost(1f) * 0.9f
+                },
+    )
+    Text(
+        stringResource(R.string.rc_story_title_by, hero.title, hero.artistName),
+        style = recapBold(22f, lineHeight = 26f),
+        textAlign = TextAlign.End,
+        maxLines = 3,
+        overflow = TextOverflow.Ellipsis,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .at(0f, coverCy + coverSize / 2f + geo.dp(14f))
+                .padding(start = 80.dp, end = 42.dp)
+                .lineMotion(anim, 1, n, enterFromDp = -60f, drag = drag),
+    )
+    Column(modifier = Modifier
+        .at(geo.dp(33f), geo.fy(456f))
+        .padding(end = 36.dp)) {
+        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.lineMotion(anim, 2, n, drag = drag)) {
+            OdometerText("${hero.plays}", recapBold(46f), progress = { stagger(anim.enter.value, 2, n) })
+            Text(" " + stringResource(R.string.rc_story_plays_bang), style = recapBold(46f))
+        }
+        Text(
+            stringResource(if (isYear) R.string.rc_story_favourite_song_year else R.string.rc_story_favourite_song),
+            style = recapBold(26f, lineHeight = 28f).copy(color = Color.White.copy(alpha = 0.72f)),
+            modifier = Modifier
+                .padding(top = 2.dp)
+                .lineMotion(anim, 3, n, drag = drag),
+        )
     }
 }
 
@@ -378,11 +410,12 @@ internal fun SongCountdownPage(
         val playsLabel = pluralStringResource(R.plurals.rc_story_plays, song.plays, song.plays)
             .replace(song.plays.toString(), "")
             .trim()
+        val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
         val highlightText = when {
             song.peakDayPlays > 1 -> stringResource(R.string.rc_story_countdown_peak_day, song.peakDayPlays)
             song.peakMonth != null -> {
                 val monthName = Month.of(song.peakMonth.coerceIn(1, 12))
-                    .getDisplayName(TextStyle.FULL, Locale.getDefault())
+                    .getDisplayName(TextStyle.FULL, locale)
                 stringResource(R.string.rc_story_countdown_peak_month, monthName)
             }
             else -> null
@@ -641,141 +674,6 @@ internal fun AlbumsDeckPage(
 }
 
 @Composable
-internal fun ArtistDeckSection(
-    s: StoryState,
-    data: RecapStoryData,
-    anim: PageAnim,
-    drag: () -> Float,
-    heroCx: Float = 0f,
-    heroCy: Float = 0f,
-    heroD: Float = 0f,
-    modifier: Modifier = Modifier,
-) {
-    val topFive = remember(data.stats.topArtists) { data.stats.topArtists.take(5) }
-    if (topFive.isEmpty()) return
-    val pagerState = rememberPagerState(pageCount = { topFive.size })
-    val deviceTilt = rememberDeviceTilt(maxDegrees = 10f)
-
-    LaunchedEffect(pagerState.isScrollInProgress) {
-        s.isInteracting = pagerState.isScrollInProgress
-    }
-    DisposableEffect(Unit) {
-        onDispose { s.isInteracting = false }
-    }
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .graphicsLayer { translationX = drag() },
-    ) {
-        Text(
-            text = stringResource(R.string.rc_story_artist_deck_label),
-            style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.65f)),
-            modifier = Modifier
-                .padding(horizontal = 36.dp)
-                .lineMotion(anim, 5, 6, enterFromDp = 90f),
-        )
-        Spacer(Modifier.height(8.dp))
-        HorizontalPager(
-            state = pagerState,
-            contentPadding = PaddingValues(horizontal = 36.dp),
-            pageSpacing = 10.dp,
-            modifier = Modifier.fillMaxWidth(),
-        ) { idx ->
-            val artist = topFive[idx]
-            val shape = RoundedCornerShape(18.dp)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .graphicsLayer {
-                        val handOff = s.artistListHandOff.value
-                        if (idx == 0) {
-                            alpha = easeOutCubic((handOff * 1.4f).coerceIn(0f, 1f))
-                        } else {
-                            val itemProgress = ((handOff - idx * 0.12f) / 0.65f).coerceIn(0f, 1f)
-                            val e = easeOutCubic(itemProgress)
-                            translationX = (1f - e) * 180.dp.toPx()
-                            alpha = e
-                        }
-                        rotationX = deviceTilt.rotationX
-                        rotationY = deviceTilt.rotationY
-                        cameraDistance = 14f * density
-                    }
-                    .background(Color.Black.copy(alpha = 0.36f), shape)
-                    .border(1.dp, Color.White.copy(alpha = 0.2f), shape)
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-            ) {
-                if (idx == 0) {
-                    var avatarCx by remember { mutableFloatStateOf(0f) }
-                    var avatarCy by remember { mutableFloatStateOf(0f) }
-                    var avatarSizePx by remember { mutableFloatStateOf(0f) }
-                    Box(
-                        modifier = Modifier
-                            .size(46.dp)
-                            .onGloballyPositioned { coords ->
-                                val pos = coords.positionInRoot()
-                                avatarSizePx = coords.size.width.toFloat()
-                                avatarCx = pos.x + avatarSizePx / 2f
-                                avatarCy = pos.y + coords.size.height / 2f
-                            },
-                    ) {
-                        Picture(
-                            url = artist.thumbnailUrl,
-                            size = 160,
-                            shape = CircleShape,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .graphicsLayer {
-                                    val handOff = s.artistListHandOff.value
-                                    val t = easeOutCubic(handOff)
-                                    if (heroD > 0f && avatarSizePx > 0f && t < 1f) {
-                                        val scale = lerpF(heroD / avatarSizePx, 1f, t)
-                                        translationX = (heroCx - avatarCx) * (1f - t)
-                                        translationY = (heroCy - avatarCy) * (1f - t)
-                                        scaleX = scale
-                                        scaleY = scale
-                                        alpha = (handOff * 3f).coerceIn(0f, 1f)
-                                    }
-                                },
-                        )
-                    }
-                } else {
-                    Picture(
-                        url = artist.thumbnailUrl,
-                        size = 160,
-                        shape = CircleShape,
-                        modifier = Modifier.size(46.dp),
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "#${idx + 1} · ${artist.name}",
-                        style = recapBold(15f, lineHeight = 18f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    val topTrack = artist.topSong?.title
-                    if (!topTrack.isNullOrBlank()) {
-                        Text(
-                            text = topTrack,
-                            style = recapBold(12f, lineHeight = 15f).copy(color = Color.White.copy(alpha = 0.68f)),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-                Text(
-                    text = formatHoursMinutes(artist.playTimeMs),
-                    style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.78f)),
-                )
-            }
-        }
-    }
-}
-
-@Composable
 internal fun GenresReelPage(
     s: StoryState,
     data: RecapStoryData,
@@ -806,7 +704,7 @@ internal fun GenresReelPage(
     val topFive = remember(genres) { genres.take(5) }
     val topOffsetDp = with(LocalDensity.current) { (geo.top + geo.dp(82f)).toDp() }
 
-    BoxWithConstraints(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .padding(top = topOffsetDp, bottom = bottomInsetDp + 14.dp, start = 36.dp, end = 36.dp)

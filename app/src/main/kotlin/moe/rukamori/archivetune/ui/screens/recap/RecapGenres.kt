@@ -1,4 +1,4 @@
-// YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
+// Based on Mochy-Music (GPL-3.0) | Modified by MuwMix for Yuma (2026)
 
 package moe.rukamori.archivetune.ui.screens.recap
 

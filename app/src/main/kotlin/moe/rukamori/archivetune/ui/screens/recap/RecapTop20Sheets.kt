@@ -43,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -332,8 +333,8 @@ private fun MonthlyMiniBarChart(
     }
     val maxMs = remember(buckets) { buckets.maxOrNull()?.coerceAtLeast(1L) ?: 1L }
     val peakIdx = remember(buckets) { buckets.indices.maxByOrNull { buckets[it] } ?: 0 }
-    val monthLabels = remember {
-        val locale = Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val monthLabels = remember(locale) {
         List(12) { idx ->
             Month.of(idx + 1).getDisplayName(TextStyle.NARROW, locale)
         }
@@ -350,7 +351,7 @@ private fun MonthlyMiniBarChart(
                 style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.56f)),
             )
             if (buckets[peakIdx] > 0L) {
-                val peakMonth = Month.of(peakIdx + 1).getDisplayName(TextStyle.SHORT, Locale.getDefault())
+                val peakMonth = Month.of(peakIdx + 1).getDisplayName(TextStyle.SHORT, locale)
                 Text(
                     text = "$peakMonth · ${formatReceiptDuration(buckets[peakIdx])}",
                     style = MonoHint.copy(fontSize = 11.sp, color = Color(0xFF88FF76)),

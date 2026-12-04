@@ -1,4 +1,4 @@
-// YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
+// Based on Mochy-Music (GPL-3.0) | Modified by MuwMix for Yuma (2026)
 
 // the profile id card from the mocks, dark on the profile page and silver on hello and done
 

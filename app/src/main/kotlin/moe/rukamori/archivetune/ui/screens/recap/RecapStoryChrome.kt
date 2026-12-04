@@ -1,0 +1,297 @@
+// Based on Mochy-Music (GPL-3.0) | Modified by MuwMix for Yuma (2026)
+
+package moe.rukamori.archivetune.ui.screens.recap
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.theme.AppFontFamily
+
+@Composable
+internal fun StoryProgressBars(s: StoryState, data: RecapStoryData) {
+    val total = data.activeSteps.size
+    if (total <= 0) return
+    val currentStep = data.stepIndexForPage(s.page)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 10.dp)
+            .graphicsLayer { alpha = (1f - s.toHeader.value).coerceIn(0f, 1f) },
+    ) {
+        for (i in 0 until total) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(2.5.dp)
+                    .clip(CircleShape)
+                    .drawBehind {
+                        drawRect(Color.White.copy(alpha = 0.25f))
+                        val fill = when {
+                            i < currentStep -> 1f
+                            i == currentStep -> s.stepProgress.coerceIn(0f, 1f)
+                            else -> 0f
+                        }
+                        if (fill > 0f) {
+                            drawRect(Color.White, size = Size(size.width * fill, size.height))
+                        }
+                    },
+            )
+        }
+    }
+}
+
+@Composable
+internal fun StoryTopControls(
+    s: StoryState,
+    snippet: RecapSnippetPlayer,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .statusBarsPadding()
+            .padding(top = 24.dp, end = 16.dp)
+            .graphicsLayer { alpha = (1f - s.toHeader.value).coerceIn(0f, 1f) },
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.14f))
+                .clickable { snippet.setMuted(!snippet.isMuted) },
+        ) {
+            Icon(
+                painter = painterResource(if (snippet.isMuted) R.drawable.volume_off else R.drawable.volume_up),
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.14f))
+                .clickable(onClick = onClose),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.close),
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+internal fun top20AnchorSpec(page: Int, data: RecapStoryData): Pair<Int, RecapTop20Kind>? = when (page) {
+    P_ARTISTS, P_ARTIST -> if (data.stats.topArtists.isNotEmpty()) {
+        R.string.rc_story_top20_artists_cta to RecapTop20Kind.Artists
+    } else {
+        null
+    }
+    P_SONGS, P_SONG, P_SONG_3, P_SONG_2, P_SONG_1 -> if (data.stats.topSongs.isNotEmpty()) {
+        R.string.rc_story_top20_songs_cta to RecapTop20Kind.Songs
+    } else {
+        null
+    }
+    P_ALBUMS -> if (data.stats.topAlbums.isNotEmpty()) {
+        R.string.rc_story_top20_albums_cta to RecapTop20Kind.Albums
+    } else {
+        null
+    }
+    else -> null
+}
+
+@Composable
+internal fun StoryNavCue(
+    s: StoryState,
+    hasTop20Anchor: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val show by remember(s, hasTop20Anchor) {
+        derivedStateOf { s.swipeOpen && s.page != P_END && s.toHeader.value < 0.1f && !hasTop20Anchor }
+    }
+    val alpha by animateFloatAsState(
+        targetValue = if (show) 0.55f else 0f,
+        animationSpec = tween(250),
+        label = "recapNavCue",
+    )
+    if (alpha > 0.01f) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = modifier
+                .navigationBarsPadding()
+                .padding(bottom = 14.dp)
+                .graphicsLayer { this.alpha = alpha },
+        ) {
+            Text(
+                text = stringResource(R.string.rc_story_nav_cue),
+                style = recapBold(12f, tracking = 0.2f).copy(color = Color.White),
+            )
+            Icon(
+                painter = painterResource(R.drawable.ic_arrow_right),
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(15.dp),
+            )
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Persistent elements
+
+@Composable
+internal fun StoryLogo(s: StoryState, modifier: Modifier = Modifier) {
+    Icon(
+        painter = painterResource(R.drawable.small_icon),
+        contentDescription = null,
+        tint = Color.White.copy(alpha = 0.45f),
+        modifier = modifier
+            .navigationBarsPadding()
+            .padding(start = 24.dp, bottom = 14.dp)
+            .size(22.dp, 24.dp)
+            .graphicsLayer {
+                alpha = (1f - s.toHeader.value).coerceIn(0f, 1f)
+            },
+    )
+}
+
+/** Puts a fixed-size child at the parent's top-left so graphicsLayer translations are absolute. */
+private fun Modifier.layoutAtOrigin(): Modifier = this.then(
+    Modifier.layout { measurable, constraints ->
+        val p = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+        layout(p.width, p.height) { p.place(0, 0) }
+    },
+)
+
+private const val AvatarBaseDp = 160
+
+@Composable
+internal fun StoryAvatar(s: StoryState, data: RecapStoryData) {
+    Box(
+        modifier = Modifier
+            .requiredSize(AvatarBaseDp.dp)
+            .layoutAtOrigin()
+            .graphicsLayer {
+                val base = AvatarBaseDp.dp.toPx()
+                translationX = s.avX.value - base / 2f
+                translationY = s.avY.value - base / 2f
+                val k = s.avD.value / base * s.avPop.value
+                scaleX = k
+                scaleY = k
+                alpha = s.avAlpha.value
+            }
+            .drawBehind {
+                val ring = lerp(Color.White, Color(0xFF626262), s.avRing.value)
+                drawCircle(ring, alpha = s.avRingAlpha.value)
+            }
+            .padding((AvatarBaseDp * 0.075f).dp)
+            .clip(CircleShape)
+            .background(Color(0xFFE8E8E8)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (data.photo != null) {
+            AsyncImage(
+                model = data.photo,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Text(
+                text = data.name.first().uppercase(),
+                fontFamily = AppFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 64.sp,
+                color = Color(0xFF2C2C2E),
+            )
+        }
+    }
+}
+
+@Composable
+internal fun StoryCard(s: StoryState, data: RecapStoryData, payload: String, caption: String, time: RecapTime, cardWidth: Float) {
+    val density = LocalDensity.current
+    val widthDp = with(density) { cardWidth.toDp() }
+    val deviceTilt = rememberDeviceTilt()
+    Box(
+        modifier = Modifier
+            .requiredSize(widthDp, widthDp / IdCardAspect)
+            .layoutAtOrigin()
+            .graphicsLayer {
+                translationX = s.cardX.value
+                translationY = s.cardY.value
+                rotationZ = s.cardRot.value
+                rotationX = deviceTilt.rotationX
+                rotationY = deviceTilt.rotationY
+                alpha = s.cardAlpha.value
+                cameraDistance = 16f * this.density
+            },
+    ) {
+        if (s.cardBack) {
+            IdCardBack(
+                username = data.username,
+                payload = payload,
+                caption = caption,
+                scratch = null,
+                time = time,
+                scan = { s.scan.value },
+                verdict = { ScanVerdict.Valid },
+            )
+        } else {
+            ProfileIdCard(
+                username = data.username,
+                photo = data.photo,
+                cardNumber = data.cardNumber,
+                joinedText = data.joinedText,
+                showIdCardOf = true,
+            )
+        }
+    }
+}
