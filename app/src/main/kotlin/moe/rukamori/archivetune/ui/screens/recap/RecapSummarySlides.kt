@@ -241,18 +241,21 @@ internal fun EndPage(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .drawWithContent {
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                Box(
+                    modifier = Modifier.drawWithContent {
                         cardLayer.record {
                             this@drawWithContent.drawContent()
                         }
                         drawLayer(cardLayer)
                     },
-            ) {
-                when (pageIndex) {
-                    0 -> VinylSummaryShareCard(s, data)
-                    1 -> TopMomentsShareCard(s, data)
-                    else -> TopTrackSpotlightCard(s, data)
+                ) {
+                    when (pageIndex) {
+                        0 -> VinylSummaryShareCard(s, data)
+                        1 -> TopMomentsShareCard(s, data)
+                        else -> TopTrackSpotlightCard(s, data)
+                    }
                 }
             }
         }
