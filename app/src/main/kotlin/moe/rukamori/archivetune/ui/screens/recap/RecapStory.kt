@@ -308,6 +308,7 @@ internal class StoryState(val geo: StoryGeometry, startCard: Rect) {
     var dragX by mutableFloatStateOf(0f)
     var isPaused by mutableStateOf(false)
     var sheetOpen by mutableStateOf(false)
+    var isInteracting by mutableStateOf(false)
     var stepProgress by mutableFloatStateOf(0f)
 
     // artists
@@ -365,6 +366,7 @@ internal fun RecapStoryHost(
     anchors: RecapAnchors,
     payload: String,
     caption: String,
+    snippet: RecapSnippetPlayer,
     onCovered: () -> Unit,
     onReturned: () -> Unit,
     onClosed: () -> Unit,
@@ -429,7 +431,7 @@ internal fun RecapStoryHost(
             onDispose { if (wasPlaying) player?.play() }
         }
 
-        RecapStory(data, anchors, payload, caption, exitRequests, onCovered, onReturned, onClosed)
+        RecapStory(data, anchors, payload, caption, snippet, exitRequests, onCovered, onReturned, onClosed)
     }
 }
 
@@ -439,6 +441,7 @@ private fun RecapStory(
     anchors: RecapAnchors,
     payload: String,
     caption: String,
+    snippet: RecapSnippetPlayer,
     exitRequests: Channel<Unit>,
     onCovered: () -> Unit,
     onReturned: () -> Unit,
@@ -454,8 +457,6 @@ private fun RecapStory(
     val currentOnReturned by rememberUpdatedState(onReturned)
     val currentOnClosed by rememberUpdatedState(onClosed)
     val gestures = remember { Channel<StoryGesture>(Channel.CONFLATED) }
-    val snippet = remember { RecapSnippetPlayer(context, scope) }
-    DisposableEffect(snippet) { onDispose { snippet.release() } }
 
     var origin by remember { mutableStateOf<Offset?>(null) }
     var windowSize by remember { mutableStateOf(IntSize.Zero) }
@@ -559,7 +560,7 @@ private fun RecapStory(
                             when {
                                 horizontal && total.x < -swipeThreshold -> gestures.trySend(StoryGesture.SwipeLeft)
                                 horizontal && total.x > swipeThreshold -> gestures.trySend(StoryGesture.SwipeRight)
-                                !horizontal && total.y > swipeThreshold -> gestures.trySend(StoryGesture.SwipeDown)
+                                !horizontal && total.y > swipeThreshold && s.page != P_END -> gestures.trySend(StoryGesture.SwipeDown)
                             }
                             scope.launch { animateDragBack(s) }
                         },
@@ -665,7 +666,7 @@ private fun RecapStory(
                     data = data,
                     time = time,
                     onPreviewSong = { songId ->
-                        if (songId != null) snippet.play(songId, fadeInMs = 1400L)
+                        if (songId != null) snippet.play(songId, fadeInMs = 700L)
                     },
                 )
 
@@ -679,38 +680,24 @@ private fun RecapStory(
                     onClose = { exitRequests.trySend(Unit) },
                     modifier = Modifier.align(Alignment.TopEnd),
                 )
-                StoryNavCue(s, modifier = Modifier.align(Alignment.BottomCenter))
+                val anchorSpec = top20AnchorSpec(s.page, data)
+                StoryNavCue(
+                    s = s,
+                    hasTop20Anchor = anchorSpec != null,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
 
                 var activeTop20Kind by remember { mutableStateOf<RecapTop20Kind?>(null) }
                 LaunchedEffect(activeTop20Kind) {
                     s.sheetOpen = activeTop20Kind != null
                 }
-                if (s.toHeader.value < 0.1f) {
-                    val anchorSpec = when (s.page) {
-                        P_ARTISTS, P_ARTIST -> if (data.stats.topArtists.isNotEmpty()) {
-                            R.string.rc_story_top20_artists_cta to RecapTop20Kind.Artists
-                        } else {
-                            null
-                        }
-                        P_SONGS, P_SONG, P_SONG_3, P_SONG_2, P_SONG_1 -> if (data.stats.topSongs.isNotEmpty()) {
-                            R.string.rc_story_top20_songs_cta to RecapTop20Kind.Songs
-                        } else {
-                            null
-                        }
-                        P_ALBUMS -> if (data.stats.topAlbums.isNotEmpty()) {
-                            R.string.rc_story_top20_albums_cta to RecapTop20Kind.Albums
-                        } else {
-                            null
-                        }
-                        else -> null
-                    }
-                    if (anchorSpec != null) {
-                        RecapTop20Anchor(
-                            label = stringResource(anchorSpec.first),
-                            onClick = { activeTop20Kind = anchorSpec.second },
-                            modifier = Modifier.align(Alignment.BottomEnd),
-                        )
-                    }
+                if (s.toHeader.value < 0.1f && anchorSpec != null) {
+                    val count = top20Count(anchorSpec.second, data)
+                    RecapTop20Anchor(
+                        label = stringResource(anchorSpec.first, count),
+                        onClick = { activeTop20Kind = anchorSpec.second },
+                        modifier = Modifier.align(Alignment.BottomEnd),
+                    )
                 }
                 activeTop20Kind?.let { kind ->
                     RecapTop20Sheet(
@@ -807,10 +794,33 @@ private fun StoryTopControls(
     }
 }
 
+private fun top20AnchorSpec(page: Int, data: RecapStoryData): Pair<Int, RecapTop20Kind>? = when (page) {
+    P_ARTISTS, P_ARTIST -> if (data.stats.topArtists.isNotEmpty()) {
+        R.string.rc_story_top20_artists_cta to RecapTop20Kind.Artists
+    } else {
+        null
+    }
+    P_SONGS, P_SONG, P_SONG_3, P_SONG_2, P_SONG_1 -> if (data.stats.topSongs.isNotEmpty()) {
+        R.string.rc_story_top20_songs_cta to RecapTop20Kind.Songs
+    } else {
+        null
+    }
+    P_ALBUMS -> if (data.stats.topAlbums.isNotEmpty()) {
+        R.string.rc_story_top20_albums_cta to RecapTop20Kind.Albums
+    } else {
+        null
+    }
+    else -> null
+}
+
 @Composable
-private fun StoryNavCue(s: StoryState, modifier: Modifier = Modifier) {
-    val show by remember(s) {
-        derivedStateOf { s.swipeOpen && s.page != P_END && s.toHeader.value < 0.1f }
+private fun StoryNavCue(
+    s: StoryState,
+    hasTop20Anchor: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val show by remember(s, hasTop20Anchor) {
+        derivedStateOf { s.swipeOpen && s.page != P_END && s.toHeader.value < 0.1f && !hasTop20Anchor }
     }
     val alpha by animateFloatAsState(
         targetValue = if (show) 0.55f else 0f,
@@ -1036,7 +1046,7 @@ internal class StoryDirector(
             else -> data.heroSong?.id ?: data.stats.topSongs.firstOrNull()?.id
         }
         if (songId != null) {
-            snippet.play(songId, fadeInMs = 1400L)
+            snippet.play(songId, fadeInMs = 700L)
         }
     }
 
@@ -1060,12 +1070,13 @@ internal class StoryDirector(
         try {
             coroutineScope {
                 val timerJob = launch {
+                    if (stepPage == P_ALBUMS) return@launch
                     var elapsed = 0L
                     var lastFrame = SystemClock.uptimeMillis()
                     while (elapsed < durationMs) {
                         delay(16L)
                         val now = SystemClock.uptimeMillis()
-                        if (!s.isPaused && !s.sheetOpen) {
+                        if (!s.isPaused && !s.sheetOpen && !s.isInteracting) {
                             elapsed += (now - lastFrame).coerceAtMost(100L)
                             s.stepProgress = (elapsed.toFloat() / durationMs).coerceIn(0f, 1f)
                         }
@@ -1084,13 +1095,14 @@ internal class StoryDirector(
                         StoryGesture.TapRight, StoryGesture.SwipeLeft -> StepAction.Next
                         StoryGesture.TapLeft, StoryGesture.SwipeRight ->
                             if (stepIndex > 0) StepAction.Prev else null
-                        StoryGesture.SwipeDown -> StepAction.Close
+                        StoryGesture.SwipeDown -> if (stepPage == P_END) null else StepAction.Close
                     }
                 }
                 timerJob.cancel()
             }
         } finally {
             s.swipeOpen = false
+            s.isInteracting = false
         }
         haptic(HapticFeedbackType.SegmentTick)
         return action ?: StepAction.Next

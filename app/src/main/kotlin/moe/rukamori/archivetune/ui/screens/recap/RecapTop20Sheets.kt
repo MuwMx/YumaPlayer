@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -78,6 +79,12 @@ private data class RecapTop20RowModel(
     val monthlyMs: List<Long>,
 )
 
+internal fun top20Count(kind: RecapTop20Kind, data: RecapStoryData): Int = when (kind) {
+    RecapTop20Kind.Songs -> data.stats.topSongs.size.coerceAtMost(ListeningStats.MaxSongs).coerceAtMost(20)
+    RecapTop20Kind.Artists -> data.stats.topArtists.size.coerceAtMost(ListeningStats.MaxArtists).coerceAtMost(20)
+    RecapTop20Kind.Albums -> data.stats.topAlbums.size.coerceAtMost(ListeningStats.MaxAlbums).coerceAtMost(20)
+}
+
 @Composable
 internal fun RecapTop20Anchor(
     label: String,
@@ -90,6 +97,7 @@ internal fun RecapTop20Anchor(
         modifier = modifier
             .navigationBarsPadding()
             .padding(end = 20.dp, bottom = 12.dp)
+            .wrapContentWidth()
             .clip(CircleShape)
             .background(Color.Black.copy(alpha = 0.45f))
             .border(1.dp, Color.White.copy(alpha = 0.24f), CircleShape)
@@ -99,6 +107,9 @@ internal fun RecapTop20Anchor(
         Text(
             text = label,
             style = recapBold(13f, lineHeight = 15f),
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
         )
         Icon(
             imageVector = Icons.Rounded.KeyboardArrowUp,
@@ -149,7 +160,7 @@ internal fun RecapTop20Sheet(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = stringResource(titleRes),
+                    text = stringResource(titleRes, rows.size.coerceAtMost(20)),
                     style = recapBold(26f, lineHeight = 30f),
                 )
             }

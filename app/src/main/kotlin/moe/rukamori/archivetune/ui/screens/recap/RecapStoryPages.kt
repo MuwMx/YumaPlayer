@@ -829,33 +829,40 @@ private fun ArtistReveal(
     }
 
     val palette = remember(s.paletteTo) { s.paletteTo.textColors() }
-    Column(modifier = Modifier.at(geo.inset, cy + d / 2f + geo.dp(10f)).padding(end = 36.dp)) {
-        BasicText(
-            text = hero.name,
-            style = recapBold(64f, lineHeight = 66f, tracking = -2.6f),
-            maxLines = 2,
-            autoSize = TextAutoSize.StepBased(minFontSize = 30.sp, maxFontSize = 64.sp),
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .lineMotion(anim, 4, n, enterFromDp = 90f, drag = drag)
-                    .gradientToWhite(
-                        colors = { palette },
-                        whiteness = { ((anim.enter.value - 0.62f) / 0.38f).coerceIn(0f, 1f) },
-                        time = time,
-                    ),
-        )
-        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.lineMotion(anim, 5, n, enterFromDp = 90f, drag = drag)) {
-            OdometerText("${hero.plays}", recapBold(26f), progress = { stagger(anim.enter.value, 5, n) })
-            Text(" " + stringResource(R.string.rc_story_x_plays), style = recapBold(26f))
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .at(0f, cy + d / 2f + geo.dp(10f)),
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 36.dp)) {
+            BasicText(
+                text = hero.name,
+                style = recapBold(64f, lineHeight = 66f, tracking = -2.6f),
+                maxLines = 2,
+                autoSize = TextAutoSize.StepBased(minFontSize = 30.sp, maxFontSize = 64.sp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .lineMotion(anim, 4, n, enterFromDp = 90f, drag = drag)
+                        .gradientToWhite(
+                            colors = { palette },
+                            whiteness = { ((anim.enter.value - 0.62f) / 0.38f).coerceIn(0f, 1f) },
+                            time = time,
+                        ),
+            )
+            Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.lineMotion(anim, 5, n, enterFromDp = 90f, drag = drag)) {
+                OdometerText("${hero.plays}", recapBold(26f), progress = { stagger(anim.enter.value, 5, n) })
+                Text(" " + stringResource(R.string.rc_story_x_plays), style = recapBold(26f))
+            }
         }
+        Spacer(Modifier.height(18.dp))
+        ArtistDeckSection(
+            s = s,
+            data = data,
+            anim = anim,
+            drag = drag,
+        )
     }
-    ArtistDeckSection(
-        data = data,
-        anim = anim,
-        drag = drag,
-        modifier = Modifier.at(0f, cy + d / 2f + geo.dp(156f)),
-    )
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1089,56 +1096,64 @@ private fun RepeatPage(
     data: RecapStoryData,
 ) {
     val repeat = data.stats.repeat ?: return
-    val geo = s.geo
     val anim = s.pages[P_REPEAT]
     val drag = { s.dragX }
     val n = 4
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .at(0f, geo.top + geo.dp(102f))
-            .padding(horizontal = 36.dp),
-    ) {
-        Text(
-            stringResource(R.string.rc_story_repeat_label),
-            style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.72f)),
-            modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
-        )
-        Spacer(Modifier.height(18.dp))
-        Picture(
-            url = repeat.song.thumbnailUrl,
-            size = 544,
-            shape = RoundedCornerShape(24.dp),
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
-                .size(180.dp)
-                .lineMotion(anim, 1, n, drag = drag),
-        )
-        Spacer(Modifier.height(22.dp))
-        BasicText(
-            text = repeat.song.title,
-            style = recapBold(38f, lineHeight = 42f, tracking = -1.5f),
-            maxLines = 2,
-            autoSize = TextAutoSize.StepBased(minFontSize = 22.sp, maxFontSize = 38.sp),
-            modifier = Modifier.fillMaxWidth().lineMotion(anim, 2, n, drag = drag),
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            repeat.song.artistName,
-            style = recapBold(20f).copy(color = Color.White.copy(alpha = 0.72f)),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.lineMotion(anim, 2, n, drag = drag),
-        )
-        Spacer(Modifier.height(22.dp))
-        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.lineMotion(anim, 3, n, drag = drag)) {
-            OdometerText("${repeat.plays}", recapBold(56f), progress = { stagger(anim.enter.value, 3, n) })
-            Spacer(Modifier.width(10.dp))
+                .fillMaxWidth()
+                .align(Alignment.Center)
+                .padding(horizontal = 36.dp),
+        ) {
             Text(
-                stringResource(R.string.rc_story_repeat_plays_on, DateLong.format(repeat.date)),
-                style = recapBold(18f, lineHeight = 22f).copy(color = Color.White.copy(alpha = 0.8f)),
-                modifier = Modifier.padding(bottom = 8.dp),
+                stringResource(R.string.rc_story_repeat_label),
+                style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.72f)),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
             )
+            Spacer(Modifier.height(20.dp))
+            Picture(
+                url = repeat.song.thumbnailUrl,
+                size = 544,
+                shape = RoundedCornerShape(24.dp),
+                modifier = Modifier
+                    .size(220.dp)
+                    .lineMotion(anim, 1, n, drag = drag),
+            )
+            Spacer(Modifier.height(22.dp))
+            BasicText(
+                text = repeat.song.title,
+                style = recapBold(38f, lineHeight = 42f, tracking = -1.5f).copy(textAlign = TextAlign.Center),
+                maxLines = 2,
+                autoSize = TextAutoSize.StepBased(minFontSize = 22.sp, maxFontSize = 38.sp),
+                modifier = Modifier.fillMaxWidth().lineMotion(anim, 2, n, drag = drag),
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                repeat.song.artistName,
+                style = recapBold(20f).copy(color = Color.White.copy(alpha = 0.72f)),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.lineMotion(anim, 2, n, drag = drag),
+            )
+            Spacer(Modifier.height(22.dp))
+            Row(
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier.lineMotion(anim, 3, n, drag = drag),
+            ) {
+                OdometerText("${repeat.plays}", recapBold(56f), progress = { stagger(anim.enter.value, 3, n) })
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    stringResource(R.string.rc_story_repeat_plays_on, DateLong.format(repeat.date)),
+                    style = recapBold(18f, lineHeight = 22f).copy(color = Color.White.copy(alpha = 0.8f)),
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+            }
         }
     }
 }
@@ -1183,26 +1198,26 @@ private fun DiscoveriesPage(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 7.dp)
+                    .padding(vertical = 9.dp)
                     .lineMotion(anim, 2 + index, n, enterFromDp = 60f, drag = drag),
             ) {
                 Picture(
                     url = song.thumbnailUrl,
                     size = 160,
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.size(46.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.size(56.dp),
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         song.title,
-                        style = recapBold(16f, lineHeight = 19f),
+                        style = recapBold(18f, lineHeight = 21f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         song.artistName,
                         style = recapBold(13f, lineHeight = 16f).copy(color = Color.White.copy(alpha = 0.68f)),
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -1476,7 +1491,14 @@ private fun EndPage(
                     },
             ) {
                 when (pageIndex) {
-                    0 -> Receipt(data = data, modifier = Modifier.fillMaxWidth(), maxItems = 5)
+                    0 -> Box(
+                        contentAlignment = Alignment.TopCenter,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState()),
+                    ) {
+                        Receipt(data = data, modifier = Modifier.fillMaxWidth(), maxItems = 5)
+                    }
                     1 -> TopSummaryShareCard(s, data)
                     else -> TopTrackSpotlightCard(s, data)
                 }

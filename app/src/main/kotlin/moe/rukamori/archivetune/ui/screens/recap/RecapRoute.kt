@@ -15,16 +15,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -69,6 +72,12 @@ fun RecapRoute(
     var firstPlayDate by remember(targetYear) { mutableStateOf<LocalDate?>(null) }
     var allTimeMs by remember(targetYear) { mutableLongStateOf(0L) }
     var canvasUrls by remember(targetYear) { mutableStateOf<Map<String, String>>(emptyMap()) }
+    val context = LocalContext.current
+    val snippetScope = rememberCoroutineScope()
+    val snippet = remember(targetYear) { RecapSnippetPlayer(context, snippetScope) }
+    DisposableEffect(snippet) {
+        onDispose { snippet.release() }
+    }
 
     LaunchedEffect(db, range) {
         val loadedStats = RecapRepository.load(db, range)
@@ -82,6 +91,15 @@ fun RecapRoute(
     LaunchedEffect(stats) {
         val loaded = stats ?: return@LaunchedEffect
         if (loaded.isEmpty) return@LaunchedEffect
+        val prewarmIds = buildList {
+            loaded.firstSong?.song?.id?.let(::add)
+            loaded.topSongs.take(3).forEach { add(it.id) }
+            loaded.topArtists.firstOrNull()?.topSong?.id?.let(::add)
+            loaded.topAlbums.take(5).mapNotNull { it.previewSong?.id }.forEach(::add)
+            loaded.repeat?.song?.id?.let(::add)
+        }.distinct()
+        snippet.prewarm(prewarmIds)
+
         val candidates = buildList {
             addAll(loaded.topSongs.take(3))
             loaded.topArtists.firstOrNull()?.topSong?.let { add(it) }
@@ -207,6 +225,7 @@ fun RecapRoute(
             anchors = anchors,
             payload = payload,
             caption = caption,
+            snippet = snippet,
             onCovered = {},
             onReturned = {},
             onClosed = { navController.popBackStack() },

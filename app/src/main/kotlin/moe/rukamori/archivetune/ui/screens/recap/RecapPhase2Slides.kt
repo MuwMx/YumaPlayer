@@ -2,6 +2,7 @@
 
 package moe.rukamori.archivetune.ui.screens.recap
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +25,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -38,9 +40,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,16 +52,11 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.ui.player.canvas.ui.CanvasArtworkPlayer
 import java.text.NumberFormat
-import java.time.Instant
 import java.time.Month
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.roundToInt
-
-private val FirstSongFormatter: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.getDefault())
 
 @Composable
 internal fun FirstSongPage(
@@ -71,10 +70,12 @@ internal fun FirstSongPage(
     val drag = { s.dragX }
     val n = 4
 
-    val formattedTime = remember(first.timestampMs) {
-        Instant.ofEpochMilli(first.timestampMs)
-            .atZone(ZoneId.systemDefault())
-            .format(FirstSongFormatter)
+    val context = LocalContext.current
+    val is24Hour = DateFormat.is24HourFormat(context)
+    val formattedTime = remember(first.timestampMs, is24Hour) {
+        val pattern = if (is24Hour) "MMM d, HH:mm" else "MMM d, h:mm a"
+        storedMillisToDateTime(first.timestampMs)
+            .format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
     }
 
     Column(
@@ -291,15 +292,31 @@ internal fun SongCountdownPage(
             )
         }
 
-        Column(
-            modifier = Modifier
+        val contentModifier = if (hasCanvas) {
+            Modifier
                 .fillMaxWidth()
                 .at(0f, geo.top + geo.dp(88f))
-                .padding(horizontal = 36.dp),
+                .padding(horizontal = 36.dp)
+        } else {
+            Modifier
+                .fillMaxWidth()
+                .align(Alignment.Center)
+                .padding(horizontal = 36.dp)
+        }
+        val contentAlign = if (hasCanvas) Alignment.Start else Alignment.CenterHorizontally
+        val textAlign = if (hasCanvas) TextAlign.Start else TextAlign.Center
+        val playsLabel = pluralStringResource(R.plurals.rc_story_plays, song.plays, song.plays)
+            .replace(song.plays.toString(), "")
+            .trim()
+
+        Column(
+            horizontalAlignment = contentAlign,
+            modifier = contentModifier,
         ) {
             Text(
                 text = stringResource(R.string.rc_story_countdown_rank, rank),
                 style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.78f)),
+                textAlign = textAlign,
                 modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
             )
             if (!hasCanvas) {
@@ -309,7 +326,7 @@ internal fun SongCountdownPage(
                     size = 544,
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier
-                        .size(210.dp)
+                        .size(240.dp)
                         .lineMotion(anim, 1, n, drag = drag),
                 )
             } else {
@@ -318,7 +335,7 @@ internal fun SongCountdownPage(
             Spacer(Modifier.height(22.dp))
             BasicText(
                 text = song.title,
-                style = recapBold(40f, lineHeight = 44f, tracking = -1.6f),
+                style = recapBold(40f, lineHeight = 44f, tracking = -1.6f).copy(textAlign = textAlign),
                 maxLines = 2,
                 autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = 40.sp),
                 modifier = Modifier
@@ -329,13 +346,15 @@ internal fun SongCountdownPage(
             Text(
                 text = song.artistName,
                 style = recapBold(20f).copy(color = Color.White.copy(alpha = 0.76f)),
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+                textAlign = textAlign,
                 modifier = Modifier.lineMotion(anim, 2, n, drag = drag),
             )
             Spacer(Modifier.height(22.dp))
             Row(
                 verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = if (hasCanvas) Arrangement.Start else Arrangement.Center,
                 modifier = Modifier.lineMotion(anim, 3, n, drag = drag),
             ) {
                 OdometerText(
@@ -345,7 +364,7 @@ internal fun SongCountdownPage(
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    text = stringResource(R.string.rc_story_plays_bang),
+                    text = "$playsLabel!",
                     style = recapBold(24f),
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
@@ -364,6 +383,7 @@ internal fun SongCountdownPage(
                 Text(
                     text = highlightText,
                     style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.74f)),
+                    textAlign = textAlign,
                     modifier = Modifier.lineMotion(anim, 3, n, drag = drag),
                 )
             }
@@ -384,6 +404,13 @@ internal fun AlbumsDeckPage(
     val drag = { s.dragX }
     val pagerState = rememberPagerState(pageCount = { albums.size })
     val n = 3
+
+    LaunchedEffect(pagerState.isScrollInProgress) {
+        s.isInteracting = pagerState.isScrollInProgress
+    }
+    DisposableEffect(Unit) {
+        onDispose { s.isInteracting = false }
+    }
 
     LaunchedEffect(pagerState.currentPage, albums) {
         onPreviewSong(albums.getOrNull(pagerState.currentPage)?.previewSong?.id)
@@ -500,6 +527,7 @@ internal fun AlbumsDeckPage(
 
 @Composable
 internal fun ArtistDeckSection(
+    s: StoryState,
     data: RecapStoryData,
     anim: PageAnim,
     drag: () -> Float,
@@ -509,6 +537,13 @@ internal fun ArtistDeckSection(
     if (topFive.isEmpty()) return
     val pagerState = rememberPagerState(pageCount = { topFive.size })
     val deviceTilt = rememberDeviceTilt(maxDegrees = 10f)
+
+    LaunchedEffect(pagerState.isScrollInProgress) {
+        s.isInteracting = pagerState.isScrollInProgress
+    }
+    DisposableEffect(Unit) {
+        onDispose { s.isInteracting = false }
+    }
 
     Column(
         modifier = modifier

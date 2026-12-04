@@ -20,6 +20,7 @@ import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -29,13 +30,16 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import moe.rukamori.archivetune.constants.AudioQuality
 import moe.rukamori.archivetune.utils.YTPlayerUtils
+import java.util.concurrent.ConcurrentHashMap
 
 internal class RecapSnippetPlayer(private val context: Context, private val scope: CoroutineScope) {
     private var player: ExoPlayer? = null
     private var playingId: String? = null
     private var job: Job? = null
     private var fadeJob: Job? = null
+    private var prewarmJob: Job? = null
     private var released = false
+    private val streamUrlCache = ConcurrentHashMap<String, String>()
 
     private val _isMuted = mutableStateOf(false)
     val isMuted: Boolean get() = _isMuted.value
@@ -50,24 +54,53 @@ internal class RecapSnippetPlayer(private val context: Context, private val scop
         }
     }
 
+    /** Prewarms stream URLs for recap tracks on Dispatchers.IO in a single pass. */
+    fun prewarm(songIds: List<String>) {
+        if (released) return
+        val distinctIds = songIds.distinct().filter { it.isNotBlank() && !streamUrlCache.containsKey(it) }
+        if (distinctIds.isEmpty()) return
+        prewarmJob?.cancel()
+        prewarmJob = scope.launch(Dispatchers.IO) {
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            for (songId in distinctIds) {
+                if (released) break
+                if (streamUrlCache.containsKey(songId)) continue
+                val url = try {
+                    YTPlayerUtils.playerResponseForPlayback(
+                        videoId = songId,
+                        audioQuality = AudioQuality.AUTO,
+                        connectivityManager = cm,
+                    ).getOrNull()?.streamUrl
+                } catch (ce: CancellationException) {
+                    throw ce
+                } catch (_: Throwable) {
+                    null
+                }
+                if (!url.isNullOrBlank()) {
+                    streamUrlCache[songId] = url
+                }
+            }
+        }
+    }
+
     /** Starts [songId] from a mid-track highlight, fading in. Anything already playing crossfades out. */
-    fun play(songId: String, fadeInMs: Long = 1400L) {
+    fun play(songId: String, fadeInMs: Long = 700L) {
         if (released || songId == playingId) return
         playingId = songId
         val previous = player
         player = null
         job?.cancel()
         fadeJob?.cancel()
-        previous?.let { retire(it, 900L) }
+        previous?.let { retire(it, 500L) }
         job = scope.launch {
-            val data = withContext(Dispatchers.IO) {
+            val streamUrl = streamUrlCache[songId] ?: withContext(Dispatchers.IO) {
                 val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
                 YTPlayerUtils.playerResponseForPlayback(
                     videoId = songId,
                     audioQuality = AudioQuality.AUTO,
                     connectivityManager = cm,
-                ).getOrNull()
-            } ?: return@launch
+                ).getOrNull()?.streamUrl
+            }?.also { streamUrlCache[songId] = it } ?: return@launch
             if (released || playingId != songId) return@launch
             val http = DefaultHttpDataSource.Factory()
                 .setAllowCrossProtocolRedirects(true)
@@ -86,7 +119,7 @@ internal class RecapSnippetPlayer(private val context: Context, private val scop
                     )
                     volume = 0f
                     repeatMode = Player.REPEAT_MODE_OFF
-                    setMediaItem(MediaItem.fromUri(data.streamUrl))
+                    setMediaItem(MediaItem.fromUri(streamUrl))
                     playWhenReady = false
                     prepare()
                 }
@@ -133,8 +166,10 @@ internal class RecapSnippetPlayer(private val context: Context, private val scop
 
     fun release() {
         released = true
+        prewarmJob?.cancel()
         job?.cancel()
         fadeJob?.cancel()
+        streamUrlCache.clear()
         player?.release()
         player = null
     }
