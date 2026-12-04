@@ -1,0 +1,384 @@
+// YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
+
+package moe.rukamori.archivetune.ui.screens.recap
+
+import android.text.format.DateFormat
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.component.BlurEffectCache
+import java.text.NumberFormat
+import java.time.Month
+import java.time.format.DateTimeFormatter
+import kotlin.math.roundToInt
+import java.time.format.TextStyle as JavaTextStyle
+
+@Composable
+internal fun RhythmPage(
+    s: StoryState,
+    data: RecapStoryData,
+) {
+    val geo = s.geo
+    val anim = s.pages[P_RHYTHM]
+    val av = geo.avatar(P_RHYTHM)
+    val drag = { s.dragX }
+    val stats = data.stats
+    val isYear = stats.range.kind == StatsRange.Kind.Year
+    val peakMonthIdx = stats.bucketMs.indices.maxByOrNull { stats.bucketMs[it] } ?: 0
+    val locale = LocalConfiguration.current.locales[0] ?: LocalLocale.current.platformLocale
+    val peakMonthName = Month.of((peakMonthIdx % 12) + 1).getDisplayName(JavaTextStyle.FULL, locale)
+    val peakMonthMs = stats.bucketMs.getOrElse(peakMonthIdx) { 0L }
+    val peakHour = stats.hourMs.indices.maxByOrNull { stats.hourMs[it] } ?: 12
+    val tod = timeOfDayName(peakHour)
+    val prev = stats.previousTotalMs
+    val deltaPct = if (prev != null && prev > 0L) ((stats.totalMs - prev) * 100f / prev).roundToInt() else null
+    val n = 5
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .at(0f, av[1] + av[2] / 2f + geo.dp(24f))
+            .padding(horizontal = 36.dp),
+    ) {
+        if (isYear && peakMonthMs > 0L) {
+            Text(
+                stringResource(R.string.rc_story_rhythm_peak_month),
+                style = recapBold(22f),
+                modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
+            )
+            BasicText(
+                text = peakMonthName.uppercase(),
+                style = recapBold(54f, lineHeight = 58f, tracking = -2.2f, weight = FontWeight.ExtraBold),
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 28.sp, maxFontSize = 54.sp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .lineMotion(anim, 1, n, drag = drag),
+            )
+            OdometerText(
+                text = formatHoursMinutes(peakMonthMs),
+                style = recapBold(32f).copy(color = Color.White.copy(alpha = 0.8f)),
+                progress = { stagger(anim.enter.value, 1, n) },
+                modifier = Modifier.lineMotion(anim, 1, n, drag = drag),
+            )
+            Spacer(Modifier.height(24.dp))
+        }
+        Text(
+            stringResource(R.string.rc_story_rhythm_time_of_day),
+            style = recapBold(22f),
+            modifier = Modifier.lineMotion(anim, 2, n, drag = drag),
+        )
+        BasicText(
+            text = tod.uppercase(),
+            style = recapBold(48f, lineHeight = 52f, tracking = -2f, weight = FontWeight.ExtraBold),
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 26.sp, maxFontSize = 48.sp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .lineMotion(anim, 3, n, drag = drag),
+        )
+        if (deltaPct != null) {
+            Spacer(Modifier.height(24.dp))
+            val sign = if (deltaPct >= 0) "+" else ""
+            Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.lineMotion(anim, 4, n, drag = drag)) {
+                OdometerText("$sign$deltaPct%", recapBold(36f), progress = { stagger(anim.enter.value, 4, n) })
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    stringResource(R.string.rc_story_rhythm_vs_prev),
+                    style = recapBold(18f).copy(color = Color.White.copy(alpha = 0.72f)),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun HabitsPage(
+    s: StoryState,
+    data: RecapStoryData,
+) {
+    val habits = data.stats.habits ?: return
+    val geo = s.geo
+    val anim = s.pages[P_HABITS]
+    val av = geo.avatar(P_HABITS)
+    val drag = { s.dragX }
+    val n = 5
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .at(0f, av[1] + av[2] / 2f + geo.dp(24f))
+            .padding(horizontal = 36.dp),
+    ) {
+        Text(
+            stringResource(R.string.rc_story_habits_title),
+            style = recapBold(34f, lineHeight = 36f),
+            modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
+        )
+        Spacer(Modifier.height(20.dp))
+        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.lineMotion(anim, 1, n, drag = drag)) {
+            OdometerText("${habits.activeDays}", recapBold(48f), progress = { stagger(anim.enter.value, 1, n) })
+            Spacer(Modifier.width(10.dp))
+            Text(
+                stringResource(R.string.rc_story_habits_active_days, habits.elapsedDays),
+                style = recapBold(20f).copy(color = Color.White.copy(alpha = 0.78f)),
+                modifier = Modifier.padding(bottom = 6.dp),
+            )
+        }
+        Spacer(Modifier.height(14.dp))
+        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.lineMotion(anim, 2, n, drag = drag)) {
+            OdometerText("${habits.longestStreak}", recapBold(48f), progress = { stagger(anim.enter.value, 2, n) })
+            Spacer(Modifier.width(10.dp))
+            Text(
+                stringResource(R.string.rc_story_habits_streak),
+                style = recapBold(20f).copy(color = Color.White.copy(alpha = 0.78f)),
+                modifier = Modifier.padding(bottom = 6.dp),
+            )
+        }
+        Spacer(Modifier.height(22.dp))
+        habits.biggestDay?.let { biggestDay ->
+            Text(
+                stringResource(
+                    R.string.rc_story_habits_biggest_day,
+                    DateLong.format(biggestDay),
+                    formatHoursMinutes(habits.biggestDayMs),
+                ),
+                style = recapBold(20f, lineHeight = 26f),
+                modifier = Modifier.lineMotion(anim, 3, n, drag = drag),
+            )
+            Spacer(Modifier.height(10.dp))
+        }
+        if (habits.longestSessionMs > 0L) {
+            Text(
+                stringResource(
+                    R.string.rc_story_habits_longest_session,
+                    formatHoursMinutes(habits.longestSessionMs),
+                ),
+                style = recapBold(20f, lineHeight = 26f).copy(color = Color.White.copy(alpha = 0.78f)),
+                modifier = Modifier.lineMotion(anim, 4, n, drag = drag),
+            )
+        }
+    }
+}
+
+@Composable
+internal fun FirstSongPage(
+    s: StoryState,
+    data: RecapStoryData,
+    bottomInsetDp: Dp = 0.dp,
+) {
+    val first = data.stats.firstSong ?: return
+    val geo = s.geo
+    val anim = s.pages[P_FIRST_SONG]
+    val av = geo.avatar(P_FIRST_SONG)
+    val drag = { s.dragX }
+    val n = 4
+
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0] ?: LocalLocale.current.platformLocale
+    val is24Hour = DateFormat.is24HourFormat(context)
+    val formattedTime = remember(first.timestampMs, is24Hour, locale) {
+        val pattern = if (is24Hour) "MMM d, HH:mm" else "MMM d, h:mm a"
+        storedMillisToDateTime(first.timestampMs)
+            .format(DateTimeFormatter.ofPattern(pattern, locale))
+    }
+    val topOffsetDp = with(LocalDensity.current) { (av[1] + av[2] / 2f + geo.dp(26f)).toDp() }
+
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(top = topOffsetDp, bottom = bottomInsetDp + 16.dp, start = 36.dp, end = 36.dp)
+            .slideAway { anim.exit.value },
+    ) {
+        val coverCap = (maxHeight * 0.42f).coerceIn(170.dp, 270.dp)
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(
+                text = stringResource(R.string.rc_story_first_song_intro),
+                style = recapBold(26f, lineHeight = 30f),
+                modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.rc_story_first_song_time, formattedTime),
+                style = MonoHint.copy(fontSize = 14.sp, color = Color.White.copy(alpha = 0.72f)),
+                modifier = Modifier.lineMotion(anim, 1, n, drag = drag),
+            )
+            Spacer(Modifier.height(20.dp))
+            RecapSpotlightCard(
+                coverUrl = first.song.thumbnailUrl,
+                title = first.song.title,
+                subtitle = first.song.artistName,
+                titleAlignment = TextAlign.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                maxCoverHeight = coverCap,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .lineMotion(anim, 2, n, enterFromDp = 40f, drag = drag),
+                footer = {
+                    Text(
+                        text = "${pluralStringResource(R.plurals.rc_story_plays, first.song.plays, first.song.plays)} · ${formatHoursMinutes(first.song.playTimeMs)}",
+                        style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.68f)),
+                        textAlign = TextAlign.Center,
+                    )
+                },
+            )
+        }
+    }
+}
+
+@Composable
+internal fun MinutesCascadePage(
+    s: StoryState,
+    data: RecapStoryData,
+    time: RecapTime,
+) {
+    val geo = s.geo
+    val anim = s.pages[P_MINUTES_CASCADE]
+    val av = geo.avatar(P_MINUTES_CASCADE)
+    val drag = { s.dragX }
+    val stats = data.stats
+    val totalMinutes = (stats.totalMs / 60_000L).coerceAtLeast(1L)
+    val milestones = remember(totalMinutes) {
+        val steps = listOf(100L, 500L, 2_000L, 5_000L, 10_000L, 25_000L, 50_000L, 100_000L)
+            .filter { it < totalMinutes }
+        steps + totalMinutes
+    }
+    val formatter = remember { NumberFormat.getIntegerInstance() }
+    val displayMinutesText by remember(anim, milestones) {
+        derivedStateOf {
+            val t = easeOutCubic((anim.enter.value / 0.85f).coerceIn(0f, 1f))
+            val idx = ((milestones.size - 1) * t).roundToInt().coerceIn(0, milestones.lastIndex)
+            formatter.format(milestones[idx])
+        }
+    }
+    val prev = stats.previousTotalMs
+    val deltaPct = if (prev != null && prev > 0L) ((stats.totalMs - prev) * 100f / prev).roundToInt() else null
+    val n = 4
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .at(0f, av[1] + av[2] / 2f + geo.dp(28f))
+            .padding(horizontal = 36.dp)
+            .slideAway { anim.exit.value },
+    ) {
+        Text(
+            text = stringResource(R.string.rc_story_minutes_label),
+            style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.7f)),
+            modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
+        )
+        Spacer(Modifier.height(10.dp))
+        val panBlurModifier = Modifier.graphicsLayer {
+            val e = easeOutCubic(stagger(anim.enter.value, 1, n))
+            val x = easeInCubic(stagger(anim.exit.value, 1, n, length = 0.7f))
+            val blurPx = ((1f - e) * 14f + x * 18f).coerceIn(0f, 18f)
+            renderEffect = if (blurPx > 0.6f) BlurEffectCache.get(blurPx) else null
+        }
+        BasicText(
+            text = displayMinutesText,
+            style = recapBold(76f, lineHeight = 80f, tracking = -3f, weight = FontWeight.ExtraBold),
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 38.sp, maxFontSize = 76.sp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .lineMotion(anim, 1, n, enterFromDp = 120f, exitToDp = -160f, riseDp = 8f, drag = drag)
+                .then(panBlurModifier),
+        )
+        Text(
+            text = stringResource(R.string.rc_story_minutes_of_music),
+            style = recapBold(24f, lineHeight = 28f).copy(color = Color.White.copy(alpha = 0.8f)),
+            modifier = Modifier
+                .lineMotion(anim, 1, n, enterFromDp = 120f, exitToDp = -160f, riseDp = 8f, drag = drag)
+                .then(panBlurModifier),
+        )
+        Spacer(Modifier.height(22.dp))
+        Spacer(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(34.dp)
+                .lineMotion(anim, 2, n, drag = drag)
+                .drawWithCache {
+                    val r = CornerRadius(size.height / 2f)
+                    val fill = Brush.horizontalGradient(listOf(Color(0xFF46E68F), Color(0xFF88FF76), Color(0xFFD4FF73)))
+                    onDrawBehind {
+                        drawRoundRect(Color.White.copy(alpha = 0.16f), cornerRadius = r)
+                        val f = easeInOutCubic(((anim.enter.value - 0.15f) / 0.75f).coerceIn(0f, 1f))
+                        if (f <= 0.001f) return@onDrawBehind
+                        val w = maxOf(size.height, size.width * f)
+                        val bar = Size(w, size.height)
+                        drawRoundRect(fill, size = bar, cornerRadius = r)
+                        val sweep = (((time.seconds * 0.55) % 1.5) - 0.25).toFloat() * w
+                        drawRoundRect(
+                            Brush.linearGradient(
+                                listOf(Color.Transparent, Color.White.copy(alpha = 0.45f), Color.Transparent),
+                                start = Offset(sweep - size.height * 1.4f, 0f),
+                                end = Offset(sweep + size.height * 0.4f, size.height),
+                            ),
+                            size = bar,
+                            cornerRadius = r,
+                        )
+                    }
+                },
+        )
+        if (deltaPct != null) {
+            Spacer(Modifier.height(20.dp))
+            val sign = if (deltaPct >= 0) "+" else ""
+            Box(
+                modifier = Modifier
+                    .lineMotion(anim, 3, n, drag = drag)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.14f))
+                    .border(1.dp, Color.White.copy(alpha = 0.22f), CircleShape)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.rc_story_minutes_vs_prev, "$sign$deltaPct%"),
+                    style = recapBold(15f, lineHeight = 18f),
+                )
+            }
+        }
+    }
+}
