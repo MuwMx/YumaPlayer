@@ -141,6 +141,8 @@ internal class RecapStoryData(
     val joinedDate: LocalDate,
     val allTimeMs: Long,
     val canvasUrls: Map<String, String> = emptyMap(),
+    val genres: List<GenreShare> = emptyList(),
+    val coverPalettes: Map<String, RecapPalette> = emptyMap(),
 ) {
     val name: String get() = username.trim().ifEmpty { "you" }
     /** "October" - or "2026" when a forced recap had to fall back to the whole year. */
@@ -164,6 +166,7 @@ internal class RecapStoryData(
         add(P_RHYTHM)
         if (stats.habits != null) add(P_HABITS)
         if (heroArtist != null) add(P_ARTIST)
+        if (genres.isNotEmpty()) add(P_GENRES)
         if (heroSong != null) add(P_SONG)
         if (songs.size >= 3) add(P_SONG_3)
         if (songs.size >= 2) add(P_SONG_2)
@@ -193,7 +196,7 @@ internal class RecapAnchors(
     val topInset: Float,
 )
 
-internal const val StoryPageCount = 21
+internal const val StoryPageCount = 22
 internal const val P_HEY = 0
 internal const val P_JOURNEY = 1
 internal const val P_MONTH = 2
@@ -215,6 +218,7 @@ internal const val P_SONG_3 = 17
 internal const val P_SONG_2 = 18
 internal const val P_SONG_1 = 19
 internal const val P_ALBUMS = 20
+internal const val P_GENRES = 21
 
 internal val StoryDark = Color(0xFF0C0C0C)
 internal val HeaderGrey = Color(0xFF1C1C1C)
@@ -316,6 +320,7 @@ internal class StoryState(val geo: StoryGeometry, startCard: Rect) {
     val spin = Animatable(-2.6f)
     val spinGlow = Animatable(0f)
     val heroArtist = Animatable(0f)
+    val artistListHandOff = Animatable(0f)
 
     // songs
     val gridDrift = Animatable(0f)
@@ -682,6 +687,9 @@ private fun RecapStory(
                     },
                     onPrebufferSongs = { songIds ->
                         snippet.prebuffer(songIds)
+                    },
+                    onSelectPalette = { palette ->
+                        scope.launch { s.crossfadePalette(palette ?: director.songPalette, 600) }
                     },
                 )
 
@@ -1074,6 +1082,7 @@ internal class StoryDirector(
     private fun stepDurationMs(page: Int): Long = when (page) {
         P_MONTH -> 3500L
         P_ARTIST -> 8500L
+        P_GENRES -> 7000L
         P_SONG -> 9500L
         P_SONG_3, P_SONG_2, P_SONG_1 -> 7500L
         P_ALBUMS -> 9000L
@@ -1151,12 +1160,14 @@ internal class StoryDirector(
                     s.spin.snapTo(-2.6f)
                     s.spinGlow.snapTo(0f)
                     s.heroArtist.snapTo(0f)
+                    s.artistListHandOff.snapTo(0f)
                     s.pages[P_ARTISTS].enter.snapTo(0f)
                     s.pages[P_ARTISTS].exit.snapTo(0f)
                     s.pages[P_ARTIST].enter.snapTo(0f)
                     s.pages[P_ARTIST].exit.snapTo(0f)
                     artists(prevPage)
                 }
+                P_GENRES -> genresReel(prevPage)
                 P_SONG -> {
                     s.gridDrift.snapTo(0f)
                     s.gridPick.snapTo(0f)
@@ -1168,7 +1179,11 @@ internal class StoryDirector(
                     s.pages[P_MELODY].exit.snapTo(0f)
                     s.pages[P_SONG].enter.snapTo(0f)
                     s.pages[P_SONG].exit.snapTo(0f)
-                    if (prevPage == P_ARTIST) songsFromArtist() else songsFromWeekday(prevPage)
+                    if (prevPage == P_ARTIST || prevPage == P_GENRES) {
+                        songsFromArtist(prevPage)
+                    } else {
+                        songsFromWeekday(prevPage)
+                    }
                     melody()
                 }
                 P_SONG_3 -> countdownSong(P_SONG_3, prevPage)
@@ -1186,10 +1201,11 @@ internal class StoryDirector(
     }
 
     private fun isMeshPage(page: Int): Boolean =
-        page in P_ARTISTS..P_END || page in P_SONG_3..P_ALBUMS
+        page in P_ARTISTS..P_END || page in P_SONG_3..P_GENRES
 
     private suspend fun enterStepBackward(targetPage: Int, prevPage: Int) {
         if (prevPage == P_ARTIST) {
+            s.artistListHandOff.snapTo(0f)
             s.pages[P_ARTISTS].enter.snapTo(0f)
             s.pages[P_ARTISTS].exit.snapTo(0f)
         }
@@ -1208,12 +1224,14 @@ internal class StoryDirector(
                 s.spin.snapTo(3f * n)
                 s.spinGlow.snapTo(1f)
                 s.heroArtist.snapTo(1f)
+                s.artistListHandOff.snapTo(0f)
                 s.pages[P_ARTISTS].enter.snapTo(1f)
                 s.pages[P_ARTISTS].exit.snapTo(1f)
                 together(
                     { s.pages[prevPage].exit.go(1f, 520, FastOutSlowInEasing) },
                     { s.crossfadePalette(artistPalette, 700) },
                     { s.pages[P_ARTIST].enter.go(1f, 1200, LinearEasing, delayMs = 150) },
+                    { s.artistListHandOff.go(1f, 800, FastOutSlowInEasing, delayMs = 300) },
                 )
             }
             P_SONG -> {
@@ -1247,6 +1265,17 @@ internal class StoryDirector(
                     },
                     { s.avatarTo(targetPage, 700) },
                     { restoreTextPlaneFor(targetPage) },
+                    {
+                        val backPalette = when (targetPage) {
+                            P_SONG_3 -> data.songs.getOrNull(2)?.thumbnailUrl?.let { data.coverPalettes[it] } ?: songPalette
+                            P_SONG_2 -> data.songs.getOrNull(1)?.thumbnailUrl?.let { data.coverPalettes[it] } ?: songPalette
+                            P_SONG_1 -> data.songs.getOrNull(0)?.thumbnailUrl?.let { data.coverPalettes[it] } ?: songPalette
+                            P_ALBUMS -> data.stats.topAlbums.firstOrNull()?.thumbnailUrl?.let { data.coverPalettes[it] } ?: songPalette
+                            P_GENRES -> artistPalette
+                            else -> null
+                        }
+                        if (backPalette != null) s.crossfadePalette(backPalette, 700)
+                    },
                     { s.pages[targetPage].enter.go(1f, 1200, LinearEasing, delayMs = 150) },
                 )
             }
@@ -1447,14 +1476,24 @@ internal class StoryDirector(
             { s.heroArtist.go(1f, 1000) },
             { s.pages[P_ARTISTS].exit.go(1f, 650, FastOutSlowInEasing) },
             { s.pages[P_ARTIST].enter.go(1f, 2400, LinearEasing, delayMs = 300) },
+            { s.artistListHandOff.go(1f, 900, FastOutSlowInEasing, delayMs = 950) },
         )
     }
 
-    private suspend fun songsFromArtist() {
+    private suspend fun genresReel(prevPage: Int) {
+        showPage(P_GENRES)
+        together(
+            { s.pages[prevPage].exit.go(1f, 650, FastOutSlowInEasing) },
+            { if (s.mesh.value < 1f) s.mesh.go(1f, 900, FastOutSlowInEasing) },
+            { s.pages[P_GENRES].enter.go(1f, 1800, LinearEasing, delayMs = 180) },
+        )
+    }
+
+    private suspend fun songsFromArtist(prevPage: Int = P_ARTIST) {
         val sameTrack = data.heroArtist?.topSong?.id != null && data.heroArtist.topSong.id == data.heroSong?.id
         showPage(P_SONGS)
         together(
-            { s.pages[P_ARTIST].exit.go(1f, 650, FastOutSlowInEasing) },
+            { s.pages[prevPage].exit.go(1f, 650, FastOutSlowInEasing) },
             { s.crossfadePalette(songPalette, 1400) },
             { s.pages[P_SONGS].enter.go(1f, 1400, delayMs = 150) },
             { s.gridDrift.go(1f, 3800, LinearEasing) },
@@ -1507,9 +1546,16 @@ internal class StoryDirector(
 
     private suspend fun countdownSong(pageId: Int, prevPage: Int) {
         showPage(pageId)
+        val rankIdx = when (pageId) {
+            P_SONG_3 -> 2
+            P_SONG_2 -> 1
+            else -> 0
+        }
+        val targetPalette = data.songs.getOrNull(rankIdx)?.thumbnailUrl?.let { data.coverPalettes[it] } ?: songPalette
         together(
             { s.pages[prevPage].exit.go(1f, 650, FastOutSlowInEasing) },
             { if (s.mesh.value < 1f) s.mesh.go(1f, 900, FastOutSlowInEasing) },
+            { s.crossfadePalette(targetPalette, 700) },
             { s.pages[pageId].enter.go(1f, 1400, LinearEasing, delayMs = 220) },
         )
     }

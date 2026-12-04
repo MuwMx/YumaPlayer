@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,10 +31,13 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -41,11 +45,15 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -53,12 +61,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.ui.AspectRatioFrameLayout
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.component.BlurEffectCache
 import moe.rukamori.archivetune.ui.player.canvas.ui.CanvasArtworkPlayer
 import java.text.NumberFormat
 import java.time.Month
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.roundToInt
 
 @Composable
@@ -90,8 +101,8 @@ internal fun FirstSongPage(
             .slideAway { anim.exit.value },
     ) {
         val coverSize = minOf(
-            (maxWidth * 0.58f).coerceIn(160.dp, 260.dp),
-            (maxHeight * 0.34f).coerceIn(140.dp, 260.dp),
+            (maxWidth * 0.64f).coerceIn(180.dp, 280.dp),
+            (maxHeight * 0.38f).coerceIn(160.dp, 280.dp),
         )
         Column(modifier = Modifier.fillMaxSize()) {
             Text(
@@ -116,11 +127,11 @@ internal fun FirstSongPage(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .lineMotion(anim, 2, n, enterFromDp = 40f, drag = drag)
                         .clip(RoundedCornerShape(26.dp))
                         .background(Color.White.copy(alpha = 0.08f))
                         .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(26.dp))
-                        .padding(20.dp)
-                        .lineMotion(anim, 2, n, enterFromDp = 40f, drag = drag),
+                        .padding(20.dp),
                 ) {
                     Picture(
                         url = first.song.thumbnailUrl,
@@ -314,6 +325,7 @@ internal fun SongCountdownPage(
         }
 
         val textAlign = if (hasCanvas) TextAlign.Start else TextAlign.Center
+        val innerDrag = if (hasCanvas) drag else { { 0f } }
         val playsLabel = pluralStringResource(R.plurals.rc_story_plays, song.plays, song.plays)
             .replace(song.plays.toString(), "")
             .trim()
@@ -325,7 +337,7 @@ internal fun SongCountdownPage(
                 autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = 40.sp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .lineMotion(anim, 2, n, drag = drag),
+                    .lineMotion(anim, 2, n, drag = innerDrag),
             )
             Spacer(Modifier.height(6.dp))
             Text(
@@ -334,13 +346,13 @@ internal fun SongCountdownPage(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = textAlign,
-                modifier = Modifier.lineMotion(anim, 2, n, drag = drag),
+                modifier = Modifier.lineMotion(anim, 2, n, drag = innerDrag),
             )
             Spacer(Modifier.height(22.dp))
             Row(
                 verticalAlignment = Alignment.Bottom,
                 horizontalArrangement = if (hasCanvas) Arrangement.Start else Arrangement.Center,
-                modifier = Modifier.lineMotion(anim, 3, n, drag = drag),
+                modifier = Modifier.lineMotion(anim, 3, n, drag = innerDrag),
             ) {
                 OdometerText(
                     text = "${song.plays}",
@@ -369,7 +381,7 @@ internal fun SongCountdownPage(
                     text = highlightText,
                     style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.74f)),
                     textAlign = textAlign,
-                    modifier = Modifier.lineMotion(anim, 3, n, drag = drag),
+                    modifier = Modifier.lineMotion(anim, 3, n, drag = innerDrag),
                 )
             }
         }
@@ -400,8 +412,8 @@ internal fun SongCountdownPage(
                     .padding(top = topInsetDp, bottom = bottomInsetDp + 12.dp, start = 36.dp, end = 36.dp),
             ) {
                 val coverSize = minOf(
-                    (maxWidth * 0.58f).coerceIn(160.dp, 260.dp),
-                    (maxHeight * 0.34f).coerceIn(140.dp, 260.dp),
+                    (maxWidth * 0.64f).coerceIn(180.dp, 280.dp),
+                    (maxHeight * 0.38f).coerceIn(160.dp, 280.dp),
                 )
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -418,6 +430,7 @@ internal fun SongCountdownPage(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .fillMaxWidth()
+                            .graphicsLayer { translationX = drag() }
                             .clip(RoundedCornerShape(26.dp))
                             .background(Color.White.copy(alpha = 0.08f))
                             .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(26.dp))
@@ -429,7 +442,7 @@ internal fun SongCountdownPage(
                             shape = RoundedCornerShape(22.dp),
                             modifier = Modifier
                                 .size(coverSize)
-                                .lineMotion(anim, 1, n, drag = drag),
+                                .lineMotion(anim, 1, n, drag = innerDrag),
                         )
                         Spacer(Modifier.height(18.dp))
                         detailsBlock()
@@ -447,6 +460,7 @@ internal fun AlbumsDeckPage(
     bottomInsetDp: Dp = 0.dp,
     onPreviewSong: (String?) -> Unit,
     onPrebufferSongs: (List<String>) -> Unit = {},
+    onSelectPalette: (RecapPalette?) -> Unit = {},
 ) {
     val albums = remember(data.stats.topAlbums) { data.stats.topAlbums.take(5) }
     if (albums.isEmpty()) return
@@ -463,9 +477,11 @@ internal fun AlbumsDeckPage(
         onDispose { s.isInteracting = false }
     }
 
-    LaunchedEffect(pagerState.currentPage, albums) {
+    LaunchedEffect(pagerState.currentPage, albums, data.coverPalettes) {
         val current = pagerState.currentPage
-        onPreviewSong(albums.getOrNull(current)?.previewSong?.id)
+        val album = albums.getOrNull(current)
+        onPreviewSong(album?.previewSong?.id)
+        onSelectPalette(album?.thumbnailUrl?.let { data.coverPalettes[it] })
         val upcoming = (current..minOf(current + 2, albums.lastIndex))
             .mapNotNull { albums.getOrNull(it)?.previewSong?.id }
         if (upcoming.isNotEmpty()) {
@@ -481,8 +497,8 @@ internal fun AlbumsDeckPage(
             .slideAway { anim.exit.value },
     ) {
         val coverSize = minOf(
-            (maxWidth * 0.50f).coerceIn(136.dp, 200.dp),
-            (maxHeight * 0.34f).coerceIn(120.dp, 200.dp),
+            (maxWidth * 0.62f).coerceIn(180.dp, 250.dp),
+            (maxHeight * 0.40f).coerceIn(180.dp, 240.dp),
         )
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -507,12 +523,15 @@ internal fun AlbumsDeckPage(
                 pageSpacing = 14.dp,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .weight(1f)
+                    .padding(vertical = 14.dp)
                     .lineMotion(anim, 1, n, enterFromDp = 60f, drag = drag),
             ) { idx ->
                 val album = albums[idx]
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .fillMaxHeight()
                         .clip(RoundedCornerShape(26.dp))
                         .background(Color.Black.copy(alpha = 0.34f))
                         .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(26.dp))
@@ -541,10 +560,11 @@ internal fun AlbumsDeckPage(
                             .size(coverSize)
                             .align(Alignment.CenterHorizontally),
                     )
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.weight(1f))
                     Text(
                         text = album.title,
                         style = recapBold(24f, lineHeight = 27f),
+                        minLines = 2,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -594,6 +614,9 @@ internal fun ArtistDeckSection(
     data: RecapStoryData,
     anim: PageAnim,
     drag: () -> Float,
+    heroCx: Float = 0f,
+    heroCy: Float = 0f,
+    heroD: Float = 0f,
     modifier: Modifier = Modifier,
 ) {
     val topFive = remember(data.stats.topArtists) { data.stats.topArtists.take(5) }
@@ -611,12 +634,14 @@ internal fun ArtistDeckSection(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .lineMotion(anim, 5, 6, enterFromDp = 90f, drag = drag),
+            .graphicsLayer { translationX = drag() },
     ) {
         Text(
             text = stringResource(R.string.rc_story_artist_deck_label),
             style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.65f)),
-            modifier = Modifier.padding(horizontal = 36.dp),
+            modifier = Modifier
+                .padding(horizontal = 36.dp)
+                .lineMotion(anim, 5, 6, enterFromDp = 90f),
         )
         Spacer(Modifier.height(8.dp))
         HorizontalPager(
@@ -626,27 +651,72 @@ internal fun ArtistDeckSection(
             modifier = Modifier.fillMaxWidth(),
         ) { idx ->
             val artist = topFive[idx]
+            val shape = RoundedCornerShape(18.dp)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .graphicsLayer {
+                        val handOff = s.artistListHandOff.value
+                        if (idx == 0) {
+                            alpha = easeOutCubic((handOff * 1.4f).coerceIn(0f, 1f))
+                        } else {
+                            val itemProgress = ((handOff - idx * 0.12f) / 0.65f).coerceIn(0f, 1f)
+                            val e = easeOutCubic(itemProgress)
+                            translationX = (1f - e) * 180.dp.toPx()
+                            alpha = e
+                        }
                         rotationX = deviceTilt.rotationX
                         rotationY = deviceTilt.rotationY
                         cameraDistance = 14f * density
                     }
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Color.Black.copy(alpha = 0.36f))
-                    .border(1.dp, Color.White.copy(alpha = 0.2f), RoundedCornerShape(18.dp))
+                    .background(Color.Black.copy(alpha = 0.36f), shape)
+                    .border(1.dp, Color.White.copy(alpha = 0.2f), shape)
                     .padding(horizontal = 14.dp, vertical = 12.dp),
             ) {
-                Picture(
-                    url = artist.thumbnailUrl,
-                    size = 160,
-                    shape = CircleShape,
-                    modifier = Modifier.size(46.dp),
-                )
+                if (idx == 0) {
+                    var avatarCx by remember { mutableFloatStateOf(0f) }
+                    var avatarCy by remember { mutableFloatStateOf(0f) }
+                    var avatarSizePx by remember { mutableFloatStateOf(0f) }
+                    Box(
+                        modifier = Modifier
+                            .size(46.dp)
+                            .onGloballyPositioned { coords ->
+                                val pos = coords.positionInRoot()
+                                avatarSizePx = coords.size.width.toFloat()
+                                avatarCx = pos.x + avatarSizePx / 2f
+                                avatarCy = pos.y + coords.size.height / 2f
+                            },
+                    ) {
+                        Picture(
+                            url = artist.thumbnailUrl,
+                            size = 160,
+                            shape = CircleShape,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    val handOff = s.artistListHandOff.value
+                                    val t = easeOutCubic(handOff)
+                                    if (heroD > 0f && avatarSizePx > 0f && t < 1f) {
+                                        val scale = lerpF(heroD / avatarSizePx, 1f, t)
+                                        translationX = (heroCx - avatarCx) * (1f - t)
+                                        translationY = (heroCy - avatarCy) * (1f - t)
+                                        scaleX = scale
+                                        scaleY = scale
+                                        alpha = (handOff * 3f).coerceIn(0f, 1f)
+                                    }
+                                },
+                        )
+                    }
+                } else {
+                    Picture(
+                        url = artist.thumbnailUrl,
+                        size = 160,
+                        shape = CircleShape,
+                        modifier = Modifier.size(46.dp),
+                    )
+                }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "#${idx + 1} · ${artist.name}",
@@ -668,6 +738,192 @@ internal fun ArtistDeckSection(
                     text = formatHoursMinutes(artist.playTimeMs),
                     style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.78f)),
                 )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun GenresReelPage(
+    s: StoryState,
+    data: RecapStoryData,
+    bottomInsetDp: Dp = 0.dp,
+) {
+    val genres = data.genres
+    if (genres.isEmpty()) return
+    val geo = s.geo
+    val anim = s.pages[P_GENRES]
+    val drag = { s.dragX }
+    val measurer = rememberTextMeasurer()
+    val n = 4
+
+    val reelStyle = remember {
+        recapBold(44f, lineHeight = 48f, tracking = -1.6f, weight = FontWeight.ExtraBold)
+    }
+    val measuredNames = remember(genres, reelStyle) {
+        genres.map { measurer.measure(it.name, reelStyle, softWrap = false, maxLines = 1) }
+    }
+    val spins = remember(measuredNames.size) {
+        (measuredNames.size * 2 + 3).coerceAtLeast(9)
+    }
+    val covers = remember(data.artists, data.songs) {
+        (data.artists.mapNotNull { it.thumbnailUrl } + data.songs.mapNotNull { it.thumbnailUrl })
+            .distinct()
+            .take(4)
+    }
+    val topFive = remember(genres) { genres.take(5) }
+    val topOffsetDp = with(LocalDensity.current) { (geo.top + geo.dp(82f)).toDp() }
+
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(top = topOffsetDp, bottom = bottomInsetDp + 14.dp, start = 36.dp, end = 36.dp)
+            .slideAway { anim.exit.value },
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column {
+                Text(
+                    text = stringResource(R.string.rc_story_genres_label),
+                    style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.72f)),
+                    modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = stringResource(R.string.rc_story_genres_title),
+                    style = recapBold(28f, lineHeight = 32f),
+                    modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
+                )
+                Spacer(Modifier.height(10.dp))
+                // Vertical slot-machine reel landing on the #1 genre (index 0)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(68.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .graphicsLayer {
+                            val p = (anim.enter.value / 0.72f).coerceIn(0f, 1f)
+                            val speed = (1f - p) * (1f - p)
+                            val blurPx = (speed * 14f).coerceIn(0f, 16f)
+                            renderEffect = if (blurPx > 0.6f) BlurEffectCache.get(blurPx) else null
+                        }
+                        .drawBehind {
+                            val p = (anim.enter.value / 0.72f).coerceIn(0f, 1f)
+                            val landed = ((anim.enter.value - 0.64f) / 0.24f).coerceIn(0f, 1f)
+                            val u = -spins * (1f - easeOutCubic(p))
+                            val gapPx = 56.dp.toPx()
+                            val baselineY = size.height * 0.72f
+                            val first = floor(u - (size.height - baselineY) / gapPx).toInt() - 1
+                            val last = ceil(u + baselineY / gapPx).toInt() + 1
+                            for (i in first..last) {
+                                val alpha = if (i == 0) lerpF(0.55f, 1f, landed) else 0.45f * (1f - landed)
+                                if (alpha <= 0.005f) continue
+                                val layout = measuredNames[Math.floorMod(i, measuredNames.size)]
+                                val y = baselineY + (u - i) * gapPx - layout.firstBaseline
+                                drawText(layout, topLeft = Offset(0f, y), alpha = alpha)
+                            }
+                        },
+                )
+            }
+
+            if (covers.isNotEmpty()) {
+                val cardSize = 68.dp
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(92.dp)
+                        .lineMotion(anim, 1, n, enterFromDp = 40f, drag = drag),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    covers.forEachIndexed { idx, url ->
+                        val tilt = when (idx % 4) {
+                            0 -> -7f
+                            1 -> 5f
+                            2 -> -4f
+                            else -> 6f
+                        }
+                        Picture(
+                            url = url,
+                            size = 224,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier
+                                .padding(start = (idx * 46).dp)
+                                .size(cardSize)
+                                .graphicsLayer {
+                                    rotationZ = tilt
+                                }
+                                .border(1.5.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(16.dp)),
+                        )
+                    }
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .lineMotion(anim, 2, n, enterFromDp = 50f, drag = drag)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(Color.Black.copy(alpha = 0.34f))
+                    .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(22.dp))
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.rc_story_genres_breakdown),
+                    style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.68f)),
+                )
+                val maxFraction = topFive.firstOrNull()?.fraction?.coerceAtLeast(0.01f) ?: 1f
+                topFive.forEachIndexed { idx, genre ->
+                    val pct = (genre.fraction * 100f).roundToInt().coerceAtLeast(1)
+                    val barTarget = (genre.fraction / maxFraction).coerceIn(0.08f, 1f)
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "${idx + 1}. ${genre.name}",
+                                style = recapBold(14f, lineHeight = 16f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                text = "$pct%",
+                                style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.8f)),
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(Color.White.copy(alpha = 0.14f)),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp)
+                                    .drawWithCache {
+                                        onDrawBehind {
+                                            val fill = easeOutCubic(((anim.enter.value - 0.35f) / 0.55f).coerceIn(0f, 1f))
+                                            val w = size.width * barTarget * fill
+                                            if (w > 0f) {
+                                                drawRoundRect(
+                                                    color = if (idx == 0) Color.White else Color.White.copy(alpha = 0.65f),
+                                                    size = Size(w, size.height),
+                                                    cornerRadius = CornerRadius(size.height / 2f),
+                                                )
+                                            }
+                                        }
+                                    },
+                            )
+                        }
+                    }
+                }
             }
         }
     }

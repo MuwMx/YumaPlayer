@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="rc_story_hey">hey, %1$s!</string>
-    <string name="rc_story_journey_started">%1$s you started your journey in YumaPlayer on</string>
+    <string name="rc_story_journey_started">%1$s you started your journey in Yuma on</string>
     <string name="rc_story_journey_listening">and you have been listening to music in total time of</string>
     <string name="rc_story_journey_bye">so long, partners!</string>
     <string name="rc_story_tap">TAP!</string>
@@ -29,6 +29,7 @@
     <string name="rc_story_receipt_printed">printed at %1$s/%2$s</string>
     <string name="rc_story_receipt_top_artist">Top Artist</string>
     <string name="rc_story_receipt_top_music">Top Music</string>
+    <string name="rc_story_receipt_top_genres">Top Genres</string>
     <string name="rc_story_receipt_total">Total : %1$s playtime</string>
     <string name="rc_story_receipt_counts">%1$d plays · %2$d songs · %3$d artists</string>
     <string name="rc_story_receipt_end">END OF LINE</string>
@@ -83,6 +84,10 @@
     <string name="rc_story_albums_swipe">Swipe cards to preview</string>
 
     <string name="rc_story_artist_deck_label">TOP 5 ARTISTS</string>
+
+    <string name="rc_story_genres_label">TOP GENRES</string>
+    <string name="rc_story_genres_title">Your #1 genre</string>
+    <string name="rc_story_genres_breakdown">GENRE MIX</string>
 
     <plurals name="rc_story_hours">
         <item quantity="one">hour</item>

@@ -1,0 +1,107 @@
+// YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
+
+package moe.rukamori.archivetune.ui.screens.recap
+
+import androidx.compose.runtime.Immutable
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.json.JSONObject
+import java.net.URLEncoder
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
+
+@Immutable
+data class GenreShare(
+    val name: String,
+    val fraction: Float,
+    val playTimeMs: Long,
+)
+
+internal object RecapGenres {
+    private const val MaxLookupsPerCall = 12
+
+    private val client by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(8, TimeUnit.SECONDS)
+            .readTimeout(8, TimeUnit.SECONDS)
+            .build()
+    }
+
+    private val mutex = Mutex()
+    private val artistGenres = ConcurrentHashMap<String, String>()
+
+    fun keyOf(name: String): String = name.trim().lowercase(Locale.ROOT)
+
+    /**
+     * Resolves primary genres for [artists] via the iTunes Search API using artist names only,
+     * caches results in memory, and aggregates listening time locally without touching Room.
+     */
+    suspend fun shares(artists: List<RecapArtist>): List<GenreShare> = withContext(Dispatchers.IO) {
+        if (artists.isEmpty()) return@withContext emptyList()
+        val known = lookUp(artists.map { it.name })
+        val totals = LinkedHashMap<String, Long>()
+        for (artist in artists) {
+            val genre = known[keyOf(artist.name)] ?: continue
+            totals[genre] = (totals[genre] ?: 0L) + artist.playTimeMs
+        }
+        val sum = totals.values.sum().takeIf { it > 0L } ?: return@withContext emptyList()
+        totals.entries
+            .sortedByDescending { it.value }
+            .take(10)
+            .map { GenreShare(it.key, it.value.toFloat() / sum, it.value) }
+    }
+
+    private suspend fun lookUp(artistNames: List<String>): Map<String, String> = mutex.withLock {
+        val result = HashMap<String, String>()
+        var asked = 0
+        for (rawName in artistNames) {
+            val key = keyOf(rawName)
+            if (key.isEmpty()) continue
+            val cached = artistGenres[key]
+            if (cached != null) {
+                if (cached.isNotEmpty()) result[key] = cached
+                continue
+            }
+            if (asked >= MaxLookupsPerCall) continue
+            if (asked > 0) delay(220L)
+            asked++
+            val fetched = itunesGenre(rawName)
+            artistGenres[key] = fetched.orEmpty()
+            if (!fetched.isNullOrBlank()) {
+                result[key] = fetched
+            }
+        }
+        result
+    }
+
+    private fun itunesGenre(artistName: String): String? {
+        val name = artistName.trim()
+        val key = keyOf(name)
+        if (key.isEmpty()) return null
+        artistGenres[key]?.let { return it.ifEmpty { null } }
+
+        return runCatching {
+            val encoded = URLEncoder.encode(name, Charsets.UTF_8.name())
+            val request = Request.Builder()
+                .url("https://itunes.apple.com/search?term=$encoded&media=music&entity=musicArtist&limit=5")
+                .header("User-Agent", "Mozilla/5.0")
+                .build()
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return@use null
+                val body = response.body.string()
+                val results = JSONObject(body).optJSONArray("results") ?: return@use null
+                val artists = (0 until results.length()).mapNotNull { results.optJSONObject(it) }
+                val match = artists.firstOrNull {
+                    it.optString("artistName").trim().equals(name, ignoreCase = true)
+                } ?: artists.firstOrNull()
+                match?.optString("primaryGenreName")?.takeIf { it.isNotBlank() }
+            }
+        }.getOrNull()
+    }
+}

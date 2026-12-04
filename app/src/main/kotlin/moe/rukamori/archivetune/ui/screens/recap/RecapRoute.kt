@@ -72,6 +72,8 @@ fun RecapRoute(
     var firstPlayDate by remember(targetYear) { mutableStateOf<LocalDate?>(null) }
     var allTimeMs by remember(targetYear) { mutableLongStateOf(0L) }
     var canvasUrls by remember(targetYear) { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var genres by remember(targetYear) { mutableStateOf<List<GenreShare>>(emptyList()) }
+    var coverPalettes by remember(targetYear) { mutableStateOf<Map<String, RecapPalette>>(emptyMap()) }
     val context = LocalContext.current
     val snippetScope = rememberCoroutineScope()
     val snippet = remember(targetYear) { RecapSnippetPlayer(context, snippetScope) }
@@ -107,6 +109,28 @@ fun RecapRoute(
             loaded.topAlbums.take(5).mapNotNull { it.previewSong?.id }.forEach(::add)
         }.distinct()
         snippet.prebuffer(initialPrebufferIds)
+
+        launch(Dispatchers.IO) {
+            val resolvedGenres = RecapGenres.shares(loaded.topArtists)
+            if (resolvedGenres.isNotEmpty()) {
+                withContext(Dispatchers.Main) {
+                    genres = resolvedGenres
+                }
+            }
+        }
+
+        val paletteUrls = buildList {
+            loaded.topSongs.take(3).mapNotNullTo(this) { it.thumbnailUrl }
+            loaded.topAlbums.take(5).mapNotNullTo(this) { it.thumbnailUrl }
+        }.distinct()
+        paletteUrls.forEach { url ->
+            launch(Dispatchers.IO) {
+                val extracted = RecapPalettes.extract(context, url)
+                withContext(Dispatchers.Main) {
+                    coverPalettes = coverPalettes + (url to extracted)
+                }
+            }
+        }
 
         val candidates = buildList {
             addAll(loaded.topSongs.take(3))
@@ -190,7 +214,19 @@ fun RecapRoute(
             100
         }
     }
-    val storyData = remember(currentStats, yearProgress, accountName, resolvedPhoto, cardNumber, joinedText, joinedDate, allTimeMs, canvasUrls) {
+    val storyData = remember(
+        currentStats,
+        yearProgress,
+        accountName,
+        resolvedPhoto,
+        cardNumber,
+        joinedText,
+        joinedDate,
+        allTimeMs,
+        canvasUrls,
+        genres,
+        coverPalettes,
+    ) {
         RecapStoryData(
             stats = currentStats,
             monthProgress = yearProgress,
@@ -201,6 +237,8 @@ fun RecapRoute(
             joinedDate = joinedDate,
             allTimeMs = allTimeMs.coerceAtLeast(currentStats.totalMs),
             canvasUrls = canvasUrls,
+            genres = genres,
+            coverPalettes = coverPalettes,
         )
     }
     val payload = remember(range) { recapBarcodePayload(range) }

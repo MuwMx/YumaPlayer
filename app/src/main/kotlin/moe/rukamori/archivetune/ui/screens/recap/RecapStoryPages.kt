@@ -8,9 +8,11 @@
 package moe.rukamori.archivetune.ui.screens.recap
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -197,6 +199,7 @@ internal fun StoryPages(
     bottomInsetDp: Dp = 0.dp,
     onPreviewSong: (String?) -> Unit,
     onPrebufferSongs: (List<String>) -> Unit = {},
+    onSelectPalette: (RecapPalette?) -> Unit = {},
 ) {
     val p = s.pages
     Box(modifier = Modifier.fillMaxSize()) {
@@ -211,6 +214,9 @@ internal fun StoryPages(
         if (data.heroArtist != null && visible(p[P_ARTISTS], p[P_ARTIST])) {
             ArtistSequence(s, data, time, bottomInsetDp = bottomInsetDp)
         }
+        if (data.genres.isNotEmpty() && visible(p[P_GENRES])) {
+            GenresReelPage(s, data, bottomInsetDp = bottomInsetDp)
+        }
         if (visible(p[P_SONGS], p[P_MELODY], p[P_SONG])) SongSequence(s, data, time)
         if (data.songs.size >= 3 && visible(p[P_SONG_3])) SongCountdownPage(s, data, rank = 3, bottomInsetDp = bottomInsetDp)
         if (data.songs.size >= 2 && visible(p[P_SONG_2])) SongCountdownPage(s, data, rank = 2, bottomInsetDp = bottomInsetDp)
@@ -222,9 +228,10 @@ internal fun StoryPages(
                 bottomInsetDp = bottomInsetDp,
                 onPreviewSong = onPreviewSong,
                 onPrebufferSongs = onPrebufferSongs,
+                onSelectPalette = onSelectPalette,
             )
         }
-        if (data.stats.repeat != null && visible(p[P_REPEAT])) RepeatPage(s, data)
+        if (data.stats.repeat != null && visible(p[P_REPEAT])) RepeatPage(s, data, bottomInsetDp = bottomInsetDp)
         if (data.stats.newSongCount > 0 && visible(p[P_DISCOVERIES])) DiscoveriesPage(s, data)
         if (visible(p[P_RECEIPT])) ReceiptPage(s, data)
         if (visible(p[P_END])) EndPage(s, data, time)
@@ -859,41 +866,51 @@ private fun ArtistReveal(
     val palette = remember(s.paletteTo) { s.paletteTo.textColors() }
     val topOffsetDp = with(density) { (cy + d / 2f + geo.dp(10f)).toDp() }
     Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .fillMaxSize()
             .padding(top = topOffsetDp, bottom = bottomInsetDp + 12.dp),
     ) {
         Column(
+            verticalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier
                 .weight(1f)
                 .padding(horizontal = 36.dp),
         ) {
-            BasicText(
-                text = hero.name,
-                style = recapBold(64f, lineHeight = 66f, tracking = -2.6f),
-                maxLines = 2,
-                autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = 64.sp),
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .lineMotion(anim, 4, n, enterFromDp = 90f, drag = drag)
-                        .gradientToWhite(
-                            colors = { palette },
-                            whiteness = { ((anim.enter.value - 0.62f) / 0.38f).coerceIn(0f, 1f) },
-                            time = time,
-                        ),
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false),
+            ) {
+                BasicText(
+                    text = hero.name,
+                    style = recapBold(64f, lineHeight = 66f, tracking = -2.6f),
+                    maxLines = 2,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = 64.sp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .lineMotion(anim, 4, n, enterFromDp = 90f, drag = drag)
+                            .gradientToWhite(
+                                colors = { palette },
+                                whiteness = { ((anim.enter.value - 0.62f) / 0.38f).coerceIn(0f, 1f) },
+                                time = time,
+                            ),
+                )
+            }
             Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.lineMotion(anim, 5, n, enterFromDp = 90f, drag = drag)) {
                 OdometerText("${hero.plays}", recapBold(26f), progress = { stagger(anim.enter.value, 5, n) })
                 Text(" " + stringResource(R.string.rc_story_x_plays), style = recapBold(26f))
             }
         }
-        Spacer(Modifier.height(12.dp))
         ArtistDeckSection(
             s = s,
             data = data,
             anim = anim,
             drag = drag,
+            heroCx = cx,
+            heroCy = cy,
+            heroD = d,
         )
     }
 }
@@ -966,18 +983,20 @@ private fun SongSequence(
                                     .requiredSize(coverDp)
                                     .at(0f, 0f)
                                     .graphicsLayer {
-                                        val gx = c * colPitch
-                                        val gy = (r + if (c % 2 != 0) 0.5f else 0f) * rowPitch + column(c)
+                                        val pickEase = easeInOutCubic(s.gridPick.value)
+                                        val zoomSpread = 1f + 0.18f * pickEase
+                                        val gx = c * colPitch * zoomSpread
+                                        val gy = ((r + if (c % 2 != 0) 0.5f else 0f) * rowPitch + column(c)) * zoomSpread
                                         translationX = cx + gx * cosT - gy * sinT - cover / 2f + enterX(c)
                                         translationY = cy + gx * sinT + gy * cosT - cover / 2f
                                         rotationZ = GridTilt
-                                        // the pick: everything else shrinks away, farthest first
+                                        // magnifying zoom: surrounding tiles dim and recede as #1 zooms in
                                         val dist = hypot(c.toFloat(), r.toFloat()) / 5f
                                         val p = ((s.gridPick.value - (1f - dist) * 0.35f) / 0.65f).coerceIn(0f, 1f)
-                                        val k = 1f - 0.35f * easeInCubic(p)
+                                        val k = 1f - 0.25f * easeInCubic(p)
                                         scaleX = k
                                         scaleY = k
-                                        alpha = 1f - p
+                                        alpha = (1f - p) * (1f - 0.55f * pickEase)
                                     },
                         )
                     }
@@ -1042,8 +1061,8 @@ private fun SongSequence(
                         val gy = column(0)
                         val gridCx = cx - gy * sinT
                         val gridCy = cy + gy * cosT
-                        val pulse = 1f + 0.1f * sin(PI.toFloat() * s.gridPick.value)
-                        val size = lerpF(cover * pulse, melodySize, m)
+                        val pickZoom = 1f + 0.28f * easeOutCubic(s.gridPick.value)
+                        val size = lerpF(cover * pickZoom, melodySize, m)
                         val x = lerpF(gridCx, melodyCx, m)
                         val y = lerpF(lerpF(gridCy, melodyCy, m), songCy, u)
                         translationX = x - melodySize / 2f + enterX(0) * (1f - m)
@@ -1127,63 +1146,80 @@ private fun SongReveal(
 private fun RepeatPage(
     s: StoryState,
     data: RecapStoryData,
+    bottomInsetDp: Dp = 0.dp,
 ) {
     val repeat = data.stats.repeat ?: return
+    val geo = s.geo
     val anim = s.pages[P_REPEAT]
     val drag = { s.dragX }
+    val innerDrag = { 0f }
     val n = 4
+    val topInsetDp = with(LocalDensity.current) { (geo.top + geo.dp(88f)).toDp() }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    BoxWithConstraints(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(top = topInsetDp, bottom = bottomInsetDp + 16.dp, start = 36.dp, end = 36.dp)
+            .slideAway { anim.exit.value },
+    ) {
+        val coverSize = minOf(
+            (maxWidth * 0.64f).coerceIn(180.dp, 280.dp),
+            (maxHeight * 0.38f).coerceIn(160.dp, 280.dp),
+        )
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .align(Alignment.Center)
-                .padding(horizontal = 36.dp),
+                .graphicsLayer { translationX = drag() }
+                .clip(RoundedCornerShape(26.dp))
+                .background(Color.White.copy(alpha = 0.08f))
+                .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(26.dp))
+                .padding(20.dp),
         ) {
             Text(
                 stringResource(R.string.rc_story_repeat_label),
                 style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.72f)),
                 textAlign = TextAlign.Center,
-                modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
+                modifier = Modifier.lineMotion(anim, 0, n, exitToDp = 0f, drag = innerDrag),
             )
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(18.dp))
             Picture(
                 url = repeat.song.thumbnailUrl,
                 size = 544,
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(20.dp),
                 modifier = Modifier
-                    .size(220.dp)
-                    .lineMotion(anim, 1, n, drag = drag),
+                    .size(coverSize)
+                    .lineMotion(anim, 1, n, exitToDp = 0f, drag = innerDrag),
             )
-            Spacer(Modifier.height(22.dp))
+            Spacer(Modifier.height(18.dp))
             BasicText(
                 text = repeat.song.title,
-                style = recapBold(38f, lineHeight = 42f, tracking = -1.5f).copy(textAlign = TextAlign.Center),
+                style = recapBold(34f, lineHeight = 38f, tracking = -1.3f).copy(textAlign = TextAlign.Center),
                 maxLines = 2,
-                autoSize = TextAutoSize.StepBased(minFontSize = 22.sp, maxFontSize = 38.sp),
-                modifier = Modifier.fillMaxWidth().lineMotion(anim, 2, n, drag = drag),
+                autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 34.sp),
+                modifier = Modifier.fillMaxWidth().lineMotion(anim, 2, n, exitToDp = 0f, drag = innerDrag),
             )
             Spacer(Modifier.height(6.dp))
             Text(
                 repeat.song.artistName,
-                style = recapBold(20f).copy(color = Color.White.copy(alpha = 0.72f)),
+                style = recapBold(18f).copy(color = Color.White.copy(alpha = 0.72f)),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.lineMotion(anim, 2, n, drag = drag),
+                modifier = Modifier.lineMotion(anim, 2, n, exitToDp = 0f, drag = innerDrag),
             )
-            Spacer(Modifier.height(22.dp))
+            Spacer(Modifier.height(18.dp))
             Row(
                 verticalAlignment = Alignment.Bottom,
                 horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.lineMotion(anim, 3, n, drag = drag),
+                modifier = Modifier.lineMotion(anim, 3, n, exitToDp = 0f, drag = innerDrag),
             ) {
-                OdometerText("${repeat.plays}", recapBold(56f), progress = { stagger(anim.enter.value, 3, n) })
+                OdometerText("${repeat.plays}", recapBold(50f), progress = { stagger(anim.enter.value, 3, n) })
                 Spacer(Modifier.width(10.dp))
                 Text(
                     stringResource(R.string.rc_story_repeat_plays_on, DateLong.format(repeat.date)),
-                    style = recapBold(18f, lineHeight = 22f).copy(color = Color.White.copy(alpha = 0.8f)),
+                    style = recapBold(17f, lineHeight = 21f).copy(color = Color.White.copy(alpha = 0.8f)),
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
             }
@@ -1383,7 +1419,7 @@ private fun Receipt(
                 .padding(horizontal = 26.dp, vertical = 36.dp),
     ) {
         ReceiptLine(dashes)
-        ReceiptLine("YUMAPLAYER")
+        ReceiptLine("YUMA")
         ReceiptLine(stringResource(R.string.rc_story_receipt_recap, data.monthName))
         ReceiptLine(
             stringResource(
@@ -1402,6 +1438,30 @@ private fun Receipt(
         ReceiptHeading(stringResource(R.string.rc_story_receipt_top_music))
         data.songs.take(maxItems).forEachIndexed { i, song ->
             ReceiptItem(song.thumbnailUrl, RoundedCornerShape(5.dp), "${i + 1}x ${song.title}", formatReceiptDuration(song.playTimeMs))
+        }
+        if (data.genres.isNotEmpty()) {
+            Spacer(Modifier.height(16.dp))
+            ReceiptHeading(stringResource(R.string.rc_story_receipt_top_genres))
+            data.genres.take(5).forEachIndexed { i, genre ->
+                val pct = (genre.fraction * 100f).roundToInt().coerceAtLeast(1)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                ) {
+                    Text(
+                        "${i + 1}x ${genre.name}",
+                        style = recapBold(13.5f, tracking = -0.2f).copy(color = Color(0xFF3A3A3A)),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        "- $pct%",
+                        style = recapBold(13.5f, tracking = -0.2f).copy(color = Color(0xFF3A3A3A)),
+                    )
+                }
+            }
         }
         Spacer(Modifier.height(28.dp))
         Text(
@@ -1594,7 +1654,7 @@ private fun TopSummaryShareCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "YUMAPLAYER · ${data.monthName.uppercase()}",
+                "YUMA · ${data.monthName.uppercase()}",
                 style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.72f)),
             )
             Text(
@@ -1698,7 +1758,7 @@ private fun TopTrackSpotlightCard(
             )
         }
         Text(
-            "YUMAPLAYER · ${data.name}",
+            "YUMA · ${data.name}",
             style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.5f)),
         )
     }
