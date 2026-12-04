@@ -94,6 +94,7 @@ val HomeBackgroundParallaxEnabledKey = booleanPreferencesKey("homeBackgroundPara
 val HomeBackgroundParallaxStrengthKey = floatPreferencesKey("homeBackgroundParallaxStrength")
 val HomeBackgroundBrightnessKey = floatPreferencesKey("homeBackgroundBrightness")
 val GraphicsPresetAppliedKey = booleanPreferencesKey("graphicsPresetApplied")
+val RecapDismissedYearKey = intPreferencesKey("recapDismissedYear")
 
 enum class AodThumbnailShape {
     ROUNDED,

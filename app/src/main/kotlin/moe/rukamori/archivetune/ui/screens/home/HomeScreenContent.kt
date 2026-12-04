@@ -20,7 +20,11 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -31,6 +35,7 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.constants.RecapDismissedYearKey
 import moe.rukamori.archivetune.home.HomeAction
 import moe.rukamori.archivetune.home.HomeUiState
 import moe.rukamori.archivetune.models.MediaMetadata
@@ -38,8 +43,16 @@ import moe.rukamori.archivetune.playback.PlayerConnection
 import moe.rukamori.archivetune.ui.component.ExpressivePullToRefreshBox
 import moe.rukamori.archivetune.ui.component.MenuState
 import moe.rukamori.archivetune.ui.component.carousel.LocalHeroScrollProgress
+import moe.rukamori.archivetune.ui.main.LocalDatabase
 import moe.rukamori.archivetune.ui.scaffold.BindHeaderScroll
+import moe.rukamori.archivetune.ui.screens.recap.RecapHomeEntryCard
+import moe.rukamori.archivetune.ui.screens.recap.RecapHomeEntrySummary
+import moe.rukamori.archivetune.ui.screens.recap.RecapRepository
+import moe.rukamori.archivetune.ui.screens.recap.RecapStoryOverlay
+import moe.rukamori.archivetune.ui.screens.recap.RecapTransitionState
 import moe.rukamori.archivetune.ui.utils.SnapLayoutInfoProvider
+import moe.rukamori.archivetune.utils.rememberPreference
+import java.time.LocalDate
 
 @OptIn(
     ExperimentalFoundationApi::class,
@@ -60,6 +73,19 @@ internal fun HomeContent(
     modifier: Modifier = Modifier,
     headerScrollConnection: NestedScrollConnection? = null,
 ) {
+    val db = LocalDatabase.current
+    val currentYear = remember { LocalDate.now().year }
+    var dismissedYear by rememberPreference(RecapDismissedYearKey, 0)
+    var recapSummary by remember(currentYear) { mutableStateOf<RecapHomeEntrySummary?>(null) }
+
+    LaunchedEffect(db, currentYear, dismissedYear) {
+        recapSummary = if (dismissedYear == currentYear) {
+            null
+        } else {
+            RecapRepository.homeEntrySummary(db, currentYear)
+        }
+    }
+
     Box(modifier = modifier.fillMaxSize()) {
         ExpressivePullToRefreshBox(
             isRefreshing = uiState.isRefreshing,
@@ -124,6 +150,22 @@ internal fun HomeContent(
                         )
                     }
 
+                    val activeRecapSummary = if (!isFilterActive && dismissedYear != currentYear) recapSummary else null
+                    if (!isHeroPresent && activeRecapSummary != null) {
+                        item(
+                            key = "home_recap_entry",
+                            contentType = "recap_entry",
+                        ) {
+                            RecapHomeEntryCard(
+                                summary = activeRecapSummary,
+                                avatarUrl = uiState.accountImageUrl,
+                                onOpen = { bounds -> RecapTransitionState.open(activeRecapSummary.year, bounds) },
+                                onDismiss = { dismissedYear = currentYear },
+                                modifier = Modifier.animateItem(),
+                            )
+                        }
+                    }
+
                     if (!isFilterActive && uiState.quickPicks.isNotEmpty()) {
                         item(
                             key = "home_quick_picks",
@@ -141,6 +183,21 @@ internal fun HomeContent(
                                     modifier = Modifier.animateItem(),
                                 )
                             }
+                        }
+                    }
+
+                    if (isHeroPresent && activeRecapSummary != null) {
+                        item(
+                            key = "home_recap_entry",
+                            contentType = "recap_entry",
+                        ) {
+                            RecapHomeEntryCard(
+                                summary = activeRecapSummary,
+                                avatarUrl = uiState.accountImageUrl,
+                                onOpen = { bounds -> RecapTransitionState.open(activeRecapSummary.year, bounds) },
+                                onDismiss = { dismissedYear = currentYear },
+                                modifier = Modifier.animateItem(),
+                            )
                         }
                     }
 
@@ -255,6 +312,16 @@ internal fun HomeContent(
                     )
                 }
             }
+        }
+
+        if (RecapTransitionState.isOpen) {
+            RecapStoryOverlay(
+                targetYear = RecapTransitionState.targetYear,
+                originBounds = RecapTransitionState.originBounds,
+                accountName = uiState.accountName,
+                accountImageUrl = uiState.accountImageUrl,
+                onClose = { RecapTransitionState.close() },
+            )
         }
     }
 }

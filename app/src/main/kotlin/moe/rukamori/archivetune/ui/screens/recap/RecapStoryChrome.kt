@@ -55,7 +55,7 @@ internal fun StoryProgressBars(s: StoryState, data: RecapStoryData) {
             .fillMaxWidth()
             .statusBarsPadding()
             .padding(horizontal = 20.dp, vertical = 10.dp)
-            .graphicsLayer { alpha = (1f - s.toHeader.value).coerceIn(0f, 1f) },
+            .graphicsLayer { alpha = (1f - s.collapse.value).coerceIn(0f, 1f) },
     ) {
         for (i in 0 until total) {
             Box(
@@ -92,7 +92,7 @@ internal fun StoryTopControls(
         modifier = modifier
             .statusBarsPadding()
             .padding(top = 24.dp, end = 16.dp)
-            .graphicsLayer { alpha = (1f - s.toHeader.value).coerceIn(0f, 1f) },
+            .graphicsLayer { alpha = (1f - s.collapse.value).coerceIn(0f, 1f) },
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -166,7 +166,7 @@ internal fun StoryNavCue(
     modifier: Modifier = Modifier,
 ) {
     val show by remember(s, hasTop20Anchor, showShareButton) {
-        derivedStateOf { s.swipeOpen && s.page != P_END && s.toHeader.value < 0.1f && !hasTop20Anchor && !showShareButton }
+        derivedStateOf { s.swipeOpen && s.page != P_END && s.collapse.value < 0.1f && !hasTop20Anchor && !showShareButton }
     }
     val alpha by animateFloatAsState(
         targetValue = if (show) 0.55f else 0f,
@@ -210,7 +210,7 @@ internal fun StoryLogo(s: StoryState, modifier: Modifier = Modifier) {
             .padding(start = 24.dp, bottom = 14.dp)
             .size(22.dp, 24.dp)
             .graphicsLayer {
-                alpha = (1f - s.toHeader.value).coerceIn(0f, 1f)
+                alpha = (1f - s.collapse.value).coerceIn(0f, 1f)
             },
     )
 }

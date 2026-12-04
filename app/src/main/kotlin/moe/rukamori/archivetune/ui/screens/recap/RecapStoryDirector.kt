@@ -3,6 +3,7 @@
 package moe.rukamori.archivetune.ui.screens.recap
 
 import android.os.SystemClock
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
@@ -31,8 +32,9 @@ internal class StoryDirector(
     private val snippet: RecapSnippetPlayer,
     private val haptic: (HapticFeedbackType) -> Unit,
     private val startCard: Rect,
-    private val headerCard: Rect,
+    private val onBackdropProgress: (Float) -> Unit = {},
 ) {
+    private val hasCardOrigin: Boolean = startCard != Rect.Zero
     private val data: RecapStoryData get() = dataProvider()
     var artistPalette: RecapPalette = dataProvider().artistPalette
     var songPalette: RecapPalette = dataProvider().songPalette
@@ -355,7 +357,17 @@ internal class StoryDirector(
         s.text.row(-1).fill.snapTo(1f)
         s.text.row(1).fill.snapTo(1f)
         s.mesh.snapTo(0f)
-        s.reveal.go(1f, 380, Emphasized)
+        val backdropAnim = Animatable(0f)
+        together(
+            { s.reveal.go(1f, 380, Emphasized) },
+            {
+                if (hasCardOrigin) {
+                    backdropAnim.animateTo(1f, tween(380, easing = Emphasized)) {
+                        onBackdropProgress(value)
+                    }
+                }
+            },
+        )
         covered = true
         onCovered()
     }
@@ -644,55 +656,36 @@ internal class StoryDirector(
         )
     }
 
-    // -- back into the page: the colour drains, the column returns, the card slots home ----------
+    // -- back into the origin card (or clean fade/scale dismiss) ---------------------------------
     suspend fun returnToPage() {
         returning = true
-        snippet.stop(500)
-        val row0 = s.text.row(0)
+        snippet.stop(400)
+        val backdropAnim = Animatable(if (hasCardOrigin) 1f else 0f)
+        val durationMs = if (hasCardOrigin) 420 else 300
+        val easing = if (hasCardOrigin) Emphasized else EmphasizedAccelerate
         together(
             {
                 s.page.takeIf { it in 0 until StoryPageCount }?.let {
-                    s.pages[it].exit.go(1f, 520, FastOutSlowInEasing)
+                    s.pages[it].exit.go(1f, 260, FastOutSlowInEasing)
                 }
             },
-            { s.mesh.go(0f, 950, FastOutSlowInEasing) },
-            { s.toHeader.go(1f, 950, FastOutSlowInEasing) },
-            { s.dots.go(1f, 950) },
-            { s.text.alpha.go(1f, 600) },
+            { s.collapse.go(1f, durationMs, easing) },
+            { s.backdrop.go(0f, durationMs, LinearEasing) },
             {
-                for (i in -4..4) if (i != 0) launch { s.text.row(i).slideOut(560) }
-                if (row0.word != "YUMA" || row0.fill.value < 1f) row0.slideIn("YUMA", 700)
+                if (hasCardOrigin) {
+                    backdropAnim.animateTo(0f, tween(durationMs, easing = Emphasized)) {
+                        onBackdropProgress(value)
+                    }
+                }
             },
-            { s.text.rotation.go(90f, 1050, delayMs = 150) },
-            { s.text.scale.go(1f, 1050, delayMs = 150) },
-            { s.text.centerX.go(GiantTextState.PageColumnCenterX, 1050, delayMs = 150) },
-            { s.text.offsetY.go(0f, 1050, delayMs = 150) },
-            { s.avAlpha.go(0f, 300) },
-            { s.cardAlpha.go(1f, 300) },
-            { s.cardX.go(headerCard.left, 1000, delayMs = 120) },
-            { s.cardY.go(headerCard.top, 1000, delayMs = 120) },
-            { s.cardRot.go(0f, 800) },
-            { s.headerClip.go(1f, 1000, delayMs = 160) },
         )
     }
 
     /** Back pressed mid-story: let everything go and fold home. */
     suspend fun abortToPage() {
-        snippet.stop(400)
+        snippet.stop(350)
         together(
-            {
-                s.pages.forEach { p -> launch { p.exit.go(1f, 380, FastOutSlowInEasing) } }
-            },
-            {
-                if (s.cardBack || s.cardAlpha.value < 0.5f) {
-                    s.cardAlpha.snapTo(0f)
-                    s.cardBack = false
-                    s.cardRot.snapTo(0f)
-                    s.cardX.snapTo(headerCard.left)
-                    s.cardY.snapTo(headerCard.top + geo.dp(60f))
-                }
-            },
-            { s.band.go(1f, 300) },
+            { s.band.go(1f, 200) },
         )
         returnToPage()
     }

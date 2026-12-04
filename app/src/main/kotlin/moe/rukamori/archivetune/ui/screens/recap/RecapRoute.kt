@@ -56,7 +56,6 @@ fun RecapRoute(
     navController: NavController,
     initialYear: Int?,
 ) {
-    val db = LocalDatabase.current
     val homeViewModel: HomeViewModel = hiltViewModel()
     val ytmAvatarUrl by homeViewModel.accountImageUrl.collectAsStateWithLifecycle()
     val (spotifyAvatarUrl) = rememberPreference(SpotifyAccountAvatarUrlKey, "")
@@ -66,6 +65,49 @@ fun RecapRoute(
     val targetYear = remember(initialYear, today) {
         initialYear?.takeIf { it > 0 } ?: today.year
     }
+
+    RecapStoryLoader(
+        targetYear = targetYear,
+        originBounds = Rect.Zero,
+        accountName = accountName,
+        resolvedPhoto = resolvedPhoto,
+        showLoadingScrim = true,
+        onClose = { navController.popBackStack() },
+    )
+}
+
+@Composable
+internal fun RecapStoryOverlay(
+    targetYear: Int,
+    originBounds: Rect,
+    accountName: String,
+    accountImageUrl: String?,
+    onClose: () -> Unit,
+) {
+    val (spotifyAvatarUrl) = rememberPreference(SpotifyAccountAvatarUrlKey, "")
+    val resolvedPhoto = accountImageUrl?.takeIf { it.isNotBlank() } ?: spotifyAvatarUrl.takeIf { it.isNotBlank() }
+
+    RecapStoryLoader(
+        targetYear = targetYear,
+        originBounds = originBounds,
+        accountName = accountName,
+        resolvedPhoto = resolvedPhoto,
+        showLoadingScrim = false,
+        onClose = onClose,
+    )
+}
+
+@Composable
+private fun RecapStoryLoader(
+    targetYear: Int,
+    originBounds: Rect,
+    accountName: String,
+    resolvedPhoto: String?,
+    showLoadingScrim: Boolean,
+    onClose: () -> Unit,
+) {
+    val db = LocalDatabase.current
+    val today = remember { LocalDate.now() }
     val range = remember(targetYear) { StatsRange(StatsRange.Kind.Year, targetYear) }
 
     var stats by remember(targetYear) { mutableStateOf<ListeningStats?>(null) }
@@ -166,11 +208,17 @@ fun RecapRoute(
 
     val currentStats = stats
     if (currentStats == null) {
-        Box(modifier = Modifier.fillMaxSize().background(StoryDark))
+        if (showLoadingScrim) {
+            Box(modifier = Modifier.fillMaxSize().background(StoryDark))
+        }
         return
     }
 
     if (currentStats.isEmpty) {
+        if (!showLoadingScrim) {
+            LaunchedEffect(Unit) { onClose() }
+            return
+        }
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -178,7 +226,7 @@ fun RecapRoute(
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
-                    onClick = { navController.popBackStack() },
+                    onClick = onClose,
                 )
                 .padding(32.dp),
             contentAlignment = Alignment.Center,
@@ -244,37 +292,23 @@ fun RecapRoute(
     val payload = remember(range) { recapBarcodePayload(range) }
     val caption = remember(payload, cardNumber) { recapBarcodeCaption(payload, cardNumber) }
 
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(StoryDark),
-    ) {
-        val density = LocalDensity.current
-        val widthPx = constraints.maxWidth.toFloat()
-        val insetPx = with(density) { 36.dp.toPx() }
-        val topInsetPx = WindowInsets.statusBars.getTop(density).toFloat()
-        val cardWidthPx = (widthPx - 2f * insetPx).coerceAtLeast(1f)
-        val cardHeightPx = cardWidthPx / IdCardAspect
-        val cardTopPx = topInsetPx + with(density) { 175.dp.toPx() }
-        val cardRect = Rect(insetPx, cardTopPx, insetPx + cardWidthPx, cardTopPx + cardHeightPx)
-        val anchors = remember(cardRect, topInsetPx, density) {
-            RecapAnchors(
-                expandedCard = cardRect,
-                headerCard = cardRect,
-                headerHeight = topInsetPx + with(density) { 200.dp.toPx() },
-                topInset = topInsetPx,
-            )
-        }
-
-        RecapStoryHost(
-            data = storyData,
-            anchors = anchors,
-            payload = payload,
-            caption = caption,
-            snippet = snippet,
-            onCovered = {},
-            onReturned = {},
-            onClosed = { navController.popBackStack() },
+    val density = LocalDensity.current
+    val topInsetPx = WindowInsets.statusBars.getTop(density).toFloat()
+    val anchors = remember(originBounds, topInsetPx) {
+        RecapAnchors(
+            expandedCard = originBounds,
+            topInset = topInsetPx,
         )
     }
+
+    RecapStoryHost(
+        data = storyData,
+        anchors = anchors,
+        payload = payload,
+        caption = caption,
+        snippet = snippet,
+        onCovered = {},
+        onReturned = {},
+        onClosed = onClose,
+    )
 }

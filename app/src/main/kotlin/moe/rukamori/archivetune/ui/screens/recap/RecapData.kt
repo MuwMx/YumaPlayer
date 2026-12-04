@@ -161,7 +161,37 @@ sealed interface RecapAvailability {
     data class NotYet(val comeBack: String) : RecapAvailability
 }
 
+@Immutable
+internal data class RecapHomeEntrySummary(
+    val year: Int,
+    val totalMs: Long,
+    val topSongThumbnailUrl: String?,
+)
+
 internal object RecapRepository {
+
+    suspend fun homeEntrySummary(db: MusicDatabase, year: Int): RecapHomeEntrySummary? = withContext(Dispatchers.IO) {
+        val range = StatsRange(StatsRange.Kind.Year, year)
+        val events = db.recapEvents(range.start.toStoredMillis(), range.endExclusive.toStoredMillis())
+        if (events.isEmpty()) return@withContext null
+
+        val perSongMs = HashMap<String, Long>()
+        var totalMs = 0L
+        for (e in events) {
+            val ms = e.playTime.coerceAtLeast(0L)
+            totalMs += ms
+            perSongMs[e.songId] = (perSongMs[e.songId] ?: 0L) + ms
+        }
+        if (perSongMs.size < 5 || totalMs < 60_000L) return@withContext null
+
+        val topSongId = perSongMs.maxByOrNull { it.value }?.key
+        val topThumbnail = topSongId?.let { db.getSongsByIds(listOf(it)).firstOrNull()?.thumbnailUrl }
+        RecapHomeEntrySummary(
+            year = year,
+            totalMs = totalMs,
+            topSongThumbnailUrl = topThumbnail,
+        )
+    }
 
     suspend fun load(db: MusicDatabase, range: StatsRange): ListeningStats = withContext(Dispatchers.IO) {
         val from = range.start.toStoredMillis()

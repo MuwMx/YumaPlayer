@@ -88,11 +88,8 @@ internal class RecapStoryData(
 /** Screen-space (px) positions of the page the story starts from and goes back into. */
 @Immutable
 internal class RecapAnchors(
-    /** The card on the expanded page, where the story picks it up. */
+    /** The entry card on HomeScreen, or Rect.Zero when launched without a card origin. */
     val expandedCard: Rect,
-    /** The card in the collapsed header, where the story leaves it. */
-    val headerCard: Rect,
-    val headerHeight: Float,
     val topInset: Float,
 )
 
@@ -121,11 +118,8 @@ internal const val P_ALBUMS = 20
 internal const val P_GENRES = 21
 
 internal val StoryDark = Color(0xFF0C0C0C)
-internal val HeaderGrey = Color(0xFF1C1C1C)
 internal val StoryTextDark = Color(0xFF111111)
-internal val HeaderText = Color(0xFF272727)
 internal val StoryDots = Color(0xFF171717)
-internal val HeaderDots = Color(0xFF262626)
 
 internal val Emphasized: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 internal val EmphasizedAccelerate: Easing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
@@ -183,11 +177,8 @@ internal class StoryState(
     /** 1 = the whole screen; 0 = closed down to a horizontal band. */
     val band = Animatable(1f)
 
-    /** 0 = the whole screen; 1 = clipped to the page header (the way back). */
-    val headerClip = Animatable(0f)
-
-    /** Colours: 0 = story dark, 1 = page header grey. */
-    val toHeader = Animatable(0f)
+    /** 0 = full-screen story; 1 = collapsed back into origin card (or dismissed). */
+    val collapse = Animatable(0f)
     val mesh = Animatable(0f)
     val dots = Animatable(1f)
     var paletteFrom by mutableStateOf(initialPalette)
@@ -234,15 +225,14 @@ internal class StoryState(
 
     fun palette(): RecapPalette = lerp(paletteFrom, paletteTo, paletteMix.value)
 
-    fun backgroundColor(): Color = lerp(StoryDark, HeaderGrey, toHeader.value)
+    fun backgroundColor(): Color = StoryDark
 
     fun textColor(): Color {
         val introSubtle = Color.White.copy(alpha = 0.028f)
-        val base = lerp(introSubtle, HeaderText, toHeader.value)
-        return lerp(base, Color.White.copy(alpha = 0.03f), mesh.value)
+        return lerp(introSubtle, Color.White.copy(alpha = 0.03f), mesh.value)
     }
 
-    fun dotColor(): Color = lerp(StoryDots, HeaderDots, toHeader.value)
+    fun dotColor(): Color = StoryDots
 
     suspend fun crossfadePalette(to: RecapPalette, ms: Int) {
         paletteFrom = palette()

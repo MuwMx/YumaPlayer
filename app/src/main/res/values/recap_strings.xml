@@ -113,4 +113,8 @@
     <string name="onb_card_id_of">ID CARD</string>
     <string name="onb_card_profile_usr">LISTENER</string>
     <string name="onb_card_of_name">ID CARD OF %1$s</string>
+
+    <string name="rc_home_entry_title">Your %1$d Recap</string>
+    <string name="rc_home_entry_subtitle">%1$s listened</string>
+    <string name="rc_home_entry_dismiss">Dismiss recap</string>
 </resources>

@@ -87,9 +87,6 @@ import coil3.request.ImageRequest
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.constants.HomeBackgroundStyle
-import moe.rukamori.archivetune.home.effects.LocalHomeBackgroundStyle
-import moe.rukamori.archivetune.home.effects.ScreenBackground
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.ui.utils.resize
 import kotlin.math.abs
@@ -244,16 +241,25 @@ private fun RecapStory(
         }
         // the page's screen positions, in this window's coordinates
         val local = remember(o) { { r: Rect -> r.translate(-o.x, -o.y) } }
-        val startCard = remember(o) { local(anchors.expandedCard) }
-        val headerCard = remember(o) { local(anchors.headerCard) }
-        val headerBottom = anchors.headerHeight - o.y
+        val hasCardOrigin = anchors.expandedCard != Rect.Zero
+        val startCard = remember(o, hasCardOrigin) {
+            if (hasCardOrigin) local(anchors.expandedCard) else Rect.Zero
+        }
         val initialPalette = remember(data) {
             data.songPalette.takeIf { it != RecapPalette.Fallback } ?: data.artistPalette
         }
         val s = remember(geo) { StoryState(geo, startCard, initialPalette = initialPalette) }
         val currentData by rememberUpdatedState(data)
         val director = remember(s) {
-            StoryDirector(s, { currentData }, gestures, snippet, haptics::performHapticFeedback, startCard, headerCard)
+            StoryDirector(
+                s = s,
+                dataProvider = { currentData },
+                gestures = gestures,
+                snippet = snippet,
+                haptic = haptics::performHapticFeedback,
+                startCard = startCard,
+                onBackdropProgress = { RecapTransitionState.backdropProgress = it },
+            )
         }
 
         // palettes and pictures, fetched before they're needed
@@ -291,10 +297,7 @@ private fun RecapStory(
                 exit.cancel()
                 if (script.isCancelled || aborted) director.abortToPage() else director.returnToPage()
                 currentOnReturned()
-                // the page draws its card on its next frame; leave ours over it until then
                 withFrameNanos { }
-                withFrameNanos { }
-                s.backdrop.go(0f, 260, LinearEasing)
                 currentOnClosed()
             }
         }
@@ -305,8 +308,10 @@ private fun RecapStory(
                 .fillMaxSize()
                 .graphicsLayer {
                     val r = s.reveal.value
-                    alpha = r
-                    val entryScale = lerpF(0.94f, 1f, easeOutCubic(r))
+                    val c = s.collapse.value
+                    val fade = if (hasCardOrigin) r else r * (1f - c)
+                    alpha = fade
+                    val entryScale = lerpF(0.94f, 1f, easeOutCubic(fade))
                     scaleX = entryScale
                     scaleY = entryScale
                 }
@@ -358,26 +363,28 @@ private fun RecapStory(
                     )
                 },
         ) {
-            // the scene, clipped to the band on the way in and to the header on the way out
+            // the scene, clipped to the band on the way in and collapsed into the origin card on the way out
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .drawWithCache {
                         val path = Path()
-                        val corner = 26.dp.toPx()
+                        val corner = 20.dp.toPx()
                         onDrawWithContent {
-                            val hc = s.headerClip.value
+                            val c = s.collapse.value
                             val b = s.band.value
                             when {
-                                hc > 0f -> {
-                                    val bottom = lerpF(size.height, headerBottom, hc)
-                                    val r = corner * hc
+                                c > 0f && hasCardOrigin -> {
+                                    val left = lerpF(0f, startCard.left, c)
+                                    val top = lerpF(0f, startCard.top, c)
+                                    val right = lerpF(size.width, startCard.right, c)
+                                    val bottom = lerpF(size.height, startCard.bottom, c)
+                                    val r = corner * c
                                     path.reset()
                                     path.addRoundRect(
                                         RoundRect(
-                                            rect = Rect(0f, 0f, size.width, bottom),
-                                            bottomLeft = CornerRadius(r),
-                                            bottomRight = CornerRadius(r),
+                                            rect = Rect(left, top, right, bottom),
+                                            cornerRadius = CornerRadius(r),
                                         ),
                                     )
                                     clipPath(path) { this@onDrawWithContent.drawContent() }
@@ -390,6 +397,11 @@ private fun RecapStory(
                                 else -> drawContent()
                             }
                         }
+                    }
+                    .graphicsLayer {
+                        if (hasCardOrigin && s.collapse.value > 0f) {
+                            alpha = 1f - ((s.collapse.value - 0.55f) / 0.45f).coerceIn(0f, 1f)
+                        }
                     },
             ) {
                 val slideLayer = rememberGraphicsLayer()
@@ -397,10 +409,10 @@ private fun RecapStory(
                 var logoBarHeightPx by remember { mutableIntStateOf(0) }
                 var top20BarHeightPx by remember { mutableIntStateOf(0) }
                 var shareBarHeightPx by remember { mutableIntStateOf(0) }
-                val showShareButton = s.toHeader.value < 0.1f && s.swipeOpen && isKeySharePage(s.page)
+                val showShareButton = s.collapse.value < 0.1f && s.swipeOpen && isKeySharePage(s.page)
                 val bottomInsetPx = maxOf(
                     logoBarHeightPx,
-                    if (s.toHeader.value < 0.1f && anchorSpec != null) top20BarHeightPx else 0,
+                    if (s.collapse.value < 0.1f && anchorSpec != null) top20BarHeightPx else 0,
                     if (showShareButton) shareBarHeightPx else 0,
                 )
                 val bottomInsetDp = with(LocalDensity.current) { bottomInsetPx.toDp() }
@@ -415,16 +427,15 @@ private fun RecapStory(
                             drawLayer(slideLayer)
                         },
                 ) {
-                    // backdrop colour, user canvas (or accent gradient fallback), mesh palette, giant words
-                    val homeBackground = LocalHomeBackgroundStyle.current
+                    // backdrop colour, accent vertical gradient on intro slides, mesh palette, giant words
                     val accentColor = MaterialTheme.colorScheme.primary
                     Spacer(
                         modifier = Modifier
                             .fillMaxSize()
                             .drawBehind {
                                 drawRect(s.backgroundColor())
-                                val introBackdropAlpha = (1f - s.mesh.value) * (1f - s.toHeader.value)
-                                if (homeBackground.style == HomeBackgroundStyle.OFF && introBackdropAlpha > 0.01f) {
+                                val introBackdropAlpha = (1f - s.mesh.value) * (1f - s.collapse.value)
+                                if (introBackdropAlpha > 0.01f) {
                                     drawRect(
                                         Brush.verticalGradient(
                                             0.0f to lerp(StoryDark, accentColor, 0.28f),
@@ -436,31 +447,11 @@ private fun RecapStory(
                                 }
                             },
                     )
-                    if (homeBackground.style != HomeBackgroundStyle.OFF && s.mesh.value < 0.99f) {
-                        ScreenBackground(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .graphicsLayer {
-                                    alpha = (1f - s.mesh.value) * (1f - s.toHeader.value)
-                                },
-                            isVisible = true,
-                        )
-                        Spacer(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .drawBehind {
-                                    val scrimAlpha = 0.42f * (1f - s.mesh.value) * (1f - s.toHeader.value)
-                                    if (scrimAlpha > 0.005f) {
-                                        drawRect(Color.Black.copy(alpha = scrimAlpha))
-                                    }
-                                },
-                        )
-                    }
                     Spacer(
                         modifier = Modifier
                             .fillMaxSize()
                             .drawBehind {
-                                val vignette = (1f - s.mesh.value) * (1f - s.toHeader.value)
+                                val vignette = (1f - s.mesh.value) * (1f - s.collapse.value)
                                 if (vignette > 0.01f) {
                                     drawRect(
                                         Brush.verticalGradient(
@@ -495,7 +486,8 @@ private fun RecapStory(
                     )
 
                     StoryAvatar(s, data)
-                    StoryCard(s, data, payload, caption, time, cardWidth = startCard.width)
+                    val cardWidth = if (startCard.width > 0f) startCard.width else (geo.width - 2f * geo.inset)
+                    StoryCard(s, data, payload, caption, time, cardWidth = cardWidth)
                 }
 
                 StoryProgressBars(s, data)
@@ -549,7 +541,7 @@ private fun RecapStory(
                             modifier = Modifier.align(Alignment.BottomCenter),
                         )
                     }
-                    if (s.toHeader.value < 0.1f && anchorSpec != null) {
+                    if (s.collapse.value < 0.1f && anchorSpec != null) {
                         val count = top20Count(anchorSpec.second, data)
                         RecapTop20Anchor(
                             label = stringResource(anchorSpec.first, count),
