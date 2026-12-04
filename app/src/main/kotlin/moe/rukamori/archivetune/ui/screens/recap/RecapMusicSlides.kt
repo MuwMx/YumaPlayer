@@ -110,9 +110,10 @@ internal fun SongSequence(
     // and the whole grid slides in from the right while the artist page slides off to the left
     fun enterX(c: Int): Float = (1f - columnEnter(c)) * geo.width * 0.9f
 
+    val centerSize = (geo.width * 0.66f).coerceIn(geo.dp(236f), geo.dp(288f))
     val melodySize = geo.dp(212f)
     val melodyCx = geo.width - geo.dp(42f) - melodySize / 2f
-    val melodyCy = geo.fy(229f) + melodySize / 2f
+    val melodyCy = geo.fy(246f) + centerSize / 2f
     val songCy = geo.fy(151f) + melodySize / 2f
 
     Box(modifier = Modifier
@@ -161,9 +162,27 @@ internal fun SongSequence(
                     }
                 }
             }
-            Column(modifier = Modifier
-                .at(geo.inset, geo.fy(628f))
-                .padding(end = 36.dp)) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(with(density) { (geo.height - geo.fy(490f)).toDp() })
+                    .graphicsLayer {
+                        alpha = easeOutCubic(grid.enter.value) * (1f - easeInCubic(grid.exit.value))
+                    }
+                    .background(
+                        Brush.verticalGradient(
+                            0.0f to Color.Transparent,
+                            0.38f to Color.Black.copy(alpha = 0.62f),
+                            1.0f to Color.Black.copy(alpha = 0.92f),
+                        ),
+                    ),
+            )
+            Column(
+                modifier = Modifier
+                    .at(geo.inset, geo.fy(628f))
+                    .padding(end = 36.dp),
+            ) {
                 Text(
                     stringResource(R.string.rc_story_might_recognize),
                     style = recapBold(40f, lineHeight = 42f),
@@ -193,14 +212,14 @@ internal fun SongSequence(
             Text(
                 stringResource(R.string.rc_story_title_by, hero.title, hero.artistName),
                 style = recapBold(30f, lineHeight = 34f),
-                textAlign = TextAlign.End,
-                maxLines = 4,
+                textAlign = TextAlign.Center,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .at(0f, melodyCy + melodySize / 2f + geo.dp(18f))
-                        .padding(start = 60.dp, end = 42.dp)
+                        .at(0f, melodyCy + centerSize / 2f + geo.dp(22f))
+                        .padding(horizontal = 36.dp)
                         .lineMotion(melody, 1, 2, enterFromDp = 90f, exitToDp = 60f),
             )
         }
@@ -223,8 +242,9 @@ internal fun SongSequence(
                         val gridCx = cx - gy * sinT
                         val gridCy = cy + gy * cosT
                         val pickZoom = 1f + 0.28f * easeOutCubic(s.gridPick.value)
-                        val size = lerpF(cover * pickZoom, melodySize, m)
-                        val x = lerpF(gridCx, melodyCx, m)
+                        val melodyTargetSize = lerpF(centerSize, melodySize, u)
+                        val size = lerpF(cover * pickZoom, melodyTargetSize, m)
+                        val x = lerpF(gridCx, lerpF(cx, melodyCx, u), m)
                         val y = lerpF(lerpF(gridCy, melodyCy, m), songCy, u)
                         translationX = x - melodySize / 2f + enterX(0) * (1f - m)
                         translationY = y - melodySize / 2f

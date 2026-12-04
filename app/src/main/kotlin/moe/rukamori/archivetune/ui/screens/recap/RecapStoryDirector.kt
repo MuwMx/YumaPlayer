@@ -202,11 +202,14 @@ internal class StoryDirector(
                     s.pages[P_SONGS].exit.snapTo(0f)
                     s.pages[P_MELODY].enter.snapTo(0f)
                     s.pages[P_MELODY].exit.snapTo(0f)
+                    s.pages[P_SONG].enter.snapTo(0f)
+                    s.pages[P_SONG].exit.snapTo(0f)
                     if (prevPage == P_ARTIST) {
                         songsFromArtist(prevPage)
                     } else {
                         songsFromWeekday(prevPage)
                     }
+                    melody()
                 }
                 P_SONG_3 -> countdownSong(P_SONG_3, prevPage)
                 P_SONG_2 -> countdownSong(P_SONG_2, prevPage)
