@@ -231,12 +231,15 @@ internal fun SongSequence(
                         scaleX = size / melodySize
                         scaleY = size / melodySize
                         rotationZ = GridTilt * (1f - m)
-                        alpha = easeOutCubic(
-                            stagger(
-                                grid.enter.value,
-                                GridCols,
-                                2 * GridCols + 1,
-                                length = 0.7f
+                        alpha = maxOf(
+                            m,
+                            easeOutCubic(
+                                stagger(
+                                    grid.enter.value,
+                                    GridCols,
+                                    2 * GridCols + 1,
+                                    length = 0.7f
+                                )
                             )
                         )
                     },
