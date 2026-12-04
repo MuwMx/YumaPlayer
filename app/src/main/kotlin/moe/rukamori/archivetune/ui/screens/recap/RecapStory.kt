@@ -509,8 +509,9 @@ private fun RecapStory(
         val headerCard = remember(o) { local(anchors.headerCard) }
         val headerBottom = anchors.headerHeight - o.y
         val s = remember(geo) { StoryState(geo, startCard) }
+        val currentData by rememberUpdatedState(data)
         val director = remember(s) {
-            StoryDirector(s, data, gestures, snippet, haptics::performHapticFeedback, startCard, headerCard)
+            StoryDirector(s, { currentData }, gestures, snippet, haptics::performHapticFeedback, startCard, headerCard)
         }
 
         // palettes and pictures, fetched before they're needed
@@ -1002,13 +1003,14 @@ private fun StoryCard(s: StoryState, data: RecapStoryData, payload: String, capt
 
 internal class StoryDirector(
     private val s: StoryState,
-    private val data: RecapStoryData,
+    private val dataProvider: () -> RecapStoryData,
     private val gestures: Channel<StoryGesture>,
     private val snippet: RecapSnippetPlayer,
     private val haptic: (HapticFeedbackType) -> Unit,
     private val startCard: Rect,
     private val headerCard: Rect,
 ) {
+    private val data: RecapStoryData get() = dataProvider()
     var artistPalette: RecapPalette = RecapPalette.Fallback
     var songPalette: RecapPalette = RecapPalette.Fallback
     var returning = false
@@ -1042,19 +1044,21 @@ internal class StoryDirector(
                 enterJob.cancel()
             }
             prevRenderedPage = targetPage
+            val liveSteps = data.activeSteps
+            val liveIndex = liveSteps.indexOf(targetPage).takeIf { it >= 0 } ?: index
             when (action) {
                 StepAction.Next -> {
-                    if (index < data.activeSteps.lastIndex) {
+                    if (liveIndex < liveSteps.lastIndex) {
                         goingBack = false
-                        index++
+                        index = liveIndex + 1
                     } else {
                         return false
                     }
                 }
                 StepAction.Prev -> {
-                    if (index > 0) {
+                    if (liveIndex > 0) {
                         goingBack = true
-                        index--
+                        index = liveIndex - 1
                     }
                 }
                 StepAction.Close -> return true
@@ -1095,7 +1099,7 @@ internal class StoryDirector(
         s.swipeOpen = stepPage != P_END
         val openedAt = SystemClock.uptimeMillis()
         val durationMs = stepDurationMs(stepPage)
-        val isLast = stepIndex >= data.activeSteps.lastIndex
+        val isLast = stepPage == P_END || stepIndex >= data.activeSteps.lastIndex
         var action: StepAction? = null
         try {
             coroutineScope {
@@ -1490,7 +1494,8 @@ internal class StoryDirector(
     }
 
     private suspend fun songsFromArtist(prevPage: Int = P_ARTIST) {
-        val sameTrack = data.heroArtist?.topSong?.id != null && data.heroArtist.topSong.id == data.heroSong?.id
+        val heroTrackId = data.heroArtist?.topSong?.id
+        val sameTrack = heroTrackId != null && heroTrackId == data.heroSong?.id
         showPage(P_SONGS)
         together(
             { s.pages[prevPage].exit.go(1f, 650, FastOutSlowInEasing) },

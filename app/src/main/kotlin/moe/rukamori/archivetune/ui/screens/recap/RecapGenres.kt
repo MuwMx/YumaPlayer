@@ -2,6 +2,7 @@
 
 package moe.rukamori.archivetune.ui.screens.recap
 
+import android.util.Log
 import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -24,6 +25,7 @@ data class GenreShare(
 )
 
 internal object RecapGenres {
+    private const val Tag = "RecapGenres"
     private const val MaxLookupsPerCall = 12
 
     private val client by lazy {
@@ -51,11 +53,16 @@ internal object RecapGenres {
             val genre = known[keyOf(artist.name)] ?: continue
             totals[genre] = (totals[genre] ?: 0L) + artist.playTimeMs
         }
-        val sum = totals.values.sum().takeIf { it > 0L } ?: return@withContext emptyList()
-        totals.entries
+        val sum = totals.values.sum().takeIf { it > 0L } ?: run {
+            Log.d(Tag, "Resolved ${known.size}/${artists.size} artists, 0 genres aggregated")
+            return@withContext emptyList()
+        }
+        val result = totals.entries
             .sortedByDescending { it.value }
             .take(10)
             .map { GenreShare(it.key, it.value.toFloat() / sum, it.value) }
+        Log.d(Tag, "Resolved ${known.size}/${artists.size} artists into ${result.size} genres")
+        result
     }
 
     private suspend fun lookUp(artists: List<RecapArtist>): Map<String, String> = mutex.withLock {
@@ -65,16 +72,16 @@ internal object RecapGenres {
             val key = keyOf(artist.name)
             if (key.isEmpty()) continue
             val cached = artistGenres[key]
-            if (cached != null) {
-                if (cached.isNotEmpty()) result[key] = cached
+            if (!cached.isNullOrBlank()) {
+                result[key] = cached
                 continue
             }
             if (asked >= MaxLookupsPerCall) continue
             if (asked > 0) delay(220L)
             asked++
             val fetched = itunesGenre(artist.name, artist.topSong?.title)
-            artistGenres[key] = fetched.orEmpty()
             if (!fetched.isNullOrBlank()) {
+                artistGenres[key] = fetched
                 result[key] = fetched
             }
         }
@@ -85,7 +92,7 @@ internal object RecapGenres {
         val name = artistName.trim()
         val key = keyOf(name)
         if (key.isEmpty()) return null
-        artistGenres[key]?.let { return it.ifEmpty { null } }
+        artistGenres[key]?.takeIf { it.isNotBlank() }?.let { return it }
 
         val encodedArtist = URLEncoder.encode(name, Charsets.UTF_8.name())
         val artistUrl = "https://itunes.apple.com/search?term=$encodedArtist&media=music&entity=musicArtist&limit=5"
@@ -100,13 +107,16 @@ internal object RecapGenres {
     }
 
     private fun fetchItunesPrimaryGenre(url: String, artistName: String): String? =
-        runCatching {
+        try {
             val request = Request.Builder()
                 .url(url)
                 .header("User-Agent", "Mozilla/5.0")
                 .build()
             client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) return@use null
+                if (!response.isSuccessful) {
+                    Log.w(Tag, "iTunes HTTP ${response.code} for artist='$artistName'")
+                    return@use null
+                }
                 val body = response.body.string()
                 val results = JSONObject(body).optJSONArray("results") ?: return@use null
                 val entries = (0 until results.length()).mapNotNull { results.optJSONObject(it) }
@@ -115,5 +125,8 @@ internal object RecapGenres {
                 } ?: entries.firstOrNull()
                 match?.optString("primaryGenreName")?.takeIf { it.isNotBlank() }
             }
-        }.getOrNull()
+        } catch (e: Exception) {
+            Log.w(Tag, "iTunes lookup failed for artist='$artistName'", e)
+            null
+        }
 }

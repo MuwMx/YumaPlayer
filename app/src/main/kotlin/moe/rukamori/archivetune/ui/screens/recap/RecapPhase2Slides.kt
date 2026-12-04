@@ -73,6 +73,81 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
+private val SpotlightCardShape = RoundedCornerShape(26.dp)
+private val SpotlightCoverShape = RoundedCornerShape(20.dp)
+
+@Composable
+internal fun RecapSpotlightCard(
+    coverUrl: String?,
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    coverModifier: Modifier = Modifier,
+    titleModifier: Modifier = Modifier,
+    subtitleModifier: Modifier = Modifier,
+    titleAlignment: TextAlign = TextAlign.Start,
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    header: (@Composable () -> Unit)? = null,
+    footer: (@Composable () -> Unit)? = null,
+) {
+    Column(
+        horizontalAlignment = horizontalAlignment,
+        modifier = modifier
+            .clip(SpotlightCardShape)
+            .background(Color.Black.copy(alpha = 0.34f))
+            .border(1.dp, Color.White.copy(alpha = 0.18f), SpotlightCardShape)
+            .padding(20.dp),
+    ) {
+        if (header != null) {
+            header()
+            Spacer(Modifier.height(14.dp))
+        }
+        BoxWithConstraints(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+        ) {
+            val aspectModifier = if (maxWidth <= maxHeight) {
+                Modifier.fillMaxWidth().aspectRatio(1f)
+            } else {
+                Modifier.size(maxHeight)
+            }
+            Picture(
+                url = coverUrl,
+                size = 544,
+                shape = SpotlightCoverShape,
+                modifier = aspectModifier.then(coverModifier),
+            )
+        }
+        Spacer(Modifier.height(14.dp))
+        BasicText(
+            text = title,
+            style = recapBold(28f, lineHeight = 31f, tracking = -1.0f).copy(textAlign = titleAlignment),
+            maxLines = 2,
+            autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 28.sp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(titleModifier),
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = subtitle,
+            style = recapBold(16f).copy(color = Color.White.copy(alpha = 0.72f)),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = titleAlignment,
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(subtitleModifier),
+        )
+        if (footer != null) {
+            Spacer(Modifier.height(10.dp))
+            footer()
+        }
+    }
+}
+
 @Composable
 internal fun FirstSongPage(
     s: StoryState,
@@ -95,76 +170,42 @@ internal fun FirstSongPage(
     }
     val topOffsetDp = with(LocalDensity.current) { (av[1] + av[2] / 2f + geo.dp(26f)).toDp() }
 
-    BoxWithConstraints(
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(top = topOffsetDp, bottom = bottomInsetDp + 16.dp, start = 36.dp, end = 36.dp)
             .slideAway { anim.exit.value },
     ) {
-        val coverSize = minOf(
-            (maxWidth * 0.72f).coerceIn(200.dp, 300.dp),
-            (maxHeight * 0.44f).coerceIn(170.dp, 300.dp),
+        Text(
+            text = stringResource(R.string.rc_story_first_song_intro),
+            style = recapBold(26f, lineHeight = 30f),
+            modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
         )
-        Column(modifier = Modifier.fillMaxSize()) {
-            Text(
-                text = stringResource(R.string.rc_story_first_song_intro),
-                style = recapBold(26f, lineHeight = 30f),
-                modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = stringResource(R.string.rc_story_first_song_time, formattedTime),
-                style = MonoHint.copy(fontSize = 14.sp, color = Color.White.copy(alpha = 0.72f)),
-                modifier = Modifier.lineMotion(anim, 1, n, drag = drag),
-            )
-            Spacer(Modifier.height(20.dp))
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .lineMotion(anim, 2, n, enterFromDp = 40f, drag = drag)
-                        .clip(RoundedCornerShape(26.dp))
-                        .background(Color.Black.copy(alpha = 0.34f))
-                        .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(26.dp))
-                        .padding(20.dp),
-                ) {
-                    Picture(
-                        url = first.song.thumbnailUrl,
-                        size = 544,
-                        shape = RoundedCornerShape(18.dp),
-                        modifier = Modifier.size(coverSize),
-                    )
-                    Spacer(Modifier.height(18.dp))
-                    BasicText(
-                        text = first.song.title,
-                        style = recapBold(32f, lineHeight = 36f, tracking = -1.2f).copy(textAlign = TextAlign.Center),
-                        maxLines = 2,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 32.sp),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = first.song.artistName,
-                        style = recapBold(18f).copy(color = Color.White.copy(alpha = 0.72f)),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        text = "${pluralStringResource(R.plurals.rc_story_plays, first.song.plays, first.song.plays)} · ${formatHoursMinutes(first.song.playTimeMs)}",
-                        style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.68f)),
-                        textAlign = TextAlign.Center,
-                    )
-                }
-            }
-        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = stringResource(R.string.rc_story_first_song_time, formattedTime),
+            style = MonoHint.copy(fontSize = 14.sp, color = Color.White.copy(alpha = 0.72f)),
+            modifier = Modifier.lineMotion(anim, 1, n, drag = drag),
+        )
+        Spacer(Modifier.height(20.dp))
+        RecapSpotlightCard(
+            coverUrl = first.song.thumbnailUrl,
+            title = first.song.title,
+            subtitle = first.song.artistName,
+            titleAlignment = TextAlign.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .lineMotion(anim, 2, n, enterFromDp = 40f, drag = drag),
+            footer = {
+                Text(
+                    text = "${pluralStringResource(R.plurals.rc_story_plays, first.song.plays, first.song.plays)} · ${formatHoursMinutes(first.song.playTimeMs)}",
+                    style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.68f)),
+                    textAlign = TextAlign.Center,
+                )
+            },
+        )
     }
 }
 
@@ -334,66 +375,17 @@ internal fun SongCountdownPage(
             )
         }
 
-        val textAlign = if (hasCanvas) TextAlign.Start else TextAlign.Center
-        val innerDrag = if (hasCanvas) drag else { { 0f } }
         val playsLabel = pluralStringResource(R.plurals.rc_story_plays, song.plays, song.plays)
             .replace(song.plays.toString(), "")
             .trim()
-        val detailsBlock: @Composable () -> Unit = {
-            BasicText(
-                text = song.title,
-                style = recapBold(40f, lineHeight = 44f, tracking = -1.6f).copy(textAlign = textAlign),
-                maxLines = 2,
-                autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = 40.sp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .lineMotion(anim, 2, n, drag = innerDrag),
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = song.artistName,
-                style = recapBold(20f).copy(color = Color.White.copy(alpha = 0.76f)),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = textAlign,
-                modifier = Modifier.lineMotion(anim, 2, n, drag = innerDrag),
-            )
-            Spacer(Modifier.height(22.dp))
-            Row(
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = if (hasCanvas) Arrangement.Start else Arrangement.Center,
-                modifier = Modifier.lineMotion(anim, 3, n, drag = innerDrag),
-            ) {
-                OdometerText(
-                    text = "${song.plays}",
-                    style = recapBold(54f),
-                    progress = { stagger(anim.enter.value, 3, n) },
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    text = "$playsLabel!",
-                    style = recapBold(24f),
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
+        val highlightText = when {
+            song.peakDayPlays > 1 -> stringResource(R.string.rc_story_countdown_peak_day, song.peakDayPlays)
+            song.peakMonth != null -> {
+                val monthName = Month.of(song.peakMonth.coerceIn(1, 12))
+                    .getDisplayName(TextStyle.FULL, Locale.getDefault())
+                stringResource(R.string.rc_story_countdown_peak_month, monthName)
             }
-            val highlightText = when {
-                song.peakDayPlays > 1 -> stringResource(R.string.rc_story_countdown_peak_day, song.peakDayPlays)
-                song.peakMonth != null -> {
-                    val monthName = Month.of(song.peakMonth.coerceIn(1, 12))
-                        .getDisplayName(TextStyle.FULL, Locale.getDefault())
-                    stringResource(R.string.rc_story_countdown_peak_month, monthName)
-                }
-                else -> null
-            }
-            if (highlightText != null) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = highlightText,
-                    style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.74f)),
-                    textAlign = textAlign,
-                    modifier = Modifier.lineMotion(anim, 3, n, drag = innerDrag),
-                )
-            }
+            else -> null
         }
 
         if (hasCanvas) {
@@ -407,57 +399,116 @@ internal fun SongCountdownPage(
                 Text(
                     text = stringResource(R.string.rc_story_countdown_rank, rank),
                     style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.78f)),
-                    textAlign = textAlign,
+                    textAlign = TextAlign.Start,
                     modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
                 )
                 Spacer(Modifier.height(202.dp))
-                detailsBlock()
+                BasicText(
+                    text = song.title,
+                    style = recapBold(40f, lineHeight = 44f, tracking = -1.6f).copy(textAlign = TextAlign.Start),
+                    maxLines = 2,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = 40.sp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .lineMotion(anim, 2, n, drag = drag),
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = song.artistName,
+                    style = recapBold(20f).copy(color = Color.White.copy(alpha = 0.76f)),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier.lineMotion(anim, 2, n, drag = drag),
+                )
+                Spacer(Modifier.height(22.dp))
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.Start,
+                    modifier = Modifier.lineMotion(anim, 3, n, drag = drag),
+                ) {
+                    OdometerText(
+                        text = "${song.plays}",
+                        style = recapBold(54f),
+                        progress = { stagger(anim.enter.value, 3, n) },
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        text = "$playsLabel!",
+                        style = recapBold(24f),
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                }
+                if (highlightText != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = highlightText,
+                        style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.74f)),
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.lineMotion(anim, 3, n, drag = drag),
+                    )
+                }
             }
         } else {
             val topInsetDp = with(LocalDensity.current) { (geo.top + geo.dp(88f)).toDp() }
-            BoxWithConstraints(
-                contentAlignment = Alignment.Center,
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = topInsetDp, bottom = bottomInsetDp + 12.dp, start = 36.dp, end = 36.dp),
+                    .padding(top = topInsetDp, bottom = bottomInsetDp + 16.dp, start = 36.dp, end = 36.dp),
             ) {
-                val coverSize = minOf(
-                    (maxWidth * 0.64f).coerceIn(180.dp, 280.dp),
-                    (maxHeight * 0.38f).coerceIn(160.dp, 280.dp),
+                Text(
+                    text = stringResource(R.string.rc_story_countdown_rank, rank),
+                    style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.78f)),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
                 )
-                Column(
+                Spacer(Modifier.height(16.dp))
+                RecapSpotlightCard(
+                    coverUrl = song.thumbnailUrl,
+                    title = song.title,
+                    subtitle = song.artistName,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .graphicsLayer { translationX = drag() },
+                    coverModifier = Modifier.lineMotion(anim, 1, n),
+                    titleModifier = Modifier.lineMotion(anim, 2, n),
+                    subtitleModifier = Modifier.lineMotion(anim, 2, n),
+                    titleAlignment = TextAlign.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        text = stringResource(R.string.rc_story_countdown_rank, rank),
-                        style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.78f)),
-                        textAlign = textAlign,
-                        modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .graphicsLayer { translationX = drag() }
-                            .clip(RoundedCornerShape(26.dp))
-                            .background(Color.Black.copy(alpha = 0.34f))
-                            .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(26.dp))
-                            .padding(horizontal = 20.dp, vertical = 20.dp),
-                    ) {
-                        Picture(
-                            url = song.thumbnailUrl,
-                            size = 544,
-                            shape = RoundedCornerShape(22.dp),
-                            modifier = Modifier
-                                .size(coverSize)
-                                .lineMotion(anim, 1, n, drag = innerDrag),
-                        )
-                        Spacer(Modifier.height(18.dp))
-                        detailsBlock()
-                    }
-                }
+                    footer = {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.lineMotion(anim, 3, n),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.Bottom,
+                                horizontalArrangement = Arrangement.Center,
+                            ) {
+                                OdometerText(
+                                    text = "${song.plays}",
+                                    style = recapBold(44f),
+                                    progress = { stagger(anim.enter.value, 3, n) },
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Text(
+                                    text = "$playsLabel!",
+                                    style = recapBold(20f),
+                                    modifier = Modifier.padding(bottom = 6.dp),
+                                )
+                            }
+                            if (highlightText != null) {
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    text = highlightText,
+                                    style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.74f)),
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+                        }
+                    },
+                )
             }
         }
     }
@@ -534,69 +585,34 @@ internal fun AlbumsDeckPage(
                     .lineMotion(anim, 1, n, enterFromDp = 60f, drag = drag),
             ) { idx ->
                 val album = albums[idx]
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(26.dp))
-                        .background(Color.Black.copy(alpha = 0.34f))
-                        .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(26.dp))
-                        .padding(20.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = "#${idx + 1}",
-                            style = MonoHint.copy(fontSize = 14.sp, color = Color.White.copy(alpha = 0.75f)),
-                        )
-                        Text(
-                            text = formatHoursMinutes(album.playTimeMs),
-                            style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.72f)),
-                        )
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    BoxWithConstraints(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                    ) {
-                        val coverModifier = if (maxWidth <= maxHeight) {
-                            Modifier.fillMaxWidth().aspectRatio(1f)
-                        } else {
-                            Modifier.size(maxHeight)
+                RecapSpotlightCard(
+                    coverUrl = album.thumbnailUrl,
+                    title = album.title,
+                    subtitle = album.artistName,
+                    modifier = Modifier.fillMaxSize(),
+                    header = {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "#${idx + 1}",
+                                style = MonoHint.copy(fontSize = 14.sp, color = Color.White.copy(alpha = 0.75f)),
+                            )
+                            Text(
+                                text = formatHoursMinutes(album.playTimeMs),
+                                style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.72f)),
+                            )
                         }
-                        Picture(
-                            url = album.thumbnailUrl,
-                            size = 544,
-                            shape = RoundedCornerShape(20.dp),
-                            modifier = coverModifier,
+                    },
+                    footer = {
+                        Text(
+                            text = pluralStringResource(R.plurals.rc_story_plays, album.playCount, album.playCount),
+                            style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.64f)),
                         )
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    Text(
-                        text = album.title,
-                        style = recapBold(26f, lineHeight = 29f),
-                        minLines = 2,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = album.artistName,
-                        style = recapBold(16f).copy(color = Color.White.copy(alpha = 0.72f)),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = pluralStringResource(R.plurals.rc_story_plays, album.playCount, album.playCount),
-                        style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.64f)),
-                    )
-                }
+                    },
+                )
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Row(

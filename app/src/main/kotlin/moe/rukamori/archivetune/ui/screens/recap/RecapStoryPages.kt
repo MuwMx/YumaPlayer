@@ -1152,78 +1152,52 @@ private fun RepeatPage(
     val geo = s.geo
     val anim = s.pages[P_REPEAT]
     val drag = { s.dragX }
-    val innerDrag = { 0f }
     val n = 4
     val topInsetDp = with(LocalDensity.current) { (geo.top + geo.dp(88f)).toDp() }
 
-    BoxWithConstraints(
+    Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxSize()
             .padding(top = topInsetDp, bottom = bottomInsetDp + 16.dp, start = 36.dp, end = 36.dp)
             .slideAway { anim.exit.value },
     ) {
-        val coverSize = minOf(
-            (maxWidth * 0.72f).coerceIn(200.dp, 300.dp),
-            (maxHeight * 0.44f).coerceIn(170.dp, 300.dp),
-        )
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
+        RecapSpotlightCard(
+            coverUrl = repeat.song.thumbnailUrl,
+            title = repeat.song.title,
+            subtitle = repeat.song.artistName,
             modifier = Modifier
-                .fillMaxWidth()
-                .graphicsLayer { translationX = drag() }
-                .clip(RoundedCornerShape(26.dp))
-                .background(Color.Black.copy(alpha = 0.34f))
-                .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(26.dp))
-                .padding(20.dp),
-        ) {
-            Text(
-                stringResource(R.string.rc_story_repeat_label),
-                style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.72f)),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.lineMotion(anim, 0, n, exitToDp = 0f, drag = innerDrag),
-            )
-            Spacer(Modifier.height(18.dp))
-            Picture(
-                url = repeat.song.thumbnailUrl,
-                size = 544,
-                shape = RoundedCornerShape(20.dp),
-                modifier = Modifier
-                    .size(coverSize)
-                    .lineMotion(anim, 1, n, exitToDp = 0f, drag = innerDrag),
-            )
-            Spacer(Modifier.height(18.dp))
-            BasicText(
-                text = repeat.song.title,
-                style = recapBold(34f, lineHeight = 38f, tracking = -1.3f).copy(textAlign = TextAlign.Center),
-                maxLines = 2,
-                autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 34.sp),
-                modifier = Modifier.fillMaxWidth().lineMotion(anim, 2, n, exitToDp = 0f, drag = innerDrag),
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                repeat.song.artistName,
-                style = recapBold(18f).copy(color = Color.White.copy(alpha = 0.72f)),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.lineMotion(anim, 2, n, exitToDp = 0f, drag = innerDrag),
-            )
-            Spacer(Modifier.height(18.dp))
-            Row(
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.lineMotion(anim, 3, n, exitToDp = 0f, drag = innerDrag),
-            ) {
-                OdometerText("${repeat.plays}", recapBold(50f), progress = { stagger(anim.enter.value, 3, n) })
-                Spacer(Modifier.width(10.dp))
+                .fillMaxSize()
+                .graphicsLayer { translationX = drag() },
+            coverModifier = Modifier.lineMotion(anim, 1, n, exitToDp = 0f),
+            titleModifier = Modifier.lineMotion(anim, 2, n, exitToDp = 0f),
+            subtitleModifier = Modifier.lineMotion(anim, 2, n, exitToDp = 0f),
+            titleAlignment = TextAlign.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            header = {
                 Text(
-                    stringResource(R.string.rc_story_repeat_plays_on, DateLong.format(repeat.date)),
-                    style = recapBold(17f, lineHeight = 21f).copy(color = Color.White.copy(alpha = 0.8f)),
-                    modifier = Modifier.padding(bottom = 8.dp),
+                    stringResource(R.string.rc_story_repeat_label),
+                    style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.72f)),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.lineMotion(anim, 0, n, exitToDp = 0f),
                 )
-            }
-        }
+            },
+            footer = {
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.lineMotion(anim, 3, n, exitToDp = 0f),
+                ) {
+                    OdometerText("${repeat.plays}", recapBold(44f), progress = { stagger(anim.enter.value, 3, n) })
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        stringResource(R.string.rc_story_repeat_plays_on, DateLong.format(repeat.date)),
+                        style = recapBold(16f, lineHeight = 20f).copy(color = Color.White.copy(alpha = 0.8f)),
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
+                }
+            },
+        )
     }
 }
 
