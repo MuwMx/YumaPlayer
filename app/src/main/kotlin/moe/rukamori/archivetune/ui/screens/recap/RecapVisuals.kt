@@ -629,10 +629,15 @@ internal suspend fun shareRecapGraphicsLayer(
     graphicsLayer: GraphicsLayer,
     year: Int,
 ) {
-    val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
+    val rawBitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
+    val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && rawBitmap.config == Bitmap.Config.HARDWARE) {
+        rawBitmap.copy(Bitmap.Config.ARGB_8888, false)
+    } else {
+        rawBitmap
+    }
     val uri = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "images").apply { mkdirs() }
-        val file = File(dir, "yuma_recap_$year.png")
+        val file = File(dir, "yuma_recap_${year}_${System.currentTimeMillis()}.png")
         FileOutputStream(file).use { out ->
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
         }
@@ -644,6 +649,9 @@ internal suspend fun shareRecapGraphicsLayer(
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(Intent.createChooser(intent, null))
+        val chooser = Intent.createChooser(intent, null).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(chooser)
     }
 }

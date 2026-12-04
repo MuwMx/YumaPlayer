@@ -35,7 +35,7 @@
     <string name="rc_story_there_you_go">There you go</string>
     <string name="rc_story_thats_your">That\'s your\n%1$s recap!</string>
     <string name="rc_story_tap_finish">TAP TO FINISH</string>
-    <string name="rc_story_nav_cue">Tap or swipe →</string>
+    <string name="rc_story_nav_cue">Tap or swipe</string>
     <string name="rc_story_share">Share</string>
 
     <string name="rc_story_rhythm_peak_month">Your peak month was</string>
@@ -49,7 +49,7 @@
     <string name="rc_story_habits_longest_session">Longest session: %1$s</string>
 
     <string name="rc_story_repeat_label">ON REPEAT</string>
-    <string name="rc_story_repeat_plays_on">%1$d plays on %2$s</string>
+    <string name="rc_story_repeat_plays_on">plays on %1$s</string>
 
     <string name="rc_story_discoveries_title">new tracks discovered</string>
     <string name="rc_story_discoveries_time">%1$s spent exploring</string>

@@ -32,6 +32,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -243,7 +244,7 @@ internal class StoryGeometry(val width: Float, val height: Float, val top: Float
         P_WEEKDAY -> slot(dp(33f), top + dp(91f), dp(85f))
         P_RHYTHM -> slot(dp(33f), top + dp(91f), dp(76f))
         P_HABITS -> slot(dp(33f), top + dp(91f), dp(76f))
-        else -> slot(inset, top + dp(31f), dp(36f))
+        else -> floatArrayOf(width / 2f, top + dp(44f), dp(36f))
     }
 
     private fun slot(left: Float, top: Float, d: Float) = floatArrayOf(left + d / 2f, top + d / 2f, d)
@@ -270,7 +271,6 @@ internal class StoryState(val geo: StoryGeometry, startCard: Rect) {
     val paletteMix = Animatable(1f)
 
     val text = GiantTextState("YUMA", half = 4, filledRows = 0..0).also { it.color = { textColor() } }
-    val logoSide = Animatable(0f)
 
     val cardX = Animatable(startCard.left)
     val cardY = Animatable(startCard.top)
@@ -291,6 +291,8 @@ internal class StoryState(val geo: StoryGeometry, startCard: Rect) {
     var page by mutableIntStateOf(-1)
     var swipeOpen by mutableStateOf(false)
     var dragX by mutableFloatStateOf(0f)
+    var isPaused by mutableStateOf(false)
+    var stepProgress by mutableFloatStateOf(0f)
 
     // artists
     val spin = Animatable(-2.6f)
@@ -328,7 +330,7 @@ internal class StoryState(val geo: StoryGeometry, startCard: Rect) {
     )
 }
 
-internal enum class StoryGesture { SwipeLeft, SwipeDown, Tap }
+internal enum class StoryGesture { TapRight, TapLeft, SwipeLeft, SwipeRight, SwipeDown }
 
 // a page has been up at least this long before a tap moves the story on
 private const val MinPageMillis = 350L
@@ -499,7 +501,8 @@ private fun RecapStory(
         }
 
         LaunchedEffect(director) {
-            val script = launch { director.run(onCovered = { currentOnCovered() }) }
+            var aborted = false
+            val script = launch { aborted = director.run(onCovered = { currentOnCovered() }) }
             val exit = launch {
                 // back only counts once the page underneath has been put away
                 while (true) {
@@ -510,7 +513,7 @@ private fun RecapStory(
             }
             script.join()
             exit.cancel()
-            if (script.isCancelled) director.abortToPage() else director.returnToPage()
+            if (script.isCancelled || aborted) director.abortToPage() else director.returnToPage()
             currentOnReturned()
             // the page draws its card on its next frame; leave ours over it until then
             withFrameNanos { }
@@ -539,6 +542,7 @@ private fun RecapStory(
                             val horizontal = abs(total.x) > abs(total.y)
                             when {
                                 horizontal && total.x < -swipeThreshold -> gestures.trySend(StoryGesture.SwipeLeft)
+                                horizontal && total.x > swipeThreshold -> gestures.trySend(StoryGesture.SwipeRight)
                                 !horizontal && total.y > swipeThreshold -> gestures.trySend(StoryGesture.SwipeDown)
                             }
                             scope.launch { animateDragBack(s) }
@@ -548,12 +552,34 @@ private fun RecapStory(
                         change.consume()
                         total += amount
                         if (s.swipeOpen && abs(total.x) > abs(total.y)) {
-                            // the page leans after the finger, with resistance, only towards "next"
-                            s.dragX = (total.x * 0.28f).coerceIn(-geo.dp(70f), geo.dp(14f))
+                            s.dragX = (total.x * 0.28f).coerceIn(-geo.dp(70f), geo.dp(70f))
                         }
                     }
                 }
-                .pointerInput(s) { detectTapGestures(onTap = { gestures.trySend(StoryGesture.Tap) }) },
+                .pointerInput(s) {
+                    var wasLongPress = false
+                    detectTapGestures(
+                        onPress = {
+                            wasLongPress = false
+                            val holdJob = scope.launch {
+                                delay(220L)
+                                wasLongPress = true
+                                s.isPaused = true
+                            }
+                            try {
+                                tryAwaitRelease()
+                            } finally {
+                                holdJob.cancel()
+                                if (s.isPaused) s.isPaused = false
+                            }
+                        },
+                        onTap = { offset ->
+                            if (wasLongPress) return@detectTapGestures
+                            val isLeft = offset.x < size.width * 0.30f
+                            gestures.trySend(if (isLeft) StoryGesture.TapLeft else StoryGesture.TapRight)
+                        },
+                    )
+                },
         ) {
             // the scene, clipped to the band on the way in and to the header on the way out
             Box(
@@ -620,10 +646,16 @@ private fun RecapStory(
 
                 StoryPages(s, data, time)
 
-                StoryLogo(s)
+                StoryLogo(s, modifier = Modifier.align(Alignment.BottomStart))
                 StoryAvatar(s, data)
                 StoryCard(s, data, payload, caption, time, cardWidth = startCard.width)
                 StoryProgressBars(s, data)
+                StoryTopControls(
+                    s = s,
+                    snippet = snippet,
+                    onClose = { exitRequests.trySend(Unit) },
+                    modifier = Modifier.align(Alignment.TopEnd),
+                )
                 StoryNavCue(s, modifier = Modifier.align(Alignment.BottomCenter))
             }
         }
@@ -649,7 +681,65 @@ private fun StoryProgressBars(s: StoryState, data: RecapStoryData) {
                     .weight(1f)
                     .height(2.5.dp)
                     .clip(CircleShape)
-                    .background(if (i <= currentStep) Color.White else Color.White.copy(alpha = 0.25f)),
+                    .drawBehind {
+                        drawRect(Color.White.copy(alpha = 0.25f))
+                        val fill = when {
+                            i < currentStep -> 1f
+                            i == currentStep -> s.stepProgress.coerceIn(0f, 1f)
+                            else -> 0f
+                        }
+                        if (fill > 0f) {
+                            drawRect(Color.White, size = Size(size.width * fill, size.height))
+                        }
+                    },
+            )
+        }
+    }
+}
+
+@Composable
+private fun StoryTopControls(
+    s: StoryState,
+    snippet: RecapSnippetPlayer,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .statusBarsPadding()
+            .padding(top = 24.dp, end = 16.dp)
+            .graphicsLayer { alpha = (1f - s.toHeader.value).coerceIn(0f, 1f) },
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.14f))
+                .clickable { snippet.setMuted(!snippet.isMuted) },
+        ) {
+            Icon(
+                painter = painterResource(if (snippet.isMuted) R.drawable.volume_off else R.drawable.volume_up),
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.14f))
+                .clickable(onClick = onClose),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.close),
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(18.dp),
             )
         }
     }
@@ -666,14 +756,25 @@ private fun StoryNavCue(s: StoryState, modifier: Modifier = Modifier) {
         label = "recapNavCue",
     )
     if (alpha > 0.01f) {
-        Text(
-            text = stringResource(R.string.rc_story_nav_cue),
-            style = recapBold(12f, tracking = 0.2f).copy(color = Color.White),
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
             modifier = modifier
                 .navigationBarsPadding()
                 .padding(bottom = 14.dp)
                 .graphicsLayer { this.alpha = alpha },
-        )
+        ) {
+            Text(
+                text = stringResource(R.string.rc_story_nav_cue),
+                style = recapBold(12f, tracking = 0.2f).copy(color = Color.White),
+            )
+            Icon(
+                painter = painterResource(R.drawable.ic_arrow_right),
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(15.dp),
+            )
+        }
     }
 }
 
@@ -686,22 +787,18 @@ private suspend fun animateDragBack(s: StoryState) {
 // Persistent elements
 
 @Composable
-private fun StoryLogo(s: StoryState) {
-    val geo = s.geo
+private fun StoryLogo(s: StoryState, modifier: Modifier = Modifier) {
     Icon(
         painter = painterResource(R.drawable.small_icon),
         contentDescription = null,
-        tint = Color.White,
-        modifier = Modifier
-            .requiredSize(31.dp, 34.dp)
+        tint = Color.White.copy(alpha = 0.45f),
+        modifier = modifier
+            .navigationBarsPadding()
+            .padding(start = 24.dp, bottom = 14.dp)
+            .size(22.dp, 24.dp)
             .graphicsLayer {
-                transformOrigin = TransformOrigin(0f, 0f)
-                val left = geo.inset
-                val right = geo.width - geo.inset - 31.dp.toPx()
-                translationX = lerpF(left, right, s.logoSide.value)
-                translationY = geo.top + 32.dp.toPx()
-            }
-            .layoutAtOrigin(),
+                alpha = (1f - s.toHeader.value).coerceIn(0f, 1f)
+            },
     )
 }
 
@@ -823,73 +920,226 @@ internal class StoryDirector(
     /** The card's spot on the last page: where the header card is, a little lower. */
     private val endCardTop get() = geo.top + geo.dp(175f)
 
-    suspend fun run(onCovered: () -> Unit) {
+    private enum class StepAction { Next, Prev, Close }
+
+    suspend fun run(onCovered: () -> Unit): Boolean {
         intro(onCovered)
+        val initialSongId = data.heroSong?.id ?: data.stats.topSongs.firstOrNull()?.id
+        initialSongId?.let { snippet.play(it, fadeInMs = 1600L) }
         hey()
-        journey()
-        awaitNext()
-        month()
-        // the percentage reads on its own: a second after it has settled, the story moves on
-        awaitNextOrAfter(1000)
-        weekday()
-        awaitNext()
-        rhythm()
-        awaitNext()
-        val preArtistPage = if (data.stats.habits != null) {
-            habits()
-            awaitNext()
-            P_HABITS
-        } else {
-            P_RHYTHM
+        var index = 0
+        var prevRenderedPage = P_HEY
+        var goingBack = false
+        while (index in data.activeSteps.indices) {
+            val targetPage = data.activeSteps[index]
+            syncAudioForPage(targetPage)
+            s.stepProgress = 0f
+            var action: StepAction
+            coroutineScope {
+                val enterJob = launch { enterStep(targetPage, prevRenderedPage, goingBack) }
+                action = awaitStepAction(index, targetPage)
+                enterJob.cancel()
+            }
+            prevRenderedPage = targetPage
+            when (action) {
+                StepAction.Next -> {
+                    if (index < data.activeSteps.lastIndex) {
+                        goingBack = false
+                        index++
+                    } else {
+                        return false
+                    }
+                }
+                StepAction.Prev -> {
+                    if (index > 0) {
+                        goingBack = true
+                        index--
+                    }
+                }
+                StepAction.Close -> return true
+            }
         }
-        if (data.heroArtist != null) {
-            artists(preArtistPage)
-            awaitNext()
-            songsFromArtist()
-        } else {
-            songsFromWeekday(preArtistPage)
-        }
-        melody()
-        awaitNext()
-        var preReceiptPage = P_SONG
-        if (data.stats.repeat != null) {
-            repeatPage(preReceiptPage)
-            awaitNext()
-            preReceiptPage = P_REPEAT
-        }
-        if (data.stats.newSongCount > 0) {
-            discoveries(preReceiptPage)
-            awaitNext()
-            preReceiptPage = P_DISCOVERIES
-        }
-        receipt(preReceiptPage)
-        awaitNext()
-        end()
-        awaitGesture(StoryGesture.Tap, StoryGesture.SwipeDown)
+        return false
     }
 
-    private suspend fun awaitNext() = awaitGesture(StoryGesture.Tap, StoryGesture.SwipeLeft)
-
-    /** A tap or swipe moves on at once; with none, the story moves on by itself after [ms]. */
-    private suspend fun awaitNextOrAfter(ms: Long) {
-        withTimeoutOrNull(ms) { awaitNext() }
+    private fun syncAudioForPage(page: Int) {
+        val songId = when (page) {
+            P_ARTISTS, P_ARTIST -> data.heroArtist?.topSong?.id ?: data.heroSong?.id
+            P_REPEAT -> data.stats.repeat?.song?.id ?: data.heroSong?.id
+            else -> data.heroSong?.id ?: data.stats.topSongs.firstOrNull()?.id
+        }
+        if (songId != null) {
+            snippet.play(songId, fadeInMs = 1400L)
+        }
     }
 
-    private suspend fun awaitGesture(vararg kinds: StoryGesture) {
-        // taps made while the page was still coming in don't count
-        while (gestures.tryReceive().isSuccess) Unit
-        s.swipeOpen = StoryGesture.SwipeLeft in kinds
+    private fun stepDurationMs(page: Int): Long = when (page) {
+        P_MONTH -> 3500L
+        P_ARTIST -> 8500L
+        P_SONG -> 9500L
+        P_END -> 1200L
+        else -> 6500L
+    }
+
+    private suspend fun awaitStepAction(stepIndex: Int, stepPage: Int): StepAction {
+        while (gestures.tryReceive().isSuccess) {}
+        s.swipeOpen = stepPage != P_END
         val openedAt = SystemClock.uptimeMillis()
+        val durationMs = stepDurationMs(stepPage)
+        val isLast = stepIndex >= data.activeSteps.lastIndex
+        var action: StepAction? = null
         try {
-            while (true) {
-                val gesture = gestures.receive()
-                // nor does the second half of a double tap landing just as the page settled
-                if (gesture in kinds && SystemClock.uptimeMillis() - openedAt >= MinPageMillis) break
+            coroutineScope {
+                val timerJob = launch {
+                    var elapsed = 0L
+                    var lastFrame = SystemClock.uptimeMillis()
+                    while (elapsed < durationMs) {
+                        delay(16L)
+                        val now = SystemClock.uptimeMillis()
+                        if (!s.isPaused) {
+                            elapsed += (now - lastFrame).coerceAtMost(100L)
+                            s.stepProgress = (elapsed.toFloat() / durationMs).coerceIn(0f, 1f)
+                        }
+                        lastFrame = now
+                    }
+                    if (!isLast) {
+                        action = StepAction.Next
+                        gestures.trySend(StoryGesture.TapRight)
+                    }
+                }
+                while (action == null) {
+                    val gesture = gestures.receive()
+                    if (action != null) break
+                    if (SystemClock.uptimeMillis() - openedAt < MinPageMillis) continue
+                    action = when (gesture) {
+                        StoryGesture.TapRight, StoryGesture.SwipeLeft -> StepAction.Next
+                        StoryGesture.TapLeft, StoryGesture.SwipeRight ->
+                            if (stepIndex > 0) StepAction.Prev else null
+                        StoryGesture.SwipeDown -> StepAction.Close
+                    }
+                }
+                timerJob.cancel()
             }
         } finally {
             s.swipeOpen = false
         }
         haptic(HapticFeedbackType.SegmentTick)
+        return action ?: StepAction.Next
+    }
+
+    private suspend fun enterStep(targetPage: Int, prevPage: Int, goingBack: Boolean) {
+        for (i in 0 until StoryPageCount) {
+            if (i != targetPage && i != prevPage) {
+                s.pages[i].enter.snapTo(0f)
+                s.pages[i].exit.snapTo(0f)
+            }
+        }
+        s.pages[targetPage].enter.snapTo(0f)
+        s.pages[targetPage].exit.snapTo(0f)
+        if (!goingBack) {
+            when (targetPage) {
+                P_JOURNEY -> journey()
+                P_MONTH -> month()
+                P_WEEKDAY -> weekday()
+                P_RHYTHM -> rhythm()
+                P_HABITS -> habits()
+                P_ARTIST -> artists(prevPage)
+                P_SONG -> {
+                    if (prevPage == P_ARTIST) songsFromArtist() else songsFromWeekday(prevPage)
+                    melody()
+                }
+                P_REPEAT -> repeatPage(prevPage)
+                P_DISCOVERIES -> discoveries(prevPage)
+                P_RECEIPT -> receipt(prevPage)
+                P_END -> end()
+            }
+        } else {
+            enterStepBackward(targetPage, prevPage)
+        }
+    }
+
+    private suspend fun enterStepBackward(targetPage: Int, prevPage: Int) {
+        val targetIsMesh = targetPage >= P_ARTISTS
+        val prevIsMesh = prevPage >= P_ARTISTS
+        showPage(targetPage)
+        when (targetPage) {
+            P_ARTIST -> {
+                val n = data.artists.size.coerceAtLeast(1)
+                s.spin.snapTo(3f * n)
+                s.spinGlow.snapTo(1f)
+                s.heroArtist.snapTo(1f)
+                s.pages[P_ARTISTS].enter.snapTo(1f)
+                s.pages[P_ARTISTS].exit.snapTo(1f)
+                together(
+                    { s.pages[prevPage].exit.go(1f, 520, FastOutSlowInEasing) },
+                    { s.crossfadePalette(artistPalette, 700) },
+                    { s.pages[P_ARTIST].enter.go(1f, 1200, LinearEasing, delayMs = 150) },
+                )
+            }
+            P_SONG -> {
+                s.gridPick.snapTo(1f)
+                s.heroCover.snapTo(1f)
+                s.heroCoverUp.snapTo(1f)
+                s.pages[P_SONGS].enter.snapTo(1f)
+                s.pages[P_SONGS].exit.snapTo(1f)
+                s.pages[P_MELODY].enter.snapTo(0f)
+                s.pages[P_MELODY].exit.snapTo(1f)
+                together(
+                    { s.pages[prevPage].exit.go(1f, 520, FastOutSlowInEasing) },
+                    { s.crossfadePalette(songPalette, 700) },
+                    { s.pages[P_SONG].enter.go(1f, 1200, LinearEasing, delayMs = 150) },
+                )
+            }
+            else -> {
+                together(
+                    { s.pages[prevPage].exit.go(1f, 520, FastOutSlowInEasing) },
+                    {
+                        if (prevIsMesh && !targetIsMesh) {
+                            launch { s.mesh.go(0f, 700, FastOutSlowInEasing) }
+                            launch { s.dots.go(1f, 700) }
+                            launch { s.text.alpha.go(1f, 700) }
+                            launch { s.avRingAlpha.go(1f, 500) }
+                        }
+                        if (prevPage == P_END && targetPage != P_END) {
+                            launch { s.text.alpha.go(0f, 500) }
+                            launch { s.avAlpha.go(1f, 500) }
+                        }
+                    },
+                    { s.avatarTo(targetPage, 700) },
+                    { restoreTextPlaneFor(targetPage) },
+                    { s.pages[targetPage].enter.go(1f, 1200, LinearEasing, delayMs = 150) },
+                )
+            }
+        }
+    }
+
+    private suspend fun restoreTextPlaneFor(page: Int) {
+        when (page) {
+            P_JOURNEY -> together(
+                { s.text.offsetY.go(-geo.dp(46f), 700) },
+                {
+                    for (i in -4..-2) launch { s.text.row(i).slideIn("YUMA", 650) }
+                    for (i in -1..4) launch { s.text.row(i).slideOut(500) }
+                },
+            )
+            P_MONTH -> together(
+                { s.text.offsetY.go(-geo.dp(46f), 700) },
+                {
+                    for (i in -4..-2) launch { s.text.row(i).slideOut(500) }
+                    launch { s.text.row(4).slideOut(500) }
+                    for (i in -1..3) launch { s.text.row(i).slideIn(data.monthName.uppercase(), 650) }
+                },
+            )
+            P_WEEKDAY, P_RHYTHM, P_HABITS -> {
+                val dayWord = java.time.DayOfWeek.of(data.favouriteDay + 1).displayName().uppercase()
+                together(
+                    { s.text.offsetY.go(0f, 700) },
+                    {
+                        for (i in -4..4) launch { s.text.row(i).slideIn(dayWord, 650) }
+                    },
+                )
+            }
+        }
     }
 
     private suspend fun showPage(page: Int) {
@@ -1018,7 +1268,6 @@ internal class StoryDirector(
                 s.crossfadePalette(artistPalette, 10)
                 s.mesh.go(1f, 1400, FastOutSlowInEasing)
             },
-            { s.logoSide.go(1f, 1000) },
             { s.avatarTo(P_ARTISTS, 1000) },
             { s.avRingAlpha.go(0f, 700) },
             { s.pages[P_ARTISTS].enter.go(1f, 1000, delayMs = 250) },
@@ -1040,9 +1289,6 @@ internal class StoryDirector(
 
     private suspend fun songsFromArtist() {
         val sameTrack = data.heroArtist?.topSong?.id != null && data.heroArtist.topSong.id == data.heroSong?.id
-        if (!sameTrack) {
-            snippet.stop(900)
-        }
         showPage(P_SONGS)
         together(
             { s.pages[P_ARTIST].exit.go(1f, 650, FastOutSlowInEasing) },
@@ -1063,7 +1309,6 @@ internal class StoryDirector(
                 s.crossfadePalette(songPalette, 10)
                 s.mesh.go(1f, 1400, FastOutSlowInEasing)
             },
-            { s.logoSide.go(1f, 1000) },
             { s.avatarTo(P_ARTISTS, 1000) },
             { s.avRingAlpha.go(0f, 700) },
             { s.pages[P_SONGS].enter.go(1f, 1400, delayMs = 150) },
@@ -1114,7 +1359,6 @@ internal class StoryDirector(
     }
 
     private suspend fun receipt(prevPage: Int) {
-        snippet.stop(1400)
         showPage(P_RECEIPT)
         together(
             { s.pages[prevPage].exit.go(1f, 650, FastOutSlowInEasing) },
@@ -1130,7 +1374,6 @@ internal class StoryDirector(
         s.text.offsetY.snapTo(0f)
         together(
             { s.pages[P_RECEIPT].exit.go(1f, 700, EmphasizedAccelerate) },
-            { s.logoSide.go(0f, 900) },
             { s.avAlpha.go(0f, 500) },
             { s.text.alpha.go(0.9f, 1200, delayMs = 300) },
             {
@@ -1149,7 +1392,11 @@ internal class StoryDirector(
         snippet.stop(500)
         val row0 = s.text.row(0)
         together(
-            { s.pages[P_END].exit.go(1f, 520, FastOutSlowInEasing) },
+            {
+                s.page.takeIf { it in 0 until StoryPageCount }?.let {
+                    s.pages[it].exit.go(1f, 520, FastOutSlowInEasing)
+                }
+            },
             { s.mesh.go(0f, 950, FastOutSlowInEasing) },
             { s.toHeader.go(1f, 950, FastOutSlowInEasing) },
             { s.dots.go(1f, 950) },
@@ -1162,7 +1409,6 @@ internal class StoryDirector(
             { s.text.scale.go(1f, 1050, delayMs = 150) },
             { s.text.centerX.go(GiantTextState.PageColumnCenterX, 1050, delayMs = 150) },
             { s.text.offsetY.go(0f, 1050, delayMs = 150) },
-            { s.logoSide.go(0f, 700) },
             { s.avAlpha.go(0f, 300) },
             { s.cardAlpha.go(1f, 300) },
             { s.cardX.go(headerCard.left, 1000, delayMs = 120) },

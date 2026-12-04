@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -1120,7 +1121,7 @@ private fun RepeatPage(
             OdometerText("${repeat.plays}", recapBold(56f), progress = { stagger(anim.enter.value, 3, n) })
             Spacer(Modifier.width(10.dp))
             Text(
-                stringResource(R.string.rc_story_repeat_plays_on, repeat.plays, DateLong.format(repeat.date)),
+                stringResource(R.string.rc_story_repeat_plays_on, DateLong.format(repeat.date)),
                 style = recapBold(18f, lineHeight = 22f).copy(color = Color.White.copy(alpha = 0.8f)),
                 modifier = Modifier.padding(bottom = 8.dp),
             )
@@ -1272,31 +1273,16 @@ private fun ReceiptPage(
     val geo = s.geo
     val anim = s.pages[P_RECEIPT]
     val density = LocalDensity.current
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val receiptLayer = rememberGraphicsLayer()
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+    Text(
+        stringResource(R.string.rc_story_bill),
+        style = recapBold(30f),
         modifier = Modifier
             .fillMaxWidth()
             .at(0f, geo.top + geo.dp(82f))
             .padding(horizontal = 36.dp)
             .lineMotion(anim, 0, 2, riseDp = 20f, exitToDp = 0f),
-    ) {
-        Text(
-            stringResource(R.string.rc_story_bill),
-            style = recapBold(30f),
-        )
-        SharePillButton(
-            onClick = {
-                scope.launch {
-                    shareRecapGraphicsLayer(context, receiptLayer, data.stats.range.year)
-                }
-            },
-        )
-    }
+    )
     Box(
         modifier =
             Modifier
@@ -1309,18 +1295,12 @@ private fun ReceiptPage(
                 },
     ) {
         Box(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Box(
+            Receipt(
+                data = data,
                 modifier = Modifier
-                    .padding(start = 27.dp, end = 27.dp, top = 6.dp, bottom = 120.dp)
-                    .drawWithContent {
-                        receiptLayer.record {
-                            this@drawWithContent.drawContent()
-                        }
-                        drawLayer(receiptLayer)
-                    },
-            ) {
-                Receipt(data, Modifier.fillMaxWidth())
-            }
+                    .fillMaxWidth()
+                    .padding(start = 27.dp, end = 27.dp, top = 6.dp, bottom = 120.dp),
+            )
         }
     }
 }
@@ -1426,11 +1406,10 @@ private fun EndPage(
     data: RecapStoryData,
     time: RecapTime,
 ) {
-    val geo = s.geo
     val anim = s.pages[P_END]
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val pagerState = rememberPagerState(pageCount = { 3 })
+    val pagerState = rememberPagerState(initialPage = 1, pageCount = { 3 })
     val layer0 = rememberGraphicsLayer()
     val layer1 = rememberGraphicsLayer()
     val layer2 = rememberGraphicsLayer()
@@ -1440,7 +1419,8 @@ private fun EndPage(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
-            .at(0f, geo.top + geo.dp(66f))
+            .statusBarsPadding()
+            .padding(top = 58.dp)
             .navigationBarsPadding()
             .padding(bottom = 16.dp),
     ) {
@@ -1462,8 +1442,8 @@ private fun EndPage(
         Spacer(Modifier.height(14.dp))
         HorizontalPager(
             state = pagerState,
-            contentPadding = PaddingValues(horizontal = 28.dp),
-            pageSpacing = 14.dp,
+            contentPadding = PaddingValues(horizontal = 24.dp),
+            pageSpacing = 12.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)

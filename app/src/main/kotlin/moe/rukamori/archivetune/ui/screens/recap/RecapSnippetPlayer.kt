@@ -10,6 +10,9 @@ package moe.rukamori.archivetune.ui.screens.recap
 
 import android.content.Context
 import android.net.ConnectivityManager
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -31,16 +34,31 @@ internal class RecapSnippetPlayer(private val context: Context, private val scop
     private var player: ExoPlayer? = null
     private var playingId: String? = null
     private var job: Job? = null
+    private var fadeJob: Job? = null
     private var released = false
 
-    /** Starts [songId] from a mid-track highlight, fading in. Anything already playing fades out first. */
+    private val _isMuted = mutableStateOf(false)
+    val isMuted: Boolean get() = _isMuted.value
+
+    fun setMuted(muted: Boolean) {
+        if (_isMuted.value == muted) return
+        _isMuted.value = muted
+        val current = player ?: return
+        fadeJob?.cancel()
+        fadeJob = scope.launch {
+            fade(current, to = if (muted) 0f else 1f, durationMs = 220L)
+        }
+    }
+
+    /** Starts [songId] from a mid-track highlight, fading in. Anything already playing crossfades out. */
     fun play(songId: String, fadeInMs: Long = 1400L) {
         if (released || songId == playingId) return
         playingId = songId
         val previous = player
         player = null
         job?.cancel()
-        previous?.let { retire(it, 450L) }
+        fadeJob?.cancel()
+        previous?.let { retire(it, 900L) }
         job = scope.launch {
             val data = withContext(Dispatchers.IO) {
                 val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
@@ -86,7 +104,9 @@ internal class RecapSnippetPlayer(private val context: Context, private val scop
             withTimeoutOrNull(4_000L) {
                 while (!exo.isPlaying) delay(40L)
             } ?: return@launch
-            fade(exo, to = 1f, durationMs = fadeInMs)
+            if (!isMuted) {
+                fadeJob = scope.launch { fade(exo, to = 1f, durationMs = fadeInMs) }
+            }
         }
     }
 
@@ -94,6 +114,7 @@ internal class RecapSnippetPlayer(private val context: Context, private val scop
     fun stop(fadeOutMs: Long = 900L) {
         playingId = null
         job?.cancel()
+        fadeJob?.cancel()
         val current = player ?: return
         player = null
         retire(current, fadeOutMs)
@@ -113,6 +134,7 @@ internal class RecapSnippetPlayer(private val context: Context, private val scop
     fun release() {
         released = true
         job?.cancel()
+        fadeJob?.cancel()
         player?.release()
         player = null
     }
