@@ -1164,8 +1164,8 @@ private fun RepeatPage(
             .slideAway { anim.exit.value },
     ) {
         val coverSize = minOf(
-            (maxWidth * 0.64f).coerceIn(180.dp, 280.dp),
-            (maxHeight * 0.38f).coerceIn(160.dp, 280.dp),
+            (maxWidth * 0.72f).coerceIn(200.dp, 300.dp),
+            (maxHeight * 0.44f).coerceIn(170.dp, 300.dp),
         )
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -1173,8 +1173,8 @@ private fun RepeatPage(
                 .fillMaxWidth()
                 .graphicsLayer { translationX = drag() }
                 .clip(RoundedCornerShape(26.dp))
-                .background(Color.White.copy(alpha = 0.08f))
-                .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(26.dp))
+                .background(Color.Black.copy(alpha = 0.34f))
+                .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(26.dp))
                 .padding(20.dp),
         ) {
             Text(

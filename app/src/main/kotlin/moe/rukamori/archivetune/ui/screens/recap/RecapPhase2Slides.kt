@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -101,8 +102,8 @@ internal fun FirstSongPage(
             .slideAway { anim.exit.value },
     ) {
         val coverSize = minOf(
-            (maxWidth * 0.64f).coerceIn(180.dp, 280.dp),
-            (maxHeight * 0.38f).coerceIn(160.dp, 280.dp),
+            (maxWidth * 0.72f).coerceIn(200.dp, 300.dp),
+            (maxHeight * 0.44f).coerceIn(170.dp, 300.dp),
         )
         Column(modifier = Modifier.fillMaxSize()) {
             Text(
@@ -129,8 +130,8 @@ internal fun FirstSongPage(
                         .fillMaxWidth()
                         .lineMotion(anim, 2, n, enterFromDp = 40f, drag = drag)
                         .clip(RoundedCornerShape(26.dp))
-                        .background(Color.White.copy(alpha = 0.08f))
-                        .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(26.dp))
+                        .background(Color.Black.copy(alpha = 0.34f))
+                        .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(26.dp))
                         .padding(20.dp),
                 ) {
                     Picture(
@@ -209,6 +210,12 @@ internal fun MinutesCascadePage(
             modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
         )
         Spacer(Modifier.height(10.dp))
+        val panBlurModifier = Modifier.graphicsLayer {
+            val e = easeOutCubic(stagger(anim.enter.value, 1, n))
+            val x = easeInCubic(stagger(anim.exit.value, 1, n, length = 0.7f))
+            val blurPx = ((1f - e) * 14f + x * 18f).coerceIn(0f, 18f)
+            renderEffect = if (blurPx > 0.6f) BlurEffectCache.get(blurPx) else null
+        }
         BasicText(
             text = displayMinutesText,
             style = recapBold(76f, lineHeight = 80f, tracking = -3f, weight = FontWeight.ExtraBold),
@@ -216,12 +223,15 @@ internal fun MinutesCascadePage(
             autoSize = TextAutoSize.StepBased(minFontSize = 38.sp, maxFontSize = 76.sp),
             modifier = Modifier
                 .fillMaxWidth()
-                .lineMotion(anim, 1, n, drag = drag),
+                .lineMotion(anim, 1, n, enterFromDp = 120f, exitToDp = -160f, riseDp = 8f, drag = drag)
+                .then(panBlurModifier),
         )
         Text(
             text = stringResource(R.string.rc_story_minutes_of_music),
             style = recapBold(24f, lineHeight = 28f).copy(color = Color.White.copy(alpha = 0.8f)),
-            modifier = Modifier.lineMotion(anim, 1, n, drag = drag),
+            modifier = Modifier
+                .lineMotion(anim, 1, n, enterFromDp = 120f, exitToDp = -160f, riseDp = 8f, drag = drag)
+                .then(panBlurModifier),
         )
         Spacer(Modifier.height(22.dp))
         Spacer(
@@ -432,8 +442,8 @@ internal fun SongCountdownPage(
                             .fillMaxWidth()
                             .graphicsLayer { translationX = drag() }
                             .clip(RoundedCornerShape(26.dp))
-                            .background(Color.White.copy(alpha = 0.08f))
-                            .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(26.dp))
+                            .background(Color.Black.copy(alpha = 0.34f))
+                            .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(26.dp))
                             .padding(horizontal = 20.dp, vertical = 20.dp),
                     ) {
                         Picture(
@@ -490,16 +500,12 @@ internal fun AlbumsDeckPage(
     }
 
     val topOffsetDp = with(LocalDensity.current) { (geo.top + geo.dp(82f)).toDp() }
-    BoxWithConstraints(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .padding(top = topOffsetDp, bottom = bottomInsetDp + 12.dp)
             .slideAway { anim.exit.value },
     ) {
-        val coverSize = minOf(
-            (maxWidth * 0.62f).coerceIn(180.dp, 250.dp),
-            (maxHeight * 0.40f).coerceIn(180.dp, 240.dp),
-        )
         Column(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.SpaceBetween,
@@ -552,18 +558,28 @@ internal fun AlbumsDeckPage(
                         )
                     }
                     Spacer(Modifier.height(14.dp))
-                    Picture(
-                        url = album.thumbnailUrl,
-                        size = 544,
-                        shape = RoundedCornerShape(20.dp),
+                    BoxWithConstraints(
+                        contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(coverSize)
-                            .align(Alignment.CenterHorizontally),
-                    )
-                    Spacer(Modifier.weight(1f))
+                            .fillMaxWidth()
+                            .weight(1f),
+                    ) {
+                        val coverModifier = if (maxWidth <= maxHeight) {
+                            Modifier.fillMaxWidth().aspectRatio(1f)
+                        } else {
+                            Modifier.size(maxHeight)
+                        }
+                        Picture(
+                            url = album.thumbnailUrl,
+                            size = 544,
+                            shape = RoundedCornerShape(20.dp),
+                            modifier = coverModifier,
+                        )
+                    }
+                    Spacer(Modifier.height(14.dp))
                     Text(
                         text = album.title,
-                        style = recapBold(24f, lineHeight = 27f),
+                        style = recapBold(26f, lineHeight = 29f),
                         minLines = 2,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -571,14 +587,14 @@ internal fun AlbumsDeckPage(
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = album.artistName,
-                        style = recapBold(15f).copy(color = Color.White.copy(alpha = 0.72f)),
+                        style = recapBold(16f).copy(color = Color.White.copy(alpha = 0.72f)),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
                         text = pluralStringResource(R.plurals.rc_story_plays, album.playCount, album.playCount),
-                        style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.64f)),
+                        style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.64f)),
                     )
                 }
             }

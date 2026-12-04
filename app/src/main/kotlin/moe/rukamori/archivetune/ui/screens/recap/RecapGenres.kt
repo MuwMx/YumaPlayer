@@ -39,12 +39,13 @@ internal object RecapGenres {
     fun keyOf(name: String): String = name.trim().lowercase(Locale.ROOT)
 
     /**
-     * Resolves primary genres for [artists] via the iTunes Search API using artist names only,
-     * caches results in memory, and aggregates listening time locally without touching Room.
+     * Resolves primary genres for [artists] via the iTunes Search API (artist lookup with
+     * top-track fallback), caches results in memory, and aggregates listening time locally
+     * without touching Room.
      */
     suspend fun shares(artists: List<RecapArtist>): List<GenreShare> = withContext(Dispatchers.IO) {
         if (artists.isEmpty()) return@withContext emptyList()
-        val known = lookUp(artists.map { it.name })
+        val known = lookUp(artists)
         val totals = LinkedHashMap<String, Long>()
         for (artist in artists) {
             val genre = known[keyOf(artist.name)] ?: continue
@@ -57,11 +58,11 @@ internal object RecapGenres {
             .map { GenreShare(it.key, it.value.toFloat() / sum, it.value) }
     }
 
-    private suspend fun lookUp(artistNames: List<String>): Map<String, String> = mutex.withLock {
+    private suspend fun lookUp(artists: List<RecapArtist>): Map<String, String> = mutex.withLock {
         val result = HashMap<String, String>()
         var asked = 0
-        for (rawName in artistNames) {
-            val key = keyOf(rawName)
+        for (artist in artists) {
+            val key = keyOf(artist.name)
             if (key.isEmpty()) continue
             val cached = artistGenres[key]
             if (cached != null) {
@@ -71,7 +72,7 @@ internal object RecapGenres {
             if (asked >= MaxLookupsPerCall) continue
             if (asked > 0) delay(220L)
             asked++
-            val fetched = itunesGenre(rawName)
+            val fetched = itunesGenre(artist.name, artist.topSong?.title)
             artistGenres[key] = fetched.orEmpty()
             if (!fetched.isNullOrBlank()) {
                 result[key] = fetched
@@ -80,28 +81,39 @@ internal object RecapGenres {
         result
     }
 
-    private fun itunesGenre(artistName: String): String? {
+    private suspend fun itunesGenre(artistName: String, topTrackTitle: String? = null): String? {
         val name = artistName.trim()
         val key = keyOf(name)
         if (key.isEmpty()) return null
         artistGenres[key]?.let { return it.ifEmpty { null } }
 
-        return runCatching {
-            val encoded = URLEncoder.encode(name, Charsets.UTF_8.name())
+        val encodedArtist = URLEncoder.encode(name, Charsets.UTF_8.name())
+        val artistUrl = "https://itunes.apple.com/search?term=$encodedArtist&media=music&entity=musicArtist&limit=5"
+        fetchItunesPrimaryGenre(artistUrl, name)?.let { return it }
+
+        val track = topTrackTitle?.trim().orEmpty()
+        if (track.isEmpty()) return null
+        delay(150L)
+        val encodedTrack = URLEncoder.encode("$name $track", Charsets.UTF_8.name())
+        val songUrl = "https://itunes.apple.com/search?term=$encodedTrack&media=music&entity=song&limit=5"
+        return fetchItunesPrimaryGenre(songUrl, name)
+    }
+
+    private fun fetchItunesPrimaryGenre(url: String, artistName: String): String? =
+        runCatching {
             val request = Request.Builder()
-                .url("https://itunes.apple.com/search?term=$encoded&media=music&entity=musicArtist&limit=5")
+                .url(url)
                 .header("User-Agent", "Mozilla/5.0")
                 .build()
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return@use null
                 val body = response.body.string()
                 val results = JSONObject(body).optJSONArray("results") ?: return@use null
-                val artists = (0 until results.length()).mapNotNull { results.optJSONObject(it) }
-                val match = artists.firstOrNull {
-                    it.optString("artistName").trim().equals(name, ignoreCase = true)
-                } ?: artists.firstOrNull()
+                val entries = (0 until results.length()).mapNotNull { results.optJSONObject(it) }
+                val match = entries.firstOrNull {
+                    it.optString("artistName").trim().equals(artistName, ignoreCase = true)
+                } ?: entries.firstOrNull()
                 match?.optString("primaryGenreName")?.takeIf { it.isNotBlank() }
             }
         }.getOrNull()
-    }
 }
