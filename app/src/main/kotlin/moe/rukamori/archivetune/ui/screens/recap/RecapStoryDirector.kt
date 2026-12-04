@@ -107,7 +107,7 @@ internal class StoryDirector(
         P_MONTH -> 3500L
         P_ARTIST -> 8500L
         P_GENRES -> 7000L
-        P_SONG -> 9500L
+        P_SONG -> 13500L
         P_SONG_3, P_SONG_2, P_SONG_1 -> 7500L
         P_ALBUMS -> 9000L
         P_END -> 1200L
@@ -507,7 +507,7 @@ internal class StoryDirector(
         together(
             { s.pages[prevPage].exit.go(1f, 650, FastOutSlowInEasing) },
             { if (s.mesh.value < 1f) s.mesh.go(1f, 900, FastOutSlowInEasing) },
-            { s.pages[P_GENRES].enter.go(1f, 1800, LinearEasing, delayMs = 180) },
+            { s.pages[P_GENRES].enter.go(1f, 2400, LinearEasing, delayMs = 180) },
         )
     }
 
@@ -558,7 +558,7 @@ internal class StoryDirector(
 
     // -- "Hear the melody.." holds, then becomes the top song's page -----------------------------
     private suspend fun melody() {
-        delay(3200.milliseconds)
+        delay(2400.milliseconds)
         showPage(P_SONG)
         together(
             { s.heroCoverUp.go(1f, 1000) },

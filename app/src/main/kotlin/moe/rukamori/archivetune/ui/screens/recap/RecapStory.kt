@@ -80,6 +80,8 @@ import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.ui.utils.resize
 import kotlin.math.abs
 import kotlin.math.max
+import androidx.compose.ui.MotionDurationScale
+import kotlinx.coroutines.withContext
 
 // ---------------------------------------------------------------------------------------------
 // The window
@@ -248,25 +250,30 @@ private fun RecapStory(
         }
 
         LaunchedEffect(director) {
-            var aborted = false
-            val script = launch { aborted = director.run(onCovered = { currentOnCovered() }) }
-            val exit = launch {
-                // back only counts once the page underneath has been put away
-                while (true) {
-                    exitRequests.receive()
-                    if (director.covered) break
-                }
-                script.cancel()
+            val normalSpeed = object : MotionDurationScale {
+                override val scaleFactor: Float = 1f
             }
-            script.join()
-            exit.cancel()
-            if (script.isCancelled || aborted) director.abortToPage() else director.returnToPage()
-            currentOnReturned()
-            // the page draws its card on its next frame; leave ours over it until then
-            withFrameNanos { }
-            withFrameNanos { }
-            s.backdrop.go(0f, 260, LinearEasing)
-            currentOnClosed()
+            withContext(normalSpeed) {
+                var aborted = false
+                val script = launch { aborted = director.run(onCovered = { currentOnCovered() }) }
+                val exit = launch {
+                    // back only counts once the page underneath has been put away
+                    while (true) {
+                        exitRequests.receive()
+                        if (director.covered) break
+                    }
+                    script.cancel()
+                }
+                script.join()
+                exit.cancel()
+                if (script.isCancelled || aborted) director.abortToPage() else director.returnToPage()
+                currentOnReturned()
+                // the page draws its card on its next frame; leave ours over it until then
+                withFrameNanos { }
+                withFrameNanos { }
+                s.backdrop.go(0f, 260, LinearEasing)
+                currentOnClosed()
+            }
         }
 
         val swipeThreshold = with(density) { 56.dp.toPx() }

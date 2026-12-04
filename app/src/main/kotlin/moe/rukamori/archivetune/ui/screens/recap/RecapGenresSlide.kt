@@ -142,15 +142,14 @@ internal fun GenresReelPage(
                         .graphicsLayer { translationX = drag() },
                 ) {
                     val cardSize = (maxWidth * 0.42f).coerceIn(104.dp, 152.dp)
-                    val stageHeight = cardSize + 24.dp
+                    val stageHeight = maxOf(cardSize + 24.dp, maxWidth * 0.58f)
                     val step = if (stackCovers.size > 1) (maxWidth - cardSize) / (stackCovers.size - 1) else 0.dp
                     val maxWidthPx = with(density) { maxWidth.toPx() }
                     val stageHeightPx = with(density) { stageHeight.toPx() }
                     val ringCenterX = maxWidthPx / 2f
                     val ringCenterY = stageHeightPx / 2f
-                    val minDimPx = minOf(maxWidthPx, stageHeightPx)
-                    val ringRadius = minDimPx * 0.40f
-                    val ringCoverDp = with(density) { (minDimPx * 0.34f).toDp() }
+                    val ringRadius = maxWidthPx * 0.31f
+                    val ringCoverDp = (maxWidth * 0.28f).coerceIn(82.dp, 114.dp)
                     val ringCoverPx = with(density) { ringCoverDp.toPx() }
 
                     Box(
