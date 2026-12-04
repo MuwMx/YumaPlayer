@@ -2,8 +2,6 @@
 
 package moe.rukamori.archivetune.ui.screens.recap
 
-import android.app.Activity
-import android.content.ContextWrapper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -11,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
@@ -18,7 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -31,13 +29,9 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -52,7 +46,6 @@ import moe.rukamori.archivetune.constants.SpotifyAccountNameKey
 import moe.rukamori.archivetune.home.HomeViewModel
 import moe.rukamori.archivetune.ui.main.LocalDatabase
 import moe.rukamori.archivetune.ui.player.resolveCanvasArtworkForPlayback
-import moe.rukamori.archivetune.ui.system.setStatusBarsHidden
 import moe.rukamori.archivetune.utils.rememberPreference
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -120,31 +113,6 @@ private fun RecapStoryLoader(
     showLoadingScrim: Boolean,
     onClose: () -> Unit,
 ) {
-    val view = LocalView.current
-    val window = remember(view) {
-        generateSequence(view.context) { (it as? ContextWrapper)?.baseContext }
-            .filterIsInstance<Activity>()
-            .firstOrNull()
-            ?.window
-    }
-    DisposableEffect(window) {
-        if (window != null) {
-            setStatusBarsHidden(window, true)
-        }
-        onDispose {
-            if (window != null) {
-                setStatusBarsHidden(window, false)
-            }
-        }
-    }
-    SideEffect {
-        if (window != null) {
-            WindowCompat.getInsetsController(window, window.decorView).apply {
-                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                hide(WindowInsetsCompat.Type.statusBars())
-            }
-        }
-    }
     val db = LocalDatabase.current
     val today = remember { LocalDate.now() }
     val range = remember(targetYear) { StatsRange(StatsRange.Kind.Year, targetYear) }
@@ -335,7 +303,10 @@ private fun RecapStoryLoader(
     val caption = remember(payload, cardNumber) { recapBarcodeCaption(payload, cardNumber) }
 
     val density = LocalDensity.current
-    val topInsetPx = WindowInsets.statusBars.getTop(density).toFloat()
+    val topInsetPx = maxOf(
+        WindowInsets.statusBars.getTop(density),
+        WindowInsets.displayCutout.getTop(density),
+    ).toFloat().coerceAtLeast(with(density) { 12.dp.toPx() })
     val anchors = remember(originBounds, avatarBounds, topInsetPx) {
         RecapAnchors(
             expandedCard = originBounds,

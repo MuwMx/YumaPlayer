@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -51,12 +50,27 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.ui.theme.AppFontFamily
+
+@Composable
+private fun storyTopSafeInset(): Dp {
+    val density = LocalDensity.current
+    val topInsetPx = maxOf(
+        WindowInsets.statusBars.getTop(density),
+        WindowInsets.displayCutout.getTop(density),
+    )
+    return if (topInsetPx > 0) {
+        with(density) { topInsetPx.toDp() }
+    } else {
+        12.dp
+    }
+}
 
 @Composable
 internal fun StoryProgressBars(s: StoryState, data: RecapStoryData) {
@@ -69,21 +83,12 @@ internal fun StoryProgressBars(s: StoryState, data: RecapStoryData) {
         delay(1500L)
         barAlpha.animateTo(0f, animationSpec = tween(durationMillis = 450))
     }
-    val density = LocalDensity.current
-    val topInsetPx = maxOf(
-        WindowInsets.statusBars.getTop(density),
-        WindowInsets.displayCutout.getTop(density),
-    )
-    val topPadding = if (topInsetPx > 0) {
-        with(density) { topInsetPx.toDp() } + 8.dp
-    } else {
-        12.dp
-    }
+    val topInsetDp = storyTopSafeInset()
     Row(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 20.dp, end = 20.dp, top = topPadding, bottom = 10.dp)
+            .padding(start = 20.dp, end = 20.dp, top = topInsetDp + 6.dp, bottom = 10.dp)
             .graphicsLayer { alpha = barAlpha.value * (1f - s.collapse.value).coerceIn(0f, 1f) },
     ) {
         for (i in 0 until total) {
@@ -115,12 +120,12 @@ internal fun StoryTopControls(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val topInsetDp = storyTopSafeInset()
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            .statusBarsPadding()
-            .padding(top = 24.dp, end = 16.dp)
+            .padding(top = topInsetDp + 22.dp, end = 16.dp)
             .graphicsLayer { alpha = (1f - s.collapse.value).coerceIn(0f, 1f) },
     ) {
         Box(
@@ -167,13 +172,13 @@ internal fun StoryNowPlayingPill(
     val resolvedSong = remember(data, songId) { resolveRecapSong(data, songId) }
     val isVisible by remember(s) { derivedStateOf { s.collapse.value <= 0.1f } }
     val activeSong = if (isVisible) resolvedSong else null
+    val topInsetDp = storyTopSafeInset()
 
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .fillMaxWidth()
-            .statusBarsPadding()
-            .padding(top = 24.dp, start = 70.dp, end = 104.dp)
+            .padding(top = topInsetDp + 22.dp, start = 70.dp, end = 104.dp)
             .height(34.dp)
             .graphicsLayer { alpha = (1f - s.collapse.value).coerceIn(0f, 1f) },
     ) {
@@ -327,8 +332,7 @@ private const val AvatarBaseDp = 160
 
 @Composable
 internal fun StoryAvatar(s: StoryState, data: RecapStoryData) {
-    val density = LocalDensity.current
-    val statusBarTopPx = WindowInsets.statusBars.getTop(density)
+    val topInsetDp = storyTopSafeInset()
     val isRestingTopBar by remember(s) {
         derivedStateOf {
             s.page != -1 &&
@@ -353,10 +357,9 @@ internal fun StoryAvatar(s: StoryState, data: RecapStoryData) {
             .layoutAtOrigin()
             .graphicsLayer {
                 val base = AvatarBaseDp.dp.toPx()
-                val topBase = if (statusBarTopPx > 0) statusBarTopPx.toFloat() else s.geo.top
                 val restD = 38.dp.toPx()
                 val restX = 20.dp.toPx() + restD / 2f
-                val restY = topBase + 41.dp.toPx()
+                val restY = (topInsetDp + 39.dp).toPx()
                 val w = (restBlend.value * (1f - s.collapse.value)).coerceIn(0f, 1f)
                 val x = lerpF(s.avX.value, restX, w)
                 val y = lerpF(s.avY.value, restY, w)

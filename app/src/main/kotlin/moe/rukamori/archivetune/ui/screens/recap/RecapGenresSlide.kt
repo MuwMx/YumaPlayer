@@ -79,7 +79,7 @@ internal fun GenresReelPage(
     }
     val stackCovers = remember(ringCovers) { ringCovers.take(4) }
     val topFive = remember(genres) { genres.take(5) }
-    val topOffsetDp = with(density) { (geo.top + geo.dp(82f)).toDp() }
+    val topOffsetDp = with(density) { (geo.top + geo.dp(74f)).toDp() }
 
     Box(
         modifier = Modifier

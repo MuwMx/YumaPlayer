@@ -61,6 +61,15 @@ internal class StoryDirector(
         while (index in data.activeSteps.indices) {
             val targetPage = data.activeSteps[index]
             syncAudioForPage(targetPage)
+            val upcomingIds = (1..2)
+                .mapNotNull { offset ->
+                    val upcomingPage = data.activeSteps.getOrNull(index + offset) ?: return@mapNotNull null
+                    if (upcomingPage == P_SONG) data.heroSong?.id else songIdForPage(upcomingPage)
+                }
+                .distinct()
+            if (upcomingIds.isNotEmpty()) {
+                snippet.prebuffer(upcomingIds)
+            }
             s.stepProgress = 0f
             var action: StepAction
             coroutineScope {
@@ -92,15 +101,15 @@ internal class StoryDirector(
         return false
     }
 
-    private fun syncAudioForPage(page: Int) {
-        if (page == P_SONG) return
+    private fun songIdForPage(page: Int): String? {
+        if (page == P_SONG) return null
         val slot0 = data.stats.backgroundRotationSongFor(0)?.id
         val slot1 = data.stats.backgroundRotationSongFor(1)?.id ?: slot0
         val act1Fallback = slot0 ?: data.heroSong?.id ?: data.stats.topSongs.firstOrNull()?.id
         val act2Fallback = slot1 ?: act1Fallback
-        val songId = when (page) {
-            P_HEY, P_JOURNEY, P_MINUTES_CASCADE, P_MONTH, P_WEEKDAY, P_RHYTHM, P_HABITS -> act1Fallback
-            P_FIRST_SONG -> data.stats.firstSong?.song?.id ?: act1Fallback
+        return when (page) {
+            P_HEY, P_JOURNEY, P_MINUTES_CASCADE -> act1Fallback
+            P_FIRST_SONG, P_MONTH, P_WEEKDAY, P_RHYTHM, P_HABITS -> data.stats.firstSong?.song?.id ?: act1Fallback
             P_ARTISTS, P_ARTIST -> data.heroArtist?.topSong?.id ?: act2Fallback
             P_SONG_3 -> data.songs.getOrNull(2)?.id ?: act2Fallback
             P_SONG_2 -> data.songs.getOrNull(1)?.id ?: act2Fallback
@@ -110,9 +119,11 @@ internal class StoryDirector(
             P_GENRES, P_DISCOVERIES -> act2Fallback
             else -> act2Fallback
         }
-        if (songId != null) {
-            snippet.play(songId, fadeInMs = 700L)
-        }
+    }
+
+    private fun syncAudioForPage(page: Int) {
+        val songId = songIdForPage(page) ?: return
+        snippet.play(songId, fadeInMs = 700L)
     }
 
     private fun stepDurationMs(page: Int): Long = when (page) {
@@ -272,6 +283,7 @@ internal class StoryDirector(
                 )
             }
             P_SONG -> {
+                data.heroSong?.let { snippet.play(it.id, fadeInMs = 700L) }
                 s.gridPick.snapTo(1f)
                 s.heroCover.snapTo(1f)
                 s.heroCoverUp.snapTo(1f)
@@ -590,11 +602,11 @@ internal class StoryDirector(
 
     private suspend fun pickTopSong(skipPlay: Boolean) {
         haptic(HapticFeedbackType.Confirm)
+        if (!skipPlay) {
+            data.heroSong?.let { snippet.play(it.id, fadeInMs = 800L) }
+        }
         s.gridPick.go(1f, 800)
         showPage(P_MELODY)
-        if (!skipPlay) {
-            data.heroSong?.let { snippet.play(it.id, fadeInMs = 2200) }
-        }
         together(
             { s.heroCover.go(1f, 1000) },
             { s.pages[P_SONGS].exit.go(1f, 600, FastOutSlowInEasing) },

@@ -88,6 +88,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
+import moe.rukamori.archivetune.ui.system.setStatusBarsHidden
 import moe.rukamori.archivetune.ui.utils.resize
 import kotlin.math.abs
 import kotlin.math.max
@@ -161,6 +162,7 @@ internal fun RecapStoryHost(
                     isAppearanceLightStatusBars = false
                     isAppearanceLightNavigationBars = false
                 }
+                setStatusBarsHidden(this, true)
             }
         }
 

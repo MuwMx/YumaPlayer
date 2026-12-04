@@ -70,7 +70,7 @@ internal fun AlbumsDeckPage(
         }
     }
 
-    val topOffsetDp = with(LocalDensity.current) { (geo.top + geo.dp(82f)).toDp() }
+    val topOffsetDp = with(LocalDensity.current) { (geo.top + geo.dp(74f)).toDp() }
     Box(
         modifier = Modifier
             .fillMaxSize()

@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -207,6 +206,7 @@ internal fun EndPage(
     s: StoryState,
     data: RecapStoryData,
 ) {
+    val geo = s.geo
     val anim = s.pages[P_END]
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -215,13 +215,13 @@ internal fun EndPage(
     val layer1 = rememberGraphicsLayer()
     val layer2 = rememberGraphicsLayer()
     val layers = remember(layer0, layer1, layer2) { listOf(layer0, layer1, layer2) }
+    val topOffsetDp = with(LocalDensity.current) { (geo.top + geo.dp(74f)).toDp() }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
-            .statusBarsPadding()
-            .padding(top = 52.dp)
+            .padding(top = topOffsetDp)
             .navigationBarsPadding()
             .padding(bottom = 14.dp),
     ) {
