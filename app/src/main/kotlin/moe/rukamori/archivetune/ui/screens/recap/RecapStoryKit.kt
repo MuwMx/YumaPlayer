@@ -218,12 +218,13 @@ internal fun SharePillButton(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
+    val contentColor = Color(0xFF141414)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 6.dp),
         modifier = modifier
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.16f))
+            .background(Color.White.copy(alpha = 0.92f))
             .clickable(onClick = onClick)
             .padding(
                 horizontal = if (compact) 12.dp else 16.dp,
@@ -233,12 +234,13 @@ internal fun SharePillButton(
         Icon(
             imageVector = Icons.Rounded.Share,
             contentDescription = null,
-            tint = Color.White,
+            tint = contentColor,
             modifier = Modifier.size(if (compact) 14.dp else 16.dp),
         )
         Text(
             text = stringResource(R.string.rc_story_share),
-            style = recapBold(if (compact) 13f else 14f, lineHeight = if (compact) 15f else 16f),
+            style = recapBold(if (compact) 13f else 14f, lineHeight = if (compact) 15f else 16f)
+                .copy(color = contentColor),
             maxLines = 1,
             softWrap = false,
         )

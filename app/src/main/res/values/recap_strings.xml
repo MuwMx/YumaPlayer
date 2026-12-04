@@ -59,6 +59,12 @@
     <string name="rc_story_card_top_songs">TOP SONGS</string>
     <string name="rc_story_card_total_minutes">%1$d min</string>
     <string name="rc_story_card_number_one">#1 TRACK · %1$s</string>
+    <string name="rc_story_card_top_moments">TOP MOMENTS</string>
+    <string name="rc_story_card_moment_artist">#1 ARTIST</string>
+    <string name="rc_story_card_moment_track">#1 TRACK</string>
+    <string name="rc_story_card_moment_album">#1 ALBUM</string>
+    <string name="rc_story_card_moment_genre">#1 GENRE</string>
+    <string name="rc_story_card_moment_empty">—</string>
 
     <string name="rc_story_top20_songs_cta">Top %1$d Songs</string>
     <string name="rc_story_top20_artists_cta">Top %1$d Artists</string>

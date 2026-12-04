@@ -511,17 +511,17 @@ private fun RecapStory(
                     s.sheetOpen = activeTop20Kind != null
                 }
 
-                Row(
-                    verticalAlignment = Alignment.Bottom,
+                Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth(),
                 ) {
                     StoryLogo(
                         s = s,
-                        modifier = Modifier.onSizeChanged { logoBarHeightPx = it.height },
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .onSizeChanged { logoBarHeightPx = it.height },
                     )
-                    Spacer(Modifier.weight(1f))
                     if (showShareButton) {
                         SharePillButton(
                             onClick = {
@@ -536,6 +536,7 @@ private fun RecapStory(
                             },
                             compact = true,
                             modifier = Modifier
+                                .align(Alignment.BottomCenter)
                                 .navigationBarsPadding()
                                 .padding(bottom = 12.dp)
                                 .onSizeChanged { shareBarHeightPx = it.height },
@@ -545,18 +546,18 @@ private fun RecapStory(
                             s = s,
                             hasTop20Anchor = anchorSpec != null,
                             showShareButton = false,
+                            modifier = Modifier.align(Alignment.BottomCenter),
                         )
                     }
-                    Spacer(Modifier.weight(1f))
                     if (s.toHeader.value < 0.1f && anchorSpec != null) {
                         val count = top20Count(anchorSpec.second, data)
                         RecapTop20Anchor(
                             label = stringResource(anchorSpec.first, count),
                             onClick = { activeTop20Kind = anchorSpec.second },
-                            modifier = Modifier.onSizeChanged { top20BarHeightPx = it.height },
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .onSizeChanged { top20BarHeightPx = it.height },
                         )
-                    } else {
-                        Spacer(Modifier.width(46.dp))
                     }
                 }
                 activeTop20Kind?.let { kind ->

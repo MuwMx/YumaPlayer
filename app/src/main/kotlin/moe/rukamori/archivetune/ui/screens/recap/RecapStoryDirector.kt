@@ -523,9 +523,9 @@ internal class StoryDirector(
         val sameTrack = heroTrackId != null && heroTrackId == data.heroSong?.id
         showPage(P_SONGS)
         together(
-            { s.pages[prevPage].exit.go(1f, 650, FastOutSlowInEasing) },
-            { s.crossfadePalette(songPalette, 1400) },
-            { s.pages[P_SONGS].enter.go(1f, 1400, delayMs = 150) },
+            { s.pages[prevPage].exit.go(1f, 800, FastOutSlowInEasing) },
+            { s.crossfadePalette(songPalette, 950) },
+            { s.pages[P_SONGS].enter.go(1f, 950, FastOutSlowInEasing) },
             { s.gridDrift.go(1f, 3800, LinearEasing) },
         )
         pickTopSong(skipPlay = sameTrack)

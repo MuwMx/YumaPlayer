@@ -87,7 +87,8 @@ internal fun SongSequence(
     }
 
     // and the whole grid slides in from the right while the artist page slides off to the left
-    fun enterX(c: Int): Float = (1f - columnEnter(c)) * geo.width * 0.9f
+    fun enterX(c: Int): Float = (1f - columnEnter(c)) * geo.width * 1.1f
+    val enterAlpha = easeOutCubic((grid.enter.value / 0.28f).coerceIn(0f, 1f))
 
     val centerSize = (geo.width * 0.66f).coerceIn(geo.dp(236f), geo.dp(288f))
     val melodySize = geo.dp(212f)
@@ -135,7 +136,7 @@ internal fun SongSequence(
                                         val k = 1f - 0.25f * easeInCubic(p)
                                         scaleX = k
                                         scaleY = k
-                                        alpha = (1f - p) * (1f - 0.55f * pickEase)
+                                        alpha = enterAlpha * (1f - p) * (1f - 0.55f * pickEase)
                                     },
                         )
                     }

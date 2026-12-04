@@ -24,6 +24,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -31,6 +37,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -57,6 +64,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.ui.utils.resize
@@ -413,20 +421,21 @@ internal fun EndPage(
     val anim = s.pages[P_END]
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val pagerState = rememberPagerState(initialPage = 1, pageCount = { 3 })
+    val pagerState = rememberPagerState(initialPage = 1, pageCount = { 4 })
     val layer0 = rememberGraphicsLayer()
     val layer1 = rememberGraphicsLayer()
     val layer2 = rememberGraphicsLayer()
-    val layers = remember(layer0, layer1, layer2) { listOf(layer0, layer1, layer2) }
+    val layer3 = rememberGraphicsLayer()
+    val layers = remember(layer0, layer1, layer2, layer3) { listOf(layer0, layer1, layer2, layer3) }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .padding(top = 58.dp)
+            .padding(top = 52.dp)
             .navigationBarsPadding()
-            .padding(bottom = 16.dp),
+            .padding(bottom = 14.dp),
     ) {
         Column(
             modifier = Modifier
@@ -443,7 +452,7 @@ internal fun EndPage(
                 style = recapBold(32f, lineHeight = 35f),
             )
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(10.dp))
         HorizontalPager(
             state = pagerState,
             contentPadding = PaddingValues(horizontal = 24.dp),
@@ -451,6 +460,7 @@ internal fun EndPage(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .clipToBounds()
                 .lineMotion(anim, 1, 4, exitToDp = 0f),
         ) { pageIndex ->
             val cardLayer = layers[pageIndex]
@@ -458,6 +468,7 @@ internal fun EndPage(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
                     .drawWithContent {
                         cardLayer.record {
                             this@drawWithContent.drawContent()
@@ -466,26 +477,20 @@ internal fun EndPage(
                     },
             ) {
                 when (pageIndex) {
-                    0 -> Box(
-                        contentAlignment = Alignment.TopCenter,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState()),
-                    ) {
-                        Receipt(data = data, modifier = Modifier.fillMaxWidth(), maxItems = 5)
-                    }
+                    0 -> Receipt(data = data, modifier = Modifier.fillMaxWidth(), maxItems = 5)
                     1 -> TopSummaryShareCard(s, data)
-                    else -> TopTrackSpotlightCard(s, data)
+                    2 -> TopTrackSpotlightCard(s, data)
+                    else -> TopMomentsShareCard(s, data)
                 }
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.lineMotion(anim, 2, 4, exitToDp = 0f),
         ) {
-            for (i in 0 until 3) {
+            for (i in 0 until 4) {
                 Box(
                     modifier = Modifier
                         .size(if (pagerState.currentPage == i) 8.dp else 6.dp)
@@ -496,7 +501,7 @@ internal fun EndPage(
                 )
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
         SharePillButton(
             onClick = {
                 scope.launch {
@@ -505,7 +510,7 @@ internal fun EndPage(
             },
             modifier = Modifier.lineMotion(anim, 2, 4, exitToDp = 0f),
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
         Text(
             stringResource(R.string.rc_story_tap_finish),
             style = MonoHint.copy(fontSize = 15.sp),
@@ -645,5 +650,163 @@ private fun TopTrackSpotlightCard(
             "YUMA · ${data.name}",
             style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.5f)),
         )
+    }
+}
+
+@Composable
+private fun TopMomentsShareCard(
+    s: StoryState,
+    data: RecapStoryData,
+) {
+    val palette = remember(s.paletteTo) { s.paletteTo }
+    val heroArtist = data.heroArtist
+    val heroSong = data.heroSong
+    val topAlbum = data.stats.topAlbums.firstOrNull()
+    val topGenre = data.genres.firstOrNull()
+    val emptyFallback = stringResource(R.string.rc_story_card_moment_empty)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(Brush.linearGradient(listOf(palette.c2, palette.c0, StoryDark)))
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.rc_story_card_top_moments),
+                style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.78f)),
+            )
+            Text(
+                data.monthName.uppercase(),
+                style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.65f)),
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            MomentTile(
+                label = stringResource(R.string.rc_story_card_moment_artist),
+                title = heroArtist?.name ?: emptyFallback,
+                subtitle = heroArtist?.let { formatHoursMinutes(it.playTimeMs) }.orEmpty(),
+                thumbnailUrl = heroArtist?.thumbnailUrl,
+                thumbnailShape = CircleShape,
+                accentColor = palette.c0,
+                fallbackIcon = Icons.Rounded.Person,
+                modifier = Modifier.weight(1f),
+            )
+            MomentTile(
+                label = stringResource(R.string.rc_story_card_moment_track),
+                title = heroSong?.title ?: emptyFallback,
+                subtitle = heroSong?.artistName.orEmpty(),
+                thumbnailUrl = heroSong?.thumbnailUrl,
+                thumbnailShape = RoundedCornerShape(10.dp),
+                accentColor = palette.c1,
+                fallbackIcon = Icons.Rounded.MusicNote,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            MomentTile(
+                label = stringResource(R.string.rc_story_card_moment_album),
+                title = topAlbum?.title ?: emptyFallback,
+                subtitle = topAlbum?.artistName.orEmpty(),
+                thumbnailUrl = topAlbum?.thumbnailUrl,
+                thumbnailShape = RoundedCornerShape(10.dp),
+                accentColor = palette.c2,
+                fallbackIcon = Icons.Rounded.Album,
+                modifier = Modifier.weight(1f),
+            )
+            MomentTile(
+                label = stringResource(R.string.rc_story_card_moment_genre),
+                title = topGenre?.name ?: emptyFallback,
+                subtitle = topGenre?.let { "${(it.fraction * 100f).roundToInt()}%" }.orEmpty(),
+                thumbnailUrl = null,
+                thumbnailShape = RoundedCornerShape(10.dp),
+                accentColor = palette.c1,
+                fallbackIcon = Icons.Rounded.GraphicEq,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Text(
+            "YUMA · ${data.name}",
+            style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.55f)),
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+        )
+    }
+}
+
+@Composable
+private fun MomentTile(
+    label: String,
+    title: String,
+    subtitle: String,
+    thumbnailUrl: String?,
+    thumbnailShape: Shape,
+    accentColor: Color,
+    fallbackIcon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color.White.copy(alpha = 0.09f))
+            .padding(12.dp),
+    ) {
+        Text(
+            label,
+            style = MonoHint.copy(fontSize = 10.sp, color = Color.White.copy(alpha = 0.65f)),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (thumbnailUrl != null) {
+            Picture(
+                url = thumbnailUrl,
+                size = 192,
+                shape = thumbnailShape,
+                modifier = Modifier.size(48.dp),
+            )
+        } else {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(thumbnailShape)
+                    .background(accentColor.copy(alpha = 0.38f)),
+            ) {
+                Icon(
+                    imageVector = fallbackIcon,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                title,
+                style = recapBold(14f, lineHeight = 17f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (subtitle.isNotEmpty()) {
+                Text(
+                    subtitle,
+                    style = recapBold(11.5f, lineHeight = 14f).copy(color = Color.White.copy(alpha = 0.68f)),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
     }
 }
