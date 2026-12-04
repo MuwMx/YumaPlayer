@@ -36,7 +36,7 @@ import moe.rukamori.archivetune.ui.screens.search.OnlineSearchResultRoute
 import moe.rukamori.archivetune.ui.screens.search.SearchScreen
 import moe.rukamori.archivetune.ui.screens.spotifyhome.SpotifyHomeScreen
 import moe.rukamori.archivetune.ui.screens.stats.route.StatsScreen
-import moe.rukamori.archivetune.ui.screens.yearinmusic.YearInMusicScreen
+import moe.rukamori.archivetune.ui.screens.recap.RecapRoute
 import moe.rukamori.archivetune.ui.state.UpdateState
 import moe.rukamori.archivetune.utils.rememberPreference
 
@@ -106,7 +106,7 @@ fun NavGraphBuilder.navigationBuilder(
             ),
     ) { backStackEntry ->
         val selectedYear = backStackEntry.arguments?.getInt("year")?.takeIf { it > 0 }
-        YearInMusicScreen(
+        RecapRoute(
             navController = navController,
             initialYear = selectedYear,
         )

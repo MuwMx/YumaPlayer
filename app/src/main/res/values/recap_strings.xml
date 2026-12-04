@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rc_story_hey">hey, %1$s!</string>
+    <string name="rc_story_journey_started">%1$s you started your journey in YumaPlayer on</string>
+    <string name="rc_story_journey_listening">and you have been listening to music in total time of</string>
+    <string name="rc_story_journey_bye">so long, partners!</string>
+    <string name="rc_story_tap">TAP!</string>
+    <string name="rc_story_month_is">%1$s is</string>
+    <string name="rc_story_out_of_100">out of 100%</string>
+    <string name="rc_story_weekday_at_this_time">and at this time,</string>
+    <string name="rc_story_weekday_favourite">is your favourite day to listen to music</string>
+    <string name="rc_story_more_than_second">more than your 2nd!</string>
+    <string name="rc_story_nothing_close">nothing else comes close!</string>
+    <string name="rc_story_again">Again\nand\nagain</string>
+    <string name="rc_story_this_artist">this\nartist..</string>
+    <string name="rc_story_recognize_artist">Recognize\nthis artist?</string>
+    <string name="rc_story_favorite_artist">that\'s your favorite this month!</string>
+    <string name="rc_story_x_plays">x Plays</string>
+    <string name="rc_story_plays_bang">Plays!</string>
+    <string name="rc_story_might_recognize">You might\nrecognize this!</string>
+    <string name="rc_story_which_one">hmm, which one…</string>
+    <string name="rc_story_hear_melody">Hear the\nmelody..</string>
+    <string name="rc_story_title_by">%1$s by\n%2$s</string>
+    <string name="rc_story_favourite_song">Your favourite song\nthis month!!!</string>
+    <string name="rc_story_bill">Let\'s see your bill</string>
+    <string name="rc_story_receipt_recap">%1$s recap</string>
+    <string name="rc_story_receipt_printed">printed at %1$s/%2$s</string>
+    <string name="rc_story_receipt_top_artist">Top Artist</string>
+    <string name="rc_story_receipt_top_music">Top Music</string>
+    <string name="rc_story_receipt_total">Total : %1$s playtime</string>
+    <string name="rc_story_receipt_counts">%1$d plays · %2$d songs · %3$d artists</string>
+    <string name="rc_story_receipt_end">END OF LINE</string>
+    <string name="rc_story_there_you_go">There you go</string>
+    <string name="rc_story_thats_your">That\'s your\n%1$s recap!</string>
+    <string name="rc_story_tap_finish">TAP TO FINISH</string>
+
+    <plurals name="rc_story_hours">
+        <item quantity="one">hour</item>
+        <item quantity="other">hours</item>
+    </plurals>
+    <plurals name="rc_story_minutes">
+        <item quantity="one">minute</item>
+        <item quantity="other">minutes</item>
+    </plurals>
+    <plurals name="rc_story_plays">
+        <item quantity="one">%1$d Play</item>
+        <item quantity="other">%1$d Plays</item>
+    </plurals>
+
+    <string name="onb_add_profile_picture">Add profile picture</string>
+    <string name="onb_profile_picture">Profile picture</string>
+    <string name="onb_card_id_of">ID CARD</string>
+    <string name="onb_card_profile_usr">LISTENER</string>
+    <string name="onb_card_of_name">ID CARD OF %1$s</string>
+</resources>

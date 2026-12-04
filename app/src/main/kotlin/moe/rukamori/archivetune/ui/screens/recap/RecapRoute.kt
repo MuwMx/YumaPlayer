@@ -1,0 +1,167 @@
+// YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
+
+package moe.rukamori.archivetune.ui.screens.recap
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.constants.AccountNameKey
+import moe.rukamori.archivetune.ui.main.LocalDatabase
+import moe.rukamori.archivetune.utils.rememberPreference
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import kotlin.math.roundToInt
+
+@Composable
+fun RecapRoute(
+    navController: NavController,
+    initialYear: Int?,
+) {
+    val db = LocalDatabase.current
+    val (accountName) = rememberPreference(AccountNameKey, "")
+    val today = remember { LocalDate.now() }
+    val targetYear = remember(initialYear, today) {
+        initialYear?.takeIf { it > 0 } ?: today.year
+    }
+    val range = remember(targetYear) { StatsRange(StatsRange.Kind.Year, targetYear) }
+
+    var stats by remember(targetYear) { mutableStateOf<ListeningStats?>(null) }
+    var firstPlayDate by remember(targetYear) { mutableStateOf<LocalDate?>(null) }
+    var allTimeMs by remember(targetYear) { mutableLongStateOf(0L) }
+
+    LaunchedEffect(db, range) {
+        val loadedStats = RecapRepository.load(db, range)
+        val firstDate = RecapRepository.firstPlayDate(db)
+        val total = withContext(Dispatchers.IO) { db.listeningTotal(0L, Long.MAX_VALUE) }
+        stats = loadedStats
+        firstPlayDate = firstDate
+        allTimeMs = total
+    }
+
+    val currentStats = stats
+    if (currentStats == null) {
+        Box(modifier = Modifier.fillMaxSize().background(StoryDark))
+        return
+    }
+
+    if (currentStats.isEmpty) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(StoryDark)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = { navController.popBackStack() },
+                )
+                .padding(32.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.year_in_music_empty_title),
+                    style = recapBold(28f),
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text = stringResource(R.string.year_in_music_empty_subtitle, targetYear),
+                    style = recapBold(16f).copy(color = Color.White.copy(alpha = 0.7f)),
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        return
+    }
+
+    val joinedDate = firstPlayDate ?: LocalDate.of(targetYear, 1, 1)
+    val joinedText = remember(joinedDate) {
+        joinedDate.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+    }
+    val cardNumber = remember(targetYear) { "0000 0000 0000 $targetYear" }
+    val yearProgress = remember(targetYear, today) {
+        if (targetYear == today.year) {
+            (today.dayOfYear * 100f / today.lengthOfYear()).roundToInt().coerceIn(1, 100)
+        } else {
+            100
+        }
+    }
+    val storyData = remember(currentStats, yearProgress, accountName, cardNumber, joinedText, joinedDate, allTimeMs) {
+        RecapStoryData(
+            stats = currentStats,
+            monthProgress = yearProgress,
+            username = accountName,
+            photo = null,
+            cardNumber = cardNumber,
+            joinedText = joinedText,
+            joinedDate = joinedDate,
+            allTimeMs = allTimeMs.coerceAtLeast(currentStats.totalMs),
+        )
+    }
+    val payload = remember(range) { recapBarcodePayload(range) }
+    val caption = remember(payload, cardNumber) { recapBarcodeCaption(payload, cardNumber) }
+
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(StoryDark),
+    ) {
+        val density = LocalDensity.current
+        val widthPx = constraints.maxWidth.toFloat()
+        val insetPx = with(density) { 36.dp.toPx() }
+        val topInsetPx = WindowInsets.statusBars.getTop(density).toFloat()
+        val cardWidthPx = (widthPx - 2f * insetPx).coerceAtLeast(1f)
+        val cardHeightPx = cardWidthPx / IdCardAspect
+        val cardTopPx = topInsetPx + with(density) { 175.dp.toPx() }
+        val cardRect = Rect(insetPx, cardTopPx, insetPx + cardWidthPx, cardTopPx + cardHeightPx)
+        val anchors = remember(cardRect, topInsetPx, density) {
+            RecapAnchors(
+                expandedCard = cardRect,
+                headerCard = cardRect,
+                headerHeight = topInsetPx + with(density) { 200.dp.toPx() },
+                topInset = topInsetPx,
+            )
+        }
+
+        RecapStoryHost(
+            data = storyData,
+            anchors = anchors,
+            payload = payload,
+            caption = caption,
+            onCovered = {},
+            onReturned = {},
+            onClosed = { navController.popBackStack() },
+        )
+    }
+}

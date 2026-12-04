@@ -6,6 +6,7 @@
 
 package moe.rukamori.archivetune.db
 
+import androidx.compose.runtime.Immutable
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
@@ -25,6 +26,13 @@ import moe.rukamori.archivetune.db.entities.SearchHistory
 import moe.rukamori.archivetune.db.entities.Song
 import java.time.LocalDateTime
 import java.time.ZoneOffset
+
+@Immutable
+data class RecapEventRow(
+    val songId: String,
+    val timestamp: Long,
+    val playTime: Long,
+)
 
 @Dao
 interface HistoryDao {
@@ -217,4 +225,44 @@ interface HistoryDao {
     fun deleteLibraryTopMixes() {
         deleteLibraryTopMixesInternal()
     }
+
+    @Query(
+        """
+        SELECT songId, timestamp, playTime
+        FROM event
+        WHERE timestamp >= :fromTimestamp AND timestamp < :toTimestamp
+        ORDER BY timestamp ASC
+        """,
+    )
+    suspend fun recapEvents(
+        fromTimestamp: Long,
+        toTimestamp: Long,
+    ): List<RecapEventRow>
+
+    @Query(
+        """
+        SELECT DISTINCT songId
+        FROM event
+        WHERE songId IN (:songIds) AND timestamp < :beforeTimestamp
+        """,
+    )
+    suspend fun songsPlayedBefore(
+        songIds: List<String>,
+        beforeTimestamp: Long,
+    ): List<String>
+
+    @Query(
+        """
+        SELECT COALESCE(SUM(playTime), 0)
+        FROM event
+        WHERE timestamp >= :fromTimestamp AND timestamp < :toTimestamp
+        """,
+    )
+    suspend fun listeningTotal(
+        fromTimestamp: Long,
+        toTimestamp: Long,
+    ): Long
+
+    @Query("SELECT MIN(timestamp) FROM event")
+    suspend fun firstEventTimestamp(): Long?
 }
