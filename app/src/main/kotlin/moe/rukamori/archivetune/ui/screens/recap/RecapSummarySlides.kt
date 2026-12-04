@@ -598,8 +598,10 @@ private fun TopTrackSpotlightCard(
     s: StoryState,
     data: RecapStoryData,
 ) {
-    val palette = remember(s.paletteTo) { s.paletteTo }
     val song = data.heroSong
+    val palette = remember(song?.thumbnailUrl, data.coverPalettes, s.paletteTo) {
+        song?.thumbnailUrl?.let { data.coverPalettes[it] } ?: s.paletteTo
+    }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),

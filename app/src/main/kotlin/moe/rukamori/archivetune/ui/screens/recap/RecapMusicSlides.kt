@@ -721,35 +721,37 @@ internal fun GenresReelPage(
             }
 
             if (covers.isNotEmpty()) {
-                val cardSize = 104.dp
-                val step = 62.dp
-                val totalWidth = cardSize + step * (covers.size - 1)
-                Box(
+                BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(124.dp)
                         .lineMotion(anim, 1, n, enterFromDp = 40f, drag = drag),
-                    contentAlignment = Alignment.Center,
                 ) {
-                    Box(modifier = Modifier.width(totalWidth).height(124.dp), contentAlignment = Alignment.CenterStart) {
+                    val cardSize = (maxWidth * 0.44f).coerceIn(116.dp, 156.dp)
+                    val step = if (covers.size > 1) (maxWidth - cardSize) / (covers.size - 1) else 0.dp
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(cardSize + 18.dp),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
                         covers.forEachIndexed { idx, url ->
                             val tilt = when (idx % 4) {
-                                0 -> -8f
+                                0 -> -7f
                                 1 -> 5f
                                 2 -> -4f
-                                else -> 7f
+                                else -> 6f
                             }
                             Picture(
                                 url = url,
-                                size = 320,
-                                shape = RoundedCornerShape(18.dp),
+                                size = 360,
+                                shape = RoundedCornerShape(20.dp),
                                 modifier = Modifier
                                     .padding(start = step * idx)
                                     .size(cardSize)
                                     .graphicsLayer {
                                         rotationZ = tilt
                                     }
-                                    .border(1.5.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(18.dp)),
+                                    .border(1.5.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(20.dp)),
                             )
                         }
                     }

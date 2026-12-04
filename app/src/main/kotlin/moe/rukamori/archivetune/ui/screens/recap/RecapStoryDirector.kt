@@ -625,6 +625,7 @@ internal class StoryDirector(
         together(
             { s.pages[P_RECEIPT].exit.go(1f, 700, EmphasizedAccelerate) },
             { s.avAlpha.go(0f, 500) },
+            { s.crossfadePalette(songPalette, 900) },
             { s.text.alpha.go(0.9f, 1200, delayMs = 300) },
             {
                 for (i in -4..4) {
