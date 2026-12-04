@@ -127,7 +127,7 @@ internal fun RecapTop20Sheet(
     data: RecapStoryData,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
     var expandedId by remember(kind) { mutableStateOf<String?>(null) }
 
     val titleRes = when (kind) {
@@ -340,17 +340,30 @@ private fun MonthlyMiniBarChart(
     }
 
     Column(modifier = modifier) {
-        Text(
-            text = stringResource(R.string.rc_story_top20_monthly),
-            style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.56f)),
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.rc_story_top20_monthly),
+                style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.56f)),
+            )
+            if (buckets[peakIdx] > 0L) {
+                val peakMonth = Month.of(peakIdx + 1).getDisplayName(TextStyle.SHORT, Locale.getDefault())
+                Text(
+                    text = "$peakMonth · ${formatReceiptDuration(buckets[peakIdx])}",
+                    style = MonoHint.copy(fontSize = 11.sp, color = Color(0xFF88FF76)),
+                )
+            }
+        }
         Spacer(Modifier.height(10.dp))
         Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.Bottom,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(64.dp),
+                .height(82.dp),
         ) {
             buckets.forEachIndexed { idx, value ->
                 val ratio = (value.toFloat() / maxMs.toFloat()).coerceIn(0f, 1f)
@@ -363,28 +376,45 @@ private fun MonthlyMiniBarChart(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(44.dp),
+                            .height(62.dp),
                         contentAlignment = Alignment.BottomCenter,
                     ) {
-                        val barHeight = if (value > 0L) (6f + 38f * ratio).dp else 3.dp
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(0.72f)
-                                .height(barHeight)
-                                .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                                .background(
-                                    if (isPeak) {
-                                        Brush.verticalGradient(listOf(Color(0xFF88FF76), Color(0xFF46E68F)))
-                                    } else {
-                                        Brush.verticalGradient(
-                                            listOf(
-                                                Color.White.copy(alpha = if (value > 0L) 0.55f else 0.14f),
-                                                Color.White.copy(alpha = if (value > 0L) 0.28f else 0.08f),
-                                            ),
-                                        )
-                                    },
-                                ),
-                        )
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Bottom,
+                        ) {
+                            if (value > 0L) {
+                                Text(
+                                    text = formatReceiptDuration(value),
+                                    style = MonoHint.copy(
+                                        fontSize = 8.sp,
+                                        color = if (isPeak) Color(0xFF88FF76) else Color.White.copy(alpha = 0.68f),
+                                    ),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                                Spacer(Modifier.height(2.dp))
+                            }
+                            val barHeight = if (value > 0L) (6f + 38f * ratio).dp else 3.dp
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(0.72f)
+                                    .height(barHeight)
+                                    .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
+                                    .background(
+                                        if (isPeak) {
+                                            Brush.verticalGradient(listOf(Color(0xFF88FF76), Color(0xFF46E68F)))
+                                        } else {
+                                            Brush.verticalGradient(
+                                                listOf(
+                                                    Color.White.copy(alpha = if (value > 0L) 0.55f else 0.14f),
+                                                    Color.White.copy(alpha = if (value > 0L) 0.28f else 0.08f),
+                                                ),
+                                            )
+                                        },
+                                    ),
+                            )
+                        }
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(

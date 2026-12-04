@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -41,11 +42,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.ui.AspectRatioFrameLayout
@@ -62,6 +65,7 @@ import kotlin.math.roundToInt
 internal fun FirstSongPage(
     s: StoryState,
     data: RecapStoryData,
+    bottomInsetDp: Dp = 0.dp,
 ) {
     val first = data.stats.firstSong ?: return
     val geo = s.geo
@@ -77,61 +81,77 @@ internal fun FirstSongPage(
         storedMillisToDateTime(first.timestampMs)
             .format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
     }
+    val topOffsetDp = with(LocalDensity.current) { (av[1] + av[2] / 2f + geo.dp(26f)).toDp() }
 
-    Column(
+    BoxWithConstraints(
         modifier = Modifier
-            .fillMaxWidth()
-            .at(0f, av[1] + av[2] / 2f + geo.dp(26f))
-            .padding(horizontal = 36.dp)
+            .fillMaxSize()
+            .padding(top = topOffsetDp, bottom = bottomInsetDp + 16.dp, start = 36.dp, end = 36.dp)
             .slideAway { anim.exit.value },
     ) {
-        Text(
-            text = stringResource(R.string.rc_story_first_song_intro),
-            style = recapBold(26f, lineHeight = 30f),
-            modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
+        val coverSize = minOf(
+            (maxWidth * 0.58f).coerceIn(160.dp, 260.dp),
+            (maxHeight * 0.34f).coerceIn(140.dp, 260.dp),
         )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = stringResource(R.string.rc_story_first_song_time, formattedTime),
-            style = MonoHint.copy(fontSize = 14.sp, color = Color.White.copy(alpha = 0.72f)),
-            modifier = Modifier.lineMotion(anim, 1, n, drag = drag),
-        )
-        Spacer(Modifier.height(26.dp))
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(Color.White.copy(alpha = 0.08f))
-                .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(24.dp))
-                .padding(20.dp)
-                .lineMotion(anim, 2, n, enterFromDp = 40f, drag = drag),
-        ) {
-            Picture(
-                url = first.song.thumbnailUrl,
-                size = 544,
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier.size(164.dp),
-            )
-            Spacer(Modifier.height(18.dp))
-            BasicText(
-                text = first.song.title,
-                style = recapBold(32f, lineHeight = 36f, tracking = -1.2f),
-                maxLines = 2,
-                autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 32.sp),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(4.dp))
+        Column(modifier = Modifier.fillMaxSize()) {
             Text(
-                text = first.song.artistName,
-                style = recapBold(18f).copy(color = Color.White.copy(alpha = 0.72f)),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                text = stringResource(R.string.rc_story_first_song_intro),
+                style = recapBold(26f, lineHeight = 30f),
+                modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(6.dp))
             Text(
-                text = "${pluralStringResource(R.plurals.rc_story_plays, first.song.plays, first.song.plays)} · ${formatHoursMinutes(first.song.playTimeMs)}",
-                style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.68f)),
+                text = stringResource(R.string.rc_story_first_song_time, formattedTime),
+                style = MonoHint.copy(fontSize = 14.sp, color = Color.White.copy(alpha = 0.72f)),
+                modifier = Modifier.lineMotion(anim, 1, n, drag = drag),
             )
+            Spacer(Modifier.height(20.dp))
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(26.dp))
+                        .background(Color.White.copy(alpha = 0.08f))
+                        .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(26.dp))
+                        .padding(20.dp)
+                        .lineMotion(anim, 2, n, enterFromDp = 40f, drag = drag),
+                ) {
+                    Picture(
+                        url = first.song.thumbnailUrl,
+                        size = 544,
+                        shape = RoundedCornerShape(18.dp),
+                        modifier = Modifier.size(coverSize),
+                    )
+                    Spacer(Modifier.height(18.dp))
+                    BasicText(
+                        text = first.song.title,
+                        style = recapBold(32f, lineHeight = 36f, tracking = -1.2f).copy(textAlign = TextAlign.Center),
+                        maxLines = 2,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 32.sp),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = first.song.artistName,
+                        style = recapBold(18f).copy(color = Color.White.copy(alpha = 0.72f)),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = "${pluralStringResource(R.plurals.rc_story_plays, first.song.plays, first.song.plays)} · ${formatHoursMinutes(first.song.playTimeMs)}",
+                        style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.68f)),
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
         }
     }
 }
@@ -246,6 +266,7 @@ internal fun SongCountdownPage(
     s: StoryState,
     data: RecapStoryData,
     rank: Int,
+    bottomInsetDp: Dp = 0.dp,
 ) {
     val song = data.songs.getOrNull(rank - 1) ?: return
     val pageId = when (rank) {
@@ -292,47 +313,11 @@ internal fun SongCountdownPage(
             )
         }
 
-        val contentModifier = if (hasCanvas) {
-            Modifier
-                .fillMaxWidth()
-                .at(0f, geo.top + geo.dp(88f))
-                .padding(horizontal = 36.dp)
-        } else {
-            Modifier
-                .fillMaxWidth()
-                .align(Alignment.Center)
-                .padding(horizontal = 36.dp)
-        }
-        val contentAlign = if (hasCanvas) Alignment.Start else Alignment.CenterHorizontally
         val textAlign = if (hasCanvas) TextAlign.Start else TextAlign.Center
         val playsLabel = pluralStringResource(R.plurals.rc_story_plays, song.plays, song.plays)
             .replace(song.plays.toString(), "")
             .trim()
-
-        Column(
-            horizontalAlignment = contentAlign,
-            modifier = contentModifier,
-        ) {
-            Text(
-                text = stringResource(R.string.rc_story_countdown_rank, rank),
-                style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.78f)),
-                textAlign = textAlign,
-                modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
-            )
-            if (!hasCanvas) {
-                Spacer(Modifier.height(22.dp))
-                Picture(
-                    url = song.thumbnailUrl,
-                    size = 544,
-                    shape = RoundedCornerShape(24.dp),
-                    modifier = Modifier
-                        .size(240.dp)
-                        .lineMotion(anim, 1, n, drag = drag),
-                )
-            } else {
-                Spacer(Modifier.height(180.dp))
-            }
-            Spacer(Modifier.height(22.dp))
+        val detailsBlock: @Composable () -> Unit = {
             BasicText(
                 text = song.title,
                 style = recapBold(40f, lineHeight = 44f, tracking = -1.6f).copy(textAlign = textAlign),
@@ -388,6 +373,70 @@ internal fun SongCountdownPage(
                 )
             }
         }
+
+        if (hasCanvas) {
+            Column(
+                horizontalAlignment = Alignment.Start,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .at(0f, geo.top + geo.dp(88f))
+                    .padding(start = 36.dp, end = 36.dp, bottom = bottomInsetDp + 12.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.rc_story_countdown_rank, rank),
+                    style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.78f)),
+                    textAlign = textAlign,
+                    modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
+                )
+                Spacer(Modifier.height(202.dp))
+                detailsBlock()
+            }
+        } else {
+            val topInsetDp = with(LocalDensity.current) { (geo.top + geo.dp(88f)).toDp() }
+            BoxWithConstraints(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = topInsetDp, bottom = bottomInsetDp + 12.dp, start = 36.dp, end = 36.dp),
+            ) {
+                val coverSize = minOf(
+                    (maxWidth * 0.58f).coerceIn(160.dp, 260.dp),
+                    (maxHeight * 0.34f).coerceIn(140.dp, 260.dp),
+                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = stringResource(R.string.rc_story_countdown_rank, rank),
+                        style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.78f)),
+                        textAlign = textAlign,
+                        modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(26.dp))
+                            .background(Color.White.copy(alpha = 0.08f))
+                            .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(26.dp))
+                            .padding(horizontal = 20.dp, vertical = 20.dp),
+                    ) {
+                        Picture(
+                            url = song.thumbnailUrl,
+                            size = 544,
+                            shape = RoundedCornerShape(22.dp),
+                            modifier = Modifier
+                                .size(coverSize)
+                                .lineMotion(anim, 1, n, drag = drag),
+                        )
+                        Spacer(Modifier.height(18.dp))
+                        detailsBlock()
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -395,7 +444,9 @@ internal fun SongCountdownPage(
 internal fun AlbumsDeckPage(
     s: StoryState,
     data: RecapStoryData,
+    bottomInsetDp: Dp = 0.dp,
     onPreviewSong: (String?) -> Unit,
+    onPrebufferSongs: (List<String>) -> Unit = {},
 ) {
     val albums = remember(data.stats.topAlbums) { data.stats.topAlbums.take(5) }
     if (albums.isEmpty()) return
@@ -413,115 +464,127 @@ internal fun AlbumsDeckPage(
     }
 
     LaunchedEffect(pagerState.currentPage, albums) {
-        onPreviewSong(albums.getOrNull(pagerState.currentPage)?.previewSong?.id)
+        val current = pagerState.currentPage
+        onPreviewSong(albums.getOrNull(current)?.previewSong?.id)
+        val upcoming = (current..minOf(current + 2, albums.lastIndex))
+            .mapNotNull { albums.getOrNull(it)?.previewSong?.id }
+        if (upcoming.isNotEmpty()) {
+            onPrebufferSongs(upcoming)
+        }
     }
 
-    Column(
+    val topOffsetDp = with(LocalDensity.current) { (geo.top + geo.dp(82f)).toDp() }
+    BoxWithConstraints(
         modifier = Modifier
-            .fillMaxWidth()
-            .at(0f, geo.top + geo.dp(82f))
+            .fillMaxSize()
+            .padding(top = topOffsetDp, bottom = bottomInsetDp + 12.dp)
             .slideAway { anim.exit.value },
     ) {
-        Column(modifier = Modifier.padding(horizontal = 36.dp)) {
-            Text(
-                text = stringResource(R.string.rc_story_albums_label),
-                style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.72f)),
-                modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = stringResource(R.string.rc_story_albums_title),
-                style = recapBold(34f, lineHeight = 36f),
-                modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
-            )
-        }
-        Spacer(Modifier.height(22.dp))
-        HorizontalPager(
-            state = pagerState,
-            contentPadding = PaddingValues(horizontal = 36.dp),
-            pageSpacing = 14.dp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .lineMotion(anim, 1, n, enterFromDp = 60f, drag = drag),
-        ) { idx ->
-            val album = albums[idx]
-            Column(
+        val coverSize = minOf(
+            (maxWidth * 0.50f).coerceIn(136.dp, 200.dp),
+            (maxHeight * 0.34f).coerceIn(120.dp, 200.dp),
+        )
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(modifier = Modifier.padding(horizontal = 36.dp)) {
+                Text(
+                    text = stringResource(R.string.rc_story_albums_label),
+                    style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.72f)),
+                    modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = stringResource(R.string.rc_story_albums_title),
+                    style = recapBold(34f, lineHeight = 36f),
+                    modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
+                )
+            }
+            HorizontalPager(
+                state = pagerState,
+                contentPadding = PaddingValues(horizontal = 36.dp),
+                pageSpacing = 14.dp,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(26.dp))
-                    .background(Color.Black.copy(alpha = 0.34f))
-                    .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(26.dp))
-                    .padding(20.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                    .lineMotion(anim, 1, n, enterFromDp = 60f, drag = drag),
+            ) { idx ->
+                val album = albums[idx]
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(26.dp))
+                        .background(Color.Black.copy(alpha = 0.34f))
+                        .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(26.dp))
+                        .padding(20.dp),
                 ) {
-                    Text(
-                        text = "#${idx + 1}",
-                        style = MonoHint.copy(fontSize = 14.sp, color = Color.White.copy(alpha = 0.75f)),
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "#${idx + 1}",
+                            style = MonoHint.copy(fontSize = 14.sp, color = Color.White.copy(alpha = 0.75f)),
+                        )
+                        Text(
+                            text = formatHoursMinutes(album.playTimeMs),
+                            style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.72f)),
+                        )
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Picture(
+                        url = album.thumbnailUrl,
+                        size = 544,
+                        shape = RoundedCornerShape(20.dp),
+                        modifier = Modifier
+                            .size(coverSize)
+                            .align(Alignment.CenterHorizontally),
                     )
+                    Spacer(Modifier.height(16.dp))
                     Text(
-                        text = formatHoursMinutes(album.playTimeMs),
-                        style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.72f)),
+                        text = album.title,
+                        style = recapBold(24f, lineHeight = 27f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = album.artistName,
+                        style = recapBold(15f).copy(color = Color.White.copy(alpha = 0.72f)),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = pluralStringResource(R.plurals.rc_story_plays, album.playCount, album.playCount),
+                        style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.64f)),
                     )
                 }
-                Spacer(Modifier.height(14.dp))
-                Picture(
-                    url = album.thumbnailUrl,
-                    size = 544,
-                    shape = RoundedCornerShape(20.dp),
-                    modifier = Modifier
-                        .size(188.dp)
-                        .align(Alignment.CenterHorizontally),
-                )
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    text = album.title,
-                    style = recapBold(24f, lineHeight = 27f),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = album.artistName,
-                    style = recapBold(15f).copy(color = Color.White.copy(alpha = 0.72f)),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.lineMotion(anim, 2, n, drag = drag),
+                ) {
+                    albums.indices.forEach { i ->
+                        Box(
+                            modifier = Modifier
+                                .size(if (pagerState.currentPage == i) 8.dp else 6.dp)
+                                .clip(CircleShape)
+                                .background(if (pagerState.currentPage == i) Color.White else Color.White.copy(alpha = 0.3f)),
+                        )
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = pluralStringResource(R.plurals.rc_story_plays, album.playCount, album.playCount),
-                    style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.64f)),
+                    text = stringResource(R.string.rc_story_albums_swipe),
+                    style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.56f)),
+                    modifier = Modifier.lineMotion(anim, 2, n, drag = drag),
                 )
             }
         }
-        Spacer(Modifier.height(14.dp))
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .lineMotion(anim, 2, n, drag = drag),
-        ) {
-            albums.indices.forEach { i ->
-                Box(
-                    modifier = Modifier
-                        .size(if (pagerState.currentPage == i) 8.dp else 6.dp)
-                        .clip(CircleShape)
-                        .background(if (pagerState.currentPage == i) Color.White else Color.White.copy(alpha = 0.3f)),
-                )
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.rc_story_albums_swipe),
-            style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.56f)),
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .lineMotion(anim, 2, n, drag = drag),
-        )
     }
 }
 

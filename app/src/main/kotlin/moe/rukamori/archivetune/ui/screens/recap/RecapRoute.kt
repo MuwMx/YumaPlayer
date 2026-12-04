@@ -99,6 +99,14 @@ fun RecapRoute(
             loaded.repeat?.song?.id?.let(::add)
         }.distinct()
         snippet.prewarm(prewarmIds)
+        val initialPrebufferIds = buildList {
+            loaded.topArtists.firstOrNull()?.topSong?.id?.let(::add)
+            loaded.topSongs.firstOrNull()?.id?.let(::add)
+            loaded.firstSong?.song?.id?.let(::add)
+            loaded.topSongs.take(3).forEach { add(it.id) }
+            loaded.topAlbums.take(5).mapNotNull { it.previewSong?.id }.forEach(::add)
+        }.distinct()
+        snippet.prebuffer(initialPrebufferIds)
 
         val candidates = buildList {
             addAll(loaded.topSongs.take(3))

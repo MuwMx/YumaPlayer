@@ -40,6 +40,8 @@ internal class RecapSnippetPlayer(private val context: Context, private val scop
     private var prewarmJob: Job? = null
     private var released = false
     private val streamUrlCache = ConcurrentHashMap<String, String>()
+    private val pool = LinkedHashMap<String, ExoPlayer>(4, 0.75f, true)
+    private val prebufferJobs = mutableMapOf<String, Job>()
 
     private val _isMuted = mutableStateOf(false)
     val isMuted: Boolean get() = _isMuted.value
@@ -61,23 +63,40 @@ internal class RecapSnippetPlayer(private val context: Context, private val scop
         if (distinctIds.isEmpty()) return
         prewarmJob?.cancel()
         prewarmJob = scope.launch(Dispatchers.IO) {
-            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
             for (songId in distinctIds) {
                 if (released) break
                 if (streamUrlCache.containsKey(songId)) continue
-                val url = try {
-                    YTPlayerUtils.playerResponseForPlayback(
-                        videoId = songId,
-                        audioQuality = AudioQuality.AUTO,
-                        connectivityManager = cm,
-                    ).getOrNull()?.streamUrl
-                } catch (ce: CancellationException) {
-                    throw ce
-                } catch (_: Throwable) {
-                    null
-                }
-                if (!url.isNullOrBlank()) {
-                    streamUrlCache[songId] = url
+                resolveStreamUrl(songId)
+            }
+        }
+    }
+
+    /**
+     * Pre-buffers up to [MAX_POOL_SIZE] prepared ExoPlayer instances at zero volume,
+     * seeked to the highlight offset once ready, evicting the oldest unused entry if needed.
+     */
+    fun prebuffer(songIds: List<String>) {
+        if (released) return
+        val targets = songIds.distinct().filter { it.isNotBlank() }.take(MAX_POOL_SIZE)
+        for (songId in targets) {
+            if (songId == playingId || pool.containsKey(songId) || prebufferJobs.containsKey(songId)) {
+                pool[songId] // touch LRU order if already pooled
+                continue
+            }
+            prebufferJobs[songId] = scope.launch {
+                try {
+                    val streamUrl = resolveStreamUrl(songId) ?: return@launch
+                    if (released || songId == playingId || pool.containsKey(songId)) return@launch
+                    val exo = buildPreparedPlayer(streamUrl)
+                    putInPool(songId, exo)
+                    val ready = seekToHighlightWhenReady(exo)
+                    if (!ready || released) {
+                        if (pool.remove(songId) === exo) {
+                            exo.release()
+                        }
+                    }
+                } finally {
+                    prebufferJobs.remove(songId)
                 }
             }
         }
@@ -92,47 +111,25 @@ internal class RecapSnippetPlayer(private val context: Context, private val scop
         job?.cancel()
         fadeJob?.cancel()
         previous?.let { retire(it, 500L) }
+
+        prebufferJobs.remove(songId)?.cancel()
+        val pooled = pool.remove(songId)
+
         job = scope.launch {
-            val streamUrl = streamUrlCache[songId] ?: withContext(Dispatchers.IO) {
-                val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-                YTPlayerUtils.playerResponseForPlayback(
-                    videoId = songId,
-                    audioQuality = AudioQuality.AUTO,
-                    connectivityManager = cm,
-                ).getOrNull()?.streamUrl
-            }?.also { streamUrlCache[songId] = it } ?: return@launch
-            if (released || playingId != songId) return@launch
-            val http = DefaultHttpDataSource.Factory()
-                .setAllowCrossProtocolRedirects(true)
-            val exo = ExoPlayer.Builder(context)
-                .setMediaSourceFactory(DefaultMediaSourceFactory(http))
-                .build()
-                .apply {
-                    // no focus request: the main player is already paused, and taking focus
-                    // from it would stop it from resuming when the recap hands back
-                    setAudioAttributes(
-                        AudioAttributes.Builder()
-                            .setUsage(C.USAGE_MEDIA)
-                            .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
-                            .build(),
-                        false,
-                    )
-                    volume = 0f
-                    repeatMode = Player.REPEAT_MODE_OFF
-                    setMediaItem(MediaItem.fromUri(streamUrl))
-                    playWhenReady = false
-                    prepare()
-                }
-            player = exo
-            withTimeoutOrNull(8_000L) {
-                while (exo.playbackState != Player.STATE_READY) delay(40L)
-            } ?: return@launch
-            if (released || playingId != songId) return@launch
-            val duration = exo.duration
-            if (duration > 0L) {
-                val ratio = if (duration < 60_000L) 0.20f else 0.35f
-                exo.seekTo((duration * ratio).toLong())
+            val exo = if (pooled != null) {
+                pooled
+            } else {
+                val streamUrl = resolveStreamUrl(songId) ?: return@launch
+                if (released || playingId != songId) return@launch
+                buildPreparedPlayer(streamUrl)
             }
+            player = exo
+            if (exo.playbackState != Player.STATE_READY) {
+                val ready = seekToHighlightWhenReady(exo)
+                if (!ready) return@launch
+            }
+            if (released || playingId != songId) return@launch
+            exo.volume = 0f
             exo.playWhenReady = true
             withTimeoutOrNull(4_000L) {
                 while (!exo.isPlaying) delay(40L)
@@ -143,11 +140,12 @@ internal class RecapSnippetPlayer(private val context: Context, private val scop
         }
     }
 
-    /** Fades whatever is playing out and lets it go. */
+    /** Fades whatever is playing out and releases pooled players. */
     fun stop(fadeOutMs: Long = 900L) {
         playingId = null
         job?.cancel()
         fadeJob?.cancel()
+        clearPool()
         val current = player ?: return
         player = null
         retire(current, fadeOutMs)
@@ -169,9 +167,90 @@ internal class RecapSnippetPlayer(private val context: Context, private val scop
         prewarmJob?.cancel()
         job?.cancel()
         fadeJob?.cancel()
+        clearPool()
         streamUrlCache.clear()
         player?.release()
         player = null
+    }
+
+    private suspend fun resolveStreamUrl(songId: String): String? {
+        streamUrlCache[songId]?.let { return it }
+        val url = withContext(Dispatchers.IO) {
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            try {
+                YTPlayerUtils.playerResponseForPlayback(
+                    videoId = songId,
+                    audioQuality = AudioQuality.AUTO,
+                    connectivityManager = cm,
+                ).getOrNull()?.streamUrl
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Throwable) {
+                null
+            }
+        }
+        if (!url.isNullOrBlank()) {
+            streamUrlCache[songId] = url
+        }
+        return url
+    }
+
+    private fun buildPreparedPlayer(streamUrl: String): ExoPlayer {
+        val http = DefaultHttpDataSource.Factory()
+            .setAllowCrossProtocolRedirects(true)
+        return ExoPlayer.Builder(context)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(http))
+            .build()
+            .apply {
+                // no focus request: the main player is already paused, and taking focus
+                // from it would stop it from resuming when the recap hands back
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(C.USAGE_MEDIA)
+                        .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                        .build(),
+                    false,
+                )
+                volume = 0f
+                repeatMode = Player.REPEAT_MODE_OFF
+                setMediaItem(MediaItem.fromUri(streamUrl))
+                playWhenReady = false
+                prepare()
+            }
+    }
+
+    private suspend fun seekToHighlightWhenReady(exo: ExoPlayer): Boolean {
+        val ready = withTimeoutOrNull(8_000L) {
+            while (exo.playbackState != Player.STATE_READY) delay(40L)
+            true
+        } ?: false
+        if (!ready) return false
+        val duration = exo.duration
+        if (duration > 0L) {
+            val ratio = if (duration < 60_000L) 0.20f else 0.35f
+            exo.seekTo((duration * ratio).toLong())
+        }
+        return true
+    }
+
+    private fun putInPool(songId: String, exo: ExoPlayer) {
+        pool[songId] = exo
+        while (pool.size > MAX_POOL_SIZE) {
+            val eldest = pool.entries.firstOrNull() ?: break
+            pool.remove(eldest.key)
+            eldest.value.release()
+        }
+    }
+
+    private fun clearPool() {
+        prebufferJobs.values.forEach { it.cancel() }
+        prebufferJobs.clear()
+        pool.values.forEach { it.release() }
+        pool.clear()
+    }
+
+    private companion object {
+        const val MAX_POOL_SIZE = 3
     }
 
     private suspend fun fade(p: ExoPlayer, to: Float, durationMs: Long) {

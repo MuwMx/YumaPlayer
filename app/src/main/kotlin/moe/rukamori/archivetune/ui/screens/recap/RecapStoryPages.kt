@@ -74,6 +74,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -193,24 +194,36 @@ internal fun StoryPages(
     s: StoryState,
     data: RecapStoryData,
     time: RecapTime,
+    bottomInsetDp: Dp = 0.dp,
     onPreviewSong: (String?) -> Unit,
+    onPrebufferSongs: (List<String>) -> Unit = {},
 ) {
     val p = s.pages
     Box(modifier = Modifier.fillMaxSize()) {
         if (visible(p[P_HEY])) HeyPage(s, data)
         if (visible(p[P_JOURNEY])) JourneyPage(s, data, time)
         if (data.stats.totalMs > 0L && visible(p[P_MINUTES_CASCADE])) MinutesCascadePage(s, data, time)
-        if (data.stats.firstSong != null && visible(p[P_FIRST_SONG])) FirstSongPage(s, data)
+        if (data.stats.firstSong != null && visible(p[P_FIRST_SONG])) FirstSongPage(s, data, bottomInsetDp = bottomInsetDp)
         if (visible(p[P_MONTH])) MonthPage(s, data, time)
         if (visible(p[P_WEEKDAY])) WeekdayPage(s, data, time)
         if (visible(p[P_RHYTHM])) RhythmPage(s, data)
         if (data.stats.habits != null && visible(p[P_HABITS])) HabitsPage(s, data)
-        if (data.heroArtist != null && visible(p[P_ARTISTS], p[P_ARTIST])) ArtistSequence(s, data, time)
+        if (data.heroArtist != null && visible(p[P_ARTISTS], p[P_ARTIST])) {
+            ArtistSequence(s, data, time, bottomInsetDp = bottomInsetDp)
+        }
         if (visible(p[P_SONGS], p[P_MELODY], p[P_SONG])) SongSequence(s, data, time)
-        if (data.songs.size >= 3 && visible(p[P_SONG_3])) SongCountdownPage(s, data, rank = 3)
-        if (data.songs.size >= 2 && visible(p[P_SONG_2])) SongCountdownPage(s, data, rank = 2)
-        if (data.songs.isNotEmpty() && visible(p[P_SONG_1])) SongCountdownPage(s, data, rank = 1)
-        if (data.stats.topAlbums.isNotEmpty() && visible(p[P_ALBUMS])) AlbumsDeckPage(s, data, onPreviewSong = onPreviewSong)
+        if (data.songs.size >= 3 && visible(p[P_SONG_3])) SongCountdownPage(s, data, rank = 3, bottomInsetDp = bottomInsetDp)
+        if (data.songs.size >= 2 && visible(p[P_SONG_2])) SongCountdownPage(s, data, rank = 2, bottomInsetDp = bottomInsetDp)
+        if (data.songs.isNotEmpty() && visible(p[P_SONG_1])) SongCountdownPage(s, data, rank = 1, bottomInsetDp = bottomInsetDp)
+        if (data.stats.topAlbums.isNotEmpty() && visible(p[P_ALBUMS])) {
+            AlbumsDeckPage(
+                s,
+                data,
+                bottomInsetDp = bottomInsetDp,
+                onPreviewSong = onPreviewSong,
+                onPrebufferSongs = onPrebufferSongs,
+            )
+        }
         if (data.stats.repeat != null && visible(p[P_REPEAT])) RepeatPage(s, data)
         if (data.stats.newSongCount > 0 && visible(p[P_DISCOVERIES])) DiscoveriesPage(s, data)
         if (visible(p[P_RECEIPT])) ReceiptPage(s, data)
@@ -635,6 +648,7 @@ private fun ArtistSequence(
     s: StoryState,
     data: RecapStoryData,
     time: RecapTime,
+    bottomInsetDp: Dp = 0.dp,
 ) {
     val geo = s.geo
     val spinAnim = s.pages[P_ARTISTS]
@@ -646,7 +660,7 @@ private fun ArtistSequence(
     val d = geo.dp(229f)
     val pitch = geo.dp(254f)
     val colCx = geo.width / 2f + d / 2f
-    val heroEndD = geo.dp(132f)
+    val heroEndD = (geo.width * 0.36f).coerceIn(geo.dp(116f), geo.dp(156f))
     val heroEndCx = geo.dp(40f) + heroEndD / 2f
     val heroEndCy = geo.fy(381f) + heroEndD / 2f
     val density = LocalDensity.current
@@ -720,7 +734,20 @@ private fun ArtistSequence(
                     },
         )
 
-        if (visible(reveal)) ArtistReveal(s, data, hero, reveal, heroEndCx, heroEndCy, heroEndD, time, isYear = data.stats.range.kind == StatsRange.Kind.Year)
+        if (visible(reveal)) {
+            ArtistReveal(
+                s = s,
+                data = data,
+                hero = hero,
+                anim = reveal,
+                cx = heroEndCx,
+                cy = heroEndCy,
+                d = heroEndD,
+                time = time,
+                isYear = data.stats.range.kind == StatsRange.Kind.Year,
+                bottomInsetDp = bottomInsetDp,
+            )
+        }
 
         // the hero itself
         Picture(
@@ -756,6 +783,7 @@ private fun ArtistReveal(
     d: Float,
     time: RecapTime,
     isYear: Boolean,
+    bottomInsetDp: Dp = 0.dp,
 ) {
     val geo = s.geo
     val drag = { s.dragX }
@@ -778,9 +806,9 @@ private fun ArtistReveal(
 
     // the most played song slides out from behind the photo, tilted, with its label
     if (song != null) {
-        val coverD = geo.dp(80f)
-        val endCx = cx + geo.dp(96f)
-        val endCy = cy - geo.dp(72f)
+        val coverD = d * 0.62f
+        val endCx = cx + coverD
+        val endCy = cy - coverD * 0.75f
         Picture(
             url = song.thumbnailUrl,
             size = 240,
@@ -829,17 +857,22 @@ private fun ArtistReveal(
     }
 
     val palette = remember(s.paletteTo) { s.paletteTo.textColors() }
+    val topOffsetDp = with(density) { (cy + d / 2f + geo.dp(10f)).toDp() }
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .at(0f, cy + d / 2f + geo.dp(10f)),
+            .fillMaxSize()
+            .padding(top = topOffsetDp, bottom = bottomInsetDp + 12.dp),
     ) {
-        Column(modifier = Modifier.padding(horizontal = 36.dp)) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 36.dp),
+        ) {
             BasicText(
                 text = hero.name,
                 style = recapBold(64f, lineHeight = 66f, tracking = -2.6f),
                 maxLines = 2,
-                autoSize = TextAutoSize.StepBased(minFontSize = 30.sp, maxFontSize = 64.sp),
+                autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = 64.sp),
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -855,7 +888,7 @@ private fun ArtistReveal(
                 Text(" " + stringResource(R.string.rc_story_x_plays), style = recapBold(26f))
             }
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(12.dp))
         ArtistDeckSection(
             s = s,
             data = data,

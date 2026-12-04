@@ -91,6 +91,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -661,16 +662,35 @@ private fun RecapStory(
                         .recapDots(color = { s.dotColor() }, alpha = { s.dots.value }),
                 )
 
+                val anchorSpec = top20AnchorSpec(s.page, data)
+                var logoBarHeightPx by remember { mutableIntStateOf(0) }
+                var top20BarHeightPx by remember { mutableIntStateOf(0) }
+                val bottomInsetPx = if (s.toHeader.value < 0.1f && anchorSpec != null) {
+                    maxOf(top20BarHeightPx, logoBarHeightPx)
+                } else {
+                    logoBarHeightPx
+                }
+                val bottomInsetDp = with(LocalDensity.current) { bottomInsetPx.toDp() }
+
                 StoryPages(
                     s = s,
                     data = data,
                     time = time,
+                    bottomInsetDp = bottomInsetDp,
                     onPreviewSong = { songId ->
                         if (songId != null) snippet.play(songId, fadeInMs = 700L)
                     },
+                    onPrebufferSongs = { songIds ->
+                        snippet.prebuffer(songIds)
+                    },
                 )
 
-                StoryLogo(s, modifier = Modifier.align(Alignment.BottomStart))
+                StoryLogo(
+                    s,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .onSizeChanged { logoBarHeightPx = it.height },
+                )
                 StoryAvatar(s, data)
                 StoryCard(s, data, payload, caption, time, cardWidth = startCard.width)
                 StoryProgressBars(s, data)
@@ -680,7 +700,6 @@ private fun RecapStory(
                     onClose = { exitRequests.trySend(Unit) },
                     modifier = Modifier.align(Alignment.TopEnd),
                 )
-                val anchorSpec = top20AnchorSpec(s.page, data)
                 StoryNavCue(
                     s = s,
                     hasTop20Anchor = anchorSpec != null,
@@ -696,7 +715,9 @@ private fun RecapStory(
                     RecapTop20Anchor(
                         label = stringResource(anchorSpec.first, count),
                         onClick = { activeTop20Kind = anchorSpec.second },
-                        modifier = Modifier.align(Alignment.BottomEnd),
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .onSizeChanged { top20BarHeightPx = it.height },
                     )
                 }
                 activeTop20Kind?.let { kind ->
@@ -1126,8 +1147,27 @@ internal class StoryDirector(
                 P_WEEKDAY -> weekday()
                 P_RHYTHM -> rhythm()
                 P_HABITS -> habits()
-                P_ARTIST -> artists(prevPage)
+                P_ARTIST -> {
+                    s.spin.snapTo(-2.6f)
+                    s.spinGlow.snapTo(0f)
+                    s.heroArtist.snapTo(0f)
+                    s.pages[P_ARTISTS].enter.snapTo(0f)
+                    s.pages[P_ARTISTS].exit.snapTo(0f)
+                    s.pages[P_ARTIST].enter.snapTo(0f)
+                    s.pages[P_ARTIST].exit.snapTo(0f)
+                    artists(prevPage)
+                }
                 P_SONG -> {
+                    s.gridDrift.snapTo(0f)
+                    s.gridPick.snapTo(0f)
+                    s.heroCover.snapTo(0f)
+                    s.heroCoverUp.snapTo(0f)
+                    s.pages[P_SONGS].enter.snapTo(0f)
+                    s.pages[P_SONGS].exit.snapTo(0f)
+                    s.pages[P_MELODY].enter.snapTo(0f)
+                    s.pages[P_MELODY].exit.snapTo(0f)
+                    s.pages[P_SONG].enter.snapTo(0f)
+                    s.pages[P_SONG].exit.snapTo(0f)
                     if (prevPage == P_ARTIST) songsFromArtist() else songsFromWeekday(prevPage)
                     melody()
                 }
@@ -1149,6 +1189,16 @@ internal class StoryDirector(
         page in P_ARTISTS..P_END || page in P_SONG_3..P_ALBUMS
 
     private suspend fun enterStepBackward(targetPage: Int, prevPage: Int) {
+        if (prevPage == P_ARTIST) {
+            s.pages[P_ARTISTS].enter.snapTo(0f)
+            s.pages[P_ARTISTS].exit.snapTo(0f)
+        }
+        if (prevPage == P_SONG) {
+            s.pages[P_SONGS].enter.snapTo(0f)
+            s.pages[P_SONGS].exit.snapTo(0f)
+            s.pages[P_MELODY].enter.snapTo(0f)
+            s.pages[P_MELODY].exit.snapTo(0f)
+        }
         val targetIsMesh = isMeshPage(targetPage)
         val prevIsMesh = isMeshPage(prevPage)
         showPage(targetPage)
