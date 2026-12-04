@@ -706,7 +706,7 @@ private fun TopMomentsShareCard(
                 title = heroSong?.title ?: emptyFallback,
                 subtitle = heroSong?.artistName.orEmpty(),
                 thumbnailUrl = heroSong?.thumbnailUrl,
-                thumbnailShape = RoundedCornerShape(10.dp),
+                thumbnailShape = RoundedCornerShape(14.dp),
                 accentColor = palette.c1,
                 fallbackIcon = Icons.Rounded.MusicNote,
                 modifier = Modifier.weight(1f),
@@ -721,7 +721,7 @@ private fun TopMomentsShareCard(
                 title = topAlbum?.title ?: emptyFallback,
                 subtitle = topAlbum?.artistName.orEmpty(),
                 thumbnailUrl = topAlbum?.thumbnailUrl,
-                thumbnailShape = RoundedCornerShape(10.dp),
+                thumbnailShape = RoundedCornerShape(14.dp),
                 accentColor = palette.c2,
                 fallbackIcon = Icons.Rounded.Album,
                 modifier = Modifier.weight(1f),
@@ -730,8 +730,8 @@ private fun TopMomentsShareCard(
                 label = stringResource(R.string.rc_story_card_moment_genre),
                 title = topGenre?.name ?: emptyFallback,
                 subtitle = topGenre?.let { "${(it.fraction * 100f).roundToInt()}%" }.orEmpty(),
-                thumbnailUrl = null,
-                thumbnailShape = RoundedCornerShape(10.dp),
+                thumbnailUrl = topGenre?.thumbnailUrl,
+                thumbnailShape = RoundedCornerShape(14.dp),
                 accentColor = palette.c1,
                 fallbackIcon = Icons.Rounded.GraphicEq,
                 modifier = Modifier.weight(1f),
@@ -772,15 +772,15 @@ private fun MomentTile(
         if (thumbnailUrl != null) {
             Picture(
                 url = thumbnailUrl,
-                size = 192,
+                size = 160,
                 shape = thumbnailShape,
-                modifier = Modifier.size(48.dp),
+                modifier = Modifier.size(56.dp),
             )
         } else {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(56.dp)
                     .clip(thumbnailShape)
                     .background(accentColor.copy(alpha = 0.38f)),
             ) {

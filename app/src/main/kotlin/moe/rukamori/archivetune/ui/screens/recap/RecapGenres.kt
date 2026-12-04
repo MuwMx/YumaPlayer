@@ -22,6 +22,7 @@ data class GenreShare(
     val name: String,
     val fraction: Float,
     val playTimeMs: Long,
+    val thumbnailUrl: String? = null,
 )
 
 internal object RecapGenres {
@@ -49,18 +50,24 @@ internal object RecapGenres {
         if (artists.isEmpty()) return@withContext emptyList()
         val known = lookUp(artists)
         val totals = LinkedHashMap<String, Long>()
+        val covers = HashMap<String, String>()
         for (artist in artists) {
             val genre = known[keyOf(artist.name)] ?: continue
             totals[genre] = (totals[genre] ?: 0L) + artist.playTimeMs
+            if (genre !in covers) {
+                val cover = artist.thumbnailUrl?.takeIf { it.isNotBlank() }
+                    ?: artist.topSong?.thumbnailUrl?.takeIf { it.isNotBlank() }
+                if (cover != null) covers[genre] = cover
+            }
         }
         val sum = totals.values.sum().takeIf { it > 0L } ?: run {
             Log.d(Tag, "Resolved ${known.size}/${artists.size} artists, 0 genres aggregated")
             return@withContext emptyList()
         }
         val result = totals.entries
-            .sortedByDescending { it.value }
+            .sortedWith(compareByDescending<Map.Entry<String, Long>> { it.value }.thenBy { it.key })
             .take(10)
-            .map { GenreShare(it.key, it.value.toFloat() / sum, it.value) }
+            .map { GenreShare(it.key, it.value.toFloat() / sum, it.value, covers[it.key]) }
         Log.d(Tag, "Resolved ${known.size}/${artists.size} artists into ${result.size} genres")
         result
     }
