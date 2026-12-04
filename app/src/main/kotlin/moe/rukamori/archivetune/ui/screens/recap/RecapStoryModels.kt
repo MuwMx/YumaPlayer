@@ -237,8 +237,9 @@ internal class StoryState(
     fun backgroundColor(): Color = lerp(StoryDark, HeaderGrey, toHeader.value)
 
     fun textColor(): Color {
-        val dark = lerp(StoryTextDark, HeaderText, toHeader.value)
-        return lerp(dark, Color.White.copy(alpha = 0.06f), mesh.value)
+        val introSubtle = Color.White.copy(alpha = 0.028f)
+        val base = lerp(introSubtle, HeaderText, toHeader.value)
+        return lerp(base, Color.White.copy(alpha = 0.03f), mesh.value)
     }
 
     fun dotColor(): Color = lerp(StoryDots, HeaderDots, toHeader.value)

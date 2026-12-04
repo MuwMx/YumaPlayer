@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -58,6 +59,7 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -85,6 +87,9 @@ import coil3.request.ImageRequest
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import moe.rukamori.archivetune.constants.HomeBackgroundStyle
+import moe.rukamori.archivetune.home.effects.LocalHomeBackgroundStyle
+import moe.rukamori.archivetune.home.effects.ScreenBackground
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.ui.utils.resize
 import kotlin.math.abs
@@ -410,12 +415,51 @@ private fun RecapStory(
                             drawLayer(slideLayer)
                         },
                 ) {
-                    // backdrop colour, the moving palette, the words, the dots
+                    // backdrop colour, user canvas (or accent gradient fallback), mesh palette, giant words
+                    val homeBackground = LocalHomeBackgroundStyle.current
+                    val accentColor = MaterialTheme.colorScheme.primary
                     Spacer(
                         modifier = Modifier
                             .fillMaxSize()
                             .drawBehind {
                                 drawRect(s.backgroundColor())
+                                val introBackdropAlpha = (1f - s.mesh.value) * (1f - s.toHeader.value)
+                                if (homeBackground.style == HomeBackgroundStyle.OFF && introBackdropAlpha > 0.01f) {
+                                    drawRect(
+                                        Brush.verticalGradient(
+                                            0.0f to lerp(StoryDark, accentColor, 0.28f),
+                                            0.45f to lerp(StoryDark, accentColor, 0.12f),
+                                            1.0f to StoryDark,
+                                        ),
+                                        alpha = introBackdropAlpha,
+                                    )
+                                }
+                            },
+                    )
+                    if (homeBackground.style != HomeBackgroundStyle.OFF && s.mesh.value < 0.99f) {
+                        ScreenBackground(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    alpha = (1f - s.mesh.value) * (1f - s.toHeader.value)
+                                },
+                            isVisible = true,
+                        )
+                        Spacer(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .drawBehind {
+                                    val scrimAlpha = 0.42f * (1f - s.mesh.value) * (1f - s.toHeader.value)
+                                    if (scrimAlpha > 0.005f) {
+                                        drawRect(Color.Black.copy(alpha = scrimAlpha))
+                                    }
+                                },
+                        )
+                    }
+                    Spacer(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .drawBehind {
                                 val vignette = (1f - s.mesh.value) * (1f - s.toHeader.value)
                                 if (vignette > 0.01f) {
                                     drawRect(
@@ -432,12 +476,7 @@ private fun RecapStory(
                             },
                     )
                     MeshGradient(palette = { s.palette() }, time = time, alpha = { s.mesh.value }, modifier = Modifier.fillMaxSize())
-                    Spacer(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .giantText(s.text, time, measurer)
-                            .recapDots(color = { s.dotColor() }, alpha = { s.dots.value }),
-                    )
+                    Spacer(modifier = Modifier.fillMaxSize().giantText(s.text, time, measurer))
 
                     StoryPages(
                         s = s,
