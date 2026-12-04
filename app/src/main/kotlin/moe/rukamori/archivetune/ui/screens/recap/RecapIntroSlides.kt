@@ -5,112 +5,54 @@ package moe.rukamori.archivetune.ui.screens.recap
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.painter.ColorPainter
-import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.media3.ui.AspectRatioFrameLayout
-import coil3.compose.AsyncImage
-import java.text.NumberFormat
-import java.time.DayOfWeek
-import java.time.LocalDateTime
-import java.time.Month
-import java.time.format.DateTimeFormatter
-import java.time.format.TextStyle as JavaTextStyle
-import java.util.Locale
-import kotlin.math.PI
-import kotlin.math.ceil
-import kotlin.math.cos
-import kotlin.math.floor
-import kotlin.math.hypot
-import kotlin.math.roundToInt
-import kotlin.math.sin
-import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.ui.component.BlurEffectCache
-import moe.rukamori.archivetune.ui.player.canvas.ui.CanvasArtworkPlayer
-import moe.rukamori.archivetune.ui.theme.AppFontFamily
-import moe.rukamori.archivetune.ui.utils.resize
+import java.text.NumberFormat
+import java.time.DayOfWeek
+import java.time.Month
+import java.time.format.DateTimeFormatter
+import kotlin.math.roundToInt
+import java.time.format.TextStyle as JavaTextStyle
 
 @Composable
 internal fun HeyPage(
@@ -143,7 +85,6 @@ internal fun HeyPage(
 internal fun JourneyPage(
     s: StoryState,
     data: RecapStoryData,
-    time: RecapTime,
 ) {
     val geo = s.geo
     val anim = s.pages[P_JOURNEY]
@@ -328,7 +269,6 @@ private fun MonthBar(
 internal fun WeekdayPage(
     s: StoryState,
     data: RecapStoryData,
-    time: RecapTime,
 ) {
     val geo = s.geo
     val anim = s.pages[P_WEEKDAY]
@@ -414,7 +354,7 @@ internal fun RhythmPage(
     val stats = data.stats
     val isYear = stats.range.kind == StatsRange.Kind.Year
     val peakMonthIdx = stats.bucketMs.indices.maxByOrNull { stats.bucketMs[it] } ?: 0
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0] ?: LocalLocale.current.platformLocale
     val peakMonthName = Month.of((peakMonthIdx % 12) + 1).getDisplayName(JavaTextStyle.FULL, locale)
     val peakMonthMs = stats.bucketMs.getOrElse(peakMonthIdx) { 0L }
     val peakHour = stats.hourMs.indices.maxByOrNull { stats.hourMs[it] } ?: 12
@@ -564,7 +504,7 @@ internal fun FirstSongPage(
     val n = 4
 
     val context = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0] ?: LocalLocale.current.platformLocale
     val is24Hour = DateFormat.is24HourFormat(context)
     val formattedTime = remember(first.timestampMs, is24Hour, locale) {
         val pattern = if (is24Hour) "MMM d, HH:mm" else "MMM d, h:mm a"
@@ -573,42 +513,48 @@ internal fun FirstSongPage(
     }
     val topOffsetDp = with(LocalDensity.current) { (av[1] + av[2] / 2f + geo.dp(26f)).toDp() }
 
-    Column(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .padding(top = topOffsetDp, bottom = bottomInsetDp + 16.dp, start = 36.dp, end = 36.dp)
             .slideAway { anim.exit.value },
     ) {
-        Text(
-            text = stringResource(R.string.rc_story_first_song_intro),
-            style = recapBold(26f, lineHeight = 30f),
-            modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = stringResource(R.string.rc_story_first_song_time, formattedTime),
-            style = MonoHint.copy(fontSize = 14.sp, color = Color.White.copy(alpha = 0.72f)),
-            modifier = Modifier.lineMotion(anim, 1, n, drag = drag),
-        )
-        Spacer(Modifier.height(20.dp))
-        RecapSpotlightCard(
-            coverUrl = first.song.thumbnailUrl,
-            title = first.song.title,
-            subtitle = first.song.artistName,
-            titleAlignment = TextAlign.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .lineMotion(anim, 2, n, enterFromDp = 40f, drag = drag),
-            footer = {
-                Text(
-                    text = "${pluralStringResource(R.plurals.rc_story_plays, first.song.plays, first.song.plays)} · ${formatHoursMinutes(first.song.playTimeMs)}",
-                    style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.68f)),
-                    textAlign = TextAlign.Center,
-                )
-            },
-        )
+        val coverCap = (maxHeight * 0.42f).coerceIn(170.dp, 270.dp)
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(
+                text = stringResource(R.string.rc_story_first_song_intro),
+                style = recapBold(26f, lineHeight = 30f),
+                modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.rc_story_first_song_time, formattedTime),
+                style = MonoHint.copy(fontSize = 14.sp, color = Color.White.copy(alpha = 0.72f)),
+                modifier = Modifier.lineMotion(anim, 1, n, drag = drag),
+            )
+            Spacer(Modifier.height(20.dp))
+            RecapSpotlightCard(
+                coverUrl = first.song.thumbnailUrl,
+                title = first.song.title,
+                subtitle = first.song.artistName,
+                titleAlignment = TextAlign.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                maxCoverHeight = coverCap,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .lineMotion(anim, 2, n, enterFromDp = 40f, drag = drag),
+                footer = {
+                    Text(
+                        text = "${pluralStringResource(R.plurals.rc_story_plays, first.song.plays, first.song.plays)} · ${formatHoursMinutes(first.song.playTimeMs)}",
+                        style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.68f)),
+                        textAlign = TextAlign.Center,
+                    )
+                },
+            )
+        }
     }
 }
 

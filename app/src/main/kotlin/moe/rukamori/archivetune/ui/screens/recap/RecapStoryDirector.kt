@@ -17,6 +17,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlin.time.Duration.Companion.milliseconds
 
 // a page has been up at least this long before a tap moves the story on
 private const val MinPageMillis = 350L
@@ -42,9 +43,6 @@ internal class StoryDirector(
         private set
 
     private val geo get() = s.geo
-
-    /** The card's spot on the last page: where the header card is, a little lower. */
-    private val endCardTop get() = geo.top + geo.dp(175f)
 
     private enum class StepAction { Next, Prev, Close }
 
@@ -204,14 +202,11 @@ internal class StoryDirector(
                     s.pages[P_SONGS].exit.snapTo(0f)
                     s.pages[P_MELODY].enter.snapTo(0f)
                     s.pages[P_MELODY].exit.snapTo(0f)
-                    s.pages[P_SONG].enter.snapTo(0f)
-                    s.pages[P_SONG].exit.snapTo(0f)
-                    if (prevPage == P_ARTIST || prevPage == P_GENRES) {
+                    if (prevPage == P_ARTIST) {
                         songsFromArtist(prevPage)
                     } else {
                         songsFromWeekday(prevPage)
                     }
-                    melody()
                 }
                 P_SONG_3 -> countdownSong(P_SONG_3, prevPage)
                 P_SONG_2 -> countdownSong(P_SONG_2, prevPage)
@@ -363,18 +358,18 @@ internal class StoryDirector(
             {
                 for (i in listOf(-2, 2, -3, 3, -4, 4)) {
                     launch { s.text.row(i).slideIn("YUMA", 1000) }
-                    delay(70)
+                    delay(70.milliseconds)
                 }
             },
             {
-                delay(520)
+                delay(520.milliseconds)
                 s.avAlpha.snapTo(1f)
                 haptic(HapticFeedbackType.ContextClick)
                 s.avPop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessLow))
             },
             { s.pages[P_HEY].enter.go(1f, 800, delayMs = 760) },
         )
-        delay(1300)
+        delay(1300.milliseconds)
     }
 
     // -- the words climb, leaving room for the first story ---------------------------------------
@@ -388,7 +383,7 @@ internal class StoryDirector(
             {
                 for (i in -1..4) {
                     launch { s.text.row(i).slideOut(620) }
-                    delay(60)
+                    delay(60.milliseconds)
                 }
             },
             { s.pages[P_JOURNEY].enter.go(1f, 2200, LinearEasing, delayMs = 380) },
@@ -424,10 +419,10 @@ internal class StoryDirector(
             { s.pages[prevPage].exit.go(1f, 700, FastOutSlowInEasing) },
             { s.avatarTo(P_MONTH, 950, delayMs = 120) },
             {
-                delay(260)
+                delay(260.milliseconds)
                 for (i in -1..3) {
                     launch { s.text.row(i).slideIn(data.monthName.uppercase(), 1000) }
-                    delay(80)
+                    delay(80.milliseconds)
                 }
             },
             { s.pages[P_MONTH].enter.go(1f, 2000, LinearEasing, delayMs = 420) },
@@ -445,12 +440,12 @@ internal class StoryDirector(
                 // the month leaves first, then every row becomes the day
                 for (i in 3 downTo -1) {
                     launch { s.text.row(i).slideOut(520) }
-                    delay(50)
+                    delay(50.milliseconds)
                 }
-                delay(380)
+                delay(380.milliseconds)
                 for (i in -4..4) {
                     launch { s.text.row(i).slideIn(dayWord, 950) }
-                    delay(60)
+                    delay(60.milliseconds)
                 }
             },
             { s.pages[P_WEEKDAY].enter.go(1f, 2000, LinearEasing, delayMs = 560) },
@@ -563,7 +558,7 @@ internal class StoryDirector(
 
     // -- "Hear the melody.." holds, then becomes the top song's page -----------------------------
     private suspend fun melody() {
-        delay(3200)
+        delay(3200.milliseconds)
         showPage(P_SONG)
         together(
             { s.heroCoverUp.go(1f, 1000) },
@@ -634,7 +629,7 @@ internal class StoryDirector(
             {
                 for (i in -4..4) {
                     launch { s.text.row(i).slideIn("YUMA", 1000) }
-                    delay(50)
+                    delay(50.milliseconds)
                 }
             },
             { s.pages[P_END].enter.go(1f, 1300, LinearEasing, delayMs = 250) },

@@ -2,10 +2,8 @@
 
 package moe.rukamori.archivetune.ui.screens.recap
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,102 +11,61 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.painter.ColorPainter
-import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.ui.AspectRatioFrameLayout
-import coil3.compose.AsyncImage
-import java.text.NumberFormat
-import java.time.DayOfWeek
-import java.time.LocalDateTime
+import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.component.BlurEffectCache
+import moe.rukamori.archivetune.ui.player.canvas.ui.CanvasArtworkPlayer
 import java.time.Month
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
-import java.util.Locale
-import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sin
-import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.component.BlurEffectCache
-import moe.rukamori.archivetune.ui.player.canvas.ui.CanvasArtworkPlayer
-import moe.rukamori.archivetune.ui.theme.AppFontFamily
-import moe.rukamori.archivetune.ui.utils.resize
 
 // ---------------------------------------------------------------------------------------------
 // Songs: the tilted grid, then "Hear the melody..", then the #1 song
@@ -122,7 +79,6 @@ private const val GridRows = 4
 internal fun SongSequence(
     s: StoryState,
     data: RecapStoryData,
-    time: RecapTime,
 ) {
     val geo = s.geo
     val grid = s.pages[P_SONGS]
@@ -249,7 +205,7 @@ internal fun SongSequence(
             )
         }
 
-        if (visible(songPage)) SongReveal(s, hero, songPage, melodyCx, songCy, melodySize, time, isYear = data.stats.range.kind == StatsRange.Kind.Year)
+        if (visible(songPage)) SongReveal(s, hero, songPage, melodyCx, songCy, melodySize, isYear = data.stats.range.kind == StatsRange.Kind.Year)
 
         // the hero cover: picked from the grid, then the melody cover, then up to the song page
         Picture(
@@ -296,7 +252,6 @@ private fun SongReveal(
     coverCx: Float,
     coverCy: Float,
     coverSize: Float,
-    time: RecapTime,
     isYear: Boolean,
 ) {
     val geo = s.geo
@@ -410,7 +365,7 @@ internal fun SongCountdownPage(
         val playsLabel = pluralStringResource(R.plurals.rc_story_plays, song.plays, song.plays)
             .replace(song.plays.toString(), "")
             .trim()
-        val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+        val locale = LocalConfiguration.current.locales[0] ?: LocalLocale.current.platformLocale
         val highlightText = when {
             song.peakDayPlays > 1 -> stringResource(R.string.rc_story_countdown_peak_day, song.peakDayPlays)
             song.peakMonth != null -> {
@@ -484,64 +439,70 @@ internal fun SongCountdownPage(
             }
         } else {
             val topInsetDp = with(LocalDensity.current) { (geo.top + geo.dp(88f)).toDp() }
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
+            BoxWithConstraints(
+                contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(top = topInsetDp, bottom = bottomInsetDp + 16.dp, start = 36.dp, end = 36.dp),
             ) {
-                Text(
-                    text = stringResource(R.string.rc_story_countdown_rank, rank),
-                    style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.78f)),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
-                )
-                Spacer(Modifier.height(16.dp))
-                RecapSpotlightCard(
-                    coverUrl = song.thumbnailUrl,
-                    title = song.title,
-                    subtitle = song.artistName,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .graphicsLayer { translationX = drag() },
-                    coverModifier = Modifier.lineMotion(anim, 1, n),
-                    titleModifier = Modifier.lineMotion(anim, 2, n),
-                    subtitleModifier = Modifier.lineMotion(anim, 2, n),
-                    titleAlignment = TextAlign.Center,
+                val coverCap = (maxHeight * 0.42f).coerceIn(180.dp, 280.dp)
+                Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    footer = {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.lineMotion(anim, 3, n),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.Bottom,
-                                horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = stringResource(R.string.rc_story_countdown_rank, rank),
+                        style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.78f)),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    RecapSpotlightCard(
+                        coverUrl = song.thumbnailUrl,
+                        title = song.title,
+                        subtitle = song.artistName,
+                        maxCoverHeight = coverCap,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer { translationX = drag() },
+                        coverModifier = Modifier.lineMotion(anim, 1, n),
+                        titleModifier = Modifier.lineMotion(anim, 2, n),
+                        subtitleModifier = Modifier.lineMotion(anim, 2, n),
+                        titleAlignment = TextAlign.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        footer = {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.lineMotion(anim, 3, n),
                             ) {
-                                OdometerText(
-                                    text = "${song.plays}",
-                                    style = recapBold(44f),
-                                    progress = { stagger(anim.enter.value, 3, n) },
-                                )
-                                Spacer(Modifier.width(10.dp))
-                                Text(
-                                    text = "$playsLabel!",
-                                    style = recapBold(20f),
-                                    modifier = Modifier.padding(bottom = 6.dp),
-                                )
+                                Row(
+                                    verticalAlignment = Alignment.Bottom,
+                                    horizontalArrangement = Arrangement.Center,
+                                ) {
+                                    OdometerText(
+                                        text = "${song.plays}",
+                                        style = recapBold(44f),
+                                        progress = { stagger(anim.enter.value, 3, n) },
+                                    )
+                                    Spacer(Modifier.width(10.dp))
+                                    Text(
+                                        text = "$playsLabel!",
+                                        style = recapBold(20f),
+                                        modifier = Modifier.padding(bottom = 6.dp),
+                                    )
+                                }
+                                if (highlightText != null) {
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(
+                                        text = highlightText,
+                                        style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.74f)),
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
                             }
-                            if (highlightText != null) {
-                                Spacer(Modifier.height(6.dp))
-                                Text(
-                                    text = highlightText,
-                                    style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.74f)),
-                                    textAlign = TextAlign.Center,
-                                )
-                            }
-                        }
-                    },
-                )
+                        },
+                    )
+                }
             }
         }
     }
@@ -622,7 +583,8 @@ internal fun AlbumsDeckPage(
                     coverUrl = album.thumbnailUrl,
                     title = album.title,
                     subtitle = album.artistName,
-                    modifier = Modifier.fillMaxSize(),
+                    maxCoverHeight = 250.dp,
+                    modifier = Modifier.fillMaxWidth(),
                     header = {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -759,33 +721,37 @@ internal fun GenresReelPage(
             }
 
             if (covers.isNotEmpty()) {
-                val cardSize = 68.dp
+                val cardSize = 104.dp
+                val step = 62.dp
+                val totalWidth = cardSize + step * (covers.size - 1)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(92.dp)
+                        .height(124.dp)
                         .lineMotion(anim, 1, n, enterFromDp = 40f, drag = drag),
-                    contentAlignment = Alignment.CenterStart,
+                    contentAlignment = Alignment.Center,
                 ) {
-                    covers.forEachIndexed { idx, url ->
-                        val tilt = when (idx % 4) {
-                            0 -> -7f
-                            1 -> 5f
-                            2 -> -4f
-                            else -> 6f
+                    Box(modifier = Modifier.width(totalWidth).height(124.dp), contentAlignment = Alignment.CenterStart) {
+                        covers.forEachIndexed { idx, url ->
+                            val tilt = when (idx % 4) {
+                                0 -> -8f
+                                1 -> 5f
+                                2 -> -4f
+                                else -> 7f
+                            }
+                            Picture(
+                                url = url,
+                                size = 320,
+                                shape = RoundedCornerShape(18.dp),
+                                modifier = Modifier
+                                    .padding(start = step * idx)
+                                    .size(cardSize)
+                                    .graphicsLayer {
+                                        rotationZ = tilt
+                                    }
+                                    .border(1.5.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(18.dp)),
+                            )
                         }
-                        Picture(
-                            url = url,
-                            size = 224,
-                            shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier
-                                .padding(start = (idx * 46).dp)
-                                .size(cardSize)
-                                .graphicsLayer {
-                                    rotationZ = tilt
-                                }
-                                .border(1.5.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(16.dp)),
-                        )
                     }
                 }
             }

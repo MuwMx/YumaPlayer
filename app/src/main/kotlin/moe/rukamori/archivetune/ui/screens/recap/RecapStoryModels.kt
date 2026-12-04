@@ -62,7 +62,6 @@ internal class RecapStoryData(
         add(P_RHYTHM)
         if (stats.habits != null) add(P_HABITS)
         if (heroArtist != null) add(P_ARTIST)
-        if (genres.isNotEmpty()) add(P_GENRES)
         if (heroSong != null) add(P_SONG)
         if (songs.size >= 3) add(P_SONG_3)
         if (songs.size >= 2) add(P_SONG_2)
@@ -70,6 +69,7 @@ internal class RecapStoryData(
         if (stats.topAlbums.isNotEmpty()) add(P_ALBUMS)
         if (stats.repeat != null) add(P_REPEAT)
         if (stats.newSongCount > 0) add(P_DISCOVERIES)
+        if (genres.isNotEmpty()) add(P_GENRES)
         add(P_RECEIPT)
         add(P_END)
     }
