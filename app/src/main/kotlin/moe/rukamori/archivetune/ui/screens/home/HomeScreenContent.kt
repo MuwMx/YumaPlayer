@@ -159,7 +159,9 @@ internal fun HomeContent(
                             RecapHomeEntryCard(
                                 summary = activeRecapSummary,
                                 avatarUrl = uiState.accountImageUrl,
-                                onOpen = { bounds -> RecapTransitionState.open(activeRecapSummary.year, bounds) },
+                                onOpen = { cardBounds, avatarBounds ->
+                                    RecapTransitionState.open(activeRecapSummary.year, cardBounds, avatarBounds)
+                                },
                                 onDismiss = { dismissedYear = currentYear },
                                 modifier = Modifier.animateItem(),
                             )
@@ -194,7 +196,9 @@ internal fun HomeContent(
                             RecapHomeEntryCard(
                                 summary = activeRecapSummary,
                                 avatarUrl = uiState.accountImageUrl,
-                                onOpen = { bounds -> RecapTransitionState.open(activeRecapSummary.year, bounds) },
+                                onOpen = { cardBounds, avatarBounds ->
+                                    RecapTransitionState.open(activeRecapSummary.year, cardBounds, avatarBounds)
+                                },
                                 onDismiss = { dismissedYear = currentYear },
                                 modifier = Modifier.animateItem(),
                             )
@@ -318,6 +322,7 @@ internal fun HomeContent(
             RecapStoryOverlay(
                 targetYear = RecapTransitionState.targetYear,
                 originBounds = RecapTransitionState.originBounds,
+                avatarBounds = RecapTransitionState.avatarBounds,
                 accountName = uiState.accountName,
                 accountImageUrl = uiState.accountImageUrl,
                 onClose = { RecapTransitionState.close() },

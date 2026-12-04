@@ -24,15 +24,6 @@
     <string name="rc_story_title_by">%1$s by\n%2$s</string>
     <string name="rc_story_favourite_song">Your favourite song\nthis month!!!</string>
     <string name="rc_story_favourite_song_year">Your favourite song\nthis year!!!</string>
-    <string name="rc_story_bill">Let\'s see your bill</string>
-    <string name="rc_story_receipt_recap">%1$s recap</string>
-    <string name="rc_story_receipt_printed">printed at %1$s/%2$s</string>
-    <string name="rc_story_receipt_top_artist">Top Artist</string>
-    <string name="rc_story_receipt_top_music">Top Music</string>
-    <string name="rc_story_receipt_top_genres">Top Genres</string>
-    <string name="rc_story_receipt_total">Total : %1$s playtime</string>
-    <string name="rc_story_receipt_counts">%1$d plays · %2$d songs · %3$d artists</string>
-    <string name="rc_story_receipt_end">END OF LINE</string>
     <string name="rc_story_there_you_go">There you go</string>
     <string name="rc_story_thats_your">That\'s your\n%1$s recap!</string>
     <string name="rc_story_tap_finish">TAP TO FINISH</string>
@@ -65,6 +56,10 @@
     <string name="rc_story_card_moment_album">#1 ALBUM</string>
     <string name="rc_story_card_moment_genre">#1 GENRE</string>
     <string name="rc_story_card_moment_empty">—</string>
+    <string name="rc_story_vinyl_top_songs">TOP 3 SONGS</string>
+    <string name="rc_story_vinyl_top_artists">TOP 3 ARTISTS</string>
+    <string name="rc_story_vinyl_top_albums">TOP 3 ALBUMS</string>
+    <string name="rc_story_vinyl_streak">%1$dd streak</string>
 
     <string name="rc_story_top20_songs_cta">Top %1$d Songs</string>
     <string name="rc_story_top20_artists_cta">Top %1$d Artists</string>
@@ -114,7 +109,7 @@
     <string name="onb_card_profile_usr">LISTENER</string>
     <string name="onb_card_of_name">ID CARD OF %1$s</string>
 
-    <string name="rc_home_entry_title">Your %1$d Recap</string>
+    <string name="rc_home_entry_title">Your %1$d Recap is here!</string>
     <string name="rc_home_entry_subtitle">%1$s listened</string>
     <string name="rc_home_entry_dismiss">Dismiss recap</string>
 </resources>

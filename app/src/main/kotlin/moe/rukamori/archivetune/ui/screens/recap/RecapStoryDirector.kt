@@ -35,6 +35,7 @@ internal class StoryDirector(
     private val onBackdropProgress: (Float) -> Unit = {},
 ) {
     private val hasCardOrigin: Boolean = startCard != Rect.Zero
+    private val hasAvatarOrigin: Boolean = s.startAvatar != Rect.Zero
     private val data: RecapStoryData get() = dataProvider()
     var artistPalette: RecapPalette = dataProvider().artistPalette
     var songPalette: RecapPalette = dataProvider().songPalette
@@ -218,8 +219,7 @@ internal class StoryDirector(
                 P_ALBUMS -> albumsDeck(prevPage)
                 P_REPEAT -> repeatPage(prevPage)
                 P_DISCOVERIES -> discoveries(prevPage)
-                P_RECEIPT -> receipt(prevPage)
-                P_END -> end()
+                P_END -> end(prevPage)
             }
         } else {
             enterStepBackward(targetPage, prevPage)
@@ -357,14 +357,30 @@ internal class StoryDirector(
         s.text.row(-1).fill.snapTo(1f)
         s.text.row(1).fill.snapTo(1f)
         s.mesh.snapTo(0f)
+        if (hasAvatarOrigin) {
+            val startD = minOf(s.startAvatar.width, s.startAvatar.height).coerceAtLeast(1f)
+            s.avX.snapTo(s.startAvatar.center.x)
+            s.avY.snapTo(s.startAvatar.center.y)
+            s.avD.snapTo(startD)
+            s.avPop.snapTo(1f)
+            s.avAlpha.snapTo(1f)
+            s.avRingAlpha.snapTo(0f)
+        }
         val backdropAnim = Animatable(0f)
+        val openMs = if (hasAvatarOrigin) 450 else 380
         together(
-            { s.reveal.go(1f, 380, Emphasized) },
+            { s.reveal.go(1f, openMs, Emphasized) },
             {
                 if (hasCardOrigin) {
-                    backdropAnim.animateTo(1f, tween(380, easing = Emphasized)) {
+                    backdropAnim.animateTo(1f, tween(openMs, easing = Emphasized)) {
                         onBackdropProgress(value)
                     }
+                }
+            },
+            {
+                if (hasAvatarOrigin) {
+                    launch { s.avatarTo(P_HEY, openMs) }
+                    launch { s.avRingAlpha.go(1f, openMs, Emphasized) }
                 }
             },
         )
@@ -385,10 +401,12 @@ internal class StoryDirector(
                 }
             },
             {
-                delay(520.milliseconds)
-                s.avAlpha.snapTo(1f)
-                haptic(HapticFeedbackType.ContextClick)
-                s.avPop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessLow))
+                if (!hasAvatarOrigin) {
+                    delay(520.milliseconds)
+                    s.avAlpha.snapTo(1f)
+                    haptic(HapticFeedbackType.ContextClick)
+                    s.avPop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessLow))
+                }
             },
             { s.pages[P_HEY].enter.go(1f, 800, delayMs = 760) },
         )
@@ -627,22 +645,14 @@ internal class StoryDirector(
         )
     }
 
-    private suspend fun receipt(prevPage: Int) {
-        showPage(P_RECEIPT)
-        together(
-            { s.pages[prevPage].exit.go(1f, 650, FastOutSlowInEasing) },
-            { s.pages[P_RECEIPT].enter.go(1f, 1300, delayMs = 250) },
-        )
-    }
-
-    // -- the receipt drops away, the shareable summary carousel enters ----------------------------
-    private suspend fun end() {
+    // -- the previous slide exits, the shareable summary carousel enters -------------------------
+    private suspend fun end(prevPage: Int) {
         showPage(P_END)
         s.cardBack = false
         s.cardAlpha.snapTo(0f)
         s.text.offsetY.snapTo(0f)
         together(
-            { s.pages[P_RECEIPT].exit.go(1f, 700, EmphasizedAccelerate) },
+            { s.pages[prevPage].exit.go(1f, 700, EmphasizedAccelerate) },
             { s.avAlpha.go(0f, 500) },
             { s.crossfadePalette(songPalette, 900) },
             { s.text.alpha.go(0.9f, 1200, delayMs = 300) },
@@ -656,17 +666,32 @@ internal class StoryDirector(
         )
     }
 
-    // -- back into the origin card (or clean fade/scale dismiss) ---------------------------------
+    // -- back into the origin card/avatar (or clean fade/scale dismiss) --------------------------
     suspend fun returnToPage() {
         returning = true
         snippet.stop(400)
         val backdropAnim = Animatable(if (hasCardOrigin) 1f else 0f)
-        val durationMs = if (hasCardOrigin) 420 else 300
-        val easing = if (hasCardOrigin) Emphasized else EmphasizedAccelerate
+        val durationMs = if (hasCardOrigin || hasAvatarOrigin) 420 else 300
+        val easing = if (hasCardOrigin || hasAvatarOrigin) Emphasized else EmphasizedAccelerate
+        if (hasAvatarOrigin) {
+            s.avPop.snapTo(1f)
+        }
         together(
             {
                 s.page.takeIf { it in 0 until StoryPageCount }?.let {
                     s.pages[it].exit.go(1f, 260, FastOutSlowInEasing)
+                }
+            },
+            {
+                if (hasAvatarOrigin) {
+                    launch { s.text.alpha.go(0f, 220, FastOutSlowInEasing) }
+                    launch { s.mesh.go(0f, 260, FastOutSlowInEasing) }
+                    launch { s.avAlpha.go(1f, 120, FastOutSlowInEasing) }
+                    launch { s.avRingAlpha.go(0f, durationMs, Emphasized) }
+                    val targetD = minOf(s.startAvatar.width, s.startAvatar.height).coerceAtLeast(1f)
+                    launch { s.avX.go(s.startAvatar.center.x, durationMs, easing) }
+                    launch { s.avY.go(s.startAvatar.center.y, durationMs, easing) }
+                    launch { s.avD.go(targetD, durationMs, easing) }
                 }
             },
             { s.collapse.go(1f, durationMs, easing) },

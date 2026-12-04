@@ -55,7 +55,6 @@ internal fun StoryPages(
         }
         if (data.stats.repeat != null && visible(p[P_REPEAT])) RepeatPage(s, data, bottomInsetDp = bottomInsetDp)
         if (data.stats.newSongCount > 0 && visible(p[P_DISCOVERIES])) DiscoveriesPage(s, data)
-        if (visible(p[P_RECEIPT])) ReceiptPage(s, data)
         if (visible(p[P_END])) EndPage(s, data)
     }
 }

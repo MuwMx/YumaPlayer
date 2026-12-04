@@ -74,7 +74,6 @@ internal class RecapStoryData(
         if (stats.repeat != null) add(P_REPEAT)
         if (stats.newSongCount > 0) add(P_DISCOVERIES)
         if (genres.isNotEmpty()) add(P_GENRES)
-        add(P_RECEIPT)
         add(P_END)
     }
 
@@ -90,6 +89,8 @@ internal class RecapStoryData(
 internal class RecapAnchors(
     /** The entry card on HomeScreen, or Rect.Zero when launched without a card origin. */
     val expandedCard: Rect,
+    /** The circular avatar on HomeScreen entry card, or Rect.Zero when unavailable. */
+    val avatarBounds: Rect = Rect.Zero,
     val topInset: Float,
 )
 
@@ -107,7 +108,6 @@ internal const val P_MELODY = 9
 internal const val P_SONG = 10
 internal const val P_REPEAT = 11
 internal const val P_DISCOVERIES = 12
-internal const val P_RECEIPT = 13
 internal const val P_END = 14
 internal const val P_MINUTES_CASCADE = 15
 internal const val P_FIRST_SONG = 16
@@ -169,6 +169,7 @@ internal class StoryGeometry(val width: Float, val height: Float, val top: Float
 internal class StoryState(
     val geo: StoryGeometry,
     startCard: Rect,
+    val startAvatar: Rect = Rect.Zero,
     initialPalette: RecapPalette = RecapPalette.Fallback,
 ) {
     val reveal = Animatable(0f)

@@ -25,17 +25,22 @@ internal object RecapTransitionState {
     var originBounds by mutableStateOf(Rect.Zero)
         private set
 
+    var avatarBounds by mutableStateOf(Rect.Zero)
+        private set
+
     var backdropProgress by mutableFloatStateOf(0f)
 
-    fun open(year: Int, bounds: Rect) {
+    fun open(year: Int, bounds: Rect, avatar: Rect = Rect.Zero) {
         targetYear = year
         originBounds = bounds
+        avatarBounds = avatar
         isOpen = true
     }
 
-    fun updateBounds(bounds: Rect) {
-        if (isOpen && bounds != Rect.Zero) {
-            originBounds = bounds
+    fun updateBounds(bounds: Rect, avatar: Rect = avatarBounds) {
+        if (isOpen) {
+            if (bounds != Rect.Zero) originBounds = bounds
+            if (avatar != Rect.Zero) avatarBounds = avatar
         }
     }
 
@@ -43,5 +48,6 @@ internal object RecapTransitionState {
         isOpen = false
         backdropProgress = 0f
         originBounds = Rect.Zero
+        avatarBounds = Rect.Zero
     }
 }

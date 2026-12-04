@@ -245,10 +245,14 @@ private fun RecapStory(
         val startCard = remember(o, hasCardOrigin) {
             if (hasCardOrigin) local(anchors.expandedCard) else Rect.Zero
         }
+        val hasAvatarOrigin = anchors.avatarBounds != Rect.Zero
+        val startAvatar = remember(o, hasAvatarOrigin) {
+            if (hasAvatarOrigin) local(anchors.avatarBounds) else Rect.Zero
+        }
         val initialPalette = remember(data) {
             data.songPalette.takeIf { it != RecapPalette.Fallback } ?: data.artistPalette
         }
-        val s = remember(geo) { StoryState(geo, startCard, initialPalette = initialPalette) }
+        val s = remember(geo) { StoryState(geo, startCard, startAvatar, initialPalette = initialPalette) }
         val currentData by rememberUpdatedState(data)
         val director = remember(s) {
             StoryDirector(

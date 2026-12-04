@@ -153,8 +153,7 @@ internal fun isKeySharePage(page: Int): Boolean = when (page) {
     P_SONG_1,
     P_ALBUMS,
     P_GENRES,
-    P_REPEAT,
-    P_RECEIPT -> true
+    P_REPEAT -> true
     else -> false
 }
 

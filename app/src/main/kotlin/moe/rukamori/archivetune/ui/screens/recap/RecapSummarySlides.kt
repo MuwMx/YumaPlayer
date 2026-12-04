@@ -2,7 +2,9 @@
 
 package moe.rukamori.archivetune.ui.screens.recap
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -39,37 +41,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
-import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.utils.resize
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
 // ---------------------------------------------------------------------------------------------
@@ -209,209 +200,7 @@ internal fun DiscoveriesPage(
 }
 
 // ---------------------------------------------------------------------------------------------
-// The bill
-
-private val Paper = Color(0xFFEEECE6)
-private val Ink = Color(0xFF1B1B1B)
-private val ReceiptMono =
-    TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 17.sp, color = Ink, textAlign = TextAlign.Center)
-
-/** Paper torn in a zigzag at the top and the bottom. */
-private object ZigzagShape : Shape {
-    override fun createOutline(
-        size: Size,
-        layoutDirection: LayoutDirection,
-        density: Density,
-    ): Outline {
-        val tooth = with(density) { 44.dp.toPx() }
-        val depth = with(density) { 18.dp.toPx() }
-        val teeth = (size.width / tooth).roundToInt().coerceAtLeast(3)
-        val step = size.width / teeth
-        val path =
-            Path().apply {
-                moveTo(0f, depth)
-                for (i in 0 until teeth) {
-                    lineTo(i * step + step / 2f, 0f)
-                    lineTo((i + 1) * step, depth)
-                }
-                lineTo(size.width, size.height - depth)
-                for (i in teeth downTo 1) {
-                    lineTo(i * step - step / 2f, size.height)
-                    lineTo((i - 1) * step, size.height - depth)
-                }
-                close()
-            }
-        return Outline.Generic(path)
-    }
-}
-
-@Composable
-internal fun ReceiptPage(
-    s: StoryState,
-    data: RecapStoryData,
-) {
-    val geo = s.geo
-    val anim = s.pages[P_RECEIPT]
-    val density = LocalDensity.current
-
-    Text(
-        stringResource(R.string.rc_story_bill),
-        style = recapBold(30f),
-        modifier = Modifier
-            .fillMaxWidth()
-            .at(0f, geo.top + geo.dp(82f))
-            .padding(horizontal = 36.dp)
-            .lineMotion(anim, 0, 2, riseDp = 20f, exitToDp = 0f),
-    )
-    Box(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .at(0f, geo.fy(220f))
-                .height(with(density) { (geo.height - geo.fy(220f)).toDp() })
-                .graphicsLayer {
-                    val e = easeOutBack(anim.enter.value.coerceIn(0f, 1f), 0.9f)
-                    translationY =
-                        (1f - e) * size.height + easeInCubic(anim.exit.value) * size.height * 1.1f
-                },
-    ) {
-        Box(modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())) {
-            Receipt(
-                data = data,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 27.dp, end = 27.dp, top = 6.dp, bottom = 120.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun Receipt(
-    data: RecapStoryData,
-    modifier: Modifier,
-    maxItems: Int = 10,
-) {
-    val now = remember { LocalDateTime.now() }
-    val dashes = "-".repeat(64)
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .background(Paper, ZigzagShape)
-                .padding(horizontal = 26.dp, vertical = 36.dp),
-    ) {
-        ReceiptLine(dashes)
-        ReceiptLine("YUMA")
-        ReceiptLine(stringResource(R.string.rc_story_receipt_recap, data.monthName))
-        ReceiptLine(
-            stringResource(
-                R.string.rc_story_receipt_printed,
-                now.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
-                now.format(DateTimeFormatter.ofPattern("HH:mm")),
-            ),
-        )
-        ReceiptLine(dashes)
-        Spacer(Modifier.height(16.dp))
-        ReceiptHeading(stringResource(R.string.rc_story_receipt_top_artist))
-        data.artists.take(maxItems).forEachIndexed { i, a ->
-            ReceiptItem(a.thumbnailUrl, CircleShape, "${i + 1}x ${a.name}", formatReceiptDuration(a.playTimeMs))
-        }
-        Spacer(Modifier.height(16.dp))
-        ReceiptHeading(stringResource(R.string.rc_story_receipt_top_music))
-        data.songs.take(maxItems).forEachIndexed { i, song ->
-            ReceiptItem(song.thumbnailUrl, RoundedCornerShape(5.dp), "${i + 1}x ${song.title}", formatReceiptDuration(song.playTimeMs))
-        }
-        if (data.genres.isNotEmpty()) {
-            Spacer(Modifier.height(16.dp))
-            ReceiptHeading(stringResource(R.string.rc_story_receipt_top_genres))
-            data.genres.take(5).forEachIndexed { i, genre ->
-                val pct = (genre.fraction * 100f).roundToInt().coerceAtLeast(1)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                ) {
-                    Text(
-                        "${i + 1}x ${genre.name}",
-                        style = recapBold(13.5f, tracking = -0.2f).copy(color = Color(0xFF3A3A3A)),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        "- $pct%",
-                        style = recapBold(13.5f, tracking = -0.2f).copy(color = Color(0xFF3A3A3A)),
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.height(28.dp))
-        Text(
-            stringResource(R.string.rc_story_receipt_total, formatHoursMinutes(data.stats.totalMs)),
-            style = ReceiptMono.copy(textAlign = TextAlign.Start),
-        )
-        Text(
-            stringResource(R.string.rc_story_receipt_counts, data.stats.plays, data.stats.songCount, data.stats.artistCount),
-            style = ReceiptMono.copy(textAlign = TextAlign.Start, color = Ink.copy(alpha = 0.6f)),
-        )
-        Spacer(Modifier.height(10.dp))
-        ReceiptLine(dashes)
-        ReceiptLine(stringResource(R.string.rc_story_receipt_end))
-        ReceiptLine(dashes)
-    }
-}
-
-@Composable
-private fun ReceiptLine(text: String) {
-    Text(text, style = ReceiptMono, maxLines = 1, overflow = TextOverflow.Clip, softWrap = false, modifier = Modifier.fillMaxWidth())
-}
-
-@Composable
-private fun ReceiptHeading(text: String) {
-    Text(text, style = recapBold(18f).copy(color = Ink), modifier = Modifier.padding(bottom = 10.dp))
-}
-
-@Composable
-private fun ReceiptItem(
-    url: String?,
-    shape: Shape,
-    title: String,
-    value: String,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-    ) {
-        AsyncImage(
-            model = url?.resize(96, 96),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            placeholder = ColorPainter(Color(0xFFE53935)),
-            error = ColorPainter(Color(0xFFE53935)),
-            modifier = Modifier
-                .size(18.dp)
-                .clip(shape),
-        )
-        Text(
-            title,
-            style = recapBold(13.5f, tracking = -0.2f).copy(color = Color(0xFF3A3A3A)),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Text("- $value", style = recapBold(13.5f, tracking = -0.2f).copy(color = Color(0xFF3A3A3A)))
-    }
-}
-
-// ---------------------------------------------------------------------------------------------
+// End summary carousel & Yuma Vinyl Edition
 
 @Composable
 internal fun EndPage(
@@ -421,12 +210,11 @@ internal fun EndPage(
     val anim = s.pages[P_END]
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val pagerState = rememberPagerState(initialPage = 1, pageCount = { 4 })
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { 3 })
     val layer0 = rememberGraphicsLayer()
     val layer1 = rememberGraphicsLayer()
     val layer2 = rememberGraphicsLayer()
-    val layer3 = rememberGraphicsLayer()
-    val layers = remember(layer0, layer1, layer2, layer3) { listOf(layer0, layer1, layer2, layer3) }
+    val layers = remember(layer0, layer1, layer2) { listOf(layer0, layer1, layer2) }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -477,10 +265,9 @@ internal fun EndPage(
                     },
             ) {
                 when (pageIndex) {
-                    0 -> Receipt(data = data, modifier = Modifier.fillMaxWidth(), maxItems = 5)
-                    1 -> TopSummaryShareCard(s, data)
-                    2 -> TopTrackSpotlightCard(s, data)
-                    else -> TopMomentsShareCard(s, data)
+                    0 -> VinylSummaryShareCard(s, data)
+                    1 -> TopMomentsShareCard(s, data)
+                    else -> TopTrackSpotlightCard(s, data)
                 }
             }
         }
@@ -490,7 +277,7 @@ internal fun EndPage(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.lineMotion(anim, 2, 4, exitToDp = 0f),
         ) {
-            for (i in 0 until 4) {
+            for (i in 0 until 3) {
                 Box(
                     modifier = Modifier
                         .size(if (pagerState.currentPage == i) 8.dp else 6.dp)
@@ -521,80 +308,247 @@ internal fun EndPage(
 }
 
 @Composable
-private fun TopSummaryShareCard(
+private fun VinylSummaryShareCard(
     s: StoryState,
     data: RecapStoryData,
 ) {
-    val palette = remember(s.paletteTo) { s.paletteTo }
-    val totalMinutes = (data.stats.totalMs / 60_000L).coerceAtLeast(0L)
+    val heroSong = data.heroSong
+    val palette = remember(heroSong?.thumbnailUrl, data.coverPalettes, s.paletteTo) {
+        heroSong?.thumbnailUrl?.let { data.coverPalettes[it] } ?: s.paletteTo
+    }
+    val cardShape = RoundedCornerShape(26.dp)
+    val tilt = rememberDeviceTilt(maxDegrees = 12f)
+    val topSongs = remember(data.songs) { data.songs.take(3) }
+    val topArtists = remember(data.artists) { data.artists.take(3) }
+    val topAlbums = remember(data.stats.topAlbums) { data.stats.topAlbums.take(3) }
+    val year = data.stats.range.year
+    val topGenre = data.genres.firstOrNull()?.name
+    val longestStreak = data.stats.habits?.longestStreak?.takeIf { it > 0 }
+    val streakLabel = longestStreak?.let { stringResource(R.string.rc_story_vinyl_streak, it) }
+    val footerMeta = listOfNotNull(topGenre, streakLabel).joinToString(" · ")
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(palette.c0, palette.c2, StoryDark)))
+            .clip(cardShape)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        lerp(StoryDark, palette.c0, 0.42f),
+                        lerp(StoryDark, palette.c2, 0.28f),
+                        StoryDark,
+                    ),
+                ),
+            )
+            .border(
+                width = 0.5.dp,
+                brush = Brush.linearGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.36f),
+                        Color.White.copy(alpha = 0.10f),
+                        Color.White.copy(alpha = 0.24f),
+                    ),
+                ),
+                shape = cardShape,
+            )
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(98.dp)
+                    .height(68.dp),
+            ) {
+                Canvas(
+                    modifier = Modifier
+                        .size(62.dp)
+                        .align(Alignment.CenterEnd),
+                ) {
+                    val discRadius = size.minDimension / 2f
+                    drawCircle(color = Color(0xFF141416), radius = discRadius)
+                    val sheenAngle = (tilt.rotationY - tilt.rotationX) * 2.5f
+                    rotate(degrees = sheenAngle, pivot = center) {
+                        drawCircle(
+                            brush = Brush.sweepGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    Color.White.copy(alpha = 0.16f),
+                                    Color.Transparent,
+                                    Color.White.copy(alpha = 0.10f),
+                                    Color.Transparent,
+                                ),
+                                center = center,
+                            ),
+                            radius = discRadius,
+                        )
+                    }
+                    listOf(0.86f, 0.72f, 0.58f).forEach { ringFactor ->
+                        drawCircle(
+                            color = Color.White.copy(alpha = 0.08f),
+                            radius = discRadius * ringFactor,
+                            style = Stroke(width = 0.7.dp.toPx()),
+                        )
+                    }
+                    drawCircle(color = palette.c0, radius = discRadius * 0.32f)
+                    drawCircle(color = StoryDark, radius = discRadius * 0.09f)
+                }
+                Picture(
+                    url = heroSong?.thumbnailUrl,
+                    size = 240,
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier
+                        .size(68.dp)
+                        .align(Alignment.CenterStart),
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    "YUMA $year",
+                    style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.65f)),
+                )
+                Text(
+                    formatHoursMinutes(data.stats.totalMs),
+                    style = recapBold(22f, lineHeight = 25f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    pluralStringResource(R.plurals.rc_story_plays, data.stats.plays, data.stats.plays),
+                    style = recapBold(13f, lineHeight = 16f).copy(color = Color.White.copy(alpha = 0.78f)),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+
+        if (topSongs.isNotEmpty()) {
+            VinylSectionBlock(title = stringResource(R.string.rc_story_vinyl_top_songs)) {
+                topSongs.forEachIndexed { index, song ->
+                    VinylSummaryRow(
+                        rank = index + 1,
+                        thumbnailUrl = song.thumbnailUrl,
+                        thumbnailShape = RoundedCornerShape(6.dp),
+                        title = song.title,
+                        metric = "${song.plays}× · ${formatReceiptDuration(song.playTimeMs)}",
+                    )
+                }
+            }
+        }
+
+        if (topArtists.isNotEmpty()) {
+            VinylSectionBlock(title = stringResource(R.string.rc_story_vinyl_top_artists)) {
+                topArtists.forEachIndexed { index, artist ->
+                    VinylSummaryRow(
+                        rank = index + 1,
+                        thumbnailUrl = artist.thumbnailUrl,
+                        thumbnailShape = CircleShape,
+                        title = artist.name,
+                        metric = "${artist.plays}× · ${formatReceiptDuration(artist.playTimeMs)}",
+                    )
+                }
+            }
+        }
+
+        if (topAlbums.isNotEmpty()) {
+            VinylSectionBlock(title = stringResource(R.string.rc_story_vinyl_top_albums)) {
+                topAlbums.forEachIndexed { index, album ->
+                    VinylSummaryRow(
+                        rank = index + 1,
+                        thumbnailUrl = album.thumbnailUrl,
+                        thumbnailShape = RoundedCornerShape(6.dp),
+                        title = album.title,
+                        metric = "${album.playCount}× · ${formatReceiptDuration(album.playTimeMs)}",
+                    )
+                }
+            }
+        }
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "YUMA · ${data.monthName.uppercase()}",
-                style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.72f)),
+                footerMeta,
+                style = MonoHint.copy(fontSize = 10.5.sp, color = Color.White.copy(alpha = 0.65f)),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
             )
+            Spacer(Modifier.width(8.dp))
             Text(
-                stringResource(R.string.rc_story_card_total_minutes, totalMinutes),
-                style = recapBold(16f),
+                "YUMA · $year",
+                style = MonoHint.copy(fontSize = 10.5.sp, color = Color.White.copy(alpha = 0.55f)),
             )
         }
+    }
+}
+
+@Composable
+private fun VinylSectionBlock(
+    title: String,
+    content: @Composable () -> Unit,
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color.White.copy(alpha = 0.06f))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
         Text(
-            stringResource(R.string.rc_story_card_top_artists),
-            style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.65f)),
+            title,
+            style = MonoHint.copy(fontSize = 10.sp, color = Color.White.copy(alpha = 0.62f)),
         )
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            data.artists.take(5).forEachIndexed { idx, artist ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("${idx + 1}", style = recapBold(13f).copy(color = Color.White.copy(alpha = 0.6f)))
-                    Picture(url = artist.thumbnailUrl, size = 96, shape = CircleShape, modifier = Modifier.size(24.dp))
-                    Text(
-                        artist.name,
-                        style = recapBold(14f, lineHeight = 16f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-        }
+        content()
+    }
+}
+
+@Composable
+private fun VinylSummaryRow(
+    rank: Int,
+    thumbnailUrl: String?,
+    thumbnailShape: Shape,
+    title: String,
+    metric: String,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         Text(
-            stringResource(R.string.rc_story_card_top_songs),
-            style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.65f)),
+            "$rank",
+            style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.55f)),
+            modifier = Modifier.width(12.dp),
         )
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            data.songs.take(5).forEachIndexed { idx, song ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("${idx + 1}", style = recapBold(13f).copy(color = Color.White.copy(alpha = 0.6f)))
-                    Picture(url = song.thumbnailUrl, size = 96, shape = RoundedCornerShape(6.dp), modifier = Modifier.size(24.dp))
-                    Text(
-                        song.title,
-                        style = recapBold(14f, lineHeight = 16f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-        }
+        Picture(
+            url = thumbnailUrl,
+            size = 96,
+            shape = thumbnailShape,
+            modifier = Modifier.size(22.dp),
+        )
+        Text(
+            title,
+            style = recapBold(13f, lineHeight = 15f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            metric,
+            style = MonoHint.copy(fontSize = 10.5.sp, color = Color.White.copy(alpha = 0.68f)),
+            maxLines = 1,
+        )
     }
 }
 

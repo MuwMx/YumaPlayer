@@ -2,7 +2,12 @@
 
 package moe.rukamori.archivetune.ui.screens.recap
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,8 +33,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -39,26 +51,51 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import kotlin.math.hypot
+import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.ui.theme.yumaClickable
+import moe.rukamori.archivetune.ui.utils.LocalAppContentObscured
 
 @Composable
 internal fun RecapHomeEntryCard(
     summary: RecapHomeEntrySummary,
     avatarUrl: String?,
-    onOpen: (Rect) -> Unit,
+    onOpen: (cardBounds: Rect, avatarBounds: Rect) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var cardBounds by remember { mutableStateOf(Rect.Zero) }
+    var avatarBounds by remember { mutableStateOf(Rect.Zero) }
     val shape = RoundedCornerShape(20.dp)
-    val borderBrush = Brush.linearGradient(
-        colors = listOf(
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
-            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.25f),
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-        ),
-    )
+    val animationsDisabled = LocalAnimationsDisabled.current
+    val isAppObscured by LocalAppContentObscured.current
+    val animateBorder = !animationsDisabled && !isAppObscured
+    val animatedAngleState = if (animateBorder) {
+        val infiniteTransition = rememberInfiniteTransition(label = "recapEntryBorder")
+        infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 4500, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "recapEntryBorderAngle",
+        )
+    } else {
+        null
+    }
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val tertiaryColor = MaterialTheme.colorScheme.tertiary
+    val outlineColor = MaterialTheme.colorScheme.outlineVariant
+    val borderColors = remember(primaryColor, tertiaryColor, outlineColor) {
+        listOf(
+            primaryColor.copy(alpha = 0.78f),
+            tertiaryColor.copy(alpha = 0.45f),
+            outlineColor.copy(alpha = 0.22f),
+            primaryColor.copy(alpha = 0.78f),
+        )
+    }
     val imageModel = avatarUrl?.takeIf { it.isNotBlank() } ?: summary.topSongThumbnailUrl
 
     Box(
@@ -72,13 +109,60 @@ internal fun RecapHomeEntryCard(
                 .onGloballyPositioned { coords ->
                     val bounds = coords.boundsInRoot()
                     cardBounds = bounds
-                    RecapTransitionState.updateBounds(bounds)
+                    RecapTransitionState.updateBounds(bounds, avatarBounds)
                 }
-                .yumaClickable(onClick = { onOpen(cardBounds) })
-                .clip(shape),
+                .yumaClickable(onClick = { onOpen(cardBounds, avatarBounds) })
+                .clip(shape)
+                .drawWithCache {
+                    val strokePx = 1.dp.toPx()
+                    val outerRadius = 20.dp.toPx()
+                    val innerRadius = (outerRadius - strokePx).coerceAtLeast(0f)
+                    val borderPath = Path().apply {
+                        op(
+                            Path().apply {
+                                addRoundRect(
+                                    RoundRect(
+                                        left = 0f,
+                                        top = 0f,
+                                        right = size.width,
+                                        bottom = size.height,
+                                        cornerRadius = CornerRadius(outerRadius),
+                                    ),
+                                )
+                            },
+                            Path().apply {
+                                addRoundRect(
+                                    RoundRect(
+                                        left = strokePx,
+                                        top = strokePx,
+                                        right = size.width - strokePx,
+                                        bottom = size.height - strokePx,
+                                        cornerRadius = CornerRadius(innerRadius),
+                                    ),
+                                )
+                            },
+                            PathOperation.Difference,
+                        )
+                    }
+                    val centerOffset = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
+                    val sweepBrush = Brush.sweepGradient(colors = borderColors, center = centerOffset)
+                    val radius = hypot(size.width, size.height) / 2f
+                    onDrawWithContent {
+                        drawContent()
+                        val angle = animatedAngleState?.value ?: 0f
+                        clipPath(borderPath) {
+                            rotate(degrees = angle, pivot = centerOffset) {
+                                drawCircle(
+                                    brush = sweepBrush,
+                                    radius = radius,
+                                    center = centerOffset,
+                                )
+                            }
+                        }
+                    }
+                },
             shape = shape,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            border = BorderStroke(1.dp, borderBrush),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -90,6 +174,11 @@ internal fun RecapHomeEntryCard(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .size(44.dp)
+                        .onGloballyPositioned { coords ->
+                            val bounds = coords.boundsInRoot()
+                            avatarBounds = bounds
+                            RecapTransitionState.updateBounds(cardBounds, bounds)
+                        }
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                 ) {

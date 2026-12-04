@@ -69,6 +69,7 @@ fun RecapRoute(
     RecapStoryLoader(
         targetYear = targetYear,
         originBounds = Rect.Zero,
+        avatarBounds = Rect.Zero,
         accountName = accountName,
         resolvedPhoto = resolvedPhoto,
         showLoadingScrim = true,
@@ -80,6 +81,7 @@ fun RecapRoute(
 internal fun RecapStoryOverlay(
     targetYear: Int,
     originBounds: Rect,
+    avatarBounds: Rect = Rect.Zero,
     accountName: String,
     accountImageUrl: String?,
     onClose: () -> Unit,
@@ -90,6 +92,7 @@ internal fun RecapStoryOverlay(
     RecapStoryLoader(
         targetYear = targetYear,
         originBounds = originBounds,
+        avatarBounds = avatarBounds,
         accountName = accountName,
         resolvedPhoto = resolvedPhoto,
         showLoadingScrim = false,
@@ -101,6 +104,7 @@ internal fun RecapStoryOverlay(
 private fun RecapStoryLoader(
     targetYear: Int,
     originBounds: Rect,
+    avatarBounds: Rect,
     accountName: String,
     resolvedPhoto: String?,
     showLoadingScrim: Boolean,
@@ -294,9 +298,10 @@ private fun RecapStoryLoader(
 
     val density = LocalDensity.current
     val topInsetPx = WindowInsets.statusBars.getTop(density).toFloat()
-    val anchors = remember(originBounds, topInsetPx) {
+    val anchors = remember(originBounds, avatarBounds, topInsetPx) {
         RecapAnchors(
             expandedCard = originBounds,
+            avatarBounds = avatarBounds,
             topInset = topInsetPx,
         )
     }
