@@ -497,6 +497,12 @@ private fun RecapStory(
                 }
 
                 StoryProgressBars(s, data)
+                StoryNowPlayingPill(
+                    s = s,
+                    data = data,
+                    snippet = snippet,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                )
                 StoryTopControls(
                     s = s,
                     snippet = snippet,

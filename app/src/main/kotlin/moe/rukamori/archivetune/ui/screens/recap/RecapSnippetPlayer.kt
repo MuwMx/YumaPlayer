@@ -35,6 +35,8 @@ import java.util.concurrent.ConcurrentHashMap
 internal class RecapSnippetPlayer(private val context: Context, private val scope: CoroutineScope) {
     private var player: ExoPlayer? = null
     private var playingId: String? = null
+    var currentSongId by mutableStateOf<String?>(null)
+        private set
     private var job: Job? = null
     private var fadeJob: Job? = null
     private var prewarmJob: Job? = null
@@ -106,6 +108,7 @@ internal class RecapSnippetPlayer(private val context: Context, private val scop
     fun play(songId: String, fadeInMs: Long = 700L) {
         if (released || songId == playingId) return
         playingId = songId
+        currentSongId = songId
         val previous = player
         player = null
         job?.cancel()
@@ -143,6 +146,7 @@ internal class RecapSnippetPlayer(private val context: Context, private val scop
     /** Fades whatever is playing out and releases pooled players. */
     fun stop(fadeOutMs: Long = 900L) {
         playingId = null
+        currentSongId = null
         job?.cancel()
         fadeJob?.cancel()
         clearPool()
@@ -164,6 +168,8 @@ internal class RecapSnippetPlayer(private val context: Context, private val scop
 
     fun release() {
         released = true
+        playingId = null
+        currentSongId = null
         prewarmJob?.cancel()
         job?.cancel()
         fadeJob?.cancel()

@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +52,7 @@ import moe.rukamori.archivetune.constants.SpotifyAccountNameKey
 import moe.rukamori.archivetune.home.HomeViewModel
 import moe.rukamori.archivetune.ui.main.LocalDatabase
 import moe.rukamori.archivetune.ui.player.resolveCanvasArtworkForPlayback
+import moe.rukamori.archivetune.ui.system.setStatusBarsHidden
 import moe.rukamori.archivetune.utils.rememberPreference
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -119,20 +121,27 @@ private fun RecapStoryLoader(
     onClose: () -> Unit,
 ) {
     val view = LocalView.current
-    DisposableEffect(view) {
-        val window = generateSequence(view.context) { (it as? ContextWrapper)?.baseContext }
+    val window = remember(view) {
+        generateSequence(view.context) { (it as? ContextWrapper)?.baseContext }
             .filterIsInstance<Activity>()
             .firstOrNull()
             ?.window
-        val controller = window?.let { WindowCompat.getInsetsController(it, it.decorView) }
-        controller?.apply {
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            hide(WindowInsetsCompat.Type.statusBars())
+    }
+    DisposableEffect(window) {
+        if (window != null) {
+            setStatusBarsHidden(window, true)
         }
         onDispose {
-            controller?.apply {
-                show(WindowInsetsCompat.Type.statusBars())
-                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+            if (window != null) {
+                setStatusBarsHidden(window, false)
+            }
+        }
+    }
+    SideEffect {
+        if (window != null) {
+            WindowCompat.getInsetsController(window, window.decorView).apply {
+                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                hide(WindowInsetsCompat.Type.statusBars())
             }
         }
     }

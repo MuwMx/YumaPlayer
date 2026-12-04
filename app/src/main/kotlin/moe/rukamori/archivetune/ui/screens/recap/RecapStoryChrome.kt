@@ -2,10 +2,17 @@
 
 package moe.rukamori.archivetune.ui.screens.recap
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,6 +50,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -148,6 +156,78 @@ internal fun StoryTopControls(
     }
 }
 
+@Composable
+internal fun StoryNowPlayingPill(
+    s: StoryState,
+    data: RecapStoryData,
+    snippet: RecapSnippetPlayer,
+    modifier: Modifier = Modifier,
+) {
+    val songId = snippet.currentSongId
+    val resolvedSong = remember(data, songId) { resolveRecapSong(data, songId) }
+    val isVisible by remember(s) { derivedStateOf { s.collapse.value <= 0.1f } }
+    val activeSong = if (isVisible) resolvedSong else null
+
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(top = 24.dp, start = 70.dp, end = 104.dp)
+            .height(34.dp)
+            .graphicsLayer { alpha = (1f - s.collapse.value).coerceIn(0f, 1f) },
+    ) {
+        AnimatedContent(
+            targetState = activeSong,
+            transitionSpec = {
+                (fadeIn(tween(durationMillis = 240)) + slideInVertically(tween(durationMillis = 240)) { it / 3 })
+                    .togetherWith(fadeOut(tween(durationMillis = 180)) + slideOutVertically(tween(durationMillis = 180)) { -it / 3 })
+            },
+            contentKey = { it?.id },
+            contentAlignment = Alignment.Center,
+            label = "recapNowPlayingPill",
+        ) { song ->
+            if (song != null) {
+                val label = if (song.artistName.isNotBlank()) "${song.title} · ${song.artistName}" else song.title
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier
+                        .height(34.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.14f))
+                        .padding(horizontal = 12.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.music_note),
+                        contentDescription = null,
+                        tint = Color.White.copy(alpha = 0.9f),
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = label,
+                        style = recapBold(12f, lineHeight = 14f, tracking = 0f, weight = FontWeight.Medium)
+                            .copy(color = Color.White.copy(alpha = 0.92f)),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.basicMarquee(),
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun resolveRecapSong(data: RecapStoryData, songId: String?): RecapSong? {
+    if (songId.isNullOrBlank()) return null
+    return data.stats.topSongs.firstOrNull { it.id == songId }
+        ?: data.songs.firstOrNull { it.id == songId }
+        ?: data.stats.firstSong?.song?.takeIf { it.id == songId }
+        ?: data.stats.repeat?.song?.takeIf { it.id == songId }
+        ?: data.stats.topAlbums.firstNotNullOfOrNull { album -> album.previewSong?.takeIf { it.id == songId } }
+        ?: data.stats.topArtists.firstNotNullOfOrNull { artist -> artist.topSong?.takeIf { it.id == songId } }
+}
+
 internal fun top20AnchorSpec(page: Int, data: RecapStoryData): Pair<Int, RecapTop20Kind>? = when (page) {
     P_ARTISTS, P_ARTIST -> if (data.stats.topArtists.isNotEmpty()) {
         R.string.rc_story_top20_artists_cta to RecapTop20Kind.Artists
@@ -247,15 +327,43 @@ private const val AvatarBaseDp = 160
 
 @Composable
 internal fun StoryAvatar(s: StoryState, data: RecapStoryData) {
+    val density = LocalDensity.current
+    val statusBarTopPx = WindowInsets.statusBars.getTop(density)
+    val isRestingTopBar by remember(s) {
+        derivedStateOf {
+            s.page != -1 &&
+                s.page != P_HEY &&
+                s.page != P_JOURNEY &&
+                s.page != P_MINUTES_CASCADE &&
+                s.page != P_FIRST_SONG &&
+                s.page != P_MONTH &&
+                s.page != P_WEEKDAY &&
+                s.page != P_RHYTHM &&
+                s.page != P_HABITS
+        }
+    }
+    val restBlend = animateFloatAsState(
+        targetValue = if (isRestingTopBar) 1f else 0f,
+        animationSpec = tween(durationMillis = 850, easing = Emphasized),
+        label = "recapAvatarRest",
+    )
     Box(
         modifier = Modifier
             .requiredSize(AvatarBaseDp.dp)
             .layoutAtOrigin()
             .graphicsLayer {
                 val base = AvatarBaseDp.dp.toPx()
-                translationX = s.avX.value - base / 2f
-                translationY = s.avY.value - base / 2f
-                val k = s.avD.value / base * s.avPop.value
+                val topBase = if (statusBarTopPx > 0) statusBarTopPx.toFloat() else s.geo.top
+                val restD = 38.dp.toPx()
+                val restX = 20.dp.toPx() + restD / 2f
+                val restY = topBase + 41.dp.toPx()
+                val w = (restBlend.value * (1f - s.collapse.value)).coerceIn(0f, 1f)
+                val x = lerpF(s.avX.value, restX, w)
+                val y = lerpF(s.avY.value, restY, w)
+                val d = lerpF(s.avD.value, restD, w)
+                translationX = x - base / 2f
+                translationY = y - base / 2f
+                val k = d / base * s.avPop.value
                 scaleX = k
                 scaleY = k
                 alpha = s.avAlpha.value

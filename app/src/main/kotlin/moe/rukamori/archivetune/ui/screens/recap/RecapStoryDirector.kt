@@ -93,6 +93,7 @@ internal class StoryDirector(
     }
 
     private fun syncAudioForPage(page: Int) {
+        if (page == P_SONG) return
         val slot0 = data.stats.backgroundRotationSongFor(0)?.id
         val slot1 = data.stats.backgroundRotationSongFor(1)?.id ?: slot0
         val act1Fallback = slot0 ?: data.heroSong?.id ?: data.stats.topSongs.firstOrNull()?.id
@@ -115,7 +116,7 @@ internal class StoryDirector(
     }
 
     private fun stepDurationMs(page: Int): Long = when (page) {
-        P_MONTH -> 3500L
+        P_MONTH -> 5000L
         P_ARTIST -> 8500L
         P_GENRES -> 7000L
         P_SONG -> 13500L
