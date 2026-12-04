@@ -24,10 +24,16 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -55,6 +62,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -233,7 +242,10 @@ private fun RecapStory(
         val startCard = remember(o) { local(anchors.expandedCard) }
         val headerCard = remember(o) { local(anchors.headerCard) }
         val headerBottom = anchors.headerHeight - o.y
-        val s = remember(geo) { StoryState(geo, startCard) }
+        val initialPalette = remember(data) {
+            data.songPalette.takeIf { it != RecapPalette.Fallback } ?: data.artistPalette
+        }
+        val s = remember(geo) { StoryState(geo, startCard, initialPalette = initialPalette) }
         val currentData by rememberUpdatedState(data)
         val director = remember(s) {
             StoryDirector(s, { currentData }, gestures, snippet, haptics::performHapticFeedback, startCard, headerCard)
@@ -247,6 +259,12 @@ private fun RecapStory(
             }
             director.artistPalette = RecapPalettes.extract(context, data.heroArtist?.thumbnailUrl ?: data.heroSong?.thumbnailUrl)
             director.songPalette = RecapPalettes.extract(context, data.heroSong?.thumbnailUrl)
+            if (s.paletteFrom == RecapPalette.Fallback && s.paletteTo == RecapPalette.Fallback) {
+                val entryPalette = director.songPalette.takeIf { it != RecapPalette.Fallback } ?: director.artistPalette
+                if (entryPalette != RecapPalette.Fallback) {
+                    s.crossfadePalette(entryPalette, 600)
+                }
+            }
         }
 
         LaunchedEffect(director) {
@@ -369,69 +387,78 @@ private fun RecapStory(
                         }
                     },
             ) {
-                // backdrop colour, the moving palette, the words, the dots
-                Spacer(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .drawBehind {
-                            drawRect(s.backgroundColor())
-                            val vignette = (1f - s.mesh.value) * (1f - s.toHeader.value)
-                            if (vignette > 0.01f) {
-                                drawRect(
-                                    Brush.verticalGradient(
-                                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f)),
-                                        startY = size.height * 0.7f,
-                                        endY = size.height,
-                                    ),
-                                    topLeft = Offset(0f, size.height * 0.7f),
-                                    size = Size(size.width, size.height * 0.3f),
-                                    alpha = vignette,
-                                )
-                            }
-                        },
-                )
-                MeshGradient(palette = { s.palette() }, time = time, alpha = { s.mesh.value }, modifier = Modifier.fillMaxSize())
-                Spacer(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .giantText(s.text, time, measurer)
-                        .recapDots(color = { s.dotColor() }, alpha = { s.dots.value }),
-                )
-
+                val slideLayer = rememberGraphicsLayer()
                 val anchorSpec = top20AnchorSpec(s.page, data)
                 var logoBarHeightPx by remember { mutableIntStateOf(0) }
                 var top20BarHeightPx by remember { mutableIntStateOf(0) }
-                val bottomInsetPx = if (s.toHeader.value < 0.1f && anchorSpec != null) {
-                    maxOf(top20BarHeightPx, logoBarHeightPx)
-                } else {
-                    logoBarHeightPx
-                }
+                var shareBarHeightPx by remember { mutableIntStateOf(0) }
+                val showShareButton = s.toHeader.value < 0.1f && s.swipeOpen && isKeySharePage(s.page)
+                val bottomInsetPx = maxOf(
+                    logoBarHeightPx,
+                    if (s.toHeader.value < 0.1f && anchorSpec != null) top20BarHeightPx else 0,
+                    if (showShareButton) shareBarHeightPx else 0,
+                )
                 val bottomInsetDp = with(LocalDensity.current) { bottomInsetPx.toDp() }
 
-                StoryPages(
-                    s = s,
-                    data = data,
-                    time = time,
-                    bottomInsetDp = bottomInsetDp,
-                    onPreviewSong = { songId ->
-                        if (songId != null) snippet.play(songId, fadeInMs = 700L)
-                    },
-                    onPrebufferSongs = { songIds ->
-                        snippet.prebuffer(songIds)
-                    },
-                    onSelectPalette = { palette ->
-                        scope.launch { s.crossfadePalette(palette ?: director.songPalette, 600) }
-                    },
-                )
-
-                StoryLogo(
-                    s,
+                Box(
                     modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .onSizeChanged { logoBarHeightPx = it.height },
-                )
-                StoryAvatar(s, data)
-                StoryCard(s, data, payload, caption, time, cardWidth = startCard.width)
+                        .fillMaxSize()
+                        .drawWithContent {
+                            slideLayer.record {
+                                this@drawWithContent.drawContent()
+                            }
+                            drawLayer(slideLayer)
+                        },
+                ) {
+                    // backdrop colour, the moving palette, the words, the dots
+                    Spacer(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .drawBehind {
+                                drawRect(s.backgroundColor())
+                                val vignette = (1f - s.mesh.value) * (1f - s.toHeader.value)
+                                if (vignette > 0.01f) {
+                                    drawRect(
+                                        Brush.verticalGradient(
+                                            listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f)),
+                                            startY = size.height * 0.7f,
+                                            endY = size.height,
+                                        ),
+                                        topLeft = Offset(0f, size.height * 0.7f),
+                                        size = Size(size.width, size.height * 0.3f),
+                                        alpha = vignette,
+                                    )
+                                }
+                            },
+                    )
+                    MeshGradient(palette = { s.palette() }, time = time, alpha = { s.mesh.value }, modifier = Modifier.fillMaxSize())
+                    Spacer(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .giantText(s.text, time, measurer)
+                            .recapDots(color = { s.dotColor() }, alpha = { s.dots.value }),
+                    )
+
+                    StoryPages(
+                        s = s,
+                        data = data,
+                        time = time,
+                        bottomInsetDp = bottomInsetDp,
+                        onPreviewSong = { songId ->
+                            if (songId != null) snippet.play(songId, fadeInMs = 700L)
+                        },
+                        onPrebufferSongs = { songIds ->
+                            snippet.prebuffer(songIds)
+                        },
+                        onSelectPalette = { palette ->
+                            scope.launch { s.crossfadePalette(palette ?: director.songPalette, 600) }
+                        },
+                    )
+
+                    StoryAvatar(s, data)
+                    StoryCard(s, data, payload, caption, time, cardWidth = startCard.width)
+                }
+
                 StoryProgressBars(s, data)
                 StoryTopControls(
                     s = s,
@@ -439,25 +466,59 @@ private fun RecapStory(
                     onClose = { exitRequests.trySend(Unit) },
                     modifier = Modifier.align(Alignment.TopEnd),
                 )
-                StoryNavCue(
-                    s = s,
-                    hasTop20Anchor = anchorSpec != null,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
 
                 var activeTop20Kind by remember { mutableStateOf<RecapTop20Kind?>(null) }
                 LaunchedEffect(activeTop20Kind) {
                     s.sheetOpen = activeTop20Kind != null
                 }
-                if (s.toHeader.value < 0.1f && anchorSpec != null) {
-                    val count = top20Count(anchorSpec.second, data)
-                    RecapTop20Anchor(
-                        label = stringResource(anchorSpec.first, count),
-                        onClick = { activeTop20Kind = anchorSpec.second },
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .onSizeChanged { top20BarHeightPx = it.height },
+
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth(),
+                ) {
+                    StoryLogo(
+                        s = s,
+                        modifier = Modifier.onSizeChanged { logoBarHeightPx = it.height },
                     )
+                    Spacer(Modifier.weight(1f))
+                    if (showShareButton) {
+                        SharePillButton(
+                            onClick = {
+                                scope.launch {
+                                    s.isInteracting = true
+                                    try {
+                                        shareRecapGraphicsLayer(context, slideLayer, data.stats.range.year)
+                                    } finally {
+                                        s.isInteracting = false
+                                    }
+                                }
+                            },
+                            compact = true,
+                            modifier = Modifier
+                                .navigationBarsPadding()
+                                .padding(bottom = 12.dp)
+                                .onSizeChanged { shareBarHeightPx = it.height },
+                        )
+                    } else {
+                        StoryNavCue(
+                            s = s,
+                            hasTop20Anchor = anchorSpec != null,
+                            showShareButton = false,
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    if (s.toHeader.value < 0.1f && anchorSpec != null) {
+                        val count = top20Count(anchorSpec.second, data)
+                        RecapTop20Anchor(
+                            label = stringResource(anchorSpec.first, count),
+                            onClick = { activeTop20Kind = anchorSpec.second },
+                            modifier = Modifier.onSizeChanged { top20BarHeightPx = it.height },
+                        )
+                    } else {
+                        Spacer(Modifier.width(46.dp))
+                    }
                 }
                 activeTop20Kind?.let { kind ->
                     RecapTop20Sheet(

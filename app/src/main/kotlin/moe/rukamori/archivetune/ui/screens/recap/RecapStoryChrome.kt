@@ -146,14 +146,27 @@ internal fun top20AnchorSpec(page: Int, data: RecapStoryData): Pair<Int, RecapTo
     else -> null
 }
 
+internal fun isKeySharePage(page: Int): Boolean = when (page) {
+    P_FIRST_SONG,
+    P_ARTIST,
+    P_SONG,
+    P_SONG_1,
+    P_ALBUMS,
+    P_GENRES,
+    P_REPEAT,
+    P_RECEIPT -> true
+    else -> false
+}
+
 @Composable
 internal fun StoryNavCue(
     s: StoryState,
     hasTop20Anchor: Boolean,
+    showShareButton: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    val show by remember(s, hasTop20Anchor) {
-        derivedStateOf { s.swipeOpen && s.page != P_END && s.toHeader.value < 0.1f && !hasTop20Anchor }
+    val show by remember(s, hasTop20Anchor, showShareButton) {
+        derivedStateOf { s.swipeOpen && s.page != P_END && s.toHeader.value < 0.1f && !hasTop20Anchor && !showShareButton }
     }
     val alpha by animateFloatAsState(
         targetValue = if (show) 0.55f else 0f,

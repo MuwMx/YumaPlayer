@@ -20,6 +20,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 // a page has been up at least this long before a tap moves the story on
 private const val MinPageMillis = 350L
+private const val IntroMeshAlpha = 0.32f
 
 // ---------------------------------------------------------------------------------------------
 // The script
@@ -34,8 +35,8 @@ internal class StoryDirector(
     private val headerCard: Rect,
 ) {
     private val data: RecapStoryData get() = dataProvider()
-    var artistPalette: RecapPalette = RecapPalette.Fallback
-    var songPalette: RecapPalette = RecapPalette.Fallback
+    var artistPalette: RecapPalette = dataProvider().artistPalette
+    var songPalette: RecapPalette = dataProvider().songPalette
     var returning = false
         private set
     var covered = false
@@ -279,7 +280,7 @@ internal class StoryDirector(
                     { s.pages[prevPage].exit.go(1f, 520, FastOutSlowInEasing) },
                     {
                         if (prevIsMesh && !targetIsMesh) {
-                            launch { s.mesh.go(0f, 700, FastOutSlowInEasing) }
+                            launch { s.mesh.go(IntroMeshAlpha, 700, FastOutSlowInEasing) }
                             launch { s.dots.go(1f, 700) }
                             launch { s.text.alpha.go(1f, 700) }
                             launch { s.avRingAlpha.go(1f, 500) }
@@ -343,12 +344,21 @@ internal class StoryDirector(
 
     // -- clean scale/fade entry straight into the three-column kinetic reveal --------------------
     private suspend fun intro(onCovered: () -> Unit) {
+        val entryPalette = data.songPalette.takeIf { it != RecapPalette.Fallback } ?: data.artistPalette
+        if (s.paletteFrom == RecapPalette.Fallback && entryPalette != RecapPalette.Fallback) {
+            s.paletteFrom = entryPalette
+            s.paletteTo = entryPalette
+            s.paletteMix.snapTo(1f)
+        }
         s.cardAlpha.snapTo(0f)
         s.cardBack = false
         s.text.centerX.snapTo(0.5f)
         s.text.row(-1).fill.snapTo(1f)
         s.text.row(1).fill.snapTo(1f)
-        s.reveal.go(1f, 380, Emphasized)
+        together(
+            { s.reveal.go(1f, 380, Emphasized) },
+            { s.mesh.go(IntroMeshAlpha, 380, Emphasized) },
+        )
         covered = true
         onCovered()
     }

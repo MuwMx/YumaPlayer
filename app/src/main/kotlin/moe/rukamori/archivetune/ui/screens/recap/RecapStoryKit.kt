@@ -216,25 +216,31 @@ internal fun RecapSpotlightCard(
 internal fun SharePillButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 6.dp),
         modifier = modifier
             .clip(CircleShape)
             .background(Color.White.copy(alpha = 0.16f))
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 9.dp),
+            .padding(
+                horizontal = if (compact) 12.dp else 16.dp,
+                vertical = if (compact) 7.dp else 9.dp,
+            ),
     ) {
         Icon(
             imageVector = Icons.Rounded.Share,
             contentDescription = null,
             tint = Color.White,
-            modifier = Modifier.size(16.dp),
+            modifier = Modifier.size(if (compact) 14.dp else 16.dp),
         )
         Text(
             text = stringResource(R.string.rc_story_share),
-            style = recapBold(14f, lineHeight = 16f),
+            style = recapBold(if (compact) 13f else 14f, lineHeight = if (compact) 15f else 16f),
+            maxLines = 1,
+            softWrap = false,
         )
     }
 }

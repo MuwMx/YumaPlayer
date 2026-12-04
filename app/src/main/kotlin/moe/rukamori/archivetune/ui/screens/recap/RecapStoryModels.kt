@@ -47,6 +47,10 @@ internal class RecapStoryData(
     val songs: List<RecapSong> = stats.topSongs
     val heroArtist: RecapArtist? = artists.firstOrNull()
     val heroSong: RecapSong? = songs.firstOrNull()
+    val songPalette: RecapPalette
+        get() = heroSong?.thumbnailUrl?.let { coverPalettes[it] } ?: RecapPalette.Fallback
+    val artistPalette: RecapPalette
+        get() = (heroArtist?.thumbnailUrl ?: heroSong?.thumbnailUrl)?.let { coverPalettes[it] } ?: songPalette
 
     /** Monday = 0. */
     val favouriteDay: Int = stats.weekdayMs.indices.maxByOrNull { stats.weekdayMs[it] } ?: 0
@@ -168,7 +172,11 @@ internal class StoryGeometry(val width: Float, val height: Float, val top: Float
 
 /** Every animated value that outlives a single page. */
 @Stable
-internal class StoryState(val geo: StoryGeometry, startCard: Rect) {
+internal class StoryState(
+    val geo: StoryGeometry,
+    startCard: Rect,
+    initialPalette: RecapPalette = RecapPalette.Fallback,
+) {
     val reveal = Animatable(0f)
     val backdrop = Animatable(1f)
 
@@ -182,8 +190,8 @@ internal class StoryState(val geo: StoryGeometry, startCard: Rect) {
     val toHeader = Animatable(0f)
     val mesh = Animatable(0f)
     val dots = Animatable(1f)
-    var paletteFrom by mutableStateOf(RecapPalette.Fallback)
-    var paletteTo by mutableStateOf(RecapPalette.Fallback)
+    var paletteFrom by mutableStateOf(initialPalette)
+    var paletteTo by mutableStateOf(initialPalette)
     val paletteMix = Animatable(1f)
 
     val text = GiantTextState("YUMA", half = 4, filledRows = 0..0).also { it.color = { textColor() } }
