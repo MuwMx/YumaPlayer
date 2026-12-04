@@ -2,6 +2,7 @@
 
 package moe.rukamori.archivetune.ui.screens.recap
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -9,6 +10,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,11 +19,13 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -41,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import kotlinx.coroutines.delay
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.ui.theme.AppFontFamily
 
@@ -49,13 +55,28 @@ internal fun StoryProgressBars(s: StoryState, data: RecapStoryData) {
     val total = data.activeSteps.size
     if (total <= 0) return
     val currentStep = data.stepIndexForPage(s.page)
+    val barAlpha = remember { Animatable(0f) }
+    LaunchedEffect(s.page) {
+        barAlpha.animateTo(1f, animationSpec = tween(durationMillis = 220))
+        delay(1500L)
+        barAlpha.animateTo(0f, animationSpec = tween(durationMillis = 450))
+    }
+    val density = LocalDensity.current
+    val topInsetPx = maxOf(
+        WindowInsets.statusBars.getTop(density),
+        WindowInsets.displayCutout.getTop(density),
+    )
+    val topPadding = if (topInsetPx > 0) {
+        with(density) { topInsetPx.toDp() } + 8.dp
+    } else {
+        12.dp
+    }
     Row(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .statusBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 10.dp)
-            .graphicsLayer { alpha = (1f - s.collapse.value).coerceIn(0f, 1f) },
+            .padding(start = 20.dp, end = 20.dp, top = topPadding, bottom = 10.dp)
+            .graphicsLayer { alpha = barAlpha.value * (1f - s.collapse.value).coerceIn(0f, 1f) },
     ) {
         for (i in 0 until total) {
             Box(

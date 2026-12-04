@@ -146,6 +146,23 @@ class ListeningStats(
 ) {
     val isEmpty: Boolean get() = plays == 0
 
+    /**
+     * Mid-list songs (#4..#12, indices 3..11) for background audio rotation on intro and generic
+     * slides so the #1 song is not spoiled early. Falls back to #2..#3 (indices 1..2) when
+     * fewer than 4 top songs exist.
+     */
+    fun backgroundRotationSongs(): List<RecapSong> {
+        val midList = topSongs.drop(3).take(9)
+        if (midList.isNotEmpty()) return midList
+        return topSongs.drop(1).take(2)
+    }
+
+    fun backgroundRotationSongFor(slotIndex: Int): RecapSong? {
+        val pool = backgroundRotationSongs()
+        if (pool.isEmpty()) return null
+        return pool[slotIndex.mod(pool.size)]
+    }
+
     companion object {
         const val MaxSongs = 20
         const val MaxArtists = 20

@@ -50,7 +50,9 @@ internal class StoryDirector(
 
     suspend fun run(onCovered: () -> Unit): Boolean {
         intro(onCovered)
-        val initialSongId = data.heroSong?.id ?: data.stats.topSongs.firstOrNull()?.id
+        val initialSongId = data.stats.backgroundRotationSongFor(0)?.id
+            ?: data.heroSong?.id
+            ?: data.stats.topSongs.firstOrNull()?.id
         initialSongId?.let { snippet.play(it, fadeInMs = 1600L) }
         hey()
         var index = 0
@@ -91,15 +93,21 @@ internal class StoryDirector(
     }
 
     private fun syncAudioForPage(page: Int) {
+        val slot0 = data.stats.backgroundRotationSongFor(0)?.id
+        val slot1 = data.stats.backgroundRotationSongFor(1)?.id ?: slot0
+        val act1Fallback = slot0 ?: data.heroSong?.id ?: data.stats.topSongs.firstOrNull()?.id
+        val act2Fallback = slot1 ?: act1Fallback
         val songId = when (page) {
-            P_FIRST_SONG -> data.stats.firstSong?.song?.id ?: data.heroSong?.id
-            P_SONG_3 -> data.songs.getOrNull(2)?.id ?: data.heroSong?.id
-            P_SONG_2 -> data.songs.getOrNull(1)?.id ?: data.heroSong?.id
-            P_SONG_1 -> data.songs.getOrNull(0)?.id ?: data.heroSong?.id
-            P_ALBUMS -> data.stats.topAlbums.firstOrNull()?.previewSong?.id ?: data.heroSong?.id
-            P_ARTISTS, P_ARTIST -> data.heroArtist?.topSong?.id ?: data.heroSong?.id
-            P_REPEAT -> data.stats.repeat?.song?.id ?: data.heroSong?.id
-            else -> data.heroSong?.id ?: data.stats.topSongs.firstOrNull()?.id
+            P_HEY, P_JOURNEY, P_MINUTES_CASCADE, P_MONTH, P_WEEKDAY, P_RHYTHM, P_HABITS -> act1Fallback
+            P_FIRST_SONG -> data.stats.firstSong?.song?.id ?: act1Fallback
+            P_ARTISTS, P_ARTIST -> data.heroArtist?.topSong?.id ?: act2Fallback
+            P_SONG_3 -> data.songs.getOrNull(2)?.id ?: act2Fallback
+            P_SONG_2 -> data.songs.getOrNull(1)?.id ?: act2Fallback
+            P_SONG_1, P_END -> data.songs.getOrNull(0)?.id ?: data.heroSong?.id
+            P_ALBUMS -> data.stats.topAlbums.firstOrNull()?.previewSong?.id ?: act2Fallback
+            P_REPEAT -> data.stats.repeat?.song?.id ?: act2Fallback
+            P_GENRES, P_DISCOVERIES -> act2Fallback
+            else -> act2Fallback
         }
         if (songId != null) {
             snippet.play(songId, fadeInMs = 700L)

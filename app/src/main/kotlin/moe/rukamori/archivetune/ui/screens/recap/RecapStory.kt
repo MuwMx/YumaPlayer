@@ -413,10 +413,12 @@ private fun RecapStory(
                 var logoBarHeightPx by remember { mutableIntStateOf(0) }
                 var top20BarHeightPx by remember { mutableIntStateOf(0) }
                 var shareBarHeightPx by remember { mutableIntStateOf(0) }
+                val visibleAnchorSpec = if (s.collapse.value < 0.1f) anchorSpec else null
+                val hasTop20 = visibleAnchorSpec != null
                 val showShareButton = s.collapse.value < 0.1f && s.swipeOpen && isKeySharePage(s.page)
                 val bottomInsetPx = maxOf(
                     logoBarHeightPx,
-                    if (s.collapse.value < 0.1f && anchorSpec != null) top20BarHeightPx else 0,
+                    if (hasTop20) top20BarHeightPx else 0,
                     if (showShareButton) shareBarHeightPx else 0,
                 )
                 val bottomInsetDp = with(LocalDensity.current) { bottomInsetPx.toDp() }
@@ -518,42 +520,68 @@ private fun RecapStory(
                             .align(Alignment.BottomStart)
                             .onSizeChanged { logoBarHeightPx = it.height },
                     )
-                    if (showShareButton) {
-                        SharePillButton(
-                            onClick = {
-                                scope.launch {
-                                    s.isInteracting = true
-                                    try {
-                                        shareRecapGraphicsLayer(context, slideLayer, data.stats.range.year)
-                                    } finally {
-                                        s.isInteracting = false
-                                    }
-                                }
-                            },
-                            compact = true,
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .navigationBarsPadding()
-                                .padding(bottom = 12.dp)
-                                .onSizeChanged { shareBarHeightPx = it.height },
-                        )
-                    } else {
-                        StoryNavCue(
-                            s = s,
-                            hasTop20Anchor = anchorSpec != null,
-                            showShareButton = false,
-                            modifier = Modifier.align(Alignment.BottomCenter),
-                        )
+                    val onShareClick: () -> Unit = {
+                        scope.launch {
+                            s.isInteracting = true
+                            try {
+                                shareRecapGraphicsLayer(context, slideLayer, data.stats.range.year)
+                            } finally {
+                                s.isInteracting = false
+                            }
+                        }
                     }
-                    if (s.collapse.value < 0.1f && anchorSpec != null) {
-                        val count = top20Count(anchorSpec.second, data)
-                        RecapTop20Anchor(
-                            label = stringResource(anchorSpec.first, count),
-                            onClick = { activeTop20Kind = anchorSpec.second },
+                    if (showShareButton && visibleAnchorSpec != null) {
+                        val count = top20Count(visibleAnchorSpec.second, data)
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
-                                .onSizeChanged { top20BarHeightPx = it.height },
-                        )
+                                .padding(start = 56.dp),
+                        ) {
+                            SharePillButton(
+                                onClick = onShareClick,
+                                compact = true,
+                                modifier = Modifier
+                                    .navigationBarsPadding()
+                                    .padding(bottom = 12.dp)
+                                    .onSizeChanged { shareBarHeightPx = it.height },
+                            )
+                            RecapTop20Anchor(
+                                label = stringResource(visibleAnchorSpec.first, count),
+                                onClick = { activeTop20Kind = visibleAnchorSpec.second },
+                                modifier = Modifier.onSizeChanged { top20BarHeightPx = it.height },
+                            )
+                        }
+                    } else {
+                        if (showShareButton) {
+                            SharePillButton(
+                                onClick = onShareClick,
+                                compact = true,
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .navigationBarsPadding()
+                                    .padding(bottom = 12.dp)
+                                    .onSizeChanged { shareBarHeightPx = it.height },
+                            )
+                        } else {
+                            StoryNavCue(
+                                s = s,
+                                hasTop20Anchor = anchorSpec != null,
+                                showShareButton = false,
+                                modifier = Modifier.align(Alignment.BottomCenter),
+                            )
+                        }
+                        if (visibleAnchorSpec != null) {
+                            val count = top20Count(visibleAnchorSpec.second, data)
+                            RecapTop20Anchor(
+                                label = stringResource(visibleAnchorSpec.first, count),
+                                onClick = { activeTop20Kind = visibleAnchorSpec.second },
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .onSizeChanged { top20BarHeightPx = it.height },
+                            )
+                        }
                     }
                 }
                 activeTop20Kind?.let { kind ->

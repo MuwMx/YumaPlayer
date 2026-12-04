@@ -8,6 +8,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -96,7 +97,7 @@ internal fun RecapHomeEntryCard(
             primaryColor.copy(alpha = 0.78f),
         )
     }
-    val imageModel = avatarUrl?.takeIf { it.isNotBlank() } ?: summary.topSongThumbnailUrl
+    val imageModel = avatarUrl?.takeIf { it.isNotBlank() }
 
     Box(
         modifier = modifier
@@ -182,19 +183,20 @@ internal fun RecapHomeEntryCard(
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                 ) {
-                    if (!imageModel.isNullOrBlank()) {
+                    if (imageModel != null) {
                         AsyncImage(
                             model = imageModel,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
+                            error = painterResource(moe.rukamori.archivetune.designsystem.R.drawable.yuma_chill),
                             modifier = Modifier.fillMaxSize(),
                         )
                     } else {
-                        Icon(
-                            painter = painterResource(R.drawable.music_note),
+                        Image(
+                            painter = painterResource(moe.rukamori.archivetune.designsystem.R.drawable.yuma_chill),
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp),
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
                         )
                     }
                 }

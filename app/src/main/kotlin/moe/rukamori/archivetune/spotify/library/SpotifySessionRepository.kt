@@ -48,15 +48,15 @@ class SpotifySessionRepository
                 val prefs = context.dataStore.data.first()
                 val token = prefs[SpotifyAccessTokenKey].orEmpty()
                 val expiresAt = prefs[SpotifyAccessTokenExpiresAtKey] ?: 0L
-                val accountName = prefs[SpotifyAccountNameKey].orEmpty()
-                val avatarUrl = prefs[SpotifyAccountAvatarUrlKey]
 
                 if (token.isNotBlank() && expiresAt > System.currentTimeMillis() + TOKEN_EXPIRY_GRACE_MS) {
                     Spotify.accessToken = token
+                    refreshProfile()
+                    val updated = context.dataStore.data.first()
                     return@withContext SpotifyAccountSession(
                         isAuthenticated = true,
-                        accountName = accountName,
-                        accountAvatarUrl = avatarUrl,
+                        accountName = updated[SpotifyAccountNameKey].orEmpty(),
+                        accountAvatarUrl = updated[SpotifyAccountAvatarUrlKey],
                     )
                 }
 
@@ -164,9 +164,11 @@ class SpotifySessionRepository
                 .onSuccess { user ->
                     context.dataStore.edit { prefs ->
                         prefs[SpotifyAccountNameKey] = user.displayName.orEmpty()
-                        user.images
-                            .firstOrNull()
+                        val bestAvatarUrl = user.images
+                            .maxByOrNull { (it.width ?: 0) * (it.height ?: 0) }
                             ?.url
+                            ?: user.images.firstOrNull()?.url
+                        bestAvatarUrl
                             ?.let { prefs[SpotifyAccountAvatarUrlKey] = it }
                             ?: prefs.remove(SpotifyAccountAvatarUrlKey)
                     }

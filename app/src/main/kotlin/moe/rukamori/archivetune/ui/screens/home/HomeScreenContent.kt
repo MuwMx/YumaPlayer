@@ -36,6 +36,8 @@ import kotlinx.coroutines.CoroutineScope
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.RecapDismissedYearKey
+import moe.rukamori.archivetune.constants.SpotifyAccountAvatarUrlKey
+import moe.rukamori.archivetune.constants.SpotifyAccountNameKey
 import moe.rukamori.archivetune.home.HomeAction
 import moe.rukamori.archivetune.home.HomeUiState
 import moe.rukamori.archivetune.models.MediaMetadata
@@ -76,6 +78,11 @@ internal fun HomeContent(
     val db = LocalDatabase.current
     val currentYear = remember { LocalDate.now().year }
     var dismissedYear by rememberPreference(RecapDismissedYearKey, 0)
+    val (spotifyAvatarUrl) = rememberPreference(SpotifyAccountAvatarUrlKey, "")
+    val (spotifyAccountName) = rememberPreference(SpotifyAccountNameKey, "")
+    val effectiveRecapAvatar = uiState.accountImageUrl?.takeIf { it.isNotBlank() }
+        ?: spotifyAvatarUrl.takeIf { it.isNotBlank() }
+    val effectiveRecapName = uiState.accountName.takeIf { it.isNotBlank() } ?: spotifyAccountName
     var recapSummary by remember(currentYear) { mutableStateOf<RecapHomeEntrySummary?>(null) }
 
     LaunchedEffect(db, currentYear, dismissedYear) {
@@ -158,7 +165,7 @@ internal fun HomeContent(
                         ) {
                             RecapHomeEntryCard(
                                 summary = activeRecapSummary,
-                                avatarUrl = uiState.accountImageUrl,
+                                avatarUrl = effectiveRecapAvatar,
                                 onOpen = { cardBounds, avatarBounds ->
                                     RecapTransitionState.open(activeRecapSummary.year, cardBounds, avatarBounds)
                                 },
@@ -195,7 +202,7 @@ internal fun HomeContent(
                         ) {
                             RecapHomeEntryCard(
                                 summary = activeRecapSummary,
-                                avatarUrl = uiState.accountImageUrl,
+                                avatarUrl = effectiveRecapAvatar,
                                 onOpen = { cardBounds, avatarBounds ->
                                     RecapTransitionState.open(activeRecapSummary.year, cardBounds, avatarBounds)
                                 },
@@ -323,8 +330,8 @@ internal fun HomeContent(
                 targetYear = RecapTransitionState.targetYear,
                 originBounds = RecapTransitionState.originBounds,
                 avatarBounds = RecapTransitionState.avatarBounds,
-                accountName = uiState.accountName,
-                accountImageUrl = uiState.accountImageUrl,
+                accountName = effectiveRecapName,
+                accountImageUrl = effectiveRecapAvatar,
                 onClose = { RecapTransitionState.close() },
             )
         }

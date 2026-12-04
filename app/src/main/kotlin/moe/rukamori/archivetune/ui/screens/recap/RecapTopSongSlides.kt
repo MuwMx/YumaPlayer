@@ -355,11 +355,11 @@ internal fun SongCountdownPage(
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            listOf(
-                                Color.Black.copy(alpha = 0.48f),
-                                Color.Black.copy(alpha = 0.22f),
-                                Color.Black.copy(alpha = 0.84f),
-                            ),
+                            0.0f to Color.Black.copy(alpha = 0.42f),
+                            0.22f to Color.Transparent,
+                            0.50f to Color.Transparent,
+                            0.72f to Color.Black.copy(alpha = 0.68f),
+                            1.0f to Color.Black.copy(alpha = 0.92f),
                         ),
                     ),
             )
@@ -379,69 +379,82 @@ internal fun SongCountdownPage(
             else -> null
         }
 
+        val topInsetDp = with(LocalDensity.current) { (geo.top + geo.dp(88f)).toDp() }
         if (hasCanvas) {
-            Column(
-                horizontalAlignment = Alignment.Start,
+            BoxWithConstraints(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .at(0f, geo.top + geo.dp(88f))
-                    .padding(start = 36.dp, end = 36.dp, bottom = bottomInsetDp + 12.dp),
+                    .fillMaxSize()
+                    .padding(top = topInsetDp, bottom = bottomInsetDp + 16.dp, start = 32.dp, end = 32.dp),
             ) {
+                val isCompact = maxHeight < 520.dp
                 Text(
                     text = stringResource(R.string.rc_story_countdown_rank, rank),
                     style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.78f)),
-                    textAlign = TextAlign.Start,
-                    modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
-                )
-                Spacer(Modifier.height(202.dp))
-                BasicText(
-                    text = song.title,
-                    style = recapBold(40f, lineHeight = 44f, tracking = -1.6f).copy(textAlign = TextAlign.Start),
-                    maxLines = 2,
-                    autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = 40.sp),
+                    textAlign = TextAlign.Center,
                     modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .lineMotion(anim, 0, n, drag = drag),
+                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .lineMotion(anim, 2, n, drag = drag),
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = song.artistName,
-                    style = recapBold(20f).copy(color = Color.White.copy(alpha = 0.76f)),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Start,
-                    modifier = Modifier.lineMotion(anim, 2, n, drag = drag),
-                )
-                Spacer(Modifier.height(22.dp))
-                Row(
-                    verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.Start,
-                    modifier = Modifier.lineMotion(anim, 3, n, drag = drag),
+                        .padding(top = 32.dp),
                 ) {
-                    OdometerText(
-                        text = "${song.plays}",
-                        style = recapBold(54f),
-                        progress = { stagger(anim.enter.value, 3, n) },
+                    val titleMaxSp = if (isCompact) 32f else 38f
+                    BasicText(
+                        text = song.title,
+                        style = recapBold(
+                            titleMaxSp,
+                            lineHeight = if (isCompact) 36f else 42f,
+                            tracking = -1.4f,
+                        ).copy(textAlign = TextAlign.Center),
+                        maxLines = 2,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = titleMaxSp.sp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .lineMotion(anim, 2, n, drag = drag),
                     )
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "$playsLabel!",
-                        style = recapBold(24f),
-                        modifier = Modifier.padding(bottom = 8.dp),
+                        text = song.artistName,
+                        style = recapBold(if (isCompact) 17f else 20f).copy(color = Color.White.copy(alpha = 0.78f)),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.lineMotion(anim, 2, n, drag = drag),
                     )
-                }
-                if (highlightText != null) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = highlightText,
-                        style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.74f)),
-                        textAlign = TextAlign.Start,
+                    Spacer(Modifier.height(if (isCompact) 14.dp else 20.dp))
+                    Row(
+                        verticalAlignment = Alignment.Bottom,
+                        horizontalArrangement = Arrangement.Center,
                         modifier = Modifier.lineMotion(anim, 3, n, drag = drag),
-                    )
+                    ) {
+                        OdometerText(
+                            text = "${song.plays}",
+                            style = recapBold(if (isCompact) 44f else 52f),
+                            progress = { stagger(anim.enter.value, 3, n) },
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            text = "$playsLabel!",
+                            style = recapBold(if (isCompact) 20f else 24f),
+                            modifier = Modifier.padding(bottom = if (isCompact) 6.dp else 8.dp),
+                        )
+                    }
+                    if (highlightText != null) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = highlightText,
+                            style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.74f)),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.lineMotion(anim, 3, n, drag = drag),
+                        )
+                    }
                 }
             }
         } else {
-            val topInsetDp = with(LocalDensity.current) { (geo.top + geo.dp(88f)).toDp() }
             BoxWithConstraints(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier

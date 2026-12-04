@@ -2,12 +2,13 @@
 
 package moe.rukamori.archivetune.ui.screens.recap
 
+import android.app.Activity
+import android.content.ContextWrapper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,9 +30,13 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -42,6 +47,7 @@ import kotlinx.coroutines.withContext
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.AccountNameKey
 import moe.rukamori.archivetune.constants.SpotifyAccountAvatarUrlKey
+import moe.rukamori.archivetune.constants.SpotifyAccountNameKey
 import moe.rukamori.archivetune.home.HomeViewModel
 import moe.rukamori.archivetune.ui.main.LocalDatabase
 import moe.rukamori.archivetune.ui.player.resolveCanvasArtworkForPlayback
@@ -60,7 +66,9 @@ fun RecapRoute(
     val ytmAvatarUrl by homeViewModel.accountImageUrl.collectAsStateWithLifecycle()
     val (spotifyAvatarUrl) = rememberPreference(SpotifyAccountAvatarUrlKey, "")
     val resolvedPhoto = ytmAvatarUrl?.takeIf { it.isNotBlank() } ?: spotifyAvatarUrl.takeIf { it.isNotBlank() }
-    val (accountName) = rememberPreference(AccountNameKey, "")
+    val (ytmAccountName) = rememberPreference(AccountNameKey, "")
+    val (spotifyAccountName) = rememberPreference(SpotifyAccountNameKey, "")
+    val accountName = ytmAccountName.takeIf { it.isNotBlank() } ?: spotifyAccountName
     val today = remember { LocalDate.now() }
     val targetYear = remember(initialYear, today) {
         initialYear?.takeIf { it > 0 } ?: today.year
@@ -110,6 +118,24 @@ private fun RecapStoryLoader(
     showLoadingScrim: Boolean,
     onClose: () -> Unit,
 ) {
+    val view = LocalView.current
+    DisposableEffect(view) {
+        val window = generateSequence(view.context) { (it as? ContextWrapper)?.baseContext }
+            .filterIsInstance<Activity>()
+            .firstOrNull()
+            ?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, it.decorView) }
+        controller?.apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.statusBars())
+        }
+        onDispose {
+            controller?.apply {
+                show(WindowInsetsCompat.Type.statusBars())
+                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+            }
+        }
+    }
     val db = LocalDatabase.current
     val today = remember { LocalDate.now() }
     val range = remember(targetYear) { StatsRange(StatsRange.Kind.Year, targetYear) }
@@ -141,6 +167,7 @@ private fun RecapStoryLoader(
         if (loaded.isEmpty) return@LaunchedEffect
         val prewarmIds = buildList {
             loaded.firstSong?.song?.id?.let(::add)
+            loaded.backgroundRotationSongs().forEach { add(it.id) }
             loaded.topSongs.take(3).forEach { add(it.id) }
             loaded.topArtists.firstOrNull()?.topSong?.id?.let(::add)
             loaded.topAlbums.take(5).mapNotNull { it.previewSong?.id }.forEach(::add)
@@ -148,6 +175,8 @@ private fun RecapStoryLoader(
         }.distinct()
         snippet.prewarm(prewarmIds)
         val initialPrebufferIds = buildList {
+            loaded.backgroundRotationSongFor(0)?.id?.let(::add)
+            loaded.backgroundRotationSongFor(1)?.id?.let(::add)
             loaded.topArtists.firstOrNull()?.topSong?.id?.let(::add)
             loaded.topSongs.firstOrNull()?.id?.let(::add)
             loaded.firstSong?.song?.id?.let(::add)
