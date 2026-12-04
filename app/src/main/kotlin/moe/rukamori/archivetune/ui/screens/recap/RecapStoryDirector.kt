@@ -3,7 +3,6 @@
 package moe.rukamori.archivetune.ui.screens.recap
 
 import android.os.SystemClock
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
@@ -182,7 +181,7 @@ internal class StoryDirector(
                 P_RHYTHM -> rhythm()
                 P_HABITS -> habits()
                 P_ARTIST -> {
-                    s.spin.snapTo(-2.6f)
+                    s.spin.snapTo(0f)
                     s.spinGlow.snapTo(0f)
                     s.heroArtist.snapTo(0f)
                     s.artistListHandOff.snapTo(0f)
@@ -230,6 +229,9 @@ internal class StoryDirector(
 
     private suspend fun enterStepBackward(targetPage: Int, prevPage: Int) {
         if (prevPage == P_ARTIST) {
+            s.spin.snapTo(0f)
+            s.spinGlow.snapTo(0f)
+            s.heroArtist.snapTo(0f)
             s.artistListHandOff.snapTo(0f)
             s.pages[P_ARTISTS].enter.snapTo(0f)
             s.pages[P_ARTISTS].exit.snapTo(0f)
@@ -245,8 +247,7 @@ internal class StoryDirector(
         showPage(targetPage)
         when (targetPage) {
             P_ARTIST -> {
-                val n = data.artists.size.coerceAtLeast(1)
-                s.spin.snapTo(3f * n)
+                s.spin.snapTo(1f)
                 s.spinGlow.snapTo(1f)
                 s.heroArtist.snapTo(1f)
                 s.artistListHandOff.snapTo(0f)
@@ -473,10 +474,9 @@ internal class StoryDirector(
         )
     }
 
-    // -- the colour arrives; the top ten spin past and stop on #1 --------------------------------
+    // -- the colour arrives; artists pan & rise past, then settle onto #1 -------------------------
     private suspend fun artists(prevPage: Int) {
         showPage(P_ARTISTS)
-        val n = data.artists.size.coerceAtLeast(1)
         together(
             { s.pages[prevPage].exit.go(1f, 600, FastOutSlowInEasing) },
             { s.text.alpha.go(0f, 900, FastOutSlowInEasing) },
@@ -488,16 +488,13 @@ internal class StoryDirector(
             { s.avatarTo(P_ARTISTS, 1000) },
             { s.avRingAlpha.go(0f, 700) },
             { s.pages[P_ARTISTS].enter.go(1f, 1000, delayMs = 250) },
-            {
-                // three laps, decelerating onto the hero (lap * n is always artist #1)
-                s.spin.animateTo(3f * n, tween(3600, 250, CubicBezierEasing(0.35f, 0.1f, 0.15f, 1f)))
-            },
+            { s.spin.animateTo(1f, tween(3400, 200, LinearEasing)) },
         )
         haptic(HapticFeedbackType.Confirm)
-        s.spinGlow.go(1f, 1100, LinearEasing)
         showPage(P_ARTIST)
         data.heroArtist?.topSong?.let { snippet.play(it.id) }
         together(
+            { s.spinGlow.go(1f, 900, LinearEasing) },
             { s.heroArtist.go(1f, 1000) },
             { s.pages[P_ARTISTS].exit.go(1f, 650, FastOutSlowInEasing) },
             { s.pages[P_ARTIST].enter.go(1f, 2400, LinearEasing, delayMs = 300) },

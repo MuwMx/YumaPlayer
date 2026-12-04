@@ -3,12 +3,10 @@
 package moe.rukamori.archivetune.ui.screens.recap
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,28 +14,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -46,9 +32,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -56,15 +39,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.ui.AspectRatioFrameLayout
 import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.component.BlurEffectCache
 import moe.rukamori.archivetune.ui.player.canvas.ui.CanvasArtworkPlayer
 import java.time.Month
 import java.time.format.TextStyle
-import kotlin.math.ceil
 import kotlin.math.cos
-import kotlin.math.floor
 import kotlin.math.hypot
-import kotlin.math.roundToInt
 import kotlin.math.sin
 
 // ---------------------------------------------------------------------------------------------
@@ -522,325 +501,6 @@ internal fun SongCountdownPage(
                             }
                         },
                     )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-internal fun AlbumsDeckPage(
-    s: StoryState,
-    data: RecapStoryData,
-    bottomInsetDp: Dp = 0.dp,
-    onPreviewSong: (String?) -> Unit,
-    onPrebufferSongs: (List<String>) -> Unit = {},
-    onSelectPalette: (RecapPalette?) -> Unit = {},
-) {
-    val albums = remember(data.stats.topAlbums) { data.stats.topAlbums.take(5) }
-    if (albums.isEmpty()) return
-    val geo = s.geo
-    val anim = s.pages[P_ALBUMS]
-    val drag = { s.dragX }
-    val pagerState = rememberPagerState(pageCount = { albums.size })
-    val n = 3
-
-    LaunchedEffect(pagerState.isScrollInProgress) {
-        s.isInteracting = pagerState.isScrollInProgress
-    }
-    DisposableEffect(Unit) {
-        onDispose { s.isInteracting = false }
-    }
-
-    LaunchedEffect(pagerState.currentPage, albums, data.coverPalettes) {
-        val current = pagerState.currentPage
-        val album = albums.getOrNull(current)
-        onPreviewSong(album?.previewSong?.id)
-        onSelectPalette(album?.thumbnailUrl?.let { data.coverPalettes[it] })
-        val upcoming = (current..minOf(current + 2, albums.lastIndex))
-            .mapNotNull { albums.getOrNull(it)?.previewSong?.id }
-        if (upcoming.isNotEmpty()) {
-            onPrebufferSongs(upcoming)
-        }
-    }
-
-    val topOffsetDp = with(LocalDensity.current) { (geo.top + geo.dp(82f)).toDp() }
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = topOffsetDp, bottom = bottomInsetDp + 12.dp)
-            .slideAway { anim.exit.value },
-    ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Column(modifier = Modifier.padding(horizontal = 36.dp)) {
-                Text(
-                    text = stringResource(R.string.rc_story_albums_label),
-                    style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.72f)),
-                    modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = stringResource(R.string.rc_story_albums_title),
-                    style = recapBold(34f, lineHeight = 36f),
-                    modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
-                )
-            }
-            HorizontalPager(
-                state = pagerState,
-                contentPadding = PaddingValues(horizontal = 36.dp),
-                pageSpacing = 14.dp,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(vertical = 14.dp)
-                    .lineMotion(anim, 1, n, enterFromDp = 60f, drag = drag),
-            ) { idx ->
-                val album = albums[idx]
-                RecapSpotlightCard(
-                    coverUrl = album.thumbnailUrl,
-                    title = album.title,
-                    subtitle = album.artistName,
-                    maxCoverHeight = 250.dp,
-                    modifier = Modifier.fillMaxWidth(),
-                    header = {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = "#${idx + 1}",
-                                style = MonoHint.copy(fontSize = 14.sp, color = Color.White.copy(alpha = 0.75f)),
-                            )
-                            Text(
-                                text = formatHoursMinutes(album.playTimeMs),
-                                style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.72f)),
-                            )
-                        }
-                    },
-                    footer = {
-                        Text(
-                            text = pluralStringResource(R.plurals.rc_story_plays, album.playCount, album.playCount),
-                            style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.64f)),
-                        )
-                    },
-                )
-            }
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.lineMotion(anim, 2, n, drag = drag),
-                ) {
-                    albums.indices.forEach { i ->
-                        Box(
-                            modifier = Modifier
-                                .size(if (pagerState.currentPage == i) 8.dp else 6.dp)
-                                .clip(CircleShape)
-                                .background(if (pagerState.currentPage == i) Color.White else Color.White.copy(alpha = 0.3f)),
-                        )
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.rc_story_albums_swipe),
-                    style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.56f)),
-                    modifier = Modifier.lineMotion(anim, 2, n, drag = drag),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-internal fun GenresReelPage(
-    s: StoryState,
-    data: RecapStoryData,
-    bottomInsetDp: Dp = 0.dp,
-) {
-    val genres = data.genres
-    if (genres.isEmpty()) return
-    val geo = s.geo
-    val anim = s.pages[P_GENRES]
-    val drag = { s.dragX }
-    val measurer = rememberTextMeasurer()
-    val n = 4
-
-    val reelStyle = remember {
-        recapBold(44f, lineHeight = 48f, tracking = -1.6f, weight = FontWeight.ExtraBold)
-    }
-    val measuredNames = remember(genres, reelStyle) {
-        genres.map { measurer.measure(it.name, reelStyle, softWrap = false, maxLines = 1) }
-    }
-    val spins = remember(measuredNames.size) {
-        (measuredNames.size * 2 + 3).coerceAtLeast(9)
-    }
-    val covers = remember(data.artists, data.songs) {
-        (data.artists.mapNotNull { it.thumbnailUrl } + data.songs.mapNotNull { it.thumbnailUrl })
-            .distinct()
-            .take(4)
-    }
-    val topFive = remember(genres) { genres.take(5) }
-    val topOffsetDp = with(LocalDensity.current) { (geo.top + geo.dp(82f)).toDp() }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = topOffsetDp, bottom = bottomInsetDp + 14.dp, start = 36.dp, end = 36.dp)
-            .slideAway { anim.exit.value },
-    ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Column {
-                Text(
-                    text = stringResource(R.string.rc_story_genres_label),
-                    style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.72f)),
-                    modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = stringResource(R.string.rc_story_genres_title),
-                    style = recapBold(28f, lineHeight = 32f),
-                    modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
-                )
-                Spacer(Modifier.height(10.dp))
-                // Vertical slot-machine reel landing on the #1 genre (index 0)
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(68.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .graphicsLayer {
-                            val p = (anim.enter.value / 0.72f).coerceIn(0f, 1f)
-                            val speed = (1f - p) * (1f - p)
-                            val blurPx = (speed * 14f).coerceIn(0f, 16f)
-                            renderEffect = if (blurPx > 0.6f) BlurEffectCache.get(blurPx) else null
-                        }
-                        .drawBehind {
-                            val p = (anim.enter.value / 0.72f).coerceIn(0f, 1f)
-                            val landed = ((anim.enter.value - 0.64f) / 0.24f).coerceIn(0f, 1f)
-                            val u = -spins * (1f - easeOutCubic(p))
-                            val gapPx = 56.dp.toPx()
-                            val baselineY = size.height * 0.72f
-                            val first = floor(u - (size.height - baselineY) / gapPx).toInt() - 1
-                            val last = ceil(u + baselineY / gapPx).toInt() + 1
-                            for (i in first..last) {
-                                val alpha = if (i == 0) lerpF(0.55f, 1f, landed) else 0.45f * (1f - landed)
-                                if (alpha <= 0.005f) continue
-                                val layout = measuredNames[Math.floorMod(i, measuredNames.size)]
-                                val y = baselineY + (u - i) * gapPx - layout.firstBaseline
-                                drawText(layout, topLeft = Offset(0f, y), alpha = alpha)
-                            }
-                        },
-                )
-            }
-
-            if (covers.isNotEmpty()) {
-                BoxWithConstraints(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .lineMotion(anim, 1, n, enterFromDp = 40f, drag = drag),
-                ) {
-                    val cardSize = (maxWidth * 0.44f).coerceIn(116.dp, 156.dp)
-                    val step = if (covers.size > 1) (maxWidth - cardSize) / (covers.size - 1) else 0.dp
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(cardSize + 18.dp),
-                        contentAlignment = Alignment.CenterStart,
-                    ) {
-                        covers.forEachIndexed { idx, url ->
-                            val tilt = when (idx % 4) {
-                                0 -> -7f
-                                1 -> 5f
-                                2 -> -4f
-                                else -> 6f
-                            }
-                            Picture(
-                                url = url,
-                                size = 360,
-                                shape = RoundedCornerShape(20.dp),
-                                modifier = Modifier
-                                    .padding(start = step * idx)
-                                    .size(cardSize)
-                                    .graphicsLayer {
-                                        rotationZ = tilt
-                                    }
-                                    .border(1.5.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(20.dp)),
-                            )
-                        }
-                    }
-                }
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .lineMotion(anim, 2, n, enterFromDp = 50f, drag = drag)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(Color.Black.copy(alpha = 0.34f))
-                    .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(22.dp))
-                    .padding(horizontal = 18.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.rc_story_genres_breakdown),
-                    style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.68f)),
-                )
-                val maxFraction = topFive.firstOrNull()?.fraction?.coerceAtLeast(0.01f) ?: 1f
-                topFive.forEachIndexed { idx, genre ->
-                    val pct = (genre.fraction * 100f).roundToInt().coerceAtLeast(1)
-                    val barTarget = (genre.fraction / maxFraction).coerceIn(0.08f, 1f)
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = "${idx + 1}. ${genre.name}",
-                                style = recapBold(14f, lineHeight = 16f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Text(
-                                text = "$pct%",
-                                style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.8f)),
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp))
-                                .background(Color.White.copy(alpha = 0.14f)),
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .drawWithCache {
-                                        onDrawBehind {
-                                            val fill = easeOutCubic(((anim.enter.value - 0.35f) / 0.55f).coerceIn(0f, 1f))
-                                            val w = size.width * barTarget * fill
-                                            if (w > 0f) {
-                                                drawRoundRect(
-                                                    color = if (idx == 0) Color.White else Color.White.copy(alpha = 0.65f),
-                                                    size = Size(w, size.height),
-                                                    cornerRadius = CornerRadius(size.height / 2f),
-                                                )
-                                            }
-                                        }
-                                    },
-                            )
-                        }
-                    }
                 }
             }
         }

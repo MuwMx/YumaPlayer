@@ -110,7 +110,25 @@ import moe.rukamori.archivetune.ui.theme.AppFontFamily
 import moe.rukamori.archivetune.ui.utils.resize
 
 // ---------------------------------------------------------------------------------------------
-// Artists: the slot machine, then the reveal
+// Artists: horizontal pan & rising artist bubbles, then curved/vertical reveal into #1
+
+private val ArtistFarSpots = arrayOf(
+    floatArrayOf(296f, 128f, 88f, 8f),
+    floatArrayOf(112f, 204f, 76f, 10f),
+    floatArrayOf(312f, 468f, 98f, 7f),
+    floatArrayOf(16f, 556f, 84f, 9f),
+    floatArrayOf(168f, 686f, 92f, 8f),
+    floatArrayOf(298f, 812f, 78f, 10f),
+)
+
+private val ArtistNearSpots = arrayOf(
+    floatArrayOf(196f, 74f, 168f),
+    floatArrayOf(42f, 290f, 148f),
+    floatArrayOf(204f, 362f, 172f),
+    floatArrayOf(64f, 478f, 148f),
+    floatArrayOf(228f, 640f, 152f),
+    floatArrayOf(56f, 754f, 168f),
+)
 
 @Composable
 internal fun ArtistSequence(
@@ -124,65 +142,146 @@ internal fun ArtistSequence(
     val reveal = s.pages[P_ARTIST]
     val artists = data.artists
     val hero = data.heroArtist ?: return
-    val n = artists.size.coerceAtLeast(1)
-    val heroIndex = 3 * n
-    val d = geo.dp(229f)
-    val pitch = geo.dp(254f)
-    val colCx = geo.width / 2f + d / 2f
+    val density = LocalDensity.current
+
+    val bubbleUrls = remember(artists, hero) {
+        (artists.mapNotNull { it.thumbnailUrl } + listOfNotNull(hero.topSong?.thumbnailUrl))
+            .distinct()
+            .ifEmpty { listOf(hero.thumbnailUrl) }
+    }
+    val bubbleCount = bubbleUrls.size.coerceAtLeast(1)
+
+    val heroStartD = geo.dp(208f)
+    val heroStartCx = geo.width * 0.56f
+    val heroStartCy = geo.fy(384f)
     val heroEndD = (geo.width * 0.36f).coerceIn(geo.dp(116f), geo.dp(156f))
     val heroEndCx = geo.dp(40f) + heroEndD / 2f
     val heroEndCy = geo.fy(381f) + heroEndD / 2f
-    val density = LocalDensity.current
-    val discDp = with(density) { d.toDp() }
+    val heroStartDp = with(density) { heroStartD.toDp() }
 
     fun heroCenter(): FloatArray {
-        val m = s.heroArtist.value
-        val startCy = geo.height / 2f + (heroIndex - s.spin.value) * pitch
-        return floatArrayOf(lerpF(colCx, heroEndCx, m), lerpF(startCy, heroEndCy, m), lerpF(d, heroEndD, m))
+        val spinProg = s.spin.value.coerceIn(0f, 1f)
+        val rise = easeOutCubic(((spinProg - 0.58f) / 0.42f).coerceIn(0f, 1f))
+        val settle = easeInOutCubic(s.heroArtist.value)
+        val curvedCx = heroStartCx + (1f - rise) * geo.dp(64f)
+        val curvedCy = heroStartCy + (1f - rise) * geo.height * 0.46f
+        return floatArrayOf(
+            lerpF(curvedCx, heroEndCx, settle),
+            lerpF(curvedCy, heroEndCy, settle),
+            lerpF(heroStartD * lerpF(0.86f, 1f, rise), heroEndD, settle),
+        )
     }
 
     // the artist page leaves sliding left, every piece of it; the covers come in from the right
-    Box(modifier = Modifier
-        .fillMaxSize()
-        .slideAway { reveal.exit.value }) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .slideAway { reveal.exit.value },
+    ) {
         if (visible(spinAnim)) {
+            // Far background artist bubbles with soft directional blur
+            for (k in ArtistFarSpots.indices) {
+                val spot = ArtistFarSpots[k]
+                val spotD = geo.dp(spot[2])
+                val spotDp = with(density) { spotD.toDp() }
+                key("far_$k") {
+                    Picture(
+                        url = bubbleUrls[(ArtistNearSpots.size + k) % bubbleCount],
+                        size = 240,
+                        shape = CircleShape,
+                        modifier = Modifier
+                            .requiredSize(spotDp)
+                            .at(0f, 0f)
+                            .graphicsLayer {
+                                val spinProg = s.spin.value.coerceIn(0f, 1f)
+                                val appear = easeOutCubic(((spinProg - 0.03f * k) / 0.28f).coerceIn(0f, 1f))
+                                val fly = easeInCubic(((spinProg - 0.56f) / 0.42f).coerceIn(0f, 1f))
+                                val exitT = easeInCubic(spinAnim.exit.value)
+                                val y = geo.fy(spot[1]) + (1f - appear) * geo.dp(70f) -
+                                    geo.height * 0.24f * spinProg - geo.height * 0.85f * fly
+                                val visibleAlpha = if (y > geo.height + spotD || y < -spotD) 0f else appear * 0.78f * (1f - exitT)
+                                alpha = visibleAlpha
+                                if (visibleAlpha <= 0.005f) return@graphicsLayer
+                                translationX = geo.width * (spot[0] / 393f) + (1f - appear) * geo.dp(90f) -
+                                    geo.dp(44f) * spinProg + sin(spinProg * 3.2f + k * 2.1f) * geo.dp(8f) -
+                                    geo.width * 0.45f * exitT
+                                translationY = y
+                                val blurPx = maxOf(spot[3], sin(PI.toFloat() * fly) * 14f + (1f - appear) * 8f).coerceIn(0f, 20f)
+                                renderEffect = if (blurPx > 0.6f) BlurEffectCache.get(blurPx) else null
+                            },
+                    )
+                }
+            }
+
+            // "Again. And again." panning horizontally with directional blur
             Text(
                 stringResource(R.string.rc_story_again),
                 style = recapBold(48f, lineHeight = 46f),
                 modifier = Modifier
                     .at(geo.inset, geo.top + geo.dp(118f))
-                    .lineMotion(spinAnim, 0, 2, exitToDp = -140f),
+                    .graphicsLayer {
+                        val spinProg = s.spin.value.coerceIn(0f, 1f)
+                        val enterT = easeOutCubic(spinAnim.enter.value)
+                        val panT = easeInOutCubic(spinProg)
+                        val exitT = easeInCubic(spinAnim.exit.value)
+                        alpha = enterT * (1f - exitT)
+                        translationX = geo.dp(96f) * (1f - enterT) - geo.dp(40f) * panT - geo.width * 0.65f * exitT
+                        val blurPx = ((1f - enterT) * 14f + exitT * 18f).coerceIn(0f, 20f)
+                        renderEffect = if (blurPx > 0.6f) BlurEffectCache.get(blurPx) else null
+                    },
             )
+
+            // "this artist.." entering horizontally with staggered pan + blur
             Text(
                 stringResource(R.string.rc_story_this_artist),
                 style = recapBold(62f, lineHeight = 58f),
                 modifier = Modifier
                     .at(geo.inset, geo.fy(578f))
-                    .lineMotion(spinAnim, 1, 2, exitToDp = -140f),
+                    .graphicsLayer {
+                        val spinProg = s.spin.value.coerceIn(0f, 1f)
+                        val enterT = easeOutCubic(stagger(spinAnim.enter.value, 1, 2))
+                        val panT = easeInOutCubic(spinProg)
+                        val exitT = easeInCubic(spinAnim.exit.value)
+                        alpha = enterT * (1f - exitT)
+                        translationX = geo.dp(120f) * (1f - enterT) - geo.dp(30f) * panT - geo.width * 0.72f * exitT
+                        val blurPx = ((1f - enterT) * 16f + exitT * 18f).coerceIn(0f, 20f)
+                        renderEffect = if (blurPx > 0.6f) BlurEffectCache.get(blurPx) else null
+                    },
             )
-            // the column, endlessly climbing; the hero slot is drawn on its own below
-            val first by remember { derivedStateOf { floor(s.spin.value).toInt() - 3 } }
-            for (j in first..first + 6) {
-                if (j == heroIndex) continue
-                key(j) {
-                    val artist = artists[Math.floorMod(j, n)]
+
+            // Near foreground artist bubbles panning horizontally & rising off the top
+            for (k in ArtistNearSpots.indices) {
+                val spot = ArtistNearSpots[k]
+                val spotD = geo.dp(spot[2])
+                val spotDp = with(density) { spotD.toDp() }
+                key("near_$k") {
                     Picture(
-                        url = artist.thumbnailUrl,
-                        size = 544,
+                        url = bubbleUrls[k % bubbleCount],
+                        size = 400,
                         shape = CircleShape,
-                        modifier =
-                            Modifier
-                                .requiredSize(discDp)
-                                .at(0f, 0f)
-                                .graphicsLayer {
-                                    val e = easeOutCubic(spinAnim.enter.value)
-                                    val x = easeInCubic(spinAnim.exit.value)
-                                    translationX =
-                                        colCx - d / 2f + (1f - e) * geo.dp(120f) + x * geo.width * 0.6f
-                                    translationY =
-                                        geo.height / 2f + (j - s.spin.value) * pitch - d / 2f
-                                    alpha = e * (1f - x)
-                                },
+                        modifier = Modifier
+                            .requiredSize(spotDp)
+                            .at(0f, 0f)
+                            .graphicsLayer {
+                                val spinProg = s.spin.value.coerceIn(0f, 1f)
+                                val appear = easeOutCubic(((spinProg - 0.02f * k) / 0.24f).coerceIn(0f, 1f))
+                                val fly = easeInCubic(((spinProg - 0.54f) / 0.44f).coerceIn(0f, 1f))
+                                val exitT = easeInCubic(spinAnim.exit.value)
+                                val y = geo.fy(spot[1]) + (1f - appear) * geo.dp(110f) -
+                                    geo.height * 0.32f * spinProg - geo.height * 0.95f * fly
+                                val visibleAlpha = if (y > geo.height + spotD || y < -spotD) 0f else appear * (1f - exitT)
+                                alpha = visibleAlpha
+                                if (visibleAlpha <= 0.005f) return@graphicsLayer
+                                val sc = lerpF(0.72f, 1f, appear)
+                                scaleX = sc
+                                scaleY = sc
+                                translationX = geo.width * (spot[0] / 393f) + (1f - appear) * geo.dp(130f) -
+                                    geo.dp(56f) * spinProg + sin(spinProg * 3.6f + k * 1.3f) * geo.dp(10f) -
+                                    geo.width * 0.55f * exitT
+                                translationY = y
+                                val blurPx = ((1f - appear) * 12f + sin(PI.toFloat() * fly) * 18f + exitT * 14f).coerceIn(0f, 20f)
+                                renderEffect = if (blurPx > 0.6f) BlurEffectCache.get(blurPx) else null
+                            },
                     )
                 }
             }
@@ -190,25 +289,24 @@ internal fun ArtistSequence(
 
         // the highlight: rings breaking out of the chosen circle
         Spacer(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .drawBehind {
-                        val g = s.spinGlow.value
-                        if (g <= 0f || g >= 1f || s.heroArtist.value > 0.6f) return@drawBehind
-                        val c = heroCenter()
-                        for (k in 0 until 3) {
-                            val t = ((g - k * 0.16f) / 0.68f).coerceIn(0f, 1f)
-                            if (t <= 0f || t >= 1f) continue
-                            drawCircle(
-                                Color.White,
-                                radius = c[2] / 2f * (1f + 0.9f * easeOutCubic(t)),
-                                center = Offset(c[0], c[1]),
-                                style = Stroke(width = geo.dp(5f) * (1f - t) + 1f),
-                                alpha = 0.7f * (1f - t),
-                            )
-                        }
-                    },
+            modifier = Modifier
+                .fillMaxSize()
+                .drawBehind {
+                    val g = s.spinGlow.value
+                    if (g <= 0f || g >= 1f || s.heroArtist.value > 0.6f) return@drawBehind
+                    val c = heroCenter()
+                    for (k in 0 until 3) {
+                        val t = ((g - k * 0.16f) / 0.68f).coerceIn(0f, 1f)
+                        if (t <= 0f || t >= 1f) continue
+                        drawCircle(
+                            Color.White,
+                            radius = c[2] / 2f * (1f + 0.9f * easeOutCubic(t)),
+                            center = Offset(c[0], c[1]),
+                            style = Stroke(width = geo.dp(5f) * (1f - t) + 1f),
+                            alpha = 0.7f * (1f - t),
+                        )
+                    }
+                },
         )
 
         if (visible(reveal)) {
@@ -226,31 +324,28 @@ internal fun ArtistSequence(
             )
         }
 
-        // the hero itself
+        // the #1 hero artist circle: curved/vertical rise, then settles into ArtistReveal & hands off to ArtistDeckSection
         Picture(
             url = hero.thumbnailUrl,
             size = 544,
             shape = CircleShape,
-            modifier =
-                Modifier
-                    .requiredSize(discDp)
-                    .at(0f, 0f)
-                    .graphicsLayer {
-                        val c = heroCenter()
-                        val pulse = 1f + 0.07f * sin(
-                            PI.toFloat() * s.spinGlow.value.coerceIn(
-                                0f,
-                                0.5f
-                            ) * 2f
-                        )
-                        val k = c[2] / d * pulse
-                        translationX =
-                            c[0] - d / 2f + (1f - easeOutCubic(spinAnim.enter.value)) * geo.dp(120f)
-                        translationY = c[1] - d / 2f
-                        scaleX = k
-                        scaleY = k
-                        alpha = easeOutCubic(spinAnim.enter.value)
-                    },
+            modifier = Modifier
+                .requiredSize(heroStartDp)
+                .at(0f, 0f)
+                .graphicsLayer {
+                    val spinProg = s.spin.value.coerceIn(0f, 1f)
+                    val rise = easeOutCubic(((spinProg - 0.58f) / 0.42f).coerceIn(0f, 1f))
+                    val c = heroCenter()
+                    val pulse = 1f + 0.07f * sin(PI.toFloat() * s.spinGlow.value.coerceIn(0f, 0.5f) * 2f)
+                    val k = c[2] / heroStartD * pulse
+                    translationX = c[0] - heroStartD / 2f
+                    translationY = c[1] - heroStartD / 2f
+                    scaleX = k
+                    scaleY = k
+                    alpha = maxOf(rise, s.heroArtist.value)
+                    val blurPx = ((1f - rise) * 18f * (1f - s.heroArtist.value)).coerceIn(0f, 20f)
+                    renderEffect = if (blurPx > 0.6f) BlurEffectCache.get(blurPx) else null
+                },
         )
     }
 }
