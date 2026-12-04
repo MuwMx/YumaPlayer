@@ -29,11 +29,15 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.AccountNameKey
+import moe.rukamori.archivetune.constants.SpotifyAccountAvatarUrlKey
+import moe.rukamori.archivetune.home.HomeViewModel
 import moe.rukamori.archivetune.ui.main.LocalDatabase
 import moe.rukamori.archivetune.utils.rememberPreference
 import java.time.LocalDate
@@ -47,6 +51,10 @@ fun RecapRoute(
     initialYear: Int?,
 ) {
     val db = LocalDatabase.current
+    val homeViewModel: HomeViewModel = hiltViewModel()
+    val ytmAvatarUrl by homeViewModel.accountImageUrl.collectAsStateWithLifecycle()
+    val (spotifyAvatarUrl) = rememberPreference(SpotifyAccountAvatarUrlKey, "")
+    val resolvedPhoto = ytmAvatarUrl?.takeIf { it.isNotBlank() } ?: spotifyAvatarUrl.takeIf { it.isNotBlank() }
     val (accountName) = rememberPreference(AccountNameKey, "")
     val today = remember { LocalDate.now() }
     val targetYear = remember(initialYear, today) {
@@ -117,12 +125,12 @@ fun RecapRoute(
             100
         }
     }
-    val storyData = remember(currentStats, yearProgress, accountName, cardNumber, joinedText, joinedDate, allTimeMs) {
+    val storyData = remember(currentStats, yearProgress, accountName, resolvedPhoto, cardNumber, joinedText, joinedDate, allTimeMs) {
         RecapStoryData(
             stats = currentStats,
             monthProgress = yearProgress,
             username = accountName,
-            photo = null,
+            photo = resolvedPhoto,
             cardNumber = cardNumber,
             joinedText = joinedText,
             joinedDate = joinedDate,

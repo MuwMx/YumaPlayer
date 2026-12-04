@@ -8,36 +8,46 @@
 package moe.rukamori.archivetune.ui.screens.recap
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -49,8 +59,11 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -65,13 +78,17 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.ui.component.BlurEffectCache
 import moe.rukamori.archivetune.ui.theme.AppFontFamily
 import moe.rukamori.archivetune.ui.utils.resize
 import java.time.DayOfWeek
 import java.time.LocalDateTime
+import java.time.Month
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle as JavaTextStyle
+import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.floor
@@ -182,8 +199,12 @@ internal fun StoryPages(
         if (visible(p[P_JOURNEY])) JourneyPage(s, data, time)
         if (visible(p[P_MONTH])) MonthPage(s, data, time)
         if (visible(p[P_WEEKDAY])) WeekdayPage(s, data, time)
+        if (visible(p[P_RHYTHM])) RhythmPage(s, data)
+        if (data.stats.habits != null && visible(p[P_HABITS])) HabitsPage(s, data)
         if (data.heroArtist != null && visible(p[P_ARTISTS], p[P_ARTIST])) ArtistSequence(s, data, time)
         if (visible(p[P_SONGS], p[P_MELODY], p[P_SONG])) SongSequence(s, data, time)
+        if (data.stats.repeat != null && visible(p[P_REPEAT])) RepeatPage(s, data)
+        if (data.stats.newSongCount > 0 && visible(p[P_DISCOVERIES])) DiscoveriesPage(s, data)
         if (visible(p[P_RECEIPT])) ReceiptPage(s, data)
         if (visible(p[P_END])) EndPage(s, data, time)
     }
@@ -455,6 +476,149 @@ private fun WeekdayPage(
     }
 }
 
+@Composable
+private fun RhythmPage(
+    s: StoryState,
+    data: RecapStoryData,
+) {
+    val geo = s.geo
+    val anim = s.pages[P_RHYTHM]
+    val av = geo.avatar(P_RHYTHM)
+    val drag = { s.dragX }
+    val stats = data.stats
+    val isYear = stats.range.kind == StatsRange.Kind.Year
+    val peakMonthIdx = stats.bucketMs.indices.maxByOrNull { stats.bucketMs[it] } ?: 0
+    val peakMonthName = Month.of((peakMonthIdx % 12) + 1).getDisplayName(JavaTextStyle.FULL, Locale.getDefault())
+    val peakMonthMs = stats.bucketMs.getOrElse(peakMonthIdx) { 0L }
+    val peakHour = stats.hourMs.indices.maxByOrNull { stats.hourMs[it] } ?: 12
+    val tod = timeOfDayName(peakHour)
+    val prev = stats.previousTotalMs
+    val deltaPct = if (prev != null && prev > 0L) ((stats.totalMs - prev) * 100f / prev).roundToInt() else null
+    val n = 5
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .at(0f, av[1] + av[2] / 2f + geo.dp(24f))
+            .padding(horizontal = 36.dp),
+    ) {
+        if (isYear && peakMonthMs > 0L) {
+            Text(
+                stringResource(R.string.rc_story_rhythm_peak_month),
+                style = recapBold(22f),
+                modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
+            )
+            BasicText(
+                text = peakMonthName.uppercase(),
+                style = recapBold(54f, lineHeight = 58f, tracking = -2.2f, weight = FontWeight.ExtraBold),
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 28.sp, maxFontSize = 54.sp),
+                modifier = Modifier.fillMaxWidth().lineMotion(anim, 1, n, drag = drag),
+            )
+            OdometerText(
+                text = formatHoursMinutes(peakMonthMs),
+                style = recapBold(32f).copy(color = Color.White.copy(alpha = 0.8f)),
+                progress = { stagger(anim.enter.value, 1, n) },
+                modifier = Modifier.lineMotion(anim, 1, n, drag = drag),
+            )
+            Spacer(Modifier.height(24.dp))
+        }
+        Text(
+            stringResource(R.string.rc_story_rhythm_time_of_day),
+            style = recapBold(22f),
+            modifier = Modifier.lineMotion(anim, 2, n, drag = drag),
+        )
+        BasicText(
+            text = tod.uppercase(),
+            style = recapBold(48f, lineHeight = 52f, tracking = -2f, weight = FontWeight.ExtraBold),
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 26.sp, maxFontSize = 48.sp),
+            modifier = Modifier.fillMaxWidth().lineMotion(anim, 3, n, drag = drag),
+        )
+        if (deltaPct != null) {
+            Spacer(Modifier.height(24.dp))
+            val sign = if (deltaPct >= 0) "+" else ""
+            Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.lineMotion(anim, 4, n, drag = drag)) {
+                OdometerText("$sign$deltaPct%", recapBold(36f), progress = { stagger(anim.enter.value, 4, n) })
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    stringResource(R.string.rc_story_rhythm_vs_prev),
+                    style = recapBold(18f).copy(color = Color.White.copy(alpha = 0.72f)),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HabitsPage(
+    s: StoryState,
+    data: RecapStoryData,
+) {
+    val habits = data.stats.habits ?: return
+    val geo = s.geo
+    val anim = s.pages[P_HABITS]
+    val av = geo.avatar(P_HABITS)
+    val drag = { s.dragX }
+    val n = 5
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .at(0f, av[1] + av[2] / 2f + geo.dp(24f))
+            .padding(horizontal = 36.dp),
+    ) {
+        Text(
+            stringResource(R.string.rc_story_habits_title),
+            style = recapBold(34f, lineHeight = 36f),
+            modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
+        )
+        Spacer(Modifier.height(20.dp))
+        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.lineMotion(anim, 1, n, drag = drag)) {
+            OdometerText("${habits.activeDays}", recapBold(48f), progress = { stagger(anim.enter.value, 1, n) })
+            Spacer(Modifier.width(10.dp))
+            Text(
+                stringResource(R.string.rc_story_habits_active_days, habits.elapsedDays),
+                style = recapBold(20f).copy(color = Color.White.copy(alpha = 0.78f)),
+                modifier = Modifier.padding(bottom = 6.dp),
+            )
+        }
+        Spacer(Modifier.height(14.dp))
+        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.lineMotion(anim, 2, n, drag = drag)) {
+            OdometerText("${habits.longestStreak}", recapBold(48f), progress = { stagger(anim.enter.value, 2, n) })
+            Spacer(Modifier.width(10.dp))
+            Text(
+                stringResource(R.string.rc_story_habits_streak),
+                style = recapBold(20f).copy(color = Color.White.copy(alpha = 0.78f)),
+                modifier = Modifier.padding(bottom = 6.dp),
+            )
+        }
+        Spacer(Modifier.height(22.dp))
+        habits.biggestDay?.let { biggestDay ->
+            Text(
+                stringResource(
+                    R.string.rc_story_habits_biggest_day,
+                    DateLong.format(biggestDay),
+                    formatHoursMinutes(habits.biggestDayMs),
+                ),
+                style = recapBold(20f, lineHeight = 26f),
+                modifier = Modifier.lineMotion(anim, 3, n, drag = drag),
+            )
+            Spacer(Modifier.height(10.dp))
+        }
+        if (habits.longestSessionMs > 0L) {
+            Text(
+                stringResource(
+                    R.string.rc_story_habits_longest_session,
+                    formatHoursMinutes(habits.longestSessionMs),
+                ),
+                style = recapBold(20f, lineHeight = 26f).copy(color = Color.White.copy(alpha = 0.78f)),
+                modifier = Modifier.lineMotion(anim, 4, n, drag = drag),
+            )
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------------------------
 // Artists: the slot machine, then the reveal
 
@@ -548,7 +712,7 @@ private fun ArtistSequence(
                     },
         )
 
-        if (visible(reveal)) ArtistReveal(s, hero, reveal, heroEndCx, heroEndCy, heroEndD, time)
+        if (visible(reveal)) ArtistReveal(s, hero, reveal, heroEndCx, heroEndCy, heroEndD, time, isYear = data.stats.range.kind == StatsRange.Kind.Year)
 
         // the hero itself
         Picture(
@@ -582,6 +746,7 @@ private fun ArtistReveal(
     cy: Float,
     d: Float,
     time: RecapTime,
+    isYear: Boolean,
 ) {
     val geo = s.geo
     val drag = { s.dragX }
@@ -596,7 +761,7 @@ private fun ArtistReveal(
             modifier = Modifier.lineMotion(anim, 0, n, enterFromDp = 90f, drag = drag),
         )
         Text(
-            stringResource(R.string.rc_story_favorite_artist),
+            stringResource(if (isYear) R.string.rc_story_favorite_artist_year else R.string.rc_story_favorite_artist),
             style = recapBold(26f, lineHeight = 28f).copy(color = Color.White.copy(alpha = 0.72f)),
             modifier = Modifier.padding(top = 4.dp).lineMotion(anim, 1, n, enterFromDp = 90f, drag = drag),
         )
@@ -805,7 +970,7 @@ private fun SongSequence(
             )
         }
 
-        if (visible(songPage)) SongReveal(s, hero, songPage, melodyCx, songCy, melodySize, time)
+        if (visible(songPage)) SongReveal(s, hero, songPage, melodyCx, songCy, melodySize, time, isYear = data.stats.range.kind == StatsRange.Kind.Year)
 
         // the hero cover: picked from the grid, then the melody cover, then up to the song page
         Picture(
@@ -846,6 +1011,7 @@ private fun SongReveal(
     coverCy: Float,
     coverSize: Float,
     time: RecapTime,
+    isYear: Boolean,
 ) {
     val geo = s.geo
     val density = LocalDensity.current
@@ -892,10 +1058,145 @@ private fun SongReveal(
             Text(" " + stringResource(R.string.rc_story_plays_bang), style = recapBold(46f))
         }
         Text(
-            stringResource(R.string.rc_story_favourite_song),
+            stringResource(if (isYear) R.string.rc_story_favourite_song_year else R.string.rc_story_favourite_song),
             style = recapBold(26f, lineHeight = 28f).copy(color = Color.White.copy(alpha = 0.72f)),
             modifier = Modifier.padding(top = 2.dp).lineMotion(anim, 3, n, drag = drag),
         )
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Obsession & Discoveries
+
+@Composable
+private fun RepeatPage(
+    s: StoryState,
+    data: RecapStoryData,
+) {
+    val repeat = data.stats.repeat ?: return
+    val geo = s.geo
+    val anim = s.pages[P_REPEAT]
+    val drag = { s.dragX }
+    val n = 4
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .at(0f, geo.top + geo.dp(102f))
+            .padding(horizontal = 36.dp),
+    ) {
+        Text(
+            stringResource(R.string.rc_story_repeat_label),
+            style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.72f)),
+            modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
+        )
+        Spacer(Modifier.height(18.dp))
+        Picture(
+            url = repeat.song.thumbnailUrl,
+            size = 544,
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier
+                .size(180.dp)
+                .lineMotion(anim, 1, n, drag = drag),
+        )
+        Spacer(Modifier.height(22.dp))
+        BasicText(
+            text = repeat.song.title,
+            style = recapBold(38f, lineHeight = 42f, tracking = -1.5f),
+            maxLines = 2,
+            autoSize = TextAutoSize.StepBased(minFontSize = 22.sp, maxFontSize = 38.sp),
+            modifier = Modifier.fillMaxWidth().lineMotion(anim, 2, n, drag = drag),
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            repeat.song.artistName,
+            style = recapBold(20f).copy(color = Color.White.copy(alpha = 0.72f)),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.lineMotion(anim, 2, n, drag = drag),
+        )
+        Spacer(Modifier.height(22.dp))
+        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.lineMotion(anim, 3, n, drag = drag)) {
+            OdometerText("${repeat.plays}", recapBold(56f), progress = { stagger(anim.enter.value, 3, n) })
+            Spacer(Modifier.width(10.dp))
+            Text(
+                stringResource(R.string.rc_story_repeat_plays_on, repeat.plays, DateLong.format(repeat.date)),
+                style = recapBold(18f, lineHeight = 22f).copy(color = Color.White.copy(alpha = 0.8f)),
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun DiscoveriesPage(
+    s: StoryState,
+    data: RecapStoryData,
+) {
+    val geo = s.geo
+    val anim = s.pages[P_DISCOVERIES]
+    val drag = { s.dragX }
+    val stats = data.stats
+    val topNew = stats.newSongs.take(5)
+    val n = 2 + topNew.size
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .at(0f, geo.top + geo.dp(92f))
+            .padding(horizontal = 36.dp),
+    ) {
+        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.lineMotion(anim, 0, n, drag = drag)) {
+            OdometerText("${stats.newSongCount}", recapBold(60f), progress = { stagger(anim.enter.value, 0, n) })
+            Spacer(Modifier.width(10.dp))
+            Text(
+                stringResource(R.string.rc_story_discoveries_title),
+                style = recapBold(22f, lineHeight = 24f),
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            stringResource(R.string.rc_story_discoveries_time, formatHoursMinutes(stats.newMs)),
+            style = recapBold(18f).copy(color = Color.White.copy(alpha = 0.72f)),
+            modifier = Modifier.lineMotion(anim, 1, n, drag = drag),
+        )
+        Spacer(Modifier.height(24.dp))
+        topNew.forEachIndexed { index, song ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 7.dp)
+                    .lineMotion(anim, 2 + index, n, enterFromDp = 60f, drag = drag),
+            ) {
+                Picture(
+                    url = song.thumbnailUrl,
+                    size = 160,
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.size(46.dp),
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        song.title,
+                        style = recapBold(16f, lineHeight = 19f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        song.artistName,
+                        style = recapBold(13f, lineHeight = 16f).copy(color = Color.White.copy(alpha = 0.68f)),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Text(
+                    formatReceiptDuration(song.playTimeMs),
+                    style = recapBold(14f).copy(color = Color.White.copy(alpha = 0.72f)),
+                )
+            }
+        }
     }
 }
 
@@ -937,6 +1238,33 @@ private object ZigzagShape : Shape {
 }
 
 @Composable
+private fun SharePillButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = modifier
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = 0.16f))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 9.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.Share,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(16.dp),
+        )
+        Text(
+            text = stringResource(R.string.rc_story_share),
+            style = recapBold(14f, lineHeight = 16f),
+        )
+    }
+}
+
+@Composable
 private fun ReceiptPage(
     s: StoryState,
     data: RecapStoryData,
@@ -944,24 +1272,55 @@ private fun ReceiptPage(
     val geo = s.geo
     val anim = s.pages[P_RECEIPT]
     val density = LocalDensity.current
-    Text(
-        stringResource(R.string.rc_story_bill),
-        style = recapBold(30f),
-        modifier = Modifier.at(geo.inset, geo.top + geo.dp(82f)).lineMotion(anim, 0, 2, riseDp = 20f, exitToDp = 0f),
-    )
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val receiptLayer = rememberGraphicsLayer()
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier
+            .fillMaxWidth()
+            .at(0f, geo.top + geo.dp(82f))
+            .padding(horizontal = 36.dp)
+            .lineMotion(anim, 0, 2, riseDp = 20f, exitToDp = 0f),
+    ) {
+        Text(
+            stringResource(R.string.rc_story_bill),
+            style = recapBold(30f),
+        )
+        SharePillButton(
+            onClick = {
+                scope.launch {
+                    shareRecapGraphicsLayer(context, receiptLayer, data.stats.range.year)
+                }
+            },
+        )
+    }
     Box(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .at(0f, geo.fy(240f))
-                .height(with(density) { (geo.height - geo.fy(240f)).toDp() })
+                .at(0f, geo.fy(220f))
+                .height(with(density) { (geo.height - geo.fy(220f)).toDp() })
                 .graphicsLayer {
                     val e = easeOutBack(anim.enter.value.coerceIn(0f, 1f), 0.9f)
                     translationY = (1f - e) * size.height + easeInCubic(anim.exit.value) * size.height * 1.1f
                 },
     ) {
         Box(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Receipt(data, Modifier.padding(start = 27.dp, end = 27.dp, top = 6.dp, bottom = 120.dp))
+            Box(
+                modifier = Modifier
+                    .padding(start = 27.dp, end = 27.dp, top = 6.dp, bottom = 120.dp)
+                    .drawWithContent {
+                        receiptLayer.record {
+                            this@drawWithContent.drawContent()
+                        }
+                        drawLayer(receiptLayer)
+                    },
+            ) {
+                Receipt(data, Modifier.fillMaxWidth())
+            }
         }
     }
 }
@@ -970,6 +1329,7 @@ private fun ReceiptPage(
 private fun Receipt(
     data: RecapStoryData,
     modifier: Modifier,
+    maxItems: Int = 10,
 ) {
     val now = remember { LocalDateTime.now() }
     val dashes = "-".repeat(64)
@@ -978,7 +1338,7 @@ private fun Receipt(
             modifier
                 .fillMaxWidth()
                 .background(Paper, ZigzagShape)
-                .padding(horizontal = 26.dp, vertical = 40.dp),
+                .padding(horizontal = 26.dp, vertical = 36.dp),
     ) {
         ReceiptLine(dashes)
         ReceiptLine("YUMAPLAYER")
@@ -991,17 +1351,17 @@ private fun Receipt(
             ),
         )
         ReceiptLine(dashes)
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(16.dp))
         ReceiptHeading(stringResource(R.string.rc_story_receipt_top_artist))
-        data.artists.forEachIndexed { i, a ->
-            ReceiptItem(a.thumbnailUrl, CircleShape, "${i + 1}x ${a.name}", "${formatHoursDecimal(a.playTimeMs)}h")
+        data.artists.take(maxItems).forEachIndexed { i, a ->
+            ReceiptItem(a.thumbnailUrl, CircleShape, "${i + 1}x ${a.name}", formatReceiptDuration(a.playTimeMs))
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(16.dp))
         ReceiptHeading(stringResource(R.string.rc_story_receipt_top_music))
-        data.songs.take(10).forEachIndexed { i, song ->
-            ReceiptItem(song.thumbnailUrl, RoundedCornerShape(5.dp), "${i + 1}x ${song.title}", "${formatHoursDecimal(song.playTimeMs)}h")
+        data.songs.take(maxItems).forEachIndexed { i, song ->
+            ReceiptItem(song.thumbnailUrl, RoundedCornerShape(5.dp), "${i + 1}x ${song.title}", formatReceiptDuration(song.playTimeMs))
         }
-        Spacer(Modifier.height(36.dp))
+        Spacer(Modifier.height(28.dp))
         Text(
             stringResource(R.string.rc_story_receipt_total, formatHoursMinutes(data.stats.totalMs)),
             style = ReceiptMono.copy(textAlign = TextAlign.Start),
@@ -1037,7 +1397,7 @@ private fun ReceiptItem(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
     ) {
         AsyncImage(
             model = url?.resize(96, 96),
@@ -1068,25 +1428,229 @@ private fun EndPage(
 ) {
     val geo = s.geo
     val anim = s.pages[P_END]
-    val cardBottom = geo.top + geo.dp(175f) + (geo.width - 2 * geo.inset) / IdCardAspect
-    Text(
-        stringResource(R.string.rc_story_there_you_go),
-        style = recapBold(34f).copy(color = Color.White.copy(alpha = 0.72f)),
-        modifier = Modifier.at(geo.inset, geo.top + geo.dp(112f)).lineMotion(anim, 0, 4, exitToDp = 0f),
-    )
-    Text(
-        stringResource(R.string.rc_story_thats_your, data.monthName),
-        style = recapBold(44f, lineHeight = 46f),
-        modifier = Modifier.at(geo.inset, cardBottom + geo.dp(34f)).padding(end = 36.dp).lineMotion(anim, 1, 4, exitToDp = 0f),
-    )
-    Text(
-        stringResource(R.string.rc_story_tap_finish),
-        style = MonoHint,
-        textAlign = TextAlign.Center,
-        modifier =
-            Modifier
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val pagerState = rememberPagerState(pageCount = { 3 })
+    val layer0 = rememberGraphicsLayer()
+    val layer1 = rememberGraphicsLayer()
+    val layer2 = rememberGraphicsLayer()
+    val layers = remember(layer0, layer1, layer2) { listOf(layer0, layer1, layer2) }
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxSize()
+            .at(0f, geo.top + geo.dp(66f))
+            .navigationBarsPadding()
+            .padding(bottom = 16.dp),
+    ) {
+        Column(
+            modifier = Modifier
                 .fillMaxWidth()
-                .at(0f, geo.fy(782f))
-                .lineMotion(anim, 3, 4, exitToDp = 0f),
-    )
+                .padding(horizontal = 36.dp)
+                .lineMotion(anim, 0, 4, exitToDp = 0f),
+        ) {
+            Text(
+                stringResource(R.string.rc_story_there_you_go),
+                style = recapBold(22f).copy(color = Color.White.copy(alpha = 0.72f)),
+            )
+            Text(
+                stringResource(R.string.rc_story_thats_your, data.monthName),
+                style = recapBold(32f, lineHeight = 35f),
+            )
+        }
+        Spacer(Modifier.height(14.dp))
+        HorizontalPager(
+            state = pagerState,
+            contentPadding = PaddingValues(horizontal = 28.dp),
+            pageSpacing = 14.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .lineMotion(anim, 1, 4, exitToDp = 0f),
+        ) { pageIndex ->
+            val cardLayer = layers[pageIndex]
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .drawWithContent {
+                        cardLayer.record {
+                            this@drawWithContent.drawContent()
+                        }
+                        drawLayer(cardLayer)
+                    },
+            ) {
+                when (pageIndex) {
+                    0 -> Receipt(data = data, modifier = Modifier.fillMaxWidth(), maxItems = 5)
+                    1 -> TopSummaryShareCard(s, data)
+                    else -> TopTrackSpotlightCard(s, data)
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.lineMotion(anim, 2, 4, exitToDp = 0f),
+        ) {
+            for (i in 0 until 3) {
+                Box(
+                    modifier = Modifier
+                        .size(if (pagerState.currentPage == i) 8.dp else 6.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (pagerState.currentPage == i) Color.White else Color.White.copy(alpha = 0.3f),
+                        ),
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        SharePillButton(
+            onClick = {
+                scope.launch {
+                    shareRecapGraphicsLayer(context, layers[pagerState.currentPage], data.stats.range.year)
+                }
+            },
+            modifier = Modifier.lineMotion(anim, 2, 4, exitToDp = 0f),
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            stringResource(R.string.rc_story_tap_finish),
+            style = MonoHint.copy(fontSize = 15.sp),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.lineMotion(anim, 3, 4, exitToDp = 0f),
+        )
+    }
+}
+
+@Composable
+private fun TopSummaryShareCard(
+    s: StoryState,
+    data: RecapStoryData,
+) {
+    val palette = remember(s.paletteTo) { s.paletteTo }
+    val totalMinutes = (data.stats.totalMs / 60_000L).coerceAtLeast(0L)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(Brush.linearGradient(listOf(palette.c0, palette.c2, StoryDark)))
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "YUMAPLAYER · ${data.monthName.uppercase()}",
+                style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.72f)),
+            )
+            Text(
+                stringResource(R.string.rc_story_card_total_minutes, totalMinutes),
+                style = recapBold(16f),
+            )
+        }
+        Text(
+            stringResource(R.string.rc_story_card_top_artists),
+            style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.65f)),
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            data.artists.take(5).forEachIndexed { idx, artist ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("${idx + 1}", style = recapBold(13f).copy(color = Color.White.copy(alpha = 0.6f)))
+                    Picture(url = artist.thumbnailUrl, size = 96, shape = CircleShape, modifier = Modifier.size(24.dp))
+                    Text(
+                        artist.name,
+                        style = recapBold(14f, lineHeight = 16f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+        Text(
+            stringResource(R.string.rc_story_card_top_songs),
+            style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.65f)),
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            data.songs.take(5).forEachIndexed { idx, song ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("${idx + 1}", style = recapBold(13f).copy(color = Color.White.copy(alpha = 0.6f)))
+                    Picture(url = song.thumbnailUrl, size = 96, shape = RoundedCornerShape(6.dp), modifier = Modifier.size(24.dp))
+                    Text(
+                        song.title,
+                        style = recapBold(14f, lineHeight = 16f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TopTrackSpotlightCard(
+    s: StoryState,
+    data: RecapStoryData,
+) {
+    val palette = remember(s.paletteTo) { s.paletteTo }
+    val song = data.heroSong
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(Brush.linearGradient(listOf(palette.c1, palette.c2, StoryDark)))
+            .padding(24.dp),
+    ) {
+        Text(
+            stringResource(R.string.rc_story_card_number_one, data.monthName.uppercase()),
+            style = MonoHint.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.78f)),
+        )
+        if (song != null) {
+            Picture(
+                url = song.thumbnailUrl,
+                size = 544,
+                shape = RoundedCornerShape(20.dp),
+                modifier = Modifier.size(168.dp),
+            )
+            Text(
+                song.title,
+                style = recapBold(24f, lineHeight = 28f),
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                song.artistName,
+                style = recapBold(16f).copy(color = Color.White.copy(alpha = 0.75f)),
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                "${pluralStringResource(R.plurals.rc_story_plays, song.plays, song.plays)} · ${formatHoursMinutes(song.playTimeMs)}",
+                style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.8f)),
+            )
+        }
+        Text(
+            "YUMAPLAYER · ${data.name}",
+            style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.5f)),
+        )
+    }
 }

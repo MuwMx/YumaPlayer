@@ -12,9 +12,16 @@ package moe.rukamori.archivetune.ui.screens.recap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.CompositingStrategy
 import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Build
 import android.util.LruCache
 import androidx.annotation.RequiresApi
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.core.content.FileProvider
+import java.io.File
+import java.io.FileOutputStream
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.layout.Spacer
@@ -615,4 +622,28 @@ internal fun RecapPalette.textColors(): List<Color> = listOf(c1, c3, c0, c2).map
     hsl[1] = (hsl[1] + 0.2f).coerceAtMost(0.95f)
     hsl[2] = 0.78f
     Color(ColorUtils.HSLToColor(hsl))
+}
+
+internal suspend fun shareRecapGraphicsLayer(
+    context: Context,
+    graphicsLayer: GraphicsLayer,
+    year: Int,
+) {
+    val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
+    val uri = withContext(Dispatchers.IO) {
+        val dir = File(context.cacheDir, "images").apply { mkdirs() }
+        val file = File(dir, "yuma_recap_$year.png")
+        FileOutputStream(file).use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        }
+        FileProvider.getUriForFile(context, "${context.packageName}.FileProvider", file)
+    }
+    withContext(Dispatchers.Main) {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "image/png"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(Intent.createChooser(intent, null))
+    }
 }

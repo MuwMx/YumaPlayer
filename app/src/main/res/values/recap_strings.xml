@@ -15,6 +15,7 @@
     <string name="rc_story_this_artist">this\nartist..</string>
     <string name="rc_story_recognize_artist">Recognize\nthis artist?</string>
     <string name="rc_story_favorite_artist">that\'s your favorite this month!</string>
+    <string name="rc_story_favorite_artist_year">that\'s your favorite this year!</string>
     <string name="rc_story_x_plays">x Plays</string>
     <string name="rc_story_plays_bang">Plays!</string>
     <string name="rc_story_might_recognize">You might\nrecognize this!</string>
@@ -22,6 +23,7 @@
     <string name="rc_story_hear_melody">Hear the\nmelody..</string>
     <string name="rc_story_title_by">%1$s by\n%2$s</string>
     <string name="rc_story_favourite_song">Your favourite song\nthis month!!!</string>
+    <string name="rc_story_favourite_song_year">Your favourite song\nthis year!!!</string>
     <string name="rc_story_bill">Let\'s see your bill</string>
     <string name="rc_story_receipt_recap">%1$s recap</string>
     <string name="rc_story_receipt_printed">printed at %1$s/%2$s</string>
@@ -33,6 +35,29 @@
     <string name="rc_story_there_you_go">There you go</string>
     <string name="rc_story_thats_your">That\'s your\n%1$s recap!</string>
     <string name="rc_story_tap_finish">TAP TO FINISH</string>
+    <string name="rc_story_nav_cue">Tap or swipe →</string>
+    <string name="rc_story_share">Share</string>
+
+    <string name="rc_story_rhythm_peak_month">Your peak month was</string>
+    <string name="rc_story_rhythm_time_of_day">You listened most in the</string>
+    <string name="rc_story_rhythm_vs_prev">vs previous period</string>
+
+    <string name="rc_story_habits_title">Your listening\nhabits</string>
+    <string name="rc_story_habits_active_days">out of %1$d days active</string>
+    <string name="rc_story_habits_streak">days in a row</string>
+    <string name="rc_story_habits_biggest_day">Biggest day: %1$s (%2$s)</string>
+    <string name="rc_story_habits_longest_session">Longest session: %1$s</string>
+
+    <string name="rc_story_repeat_label">ON REPEAT</string>
+    <string name="rc_story_repeat_plays_on">%1$d plays on %2$s</string>
+
+    <string name="rc_story_discoveries_title">new tracks discovered</string>
+    <string name="rc_story_discoveries_time">%1$s spent exploring</string>
+
+    <string name="rc_story_card_top_artists">TOP ARTISTS</string>
+    <string name="rc_story_card_top_songs">TOP SONGS</string>
+    <string name="rc_story_card_total_minutes">%1$d min</string>
+    <string name="rc_story_card_number_one">#1 TRACK · %1$s</string>
 
     <plurals name="rc_story_hours">
         <item quantity="one">hour</item>

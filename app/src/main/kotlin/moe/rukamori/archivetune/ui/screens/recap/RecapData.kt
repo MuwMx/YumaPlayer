@@ -431,6 +431,14 @@ internal fun formatHoursDecimal(ms: Long): String {
     return "${tenths / 10}.${tenths % 10}"
 }
 
+/** Compact duration for receipt lines: "<1m", "42m", or "3.4h". */
+internal fun formatReceiptDuration(ms: Long): String {
+    val safe = ms.coerceAtLeast(0L)
+    if (safe < 60_000L) return "<1m"
+    if (safe < 3_600_000L) return "${safe / 60_000L}m"
+    return String.format(Locale.US, "%.1fh", safe / 3_600_000.0)
+}
+
 /** Morning / afternoon / evening / night, for the hour a peak falls in. */
 internal fun timeOfDayName(hour: Int): String = when (hour) {
     in 5..11 -> "mornings"
