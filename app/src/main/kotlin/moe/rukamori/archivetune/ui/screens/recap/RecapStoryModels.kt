@@ -164,7 +164,7 @@ internal class StoryGeometry(val width: Float, val height: Float, val top: Float
         P_WEEKDAY -> slot(dp(33f), top + dp(91f), dp(85f))
         P_RHYTHM -> slot(dp(33f), top + dp(91f), dp(76f))
         P_HABITS -> slot(dp(33f), top + dp(91f), dp(76f))
-        else -> floatArrayOf(width / 2f, top + dp(44f), dp(36f))
+        else -> floatArrayOf(width / 2f, maxOf(top, dp(28f)) + dp(42f), dp(34f))
     }
 
     private fun slot(left: Float, top: Float, d: Float) = floatArrayOf(left + d / 2f, top + d / 2f, d)
