@@ -59,6 +59,31 @@
     <string name="rc_story_card_total_minutes">%1$d min</string>
     <string name="rc_story_card_number_one">#1 TRACK · %1$s</string>
 
+    <string name="rc_story_top20_songs_cta">Top 20 Songs</string>
+    <string name="rc_story_top20_artists_cta">Top 20 Artists</string>
+    <string name="rc_story_top20_albums_cta">Top 20 Albums</string>
+    <string name="rc_story_top20_songs_title">Your Top 20 Songs</string>
+    <string name="rc_story_top20_artists_title">Your Top 20 Artists</string>
+    <string name="rc_story_top20_albums_title">Your Top 20 Albums</string>
+    <string name="rc_story_top20_monthly">Monthly breakdown</string>
+
+    <string name="rc_story_first_song_intro">It all started with</string>
+    <string name="rc_story_first_song_time">First played %1$s</string>
+
+    <string name="rc_story_minutes_label">MINUTES LISTENED</string>
+    <string name="rc_story_minutes_of_music">minutes of music</string>
+    <string name="rc_story_minutes_vs_prev">%1$s vs previous period</string>
+
+    <string name="rc_story_countdown_rank">#%1$d SONG</string>
+    <string name="rc_story_countdown_peak_day">Peak day: %1$d plays</string>
+    <string name="rc_story_countdown_peak_month">Peak month: %1$s</string>
+
+    <string name="rc_story_albums_label">TOP ALBUMS</string>
+    <string name="rc_story_albums_title">Albums on rotation</string>
+    <string name="rc_story_albums_swipe">Swipe cards to preview</string>
+
+    <string name="rc_story_artist_deck_label">TOP 5 ARTISTS</string>
+
     <plurals name="rc_story_hours">
         <item quantity="one">hour</item>
         <item quantity="other">hours</item>

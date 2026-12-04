@@ -139,6 +139,7 @@ internal class RecapStoryData(
     val joinedText: String,
     val joinedDate: LocalDate,
     val allTimeMs: Long,
+    val canvasUrls: Map<String, String> = emptyMap(),
 ) {
     val name: String get() = username.trim().ifEmpty { "you" }
     /** "October" - or "2026" when a forced recap had to fall back to the whole year. */
@@ -155,12 +156,18 @@ internal class RecapStoryData(
 
     val activeSteps: List<Int> = buildList {
         add(P_JOURNEY)
+        if (stats.totalMs > 0L) add(P_MINUTES_CASCADE)
+        if (stats.firstSong != null) add(P_FIRST_SONG)
         add(P_MONTH)
         add(P_WEEKDAY)
         add(P_RHYTHM)
         if (stats.habits != null) add(P_HABITS)
         if (heroArtist != null) add(P_ARTIST)
         if (heroSong != null) add(P_SONG)
+        if (songs.size >= 3) add(P_SONG_3)
+        if (songs.size >= 2) add(P_SONG_2)
+        if (songs.isNotEmpty()) add(P_SONG_1)
+        if (stats.topAlbums.isNotEmpty()) add(P_ALBUMS)
         if (stats.repeat != null) add(P_REPEAT)
         if (stats.newSongCount > 0) add(P_DISCOVERIES)
         add(P_RECEIPT)
@@ -185,7 +192,7 @@ internal class RecapAnchors(
     val topInset: Float,
 )
 
-internal const val StoryPageCount = 15
+internal const val StoryPageCount = 21
 internal const val P_HEY = 0
 internal const val P_JOURNEY = 1
 internal const val P_MONTH = 2
@@ -201,6 +208,12 @@ internal const val P_REPEAT = 11
 internal const val P_DISCOVERIES = 12
 internal const val P_RECEIPT = 13
 internal const val P_END = 14
+internal const val P_MINUTES_CASCADE = 15
+internal const val P_FIRST_SONG = 16
+internal const val P_SONG_3 = 17
+internal const val P_SONG_2 = 18
+internal const val P_SONG_1 = 19
+internal const val P_ALBUMS = 20
 
 internal val StoryDark = Color(0xFF0C0C0C)
 internal val HeaderGrey = Color(0xFF1C1C1C)
@@ -240,6 +253,8 @@ internal class StoryGeometry(val width: Float, val height: Float, val top: Float
     fun avatar(page: Int): FloatArray = when (page) {
         P_HEY -> floatArrayOf(width / 2f, height * 0.43f, dp(127f))
         P_JOURNEY -> slot(dp(33f), top + dp(95f), dp(91f))
+        P_MINUTES_CASCADE -> slot(dp(33f), top + dp(91f), dp(76f))
+        P_FIRST_SONG -> slot(dp(33f), top + dp(91f), dp(76f))
         P_MONTH -> slot(dp(33f), top + dp(106f), dp(143f))
         P_WEEKDAY -> slot(dp(33f), top + dp(91f), dp(85f))
         P_RHYTHM -> slot(dp(33f), top + dp(91f), dp(76f))
@@ -292,6 +307,7 @@ internal class StoryState(val geo: StoryGeometry, startCard: Rect) {
     var swipeOpen by mutableStateOf(false)
     var dragX by mutableFloatStateOf(0f)
     var isPaused by mutableStateOf(false)
+    var sheetOpen by mutableStateOf(false)
     var stepProgress by mutableFloatStateOf(0f)
 
     // artists
@@ -644,7 +660,14 @@ private fun RecapStory(
                         .recapDots(color = { s.dotColor() }, alpha = { s.dots.value }),
                 )
 
-                StoryPages(s, data, time)
+                StoryPages(
+                    s = s,
+                    data = data,
+                    time = time,
+                    onPreviewSong = { songId ->
+                        if (songId != null) snippet.play(songId, fadeInMs = 1400L)
+                    },
+                )
 
                 StoryLogo(s, modifier = Modifier.align(Alignment.BottomStart))
                 StoryAvatar(s, data)
@@ -657,6 +680,45 @@ private fun RecapStory(
                     modifier = Modifier.align(Alignment.TopEnd),
                 )
                 StoryNavCue(s, modifier = Modifier.align(Alignment.BottomCenter))
+
+                var activeTop20Kind by remember { mutableStateOf<RecapTop20Kind?>(null) }
+                LaunchedEffect(activeTop20Kind) {
+                    s.sheetOpen = activeTop20Kind != null
+                }
+                if (s.toHeader.value < 0.1f) {
+                    val anchorSpec = when (s.page) {
+                        P_ARTISTS, P_ARTIST -> if (data.stats.topArtists.isNotEmpty()) {
+                            R.string.rc_story_top20_artists_cta to RecapTop20Kind.Artists
+                        } else {
+                            null
+                        }
+                        P_SONGS, P_SONG, P_SONG_3, P_SONG_2, P_SONG_1 -> if (data.stats.topSongs.isNotEmpty()) {
+                            R.string.rc_story_top20_songs_cta to RecapTop20Kind.Songs
+                        } else {
+                            null
+                        }
+                        P_ALBUMS -> if (data.stats.topAlbums.isNotEmpty()) {
+                            R.string.rc_story_top20_albums_cta to RecapTop20Kind.Albums
+                        } else {
+                            null
+                        }
+                        else -> null
+                    }
+                    if (anchorSpec != null) {
+                        RecapTop20Anchor(
+                            label = stringResource(anchorSpec.first),
+                            onClick = { activeTop20Kind = anchorSpec.second },
+                            modifier = Modifier.align(Alignment.BottomEnd),
+                        )
+                    }
+                }
+                activeTop20Kind?.let { kind ->
+                    RecapTop20Sheet(
+                        kind = kind,
+                        data = data,
+                        onDismiss = { activeTop20Kind = null },
+                    )
+                }
             }
         }
     }
@@ -964,6 +1026,11 @@ internal class StoryDirector(
 
     private fun syncAudioForPage(page: Int) {
         val songId = when (page) {
+            P_FIRST_SONG -> data.stats.firstSong?.song?.id ?: data.heroSong?.id
+            P_SONG_3 -> data.songs.getOrNull(2)?.id ?: data.heroSong?.id
+            P_SONG_2 -> data.songs.getOrNull(1)?.id ?: data.heroSong?.id
+            P_SONG_1 -> data.songs.getOrNull(0)?.id ?: data.heroSong?.id
+            P_ALBUMS -> data.stats.topAlbums.firstOrNull()?.previewSong?.id ?: data.heroSong?.id
             P_ARTISTS, P_ARTIST -> data.heroArtist?.topSong?.id ?: data.heroSong?.id
             P_REPEAT -> data.stats.repeat?.song?.id ?: data.heroSong?.id
             else -> data.heroSong?.id ?: data.stats.topSongs.firstOrNull()?.id
@@ -977,6 +1044,8 @@ internal class StoryDirector(
         P_MONTH -> 3500L
         P_ARTIST -> 8500L
         P_SONG -> 9500L
+        P_SONG_3, P_SONG_2, P_SONG_1 -> 7500L
+        P_ALBUMS -> 9000L
         P_END -> 1200L
         else -> 6500L
     }
@@ -996,7 +1065,7 @@ internal class StoryDirector(
                     while (elapsed < durationMs) {
                         delay(16L)
                         val now = SystemClock.uptimeMillis()
-                        if (!s.isPaused) {
+                        if (!s.isPaused && !s.sheetOpen) {
                             elapsed += (now - lastFrame).coerceAtMost(100L)
                             s.stepProgress = (elapsed.toFloat() / durationMs).coerceIn(0f, 1f)
                         }
@@ -1039,6 +1108,8 @@ internal class StoryDirector(
         if (!goingBack) {
             when (targetPage) {
                 P_JOURNEY -> journey()
+                P_MINUTES_CASCADE -> minutesCascade(prevPage)
+                P_FIRST_SONG -> firstSong(prevPage)
                 P_MONTH -> month()
                 P_WEEKDAY -> weekday()
                 P_RHYTHM -> rhythm()
@@ -1048,6 +1119,10 @@ internal class StoryDirector(
                     if (prevPage == P_ARTIST) songsFromArtist() else songsFromWeekday(prevPage)
                     melody()
                 }
+                P_SONG_3 -> countdownSong(P_SONG_3, prevPage)
+                P_SONG_2 -> countdownSong(P_SONG_2, prevPage)
+                P_SONG_1 -> countdownSong(P_SONG_1, prevPage)
+                P_ALBUMS -> albumsDeck(prevPage)
                 P_REPEAT -> repeatPage(prevPage)
                 P_DISCOVERIES -> discoveries(prevPage)
                 P_RECEIPT -> receipt(prevPage)
@@ -1058,9 +1133,12 @@ internal class StoryDirector(
         }
     }
 
+    private fun isMeshPage(page: Int): Boolean =
+        page in P_ARTISTS..P_END || page in P_SONG_3..P_ALBUMS
+
     private suspend fun enterStepBackward(targetPage: Int, prevPage: Int) {
-        val targetIsMesh = targetPage >= P_ARTISTS
-        val prevIsMesh = prevPage >= P_ARTISTS
+        val targetIsMesh = isMeshPage(targetPage)
+        val prevIsMesh = isMeshPage(prevPage)
         showPage(targetPage)
         when (targetPage) {
             P_ARTIST -> {
@@ -1115,7 +1193,7 @@ internal class StoryDirector(
 
     private suspend fun restoreTextPlaneFor(page: Int) {
         when (page) {
-            P_JOURNEY -> together(
+            P_JOURNEY, P_MINUTES_CASCADE, P_FIRST_SONG -> together(
                 { s.text.offsetY.go(-geo.dp(46f), 700) },
                 {
                     for (i in -4..-2) launch { s.text.row(i).slideIn("YUMA", 650) }
@@ -1199,10 +1277,33 @@ internal class StoryDirector(
         )
     }
 
+    private suspend fun minutesCascade(prevPage: Int) {
+        showPage(P_MINUTES_CASCADE)
+        together(
+            { s.pages[prevPage].exit.go(1f, 650, FastOutSlowInEasing) },
+            { s.avatarTo(P_MINUTES_CASCADE, 900, delayMs = 80) },
+            { s.pages[P_MINUTES_CASCADE].enter.go(1f, 1800, LinearEasing, delayMs = 260) },
+        )
+    }
+
+    private suspend fun firstSong(prevPage: Int) {
+        showPage(P_FIRST_SONG)
+        together(
+            { s.pages[prevPage].exit.go(1f, 650, FastOutSlowInEasing) },
+            { s.avatarTo(P_FIRST_SONG, 900, delayMs = 80) },
+            { s.pages[P_FIRST_SONG].enter.go(1f, 1600, LinearEasing, delayMs = 260) },
+        )
+    }
+
     private suspend fun month() {
         showPage(P_MONTH)
+        val prevPage = when {
+            data.stats.firstSong != null -> P_FIRST_SONG
+            data.stats.totalMs > 0L -> P_MINUTES_CASCADE
+            else -> P_JOURNEY
+        }
         together(
-            { s.pages[P_JOURNEY].exit.go(1f, 700, FastOutSlowInEasing) },
+            { s.pages[prevPage].exit.go(1f, 700, FastOutSlowInEasing) },
             { s.avatarTo(P_MONTH, 950, delayMs = 120) },
             {
                 delay(260)
@@ -1339,6 +1440,24 @@ internal class StoryDirector(
             { s.heroCoverUp.go(1f, 1000) },
             { s.pages[P_MELODY].exit.go(1f, 500, FastOutSlowInEasing) },
             { s.pages[P_SONG].enter.go(1f, 2000, LinearEasing, delayMs = 250) },
+        )
+    }
+
+    private suspend fun countdownSong(pageId: Int, prevPage: Int) {
+        showPage(pageId)
+        together(
+            { s.pages[prevPage].exit.go(1f, 650, FastOutSlowInEasing) },
+            { if (s.mesh.value < 1f) s.mesh.go(1f, 900, FastOutSlowInEasing) },
+            { s.pages[pageId].enter.go(1f, 1400, LinearEasing, delayMs = 220) },
+        )
+    }
+
+    private suspend fun albumsDeck(prevPage: Int) {
+        showPage(P_ALBUMS)
+        together(
+            { s.pages[prevPage].exit.go(1f, 650, FastOutSlowInEasing) },
+            { if (s.mesh.value < 1f) s.mesh.go(1f, 900, FastOutSlowInEasing) },
+            { s.pages[P_ALBUMS].enter.go(1f, 1400, LinearEasing, delayMs = 220) },
         )
     }
 

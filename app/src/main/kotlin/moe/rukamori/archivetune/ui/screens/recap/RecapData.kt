@@ -62,6 +62,16 @@ data class RecapSong(
     val thumbnailUrl: String?,
     val playTimeMs: Long,
     val plays: Int,
+    val monthlyMs: List<Long> = emptyList(),
+    /** 1-based month (1..12) with highest listening time, or null if none. */
+    val peakMonth: Int? = null,
+    val peakDayPlays: Int = 0,
+)
+
+@Immutable
+data class RecapFirstSong(
+    val song: RecapSong,
+    val timestampMs: Long,
 )
 
 @Immutable
@@ -73,6 +83,19 @@ data class RecapArtist(
     val plays: Int,
     /** The song by this artist played the most in the period. */
     val topSong: RecapSong?,
+    val monthlyMs: List<Long> = emptyList(),
+)
+
+@Immutable
+data class RecapAlbum(
+    val id: String,
+    val title: String,
+    val artistName: String,
+    val thumbnailUrl: String?,
+    val playTimeMs: Long,
+    val playCount: Int,
+    val previewSong: RecapSong? = null,
+    val monthlyMs: List<Long> = emptyList(),
 )
 
 // the one day a single song got played the most, if it's at least a few times
@@ -118,12 +141,15 @@ class ListeningStats(
     // the period before this one, null when nothing was played then; partial means only up to the same day
     val previousTotalMs: Long? = null,
     val previousIsPartial: Boolean = false,
+    val topAlbums: List<RecapAlbum> = emptyList(),
+    val firstSong: RecapFirstSong? = null,
 ) {
     val isEmpty: Boolean get() = plays == 0
 
     companion object {
         const val MaxSongs = 20
-        const val MaxArtists = 25
+        const val MaxArtists = 20
+        const val MaxAlbums = 20
     }
 }
 
@@ -214,7 +240,12 @@ internal object RecapRepository {
         previousIsPartial: Boolean,
         today: LocalDate,
     ): ListeningStats {
-        class Acc(var ms: Long = 0L, var plays: Int = 0)
+        class Acc(
+            var ms: Long = 0L,
+            var plays: Int = 0,
+            val monthlyMs: LongArray = LongArray(12),
+            val dayPlays: HashMap<LocalDate, Int> = HashMap(),
+        )
 
         val perSong = HashMap<String, Acc>()
         val weekday = LongArray(7)
@@ -224,11 +255,15 @@ internal object RecapRepository {
         for (e in events) {
             val ms = e.playTime.coerceAtLeast(0L)
             total += ms
+            val at = storedMillisToDateTime(e.timestamp)
+            val monthIdx = (at.monthValue - 1).coerceIn(0, 11)
+            val day = at.toLocalDate()
             perSong.getOrPut(e.songId) { Acc() }.apply {
                 this.ms += ms
                 plays++
+                monthlyMs[monthIdx] += ms
+                dayPlays[day] = (dayPlays[day] ?: 0) + 1
             }
-            val at = storedMillisToDateTime(e.timestamp)
             weekday[at.dayOfWeek.value - 1] += ms
             hour[at.hour] += ms
             val bucket = if (range.kind == StatsRange.Kind.Month) at.dayOfMonth - 1 else at.monthValue - 1
@@ -237,6 +272,9 @@ internal object RecapRepository {
 
         fun recapSong(id: String, acc: Acc): RecapSong? {
             val song = songs[id] ?: return null
+            val peakMonthIdx = acc.monthlyMs.indices.maxByOrNull { acc.monthlyMs[it] }
+                ?.takeIf { acc.monthlyMs[it] > 0L }
+            val peakDay = acc.dayPlays.values.maxOrNull() ?: 0
             return RecapSong(
                 id = id,
                 title = song.song.title,
@@ -245,6 +283,9 @@ internal object RecapRepository {
                 thumbnailUrl = song.song.thumbnailUrl,
                 playTimeMs = acc.ms,
                 plays = acc.plays,
+                monthlyMs = acc.monthlyMs.toList(),
+                peakMonth = peakMonthIdx?.plus(1),
+                peakDayPlays = peakDay,
             )
         }
 
@@ -256,14 +297,46 @@ internal object RecapRepository {
         class ArtistAcc(val id: String, val name: String, var thumb: String?) {
             var ms = 0L
             var plays = 0
+            val monthlyMs = LongArray(12)
             val songs = ArrayList<RecapSong>()
         }
 
+        class AlbumAcc(
+            val id: String,
+            val title: String,
+            val artistName: String,
+            var thumb: String?,
+        ) {
+            var ms = 0L
+            var plays = 0
+            val monthlyMs = LongArray(12)
+            var previewSong: RecapSong? = null
+        }
+
         val perArtist = LinkedHashMap<String, ArtistAcc>()
+        val perAlbum = LinkedHashMap<String, AlbumAcc>()
         val albums = HashSet<String>()
         for (s in allSongs) {
             val song = songs[s.id] ?: continue
-            song.song.albumId?.let { albums += it }
+            val albumId = (song.album?.id ?: song.song.albumId)?.takeIf { it.isNotBlank() }
+            if (albumId != null) {
+                albums += albumId
+                val albumTitle = (song.album?.title ?: song.song.albumName)?.trim()?.takeIf { it.isNotEmpty() } ?: s.title
+                val albumThumb = song.album?.thumbnailUrl ?: s.thumbnailUrl
+                val albumAcc = perAlbum.getOrPut(albumId) {
+                    AlbumAcc(
+                        id = albumId,
+                        title = albumTitle,
+                        artistName = s.artistName,
+                        thumb = albumThumb,
+                    )
+                }
+                if (albumAcc.thumb == null) albumAcc.thumb = albumThumb
+                if (albumAcc.previewSong == null) albumAcc.previewSong = s
+                albumAcc.ms += s.playTimeMs
+                albumAcc.plays += s.plays
+                for (m in 0 until 12) albumAcc.monthlyMs[m] += s.monthlyMs.getOrElse(m) { 0L }
+            }
             song.artists.distinctBy { it.name.trim().lowercase() }.forEach { artist ->
                 val key = artist.name.trim().lowercase()
                 if (key.isEmpty()) return@forEach
@@ -271,6 +344,7 @@ internal object RecapRepository {
                 if (acc.thumb == null) acc.thumb = artist.thumbnailUrl
                 acc.ms += s.playTimeMs
                 acc.plays += s.plays
+                for (m in 0 until 12) acc.monthlyMs[m] += s.monthlyMs.getOrElse(m) { 0L }
                 acc.songs += s
             }
         }
@@ -286,6 +360,23 @@ internal object RecapRepository {
                     playTimeMs = a.ms,
                     plays = a.plays,
                     topSong = top,
+                    monthlyMs = a.monthlyMs.toList(),
+                )
+            }
+
+        val topAlbums = perAlbum.values
+            .sortedWith(compareByDescending<AlbumAcc> { it.ms }.thenByDescending { it.plays })
+            .take(ListeningStats.MaxAlbums)
+            .map { a ->
+                RecapAlbum(
+                    id = a.id,
+                    title = a.title,
+                    artistName = a.artistName,
+                    thumbnailUrl = a.thumb,
+                    playTimeMs = a.ms,
+                    playCount = a.plays,
+                    previewSong = a.previewSong,
+                    monthlyMs = a.monthlyMs.toList(),
                 )
             }
 
@@ -301,6 +392,7 @@ internal object RecapRepository {
             weekdayMs = weekday.toList(),
             hourMs = hour.toList(),
             bucketMs = buckets.toList(),
+            topAlbums = topAlbums,
         ).withExtras(events, allSongs.associateBy { it.id }, playedBefore, previousTotalMs, previousIsPartial, today)
     }
 }
@@ -339,6 +431,10 @@ private fun ListeningStats.withExtras(
         }
     }
 
+    val firstSong = sorted.firstNotNullOfOrNull { e ->
+        songsById[e.songId]?.let { song -> RecapFirstSong(song = song, timestampMs = e.timestamp) }
+    }
+
     return ListeningStats(
         range = range,
         totalMs = totalMs,
@@ -358,6 +454,8 @@ private fun ListeningStats.withExtras(
         repeat = repeat,
         previousTotalMs = previousTotalMs,
         previousIsPartial = previousIsPartial,
+        topAlbums = topAlbums,
+        firstSong = firstSong,
     )
 }
 

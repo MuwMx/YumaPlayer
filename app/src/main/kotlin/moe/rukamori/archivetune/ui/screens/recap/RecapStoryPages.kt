@@ -114,15 +114,15 @@ internal fun recapBold(
     color = Color.White,
 )
 
-private val MonoHint = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 20.sp, color = Color.White)
+internal val MonoHint = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 20.sp, color = Color.White)
 
-private fun Modifier.at(
+internal fun Modifier.at(
     x: Float,
     y: Float,
 ): Modifier = offset { IntOffset(x.roundToInt(), y.roundToInt()) }
 
 /** Line [index] of [count]: rises in (or slides in from [enterFromDp]) and slides out to [exitToDp]. */
-private fun Modifier.lineMotion(
+internal fun Modifier.lineMotion(
     anim: PageAnim,
     index: Int,
     count: Int,
@@ -140,7 +140,7 @@ private fun Modifier.lineMotion(
     }
 
 /** A page group that slides away to the left, fading as it goes, as [exit] rises. */
-private fun Modifier.slideAway(exit: () -> Float): Modifier =
+internal fun Modifier.slideAway(exit: () -> Float): Modifier =
     graphicsLayer {
         val x = exit()
         if (x <= 0f) return@graphicsLayer
@@ -149,7 +149,7 @@ private fun Modifier.slideAway(exit: () -> Float): Modifier =
     }
 
 /** A page group that zooms out, blurs and fades as [exit] rises. */
-private fun Modifier.zoomBlurOut(exit: () -> Float): Modifier =
+internal fun Modifier.zoomBlurOut(exit: () -> Float): Modifier =
     graphicsLayer {
         val x = exit()
         if (x <= 0f) return@graphicsLayer
@@ -161,13 +161,13 @@ private fun Modifier.zoomBlurOut(exit: () -> Float): Modifier =
     }
 
 @Composable
-private fun visible(vararg anims: PageAnim): Boolean {
+internal fun visible(vararg anims: PageAnim): Boolean {
     val state = remember(*anims) { derivedStateOf { anims.any { it.enter.value > 0f && it.exit.value < 1f } } }
     return state.value
 }
 
 @Composable
-private fun Picture(
+internal fun Picture(
     url: String?,
     size: Int,
     modifier: Modifier,
@@ -193,17 +193,24 @@ internal fun StoryPages(
     s: StoryState,
     data: RecapStoryData,
     time: RecapTime,
+    onPreviewSong: (String?) -> Unit,
 ) {
     val p = s.pages
     Box(modifier = Modifier.fillMaxSize()) {
         if (visible(p[P_HEY])) HeyPage(s, data)
         if (visible(p[P_JOURNEY])) JourneyPage(s, data, time)
+        if (data.stats.totalMs > 0L && visible(p[P_MINUTES_CASCADE])) MinutesCascadePage(s, data, time)
+        if (data.stats.firstSong != null && visible(p[P_FIRST_SONG])) FirstSongPage(s, data)
         if (visible(p[P_MONTH])) MonthPage(s, data, time)
         if (visible(p[P_WEEKDAY])) WeekdayPage(s, data, time)
         if (visible(p[P_RHYTHM])) RhythmPage(s, data)
         if (data.stats.habits != null && visible(p[P_HABITS])) HabitsPage(s, data)
         if (data.heroArtist != null && visible(p[P_ARTISTS], p[P_ARTIST])) ArtistSequence(s, data, time)
         if (visible(p[P_SONGS], p[P_MELODY], p[P_SONG])) SongSequence(s, data, time)
+        if (data.songs.size >= 3 && visible(p[P_SONG_3])) SongCountdownPage(s, data, rank = 3)
+        if (data.songs.size >= 2 && visible(p[P_SONG_2])) SongCountdownPage(s, data, rank = 2)
+        if (data.songs.isNotEmpty() && visible(p[P_SONG_1])) SongCountdownPage(s, data, rank = 1)
+        if (data.stats.topAlbums.isNotEmpty() && visible(p[P_ALBUMS])) AlbumsDeckPage(s, data, onPreviewSong = onPreviewSong)
         if (data.stats.repeat != null && visible(p[P_REPEAT])) RepeatPage(s, data)
         if (data.stats.newSongCount > 0 && visible(p[P_DISCOVERIES])) DiscoveriesPage(s, data)
         if (visible(p[P_RECEIPT])) ReceiptPage(s, data)
@@ -713,7 +720,7 @@ private fun ArtistSequence(
                     },
         )
 
-        if (visible(reveal)) ArtistReveal(s, hero, reveal, heroEndCx, heroEndCy, heroEndD, time, isYear = data.stats.range.kind == StatsRange.Kind.Year)
+        if (visible(reveal)) ArtistReveal(s, data, hero, reveal, heroEndCx, heroEndCy, heroEndD, time, isYear = data.stats.range.kind == StatsRange.Kind.Year)
 
         // the hero itself
         Picture(
@@ -741,6 +748,7 @@ private fun ArtistSequence(
 @Composable
 private fun ArtistReveal(
     s: StoryState,
+    data: RecapStoryData,
     hero: RecapArtist,
     anim: PageAnim,
     cx: Float,
@@ -842,6 +850,12 @@ private fun ArtistReveal(
             Text(" " + stringResource(R.string.rc_story_x_plays), style = recapBold(26f))
         }
     }
+    ArtistDeckSection(
+        data = data,
+        anim = anim,
+        drag = drag,
+        modifier = Modifier.at(0f, cy + d / 2f + geo.dp(156f)),
+    )
 }
 
 // ---------------------------------------------------------------------------------------------

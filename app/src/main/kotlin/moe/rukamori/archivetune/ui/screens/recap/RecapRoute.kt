@@ -32,13 +32,16 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.AccountNameKey
 import moe.rukamori.archivetune.constants.SpotifyAccountAvatarUrlKey
 import moe.rukamori.archivetune.home.HomeViewModel
 import moe.rukamori.archivetune.ui.main.LocalDatabase
+import moe.rukamori.archivetune.ui.player.resolveCanvasArtworkForPlayback
 import moe.rukamori.archivetune.utils.rememberPreference
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -65,6 +68,7 @@ fun RecapRoute(
     var stats by remember(targetYear) { mutableStateOf<ListeningStats?>(null) }
     var firstPlayDate by remember(targetYear) { mutableStateOf<LocalDate?>(null) }
     var allTimeMs by remember(targetYear) { mutableLongStateOf(0L) }
+    var canvasUrls by remember(targetYear) { mutableStateOf<Map<String, String>>(emptyMap()) }
 
     LaunchedEffect(db, range) {
         val loadedStats = RecapRepository.load(db, range)
@@ -73,6 +77,41 @@ fun RecapRoute(
         stats = loadedStats
         firstPlayDate = firstDate
         allTimeMs = total
+    }
+
+    LaunchedEffect(stats) {
+        val loaded = stats ?: return@LaunchedEffect
+        if (loaded.isEmpty) return@LaunchedEffect
+        val candidates = buildList {
+            addAll(loaded.topSongs.take(3))
+            loaded.topArtists.firstOrNull()?.topSong?.let { add(it) }
+        }.distinctBy { it.id }
+        if (candidates.isEmpty()) return@LaunchedEffect
+
+        candidates.forEach { song ->
+            launch(Dispatchers.IO) {
+                val artwork = try {
+                    resolveCanvasArtworkForPlayback(
+                        mediaId = song.id,
+                        songTitleRaw = song.title,
+                        artistNameRaw = song.artistName,
+                        storefront = "us",
+                        requireVertical = false,
+                        allowNetwork = true,
+                    )
+                } catch (ce: CancellationException) {
+                    throw ce
+                } catch (_: Throwable) {
+                    null
+                }
+                val url = artwork?.preferredVerticalAnimationUrl ?: artwork?.preferredAnimationUrl
+                if (!url.isNullOrBlank()) {
+                    withContext(Dispatchers.Main) {
+                        canvasUrls = canvasUrls + (song.id to url)
+                    }
+                }
+            }
+        }
     }
 
     val currentStats = stats
@@ -125,7 +164,7 @@ fun RecapRoute(
             100
         }
     }
-    val storyData = remember(currentStats, yearProgress, accountName, resolvedPhoto, cardNumber, joinedText, joinedDate, allTimeMs) {
+    val storyData = remember(currentStats, yearProgress, accountName, resolvedPhoto, cardNumber, joinedText, joinedDate, allTimeMs, canvasUrls) {
         RecapStoryData(
             stats = currentStats,
             monthProgress = yearProgress,
@@ -135,6 +174,7 @@ fun RecapRoute(
             joinedText = joinedText,
             joinedDate = joinedDate,
             allTimeMs = allTimeMs.coerceAtLeast(currentStats.totalMs),
+            canvasUrls = canvasUrls,
         )
     }
     val payload = remember(range) { recapBarcodePayload(range) }
