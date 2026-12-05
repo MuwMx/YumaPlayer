@@ -37,6 +37,13 @@ jobs:
           packages: 'platform-tools platforms;android-34 build-tools;34.0.0 ndk;27.2.12479018 cmake;3.22.1'
           accept-android-sdk-licenses: true
 
+      - name: Configure Gradle
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx4g -Dorg.gradle.parallel=true -Dorg.gradle.workers.max=4" > ~/.gradle/gradle.properties
+          echo "org.gradle.parallel=true" >> ~/.gradle/gradle.properties
+          echo "org.gradle.configureondemand=true" >> ~/.gradle/gradle.properties
+
       - name: Build Android Release APK
         run: ./gradlew :app:assembleRelease --no-daemon --no-configuration-cache --max-workers=4
 
@@ -76,6 +83,13 @@ jobs:
         run: |
           candle -? 2>&1 | Select-Object -First 5
           light -? 2>&1 | Select-Object -First 5
+
+      - name: Configure Gradle
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx4g -Dorg.gradle.parallel=true -Dorg.gradle.workers.max=4" > ~/.gradle/gradle.properties
+          echo "org.gradle.parallel=true" >> ~/.gradle/gradle.properties
+          echo "org.gradle.configureondemand=true" >> ~/.gradle/gradle.properties
 
       - name: Build Windows Installer
         run: ./gradlew :desktopApp:jpackage --no-daemon --no-configuration-cache --max-workers=4
