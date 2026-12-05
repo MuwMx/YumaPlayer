@@ -26,7 +26,7 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          cmdline-tools-version: '14.0'
+          cmdline-tools-version: 'latest'
       - name: Accept Android Licenses
         run: yes | sdkmanager --licenses
       - name: Build Android Release
@@ -48,7 +48,7 @@ jobs:
           java-version: '21'
           cache: gradle
       - name: Build Windows Installer
-        run: ./gradlew :desktopApp:jpackage --no-daemon --no-configuration-cache -x :kmp-shared:yuma-audio-core:build
+        run: ./gradlew :desktopApp:jpackage --no-daemon --no-configuration-cache
       - id: find_exe
         run: |
           $exe = Get-ChildItem desktopApp/build/jpackage -Filter "*.exe" | Select-Object -First 1
