@@ -1,0 +1,106 @@
+name: Build & Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+env:
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dorg.gradle.parallel=true"
+
+jobs:
+  build-android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - uses: android-actions/setup-android@v3
+        with:
+          api-level: 37
+          ndk-version: r27b
+          build-tools-version: 37.0.0
+      - name: Build Android Release
+        run: ./gradlew :app:assembleRelease --no-daemon --no-configuration-cache
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yuma-android-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          retention-days: 30
+
+  build-windows:
+    name: Windows EXE
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Build Windows Installer
+        run: ./gradlew :desktopApp:jpackage --no-daemon --no-configuration-cache
+      - id: find_exe
+        run: |
+          $exe = Get-ChildItem desktopApp/build/jpackage -Filter "*.exe" | Select-Object -First 1
+          echo "exe_path=$($exe.FullName)" >> $env:GITHUB_OUTPUT
+          echo "exe_name=$($exe.Name)" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yuma-windows-exe
+          path: ${{ steps.find_exe.outputs.exe_path }}
+          retention-days: 30
+
+  create-release:
+    name: Create GitHub Release
+    needs: [build-android, build-windows]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: yuma-android-apk
+          path: artifacts
+      - uses: actions/download-artifact@v4
+        with:
+          name: yuma-windows-exe
+          path: artifacts
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.0.${{ github.run_number }}
+          name: "Yuma Player v2.0.${{ github.run_number }}"
+          body: |
+            ## Yuma Player v2.0.${{ github.run_number }}
+            
+            ### Android
+            - APK Release
+            - TIDAL Hi-Res FLAC download
+            - Spotify → TIDAL playlist converter
+            - Download manager unificado
+            
+            ### Windows
+            - Instalador .exe nativo (jpackage)
+            - System tray + media keys globais
+            - Modo portátil (USB)
+            - libmpv + JavaFX audio backend
+            
+            ### Core
+            - Kotlin Multiplatform (KMP) architecture
+            - 7 módulos compartilhados
+            - SQLDelight database cross-platform
+            - AES-256-GCM secure storage
+          draft: false
+          prerelease: false
+          files: |
+            artifacts/app-release.apk
+            artifacts/*.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
