@@ -247,15 +247,13 @@ fun YumaTrackRow(
                     .background(activeBgColor)
         }
 
-    val trailingSlotCount =
-        (if (onToggleLike != null) 1 else 0) +
-            (if (trailingContent != null) 1 else 0) +
-            (if (onMenuClick != null) 1 else 0)
+    val hasTrailing =
+        onToggleLike != null || trailingContent != null || onMenuClick != null
     val endPadding =
         when {
-            trailingSlotCount >= 2 -> 84.dp
-            trailingSlotCount == 1 -> 48.dp
-            else -> 12.dp
+            !hasTrailing -> 12.dp
+            style == YumaTrackRowStyle.Flat -> 14.dp
+            else -> 8.dp
         }
 
     Box(
@@ -346,43 +344,40 @@ fun YumaTrackRow(
                     }
                 }
             }
-        }
 
-        if (trailingSlotCount > 0) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier =
-                    Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = if (style == YumaTrackRowStyle.Flat) 14.dp else 6.dp),
-            ) {
-                if (onToggleLike != null) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier =
-                            Modifier
-                                .size(TrackMenuButtonSize)
-                                .yumaClickable(
-                                    pressedScale = actionPressedScale,
-                                    onClick = onToggleLike,
-                                )
-                                .clip(CircleShape),
-                    ) {
-                        Icon(
-                            painter = painterResource(if (isLiked) R.drawable.favorite else R.drawable.favorite_border),
-                            contentDescription = null,
-                            tint = if (isLiked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp),
+            if (hasTrailing) {
+                Spacer(Modifier.width(8.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (onToggleLike != null) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier =
+                                Modifier
+                                    .size(TrackMenuButtonSize)
+                                    .yumaClickable(
+                                        pressedScale = actionPressedScale,
+                                        onClick = onToggleLike,
+                                    )
+                                    .clip(CircleShape),
+                        ) {
+                            Icon(
+                                painter = painterResource(if (isLiked) R.drawable.favorite else R.drawable.favorite_border),
+                                contentDescription = null,
+                                tint = if (isLiked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+
+                    trailingContent?.invoke(this)
+
+                    if (onMenuClick != null) {
+                        YumaTrackMenuButton(
+                            onClick = onMenuClick,
                         )
                     }
-                }
-
-                trailingContent?.invoke(this)
-
-                if (onMenuClick != null) {
-                    YumaTrackMenuButton(
-                        onClick = onMenuClick,
-                    )
                 }
             }
         }

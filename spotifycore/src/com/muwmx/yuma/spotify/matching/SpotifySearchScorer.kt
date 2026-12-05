@@ -338,12 +338,18 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
     }
 
     private fun versionConflict(trackTitle: String, candName: String): Boolean {
-        val a = trackTitle.lowercase()
-        val b = candName.lowercase()
+        val a = normalizeVariantText(trackTitle)
+        val b = normalizeVariantText(candName)
         return VERSION_TOKENS.any { token ->
             containsWord(a, token) != containsWord(b, token)
         } || KARAOKE_MARKERS.containsMatchIn(a) != KARAOKE_MARKERS.containsMatchIn(b)
     }
+
+    private fun normalizeVariantText(text: String): String =
+        text
+            .lowercase()
+            .replace(SLOWED_REVERB_REGEX, "slowed + reverb")
+            .replace(SPEED_HYPHEN_REGEX, "$1 slowed")
 
     private fun containsWord(haystack: String, token: String): Boolean {
         val pattern = """(?<![\p{L}\p{N}])${Regex.escape(token)}(?![\p{L}\p{N}])"""
@@ -382,6 +388,8 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
         const val TOKEN_OVERLAP_DURATION_TOLERANCE_SEC = 3.0
 
         private val EDGE_SEPARATORS = Regex("""^[\s\-–—|:~]+|[\s\-–—|:~]+$""")
+        private val SLOWED_REVERB_REGEX = Regex("""slowed\s*(?:\+|&|and)\s*reverb""")
+        private val SPEED_HYPHEN_REGEX = Regex("""\b(super|ultra|mega)\s*[-–—]\s*slowed\b""")
 
         val VERSION_UPLOAD_WORDS =
             Regex(
@@ -398,6 +406,7 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
         val VERSION_TOKENS = listOf(
             "live", "concert", "unplugged", "session", "acoustic", "instrumental",
             "karaoke", "remaster", "remastered", "sped up", "spedup", "slowed",
+            "super slowed", "ultra slowed", "mega slowed", "slowed + reverb", "reverb",
             "nightcore", "cover", "remix", "rework", "edit", "radio edit",
             "extended", "demo", "mono", "re-recorded", "rerecorded",
             "taylor's version", "commentary", "mtv",

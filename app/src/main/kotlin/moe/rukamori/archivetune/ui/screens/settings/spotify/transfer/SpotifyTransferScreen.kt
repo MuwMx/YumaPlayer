@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package moe.rukamori.archivetune.ui.screens.settings.spotify.transfer
 
@@ -23,32 +23,34 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -59,6 +61,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.spotify.transfer.SpotifyTransferUiState
 import moe.rukamori.archivetune.spotify.transfer.SpotifyTransferViewModel
@@ -90,6 +94,10 @@ fun SpotifyTransferScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val likedSongsTitle = stringResource(R.string.spotify_liked_songs)
+    val hazeState = remember { HazeState() }
+    val listState = key(uiState.phase) { rememberLazyListState() }
+    val density = LocalDensity.current
+    val thresholdPx = remember(density) { with(density) { 48.dp.toPx() } }
 
     YumaSettingsScaffold(
         title = { Text(stringResource(R.string.spotify_transfer_title)) },
@@ -102,12 +110,20 @@ fun SpotifyTransferScreen(
         },
         onBackLongClick = navController::backToMain,
         scrollable = false,
+        hazeState = hazeState,
+        scrollProgress = {
+            if (listState.firstVisibleItemIndex > 0) {
+                1f
+            } else {
+                (listState.firstVisibleItemScrollOffset / thresholdPx).coerceIn(0f, 1f)
+            }
+        },
     ) { headerPadding ->
         val contentPadding =
             PaddingValues(
                 start = SettingsDimensions.ScreenHorizontalPadding,
                 end = SettingsDimensions.ScreenHorizontalPadding,
-                top = headerPadding.calculateTopPadding() + SettingsDimensions.SectionSpacing,
+                top = headerPadding.calculateTopPadding() + 8.dp,
                 bottom = SettingsDimensions.ScreenBottomPadding + playerAwareBottomInset(),
             )
 
@@ -115,6 +131,8 @@ fun SpotifyTransferScreen(
             TransferPhase.SelectSource -> {
                 SelectSourceContent(
                     uiState = uiState,
+                    listState = listState,
+                    hazeState = hazeState,
                     contentPadding = contentPadding,
                     onUrlChange = viewModel::onUrlInputChange,
                     onStartFromUrl = viewModel::startFromUrl,
@@ -127,6 +145,8 @@ fun SpotifyTransferScreen(
             TransferPhase.Matching -> {
                 MatchingContent(
                     uiState = uiState,
+                    listState = listState,
+                    hazeState = hazeState,
                     contentPadding = contentPadding,
                     onCancel = viewModel::cancelTransfer,
                 )
@@ -135,6 +155,8 @@ fun SpotifyTransferScreen(
             TransferPhase.Review -> {
                 ReviewContent(
                     uiState = uiState,
+                    listState = listState,
+                    hazeState = hazeState,
                     contentPadding = contentPadding,
                     onFilterChange = viewModel::setReviewFilter,
                     onTrackClick = { item -> viewModel.openReviewItem(item.index) },
@@ -155,6 +177,8 @@ fun SpotifyTransferScreen(
                 if (summary != null) {
                     CompleteContent(
                         summary = summary,
+                        listState = listState,
+                        hazeState = hazeState,
                         contentPadding = contentPadding,
                         onOpenPlaylist = {
                             navController.navigate("local_playlist/${summary.createdPlaylistId}")
@@ -188,6 +212,8 @@ fun SpotifyTransferScreen(
 @Composable
 private fun SelectSourceContent(
     uiState: SpotifyTransferUiState,
+    listState: LazyListState,
+    hazeState: HazeState,
     contentPadding: PaddingValues,
     onUrlChange: (String) -> Unit,
     onStartFromUrl: () -> Unit,
@@ -196,9 +222,12 @@ private fun SelectSourceContent(
     val likedSongsTitle = stringResource(R.string.spotify_liked_songs)
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        state = listState,
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .hazeSource(hazeState),
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SectionSpacing),
     ) {
         item(key = "link_card", contentType = "link_card") {
             TransferSectionCard(
@@ -227,24 +256,21 @@ private fun SelectSourceContent(
                     )
                 }
 
-                Button(
+                TransferActionButton(
+                    text = stringResource(R.string.spotify_transfer_start),
                     onClick = onStartFromUrl,
                     enabled = uiState.playlistUrlInput.isNotBlank(),
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .height(52.dp),
-                    shape = RoundedCornerShape(SettingsDimensions.GroupCardCornerRadius),
-                ) {
-                    Text(
-                        text = stringResource(R.string.spotify_transfer_start),
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
+                    isPrimary = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
 
         if (uiState.isSpotifyAuthenticated) {
+            item(key = "library_spacer", contentType = "spacer") {
+                Spacer(modifier = Modifier.height(SettingsDimensions.SectionSpacing))
+            }
+
             item(key = "library_header", contentType = "section_header") {
                 Text(
                     text = stringResource(R.string.spotify_transfer_your_library),
@@ -253,6 +279,10 @@ private fun SelectSourceContent(
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
                 )
+            }
+
+            item(key = "library_header_gap", contentType = "spacer") {
+                Spacer(modifier = Modifier.height(6.dp))
             }
 
             if (uiState.isLoadingSources) {
@@ -385,13 +415,18 @@ private fun PlaylistSourceRow(
 @Composable
 private fun MatchingContent(
     uiState: SpotifyTransferUiState,
+    listState: LazyListState,
+    hazeState: HazeState,
     contentPadding: PaddingValues,
     onCancel: () -> Unit,
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        state = listState,
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .hazeSource(hazeState),
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SectionSpacing),
     ) {
         item(key = "matching_card", contentType = "matching_card") {
             TransferSectionCard(
@@ -405,24 +440,20 @@ private fun MatchingContent(
                 iconResId = R.drawable.spotify_icon,
             ) {
                 if (uiState.isFetchingSourceTracks || uiState.totalTracks == 0) {
-                    LinearProgressIndicator(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp)),
+                    LinearWavyProgressIndicator(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
                     )
                 } else {
                     val progress =
                         (uiState.processedTracks.toFloat() / uiState.totalTracks.toFloat())
                             .coerceIn(0f, 1f)
-                    LinearProgressIndicator(
+                    LinearWavyProgressIndicator(
                         progress = { progress },
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp)),
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
                     )
                     Text(
                         text = stringResource(R.string.spotify_transfer_progress, uiState.processedTracks, uiState.totalTracks),
@@ -453,16 +484,12 @@ private fun MatchingContent(
                     )
                 }
 
-                OutlinedButton(
+                TransferActionButton(
+                    text = stringResource(R.string.cancel),
                     onClick = onCancel,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .height(48.dp),
-                    shape = RoundedCornerShape(SettingsDimensions.GroupCardCornerRadius),
-                ) {
-                    Text(stringResource(R.string.cancel))
-                }
+                    isPrimary = false,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
@@ -471,6 +498,8 @@ private fun MatchingContent(
 @Composable
 private fun ReviewContent(
     uiState: SpotifyTransferUiState,
+    listState: LazyListState,
+    hazeState: HazeState,
     contentPadding: PaddingValues,
     onFilterChange: (TransferReviewFilter) -> Unit,
     onTrackClick: (TransferTrackItem) -> Unit,
@@ -489,9 +518,12 @@ private fun ReviewContent(
         }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        state = listState,
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .hazeSource(hazeState),
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SectionSpacing),
     ) {
         item(key = "review_header_card", contentType = "review_header") {
             TransferSectionCard(
@@ -511,33 +543,25 @@ private fun ReviewContent(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    OutlinedButton(
+                    TransferActionButton(
+                        text = stringResource(R.string.cancel),
                         onClick = onCancel,
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .height(48.dp),
-                        shape = RoundedCornerShape(SettingsDimensions.GroupCardCornerRadius),
-                    ) {
-                        Text(stringResource(R.string.cancel))
-                    }
-                    Button(
+                        isPrimary = false,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TransferActionButton(
+                        text = stringResource(R.string.spotify_transfer_create_playlist),
                         onClick = onSavePlaylist,
                         enabled = uiState.matchedCount > 0,
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .height(48.dp),
-                        shape = RoundedCornerShape(SettingsDimensions.GroupCardCornerRadius),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.spotify_transfer_create_playlist),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                        isPrimary = true,
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
+        }
+
+        item(key = "review_header_spacer", contentType = "spacer") {
+            Spacer(modifier = Modifier.height(SettingsDimensions.SectionSpacing))
         }
 
         item(key = "review_filters", contentType = "filter_chips") {
@@ -573,6 +597,10 @@ private fun ReviewContent(
                     )
                 }
             }
+        }
+
+        item(key = "review_filters_spacer", contentType = "spacer") {
+            Spacer(modifier = Modifier.height(SettingsDimensions.SectionSpacing))
         }
 
         itemsIndexed(
@@ -636,6 +664,7 @@ private fun ReviewContent(
                                         TransferMatchStatus.Skipped -> MaterialTheme.colorScheme.onSurfaceVariant
                                     },
                                 maxLines = 1,
+                                softWrap = false,
                             )
                         }
                     },
@@ -685,14 +714,19 @@ private fun SavingContent(
 @Composable
 private fun CompleteContent(
     summary: TransferSummary,
+    listState: LazyListState,
+    hazeState: HazeState,
     contentPadding: PaddingValues,
     onOpenPlaylist: () -> Unit,
     onTransferAnother: () -> Unit,
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        state = listState,
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .hazeSource(hazeState),
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SectionSpacing),
     ) {
         item(key = "complete_card", contentType = "complete_card") {
             TransferSectionCard(
@@ -722,33 +756,64 @@ private fun CompleteContent(
                     )
                 }
 
-                Button(
+                TransferActionButton(
+                    text = stringResource(R.string.spotify_transfer_open_playlist),
                     onClick = onOpenPlaylist,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .height(52.dp),
-                    shape = RoundedCornerShape(SettingsDimensions.GroupCardCornerRadius),
-                ) {
-                    Text(
-                        text = stringResource(R.string.spotify_transfer_open_playlist),
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
+                    isPrimary = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
 
-                OutlinedButton(
+                TransferActionButton(
+                    text = stringResource(R.string.spotify_transfer_another),
                     onClick = onTransferAnother,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .height(48.dp),
-                    shape = RoundedCornerShape(SettingsDimensions.GroupCardCornerRadius),
-                    colors = ButtonDefaults.outlinedButtonColors(),
-                ) {
-                    Text(stringResource(R.string.spotify_transfer_another))
-                }
+                    isPrimary = false,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun TransferActionButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    isPrimary: Boolean = true,
+) {
+    val shape = RoundedCornerShape(SettingsDimensions.GroupCardCornerRadius)
+    val containerColor =
+        when {
+            !enabled -> MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f)
+            isPrimary -> MaterialTheme.colorScheme.primary
+            else -> MaterialTheme.colorScheme.secondaryContainer
+        }
+    val contentColor =
+        when {
+            !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+            isPrimary -> MaterialTheme.colorScheme.onPrimary
+            else -> MaterialTheme.colorScheme.onSecondaryContainer
+        }
+
+    Box(
+        modifier =
+            modifier
+                .height(48.dp)
+                .yumaClickable(enabled = enabled, onClick = onClick)
+                .clip(shape)
+                .background(containerColor),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = contentColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
     }
 }
 

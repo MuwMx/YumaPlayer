@@ -14,10 +14,13 @@ import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.downloads.DownloadEntryUiModel
 import moe.rukamori.archivetune.ui.component.YumaTrackRow
 import moe.rukamori.archivetune.ui.component.YumaTrackRowStyle
+import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
 
 @Composable
 internal fun DownloadChildEntryRow(
     child: DownloadEntryUiModel,
+    segmentIndex: Int,
+    segmentCount: Int,
     onOpen: () -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
@@ -31,7 +34,10 @@ internal fun DownloadChildEntryRow(
         showLikedIcon = false,
         showDownloadIcon = true,
         downloadState = Download.STATE_COMPLETED,
-        style = YumaTrackRowStyle.Flat,
+        style = YumaTrackRowStyle.Segmented,
+        segmentPosition = yumaSegmentPosition(segmentIndex, segmentCount),
+        segmentIndex = segmentIndex,
+        segmentCount = segmentCount,
         trailingContent = {
             YdsHeaderActionButton(
                 icon = R.drawable.delete,

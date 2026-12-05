@@ -219,13 +219,15 @@ internal fun DownloadSections(
                     }
 
                     if (hasChildren) {
-                        entry.children.forEach { child ->
+                        entry.children.forEachIndexed { childIndex, child ->
                             item(
                                 key = "${entry.id}_child_${child.id}",
                                 contentType = CONTENT_TYPE_CHILD_ENTRY,
                             ) {
                                 DownloadChildEntryRow(
                                     child = child,
+                                    segmentIndex = childIndex,
+                                    segmentCount = entry.children.size,
                                     onOpen = { onOpenEntry(child) },
                                     onRemove = { onRequestRemoveEntry(child) },
                                     modifier = Modifier.fillMaxWidth().widthIn(max = 840.dp).animateItem(),

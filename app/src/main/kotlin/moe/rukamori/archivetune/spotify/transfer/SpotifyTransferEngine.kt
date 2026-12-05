@@ -189,6 +189,48 @@ class SpotifyTransferEngine
                     )
                 }
 
+                val wordOnlyQuery =
+                    fallbackQuery
+                        .replace(QUERY_PUNCTUATION_REGEX, " ")
+                        .replace(MULTI_SPACE_REGEX, " ")
+                        .trim()
+                val mergedSongs =
+                    if (wordOnlyQuery.isNotBlank() && wordOnlyQuery != primaryQuery) {
+                        val extraSongs = searchSongs(wordOnlyQuery)
+                        (songCandidates + extraSongs).distinctBy { it.id }
+                    } else {
+                        songCandidates
+                    }
+
+                if (mergedSongs.size > songCandidates.size) {
+                    val fallbackDecision =
+                        scorer.pickGeneric(
+                            track = trackQuery,
+                            candidates = mergedSongs.filter { (it.duration ?: 0) > 0 },
+                            titleOf = { it.title },
+                            artistsOf = { it.artists.map { a -> a.name } },
+                            durationMsOf = { (it.duration ?: 0) * 1000L },
+                            explicitOf = { it.explicit },
+                        )
+                    val fallbackWinner = fallbackDecision.accepted
+                    if (fallbackWinner != null) {
+                        val winnerCandidate = fallbackWinner.toCandidate(isVideo = false)
+                        val alternatives =
+                            mergedSongs
+                                .filter { it.id != fallbackWinner.id }
+                                .take(MAX_ALTERNATIVES)
+                                .map { it.toCandidate(isVideo = false) }
+                        return@withContext TransferTrackItem(
+                            index = index,
+                            spotifyTrack = track,
+                            bestCandidate = winnerCandidate,
+                            alternatives = alternatives,
+                            selectedCandidate = winnerCandidate,
+                            status = TransferMatchStatus.Matched,
+                        )
+                    }
+                }
+
                 val videoCandidates =
                     if (fallbackQuery.isNotBlank()) {
                         searchVideos(fallbackQuery)
@@ -198,7 +240,7 @@ class SpotifyTransferEngine
 
                 val combinedCandidates =
                     buildList {
-                        songCandidates.forEach { add(it.toCandidate(isVideo = false)) }
+                        mergedSongs.forEach { add(it.toCandidate(isVideo = false)) }
                         videoCandidates.forEach { add(it.toCandidate(isVideo = true)) }
                     }.distinctBy { it.id }
                         .take(MAX_ALTERNATIVES)
@@ -382,5 +424,7 @@ class SpotifyTransferEngine
             val PLAYLIST_URL_REGEX = Regex("""open\.spotify\.com/playlist/([A-Za-z0-9]+)""")
             val PLAYLIST_URI_REGEX = Regex("""spotify:playlist:([A-Za-z0-9]+)""")
             val RAW_PLAYLIST_ID_REGEX = Regex("""^[A-Za-z0-9]{10,40}$""")
+            val QUERY_PUNCTUATION_REGEX = Regex("""[\-–—\(\)\[\]]""")
+            val MULTI_SPACE_REGEX = Regex("""\s+""")
         }
     }

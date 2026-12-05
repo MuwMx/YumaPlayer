@@ -294,4 +294,50 @@ class SpotifySearchScorerTest {
     fun `a stored match by a different artist is not plausible even with the same title`() {
         assertEquals(false, scorer.isPlausibleMatch("Song", listOf("Artist"), 200, "Song", listOf("Somebody Else"), 200))
     }
+
+    @Test
+    fun `pick matches hyphenated edit slowed title against parenthesized candidate`() {
+        val query = TrackQuery(artist = "bxkq", title = "LUZ ROJA - Edit Slowed", durationMs = 138_000L)
+        val matching = SpotifyTrack(
+            id = "edit-slowed",
+            name = "LUZ ROJA (Edit Slowed)",
+            artists = listOf(SpotifySimpleArtist(name = "bxkq")),
+            durationMs = 138_000,
+        )
+        val plainSlowed = SpotifyTrack(
+            id = "slowed",
+            name = "LUZ ROJA (Slowed)",
+            artists = listOf(SpotifySimpleArtist(name = "bxkq")),
+            durationMs = 138_000,
+        )
+
+        val decision = scorer.pick(query, listOf(plainSlowed, matching))
+        assertEquals("edit-slowed", decision.accepted?.id)
+    }
+
+    @Test
+    fun `pick matches hyphenated ultra slowed title against parenthesized candidate without plain slowed conflict`() {
+        val query = TrackQuery(artist = "bxkq", title = "LUZ ROJA - Ultra Slowed", durationMs = 152_000L)
+        val matching = SpotifyTrack(
+            id = "ultra-slowed",
+            name = "LUZ ROJA (Ultra Slowed)",
+            artists = listOf(SpotifySimpleArtist(name = "bxkq")),
+            durationMs = 152_000,
+        )
+        val plainSlowed = SpotifyTrack(
+            id = "slowed",
+            name = "LUZ ROJA (Slowed)",
+            artists = listOf(SpotifySimpleArtist(name = "bxkq")),
+            durationMs = 152_000,
+        )
+        val superSlowed = SpotifyTrack(
+            id = "super-slowed",
+            name = "LUZ ROJA (Super Slowed)",
+            artists = listOf(SpotifySimpleArtist(name = "bxkq")),
+            durationMs = 152_000,
+        )
+
+        val decision = scorer.pick(query, listOf(plainSlowed, superSlowed, matching))
+        assertEquals("ultra-slowed", decision.accepted?.id)
+    }
 }
