@@ -2342,4 +2342,25 @@
     <string name="download_batch_completed_only">%1$d diunduh</string>
     <string name="download_batch_failed_only">%1$d gagal</string>
     <string name="download_batch_mixed_counts">%1$d diunduh · %2$d gagal</string>
+    <string name="screen_orientation">Orientasi layar</string>
+    <string name="screen_orientation_auto">Otomatis</string>
+    <string name="screen_orientation_portrait">Potret</string>
+    <string name="screen_orientation_landscape">Lanskap</string>
+    <string name="download_failed_timeout">Waktu habis</string>
+    <string name="spotify_transfer_progress">%1$d / %2$d</string>
+    <string name="spotify_transfer_added">Ditambahkan</string>
+    <string name="spotify_transfer_skipped">Dilewati</string>
+    <string name="spotify_transfer_skip_track">Lewati</string>
+    <string name="spotify_transfer_video_tag">Video</string>
+    <string name="spotify_transfer_open_playlist">Buka playlist</string>
+    <string name="spotify_transfer_tracks_count">%1$d lagu</string>
+    <string name="spotify_transfer_your_library">Koleksi Spotify Anda</string>
+    <string name="spotify_transfer_filter_all">Semua (%1$d)</string>
+    <string name="spotify_transfer_filter_not_found">Tidak ditemukan (%1$d)</string>
+    <string name="spotify_transfer_not_found">Tidak ditemukan</string>
+    <string name="spotify_transfer_duplicates">Duplikat</string>
+    <string name="spotify_transfer_create_playlist">Buat playlist</string>
+    <string name="spotify_transfer_saving">Membuat playlist…</string>
+    <string name="spotify_transfer_complete_title">Playlist dibuat</string>
+    <string name="spotify_transfer_link_placeholder">https://open.spotify.com/playlist/…</string>
 </resources>
