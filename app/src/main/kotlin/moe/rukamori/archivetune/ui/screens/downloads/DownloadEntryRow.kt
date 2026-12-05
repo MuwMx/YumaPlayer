@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.download.DownloadFailureReason
 import moe.rukamori.archivetune.downloads.DownloadEntryUiModel
 import moe.rukamori.archivetune.ui.settings.SettingsAnimations
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
@@ -129,7 +130,7 @@ internal fun DownloadEntry(
                 if (inProgress) {
                     if (entry.failed) {
                         Text(
-                            text = stringResource(R.string.download_failed_state),
+                            text = stringResource(entry.failureReason.labelRes()),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.error,
                         )
@@ -222,4 +223,11 @@ private fun DownloadEntryUiModel.placeholderIcon(): Int =
         destinationRoute?.startsWith("album/") == true -> R.drawable.album
         destinationRoute != null -> R.drawable.queue_music
         else -> R.drawable.music_note
+    }
+
+internal fun DownloadFailureReason?.labelRes(): Int =
+    when (this) {
+        DownloadFailureReason.MATCH_FAILED -> R.string.download_failed_match
+        DownloadFailureReason.TIMED_OUT -> R.string.download_failed_timeout
+        DownloadFailureReason.STREAM_FAILED, null -> R.string.download_failed_state
     }

@@ -101,6 +101,10 @@ object SpotifyPlaceholders {
         if (isPlaceholder(id) && isOnline()) unmatchedAt[id] = System.currentTimeMillis()
     }
 
+    fun clearUnmatched(id: String) {
+        unmatchedAt.remove(id)
+    }
+
     fun isKnownUnmatched(id: String?): Boolean {
         if (id == null) return false
         val at = unmatchedAt[id] ?: return false

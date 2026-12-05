@@ -1901,6 +1901,10 @@
     <string name="download_batch_open">Открыть</string>
     <string name="download_batch_cancel">Отмена</string>
     <string name="download_batch_dismiss">Закрыть</string>
+    <string name="download_batch_match_failed_suffix">%1$d не найдено на YouTube</string>
+    <string name="download_failed_state">Ошибка загрузки</string>
+    <string name="download_failed_match">Не найдено на YouTube</string>
+    <string name="download_failed_timeout">Время ожидания истекло</string>
     <string name="screen_orientation">Ориентация экрана</string>
     <string name="screen_orientation_auto">Авто</string>
     <string name="screen_orientation_portrait">Портретная</string>

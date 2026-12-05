@@ -2395,6 +2395,9 @@
     <string name="download_batch_open">Open</string>
     <string name="download_batch_cancel">Cancel</string>
     <string name="download_batch_dismiss">Dismiss</string>
+    <string name="download_batch_match_failed_suffix">%1$d not found on YouTube</string>
+    <string name="download_failed_match">Not found on YouTube</string>
+    <string name="download_failed_timeout">Timed out</string>
     <string name="screen_orientation">Screen orientation</string>
     <string name="screen_orientation_auto">Auto</string>
     <string name="screen_orientation_portrait">Portrait</string>

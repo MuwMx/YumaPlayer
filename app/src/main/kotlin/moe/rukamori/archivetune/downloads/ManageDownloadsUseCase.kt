@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import moe.rukamori.archivetune.db.entities.Song
+import moe.rukamori.archivetune.download.DownloadFailureReason
 import moe.rukamori.archivetune.models.MediaMetadata
 import moe.rukamori.archivetune.models.toMediaMetadata
 import javax.inject.Inject
@@ -36,6 +37,8 @@ data class DownloadEntryUiModel(
     val speedBytesPerSecond: Long,
     val paused: Boolean,
     val failed: Boolean,
+    val downloadState: Int? = null,
+    val failureReason: DownloadFailureReason? = null,
     val children: List<DownloadEntryUiModel> = emptyList(),
 )
 
@@ -109,6 +112,7 @@ class ManageDownloadsUseCase
                         groupSongIds = playlistSongIds,
                         relevantIds = completedIds,
                         downloads = snapshot.downloads,
+                        failureReasons = snapshot.failureReasons,
                         speeds = speeds,
                         requireCompleted = true,
                         songsById = songsById,
@@ -120,6 +124,7 @@ class ManageDownloadsUseCase
                         groupSongIds = albumSongIds,
                         relevantIds = completedIds,
                         downloads = snapshot.downloads,
+                        failureReasons = snapshot.failureReasons,
                         speeds = speeds,
                         requireCompleted = true,
                         songsById = songsById,
@@ -130,6 +135,7 @@ class ManageDownloadsUseCase
                         songIds = completedIds,
                         songsById = songsById,
                         downloads = snapshot.downloads,
+                        failureReasons = snapshot.failureReasons,
                         speeds = speeds,
                     ).takeIf { it.isNotEmpty() }?.let {
                         add(DownloadSectionUiModel(DownloadMediaType.SONG, it))
@@ -143,6 +149,7 @@ class ManageDownloadsUseCase
                         groupSongIds = playlistSongIds,
                         relevantIds = activeIds,
                         downloads = snapshot.downloads,
+                        failureReasons = snapshot.failureReasons,
                         speeds = speeds,
                         requireCompleted = false,
                         songsById = songsById,
@@ -154,6 +161,7 @@ class ManageDownloadsUseCase
                         groupSongIds = albumSongIds,
                         relevantIds = activeIds,
                         downloads = snapshot.downloads,
+                        failureReasons = snapshot.failureReasons,
                         speeds = speeds,
                         requireCompleted = false,
                         songsById = songsById,
@@ -164,6 +172,7 @@ class ManageDownloadsUseCase
                         songIds = activeIds,
                         songsById = songsById,
                         downloads = snapshot.downloads,
+                        failureReasons = snapshot.failureReasons,
                         speeds = speeds,
                     ).takeIf { it.isNotEmpty() }?.let {
                         add(DownloadSectionUiModel(DownloadMediaType.SONG, it))
@@ -181,6 +190,7 @@ class ManageDownloadsUseCase
             groupSongIds: Map<String, List<String>>,
             relevantIds: Set<String>,
             downloads: Map<String, Download>,
+            failureReasons: Map<String, DownloadFailureReason>,
             speeds: Map<String, Long>,
             requireCompleted: Boolean,
             songsById: Map<String, Song>,
@@ -209,6 +219,7 @@ class ManageDownloadsUseCase
                                 durationSeconds = song?.song?.duration?.takeIf { it > 0 },
                                 songIds = listOf(songId),
                                 downloads = downloads,
+                                failureReasons = failureReasons,
                                 speeds = speeds,
                             )
                         }
@@ -227,6 +238,7 @@ class ManageDownloadsUseCase
                         durationSeconds = null,
                         songIds = if (requireCompleted) completedSongIds else songIds,
                         downloads = downloads,
+                        failureReasons = failureReasons,
                         speeds = speeds,
                         children = children,
                     )
@@ -237,6 +249,7 @@ class ManageDownloadsUseCase
             groupSongIds: Map<String, List<String>>,
             relevantIds: Set<String>,
             downloads: Map<String, Download>,
+            failureReasons: Map<String, DownloadFailureReason>,
             speeds: Map<String, Long>,
             requireCompleted: Boolean,
             songsById: Map<String, Song>,
@@ -265,6 +278,7 @@ class ManageDownloadsUseCase
                                 durationSeconds = song?.song?.duration?.takeIf { it > 0 },
                                 songIds = listOf(songId),
                                 downloads = downloads,
+                                failureReasons = failureReasons,
                                 speeds = speeds,
                             )
                         }
@@ -281,6 +295,7 @@ class ManageDownloadsUseCase
                         durationSeconds = null,
                         songIds = if (requireCompleted) completedSongIds else songIds,
                         downloads = downloads,
+                        failureReasons = failureReasons,
                         speeds = speeds,
                         children = children,
                     )
@@ -290,6 +305,7 @@ class ManageDownloadsUseCase
             songIds: Set<String>,
             songsById: Map<String, Song>,
             downloads: Map<String, Download>,
+            failureReasons: Map<String, DownloadFailureReason>,
             speeds: Map<String, Long>,
         ): List<DownloadEntryUiModel> =
             songIds
@@ -313,6 +329,7 @@ class ManageDownloadsUseCase
                         durationSeconds = song?.song?.duration?.takeIf { it > 0 },
                         songIds = listOf(songId),
                         downloads = downloads,
+                        failureReasons = failureReasons,
                         speeds = speeds,
                     )
                 }.sortedByDescending { downloads[it.songIds.single()]?.updateTimeMs ?: 0L }
@@ -327,11 +344,25 @@ class ManageDownloadsUseCase
             durationSeconds: Int?,
             songIds: List<String>,
             downloads: Map<String, Download>,
+            failureReasons: Map<String, DownloadFailureReason>,
             speeds: Map<String, Long>,
             children: List<DownloadEntryUiModel> = emptyList(),
         ): DownloadEntryUiModel {
             val entries = songIds.mapNotNull(downloads::get)
             val activeEntries = entries.filter { it.isVisibleInProgress() }
+            val singleDownload = songIds.singleOrNull()?.let(downloads::get)
+            val failureReason =
+                if (singleDownload != null) {
+                    if (singleDownload.state == Download.STATE_FAILED) {
+                        failureReasons[singleDownload.request.id]
+                    } else {
+                        null
+                    }
+                } else {
+                    activeEntries
+                        .filter { it.state == Download.STATE_FAILED }
+                        .firstNotNullOfOrNull { failureReasons[it.request.id] }
+                }
             val progress =
                 songIds
                     .map { songId ->
@@ -367,6 +398,8 @@ class ManageDownloadsUseCase
                 speedBytesPerSecond = activeEntries.sumOf { speeds[it.request.id] ?: 0L },
                 paused = activeEntries.isNotEmpty() && activeEntries.all { it.state.isPausedState() },
                 failed = activeEntries.any { it.state == Download.STATE_FAILED },
+                downloadState = singleDownload?.state,
+                failureReason = failureReason,
                 children = children,
             )
         }

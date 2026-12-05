@@ -18,6 +18,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.playback.ExoDownloadService
+import moe.rukamori.archivetune.spotify.SpotifyPlaceholders
 
 @Immutable
 sealed interface HeaderDownloadState {
@@ -188,13 +189,15 @@ fun sendResumeDownloads(
     songIds.distinct().forEach { songId ->
         val download = downloads[songId]
         when (download?.state) {
-            Download.STATE_FAILED ->
+            Download.STATE_FAILED -> {
+                SpotifyPlaceholders.clearUnmatched(songId)
                 DownloadService.sendAddDownload(
                     context,
                     ExoDownloadService::class.java,
                     download.request,
                     false,
                 )
+            }
 
             Download.STATE_STOPPED,
             null,

@@ -209,10 +209,16 @@ private fun DownloadBatchBannerCard(
             }
             is DownloadPopupState.Summary -> {
                 val summary = state.summary
-                when {
-                    summary.failed == 0 -> stringResource(R.string.download_batch_completed_only, summary.completed)
-                    summary.completed == 0 -> stringResource(R.string.download_batch_failed_only, summary.failed)
-                    else -> stringResource(R.string.download_batch_mixed_counts, summary.completed, summary.failed)
+                val baseText =
+                    when {
+                        summary.failed == 0 -> stringResource(R.string.download_batch_completed_only, summary.completed)
+                        summary.completed == 0 -> stringResource(R.string.download_batch_failed_only, summary.failed)
+                        else -> stringResource(R.string.download_batch_mixed_counts, summary.completed, summary.failed)
+                    }
+                if (summary.matchFailed > 0) {
+                    "$baseText · ${stringResource(R.string.download_batch_match_failed_suffix, summary.matchFailed)}"
+                } else {
+                    baseText
                 }
             }
         }

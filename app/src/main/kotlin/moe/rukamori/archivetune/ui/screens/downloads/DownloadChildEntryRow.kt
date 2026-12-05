@@ -25,15 +25,27 @@ internal fun DownloadChildEntryRow(
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val failureLabel = if (child.failed) stringResource(child.failureReason.labelRes()) else null
+    val subtitle =
+        listOfNotNull(
+            child.supportingText?.takeIf { it.isNotBlank() },
+            failureLabel,
+        ).joinToString(" · ")
     YumaTrackRow(
         title = child.title,
-        subtitle = child.supportingText.orEmpty(),
+        subtitle = subtitle,
         thumbnailUrl = child.thumbnailUrl,
         durationMs = (child.durationSeconds ?: 0) * 1_000L,
         onClick = onOpen,
         showLikedIcon = false,
         showDownloadIcon = true,
-        downloadState = Download.STATE_COMPLETED,
+        downloadState = child.downloadState,
+        downloadProgress =
+            if (child.downloadState == Download.STATE_DOWNLOADING) {
+                child.progress.coerceIn(0f, 1f)
+            } else {
+                -1f
+            },
         style = YumaTrackRowStyle.Segmented,
         segmentPosition = yumaSegmentPosition(segmentIndex, segmentCount),
         segmentIndex = segmentIndex,
