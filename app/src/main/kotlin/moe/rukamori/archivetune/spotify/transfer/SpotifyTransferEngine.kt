@@ -30,6 +30,7 @@ import moe.rukamori.archivetune.spotify.matching.SpotifySearchScorer
 import moe.rukamori.archivetune.spotify.matching.TrackMatcher
 import moe.rukamori.archivetune.spotify.matching.TrackQuery
 import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import moe.rukamori.archivetune.ui.utils.resize
 import java.time.LocalDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -48,6 +49,7 @@ class SpotifyTransferEngine
         data class LoadedSource(
             val name: String,
             val tracks: List<SpotifyTrack>,
+            val thumbnailUrl: String? = null,
         )
 
         fun parsePlaylistId(rawInput: String): String? {
@@ -106,18 +108,21 @@ class SpotifyTransferEngine
             return LoadedSource(
                 name = playlist.name.ifBlank { playlistId },
                 tracks = tracks,
+                thumbnailUrl = playlist.images.firstOrNull()?.url,
             )
         }
 
         suspend fun loadSourceFromUserPlaylist(
             playlistId: String,
             playlistName: String,
+            thumbnailUrl: String? = null,
         ): LoadedSource =
             withContext(Dispatchers.IO) {
                 val tracks = spotifyLibraryRepository.playlistTracks(playlistId)
                 LoadedSource(
                     name = playlistName.ifBlank { playlistId },
                     tracks = tracks,
+                    thumbnailUrl = thumbnailUrl,
                 )
             }
 
@@ -264,6 +269,7 @@ class SpotifyTransferEngine
         suspend fun savePlaylist(
             sourceName: String,
             items: List<TransferTrackItem>,
+            sourceThumbnailUrl: String? = null,
         ): TransferSummary =
             withContext(Dispatchers.IO) {
                 val seenIds = HashSet<String>()
@@ -315,7 +321,9 @@ class SpotifyTransferEngine
                         lastUpdateTime = now,
                         bookmarkedAt = now,
                         remoteSongCount = uniqueCandidates.size,
-                        thumbnailUrl = uniqueCandidates.firstOrNull()?.thumbnailUrl,
+                        thumbnailUrl =
+                            sourceThumbnailUrl?.takeIf { it.isNotBlank() }
+                                ?: uniqueCandidates.firstOrNull()?.thumbnailUrl?.resize(1200, 1200),
                     )
 
                 database.withTransaction {

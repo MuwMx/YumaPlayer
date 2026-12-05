@@ -41,6 +41,7 @@ class SpotifyTransferSession
 
         private var transferJob: Job? = null
         private var manualSearchJob: Job? = null
+        private var currentSourceThumbnailUrl: String? = null
 
         init {
             loadUserSources()
@@ -122,7 +123,7 @@ class SpotifyTransferSession
                 if (option.isLikedSongs) {
                     engine.loadSourceFromLikedSongs(likedSongsTitle)
                 } else {
-                    engine.loadSourceFromUserPlaylist(option.id, option.name)
+                    engine.loadSourceFromUserPlaylist(option.id, option.name, option.thumbnailUrl)
                 }
             }
         }
@@ -132,6 +133,7 @@ class SpotifyTransferSession
             loader: suspend () -> SpotifyTransferEngine.LoadedSource,
         ) {
             transferJob?.cancel()
+            currentSourceThumbnailUrl = null
             transferJob =
                 scope.launch {
                     _uiState.update {
@@ -154,6 +156,7 @@ class SpotifyTransferSession
 
                     try {
                         val loaded = loader()
+                        currentSourceThumbnailUrl = loaded.thumbnailUrl
                         val tracks = loaded.tracks
                         if (tracks.isEmpty()) {
                             _uiState.update {
@@ -188,7 +191,7 @@ class SpotifyTransferSession
                                     phase = TransferPhase.Saving,
                                 )
                             }
-                            val summary = engine.savePlaylist(loaded.name, results)
+                            val summary = engine.savePlaylist(loaded.name, results, loaded.thumbnailUrl)
                             _uiState.update {
                                 it.copy(
                                     phase = TransferPhase.Complete,
@@ -268,6 +271,7 @@ class SpotifyTransferSession
         fun cancelTransfer() {
             transferJob?.cancel()
             manualSearchJob?.cancel()
+            currentSourceThumbnailUrl = null
             _uiState.update {
                 it.copy(
                     phase = TransferPhase.SelectSource,
@@ -401,7 +405,12 @@ class SpotifyTransferSession
                 scope.launch {
                     _uiState.update { it.copy(phase = TransferPhase.Saving, errorMessage = null) }
                     try {
-                        val summary = engine.savePlaylist(currentState.sourceName, currentState.items)
+                        val summary =
+                            engine.savePlaylist(
+                                currentState.sourceName,
+                                currentState.items,
+                                currentSourceThumbnailUrl,
+                            )
                         _uiState.update {
                             it.copy(
                                 phase = TransferPhase.Complete,
@@ -425,6 +434,7 @@ class SpotifyTransferSession
         fun reset() {
             transferJob?.cancel()
             manualSearchJob?.cancel()
+            currentSourceThumbnailUrl = null
             _uiState.update { state ->
                 SpotifyTransferUiState(
                     isSpotifyAuthenticated = state.isSpotifyAuthenticated,

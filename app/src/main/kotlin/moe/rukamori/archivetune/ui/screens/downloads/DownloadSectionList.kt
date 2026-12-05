@@ -189,8 +189,10 @@ internal fun DownloadSections(
                 entries.forEachIndexed { entryIndex, entry ->
                     val isExpanded = entry.id in expandedItemIds
                     val hasChildren = isExpanded && entry.children.isNotEmpty()
-                    val entryShape = segmentedSettingsItemShape(entryIndex, entries.size)
-                    val entryPosition = yumaSegmentPosition(entryIndex, entries.size)
+                    val groupCount = if (hasChildren) 1 + entry.children.size else entries.size
+                    val parentIndex = if (hasChildren) 0 else entryIndex
+                    val entryShape = segmentedSettingsItemShape(parentIndex, groupCount)
+                    val entryPosition = yumaSegmentPosition(parentIndex, groupCount)
 
                     item(
                         key = entry.id,
@@ -219,6 +221,7 @@ internal fun DownloadSections(
                     }
 
                     if (hasChildren) {
+                        val expandedCount = 1 + entry.children.size
                         entry.children.forEachIndexed { childIndex, child ->
                             item(
                                 key = "${entry.id}_child_${child.id}",
@@ -226,8 +229,8 @@ internal fun DownloadSections(
                             ) {
                                 DownloadChildEntryRow(
                                     child = child,
-                                    segmentIndex = childIndex,
-                                    segmentCount = entry.children.size,
+                                    segmentIndex = 1 + childIndex,
+                                    segmentCount = expandedCount,
                                     onOpen = { onOpenEntry(child) },
                                     onRemove = { onRequestRemoveEntry(child) },
                                     modifier = Modifier.fillMaxWidth().widthIn(max = 840.dp).animateItem(),
