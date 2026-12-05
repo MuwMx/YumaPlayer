@@ -92,7 +92,7 @@ data class YouTubeClient(
         val WEB_REMIX =
             YouTubeClient(
                 clientName = "WEB_REMIX",
-                clientVersion = "1.20260213.01.00",
+                clientVersion = "1.20261006.10.00",
                 clientId = "67",
                 userAgent = USER_AGENT_WEB_REMIX,
                 loginSupported = true,
@@ -287,7 +287,7 @@ data class YouTubeClient(
         val WEB_MUSIC =
             YouTubeClient(
                 clientName = "WEB_REMIX",
-                clientVersion = "1.20260213.01.00",
+                clientVersion = "1.20261006.10.00",
                 clientId = "67",
                 userAgent = USER_AGENT_WEB_REMIX,
                 friendlyName = "Web Music (YouTube Music)",

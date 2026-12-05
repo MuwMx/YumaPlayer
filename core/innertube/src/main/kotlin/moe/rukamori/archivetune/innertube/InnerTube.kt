@@ -80,6 +80,7 @@ class InnerTube {
         params: String? = null,
         continuation: String? = null,
         useAccountContext: Boolean = true,
+        localeOverride: YouTubeLocale? = null,
     ) = browseDelegate.search(
         client = client,
         query = query,
@@ -87,7 +88,7 @@ class InnerTube {
         continuation = continuation,
         useAccountContext = useAccountContext,
         authState = currentAuthState(),
-        locale = locale,
+        locale = localeOverride ?: locale,
         useLoginForBrowse = useLoginForBrowse,
     )
 

@@ -17,7 +17,10 @@ import moe.rukamori.archivetune.db.MusicDatabase
 import moe.rukamori.archivetune.db.entities.PlaylistEntity
 import moe.rukamori.archivetune.db.entities.PlaylistSongMap
 import moe.rukamori.archivetune.innertube.YouTube
+import moe.rukamori.archivetune.innertube.models.AlbumItem
 import moe.rukamori.archivetune.innertube.models.SongItem
+import moe.rukamori.archivetune.innertube.models.YouTubeLocale
+import moe.rukamori.archivetune.innertube.pages.SearchResult
 import moe.rukamori.archivetune.models.toMediaMetadata
 import moe.rukamori.archivetune.spotify.Spotify
 import moe.rukamori.archivetune.spotify.SpotifyAuth
@@ -142,10 +145,15 @@ class SpotifyTransferEngine
             withContext(Dispatchers.IO) {
                 val artistsList = track.artists.map { it.name.trim() }.filter { it.isNotBlank() }
                 val queryArtist = artistsList.joinToString(", ")
-                val primaryQuery = SpotifyQueryBuilder.buildSearchQuery(track)
-                val fallbackQuery = "${artistsList.firstOrNull().orEmpty()} ${track.name}".trim()
-
-                val songCandidates = searchSongs(primaryQuery)
+                val primaryArtist = artistsList.firstOrNull().orEmpty()
+                val normalizedTitle =
+                    track.name
+                        .replace(QUERY_PUNCTUATION_REGEX, " ")
+                        .replace(MULTI_SPACE_REGEX, " ")
+                        .trim()
+                val primaryQuery = "$normalizedTitle $primaryArtist".trim()
+                val secondaryQuery = "${track.name} ${artistsList.joinToString(" ")}".trim()
+                val builderQuery = SpotifyQueryBuilder.buildSearchQuery(track)
 
                 val trackQuery =
                     TrackQuery(
@@ -157,83 +165,44 @@ class SpotifyTransferEngine
                         explicit = track.explicit,
                     )
 
-                val strictDecision =
-                    if (songCandidates.isNotEmpty()) {
-                        scorer.pickGeneric(
-                            track = trackQuery,
-                            candidates = songCandidates.filter { (it.duration ?: 0) > 0 },
-                            titleOf = { it.title },
-                            artistsOf = { it.artists.map { a -> a.name } },
-                            durationMsOf = { (it.duration ?: 0) * 1000L },
-                            explicitOf = { it.explicit },
-                        )
+                var mergedSongs =
+                    if (primaryQuery.isNotBlank()) {
+                        searchSongs(primaryQuery)
                     } else {
-                        null
+                        emptyList()
                     }
 
-                val strictWinner = strictDecision?.accepted
-                if (strictWinner != null) {
-                    val winnerCandidate = strictWinner.toCandidate(isVideo = false)
-                    val alternatives =
-                        songCandidates
-                            .filter { it.id != strictWinner.id }
-                            .take(MAX_ALTERNATIVES)
-                            .map { it.toCandidate(isVideo = false) }
-                    return@withContext TransferTrackItem(
-                        index = index,
-                        spotifyTrack = track,
-                        bestCandidate = winnerCandidate,
-                        alternatives = alternatives,
-                        selectedCandidate = winnerCandidate,
-                        status = TransferMatchStatus.Matched,
-                    )
+                pickStrictWinner(trackQuery, mergedSongs)?.let { winner ->
+                    return@withContext matchedItem(index, track, winner, mergedSongs)
                 }
 
-                val wordOnlyQuery =
-                    fallbackQuery
-                        .replace(QUERY_PUNCTUATION_REGEX, " ")
-                        .replace(MULTI_SPACE_REGEX, " ")
-                        .trim()
-                val mergedSongs =
-                    if (wordOnlyQuery.isNotBlank() && wordOnlyQuery != primaryQuery) {
-                        val extraSongs = searchSongs(wordOnlyQuery)
-                        (songCandidates + extraSongs).distinctBy { it.id }
-                    } else {
-                        songCandidates
-                    }
-
-                if (mergedSongs.size > songCandidates.size) {
-                    val fallbackDecision =
-                        scorer.pickGeneric(
-                            track = trackQuery,
-                            candidates = mergedSongs.filter { (it.duration ?: 0) > 0 },
-                            titleOf = { it.title },
-                            artistsOf = { it.artists.map { a -> a.name } },
-                            durationMsOf = { (it.duration ?: 0) * 1000L },
-                            explicitOf = { it.explicit },
-                        )
-                    val fallbackWinner = fallbackDecision.accepted
-                    if (fallbackWinner != null) {
-                        val winnerCandidate = fallbackWinner.toCandidate(isVideo = false)
-                        val alternatives =
-                            mergedSongs
-                                .filter { it.id != fallbackWinner.id }
-                                .take(MAX_ALTERNATIVES)
-                                .map { it.toCandidate(isVideo = false) }
-                        return@withContext TransferTrackItem(
-                            index = index,
-                            spotifyTrack = track,
-                            bestCandidate = winnerCandidate,
-                            alternatives = alternatives,
-                            selectedCandidate = winnerCandidate,
-                            status = TransferMatchStatus.Matched,
-                        )
+                for (extraQuery in listOf(secondaryQuery, builderQuery).distinct()) {
+                    if (extraQuery.isBlank() || extraQuery == primaryQuery) continue
+                    val extraSongs = searchSongs(extraQuery)
+                    val updatedSongs = (mergedSongs + extraSongs).distinctBy { it.id }
+                    if (updatedSongs.size > mergedSongs.size) {
+                        mergedSongs = updatedSongs
+                        pickStrictWinner(trackQuery, mergedSongs)?.let { winner ->
+                            return@withContext matchedItem(index, track, winner, mergedSongs)
+                        }
                     }
                 }
 
+                val albumName = track.album?.name?.trim().orEmpty()
+                if (albumName.isNotBlank()) {
+                    val albumSongs = searchAlbumTracks("$albumName $primaryArtist".trim())
+                    if (albumSongs.isNotEmpty()) {
+                        mergedSongs = (mergedSongs + albumSongs).distinctBy { it.id }
+                        pickStrictWinner(trackQuery, albumSongs)?.let { winner ->
+                            return@withContext matchedItem(index, track, winner, mergedSongs)
+                        }
+                    }
+                }
+
+                val videoQuery = primaryQuery.ifBlank { secondaryQuery }
                 val videoCandidates =
-                    if (fallbackQuery.isNotBlank()) {
-                        searchVideos(fallbackQuery)
+                    if (videoQuery.isNotBlank()) {
+                        searchVideos(videoQuery)
                     } else {
                         emptyList()
                     }
@@ -377,6 +346,45 @@ class SpotifyTransferEngine
                 )
             }
 
+        private fun pickStrictWinner(
+            trackQuery: TrackQuery,
+            candidates: List<SongItem>,
+        ): SongItem? {
+            val validCandidates = candidates.filter { (it.duration ?: 0) > 0 }
+            if (validCandidates.isEmpty()) return null
+            return scorer
+                .pickGeneric(
+                    track = trackQuery,
+                    candidates = validCandidates,
+                    titleOf = { it.title },
+                    artistsOf = { it.artists.map { a -> a.name } },
+                    durationMsOf = { (it.duration ?: 0) * 1000L },
+                    explicitOf = { it.explicit },
+                ).accepted
+        }
+
+        private fun matchedItem(
+            index: Int,
+            track: SpotifyTrack,
+            winner: SongItem,
+            allSongs: List<SongItem>,
+        ): TransferTrackItem {
+            val winnerCandidate = winner.toCandidate(isVideo = false)
+            val alternatives =
+                allSongs
+                    .filter { it.id != winner.id }
+                    .take(MAX_ALTERNATIVES)
+                    .map { it.toCandidate(isVideo = false) }
+            return TransferTrackItem(
+                index = index,
+                spotifyTrack = track,
+                bestCandidate = winnerCandidate,
+                alternatives = alternatives,
+                selectedCandidate = winnerCandidate,
+                status = TransferMatchStatus.Matched,
+            )
+        }
+
         private suspend fun searchSongs(query: String): List<SongItem> =
             runSearch(query, YouTube.SearchFilter.FILTER_SONG)
 
@@ -386,21 +394,48 @@ class SpotifyTransferEngine
         private suspend fun runSearch(
             query: String,
             filter: YouTube.SearchFilter,
-        ): List<SongItem> {
-            val result =
-                try {
-                    YouTube.search(query = query, filter = filter, useAccountContext = true)
-                        .getOrElse {
-                            YouTube.search(query = query, filter = filter, useAccountContext = false)
-                                .getOrElse { return emptyList() }
-                        }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    return emptyList()
-                }
-            return result.items.filterIsInstance<SongItem>()
+        ): List<SongItem> =
+            searchWithLocaleFallback(query, filter)?.items?.filterIsInstance<SongItem>().orEmpty()
+
+        private suspend fun searchAlbumTracks(query: String): List<SongItem> {
+            val topAlbum =
+                searchWithLocaleFallback(query, YouTube.SearchFilter.FILTER_ALBUM)
+                    ?.items
+                    ?.filterIsInstance<AlbumItem>()
+                    ?.firstOrNull()
+                    ?: return emptyList()
+            return try {
+                YouTube.album(topAlbum.browseId).getOrNull()?.songs.orEmpty()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                emptyList()
+            }
         }
+
+        private suspend fun searchWithLocaleFallback(
+            query: String,
+            filter: YouTube.SearchFilter,
+        ): SearchResult? =
+            try {
+                YouTube.search(
+                    query = query,
+                    filter = filter,
+                    useAccountContext = false,
+                    localeOverride = TRANSFER_SEARCH_LOCALE,
+                ).getOrElse {
+                    YouTube.search(
+                        query = query,
+                        filter = filter,
+                        useAccountContext = true,
+                        localeOverride = TRANSFER_SEARCH_LOCALE,
+                    ).getOrNull()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
 
         private fun SongItem.toCandidate(isVideo: Boolean): TransferCandidate =
             TransferCandidate(
@@ -426,5 +461,6 @@ class SpotifyTransferEngine
             val RAW_PLAYLIST_ID_REGEX = Regex("""^[A-Za-z0-9]{10,40}$""")
             val QUERY_PUNCTUATION_REGEX = Regex("""[\-–—\(\)\[\]]""")
             val MULTI_SPACE_REGEX = Regex("""\s+""")
+            val TRANSFER_SEARCH_LOCALE = YouTubeLocale(gl = "US", hl = "en")
         }
     }

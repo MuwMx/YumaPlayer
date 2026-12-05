@@ -8,6 +8,7 @@ package moe.rukamori.archivetune.innertube.search
 
 import moe.rukamori.archivetune.innertube.SearchFilter
 import moe.rukamori.archivetune.innertube.models.SearchSuggestions
+import moe.rukamori.archivetune.innertube.models.YouTubeLocale
 import moe.rukamori.archivetune.innertube.pages.SearchResult
 import moe.rukamori.archivetune.innertube.pages.SearchSummaryPage
 
@@ -23,6 +24,7 @@ interface YouTubeSearchFacade {
         query: String,
         filter: SearchFilter? = null,
         useAccountContext: Boolean = true,
+        localeOverride: YouTubeLocale? = null,
     ): Result<SearchResult>
 
     suspend fun searchContinuation(
