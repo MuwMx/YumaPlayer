@@ -46,6 +46,9 @@ import com.yuma.download.PlaylistConverter
 import com.yuma.domain.model.AudioQuality
 import com.yuma.domain.repository.DownloadTask
 import com.yuma.network.spotify.SpotifyApi
+import com.yuma.network.spotify.SpotifyApi.SpotifyFormattedTrack
+import com.yuma.tidal.matching.TidalTrackMatcher
+import com.yuma.tidal.download.TidalDownloader
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -109,7 +112,7 @@ fun ConverterScreen(
                                     focusedContainerColor = YumaColors.surfaceContainerHighest
                                 )
                             )
-                            IconButton(onClick = { pasteFromClipboard(context) }) {
+                            IconButton(onClick = { pasteFromClipboard(context, viewModel) }) {
                                 Icon(painterResource("ic_content_paste.xml"), contentDescription = "Colar")
                             }
                         }
@@ -364,7 +367,7 @@ fun StatCard(label: String, value: String, bgColor: Color, textColor: Color) {
             Text(value, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = textColor)
             Text(label, fontSize = 10.sp, color = textColor.copy(alpha = 0.8f))
         }
-    )
+    }
 }
 
 @Composable
@@ -418,10 +421,10 @@ fun TrackResultRow(result: ConverterViewModel.TrackResultUi) {
     }
 }
 
-private fun pasteFromClipboard(context: Context) {
+private fun pasteFromClipboard(context: Context, viewModel: ConverterViewModel) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     val text = clipboard.primaryClip?.getItemAt(0)?.text?.toString() ?: ""
     if (text.isNotBlank()) {
-        // We'll need to pass this back to the viewmodel - handled via callback
+        viewModel.onUrlChange(text)
     }
 }

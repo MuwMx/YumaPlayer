@@ -86,7 +86,7 @@ class TidalSettingsViewModel : ViewModel() {
         }
     }
 
-    private fun startPolling(deviceAuth: TidalApi.DeviceAuthResponse) {
+    private fun startPolling(deviceAuth: com.yuma.network.tidal.TidalApi.DeviceAuthResponse) {
         viewModelScope.launch {
             var attempts = 0
             val maxAttempts = deviceAuth.expiresIn / max(deviceAuth.interval, 2)
@@ -189,12 +189,41 @@ class TidalSettingsViewModel : ViewModel() {
     fun pickFolder() {
         // TODO: Implement folder picker via ActivityResultContracts
     }
+
+    fun cancelAuth() {
+        _uiState.value = _uiState.value.copy(isConnecting = false, pendingDeviceAuth = null)
+    }
+
+    fun setQuality(quality: com.yuma.domain.model.AudioQuality) {
+        _uiState.value = _uiState.value.copy(selectedQuality = quality)
+        viewModelScope.launch(Dispatchers.IO) {
+            settingsRepo.setInt("tidal_download_quality", quality.ordinal)
+        }
+    }
+
+    fun setAllowDowngrade(allowed: Boolean) {
+        _uiState.value = _uiState.value.copy(allowDowngrade = allowed)
+        viewModelScope.launch(Dispatchers.IO) {
+            settingsRepo.setBoolean("tidal_allow_downgrade", allowed)
+        }
+    }
+
+    fun setMaxConcurrent(count: Int) {
+        _uiState.value = _uiState.value.copy(maxConcurrentDownloads = count)
+        viewModelScope.launch(Dispatchers.IO) {
+            settingsRepo.setInt("tidal_max_concurrent", count)
+        }
+    }
+
+    fun pickFolder() {
+        // TODO: Implement folder picker via ActivityResultContracts
+    }
 }
 
 data class TidalSettingsUiState(
     val isConnected: Boolean = false,
     val isConnecting: Boolean = false,
-    val pendingDeviceAuth: TidalApi.DeviceAuthResponse? = null,
+    val pendingDeviceAuth: com.yuma.network.tidal.TidalApi.DeviceAuthResponse? = null,
     val tokens: TidalAuthTokens? = null,
     val username: String? = null,
     val countryCode: String? = null,

@@ -1,5 +1,8 @@
 package moe.rukamori.archivetune.ui.screens.settings.integrations
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,6 +58,8 @@ fun SpotifySettingsScreen(
     val viewModel = viewModel<SpotifySettingsViewModel>()
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    var spDcInput by remember { mutableStateOf(uiState.spDcInput) }
 
     Column(
         modifier = Modifier.fillMaxSize()
@@ -116,8 +121,8 @@ fun SpotifySettingsScreen(
                                 }
                             } else {
                                 Button(
-                                    onClick = { viewModel.showCredentialDialog() },
-                                    enabled = !uiState.isConnecting,
+                                    onClick = { viewModel.verifyCredential() },
+                                    enabled = spDcInput.isNotBlank() && !uiState.isConnecting,
                                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                                         containerColor = YumaColors.primaryContainer,
                                         contentColor = YumaColors.onPrimaryContainer
@@ -126,7 +131,7 @@ fun SpotifySettingsScreen(
                                     if (uiState.isConnecting) {
                                         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 3.dp)
                                     } else {
-                                        Text("Conectar Spotify", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                        Text("Verificar e Conectar", fontSize = 14.sp, fontWeight = FontWeight.Medium)
                                     }
                                 }
                             }
@@ -157,10 +162,9 @@ fun SpotifySettingsScreen(
                                 color = YumaColors.onSurfaceVariant
                             )
 
-                            var spDc by remember { mutableStateOf(uiState.spDcInput) }
                             TextField(
-                                value = spDc,
-                                onValueChange = { spDc = it; viewModel.onSpDcChange(it) },
+                                value = spDcInput,
+                                onValueChange = { spDcInput = it; viewModel.onSpDcChange(it) },
                                 modifier = Modifier.fillMaxWidth(),
                                 placeholder = { Text("sp_dc=...", color = YumaColors.onSurfaceVariant.copy(alpha = 0.6f)) },
                                 singleLine = true,
@@ -184,7 +188,7 @@ fun SpotifySettingsScreen(
                                 Button(
                                     onClick = { viewModel.verifyCredential() },
                                     modifier = Modifier.weight(1f),
-                                    enabled = spDc.isNotBlank() && !uiState.isConnecting,
+                                    enabled = spDcInput.isNotBlank() && !uiState.isConnecting,
                                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                                         containerColor = YumaColors.primaryContainer,
                                         contentColor = YumaColors.onPrimaryContainer

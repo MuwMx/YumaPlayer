@@ -1,5 +1,13 @@
 package moe.rukamori.archivetune.ui.screens.settings.integrations
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.net.Uri
+import android.provider.MediaStore
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +25,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -35,6 +44,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.MultiFormatWriter
+import com.google.zxing.common.BitMatrix
 import com.yuma.domain.repository.SecureStorageRepository
 import com.yuma.domain.repository.TidalAuthTokens
 import com.yuma.network.tidal.TidalApi
@@ -113,6 +125,8 @@ fun TidalSettingsScreen(
                                 ) {
                                     Text("Desconectar", fontSize = 14.sp)
                                 }
+                            } else if (uiState.isConnecting) {
+                                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 3.dp)
                             } else {
                                 Button(
                                     onClick = { viewModel.connect() },
@@ -122,11 +136,7 @@ fun TidalSettingsScreen(
                                         contentColor = YumaColors.onPrimaryContainer
                                     )
                                 ) {
-                                    if (uiState.isConnecting) {
-                                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 3.dp)
-                                    } else {
-                                        Text("Conectar TIDAL", fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                                    }
+                                    Text("Conectar TIDAL", fontSize = 14.sp, fontWeight = FontWeight.Medium)
                                 }
                             }
                         }
@@ -149,6 +159,12 @@ fun TidalSettingsScreen(
                                     )
                                 }
                             }
+                        }
+
+                        // Device Auth Flow (when connecting)
+                        if (uiState.isConnecting && uiState.pendingDeviceAuth != null) {
+                            Divider(color = YumaColors.outlineVariant)
+                            DeviceAuthFlowCard(deviceAuth = uiState.pendingDeviceAuth!!, onCancel = { viewModel.cancelAuth() })
                         }
                     }
                 }
@@ -292,6 +308,150 @@ fun TokenStatusRow(label: String, isValid: Boolean, expiresAt: Long) {
             )
         }
     }
+}
+
+@Composable
+fun DeviceAuthFlowCard(deviceAuth: com.yuma.network.tidal.TidalApi.DeviceAuthResponse, onCancel: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text("Autenticação TIDAL", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = YumaColors.onSurface)
+        Text("Acesse o link abaixo e insira o código de 5 letras", fontSize = 14.sp, color = YumaColors.onSurfaceVariant, textAlign = TextAlign.Center)
+
+        // QR Code
+        Box(
+            modifier = Modifier.size(200.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            val qrBitmap = remember(deviceAuth.verificationUrlComplete) {
+                generateQRCode(deviceAuth.verificationUrlComplete)
+            }
+            qrBitmap?.let { bitmap ->
+                androidx.compose.ui.graphics.ImageBitmap.imageResource(bitmap.asImageBitmap())
+            }
+        }
+
+        // User Code
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = YumaColors.primaryContainer)
+        ) {
+            Column(modifier = Modifier.padding(24.dp)) {
+                Text("Código de Acesso", fontSize = 12.sp, color = YumaColors.onPrimaryContainer, fontWeight = FontWeight.Medium)
+                Text(
+                    deviceAuth.userCode.uppercase().chunked(1).joinToString(" "),
+                    fontSize = 48.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = YumaColors.onPrimaryContainer,
+                    letterSpacing = 8.sp
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Button(
+                onClick = { copyToClipboard(deviceAuth.userCode) },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Copiar Código", fontSize = 16.sp)
+            }
+            Button(
+                onClick = { openBrowser(deviceAuth.verificationUrl) },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Abrir link.tidal.com", fontSize = 16.sp)
+            }
+        }
+
+        Button(
+            onClick = onCancel,
+            modifier = Modifier.fillMaxWidth(),
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = YumaColors.errorContainer,
+                contentColor = YumaColors.onErrorContainer
+            )
+        ) {
+            Text("Cancelar", fontSize = 16.sp)
+        }
+
+        Text(
+            "O código expira em ${deviceAuth.expiresIn / 60} minutos.\nAguarde a autorização no navegador...",
+            fontSize = 12.sp,
+            color = YumaColors.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
+fun TokenStatusRow(label: String, isValid: Boolean, expiresAt: Long) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, fontSize = 13.sp, color = YumaColors.onSurface)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Box(
+                modifier = Modifier.size(8.dp),
+                contentAlignment = Alignment.Center
+            )
+                .background(
+                    color = if (isValid) YumaColors.tertiary else YumaColors.error,
+                    shape = RoundedCornerShape(4.dp)
+                )
+            Text(
+                if (isValid) "Válido até ${formatExpiry(expiresAt)}" else "Expirado",
+                fontSize = 11.sp,
+                color = if (isValid) YumaColors.onSurfaceVariant else YumaColors.error
+            )
+        }
+    }
+}
+
+@Composable
+fun copyToClipboard(text: String) {
+    val context = LocalContext.current
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    val clip = ClipData.newPlainText("TIDAL Code", text)
+    clipboard.primaryClip = clip
+    context.showToast("Código copiado: $text")
+}
+
+@Composable
+fun openBrowser(url: String) {
+    val context = LocalContext.current
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    context.startActivity(intent)
+}
+
+@Composable
+fun generateQRCode(text: String): android.graphics.Bitmap? {
+    val writer = MultiFormatWriter()
+    val bitMatrix: BitMatrix
+    try {
+        bitMatrix = writer.encode(text, BarcodeFormat.QR_CODE, 200, 200)
+    } catch (e: Exception) {
+        return null
+    }
+    val width = bitMatrix.width
+    val height = bitMatrix.height
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.RGB_565)
+    for (x in 0 until width) {
+        for (y in 0 until height) {
+            bitmap.setPixel(x, y, if (bitMatrix[x, y]) Color.BLACK else Color.WHITE)
+        }
+    }
+    return bitmap
 }
 
 private fun formatExpiry(timestamp: Long): String {

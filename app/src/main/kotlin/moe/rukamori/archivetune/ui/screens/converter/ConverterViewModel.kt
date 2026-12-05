@@ -5,12 +5,17 @@ import androidx.lifecycle.viewModelScope
 import com.yuma.download.PlaylistConverter
 import com.yuma.domain.model.AudioQuality
 import com.yuma.network.spotify.SpotifyApi
+import com.yuma.tidal.matching.TidalTrackMatcher
+import com.yuma.tidal.download.TidalDownloader
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Clock
+import java.util.concurrent.atomic.AtomicInteger
 import moe.rukamori.archivetune.kmp.KmpModule
+import moe.rukamori.archivetune.utils.showToast
 
 class ConverterViewModel : ViewModel() {
 
@@ -28,6 +33,10 @@ class ConverterViewModel : ViewModel() {
         if (_uiState.value.status == ConverterStatus.RESOLVED) {
             _uiState.value = _uiState.value.copy(status = ConverterStatus.IDLE, resolvedPlaylist = null, trackResults = emptyList())
         }
+    }
+
+    fun onPasteFromClipboard(text: String) {
+        onUrlChange(text)
     }
 
     fun resolvePlaylist() {
@@ -103,13 +112,13 @@ class ConverterViewModel : ViewModel() {
         }
     }
 
-    private fun updateProgress(progress: PlaylistConverter.ConversionProgress) {
+    private fun updateProgress(progress: com.yuma.download.PlaylistConverter.ConversionProgress) {
         _uiState.value = _uiState.value.copy(
             status = when (progress.status) {
-                PlaylistConverter.ConversionStatus.MATCHING -> ConverterStatus.MATCHING
-                PlaylistConverter.ConversionStatus.DOWNLOADING -> ConverterStatus.DOWNLOADING
-                PlaylistConverter.ConversionStatus.COMPLETED -> ConverterStatus.COMPLETED
-                PlaylistConverter.ConversionStatus.FAILED -> ConverterStatus.FAILED
+                com.yuma.download.PlaylistConverter.ConversionStatus.MATCHING -> ConverterStatus.MATCHING
+                com.yuma.download.PlaylistConverter.ConversionStatus.DOWNLOADING -> ConverterStatus.DOWNLOADING
+                com.yuma.download.PlaylistConverter.ConversionStatus.COMPLETED -> ConverterStatus.COMPLETED
+                com.yuma.download.PlaylistConverter.ConversionStatus.FAILED -> ConverterStatus.FAILED
                 else -> ConverterStatus.MATCHING
             },
             conversionProgress = progress.toUi()
@@ -199,9 +208,9 @@ data class HistoryItem(
     val timestamp: Long = System.currentTimeMillis(),
 )
 
-extension PlaylistConverter.ConversionProgress {
-    fun toUi(): ConversionProgressUi {
-        return ConversionProgressUi(
+extension com.yuma.download.PlaylistConverter.ConversionProgress {
+    fun toUi(): ConverterViewModel.ConversionProgressUi {
+        return ConverterViewModel.ConversionProgressUi(
             totalTracks = totalTracks,
             processedTracks = processedTracks,
             matchedTracks = matchedTracks,
@@ -215,7 +224,7 @@ extension PlaylistConverter.ConversionProgress {
     }
 }
 
-extension PlaylistConverter.ConversionResult {
+extension com.yuma.download.PlaylistConverter.ConversionResult {
     fun toUi(progress: ConversionProgressUi): ConversionProgressUi = progress
 
     fun toHistory(): HistoryItem {
