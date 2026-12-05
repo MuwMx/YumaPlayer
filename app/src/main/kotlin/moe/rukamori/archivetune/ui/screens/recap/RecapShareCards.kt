@@ -372,7 +372,7 @@ internal fun TopTrackSpotlightCard(
             )
         }
         Text(
-            if (hideProfile) "YUMA · ${data.stats.range.year}" else "YUMA · ${data.name}",
+            if (hideProfile) "YUMA \u00B7 ${data.stats.range.year}" else "YUMA \u00B7 ${data.name}",
             style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.5f)),
         )
     }
@@ -464,7 +464,7 @@ internal fun TopMomentsShareCard(
             )
         }
         Text(
-            if (hideProfile) "YUMA · ${data.stats.range.year}" else "YUMA · ${data.name}",
+            if (hideProfile) "YUMA \u00B7 ${data.stats.range.year}" else "YUMA \u00B7 ${data.name}",
             style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.55f)),
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )

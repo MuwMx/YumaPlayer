@@ -65,6 +65,8 @@ internal fun SongSequence(
     val songPage = s.pages[P_SONG]
     val songs = data.songs
     val hero = data.heroSong ?: return
+    val canvasUrl = data.canvasUrls[hero.id]
+    val hasCanvas = !canvasUrl.isNullOrBlank()
     val n = songs.size.coerceAtLeast(1)
     val density = LocalDensity.current
     val cover = geo.dp(163f)
@@ -91,14 +93,44 @@ internal fun SongSequence(
     val enterAlpha = easeOutCubic((grid.enter.value / 0.28f).coerceIn(0f, 1f))
 
     val centerSize = (geo.width * 0.66f).coerceIn(geo.dp(236f), geo.dp(288f))
-    val melodySize = geo.dp(212f)
-    val melodyCx = geo.width - geo.dp(42f) - melodySize / 2f
+    val songTargetSize = if (hasCanvas) geo.dp(144f) else geo.dp(212f)
+    val melodyCx = geo.width - geo.dp(42f) - songTargetSize / 2f
     val melodyCy = geo.fy(246f) + centerSize / 2f
-    val songCy = geo.fy(151f) + melodySize / 2f
+    val songCy = geo.fy(151f) + songTargetSize / 2f
 
     Box(modifier = Modifier
         .fillMaxSize()
         .zoomBlurOut { songPage.exit.value }) {
+        if (hasCanvas) {
+            val canvasBackdropAlpha = {
+                easeOutCubic(s.heroCover.value) * (1f - easeInCubic(songPage.exit.value))
+            }
+            CanvasArtworkPlayer(
+                primaryUrl = canvasUrl,
+                fallbackUrl = null,
+                isPlaying = !s.isPaused && !s.sheetOpen,
+                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = canvasBackdropAlpha()
+                    },
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = canvasBackdropAlpha()
+                    }
+                    .background(
+                        Brush.verticalGradient(
+                            0.0f to Color.Black.copy(alpha = 0.42f),
+                            0.5f to Color.Black.copy(alpha = 0.22f),
+                            1.0f to Color.Black.copy(alpha = 0.82f),
+                        ),
+                    ),
+            )
+        }
         if (visible(grid)) {
             for (c in -GridCols..GridCols) {
                 for (r in -GridRows..GridRows) {
@@ -204,7 +236,7 @@ internal fun SongSequence(
             )
         }
 
-        if (visible(songPage)) SongReveal(s, hero, songPage, melodyCx, songCy, melodySize, isYear = data.stats.range.kind == StatsRange.Kind.Year)
+        if (visible(songPage)) SongReveal(s, hero, songPage, melodyCx, songCy, songTargetSize, hasCanvas = hasCanvas, isYear = data.stats.range.kind == StatsRange.Kind.Year)
 
         // the hero cover: picked from the grid, then the melody cover, then up to the song page
         Picture(
@@ -213,7 +245,7 @@ internal fun SongSequence(
             shape = RoundedCornerShape(30.dp),
             modifier =
                 Modifier
-                    .requiredSize(with(density) { melodySize.toDp() })
+                    .requiredSize(with(density) { songTargetSize.toDp() })
                     .at(0f, 0f)
                     .graphicsLayer {
                         val m = s.heroCover.value
@@ -222,14 +254,14 @@ internal fun SongSequence(
                         val gridCx = cx - gy * sinT
                         val gridCy = cy + gy * cosT
                         val pickZoom = 1f + 0.28f * easeOutCubic(s.gridPick.value)
-                        val melodyTargetSize = lerpF(centerSize, melodySize, u)
+                        val melodyTargetSize = lerpF(centerSize, songTargetSize, u)
                         val size = lerpF(cover * pickZoom, melodyTargetSize, m)
                         val x = lerpF(gridCx, lerpF(cx, melodyCx, u), m)
                         val y = lerpF(lerpF(gridCy, melodyCy, m), songCy, u)
-                        translationX = x - melodySize / 2f + enterX(0) * (1f - m)
-                        translationY = y - melodySize / 2f
-                        scaleX = size / melodySize
-                        scaleY = size / melodySize
+                        translationX = x - songTargetSize / 2f + enterX(0) * (1f - m)
+                        translationY = y - songTargetSize / 2f
+                        scaleX = size / songTargetSize
+                        scaleY = size / songTargetSize
                         rotationZ = GridTilt * (1f - m)
                         alpha = maxOf(
                             m,
@@ -255,13 +287,14 @@ private fun SongReveal(
     coverCx: Float,
     coverCy: Float,
     coverSize: Float,
+    hasCanvas: Boolean,
     isYear: Boolean,
 ) {
     val geo = s.geo
     val density = LocalDensity.current
     val drag = { s.dragX }
     val n = 4
-    val discD = geo.dp(160f)
+    val discD = if (hasCanvas) geo.dp(112f) else geo.dp(160f)
     val discEndCx = geo.dp(47f) + discD / 2f
     val discEndCy = geo.fy(176f) + discD / 2f
     // the artist slides out from behind the cover (it's composed first, so it sits underneath)
