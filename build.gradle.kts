@@ -10,7 +10,7 @@ plugins {
     id("com.google.devtools.ksp") version "2.0.20-1.0.25" apply false
     id("com.google.dagger.hilt.android") version "2.51.1" apply false
     id("org.jetbrains.kotlin.plugin.compose") version "2.0.20" apply false
-    id("com.mikepenz.aboutlibraries.plugin") version "11.0.1" apply false
+    id("com.mikepenz.aboutlibraries.plugin") version "10.10.1" apply false
     id("com.squareup.sqldelight") version "2.1.0" apply false
     // JPackage plugin for desktop packaging
     id("org.jetbrains.jpackage") version "1.0.0" apply false
