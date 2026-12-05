@@ -185,6 +185,10 @@ fun YumaApp(
         fontPreference = fontPreference,
         customFontUri = customFontUri,
     ) {
+        LaunchedEffect(useDarkTheme) {
+            systemBarController.setSystemBarAppearance(useDarkTheme)
+        }
+
         if (isOnboardingCompleted == null || !isReady) {
             Box(
                 modifier =

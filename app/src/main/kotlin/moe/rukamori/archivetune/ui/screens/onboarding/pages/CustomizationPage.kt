@@ -6,15 +6,24 @@
 
 package moe.rukamori.archivetune.ui.screens.onboarding.pages
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,36 +32,46 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavHostController
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import moe.rukamori.archivetune.App.Companion.forgetAccount
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.HomeBackgroundStyle
 import moe.rukamori.archivetune.constants.PlaybackSource
 import moe.rukamori.archivetune.onboarding.OnboardingUiState
 import moe.rukamori.archivetune.spotify.SpotifyAccountViewModel
+import moe.rukamori.archivetune.ui.component.LocalPreferenceGroupPosition
+import moe.rukamori.archivetune.ui.component.PreferenceGroupPosition
+import moe.rukamori.archivetune.ui.component.SwitchPreference
 import moe.rukamori.archivetune.ui.screens.login.LoginScreen
 import moe.rukamori.archivetune.ui.screens.onboarding.components.ExpressivePageHeader
 import moe.rukamori.archivetune.ui.screens.onboarding.components.OnboardingContentMaxWidth
 import moe.rukamori.archivetune.ui.screens.settings.DarkMode
 import moe.rukamori.archivetune.ui.screens.settings.SpotifyLoginSheet
 import moe.rukamori.archivetune.ui.screens.settings.account.component.ExpressiveSegmentedRow
-import moe.rukamori.archivetune.ui.screens.settings.account.header.ProfileIdentityCard
 import moe.rukamori.archivetune.ui.screens.settings.account.providers.TokenEditorDialog
-import moe.rukamori.archivetune.ui.screens.settings.player.FlacTokenInputs
+import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
+import moe.rukamori.archivetune.ui.theme.LocalYumaColors
+import moe.rukamori.archivetune.ui.theme.yumaClickable
+import moe.rukamori.archivetune.ui.theme.yumaGlassCard
 import moe.rukamori.archivetune.utils.PreferenceStore
-import moe.rukamori.archivetune.utils.SavedAccount
 import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.encodeSavedAccounts
 import moe.rukamori.archivetune.utils.putLegacyPoToken
-import java.util.UUID
 
 @Composable
 internal fun CustomizationPage(
@@ -62,16 +81,12 @@ internal fun CustomizationPage(
     val page = uiState.pages[pageIndex]
     val context = LocalContext.current
 
-    val accountSettingsViewModel: moe.rukamori.archivetune.ui.screens.settings.account.AccountSettingsViewModel = hiltViewModel()
-    val accountUiState by accountSettingsViewModel.uiState.collectAsStateWithLifecycle()
-
     val spotifyAccountViewModel: SpotifyAccountViewModel = hiltViewModel()
     val spotifyState by spotifyAccountViewModel.uiState.collectAsStateWithLifecycle()
 
     val homeViewModel: moe.rukamori.archivetune.home.HomeViewModel = hiltViewModel()
     val accountNameFromViewModel by homeViewModel.accountName.collectAsStateWithLifecycle()
     val accountImageUrl by homeViewModel.accountImageUrl.collectAsStateWithLifecycle()
-    val accountChannelsState by homeViewModel.accountChannelsState.collectAsStateWithLifecycle()
 
     val (accountNamePref, onAccountNameChange) = moe.rukamori.archivetune.utils.rememberPreference(moe.rukamori.archivetune.constants.AccountNameKey, "")
     val (accountEmail, onAccountEmailChange) = moe.rukamori.archivetune.utils.rememberPreference(moe.rukamori.archivetune.constants.AccountEmailKey, "")
@@ -79,11 +94,6 @@ internal fun CustomizationPage(
     val (innerTubeCookie, onInnerTubeCookieChange) = moe.rukamori.archivetune.utils.rememberPreference(moe.rukamori.archivetune.constants.InnerTubeCookieKey, "")
     val (visitorData, onVisitorDataChange) = moe.rukamori.archivetune.utils.rememberPreference(moe.rukamori.archivetune.constants.VisitorDataKey, "")
     val (dataSyncId, onDataSyncIdChange) = moe.rukamori.archivetune.utils.rememberPreference(moe.rukamori.archivetune.constants.DataSyncIdKey, "")
-    val (savedAccountsJson, onSavedAccountsJsonChange) = moe.rukamori.archivetune.utils.rememberPreference(moe.rukamori.archivetune.constants.SavedAccountsKey, "")
-
-    val savedAccounts = remember(savedAccountsJson) {
-        moe.rukamori.archivetune.utils.SavedAccountCollection(moe.rukamori.archivetune.utils.decodeSavedAccounts(savedAccountsJson))
-    }
 
     val isLoggedIn = remember(innerTubeCookie) {
         moe.rukamori.archivetune.innertube.utils.hasYouTubeLoginCookie(innerTubeCookie)
@@ -107,10 +117,6 @@ internal fun CustomizationPage(
     )
     val (enableLossless, onEnableLosslessChange) = moe.rukamori.archivetune.utils.rememberPreference(moe.rukamori.archivetune.constants.EnableLosslessKey, defaultValue = false)
 
-    val (qobuzAppId, onQobuzAppIdChange) = moe.rukamori.archivetune.utils.rememberPreference(moe.rukamori.archivetune.constants.QobuzAppIdKey, "")
-    val (qobuzAppSecret, onQobuzAppSecretChange) = moe.rukamori.archivetune.utils.rememberPreference(moe.rukamori.archivetune.constants.QobuzAppSecretKey, "")
-    val (qobuzUserAuthToken, onQobuzUserAuthTokenChange) = moe.rukamori.archivetune.utils.rememberPreference(moe.rukamori.archivetune.constants.QobuzUserAuthTokenKey, "")
-
     var showTokenEditor by remember { mutableStateOf(false) }
     var showSpotifyLogin by remember { mutableStateOf(false) }
     var showWebViewLogin by remember { mutableStateOf(false) }
@@ -127,32 +133,7 @@ internal fun CustomizationPage(
         }
     }
 
-    val saveCurrentAccount: () -> Unit = {
-        val existing = moe.rukamori.archivetune.utils.decodeSavedAccounts(savedAccountsJson)
-        if (isLoggedIn && existing.none { it.innerTubeCookie == innerTubeCookie }) {
-            val newAccount =
-                SavedAccount(
-                    id = UUID.randomUUID().toString(),
-                    name = if (accountNameFromViewModel.isNotBlank()) accountNameFromViewModel else accountNamePref,
-                    email = accountEmail,
-                    channelHandle = accountChannelHandle,
-                    innerTubeCookie = innerTubeCookie,
-                    visitorData = visitorData,
-                    dataSyncId = dataSyncId,
-                    ytmSync = true,
-                    selectedYtmPlaylists = "",
-                )
-            onSavedAccountsJsonChange(encodeSavedAccounts(existing + newAccount))
-        }
-    }
-
     val lazyListState = rememberLazyListState()
-
-    LaunchedEffect(playbackSource) {
-        if (playbackSource == PlaybackSource.FLAC) {
-            lazyListState.animateScrollToItem(2)
-        }
-    }
 
     LazyColumn(
         state = lazyListState,
@@ -171,55 +152,21 @@ internal fun CustomizationPage(
             }
         }
 
-        item(contentType = "customizationGroup") {
+        item(key = "customization_group", contentType = "customizationGroup") {
             moe.rukamori.archivetune.ui.component.PreferenceGroup(
                 modifier = Modifier.widthIn(max = OnboardingContentMaxWidth).fillMaxWidth()
             ) {
                 item {
-                    ProfileIdentityCard(
+                    OnboardingAccountCard(
                         isLoggedIn = isLoggedIn,
                         accountName = displayName,
-                        accountEmail = accountEmail,
-                        accountHandle = accountChannelHandle,
+                        accountHandle = accountChannelHandle.ifBlank { accountEmail },
                         accountImageUrl = accountImageUrl,
-                        savedAccounts = savedAccounts,
-                        activeInnerTubeCookie = innerTubeCookie,
-                        activeDataSyncId = dataSyncId,
-                        accountChannelsState = accountChannelsState,
-                        extractedColorHex = accountUiState.extractedColorHex,
-                        onAvatarPixelsReady = accountSettingsViewModel::processAvatarPixels,
-                        onPrimaryAction = {
-                            if (!isLoggedIn) {
-                                showWebViewLogin = true
-                            }
-                        },
-                        onSecondaryAction = {
-                            if (isLoggedIn) {
-                                onInnerTubeCookieChange("")
-                                forgetAccount(context, clearWebAuthSession = true)
-                            } else {
-                                showTokenEditor = true
-                            }
-                        },
-                        onSaveAccount = saveCurrentAccount,
-                        onSwitchAccount = { account ->
-                            homeViewModel.switchToAccount(
-                                account = account,
-                                forceSyncOnSwitch = false,
-                            )
-                        },
-                        onSwitchAccountChannel = { channel ->
-                            homeViewModel.switchToAccountChannel(
-                                channel = channel,
-                                forceSyncOnSwitch = false,
-                            )
-                        },
-                        onRemoveAccount = { account ->
-                            val existing = moe.rukamori.archivetune.utils.decodeSavedAccounts(savedAccountsJson)
-                            onSavedAccountsJsonChange(encodeSavedAccounts(existing.filter { it.id != account.id }))
-                        },
-                        onAddAnotherAccount = {
-                            showWebViewLogin = true
+                        onLoginClick = { showWebViewLogin = true },
+                        onTokenLoginClick = { showTokenEditor = true },
+                        onLogoutClick = {
+                            onInnerTubeCookieChange("")
+                            forgetAccount(context, clearWebAuthSession = true)
                         },
                     )
                 }
@@ -255,27 +202,15 @@ internal fun CustomizationPage(
                 }
 
                 item {
-                    moe.rukamori.archivetune.ui.screens.settings.player.PlaybackSourceSelector(
-                        playbackSource = playbackSource,
-                        onPlaybackSourceChange = onPlaybackSourceChange,
-                        onEnableLosslessChange = onEnableLosslessChange
-                    )
-                }
-            }
-        }
-
-        if (playbackSource == PlaybackSource.FLAC) {
-            item(contentType = "flacTokens") {
-                moe.rukamori.archivetune.ui.component.PreferenceGroup(
-                    modifier = Modifier.widthIn(max = OnboardingContentMaxWidth).fillMaxWidth()
-                ) {
-                    FlacTokenInputs(
-                        qobuzAppId = qobuzAppId,
-                        onQobuzAppIdChange = onQobuzAppIdChange,
-                        qobuzAppSecret = qobuzAppSecret,
-                        onQobuzAppSecretChange = onQobuzAppSecretChange,
-                        qobuzUserAuthToken = qobuzUserAuthToken,
-                        onQobuzUserAuthTokenChange = onQobuzUserAuthTokenChange,
+                    SwitchPreference(
+                        title = { Text(stringResource(R.string.enable_lossless)) },
+                        description = stringResource(R.string.monochrome_streaming_notice),
+                        icon = { Icon(painterResource(R.drawable.album), null) },
+                        checked = enableLossless || playbackSource == PlaybackSource.FLAC,
+                        onCheckedChange = { enabled ->
+                            onEnableLosslessChange(enabled)
+                            onPlaybackSourceChange(if (enabled) PlaybackSource.FLAC else PlaybackSource.YT_MUSIC)
+                        },
                     )
                 }
             }
@@ -338,6 +273,209 @@ internal fun CustomizationPage(
             LoginScreen(
                 navController = loginNavController,
             )
+        }
+    }
+}
+
+@Composable
+private fun OnboardingAccountCard(
+    isLoggedIn: Boolean,
+    accountName: String,
+    accountHandle: String,
+    accountImageUrl: String?,
+    onLoginClick: () -> Unit,
+    onTokenLoginClick: () -> Unit,
+    onLogoutClick: () -> Unit,
+) {
+    val colors = LocalYumaColors.current
+    val context = LocalContext.current
+    val groupPosition = LocalPreferenceGroupPosition.current
+    val shape =
+        when (groupPosition) {
+            null,
+            PreferenceGroupPosition.Single -> RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
+            PreferenceGroupPosition.First ->
+                RoundedCornerShape(
+                    topStart = SettingsDimensions.SegmentedCornerLarge,
+                    topEnd = SettingsDimensions.SegmentedCornerLarge,
+                    bottomStart = SettingsDimensions.SegmentedCornerSmall,
+                    bottomEnd = SettingsDimensions.SegmentedCornerSmall,
+                )
+            PreferenceGroupPosition.Middle -> RoundedCornerShape(SettingsDimensions.SegmentedCornerSmall)
+            PreferenceGroupPosition.Last ->
+                RoundedCornerShape(
+                    topStart = SettingsDimensions.SegmentedCornerSmall,
+                    topEnd = SettingsDimensions.SegmentedCornerSmall,
+                    bottomStart = SettingsDimensions.SegmentedCornerLarge,
+                    bottomEnd = SettingsDimensions.SegmentedCornerLarge,
+                )
+        }
+    val buttonShape = RoundedCornerShape(14.dp)
+
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .yumaGlassCard(
+                    shape = shape,
+                    backgroundColor = colors.glassBackground,
+                    borderColor = colors.glassBorder,
+                    strokeWidth = SettingsDimensions.GlassBorderThickness,
+                )
+                .clip(shape)
+                .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            val avatarRequest =
+                remember(accountImageUrl, context) {
+                    val url = accountImageUrl
+                    if (url.isNullOrBlank()) {
+                        null
+                    } else {
+                        ImageRequest.Builder(context)
+                            .data(url)
+                            .crossfade(true)
+                            .build()
+                    }
+                }
+
+            Box(
+                modifier =
+                    Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (isLoggedIn && avatarRequest != null) {
+                    AsyncImage(
+                        model = avatarRequest,
+                        placeholder = painterResource(R.drawable.person),
+                        error = painterResource(R.drawable.person),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    Icon(
+                        painter = painterResource(if (isLoggedIn) R.drawable.account else R.drawable.person),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = if (isLoggedIn) accountName else stringResource(R.string.login),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontFamily = LocalArchiveTuneFontFamily.current,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                val subtitle =
+                    if (isLoggedIn) {
+                        accountHandle.ifBlank { stringResource(R.string.account) }
+                    } else {
+                        stringResource(R.string.not_logged_in)
+                    }
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+
+        if (isLoggedIn) {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .yumaClickable(onClick = onLogoutClick)
+                        .yumaGlassCard(
+                            shape = buttonShape,
+                            backgroundColor = colors.glassBackground,
+                            borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.40f),
+                            strokeWidth = SettingsDimensions.GlassBorderThickness,
+                        )
+                        .clip(buttonShape)
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(R.string.action_logout),
+                    fontFamily = LocalArchiveTuneFontFamily.current,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .yumaClickable(onClick = onLoginClick)
+                            .clip(buttonShape)
+                            .background(MaterialTheme.colorScheme.primary)
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.login),
+                        fontFamily = LocalArchiveTuneFontFamily.current,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                Box(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .yumaClickable(onClick = onTokenLoginClick)
+                            .yumaGlassCard(
+                                shape = buttonShape,
+                                backgroundColor = colors.glassBackground,
+                                borderColor = colors.glassBorder,
+                                strokeWidth = SettingsDimensions.GlassBorderThickness,
+                            )
+                            .clip(buttonShape)
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.advanced_login),
+                        fontFamily = LocalArchiveTuneFontFamily.current,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
     }
 }

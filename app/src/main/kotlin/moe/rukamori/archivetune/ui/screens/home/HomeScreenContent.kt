@@ -141,7 +141,7 @@ internal fun HomeContent(
                     state = lazyListState,
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
                         start = insetsPadding.calculateLeftPadding(LocalLayoutDirection.current),
-                        top = if (isHeroMode) 0.dp else insetsPadding.calculateTopPadding(),
+                        top = if (isHeroPresent) 0.dp else insetsPadding.calculateTopPadding(),
                         end = insetsPadding.calculateRightPadding(LocalLayoutDirection.current),
                         bottom = insetsPadding.calculateBottomPadding(),
                     ),
