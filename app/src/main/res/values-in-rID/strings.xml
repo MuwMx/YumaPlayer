@@ -2332,4 +2332,14 @@
     <string name="mixing">Mixing</string>
     <string name="show_inline_lyrics">Lirik di pemutar</string>
     <string name="show_inline_lyrics_desc">Tampilkan baris lirik saat ini di atas kontrol pemutaran</string>
+    <string name="download_batch_open">Buka</string>
+    <string name="download_batch_cancel">Batal</string>
+    <string name="download_batch_dismiss">Tutup</string>
+    <string name="download_batch_active_title">Mengunduh</string>
+    <string name="download_batch_active_progress">%1$d dari %2$d · %3$d%%</string>
+    <string name="download_batch_failed_title">Unduhan gagal</string>
+    <string name="download_batch_partial_title">Unduhan selesai</string>
+    <string name="download_batch_completed_only">%1$d diunduh</string>
+    <string name="download_batch_failed_only">%1$d gagal</string>
+    <string name="download_batch_mixed_counts">%1$d diunduh · %2$d gagal</string>
 </resources>
