@@ -26,7 +26,8 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          cmdline-tools-version: '13.0'
+          api-level: 34
+          ndk-version: r27c
           accept-android-sdk-licenses: true
       - name: Build Android Release
         run: ./gradlew :app:assembleRelease --no-daemon --no-configuration-cache
@@ -46,8 +47,8 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
-      - name: Setup WiX Toolset
-        uses: wixtoolset/wixtoolset-github-actions@v1
+      - name: Install WiX Toolset
+        run: choco install wixtoolset -y
       - name: Build Windows Installer
         run: ./gradlew :desktopApp:jpackage --no-daemon --no-configuration-cache
       - id: find_exe
