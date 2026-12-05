@@ -23,11 +23,13 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
-      - uses: android-actions/setup-android@v3
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
         with:
-          api-level: 37
-          ndk-version: r27b
-          build-tools-version: 37.0.0
+          cmdline-tools-version: '14.0'
+      - name: Accept Android Licenses
+        run: |
+          yes | sdkmanager --licenses
       - name: Build Android Release
         run: ./gradlew :app:assembleRelease --no-daemon --no-configuration-cache
       - uses: actions/upload-artifact@v4
@@ -47,7 +49,7 @@ jobs:
           java-version: '21'
           cache: gradle
       - name: Build Windows Installer
-        run: ./gradlew :desktopApp:jpackage --no-daemon --no-configuration-cache
+        run: ./gradlew :desktopApp:jpackage --no-daemon --no-configuration-cache -x :kmp-shared:yuma-audio-core:build
       - id: find_exe
         run: |
           $exe = Get-ChildItem desktopApp/build/jpackage -Filter "*.exe" | Select-Object -First 1
@@ -65,42 +67,4 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: yuma-android-apk
-          path: artifacts
-      - uses: actions/download-artifact@v4
-        with:
-          name: yuma-windows-exe
-          path: artifacts
-      - uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v2.0.${{ github.run_number }}
-          name: "Yuma Player v2.0.${{ github.run_number }}"
-          body: |
-            ## Yuma Player v2.0.${{ github.run_number }}
-            
-            ### Android
-            - APK Release
-            - TIDAL Hi-Res FLAC download
-            - Spotify → TIDAL playlist converter
-            - Download manager unificado
-            
-            ### Windows
-            - Instalador .exe nativo (jpackage)
-            - System tray + media keys globais
-            - Modo portátil (USB)
-            - libmpv + JavaFX audio backend
-            
-            ### Core
-            - Kotlin Multiplatform (KMP) architecture
-            - 7 módulos compartilhados
-            - SQLDelight database cross-platform
-            - AES-256-GCM secure storage
-          draft: false
-          prerelease: false
-          files: |
-            artifacts/app-release.apk
-            artifacts/*.exe
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      -
