@@ -59,7 +59,7 @@
     <string name="play">Setel</string>
     <string name="widget_pause">Jeda</string>
     <string name="widget_previous">Sadurunge</string>
-    <string name="widget_tap_to_open">Ketuk untuk membuka YumaPlayer</string>
+    <string name="widget_tap_to_open">Ketuk untuk membuka Yuma</string>
     <string name="play_next">Puter sabanjure</string>
     <string name="add_to_queue">Tambahke ke antrean</string>
     <string name="add_to_library">Tambahke ke pustaka</string>
@@ -283,7 +283,7 @@
     <string name="contrast">Kontras</string>
     <string name="brightness">Kecerahan</string>
     <string name="custom_value">Nilai khusus</string>
-    <string name="archivetune_canvas">Kanvas YumaPlayer</string>
+    <string name="archivetune_canvas">Kanvas Yuma</string>
     <string name="archivetune_canvas_desc">Menganimasikan sampul album saat diputer (Didukung oleh BetterLyrics)</string>
     <string name="show_button1_description">Alihkan visibilitas tombol 1 di Discord Rich Presence</string>
     <string name="show_button2_description">Alihkan visibilitas tombol 2 di Discord Rich Presence</string>
@@ -314,9 +314,9 @@
     <string name="login">Mlebu</string>
     <string name="not_logged_in">Belum Mlebu</string>
     <string name="playback_confirmation_required">Njaluk konfirmasi panyetelan</string>
-    <string name="playback_requires_youtube_music_confirmation">Konfirmasi panyetelan ing YouTube Music, banjur bali menyang YumaPlayer.</string>
+    <string name="playback_requires_youtube_music_confirmation">Konfirmasi panyetelan ing YouTube Music, banjur bali menyang Yuma.</string>
     <string name="playback_login_refresh_required">Anyari mlebu YouTube Music</string>
-    <string name="playback_requires_youtube_music_login_refresh">Segarkan login YouTube Music Kowe, lalu kembali ke YumaPlayer.</string>
+    <string name="playback_requires_youtube_music_login_refresh">Segarkan login YouTube Music Kowe, lalu kembali ke Yuma.</string>
     <string name="could_not_open_youtube_music">Ora bisa membuka YouTube Music</string>
     <string name="content_language">Basa konten asli</string>
     <string name="content_country">Konten negara asli</string>
@@ -325,7 +325,7 @@
     <string name="internet">Jaringan</string>
     <string name="internet_warning_title">Kaamanan &amp; Pengetan Panggunaan</string>
     <string name="internet_warning_doh">DNS liwat HTTPS mung fungsi yen negaramu mblokir YouTube. Yen YouTube kanthi aktif mblokir negaramu, anggo proksi utawa VPN.</string>
-    <string name="internet_warning_proxy">Tulung mung gawe proksi sing aman. Proksi gratis pancen enak nanging ora mesthi aman, dadi sing ati-ati. Kowe wis tak kandani, YumaPlayer ora tanggung jawab karo kaamanan kowe.</string>
+    <string name="internet_warning_proxy">Tulung mung gawe proksi sing aman. Proksi gratis pancen enak nanging ora mesthi aman, dadi sing ati-ati. Kowe wis tak kandani, Yuma ora tanggung jawab karo kaamanan kowe.</string>
     <string name="dns_over_https">DNS over HTTPS (DoH)</string>
     <string name="dns_over_https_desc">Gawe DNS over HTTPS (DoH) ben ngrampungake hostname</string>
     <string name="dns_provider">Penyedia DNS</string>
@@ -459,12 +459,12 @@
     <string name="restore_success">Cadangan berhasil dipulihkan</string>
     <string name="restore_failed">Gagal memulihkan cadangan</string>
     <string name="discord_integration">Integrasi Discord</string>
-    <string name="discord_login_description">Hubungkan akun Discord Kowe dengan OAuth agar YumaPlayer dapat mempublikasikan Rich Presence melalui Social SDK resmi Discord.</string>
+    <string name="discord_login_description">Hubungkan akun Discord Kowe dengan OAuth agar Yuma dapat mempublikasikan Rich Presence melalui Social SDK resmi Discord.</string>
     <string name="discord_open_authorization">Sambungkan ke Discord</string>
     <string name="discord_waiting_for_authorization">Menunggu otorisasi Discord...</string>
     <string name="discord_authorization_success">Akun Discord terhubung</string>
     <string name="discord_authorization_failed">Otorisasi Discord gagal</string>
-    <string name="discord_account_ready">YumaPlayer siap mempublikasikan Rich Presence untuk sesi mendengarkan Kowe.</string>
+    <string name="discord_account_ready">Yuma siap mempublikasikan Rich Presence untuk sesi mendengarkan Kowe.</string>
     <string name="discord_connection_settings">Koneksi</string>
     <string name="discord_activity_content">Isi Aktivitas</string>
     <string name="discord_refresh_success">Presence Discord diperbarui</string>
@@ -536,7 +536,7 @@
     <string name="target_language">Bahasa Sasaran</string>
     <string name="close_dialog">Tutup</string>
     <string name="support_development_title">Dukung pengembangan</string>
-    <string name="support_development_message">Halo! Saya Koiverse, pengembang YumaPlayer. Jika YumaPlayer telah menemani aktivitas mendengarkan musikmu sehari-hari, kamu bisa membantu agar proyek ini terus berkembang dengan cara berdonasi atau memberikan bintang (star) pada proyek ini di GitHub. Terima kasih telah mendukung proses pengembangan di balik aplikasi ini.</string>
+    <string name="support_development_message">Halo! Saya Koiverse, pengembang Yuma. Jika Yuma telah menemani aktivitas mendengarkan musikmu sehari-hari, kamu bisa membantu agar proyek ini terus berkembang dengan cara berdonasi atau memberikan bintang (star) pada proyek ini di GitHub. Terima kasih telah mendukung proses pengembangan di balik aplikasi ini.</string>
     <string name="support_development_donate">Donasi untuk mendukung pembangunan</string>
     <string name="support_development_star">Bintangi di GitHub</string>
     <string name="later">Nanti</string>
@@ -640,9 +640,9 @@
     <string name="update_notification_channel_name">Pembaruan Aplikasi</string>
     <string name="update_notification_channel_desc">Pemberitahuan untuk pembaruan aplikasi baru</string>
     <string name="update_notification_title">Pembaruan Tersedia</string>
-    <string name="update_notification_text">YumaPlayer %s kini tersedia</string>
+    <string name="update_notification_text">Yuma %s kini tersedia</string>
     <string name="download">Unduh</string>
-    <string name="permissions_title">Izinkan YumaPlayer bekerja dengan optimal</string>
+    <string name="permissions_title">Izinkan Yuma bekerja dengan optimal</string>
     <string name="permissions_subtitle">Kami menggunakan beberapa izin untuk memutar dan mengelola musik Kowe dengan andal. Kowe dapat mengubahnya kapan saja di pengaturan sistem.</string>
     <string name="permission_storage_title">Akses penyimpanan</string>
     <string name="permission_storage_desc">Diperlukan untuk membaca file audio lokal dan unduhan Kowe untuk diputer.</string>
@@ -655,7 +655,7 @@
     <string name="playlist_suggestion_source_title">Judul playlist</string>
     <string name="playlist_suggestion_source_content">Konten playlist</string>
     <string name="playlist_suggestion_source_both">Judul dan konten playlist</string>
-    <string name="music_together">YumaPlayer Musik Bersama</string>
+    <string name="music_together">Yuma Musik Bersama</string>
     <string name="together_display_name">Nama tampilan</string>
     <string name="together_display_name_placeholder">Nama Kowe</string>
     <string name="together_port">Port sesi</string>
@@ -702,10 +702,10 @@
     <string name="together_error_state">Kesalahan</string>
     <string name="got_it">Mengerti</string>
     <string name="together_dont_show_again">Jangan tampilkan ini lagi</string>
-    <string name="together_welcome_title">Selamat datang di YumaPlayer Musik Bersama</string>
+    <string name="together_welcome_title">Selamat datang di Yuma Musik Bersama</string>
     <string name="together_welcome_body">Music Together memungkinkan beberapa perangkat berbagi sesi langsung dengan antrean dan pemutaran yang disinkronkan.</string>
     <string name="together_welcome_host_title">Selenggarakan sesi</string>
-    <string name="together_welcome_host_body">Ketuk Mulai sesi, lalu bagikan tautan sesi. Biarkan YumaPlayer tetap terbuka di latar belakang saat menghosting.</string>
+    <string name="together_welcome_host_body">Ketuk Mulai sesi, lalu bagikan tautan sesi. Biarkan Yuma tetap terbuka di latar belakang saat menghosting.</string>
     <string name="together_welcome_join_title">Bergabunglah dari perangkat lain</string>
     <string name="together_welcome_join_body">Buka tautan yang dibagikan, atau masukkan kode dan ketuk Gabung. Antrian dan pemutaran Kowe akan mengikuti host.</string>
     <string name="together_welcome_permissions_title">Idin dan keamanan</string>
@@ -733,7 +733,7 @@
     <string name="token_copied">Token disalin ke papan klip</string>
     <string name="extracting_from_url">Mengekstrak token dari URL…</string>
     <string name="po_token_account_notice_title">Gunakan akun yang sama</string>
-    <string name="po_token_account_notice_body">Mlebu di sini dengan akun Google yang sama yang sudah Kowe gunakan untuk YouTube Music di dalam YumaPlayer sebelum membuat token PO.</string>
+    <string name="po_token_account_notice_body">Mlebu di sini dengan akun Google yang sama yang sudah Kowe gunakan untuk YouTube Music di dalam Yuma sebelum membuat token PO.</string>
     <string name="po_token_account_notice_same_account">Jika WebView ini menggunakan akun lain, token yang dihasilkan tidak akan berfungsi dengan benar.</string>
     <string name="po_token_account_notice_mismatch">Gunakan akun yang cocok, selesaikan alur masuk, lalu buka youtube.com/account dan buat token dari halaman tersebut.</string>
     <string name="saved_accounts">Akun yang disimpan</string>

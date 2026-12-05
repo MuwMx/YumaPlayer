@@ -154,7 +154,7 @@
     <string name="added_to_n_playlists">Додано до %d плейлістів</string>
     <string name="added_n_songs_to_n_playlists">Додано %1$d пісень до %2$d плейлістів</string>
     <string name="playlist_synced">Плейліст синхронізовано</string>
-    <string name="archivetune_canvas">YumaPlayer Canvas</string>
+    <string name="archivetune_canvas">Yuma Canvas</string>
     <string name="archivetune_canvas_desc">Анімувати обкладинку альбому під час відтворення (за технологією BetterLyrics)</string>
     <string name="tempo_and_pitch">Темп і висота звуку</string>
     <string name="tempo">Темп</string>
@@ -328,9 +328,9 @@
     <string name="login">Логін</string>
     <string name="not_logged_in">Ви не увійшли в систему</string>
     <string name="playback_confirmation_required">Потрібне підтвердження відтворення</string>
-    <string name="playback_requires_youtube_music_confirmation">Підтвердьте відтворення в YouTube Music, а потім поверніться до YumaPlayer.</string>
+    <string name="playback_requires_youtube_music_confirmation">Підтвердьте відтворення в YouTube Music, а потім поверніться до Yuma.</string>
     <string name="playback_login_refresh_required">Оновлення входу в YouTube Music</string>
-    <string name="playback_requires_youtube_music_login_refresh">Оновіть дані для входу в YouTube Music, а потім поверніться до YumaPlayer.</string>
+    <string name="playback_requires_youtube_music_login_refresh">Оновіть дані для входу в YouTube Music, а потім поверніться до Yuma.</string>
     <string name="content_language">Стандартна мова контенту</string>
     <string name="content_country">Стандартна країна походження контенту</string>
     <string name="system_default">Налаштування системи</string>
@@ -566,9 +566,9 @@
     <string name="update_notification_channel_name">Оновлення додатку</string>
     <string name="update_notification_channel_desc">Сповіщення про нові оновлення додатку</string>
     <string name="update_notification_title">Доступно нове оновлення</string>
-    <string name="update_notification_text">YumaPlayer %s тепер доступно</string>
+    <string name="update_notification_text">Yuma %s тепер доступно</string>
     <string name="download">Завантажити</string>
-    <string name="permissions_title">Дозволити YumaPlayer працювати на повну</string>
+    <string name="permissions_title">Дозволити Yuma працювати на повну</string>
     <string name="permissions_subtitle">Для безперебійного відтворення та управління вашою музикою нам потрібні деякі дозволи. Ви можете змінити їх у будь-який час у налаштуваннях системи.</string>
     <string name="permission_storage_title">Доступ до сховища</string>
     <string name="permission_storage_desc">Необхідно для зчитування завантажених та локальних аудіофайлів з метою їх відтворення.</string>
@@ -577,7 +577,7 @@
     <string name="allow">Дозволити</string>
     <string name="you_might_like">Вам може сподобатися</string>
     <string name="refresh_suggestions">Оновити пропозиції</string>
-    <string name="music_together">YumaPlayer Музика разом</string>
+    <string name="music_together">Yuma Музика разом</string>
     <string name="together_display_name">Ім\'я для відображення</string>
     <string name="together_display_name_placeholder">Ваше ім\'я</string>
     <string name="together_port">Порт сесії</string>
@@ -624,10 +624,10 @@
     <string name="together_error_state">Помилка</string>
     <string name="got_it">Got it</string>
     <string name="together_dont_show_again">Більше не показувати</string>
-    <string name="together_welcome_title">Ласкаво просимо до YumaPlayer Музика разом</string>
+    <string name="together_welcome_title">Ласкаво просимо до Yuma Музика разом</string>
     <string name="together_welcome_body">Музика разом дозволяє кільком пристроям одночасно брати участь у сеансі в режимі реального часу завдяки синхронізованому списку відтворення та відтворенню.</string>
     <string name="together_welcome_host_title">Провести сесію</string>
-    <string name="together_welcome_host_body">Натисніть «Почати сеанс», а потім поділіться посиланням на сеанс. Під час проведення сеансу залиште YumaPlayer відкритим у фоновому режимі.</string>
+    <string name="together_welcome_host_body">Натисніть «Почати сеанс», а потім поділіться посиланням на сеанс. Під час проведення сеансу залиште Yuma відкритим у фоновому режимі.</string>
     <string name="together_welcome_join_title">Доєднатися з іншого пристрою</string>
     <string name="together_welcome_join_body">Відкрийте спільне посилання або введіть код і натисніть «Приєднатися». Ваша черга та відтворення будуть синхронізовані з організатором.</string>
     <string name="together_welcome_permissions_title">Дозволи та безпека</string>
@@ -653,7 +653,7 @@
     <string name="token_copied">Токен скопійовано до буфера обміну</string>
     <string name="extracting_from_url">Витягування токенів з URL-адреси…</string>
     <string name="po_token_account_notice_title">Використовуйте той самий обліковий запис</string>
-    <string name="po_token_account_notice_body">Перш ніж створити токен PO, увійдіть сюди за допомогою того самого облікового запису Google, який ви вже використовуєте для YouTube Music у програмі YumaPlayer.</string>
+    <string name="po_token_account_notice_body">Перш ніж створити токен PO, увійдіть сюди за допомогою того самого облікового запису Google, який ви вже використовуєте для YouTube Music у програмі Yuma.</string>
     <string name="po_token_account_notice_same_account">Якщо цей WebView використовує інший обліковий запис, згенерований токен не працюватиме належним чином.</string>
     <string name="po_token_account_notice_mismatch">Використовуйте відповідний обліковий запис, завершіть процедуру входу, а потім відкрийте сторінку youtube.com/account і створіть токен на цій сторінці.</string>
     <string name="removed_song_from_queue">Вилучено \"%s\" із черги</string>

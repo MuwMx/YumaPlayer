@@ -48,7 +48,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -60,14 +59,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import moe.rukamori.archivetune.ui.component.GlassDefaults
+import moe.rukamori.archivetune.ui.component.YumaChip
 import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
 import moe.rukamori.archivetune.ui.component.YumaDropdownMenuItem
 import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
@@ -152,12 +149,6 @@ fun DebugSettings(navController: NavController) {
             defaultValue = false,
         )
 
-    val (showCodecOnPlayer, onShowCodecOnPlayerChange) =
-        rememberPreference(
-            key = booleanPreferencesKey("show_codec_on_player"),
-            defaultValue = false,
-        )
-
     val playerConnection = LocalPlayerConnection.current
 
     YumaSettingsScaffold(
@@ -192,16 +183,6 @@ fun DebugSettings(navController: NavController) {
                         onCheckedChange = onShowNerdStatsChange,
                     )
                 }
-
-                item {
-                    SwitchPreference(
-                        title = { Text(stringResource(R.string.display_codec_on_player)) },
-                        description = stringResource(R.string.description_display_codec_on_player),
-                        icon = { Icon(painterResource(R.drawable.graphic_eq), null) },
-                        checked = showCodecOnPlayer,
-                        onCheckedChange = onShowCodecOnPlayerChange,
-                    )
-                }
             }
 
             AnimatedVisibility(
@@ -232,10 +213,15 @@ fun DebugSettings(navController: NavController) {
                 }
             }
 
+            Column(
+                modifier = Modifier.padding(horizontal = 16.dp),
+            ) {
+                Spacer(modifier = Modifier.height(8.dp))
+                LogViewerPanel()
+            }
+
             Spacer(modifier = Modifier.height(SettingsDimensions.ScreenBottomPadding))
         }
-
-        LogViewerPanel()
     }
 
 @Composable
@@ -423,7 +409,7 @@ private fun LogViewerPanel() {
     val clipboard = LocalClipboardManager.current
     val exportInProgress = remember { AtomicBoolean(false) }
 
-    var filterMode by remember { mutableStateOf(0) }
+    var filterMode by remember { mutableStateOf(1) }
     var selectedLevels by remember {
         mutableStateOf(setOf(Log.INFO, Log.WARN, Log.ERROR))
     }
@@ -647,25 +633,20 @@ private fun LogViewerPanel() {
                 }
             }
 
-            SingleChoiceSegmentedButtonRow(
+            Row(
                 modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                SegmentedButton(
+                YumaChip(
+                    label = stringResource(R.string.filter_discord_only),
                     selected = filterMode == 0,
                     onClick = { filterMode = 0 },
-                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                    icon = { },
-                ) {
-                    Text(stringResource(R.string.filter_discord_only))
-                }
-                SegmentedButton(
+                )
+                YumaChip(
+                    label = stringResource(R.string.filter_all_logs),
                     selected = filterMode == 1,
                     onClick = { filterMode = 1 },
-                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                    icon = { },
-                ) {
-                    Text(stringResource(R.string.filter_all_logs))
-                }
+                )
             }
 
             Surface(
@@ -706,34 +687,31 @@ private fun LogViewerPanel() {
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FilledTonalButton(
+                YumaChip(
+                    label = stringResource(R.string.clear),
+                    selected = false,
                     onClick = {
+                        if (filtered.isEmpty()) return@YumaChip
                         GlobalLog.clear()
                         clearTimestamp = System.currentTimeMillis()
                     },
-                    enabled = filtered.isNotEmpty(),
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(R.drawable.clear_all),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
                     modifier = Modifier.weight(1f),
-                    shapes =
-                        ButtonDefaults.shapes(
-                            shape = ButtonGroupDefaults.connectedLeadingButtonShape,
-                            pressedShape = ButtonGroupDefaults.connectedLeadingButtonPressShape,
-                        ),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.clear_all),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.clear))
-                }
+                )
 
-                FilledTonalButton(
+                YumaChip(
+                    label = stringResource(R.string.share),
+                    selected = false,
                     onClick = {
-                        if (filtered.isEmpty()) return@FilledTonalButton
+                        if (filtered.isEmpty()) return@YumaChip
                         val sb = StringBuilder()
                         filtered.forEach { sb.appendLine(GlobalLog.format(it)) }
                         val send =
@@ -743,28 +721,22 @@ private fun LogViewerPanel() {
                             }
                         context.startActivity(Intent.createChooser(send, context.getString(R.string.share_logs)))
                     },
-                    enabled = filtered.isNotEmpty(),
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_share),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
                     modifier = Modifier.weight(1f),
-                    shapes =
-                        ButtonDefaults.shapes(
-                            shape = MaterialTheme.shapes.small,
-                            pressedShape = ButtonGroupDefaults.connectedMiddleButtonPressShape,
-                        ),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_share),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.share))
-                }
+                )
 
-                FilledTonalButton(
+                YumaChip(
+                    label = stringResource(R.string.export),
+                    selected = filtered.isNotEmpty(),
                     onClick = {
                         if (filtered.isEmpty() || !exportInProgress.compareAndSet(false, true)) {
-                            return@FilledTonalButton
+                            return@YumaChip
                         }
                         coroutineScope.launch {
                             try {
@@ -782,23 +754,15 @@ private fun LogViewerPanel() {
                             }
                         }
                     },
-                    enabled = filtered.isNotEmpty(),
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(R.drawable.download),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
                     modifier = Modifier.weight(1f),
-                    shapes =
-                        ButtonDefaults.shapes(
-                            shape = ButtonGroupDefaults.connectedTrailingButtonShape,
-                            pressedShape = ButtonGroupDefaults.connectedTrailingButtonPressShape,
-                        ),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.download),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.export))
-                }
+                )
             }
         }
     }
@@ -879,7 +843,7 @@ private fun EmptyLogPlaceholder() {
             verticalArrangement = Arrangement.Center,
         ) {
             Image(
-                painter = painterResource(R.drawable.anime_blank),
+                painter = painterResource(R.drawable.yuma_shrug),
                 contentDescription = null,
                 modifier = Modifier.size(120.dp),
             )

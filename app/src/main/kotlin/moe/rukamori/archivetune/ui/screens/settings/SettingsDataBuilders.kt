@@ -221,6 +221,16 @@ fun buildSettingsGroups(
                         }
                         add(
                             SettingsItem(
+                                key = "debug_logs",
+                                icon = painterResource(R.drawable.manage_search),
+                                title = stringResource(R.string.debug_logs),
+                                subtitle = stringResource(R.string.experiment_settings),
+                                accentColor = MaterialTheme.colorScheme.secondary,
+                                onClick = { navController.navigate("settings/misc") },
+                            ),
+                        )
+                        add(
+                            SettingsItem(
                                 key = "about",
                                 icon = painterResource(R.drawable.ic_about),
                                 title = stringResource(R.string.about),

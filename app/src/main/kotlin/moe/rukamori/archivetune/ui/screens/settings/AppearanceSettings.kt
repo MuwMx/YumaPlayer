@@ -35,6 +35,8 @@ import moe.rukamori.archivetune.constants.PureBlackKey
 import moe.rukamori.archivetune.constants.QuickPicksDisplayMode
 import moe.rukamori.archivetune.constants.QuickPicksDisplayModeKey
 import moe.rukamori.archivetune.constants.RandomThemeOnStartupKey
+import moe.rukamori.archivetune.constants.ScreenOrientation
+import moe.rukamori.archivetune.constants.ScreenOrientationKey
 import moe.rukamori.archivetune.constants.ShowHomeCategoryChipsKey
 import moe.rukamori.archivetune.constants.ShowTagsInLibraryKey
 import moe.rukamori.archivetune.constants.SplashOverlayEnabledKey
@@ -120,6 +122,11 @@ fun AppearanceSettings(navController: NavController) {
             MarqueeEnabledKey,
             defaultValue = true,
         )
+    val (screenOrientation, onScreenOrientationChange) =
+        rememberEnumPreference(
+            ScreenOrientationKey,
+            defaultValue = ScreenOrientation.AUTO,
+        )
 
     val fontPickerLauncher =
         rememberLauncherForActivityResult(
@@ -181,6 +188,7 @@ fun AppearanceSettings(navController: NavController) {
             showTagsInLibrary = showTagsInLibrary,
             swipeToSong = swipeToSong,
             marqueeEnabled = marqueeEnabled,
+            screenOrientation = screenOrientation,
         )
 
     val actions =
@@ -206,6 +214,7 @@ fun AppearanceSettings(navController: NavController) {
                 onShowTagsInLibraryChange = onShowTagsInLibraryChange,
                 onSwipeToSongChange = onSwipeToSongChange,
                 onMarqueeEnabledChange = onMarqueeEnabledChange,
+                onScreenOrientationChange = onScreenOrientationChange,
             )
         }
 

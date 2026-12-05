@@ -361,7 +361,7 @@
     <string name="storage">Almacenamiento</string>
     <string name="together_welcome_join_title">Únete desde otro dispositivo</string>
     <string name="together_welcome_join_body">Abre el enlace compartido o, ingresa el código y pulsa \"Unirte\". Tu cola y tu reproducción seguirán al anfitrión.</string>
-    <string name="together_welcome_permissions_title">Permisos YumaPlayer y seguridad</string>
+    <string name="together_welcome_permissions_title">Permisos Yuma y seguridad</string>
     <string name="together_welcome_permissions_body">Los anfitriones pueden decidir si los invitados pueden agregar canciones, controlar la reproducción o, si necesitan autorización para unirse.</string>
     <string name="smart_trimmer">Cortador inteligente</string>
     <string name="smart_trimmer_description">El cortador inteligente administrara dinámicamente las canciones e imágenes en cache, eliminando viejas entradas y guardando espacio en disco.</string>
@@ -529,9 +529,9 @@
     <string name="update_notification_channel_name">Actualizaciones de la aplicación</string>
     <string name="update_notification_channel_desc">Notificaciones para nuevas actualizaciones de la aplicación</string>
     <string name="update_notification_title">Actualización Disponible</string>
-    <string name="update_notification_text">YumaPlayer %s esta ahora disponible</string>
+    <string name="update_notification_text">Yuma %s esta ahora disponible</string>
     <string name="download">Descargar</string>
-    <string name="permissions_title">Permite a YumaPlayer a trabajar mejor</string>
+    <string name="permissions_title">Permite a Yuma a trabajar mejor</string>
     <string name="permissions_subtitle">Utilizamos un par de permisos para reproducir y administrar tu música de forma fiable. Puedes cambiar esto en los ajustes del sistema cuando quieras.</string>
     <string name="permission_storage_title">Acceso al almacenamiento</string>
     <string name="permission_storage_desc">Requerido para leer tus descargas y para reproducir tus audios locales.</string>
@@ -540,7 +540,7 @@
     <string name="allow">Permitir</string>
     <string name="you_might_like">Tal vez te guste</string>
     <string name="refresh_suggestions">Actualizar sugerencias</string>
-    <string name="music_together">Juntos con YumaPlayer Music</string>
+    <string name="music_together">Juntos con Yuma Music</string>
     <string name="together_display_name">Mostrar nombre</string>
     <string name="together_display_name_placeholder">Tú nombre</string>
     <string name="together_port">Puerto de sesión</string>
@@ -587,10 +587,10 @@
     <string name="together_error_state">Error</string>
     <string name="got_it">Entendido</string>
     <string name="together_dont_show_again">No mostrar esto nuevamente</string>
-    <string name="together_welcome_title">Bienvenido a YumaPlayer Music Together</string>
+    <string name="together_welcome_title">Bienvenido a Yuma Music Together</string>
     <string name="together_welcome_body">Music Together permite que múltiples dispositivos compartan una sesión en vivo con una cola y reproducción sincronizadas.</string>
     <string name="together_welcome_host_title">Organizar una sesión</string>
-    <string name="together_welcome_host_body">Pulsa \"comenzar sesión\", después comparte el enlace de sesión. Mantén YumaPlayer abierto en segundo plano mientras alojas.</string>
+    <string name="together_welcome_host_body">Pulsa \"comenzar sesión\", después comparte el enlace de sesión. Mantén Yuma abierto en segundo plano mientras alojas.</string>
     <string name="stream_bypass_proxy">Proxy de derivación para transmisiones</string>
     <string name="stream_bypass_proxy_desc">Utiliza tu dirección IP directa para la reproducción de transmisiones y evita las incompatibilidades de IP</string>
     <string name="speed_dial">Marcación rápida</string>
@@ -608,9 +608,9 @@
     <string name="slider_style_circular">Circular</string>
     <string name="slider_style_simple">Sencillo</string>
     <string name="playback_confirmation_required">Se requiere confirmación de reproducción</string>
-    <string name="playback_requires_youtube_music_confirmation">Confirma la reproducción en YouTube Music, luego regresa a YumaPlayer.</string>
+    <string name="playback_requires_youtube_music_confirmation">Confirma la reproducción en YouTube Music, luego regresa a Yuma.</string>
     <string name="playback_login_refresh_required">Actualizar el inicio de sesión en YouTube Music</string>
-    <string name="playback_requires_youtube_music_login_refresh">Actualiza tu sesión de YouTube Music , luego regresa a YumaPlayer.</string>
+    <string name="playback_requires_youtube_music_login_refresh">Actualiza tu sesión de YouTube Music , luego regresa a Yuma.</string>
     <string name="pause_on_device_mute">Pausar cuando el dispositivo este en silencio</string>
     <string name="pause_on_device_mute_desc">Pausar con el volumen a cero, explicar los intentos de reproducción y reanudar cuando aumente el volumen</string>
     <string name="wakelock">Mantener la cpu activa durante la reproducción</string>
@@ -650,7 +650,7 @@
     <string name="token_copied">Token copiado en el portapapeles</string>
     <string name="extracting_from_url">Extrayendo tokens de la URL</string>
     <string name="po_token_account_notice_title">Utiliza la misma cuenta</string>
-    <string name="po_token_account_notice_body">Inicia sesión aquí con la misma cuenta de Google que ya utilizas para YouTube Music dentro de YumaPlayer antes de generar un token PO.</string>
+    <string name="po_token_account_notice_body">Inicia sesión aquí con la misma cuenta de Google que ya utilizas para YouTube Music dentro de Yuma antes de generar un token PO.</string>
     <string name="po_token_account_notice_same_account">Si esta WebView utiliza una cuenta diferente, el token generado no funcionará correctamente.</string>
     <string name="po_token_account_notice_mismatch">Utiliza la cuenta correspondiente, completa el proceso de inicio de sesión y, a continuación, abre youtube.com/account y genera el token desde esa página.</string>
     <string name="sort_order_ascending">Ascendente</string>
@@ -708,7 +708,7 @@
     <string name="later">Más tarde</string>
     <string name="widget_pause">Pausar</string>
     <string name="widget_previous">Previo</string>
-    <string name="widget_tap_to_open">Toca para abrir YumaPlayer</string>
+    <string name="widget_tap_to_open">Toca para abrir Yuma</string>
     <string name="album_backdrop">Desenfoque de fondo</string>
     <string name="album_backdrop_desc">Mostrar la portada del álbum como fondo desenfocado en el reproductor</string>
     <string name="backdrop_blur_amount">Intensidad del desenfoque del fondo</string>
@@ -806,12 +806,12 @@
     <string name="display">Pantalla</string>
     <string name="romanization">Alfabeto latino</string>
     <string name="account_integrations_summary">Discord, Last.fm, Libre.fm, ListenBrainz</string>
-    <string name="discord_login_description">Conecta tu cuenta de Discord mediante OAuth para que YumaPlayer pueda publicar información de presencia enriquecida.</string>
+    <string name="discord_login_description">Conecta tu cuenta de Discord mediante OAuth para que Yuma pueda publicar información de presencia enriquecida.</string>
     <string name="discord_open_authorization">Conéctate a Discord</string>
     <string name="discord_waiting_for_authorization">Esperando la autorización de Discord...</string>
     <string name="discord_authorization_success">Cuenta de Discord conectada</string>
     <string name="discord_authorization_failed">Falló la autenticación en Discord</string>
-    <string name="discord_account_ready">YumaPlayer está listo para publicar tu Rich Presence (estado) de tu sesión de escucha.</string>
+    <string name="discord_account_ready">Yuma está listo para publicar tu Rich Presence (estado) de tu sesión de escucha.</string>
     <string name="discord_connection_settings">Conexión</string>
     <string name="discord_activity_content">Actividad</string>
     <string name="discord_refresh_success">Se ha actualizado la presencia en Discord</string>
@@ -873,7 +873,7 @@
     </plurals>
     <string name="app_icon_community_notice">Los iconos de la comunidad los crean los usuarios y pueden cambiar con el tiempo.</string>
     <string name="app_icon_identifier">ID %1$s</string>
-    <string name="app_icon_builtin_description">Icono original de YumaPlayer</string>
+    <string name="app_icon_builtin_description">Icono original de Yuma</string>
     <string name="app_icon_community">Icono de la comunidad</string>
     <string name="app_icon_builtin">Integrado en</string>
     <string name="app_icon_available">Iconos disponibles</string>
@@ -924,7 +924,7 @@
     <string name="playback_error_cause">Causa</string>
     <string name="cast">Transmitir</string>
     <string name="cast_devices">Dispositivos de transmisión</string>
-    <string name="cast_sheet_subtitle">Elige dónde se reproduce la música de YumaPlayer</string>
+    <string name="cast_sheet_subtitle">Elige dónde se reproduce la música de Yuma</string>
     <string name="cast_available_devices">Dispositivos disponibles</string>
     <string name="cast_searching_devices">Buscando dispositivos</string>
     <string name="cast_no_devices">No se han encontrado dispositivos de transmisión</string>
@@ -1025,7 +1025,7 @@
     <string name="export">Exportar</string>
     <string name="channel_canary">Canary</string>
     <string name="channel_canary_soon">Canary (próximamente)</string>
-    <string name="updates_channel_warning_intro">YumaPlayer ofrece dos canales de descarga para las versiones:</string>
+    <string name="updates_channel_warning_intro">Yuma ofrece dos canales de descarga para las versiones:</string>
     <string name="updates_channel_warning_stable_title">Versiones estables</string>
     <string name="updates_channel_warning_stable_source">Distribuidas a través de las versiones oficiales de GitHub.</string>
     <string name="updates_channel_warning_stable_desc">Estas versiones se han probado y se recomiendan para la mayoría de los usuarios.</string>
@@ -1045,14 +1045,14 @@
     <string name="onboarding_customization_title">Personalízalo a tu gusto</string>
     <string name="onboarding_customization_subtitle">Elige el tema, el fondo y la fuente principal de música.</string>
     <string name="onboarding_community_title">Mantente conectado</string>
-    <string name="onboarding_community_subtitle">Sigue el desarrollo, informa de errores o apoya a YumaPlayer.</string>
+    <string name="onboarding_community_subtitle">Sigue el desarrollo, informa de errores o apoya a Yuma.</string>
     <string name="onboarding_finish">Empezar a escuchar</string>
     <string name="onboarding_lets_go">¡Vamos allá!</string>
     <string name="onboarding_gms_variant">Edición con GMS (Servicios de Google para móviles)</string>
     <string name="onboarding_foss_variant">Edición FOSS (Software libre y de código abierto)</string>
     <string name="onboarding_version_label">Versión %1$s</string>
     <string name="onboarding_empty_title">Configuración no disponible</string>
-    <string name="onboarding_empty_subtitle">Continuar a YumaPlayer.</string>
+    <string name="onboarding_empty_subtitle">Continuar a Yuma.</string>
     <string name="onboarding_error_generic">No se ha podido cargar la configuración</string>
     <string name="onboarding_permission_allowed_by_install">Permitido durante la instalación</string>
     <string name="onboarding_permission_unavailable">No disponible</string>
@@ -1096,11 +1096,11 @@
     <string name="onboarding_permission_network_title">Acceso a la red</string>
     <string name="onboarding_permission_network_desc">Reproduce música, carga las carátulas y consulta el contenido de la aplicación en línea.</string>
     <string name="onboarding_permission_playback_service_title">Reproducción en segundo plano</string>
-    <string name="onboarding_permission_playback_service_desc">Mantén la reproducción de música sin interrupciones cuando YumaPlayer esté en segundo plano.</string>
+    <string name="onboarding_permission_playback_service_desc">Mantén la reproducción de música sin interrupciones cuando Yuma esté en segundo plano.</string>
     <string name="onboarding_permission_audio_settings_title">Configuración de audio y vibración</string>
     <string name="onboarding_permission_audio_settings_desc">Ajusta el comportamiento del audio durante la reproducción y proporciona una respuesta táctil sutil.</string>
     <string name="onboarding_permission_app_installation_title">Instalación de la aplicación</string>
-    <string name="onboarding_permission_app_installation_desc">Instala las actualizaciones de YumaPlayer descargadas en formato APK.</string>
+    <string name="onboarding_permission_app_installation_desc">Instala las actualizaciones de Yuma descargadas en formato APK.</string>
     <string name="debug_restart">Reiniciar depuración</string>
     <string name="debug_close">Cerrar</string>
     <string name="together_invalid_server_url">Error de conexión: Dirección del servidor WebSocket no válida</string>

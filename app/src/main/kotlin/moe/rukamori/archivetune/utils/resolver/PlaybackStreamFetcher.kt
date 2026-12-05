@@ -213,7 +213,7 @@ object PlaybackStreamFetcher {
                         connectivityManager = connectivityManager,
                         preferredStreamClient = preferredStreamClient,
                         networkMetered = networkMetered,
-                        allowVisionOs = false,
+                        allowVisionOs = true,
                     )
 
                 if (attemptResult.isSuccess) return Result.success(attemptResult.getOrThrow())

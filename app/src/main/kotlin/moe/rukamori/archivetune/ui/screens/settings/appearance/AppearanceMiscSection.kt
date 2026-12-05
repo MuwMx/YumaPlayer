@@ -7,6 +7,8 @@
 package moe.rukamori.archivetune.ui.screens.settings
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.LibraryFilter
 import moe.rukamori.archivetune.constants.QuickPicksDisplayMode
+import moe.rukamori.archivetune.constants.ScreenOrientation
 import moe.rukamori.archivetune.ui.component.EnumListPreference
 import moe.rukamori.archivetune.ui.component.ListPreference
 import moe.rukamori.archivetune.ui.component.PreferenceGroup
@@ -43,6 +46,8 @@ fun AppearanceMiscSection(
         onSwipeToSongChange = actions.onSwipeToSongChange,
         marqueeEnabled = state.marqueeEnabled,
         onMarqueeEnabledChange = actions.onMarqueeEnabledChange,
+        screenOrientation = state.screenOrientation,
+        onScreenOrientationChange = actions.onScreenOrientationChange,
         modifier = modifier,
     )
 }
@@ -63,6 +68,8 @@ fun AppearanceMiscSection(
     onSwipeToSongChange: (Boolean) -> Unit,
     marqueeEnabled: Boolean,
     onMarqueeEnabledChange: (Boolean) -> Unit,
+    screenOrientation: ScreenOrientation = ScreenOrientation.AUTO,
+    onScreenOrientationChange: (ScreenOrientation) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     PreferenceGroup(
@@ -164,6 +171,22 @@ fun AppearanceMiscSection(
                 icon = { Icon(painterResource(R.drawable.text_fields), null, modifier = Modifier.size(24.dp)) },
                 checked = marqueeEnabled,
                 onCheckedChange = onMarqueeEnabledChange,
+            )
+        }
+
+        item {
+            EnumListPreference(
+                title = { Text(stringResource(R.string.screen_orientation)) },
+                icon = { Icon(Icons.Rounded.ScreenRotation, null, modifier = Modifier.size(24.dp)) },
+                selectedValue = screenOrientation,
+                onValueSelected = onScreenOrientationChange,
+                valueText = {
+                    when (it) {
+                        ScreenOrientation.AUTO -> stringResource(R.string.screen_orientation_auto)
+                        ScreenOrientation.PORTRAIT -> stringResource(R.string.screen_orientation_portrait)
+                        ScreenOrientation.LANDSCAPE -> stringResource(R.string.screen_orientation_landscape)
+                    }
+                },
             )
         }
     }

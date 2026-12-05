@@ -1,5 +1,6 @@
 package moe.rukamori.archivetune.ui.main
 
+import android.content.pm.ActivityInfo
 import android.os.Build
 import android.view.View
 import android.view.WindowManager
@@ -19,6 +20,8 @@ import moe.rukamori.archivetune.constants.AppLanguageKey
 import moe.rukamori.archivetune.constants.DisableScreenshotKey
 import moe.rukamori.archivetune.constants.OnboardingCompletedKey
 import moe.rukamori.archivetune.constants.SYSTEM_DEFAULT
+import moe.rukamori.archivetune.constants.ScreenOrientation
+import moe.rukamori.archivetune.constants.ScreenOrientationKey
 import moe.rukamori.archivetune.ui.component.splash.SplashSlots
 import moe.rukamori.archivetune.ui.component.splash.SplashVectorLoader
 import moe.rukamori.archivetune.utils.PreferenceStore
@@ -89,6 +92,25 @@ fun setupMainActivity(
                         )
                     } else {
                         activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    }
+                }
+            }
+    }
+
+    activity.lifecycleScope.launch(Dispatchers.IO) {
+        activity.dataStore.data
+            .map { it[ScreenOrientationKey] ?: ScreenOrientation.AUTO.name }
+            .distinctUntilChanged()
+            .collectLatest { orientation ->
+                val targetOrientation =
+                    when (orientation) {
+                        ScreenOrientation.PORTRAIT.name -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                        ScreenOrientation.LANDSCAPE.name -> ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                        else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                    }
+                withContext(Dispatchers.Main) {
+                    if (activity.requestedOrientation != targetOrientation) {
+                        activity.requestedOrientation = targetOrientation
                     }
                 }
             }

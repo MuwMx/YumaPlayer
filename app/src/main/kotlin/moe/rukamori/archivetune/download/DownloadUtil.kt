@@ -78,6 +78,7 @@ import moe.rukamori.archivetune.utils.isLowDataModeActive
 import moe.rukamori.archivetune.utils.retryWithoutPlaybackLoginContext
 import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
+import timber.log.Timber
 import java.io.IOException
 import java.time.LocalDateTime
 import java.util.concurrent.CompletableFuture
@@ -279,6 +280,7 @@ class DownloadUtil
                 downloadExecutor,
             ).apply {
                 maxParallelDownloads = DEFAULT_MAX_PARALLEL_DOWNLOADS
+                minRetryCount = DEFAULT_MIN_RETRY_COUNT
                 addListener(
                     object : DownloadManager.Listener {
                         override fun onInitialized(downloadManager: DownloadManager) {
@@ -303,6 +305,14 @@ class DownloadUtil
                                     batchCompletedIds.add(download.request.id)
                                 }
                             } else if (download.state == Download.STATE_FAILED) {
+                                Timber.tag(TAG).e(
+                                    finalException,
+                                    "Download failed: id=%s, failureReason=%d, bytesDownloaded=%d",
+                                    download.request.id,
+                                    download.failureReason,
+                                    download.bytesDownloaded,
+                                )
+                                invalidateCachedStreamUrls(download.request.id)
                                 completedDownloadIds.update { it - download.request.id }
                                 synchronized(batchLock) {
                                     batchCompletedIds.remove(download.request.id)
@@ -401,6 +411,12 @@ class DownloadUtil
             mediaId: String,
             requestedAudioQuality: AudioQuality,
         ): String = "$mediaId:${requestedAudioQuality.name}"
+
+        private fun invalidateCachedStreamUrls(mediaId: String) {
+            for (quality in AudioQuality.entries) {
+                songUrlCache.remove(buildSongUrlCacheKey(mediaId, quality))
+            }
+        }
 
         private fun persistPlaybackMetadata(
             mediaId: String,
@@ -604,12 +620,14 @@ class DownloadUtil
         }
 
         companion object {
+            private const val TAG = "DownloadUtil"
             private const val DEFAULT_MAX_PARALLEL_DOWNLOADS = 3
+            private const val DEFAULT_MIN_RETRY_COUNT = 5
             private const val MAX_IDLE_DOWNLOAD_CONNECTIONS = 12
             private const val MAX_DOWNLOAD_HTTP_REQUESTS = 24
             private const val DOWNLOAD_CONNECTION_KEEP_ALIVE_MINUTES = 5L
             private const val DOWNLOAD_WRITE_BUFFER_SIZE = 256 * 1024
-            private const val DOWNLOAD_RESOLVE_TIMEOUT_SECONDS = 25L
+            private const val DOWNLOAD_RESOLVE_TIMEOUT_SECONDS = 60L
             private const val BATCH_SUMMARY_NOTIFICATION_ID = 2001
         }
     }

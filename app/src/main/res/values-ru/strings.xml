@@ -305,7 +305,7 @@
     <string name="contrast">Контраст</string>
     <string name="brightness">Яркость</string>
     <string name="custom_value">Пользовательское</string>
-    <string name="archivetune_canvas">YumaPlayer Canvas</string>
+    <string name="archivetune_canvas">Yuma Canvas</string>
     <string name="archivetune_canvas_desc">Анимировать обложку альбома при воспроизведении (С помощью BetterLyrics)</string>
     <string name="show_button1_description">Включить видимость кнопки 1 в Discord Rich Presence</string>
     <string name="show_button2_description">Включить видимость кнопки 2 в Discord Rich Presence</string>
@@ -591,9 +591,9 @@
     <string name="update_notification_channel_name">Обновления приложения</string>
     <string name="update_notification_channel_desc">Уведомления для новых обновлений приложения</string>
     <string name="update_notification_title">Доступно обновление</string>
-    <string name="update_notification_text">YumaPlayer %s теперь доступен</string>
+    <string name="update_notification_text">Yuma %s теперь доступен</string>
     <string name="download">Загрузить</string>
-    <string name="permissions_title">Разрешите YumaPlayer работать лучше</string>
+    <string name="permissions_title">Разрешите Yuma работать лучше</string>
     <string name="permissions_subtitle">Мы используем несколько разрешений чтобы надёжно воспроизводить и управлять вашей музыкой. Вы всегда можете изменить их в системных настройках.</string>
     <string name="permission_storage_title">Доступ к хранилищу</string>
     <string name="support_development_message">Если %1$s стал вашим основным плеером, подумайте о поддержке разработки. Вы можете поставить звёздочку на GitHub или сделать донат, чтобы помочь выходу новых функций. Спасибо за поддержку!</string>
@@ -603,7 +603,7 @@
     <string name="allow">Разрешить</string>
     <string name="you_might_like">Вам может понравиться</string>
     <string name="refresh_suggestions">Обновить предложения</string>
-    <string name="music_together">YumaPlayer Music Together</string>
+    <string name="music_together">Yuma Music Together</string>
     <string name="together_display_name">Отображаемое имя</string>
     <string name="together_display_name_placeholder">Ваше имя</string>
     <string name="together_port">Порт сессии</string>
@@ -655,10 +655,10 @@
     <string name="together_error_state">Ошибка</string>
     <string name="got_it">Ясно</string>
     <string name="together_dont_show_again">Не показывать снова</string>
-    <string name="together_welcome_title">Добро пожаловать в YumaPlayer Music Together</string>
+    <string name="together_welcome_title">Добро пожаловать в Yuma Music Together</string>
     <string name="together_welcome_body">Music Together позволяет нескольким устройствам делить сессию в реальном времени с синхронизированными очередью и воспроизведением.</string>
     <string name="together_welcome_host_title">Захостить сессию</string>
-    <string name="together_welcome_host_body">Нажмите Начать сессию, потом поделитесь ссылкой сессии. Держите YumaPlayer открытым в фоне во время хостинга.</string>
+    <string name="together_welcome_host_body">Нажмите Начать сессию, потом поделитесь ссылкой сессии. Держите Yuma открытым в фоне во время хостинга.</string>
     <string name="together_welcome_join_title">Присоединиться с другого устройства</string>
     <string name="together_welcome_join_body">Откройте ссылку с которой вами поделились, или введите код и нажмите Присоединиться. Ваши очередь и воспроизведение будут следовать хосту.</string>
     <string name="together_welcome_permissions_title">Разрешения и безопасность</string>
@@ -723,9 +723,9 @@
     <string name="blur_intensity">Сила размытия</string>
     <string name="blur_intensity_value">%1$d dp</string>
     <string name="playback_confirmation_required">Необходимо подтверждение воспроизведения</string>
-    <string name="playback_requires_youtube_music_confirmation">Подтвердите воспроизведение в YouTube Music, потом вернитесь в YumaPlayer.</string>
+    <string name="playback_requires_youtube_music_confirmation">Подтвердите воспроизведение в YouTube Music, потом вернитесь в Yuma.</string>
     <string name="playback_login_refresh_required">Обновить вход в YouTube Music</string>
-    <string name="playback_requires_youtube_music_login_refresh">Обновите ваш вход в YouTube Music, потом вернитесь в YumaPlayer.</string>
+    <string name="playback_requires_youtube_music_login_refresh">Обновите ваш вход в YouTube Music, потом вернитесь в Yuma.</string>
     <string name="internet">Интернет</string>
     <string name="internet_warning_title">Предупреждение об безопасности и использовании</string>
     <string name="internet_warning_doh">DNS через HTTPS работает только в том случае, если в вашей стране заблокирован YouTube. Если YouTube активно блокирует ваш регион, рассмотрите возможность использования прокси-сервера или VPN.</string>
@@ -770,7 +770,7 @@
     <string name="playlist_suggestion_source_content">Контент плейлиста</string>
     <string name="playlist_suggestion_source_both">Название плейлиста и контент</string>
     <string name="po_token_account_notice_title">Использовать тот же аккаунт</string>
-    <string name="po_token_account_notice_body">Войдите тут с тем же аккаунтом Google который вы использовали для входа в YouTube Music в YumaPlayer перед генерацией PO токена.</string>
+    <string name="po_token_account_notice_body">Войдите тут с тем же аккаунтом Google который вы использовали для входа в YouTube Music в Yuma перед генерацией PO токена.</string>
     <string name="po_token_account_notice_same_account">Если этот WebView использует другой аккаунт, сгенерированный токен не будет нормально работать.</string>
     <string name="po_token_account_notice_mismatch">Используйте подходящий аккаунт, завершите вход, потом откройте youtube.com/account и сгенерируйте токен с этой страницы.</string>
     <string name="album_backdrop">Размытие фона</string>
@@ -865,7 +865,7 @@
     <string name="hidden_playlists_description">Здесь появятся плейлисты, скрытые из библиотеки</string>
     <string name="lastfm_api_credentials">Учётные данные API</string>
     <string name="more_label">Ещё</string>
-    <string name="onboarding_permission_playback_service_desc">Надёжно воспроизводить музыку, когда YumaPlayer свёрнут.</string>
+    <string name="onboarding_permission_playback_service_desc">Надёжно воспроизводить музыку, когда Yuma свёрнут.</string>
     <string name="providers">Провайдеры</string>
     <string name="together_shuffle_on">Перемешивание вкл.</string>
     <string name="action_reset">СБРОС</string>
@@ -921,12 +921,12 @@
     <string name="show_inline_lyrics_desc">Показывать текущую строку текста над полосой перемотки</string>
     <string name="lastfm_api_credentials_default">Используются стандартные учётные данные</string>
     <string name="cast_route_picker_unavailable">Трансляция сейчас недоступна.</string>
-    <string name="discord_account_ready">YumaPlayer готов публиковать Rich Presence для вашей сессии прослушивания.</string>
+    <string name="discord_account_ready">Yuma готов публиковать Rich Presence для вашей сессии прослушивания.</string>
     <string name="lossless_integration">Lossless / FLAC</string>
     <string name="discord_connection_settings">Подключение</string>
     <string name="library_top_mixes_failed">Не удалось создать топ-миксы</string>
     <string name="channel_canary_soon">Canary (скоро)</string>
-    <string name="onboarding_permission_app_installation_desc">Устанавливать скачанные APK-обновления из YumaPlayer.</string>
+    <string name="onboarding_permission_app_installation_desc">Устанавливать скачанные APK-обновления из Yuma.</string>
     <string name="unpin_track">Открепить трек</string>
     <string name="update_download_telegram">Нажмите, чтобы скачать из Telegram</string>
     <string name="edit_lyrics_desc">Вручную изменить строки текста этого трека</string>
@@ -958,7 +958,7 @@
     <string name="together_activity_playback_paused">%1$s поставил воспроизведение на паузу</string>
     <string name="library_top_mixes_loading">Готовим ИИ-миксы…</string>
     <string name="cast_available_device_count">Найдено устройств: %1$d</string>
-    <string name="onboarding_empty_subtitle">Продолжить в YumaPlayer.</string>
+    <string name="onboarding_empty_subtitle">Продолжить в Yuma.</string>
     <string name="haptics">Вибрация</string>
     <string name="unsaved_account_dialog_no_thanks">Нет, спасибо</string>
     <string name="play_time">Время прослушивания</string>
@@ -969,7 +969,7 @@
     <string name="together_activity_song_skipped">%1$s переключил на %2$s</string>
     <string name="about_and_support">О приложении и поддержка</string>
     <string name="enable_unison_lyrics">Включить тексты Unison</string>
-    <string name="app_icon_builtin_description">Оригинальный значок YumaPlayer</string>
+    <string name="app_icon_builtin_description">Оригинальный значок Yuma</string>
     <string name="home_background_lava">Лава-лампа</string>
     <string name="font_preference_desc">Выберите источник шрифта приложения</string>
     <string name="custom_order">Свой порядок</string>
@@ -983,7 +983,7 @@
     <string name="lossless_flac_desc">Скачать .flac в полном качестве</string>
     <string name="theme_blur_desc">Текущая: Размытие\nПроизводительный эффект размытия.</string>
     <string name="interface_and_visuals">Интерфейс и оформление</string>
-    <string name="updates_channel_warning_intro">YumaPlayer предлагает два канала загрузки сборок:</string>
+    <string name="updates_channel_warning_intro">Yuma предлагает два канала загрузки сборок:</string>
     <string name="export">Экспорт</string>
     <string name="lyrics_error_loading">Ошибка загрузки текста</string>
     <string name="could_not_open_youtube_music">Не удалось открыть YouTube Music</string>
@@ -1010,7 +1010,7 @@
     <string name="your_collection">Ваша коллекция</string>
     <string name="tap_to_cancel">Нажмите, чтобы отменить</string>
     <string name="spotify_new_releases">Новые релизы</string>
-    <string name="discord_login_description">Подключите Discord через OAuth, чтобы YumaPlayer мог публиковать Rich Presence.</string>
+    <string name="discord_login_description">Подключите Discord через OAuth, чтобы Yuma мог публиковать Rich Presence.</string>
     <string name="player_settings">Настройки плеера</string>
     <string name="app_icon_change_failed">Не удалось сменить значок приложения</string>
     <string name="personal_label">Личное</string>
@@ -1144,7 +1144,7 @@
     <string name="ambient_glow">Фоновое свечение</string>
     <string name="live_background">Живой фон</string>
     <string name="live_background_desc">Мягкий переливающийся градиент обложки</string>
-    <string name="onboarding_community_subtitle">Следите за разработкой, сообщайте о проблемах или поддерживайте YumaPlayer.</string>
+    <string name="onboarding_community_subtitle">Следите за разработкой, сообщайте о проблемах или поддерживайте Yuma.</string>
     <string name="app_icon_default">По умолчанию</string>
     <string name="cast_no_devices_desc">Убедитесь, что устройство в той же сети Wi-Fi.</string>
     <string name="together_playback_empty">Ничего не воспроизводится</string>
@@ -1169,11 +1169,11 @@
     <string name="no_hidden_playlists">Скрытых плейлистов нет</string>
     <string name="together_activity_playback_state_changed">%1$s изменил состояние воспроизведения</string>
     <string name="prev">Пред.</string>
-    <string name="cast_sheet_subtitle">Выберите, где играет YumaPlayer</string>
+    <string name="cast_sheet_subtitle">Выберите, где играет Yuma</string>
     <string name="onboarding_permissions_subtitle">Выдайте только то, что хотите сейчас. Можно продолжить и разрешить позже.</string>
     <string name="memory_cache_toggle">Кеш в памяти</string>
     <string name="lyrics_search_plain_badge">Простой</string>
-    <string name="widget_tap_to_open">Нажмите, чтобы открыть YumaPlayer</string>
+    <string name="widget_tap_to_open">Нажмите, чтобы открыть Yuma</string>
     <string name="lyrics_auto_download_desc">Автоматически искать и кешировать текст при запуске нового трека.</string>
     <string name="widget_listening_time_hours_minutes">%1$d ч %2$d мин</string>
     <string name="good_morning">Доброе утро</string>
@@ -1639,7 +1639,7 @@
     <string name="automix_title">Автомикс</string>
     <string name="automix_description">Адаптивные переходы с нормализацией темпа</string>
     <string name="about_position_mo_agamy">Базовая структура | Metrolist</string>
-    <string name="about_position_zion_huang">Создатель InnerTune · Основатель проектов Metrolist, YumaPlayer и других форков</string>
+    <string name="about_position_zion_huang">Создатель InnerTune · Основатель проектов Metrolist, Yuma и других форков</string>
     <string name="about_content_desc_github">GitHub</string>
     <string name="about_content_desc_website">Веб-сайт</string>
     <string name="about_content_desc_discord">Discord</string>
@@ -1697,7 +1697,7 @@
     <string name="audiopass_joined">%1$s · %2$s</string>
     <string name="audiopass_status_label">статус</string>
     <string name="audiopass_status_connected">Подключено</string>
-    <string name="audiopass_status_driven">Управляется YumaPlayer</string>
+    <string name="audiopass_status_driven">Управляется Yuma</string>
     <string name="audiopass_status_bluetooth">Bluetooth</string>
     <string name="audiopass_status_wired">Наушники</string>
     <string name="audiopass_status_none">Не подключено</string>
@@ -1742,7 +1742,7 @@
     <string name="audiopass_bt_open_developer">Открыть параметры разработчика</string>
     <string name="audiopass_bt_developer_off">Сначала включите параметры разработчика: нажмите номер сборки 7 раз в сведениях о телефоне.</string>
     <string name="audiopass_bt_permission">Показать кодек</string>
-    <string name="audiopass_bt_permission_hint">YumaPlayer требуется разрешение на доступ к устройствам поблизости, чтобы определить кодек наушников.</string>
+    <string name="audiopass_bt_permission_hint">Yuma требуется разрешение на доступ к устройствам поблизости, чтобы определить кодек наушников.</string>
     <string name="audiopass_bt_unknown_hint">Телефон сообщает кодек при его изменении.</string>
     <string name="audiopass_options">Параметры</string>
     <string name="audiopass_prefer_usb">Использовать ЦАП при подключении</string>
@@ -1758,11 +1758,11 @@
     <string name="audiopass_mode_bit_perfect">Bit-perfect</string>
     <string name="audiopass_mode_bit_perfect_desc">Android передает каждый lossless-трек на ЦАП без изменений.</string>
     <string name="audiopass_mode_direct_usb">Direct USB</string>
-    <string name="audiopass_mode_direct_usb_desc">YumaPlayer сам управляет ЦАП на любом Android и регулирует громкость на ЦАП. Требуется доступ к USB.</string>
+    <string name="audiopass_mode_direct_usb_desc">Yuma сам управляет ЦАП на любом Android и регулирует громкость на ЦАП. Требуется доступ к USB.</string>
     <string name="audiopass_mode_exclusive_usb">Exclusive USB</string>
-    <string name="audiopass_mode_exclusive_usb_desc">ЦАП открывается эксклюзивно для YumaPlayer на частоте трека. Поддерживается не всеми телефонами.</string>
+    <string name="audiopass_mode_exclusive_usb_desc">ЦАП открывается эксклюзивно для Yuma на частоте трека. Поддерживается не всеми телефонами.</string>
     <string name="audiopass_mode_exclusive_dac">Встроенный ЦАП</string>
-    <string name="audiopass_mode_exclusive_dac_desc">Для плееров со встроенным ЦАП: разъем наушников открывается эксклюзивно для YumaPlayer.</string>
+    <string name="audiopass_mode_exclusive_dac_desc">Для плееров со встроенным ЦАП: разъем наушников открывается эксклюзивно для Yuma.</string>
     <string name="audiopass_mode_needs">Требуется Android %1$s</string>
     <string name="audiopass_blockers_title">Bit-perfect ожидает отключения функций</string>
     <string name="audiopass_blockers_clear_title">Ничто не мешает</string>
@@ -1777,13 +1777,13 @@
     <string name="audiopass_blocker_lossy">Сжатые треки (YouTube) всегда воспроизводятся обычным способом.</string>
     <string name="audiopass_now_bitperfect">Bit-perfect вывод на %1$s · %2$s кГц · %3$s бит</string>
     <string name="audiopass_now_untouched">Без изменений на %1$s · %2$s кГц · %3$s бит. Сам трек был сжат до воспроизведения.</string>
-    <string name="audiopass_now_inexact">Передается на %1$s без изменений, но сэмплы трека были округлены до получения YumaPlayer.</string>
+    <string name="audiopass_now_inexact">Передается на %1$s без изменений, но сэмплы трека были округлены до получения Yuma.</string>
     <string name="audiopass_now_waiting">Готово. Следующий поддерживаемый трек пойдет напрямую на ЦАП.</string>
     <string name="audiopass_now_fell">Трек %1$s кГц %2$s бит не смог открыть ЦАП в этом режиме и воспроизводится через микшер.</string>
     <string name="audiopass_usb_title">Direct USB</string>
     <string name="audiopass_usb_permission">Разрешить доступ к USB</string>
     <string name="audiopass_usb_permission_hint">Android запрашивает разрешение при каждом подключении ЦАП. Пока оно не дано, треки играют через микшер.</string>
-    <string name="audiopass_usb_no_dac">Подключите USB-ЦАП, и YumaPlayer начнет работу с ним.</string>
+    <string name="audiopass_usb_no_dac">Подключите USB-ЦАП, и Yuma начнет работу с ним.</string>
     <string name="audiopass_fixed_volume">ЦАП без собственной регулировки громкости</string>
     <string name="audiopass_fixed_volume_desc">Воспроизведение на полной шкале, громкость меняется только ручкой на ЦАП. Осторожно с чувствительными наушниками.</string>
     <string name="audiopass_dac_volume">Громкость ЦАП</string>
@@ -1901,4 +1901,8 @@
     <string name="download_batch_open">Открыть</string>
     <string name="download_batch_cancel">Отмена</string>
     <string name="download_batch_dismiss">Закрыть</string>
+    <string name="screen_orientation">Ориентация экрана</string>
+    <string name="screen_orientation_auto">Авто</string>
+    <string name="screen_orientation_portrait">Портретная</string>
+    <string name="screen_orientation_landscape">Альбомная</string>
 </resources>

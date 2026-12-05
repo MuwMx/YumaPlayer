@@ -10,6 +10,7 @@ import androidx.compose.runtime.Immutable
 import moe.rukamori.archivetune.constants.AppFontPreference
 import moe.rukamori.archivetune.constants.LibraryFilter
 import moe.rukamori.archivetune.constants.QuickPicksDisplayMode
+import moe.rukamori.archivetune.constants.ScreenOrientation
 import moe.rukamori.archivetune.constants.SplashShapePreference
 
 internal object AppearanceContract {
@@ -57,6 +58,7 @@ data class AppearanceSettingsUiState(
     val showTagsInLibrary: Boolean = true,
     val swipeToSong: Boolean = false,
     val marqueeEnabled: Boolean = true,
+    val screenOrientation: ScreenOrientation = ScreenOrientation.AUTO,
 )
 
 typealias AppearanceUiState = AppearanceSettingsUiState
@@ -83,6 +85,7 @@ data class AppearanceSettingsUiActions(
     val onShowTagsInLibraryChange: (Boolean) -> Unit = {},
     val onSwipeToSongChange: (Boolean) -> Unit = {},
     val onMarqueeEnabledChange: (Boolean) -> Unit = {},
+    val onScreenOrientationChange: (ScreenOrientation) -> Unit = {},
 )
 
 typealias AppearanceUiActions = AppearanceSettingsUiActions

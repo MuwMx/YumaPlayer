@@ -8,10 +8,13 @@ package moe.rukamori.archivetune.spotify
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -72,6 +75,7 @@ object SpotifyPlaceholders {
     private const val RESOLVE_TIMEOUT_MS = 15_000L
     private const val UNMATCHED_TTL_MS = 10 * 60 * 1000L
 
+    private val resolveScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val metadataById = ConcurrentHashMap<String, MediaMetadata>()
 
     private val inFlight =
@@ -138,14 +142,20 @@ object SpotifyPlaceholders {
             }
             val owner = CompletableDeferred<MediaMetadata?>()
             if (owners.putIfAbsent(placeholderId, owner) != null) continue
-            return try {
-                withContext(Dispatchers.IO) { resolveUncached(placeholderId, database, priority) }
-                    .also { owner.complete(it) }
-            } catch (e: Throwable) {
-                owner.completeExceptionally(e)
-                throw e
-            } finally {
-                owners.remove(placeholderId, owner)
+            resolveScope.launch {
+                try {
+                    owner.complete(resolveUncached(placeholderId, database, priority))
+                } catch (e: Throwable) {
+                    owner.completeExceptionally(e)
+                } finally {
+                    owners.remove(placeholderId, owner)
+                }
+            }
+            try {
+                return owner.await()
+            } catch (_: CancellationException) {
+                currentCoroutineContext().ensureActive()
+                continue
             }
         }
     }
