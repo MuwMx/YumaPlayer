@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.valentinilk.shimmer.LocalShimmerTheme
 import moe.rukamori.archivetune.LocalAnimationsDisabled
+import moe.rukamori.archivetune.LocalBlurDisabled
 import moe.rukamori.archivetune.LocalMarqueeEnabled
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.constants.HomeBackgroundStyle
@@ -116,10 +117,13 @@ fun ScaffoldShell(
             derivedStateOf { playerExpansionFraction() > 0.001f }
         }
 
+        val scaffoldHazeState = rememberScaffoldHazeState(blurNavBar = appState.blurNavBar)
+
         CompositionLocalProvider(
             LocalYumaHaptics provides appState.yumaHaptics,
             LocalHapticFeedback provides appState.customHaptic,
             LocalAnimationsDisabled provides disableAnimations,
+            LocalBlurDisabled provides (scaffoldHazeState.effectiveHazeState == null),
             LocalMarqueeEnabled provides marqueeEnabled,
             LocalHomeBackgroundStyle provides HomeBackgroundSettings(homeBackgroundStyle, homeBackgroundParallaxEnabled, homeBackgroundParallaxStrength, homeBackgroundBrightness),
             LocalDatabase provides database,
@@ -156,7 +160,6 @@ fun ScaffoldShell(
                             }
                         },
                 ) {
-                    val scaffoldHazeState = rememberScaffoldHazeState(blurNavBar = appState.blurNavBar)
                     val barScrollVisibility = rememberBarScrollVisibility()
 
                     ScaffoldNavigationRailChrome(

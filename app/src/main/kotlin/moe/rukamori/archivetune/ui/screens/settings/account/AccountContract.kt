@@ -118,6 +118,7 @@ data class AccountSettingsUiActions(
     val onUseSpotifyHomeChange: (Boolean) -> Unit = {},
     val onSpotifySyncLikesChange: (Boolean) -> Unit = {},
     val onHideYtmLikedSongsChange: (Boolean) -> Unit = {},
+    val onNavigateSpotifyTransfer: () -> Unit = {},
     val onNavigateIntegration: () -> Unit = {},
     val onNavigateMusicTogether: () -> Unit = {},
     val onNavigateHiddenPlaylists: () -> Unit = {},

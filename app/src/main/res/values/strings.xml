@@ -2399,4 +2399,39 @@
     <string name="screen_orientation_auto">Auto</string>
     <string name="screen_orientation_portrait">Portrait</string>
     <string name="screen_orientation_landscape">Landscape</string>
+
+    <!-- Spotify Transfer -->
+    <string name="spotify_transfer_title">Transfer from Spotify</string>
+    <string name="spotify_transfer_desc">Import playlists or Liked Songs to YouTube Music</string>
+    <string name="spotify_transfer_link_title">Paste playlist link</string>
+    <string name="spotify_transfer_link_hint">Public Spotify playlist URL or ID</string>
+    <string name="spotify_transfer_link_placeholder">https://open.spotify.com/playlist/…</string>
+    <string name="spotify_transfer_start">Start transfer</string>
+    <string name="spotify_transfer_your_library">Your Spotify library</string>
+    <string name="spotify_transfer_tracks_count">%1$d tracks</string>
+    <string name="spotify_transfer_loading_tracks">Loading tracks from Spotify…</string>
+    <string name="spotify_transfer_matching">Matching tracks…</string>
+    <string name="spotify_transfer_progress">%1$d / %2$d</string>
+    <string name="spotify_transfer_matched">Matched</string>
+    <string name="spotify_transfer_needs_look">Needs a look</string>
+    <string name="spotify_transfer_not_found">Not found</string>
+    <string name="spotify_transfer_duplicates">Duplicates</string>
+    <string name="spotify_transfer_skipped">Skipped</string>
+    <string name="spotify_transfer_added">Added</string>
+    <string name="spotify_transfer_review_title">Check tracks</string>
+    <string name="spotify_transfer_review_subtitle">Tap a track to pick a match or skip it</string>
+    <string name="spotify_transfer_filter_all">All (%1$d)</string>
+    <string name="spotify_transfer_filter_needs_look">Needs a look (%1$d)</string>
+    <string name="spotify_transfer_filter_not_found">Not found (%1$d)</string>
+    <string name="spotify_transfer_filter_skipped">Skipped (%1$d)</string>
+    <string name="spotify_transfer_create_playlist">Create playlist</string>
+    <string name="spotify_transfer_search_ytm">Search YouTube Music</string>
+    <string name="spotify_transfer_skip_track">Skip</string>
+    <string name="spotify_transfer_candidates">Candidates</string>
+    <string name="spotify_transfer_no_candidates">No candidates found. Try a custom search.</string>
+    <string name="spotify_transfer_video_tag">Video</string>
+    <string name="spotify_transfer_saving">Creating playlist…</string>
+    <string name="spotify_transfer_complete_title">Playlist created</string>
+    <string name="spotify_transfer_open_playlist">Open playlist</string>
+    <string name="spotify_transfer_another">Transfer another</string>
 </resources>

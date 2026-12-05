@@ -59,6 +59,7 @@ import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
 import kotlinx.coroutines.flow.distinctUntilChanged
 import moe.rukamori.archivetune.LocalAnimationsDisabled
+import moe.rukamori.archivetune.LocalBlurDisabled
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.ui.haptics.LocalYumaHaptics
 import moe.rukamori.archivetune.ui.settings.SettingsAnimations
@@ -224,6 +225,7 @@ private fun HideOnScrollFabButton(
     onClick: () -> Unit,
 ) {
     val haptics = LocalYumaHaptics.current
+    val effectiveHazeState = if (LocalBlurDisabled.current) null else hazeState
     val fabShape = CircleShape
     val containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer
     val contentColor = if (pureBlack) Color.White else MaterialTheme.colorScheme.onSurface
@@ -253,9 +255,9 @@ private fun HideOnScrollFabButton(
                 )
                 .clip(fabShape)
                 .then(
-                    if (hazeState != null) {
+                    if (effectiveHazeState != null) {
                         Modifier.hazeBlur(
-                            input = HazeInput.Sources(hazeState),
+                            input = HazeInput.Sources(effectiveHazeState),
                             style = hazeStyle,
                             performanceMode = HazePerformanceMode.Fixed(SettingsDimensions.HazeQualityFraction),
                         )

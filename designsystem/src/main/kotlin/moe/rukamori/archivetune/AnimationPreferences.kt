@@ -10,3 +10,4 @@ import androidx.compose.runtime.compositionLocalOf
 
 val LocalAnimationsDisabled = compositionLocalOf { false }
 val LocalMarqueeEnabled = compositionLocalOf { true }
+val LocalBlurDisabled = compositionLocalOf { false }

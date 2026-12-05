@@ -662,6 +662,7 @@ fun DiscordSettings(navController: NavController) {
                     button2UrlSource = button2UrlSource,
                     button2CustomUrl = button2CustomUrl,
                     isPlaying = playerConnection.player.isPlaying,
+                    modifier = Modifier.padding(horizontal = SettingsDimensions.ScreenHorizontalPadding),
                 )
             }
         }
@@ -969,6 +970,7 @@ fun RichPresence(
     button2UrlSource: String = "custom",
     button2CustomUrl: String = "https://github.com/MuwMx/YumaPlayer",
     isPlaying: Boolean = false,
+    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val appName = stringResource(R.string.app_name)
@@ -1043,6 +1045,7 @@ fun RichPresence(
     val activityTypeLabel = discordActivityTypeLabel(activityType)
 
     PreferenceEntry(
+        modifier = modifier,
         title = {
             Text(
                 text = stringResource(R.string.preview),

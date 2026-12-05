@@ -159,6 +159,7 @@ fun AccountSettings(
             },
             onSpotifySyncLikesChange = session.onSpotifySyncLikesChange,
             onHideYtmLikedSongsChange = session.onHideYtmLikedSongsChange,
+            onNavigateSpotifyTransfer = { navController.navigate("settings/spotify/transfer") },
             onNavigateIntegration = { navController.navigate("settings/integration") },
             onNavigateMusicTogether = { navController.navigate("settings/music_together") },
             onNavigateHiddenPlaylists = { navController.navigate("settings/hidden_playlists") },

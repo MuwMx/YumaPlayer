@@ -49,6 +49,7 @@ import moe.rukamori.archivetune.ui.screens.settings.PoTokenScreen
 import moe.rukamori.archivetune.ui.screens.settings.PrivacySettings
 import moe.rukamori.archivetune.ui.screens.settings.StorageSettings
 import moe.rukamori.archivetune.ui.screens.settings.ThemeCreatorScreen
+import moe.rukamori.archivetune.ui.screens.settings.spotify.transfer.SpotifyTransferScreen
 import moe.rukamori.archivetune.ui.state.UpdateState
 
 internal fun NavGraphBuilder.settingsNavigationRoutes(
@@ -126,6 +127,9 @@ internal fun NavGraphBuilder.settingsNavigationRoutes(
     }
     composable("settings/integration") {
         IntegrationScreen(navController)
+    }
+    composable("settings/spotify/transfer") {
+        SpotifyTransferScreen(navController)
     }
     composable("settings/ai_integration") {
         AiIntegrationSettings(navController)

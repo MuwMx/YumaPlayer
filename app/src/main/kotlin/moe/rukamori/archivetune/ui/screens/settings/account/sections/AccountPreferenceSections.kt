@@ -94,6 +94,7 @@ internal fun AccountIntegrationSection(
     onUseSpotifyHomeChange: (Boolean) -> Unit,
     onSpotifySyncLikesChange: (Boolean) -> Unit,
     onHideYtmLikedSongsChange: (Boolean) -> Unit,
+    onNavigateSpotifyTransfer: () -> Unit,
     onNavigateIntegration: () -> Unit,
     onNavigateMusicTogether: () -> Unit,
 ) {
@@ -156,6 +157,16 @@ internal fun AccountIntegrationSection(
                     onCheckedChange = onHideYtmLikedSongsChange,
                 )
             }
+        }
+
+        item {
+            PreferenceEntry(
+                icon = { Icon(painterResource(R.drawable.playlist_import), null) },
+                title = { Text(stringResource(R.string.spotify_transfer_title)) },
+                description = stringResource(R.string.spotify_transfer_desc),
+                onClick = onNavigateSpotifyTransfer,
+                showChevron = true,
+            )
         }
 
         item {

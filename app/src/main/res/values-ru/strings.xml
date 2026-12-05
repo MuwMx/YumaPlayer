@@ -1905,4 +1905,39 @@
     <string name="screen_orientation_auto">Авто</string>
     <string name="screen_orientation_portrait">Портретная</string>
     <string name="screen_orientation_landscape">Альбомная</string>
+
+    <!-- Spotify Transfer -->
+    <string name="spotify_transfer_title">Перенос из Spotify</string>
+    <string name="spotify_transfer_desc">Импорт плейлистов и любимых треков в YouTube Music</string>
+    <string name="spotify_transfer_link_title">Вставить ссылку на плейлист</string>
+    <string name="spotify_transfer_link_hint">Публичная ссылка или ID плейлиста Spotify</string>
+    <string name="spotify_transfer_link_placeholder">https://open.spotify.com/playlist/…</string>
+    <string name="spotify_transfer_start">Начать перенос</string>
+    <string name="spotify_transfer_your_library">Ваша медиатека Spotify</string>
+    <string name="spotify_transfer_tracks_count">%1$d треков</string>
+    <string name="spotify_transfer_loading_tracks">Загрузка треков из Spotify…</string>
+    <string name="spotify_transfer_matching">Поиск совпадений…</string>
+    <string name="spotify_transfer_progress">%1$d / %2$d</string>
+    <string name="spotify_transfer_matched">Найдено</string>
+    <string name="spotify_transfer_needs_look">Проверить</string>
+    <string name="spotify_transfer_not_found">Не найдено</string>
+    <string name="spotify_transfer_duplicates">Дубликаты</string>
+    <string name="spotify_transfer_skipped">Пропущено</string>
+    <string name="spotify_transfer_added">Добавлено</string>
+    <string name="spotify_transfer_review_title">Проверка треков</string>
+    <string name="spotify_transfer_review_subtitle">Нажмите на трек, чтобы выбрать вариант или пропустить</string>
+    <string name="spotify_transfer_filter_all">Все (%1$d)</string>
+    <string name="spotify_transfer_filter_needs_look">Проверить (%1$d)</string>
+    <string name="spotify_transfer_filter_not_found">Не найдено (%1$d)</string>
+    <string name="spotify_transfer_filter_skipped">Пропущено (%1$d)</string>
+    <string name="spotify_transfer_create_playlist">Создать плейлист</string>
+    <string name="spotify_transfer_search_ytm">Поиск в YouTube Music</string>
+    <string name="spotify_transfer_skip_track">Пропустить</string>
+    <string name="spotify_transfer_candidates">Варианты</string>
+    <string name="spotify_transfer_no_candidates">Варианты не найдены. Попробуйте ручной поиск.</string>
+    <string name="spotify_transfer_video_tag">Видео</string>
+    <string name="spotify_transfer_saving">Создание плейлиста…</string>
+    <string name="spotify_transfer_complete_title">Плейлист создан</string>
+    <string name="spotify_transfer_open_playlist">Открыть плейлист</string>
+    <string name="spotify_transfer_another">Перенести ещё</string>
 </resources>

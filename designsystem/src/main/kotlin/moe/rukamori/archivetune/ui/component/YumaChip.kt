@@ -87,7 +87,7 @@ fun YumaChip(
     Row(
         modifier = containerModifier.padding(horizontal = SettingsDimensions.YumaChipPaddingH),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.YumaChipIconSpacing),
+        horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.YumaChipIconSpacing, Alignment.CenterHorizontally),
     ) {
         if (leadingIcon != null) {
             CompositionLocalProvider(LocalContentColor provides contentColor) {
