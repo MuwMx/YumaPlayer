@@ -1,8 +1,11 @@
 package moe.rukamori.archivetune
 
+import android.app.UiModeManager
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -173,6 +176,27 @@ fun YumaApp(
         val preferences = activity.dataStore.data.first()
         if (preferences[FontPreferenceKey] == null) {
             activity.dataStore.edit { it[FontPreferenceKey] = AppFontPreference.SYSTEM.name }
+        }
+    }
+
+    LaunchedEffect(isReady, darkTheme) {
+        if (!isReady) return@LaunchedEffect
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            activity.getSystemService(UiModeManager::class.java)?.setApplicationNightMode(
+                when (darkTheme) {
+                    DarkMode.ON -> UiModeManager.MODE_NIGHT_YES
+                    DarkMode.OFF -> UiModeManager.MODE_NIGHT_NO
+                    DarkMode.AUTO -> UiModeManager.MODE_NIGHT_AUTO
+                },
+            )
+        } else {
+            AppCompatDelegate.setDefaultNightMode(
+                when (darkTheme) {
+                    DarkMode.ON -> AppCompatDelegate.MODE_NIGHT_YES
+                    DarkMode.OFF -> AppCompatDelegate.MODE_NIGHT_NO
+                    DarkMode.AUTO -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                },
+            )
         }
     }
 
