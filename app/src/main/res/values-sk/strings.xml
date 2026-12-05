@@ -128,11 +128,11 @@
     <string name="update_button">Aktualizácia</string>
     <string name="add">Pridať</string>
     <string name="add_to_playlist">Pridať do playlistu</string>
-    <string name="add_to_n_playlists">Pridať do%1$d</string>
+    <string name="add_to_n_playlists">Pridať do %1$d</string>
     <string name="no_playlists_yet">Zatiaľ žiadne playlisty</string>
     <string name="pin_to_speed_dial">Pripnúť na rýchlu voľbu</string>
     <string name="remove_from_speed_dial">Odstrániť z rýchlej voľby</string>
-    <string name="view_artist">Zobraziť umelca</string>
+    <string name="view_artist">Zobraziť Interpreta</string>
     <string name="view_album">Zobraziť album</string>
     <string name="view_all">Zobraziť všetko</string>
     <string name="more">Viac</string>
@@ -545,4 +545,9 @@
     <string name="presence_manager_stopped">Správca prítomnosti: pozastavený</string>
     <string name="subscribed_only">Iba pre odberateľov</string>
     <string name="recently_played_artists">Nedávno prehrávaní interpreti</string>
+    <string name="sort_by_custom">Vlastné poradie</string>
+    <string name="news">Novinky od vývojárov</string>
+    <string name="news_tooltip_body">Máte neprečítané oznámenia od vývojárov.</string>
+    <string name="sort_by_last_updated">Dátum aktualizácie</string>
+    <string name="together_activity_queue_updated">%1$s zmenil frontu</string>
 </resources>
