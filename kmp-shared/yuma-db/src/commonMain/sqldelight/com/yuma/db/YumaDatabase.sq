@@ -1,0 +1,179 @@
+-- Yuma Database Schema (SQLDelight)
+-- Cross-platform SQLite schema for tracks, albums, artists, playlists, downloads
+
+CREATE TABLE tracks (
+    id TEXT NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    artist TEXT NOT NULL,
+    album TEXT NOT NULL,
+    duration_sec INTEGER NOT NULL,
+    isrc TEXT,
+    cover_url TEXT,
+    quality INTEGER NOT NULL DEFAULT 2, -- AudioQuality enum ordinal
+    format INTEGER NOT NULL DEFAULT 0,  -- AudioFormat enum ordinal
+    bit_depth INTEGER NOT NULL DEFAULT 16,
+    sample_rate_hz INTEGER NOT NULL DEFAULT 44100,
+    bitrate_kbps INTEGER NOT NULL DEFAULT 320,
+    tidal_id TEXT,
+    spotify_id TEXT,
+    youtube_id TEXT,
+    source_service INTEGER NOT NULL DEFAULT 0, -- SourceService enum ordinal
+    date_added INTEGER NOT NULL, -- LocalDateTime epoch millis
+    date_download INTEGER,
+    local_path TEXT,
+    lyrics TEXT,
+    replay_gain_db REAL NOT NULL DEFAULT -6.5,
+    bpm INTEGER NOT NULL DEFAULT 120,
+    genre TEXT,
+    year INTEGER,
+    credits_producer TEXT,
+    credits_composer TEXT,
+    credits_label TEXT,
+    credits_mastering TEXT,
+    credits_isrc TEXT
+);
+
+CREATE INDEX idx_tracks_artist ON tracks(artist);
+CREATE INDEX idx_tracks_album ON tracks(album);
+CREATE INDEX idx_tracks_tidal_id ON tracks(tidal_id);
+CREATE INDEX idx_tracks_spotify_id ON tracks(spotify_id);
+CREATE INDEX idx_tracks_source ON tracks(source_service);
+CREATE INDEX idx_tracks_downloaded ON tracks(local_path) WHERE local_path IS NOT NULL;
+
+CREATE TABLE albums (
+    id TEXT NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    artist TEXT NOT NULL,
+    artist_id TEXT,
+    cover_url TEXT,
+    release_date INTEGER,
+    total_tracks INTEGER NOT NULL DEFAULT 0,
+    duration_sec INTEGER NOT NULL DEFAULT 0,
+    genre TEXT,
+    label TEXT,
+    year INTEGER,
+    source_service INTEGER NOT NULL DEFAULT 0,
+    external_ids TEXT -- JSON map
+);
+
+CREATE INDEX idx_albums_artist ON albums(artist);
+CREATE INDEX idx_albums_source ON albums(source_service);
+
+CREATE TABLE artists (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    cover_url TEXT,
+    bio TEXT,
+    genres TEXT, -- JSON array
+    total_tracks INTEGER NOT NULL DEFAULT 0,
+    total_albums INTEGER NOT NULL DEFAULT 0,
+    source_service INTEGER NOT NULL DEFAULT 0,
+    external_ids TEXT, -- JSON map
+);
+
+CREATE INDEX idx_artists_name ON artists(name);
+CREATE INDEX idx_artists_source ON artists(source_service);
+
+CREATE TABLE playlists (
+    id TEXT NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    description TEXT,
+    cover_url TEXT,
+    owner TEXT,
+    owner_id TEXT,
+    is_public INTEGER NOT NULL DEFAULT 1,
+    is_collaborative INTEGER NOT NULL DEFAULT 0,
+    total_tracks INTEGER NOT NULL DEFAULT 0,
+    duration_sec INTEGER NOT NULL DEFAULT 0,
+    source_service INTEGER NOT NULL DEFAULT 0,
+    external_ids TEXT, -- JSON map
+    date_created INTEGER NOT NULL,
+    date_modified INTEGER NOT NULL
+);
+
+CREATE INDEX idx_playlists_owner ON playlists(owner_id);
+CREATE INDEX idx_playlists_source ON playlists(source_service);
+
+CREATE TABLE playlist_tracks (
+    playlist_id TEXT NOT NULL,
+    track_id TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    date_added INTEGER NOT NULL,
+    PRIMARY KEY (playlist_id, track_id),
+    FOREIGN KEY (playlist_id) REFERENCES playlists(id) ON DELETE CASCADE,
+    FOREIGN KEY (track_id) REFERENCES tracks(id) ON DELETE CASCADE
+);
+
+CREATE INDEX idx_playlist_tracks_position ON playlist_tracks(playlist_id, position);
+
+CREATE TABLE download_tasks (
+    id TEXT NOT NULL PRIMARY KEY,
+    track_id TEXT NOT NULL,
+    status INTEGER NOT NULL DEFAULT 0, -- DownloadStatus enum ordinal
+    progress REAL NOT NULL DEFAULT 0.0,
+    downloaded_bytes INTEGER NOT NULL DEFAULT 0,
+    total_bytes INTEGER NOT NULL DEFAULT 0,
+    error_message TEXT,
+    retry_count INTEGER NOT NULL DEFAULT 0,
+    max_retries INTEGER NOT NULL DEFAULT 3,
+    created_at INTEGER NOT NULL,
+    started_at INTEGER NOT NULL DEFAULT 0,
+    completed_at INTEGER NOT NULL DEFAULT 0,
+    quality INTEGER NOT NULL DEFAULT 3, -- AudioQuality enum ordinal
+    allow_downgrade INTEGER NOT NULL DEFAULT 1,
+    output_folder TEXT,
+    batch_folder TEXT,
+    FOREIGN KEY (track_id) REFERENCES tracks(id) ON DELETE CASCADE
+);
+
+CREATE INDEX idx_download_status ON download_tasks(status);
+CREATE INDEX idx_download_track ON download_tasks(track_id);
+
+CREATE TABLE settings (
+    key TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL,
+    type INTEGER NOT NULL DEFAULT 0 -- 0=string, 1=boolean, 2=int, 3=long
+);
+
+CREATE TABLE secure_storage (
+    key TEXT NOT NULL PRIMARY KEY,
+    encrypted_value BLOB NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE conversion_history (
+    id TEXT NOT NULL PRIMARY KEY,
+    playlist_title TEXT NOT NULL,
+    source_url TEXT NOT NULL,
+    source_service INTEGER NOT NULL,
+    total_tracks INTEGER NOT NULL,
+    matched_tracks INTEGER NOT NULL,
+    downloaded_tracks INTEGER NOT NULL,
+    failed_tracks INTEGER NOT NULL,
+    match_rate REAL NOT NULL,
+    download_rate REAL NOT NULL,
+    output_folder TEXT NOT NULL,
+    duration_ms INTEGER NOT NULL,
+    started_at INTEGER NOT NULL,
+    completed_at INTEGER,
+    status INTEGER NOT NULL DEFAULT 0, -- ConversionStatus enum ordinal
+    error_message TEXT
+);
+
+CREATE INDEX idx_conversion_date ON conversion_history(started_at DESC);
+
+CREATE TABLE lyrics_cache (
+    track_id TEXT NOT NULL PRIMARY KEY,
+    lrc_text TEXT NOT NULL,
+    source TEXT NOT NULL,
+    fetched_at INTEGER NOT NULL,
+    FOREIGN KEY (track_id) REFERENCES tracks(id) ON DELETE CASCADE
+);
+
+-- Triggers for updated timestamps
+CREATE TRIGGER update_playlist_modified
+AFTER UPDATE ON playlists
+BEGIN
+    UPDATE playlists SET date_modified = strftime('%s', 'now') * 1000 WHERE id = NEW.id;
+END;
