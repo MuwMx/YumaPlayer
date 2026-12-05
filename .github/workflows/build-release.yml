@@ -25,7 +25,7 @@ jobs:
           fetch-depth: 0
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '21'
@@ -34,22 +34,8 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          api-level: 34
-          ndk-version: r27c
-          accept-android-sdk-licenses: true
           packages: 'platform-tools platforms;android-34 build-tools;34.0.0 ndk;27.2.12479018 cmake;3.22.1'
-
-      - name: Verify Android SDK
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "SDK Manager: $(which sdkmanager)"
-          sdkmanager --list_installed | head -20
-
-      - name: Configure Gradle
-        run: |
-          echo "org.gradle.jvmargs=-Xmx4g -Dorg.gradle.parallel=true -Dorg.gradle.workers.max=4" >> ~/.gradle/gradle.properties
-          echo "org.gradle.parallel=true" >> ~/.gradle/gradle.properties
-          echo "org.gradle.configureondemand=true" >> ~/.gradle/gradle.properties
+          accept-android-sdk-licenses: true
 
       - name: Build Android Release APK
         run: ./gradlew :app:assembleRelease --no-daemon --no-configuration-cache --max-workers=4
@@ -77,7 +63,7 @@ jobs:
           fetch-depth: 0
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '21'
@@ -88,14 +74,8 @@ jobs:
 
       - name: Verify WiX Installation
         run: |
-          candle -? | head -5
-          light -? | head -5
-
-      - name: Configure Gradle
-        run: |
-          echo "org.gradle.jvmargs=-Xmx4g -Dorg.gradle.parallel=true -Dorg.gradle.workers.max=4" >> %USERPROFILE%\.gradle\gradle.properties
-          echo "org.gradle.parallel=true" >> %USERPROFILE%\.gradle\gradle.properties
-          echo "org.gradle.configureondemand=true" >> %USERPROFILE%\.gradle\gradle.properties
+          candle -? 2>&1 | Select-Object -First 5
+          light -? 2>&1 | Select-Object -First 5
 
       - name: Build Windows Installer
         run: ./gradlew :desktopApp:jpackage --no-daemon --no-configuration-cache --max-workers=4
