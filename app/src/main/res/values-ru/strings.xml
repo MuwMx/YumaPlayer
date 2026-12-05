@@ -616,6 +616,11 @@
     <string name="together_join_code">Код</string>
     <string name="together_join_link_hint">Вставьте пригласительную ссылку или код</string>
     <string name="together_join_code_hint">Введите код сессии</string>
+    <string name="together_online_servers">Онлайн-серверы</string>
+    <string name="together_online_servers_empty">Сервер не настроен — нажмите, чтобы добавить</string>
+    <string name="together_online_servers_hint">Введите по одному URL сервера на строку (http:// или https://). Оставьте пустым для очистки.</string>
+    <string name="together_online_servers_invalid_url">Каждая непустая строка должна быть корректным URL (http:// или https://)</string>
+    <string name="together_online_server_required">Онлайн-сервер не настроен. Добавьте URL сервера ниже или переключитесь на локальную сеть.</string>
     <string name="start_session">Начать сессию</string>
     <string name="join_session">Присоединиться к сессии</string>
     <string name="session_link">Ссылка сессии</string>

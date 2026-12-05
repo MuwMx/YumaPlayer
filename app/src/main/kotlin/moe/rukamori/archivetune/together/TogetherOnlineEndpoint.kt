@@ -8,86 +8,37 @@ package moe.rukamori.archivetune.together
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.okhttp.OkHttp
-import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsText
-import moe.rukamori.archivetune.constants.TogetherOnlineEndpointCacheKey
-import moe.rukamori.archivetune.constants.TogetherOnlineEndpointLastCheckedAtKey
-import moe.rukamori.archivetune.utils.getAsync
+import kotlinx.coroutines.flow.first
+import moe.rukamori.archivetune.constants.TogetherOnlineServersKey
 import java.net.URI
-import java.util.concurrent.TimeUnit
 
 object TogetherOnlineEndpoint {
-    private const val EndpointSourceUrl =
-        "https://raw.githubusercontent.com/MuwMx/YumaPlayer/refs/heads/dev/ArchiveTuneKoiverseServer.txt" // TODO: legacy server file not yet migrated; falls back to cached value if 404
+    fun parseServerUrls(raw: String): List<String> =
+        raw
+            .split('\n', '\r', ',')
+            .asSequence()
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+            .mapNotNull(::normalizeHttpUrlOrNull)
+            .distinct()
+            .toList()
 
-    private const val CacheTtlMs: Long = 6 * 60 * 60 * 1000L
+    fun normalizeHttpUrlOrNull(candidate: String): String? {
+        val trimmed = candidate.trim()
+        if (trimmed.isBlank()) return null
 
-    private val httpClient =
-        HttpClient(OkHttp) {
-            engine {
-                config {
-                    connectTimeout(12, TimeUnit.SECONDS)
-                    readTimeout(12, TimeUnit.SECONDS)
-                    writeTimeout(12, TimeUnit.SECONDS)
-                    retryOnConnectionFailure(true)
-                }
-            }
-        }
-
-    suspend fun baseUrlOrNull(dataStore: DataStore<Preferences>): String? {
-        val now = System.currentTimeMillis()
-        val cached = dataStore.getAsync(TogetherOnlineEndpointCacheKey)?.trim().orEmpty()
-        val lastCheckedAt = dataStore.getAsync(TogetherOnlineEndpointLastCheckedAtKey, 0L)
-
-        if (cached.isNotBlank() && now - lastCheckedAt < CacheTtlMs) return cached
-
-        val fetched = fetchEndpointFromSourceOrNull()
-        if (fetched != null) {
-            dataStore.edit { prefs ->
-                prefs[TogetherOnlineEndpointCacheKey] = fetched
-                prefs[TogetherOnlineEndpointLastCheckedAtKey] = now
-            }
-            return fetched
-        }
-
-        if (cached.isNotBlank()) {
-            dataStore.edit { prefs ->
-                prefs[TogetherOnlineEndpointLastCheckedAtKey] = now
-            }
-            return cached
-        }
-
-        dataStore.edit { prefs ->
-            prefs[TogetherOnlineEndpointLastCheckedAtKey] = now
-        }
-        return null
-    }
-
-    private suspend fun fetchEndpointFromSourceOrNull(): String? {
-        val text =
-            runCatching { httpClient.get(EndpointSourceUrl).bodyAsText() }
-                .getOrNull()
-                ?.trim()
-                .orEmpty()
-        if (text.isBlank()) return null
-
-        val candidate =
-            text
-                .lineSequence()
-                .map { it.trim() }
-                .firstOrNull { it.isNotBlank() }
-                ?: return null
-
-        val uri = runCatching { URI(candidate) }.getOrNull() ?: return null
+        val uri = runCatching { URI(trimmed) }.getOrNull() ?: return null
         val scheme = uri.scheme?.trim()?.lowercase()
         if (scheme != "http" && scheme != "https") return null
         val host = uri.host?.trim().orEmpty()
         if (host.isBlank()) return null
 
-        return candidate.trimEnd('/')
+        return trimmed.trimEnd('/')
+    }
+
+    suspend fun baseUrlOrNull(dataStore: DataStore<Preferences>): String? {
+        val raw = dataStore.data.first()[TogetherOnlineServersKey].orEmpty()
+        return parseServerUrls(raw).firstOrNull()
     }
 
     fun onlineWebSocketUrlOrNull(

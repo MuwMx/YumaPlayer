@@ -67,6 +67,10 @@ class UpdateMusicTogetherPreferencesUseCase
         suspend fun setWelcomeShown(value: Boolean) {
             repository.setWelcomeShown(value)
         }
+
+        suspend fun setOnlineServers(raw: String) {
+            repository.setOnlineServers(raw)
+        }
     }
 
 class MusicTogetherSessionActionsUseCase

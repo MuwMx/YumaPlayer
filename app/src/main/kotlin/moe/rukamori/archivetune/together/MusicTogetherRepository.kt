@@ -25,6 +25,7 @@ import moe.rukamori.archivetune.constants.TogetherAllowGuestsToControlPlaybackKe
 import moe.rukamori.archivetune.constants.TogetherDefaultPortKey
 import moe.rukamori.archivetune.constants.TogetherDisplayNameKey
 import moe.rukamori.archivetune.constants.TogetherLastJoinLinkKey
+import moe.rukamori.archivetune.constants.TogetherOnlineServersKey
 import moe.rukamori.archivetune.constants.TogetherRequireHostApprovalToJoinKey
 import moe.rukamori.archivetune.constants.TogetherWelcomeShownKey
 import moe.rukamori.archivetune.playback.MusicService
@@ -55,6 +56,7 @@ data class MusicTogetherPreferences(
     val requireHostApprovalToJoin: Boolean,
     val lastJoinLink: String,
     val welcomeShown: Boolean,
+    val onlineServersRaw: String = "",
 )
 
 data class MusicTogetherSnapshot(
@@ -84,6 +86,7 @@ class MusicTogetherRepository
                         requireHostApprovalToJoin = preferences[TogetherRequireHostApprovalToJoinKey] ?: false,
                         lastJoinLink = preferences[TogetherLastJoinLinkKey] ?: "",
                         welcomeShown = preferences[TogetherWelcomeShownKey] ?: false,
+                        onlineServersRaw = preferences[TogetherOnlineServersKey] ?: "",
                     )
                 }.distinctUntilChanged()
 
@@ -136,6 +139,12 @@ class MusicTogetherRepository
         suspend fun setWelcomeShown(value: Boolean) {
             context.dataStore.edit { preferences ->
                 preferences[TogetherWelcomeShownKey] = value
+            }
+        }
+
+        suspend fun setOnlineServers(raw: String) {
+            context.dataStore.edit { preferences ->
+                preferences[TogetherOnlineServersKey] = raw
             }
         }
 

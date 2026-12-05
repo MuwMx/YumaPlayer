@@ -56,19 +56,18 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -91,7 +90,13 @@ import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.component.LocalPreferenceGroupPosition
+import moe.rukamori.archivetune.ui.component.LocalPreferenceInGroup
+import moe.rukamori.archivetune.ui.component.LocalPreferenceItemIndex
+import moe.rukamori.archivetune.ui.component.PreferenceGroupPosition
+import moe.rukamori.archivetune.ui.component.SwitchPreference
 import moe.rukamori.archivetune.ui.component.TextFieldDialog
+import moe.rukamori.archivetune.ui.component.YumaChip
 import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
 import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
 import moe.rukamori.archivetune.ui.screens.settings.components.SettingsScreenBackground
@@ -258,12 +263,20 @@ private fun MusicTogetherContent(
                 }
                 if (model.host.visible) {
                     item(contentType = "host") {
-                        HostControlsCard(host = model.host, viewModel = viewModel)
+                        HostControlsCard(
+                            host = model.host,
+                            onlineServers = model.onlineServers,
+                            viewModel = viewModel,
+                        )
                     }
                 }
                 if (!model.status.active) {
                     item(contentType = "join") {
-                        JoinControlsCard(join = model.join, viewModel = viewModel)
+                        JoinControlsCard(
+                            join = model.join,
+                            onlineServers = model.onlineServers,
+                            viewModel = viewModel,
+                        )
                     }
                 }
             }
@@ -327,12 +340,20 @@ private fun MusicTogetherContent(
             }
             if (model.host.visible) {
                 item(contentType = "host") {
-                    HostControlsCard(host = model.host, viewModel = viewModel)
+                    HostControlsCard(
+                        host = model.host,
+                        onlineServers = model.onlineServers,
+                        viewModel = viewModel,
+                    )
                 }
             }
             if (!model.status.active) {
                 item(contentType = "join") {
-                    JoinControlsCard(join = model.join, viewModel = viewModel)
+                    JoinControlsCard(
+                        join = model.join,
+                        onlineServers = model.onlineServers,
+                        viewModel = viewModel,
+                    )
                 }
             }
             item(contentType = "participants") {
@@ -387,6 +408,16 @@ private fun MusicTogetherDialogs(
                         imeAction = ImeAction.Done,
                     ),
                 onDone = viewModel::submitPort,
+                onDismiss = viewModel::dismissDialog,
+            )
+        }
+
+        is MusicTogetherDialogUiState.OnlineServers -> {
+            OnlineServersDialog(
+                value = dialog.value,
+                error = dialog.error,
+                onValueChange = viewModel::updateOnlineServersInput,
+                onConfirm = viewModel::submitOnlineServers,
                 onDismiss = viewModel::dismissDialog,
             )
         }
@@ -673,6 +704,7 @@ private fun PlaybackCard(playback: MusicTogetherPlaybackUiModel) {
 @Composable
 private fun HostControlsCard(
     host: MusicTogetherHostUiModel,
+    onlineServers: List<String>,
     viewModel: MusicTogetherViewModel,
 ) {
     SectionCard(
@@ -681,25 +713,22 @@ private fun HostControlsCard(
         subtitleResId = R.string.together_display_name,
         accent = MaterialTheme.colorScheme.primary,
     ) {
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            SegmentedButton(
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(MusicTogetherSpacing.xs),
+        ) {
+            YumaChip(
+                label = stringResource(R.string.together_lan),
                 selected = !host.onlineMode,
                 onClick = { viewModel.setHostModeOnline(false) },
-                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                icon = {},
-            ) {
-                Text(text = stringResource(R.string.together_lan))
-            }
-            SegmentedButton(
+            )
+            YumaChip(
+                label = stringResource(R.string.together_online),
                 selected = host.onlineMode,
                 onClick = { viewModel.setHostModeOnline(true) },
-                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                icon = {},
-            ) {
-                Text(text = stringResource(R.string.together_online))
-            }
+            )
         }
-        val rowCount = if (!host.onlineMode) 5 else 4
+        val rowCount = 5
         var rowIndex = 0
         Column(verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentGap)) {
             SettingsRow(
@@ -719,29 +748,39 @@ private fun HostControlsCard(
                     position = yumaSegmentPosition(rowIndex++, rowCount),
                     onClick = viewModel::openPortDialog,
                 )
+            } else {
+                SettingsRow(
+                    iconResId = R.drawable.link,
+                    titleResId = R.string.together_online_servers,
+                    subtitle = onlineServers.ifEmpty { null }?.joinToString(", ") ?: stringResource(R.string.together_online_servers_empty),
+                    subtitleMaxLines = 2,
+                    shape = segmentedSettingsItemShape(rowIndex, rowCount),
+                    position = yumaSegmentPosition(rowIndex++, rowCount),
+                    onClick = viewModel::openOnlineServersDialog,
+                )
             }
             ToggleRow(
                 iconResId = R.drawable.playlist_add,
                 titleResId = R.string.together_allow_guests_add,
                 checked = host.allowGuestsToAddTracks,
-                shape = segmentedSettingsItemShape(rowIndex, rowCount),
-                position = yumaSegmentPosition(rowIndex++, rowCount),
+                position = yumaSegmentPosition(rowIndex, rowCount),
+                index = rowIndex++,
                 onCheckedChange = viewModel::setAllowGuestsToAddTracks,
             )
             ToggleRow(
                 iconResId = R.drawable.play,
                 titleResId = R.string.together_allow_guests_control,
                 checked = host.allowGuestsToControlPlayback,
-                shape = segmentedSettingsItemShape(rowIndex, rowCount),
-                position = yumaSegmentPosition(rowIndex++, rowCount),
+                position = yumaSegmentPosition(rowIndex, rowCount),
+                index = rowIndex++,
                 onCheckedChange = viewModel::setAllowGuestsToControlPlayback,
             )
             ToggleRow(
                 iconResId = R.drawable.lock,
                 titleResId = R.string.together_require_approval,
                 checked = host.requireHostApprovalToJoin,
-                shape = segmentedSettingsItemShape(rowIndex, rowCount),
                 position = yumaSegmentPosition(rowIndex, rowCount),
+                index = rowIndex,
                 onCheckedChange = viewModel::setRequireHostApprovalToJoin,
             )
         }
@@ -774,6 +813,7 @@ private fun HostControlsCard(
 @Composable
 private fun JoinControlsCard(
     join: MusicTogetherJoinUiModel,
+    onlineServers: List<String>,
     viewModel: MusicTogetherViewModel,
 ) {
     SectionCard(
@@ -782,35 +822,48 @@ private fun JoinControlsCard(
         subtitleResId = R.string.join_session,
         accent = MaterialTheme.colorScheme.tertiary,
     ) {
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            SegmentedButton(
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .alpha(if (join.disabled) 0.5f else 1f),
+            horizontalArrangement = Arrangement.spacedBy(MusicTogetherSpacing.xs),
+        ) {
+            YumaChip(
+                label = stringResource(R.string.together_join_link),
                 selected = !join.onlineMode,
-                enabled = !join.disabled,
-                onClick = { viewModel.setJoinModeOnline(false) },
-                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                icon = {},
-            ) {
-                Text(text = stringResource(R.string.together_join_link))
-            }
-            SegmentedButton(
+                onClick = { if (!join.disabled) viewModel.setJoinModeOnline(false) },
+            )
+            YumaChip(
+                label = stringResource(R.string.together_join_code),
                 selected = join.onlineMode,
-                enabled = !join.disabled,
-                onClick = { viewModel.setJoinModeOnline(true) },
-                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                icon = {},
-            ) {
-                Text(text = stringResource(R.string.together_join_code))
-            }
+                onClick = { if (!join.disabled) viewModel.setJoinModeOnline(true) },
+            )
         }
-        SettingsRow(
-            iconResId = R.drawable.input,
-            titleResId = R.string.join_session,
-            subtitle = join.input.trim().ifBlank { stringResource(join.hintResId) },
-            subtitleMaxLines = 2,
-            shape = segmentedSettingsItemShape(0, 1),
-            position = yumaSegmentPosition(0, 1),
-            onClick = if (!join.disabled && !join.joining && !join.joined && !join.waitingApproval) viewModel::openJoinDialog else null,
-        )
+        val rowCount = if (join.onlineMode) 2 else 1
+        var rowIndex = 0
+        Column(verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentGap)) {
+            if (join.onlineMode) {
+                SettingsRow(
+                    iconResId = R.drawable.link,
+                    titleResId = R.string.together_online_servers,
+                    subtitle = onlineServers.ifEmpty { null }?.joinToString(", ") ?: stringResource(R.string.together_online_servers_empty),
+                    subtitleMaxLines = 2,
+                    shape = segmentedSettingsItemShape(rowIndex, rowCount),
+                    position = yumaSegmentPosition(rowIndex++, rowCount),
+                    onClick = if (!join.disabled) viewModel::openOnlineServersDialog else null,
+                )
+            }
+            SettingsRow(
+                iconResId = R.drawable.input,
+                titleResId = R.string.join_session,
+                subtitle = join.input.trim().ifBlank { stringResource(join.hintResId) },
+                subtitleMaxLines = 2,
+                shape = segmentedSettingsItemShape(rowIndex, rowCount),
+                position = yumaSegmentPosition(rowIndex, rowCount),
+                onClick = if (!join.disabled && !join.joining && !join.joined && !join.waitingApproval) viewModel::openJoinDialog else null,
+            )
+        }
         FilledTonalButton(
             enabled = join.canJoin,
             onClick = viewModel::joinSession,
@@ -1200,39 +1253,34 @@ private fun ToggleRow(
     @androidx.annotation.DrawableRes iconResId: Int,
     @StringRes titleResId: Int,
     checked: Boolean,
-    shape: Shape,
     position: YumaSegmentPosition,
+    index: Int,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    ListItem(
-        headlineContent = {
-            Text(
-                text = stringResource(titleResId),
-                fontWeight = FontWeight.SemiBold,
-            )
-        },
-        leadingContent = {
-            AccentIcon(iconResId = iconResId, accent = MaterialTheme.colorScheme.primary, size = 40.dp)
-        },
-        trailingContent = {
-            Switch(
-                checked = checked,
-                onCheckedChange = onCheckedChange,
-            )
-        },
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .yumaClickable(onClick = { onCheckedChange(!checked) })
-                .yumaGlassCard(shape = shape, position = position)
-                .clip(shape)
-                .toggleable(
-                    value = checked,
-                    role = Role.Switch,
-                    onValueChange = onCheckedChange,
-                ),
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    )
+    val groupPosition =
+        when (position) {
+            YumaSegmentPosition.Single -> PreferenceGroupPosition.Single
+            YumaSegmentPosition.First -> PreferenceGroupPosition.First
+            YumaSegmentPosition.Middle -> PreferenceGroupPosition.Middle
+            YumaSegmentPosition.Last -> PreferenceGroupPosition.Last
+        }
+    CompositionLocalProvider(
+        LocalPreferenceInGroup provides true,
+        LocalPreferenceGroupPosition provides groupPosition,
+        LocalPreferenceItemIndex provides index,
+    ) {
+        SwitchPreference(
+            title = { Text(text = stringResource(titleResId)) },
+            icon = {
+                Icon(
+                    painter = painterResource(iconResId),
+                    contentDescription = null,
+                )
+            },
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+        )
+    }
 }
 
 @Composable
@@ -1473,6 +1521,62 @@ private fun InstructionRow(
             )
         }
     }
+}
+
+@Composable
+private fun OnlineServersDialog(
+    value: String,
+    error: String?,
+    onValueChange: (String) -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = MaterialTheme.colorScheme.surface,
+        title = { Text(text = stringResource(R.string.together_online_servers)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(MusicTogetherSpacing.xs)) {
+                Text(
+                    text = stringResource(R.string.together_online_servers_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 3,
+                    maxLines = 6,
+                    placeholder = { Text(text = "https://together.example.com") },
+                    isError = error != null,
+                    supportingText =
+                        error?.let { message ->
+                            {
+                                Text(
+                                    text = message,
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                            }
+                        },
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                shapes = ButtonDefaults.shapes(),
+            ) {
+                Text(text = stringResource(android.R.string.ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                Text(text = stringResource(android.R.string.cancel))
+            }
+        },
+    )
 }
 
 @Composable
