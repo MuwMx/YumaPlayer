@@ -1,3 +1,7 @@
+/*
+ * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
+ */
+
 @file:OptIn(dev.chrisbanes.haze.ExperimentalHazeApi::class)
 
 package moe.rukamori.archivetune.ui.component
