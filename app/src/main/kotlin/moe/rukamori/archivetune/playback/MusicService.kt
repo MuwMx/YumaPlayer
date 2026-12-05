@@ -585,7 +585,7 @@ class MusicService :
     internal fun isCrossmixLogicallyBlocked(): Boolean =
         !isPlayerInitialized() ||
             player.repeatMode == Player.REPEAT_MODE_ONE ||
-            (castPlaybackRepository.screenState.value as? CastScreenState.Success)?.uiState != null ||
+            (castPlaybackRepository.screenState.value as? CastScreenState.Success)?.uiState?.isConnected == true ||
             sleepTimer.pauseWhenSongEnd.value
 
     fun testCrossmix() {
@@ -1649,7 +1649,7 @@ class MusicService :
             transitionMode != TransitionMode.CROSSMIX -> "Crossfade is set to ${transitionMode.name.lowercase()}, not Crossmix"
             isCrossfading -> "A plain crossfade is running"
             player.repeatMode == Player.REPEAT_MODE_ONE -> "Repeat one plays the song straight round"
-            (castPlaybackRepository.screenState.value as? CastScreenState.Success)?.uiState != null -> "Casting: Crossmix waits until you're back"
+            (castPlaybackRepository.screenState.value as? CastScreenState.Success)?.uiState?.isConnected == true -> "Casting: Crossmix waits until you're back"
             sleepTimer.pauseWhenSongEnd.value -> "The sleep timer stops after this song"
             else -> null
         }
