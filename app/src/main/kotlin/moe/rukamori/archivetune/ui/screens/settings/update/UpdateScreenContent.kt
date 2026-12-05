@@ -27,8 +27,6 @@ import moe.rukamori.archivetune.BuildConfig
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.UpdateChannel
-import moe.rukamori.archivetune.ui.component.BottomSheetPage
-import moe.rukamori.archivetune.ui.component.BottomSheetPageState
 import moe.rukamori.archivetune.ui.component.SwitchPreference
 import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
 import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
@@ -51,7 +49,10 @@ internal fun UpdateScreenContent(
     latestCommit: GitCommit?, onInstallNightly: () -> Unit,
     commits: List<GitCommit>, isLoadingCommits: Boolean, isExpanded: Boolean,
     rotationAngle: Float, onToggleExpanded: () -> Unit, onCommitClick: (GitCommit) -> Unit,
-    sheetState: BottomSheetPageState, snackbarHostState: SnackbarHostState,
+    showUpdateSheet: Boolean, onDismissUpdateSheet: () -> Unit,
+    updateSheetVersion: String?, updateSheetImageUrl: String?, updateSheetNotes: String?,
+    useInAppUpdateInstaller: Boolean, onDownloadOrInstallFromSheet: () -> Unit,
+    snackbarHostState: SnackbarHostState,
 ) {
     val topBarSubtitle = if (updateChannel == UpdateChannel.NIGHTLY) {
         stringResource(R.string.updates_subtitle_nightly)
@@ -126,9 +127,14 @@ internal fun UpdateScreenContent(
                 }
             }
         }
-        BottomSheetPage(
-            state = sheetState, modifier = Modifier.align(Alignment.BottomCenter),
-            contentWindowInsets = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom),
+        UpdateReleaseSheet(
+            visible = showUpdateSheet,
+            onDismiss = onDismissUpdateSheet,
+            version = updateSheetVersion,
+            imageUrl = updateSheetImageUrl,
+            notes = updateSheetNotes,
+            useInAppUpdateInstaller = useInAppUpdateInstaller,
+            onDownloadOrInstall = onDownloadOrInstallFromSheet,
         )
         SnackbarHost(
             hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter).windowInsetsPadding(LocalPlayerAwareWindowInsets.current),
@@ -152,13 +158,17 @@ internal suspend fun fetchLatestVersionInfo(
 
 internal suspend fun checkReleaseUpdate(
     updateChannel: UpdateChannel,
-    onAvailable: (version: String, notes: String?) -> Unit,
+    onAvailable: (version: String, notes: String?, imageUrl: String?) -> Unit,
     onUpToDate: () -> Unit,
     onError: (String) -> Unit,
 ) {
-    val result = if (updateChannel == UpdateChannel.DAILY_NIGHTLY) Updater.getLatestCanaryReleaseInfo() else Updater.getLatestReleaseInfo(forceRefresh = true)
+    val result = if (updateChannel == UpdateChannel.DAILY_NIGHTLY) {
+        Updater.getLatestCanaryReleaseInfo(forceRefresh = true)
+    } else {
+        Updater.getLatestReleaseInfo(forceRefresh = true)
+    }
     result.onSuccess { release ->
         val v = if (updateChannel == UpdateChannel.DAILY_NIGHTLY) Updater.getCanaryReleaseVersionName(release) else Updater.getReleaseVersionName(release)
-        if (Updater.isUpdateAvailable(v, BuildConfig.VERSION_NAME)) onAvailable(v, release.body) else onUpToDate()
+        if (Updater.isUpdateAvailable(v, BuildConfig.VERSION_NAME)) onAvailable(v, release.body, release.imageUrl) else onUpToDate()
     }.onFailure { onError(it.message ?: "") }
 }

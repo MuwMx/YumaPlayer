@@ -4,33 +4,22 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package moe.rukamori.archivetune.ui.screens.downloads
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,12 +27,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.component.YumaPopupSheet
 import moe.rukamori.archivetune.ui.screens.settings.components.segmentedSettingsItemShape
 import moe.rukamori.archivetune.ui.settings.SettingsAnimations
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
@@ -72,56 +65,26 @@ internal fun DownloadSortMenu(
         }
 
         if (sheetVisible) {
-            val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-            ModalBottomSheet(
+            Dialog(
                 onDismissRequest = { sheetVisible = false },
-                sheetState = sheetState,
-                containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                dragHandle = null,
+                properties =
+                    DialogProperties(
+                        usePlatformDefaultWidth = false,
+                        decorFitsSystemWindows = false,
+                    ),
             ) {
-                Surface(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = SettingsDimensions.BottomSheetHorizontalPadding)
-                            .padding(bottom = SettingsDimensions.BottomSheetBottomPadding)
-                            .navigationBarsPadding(),
-                    shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    border =
-                        BorderStroke(
-                            width = SettingsDimensions.GlassBorderThickness,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-                        ),
-                    tonalElevation = SettingsDimensions.BottomSheetTonalElevation,
-                    shadowElevation = SettingsDimensions.BottomSheetShadowElevation,
-                ) {
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = SettingsDimensions.BottomSheetContentPaddingH)
-                                .padding(
-                                    top = SettingsDimensions.BottomSheetContentPaddingTop,
-                                    bottom = SettingsDimensions.BottomSheetContentPaddingBottom,
-                                ),
-                    ) {
-                        Box(
-                            modifier =
-                                Modifier
-                                    .align(Alignment.CenterHorizontally)
-                                    .padding(bottom = SettingsDimensions.BottomSheetDragHandleBottomPadding)
-                                    .size(
-                                        width = SettingsDimensions.BottomSheetDragHandleWidth,
-                                        height = SettingsDimensions.BottomSheetDragHandleHeight,
-                                    )
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)),
-                        )
+                val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+                SideEffect {
+                    dialogWindow?.setDimAmount(0f)
+                }
 
-                        Text(
-                            text = stringResource(R.string.sort_by_name),
+                YumaPopupSheet(
+                    visible = true,
+                    onDismiss = { sheetVisible = false },
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ) {
+                    Text(
+                        text = stringResource(R.string.sort_by_name),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -167,7 +130,6 @@ internal fun DownloadSortMenu(
                                 },
                             )
                         }
-                    }
                 }
             }
         }

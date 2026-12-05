@@ -4,8 +4,6 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package moe.rukamori.archivetune.ui.screens.audiolab.transitions
 
 import androidx.compose.animation.AnimatedContent
@@ -17,7 +15,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +26,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -41,28 +37,30 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import moe.rukamori.archivetune.ui.component.YumaPopupSheet
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,7 +69,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.AutomixEnabledKey
 import moe.rukamori.archivetune.constants.CrossfadeDurationKey
@@ -545,19 +542,6 @@ private fun CrossmixStylePickerSheet(
     onSelect: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    @Suppress("DEPRECATION")
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val coroutineScope = rememberCoroutineScope()
-    val hideSheet: (() -> Unit) -> Unit = remember(coroutineScope, sheetState) {
-        { completion ->
-            coroutineScope.launch {
-                sheetState.hide()
-            }.invokeOnCompletion {
-                completion()
-            }
-        }
-    }
-
     val autoLabel = stringResource(R.string.crossmix_style_auto)
     val groupedStyles = remember {
         StyleCategories.mapNotNull { (use, titleRes) ->
@@ -566,113 +550,79 @@ private fun CrossmixStylePickerSheet(
         }
     }
 
-    ModalBottomSheet(
+    Dialog(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        dragHandle = null,
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = SettingsDimensions.BottomSheetHorizontalPadding)
-                .padding(bottom = SettingsDimensions.BottomSheetBottomPadding)
-                .navigationBarsPadding(),
-            shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            border = BorderStroke(
-                width = SettingsDimensions.GlassBorderThickness,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+        properties =
+            DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
             ),
-            tonalElevation = SettingsDimensions.BottomSheetTonalElevation,
-            shadowElevation = SettingsDimensions.BottomSheetShadowElevation,
+    ) {
+        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect {
+            dialogWindow?.setDimAmount(0f)
+        }
+
+        YumaPopupSheet(
+            visible = true,
+            onDismiss = onDismiss,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
-            Column(
+            Text(
+                text = stringResource(R.string.crossmix_style_title),
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                modifier = Modifier.padding(bottom = SettingsDimensions.SegmentGap),
+            )
+
+            Text(
+                text = stringResource(R.string.crossmix_style_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = SettingsDimensions.BottomSheetTitleBottomPadding),
+            )
+
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = SettingsDimensions.BottomSheetContentPaddingH)
-                    .padding(
-                        top = SettingsDimensions.BottomSheetContentPaddingTop,
-                        bottom = SettingsDimensions.BottomSheetContentPaddingBottom,
-                    ),
+                    .heightIn(max = SettingsDimensions.BottomSheetListMaxHeight),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(bottom = SettingsDimensions.BottomSheetDragHandleBottomPadding)
-                        .size(
-                            width = SettingsDimensions.BottomSheetDragHandleWidth,
-                            height = SettingsDimensions.BottomSheetDragHandleHeight,
-                        )
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)),
-                )
-
-                Text(
-                    text = stringResource(R.string.crossmix_style_title),
-                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                    modifier = Modifier.padding(bottom = SettingsDimensions.SegmentGap),
-                )
-
-                Text(
-                    text = stringResource(R.string.crossmix_style_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = SettingsDimensions.BottomSheetTitleBottomPadding),
-                )
-
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = SettingsDimensions.BottomSheetListMaxHeight),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                item(
+                    key = CrossmixStyleAuto,
+                    span = { GridItemSpan(2) },
                 ) {
+                    StyleGridTile(
+                        label = autoLabel,
+                        selected = selectedStyleName == CrossmixStyleAuto,
+                        onClick = { onSelect(CrossmixStyleAuto) },
+                    )
+                }
+
+                groupedStyles.forEach { (titleRes, styles) ->
                     item(
-                        key = CrossmixStyleAuto,
+                        key = "header_$titleRes",
                         span = { GridItemSpan(2) },
                     ) {
-                        StyleGridTile(
-                            label = autoLabel,
-                            selected = selectedStyleName == CrossmixStyleAuto,
-                            onClick = {
-                                hideSheet {
-                                    onSelect(CrossmixStyleAuto)
-                                }
-                            },
+                        Text(
+                            text = stringResource(titleRes),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
                         )
                     }
 
-                    groupedStyles.forEach { (titleRes, styles) ->
-                        item(
-                            key = "header_$titleRes",
-                            span = { GridItemSpan(2) },
-                        ) {
-                            Text(
-                                text = stringResource(titleRes),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
-                            )
-                        }
-
-                        items(
-                            items = styles,
-                            key = { it.name },
-                        ) { style ->
-                            StyleGridTile(
-                                label = style.label,
-                                selected = selectedStyleName == style.name,
-                                onClick = {
-                                    hideSheet {
-                                        onSelect(style.name)
-                                    }
-                                },
-                            )
-                        }
+                    items(
+                        items = styles,
+                        key = { it.name },
+                    ) { style ->
+                        StyleGridTile(
+                            label = style.label,
+                            selected = selectedStyleName == style.name,
+                            onClick = { onSelect(style.name) },
+                        )
                     }
                 }
             }

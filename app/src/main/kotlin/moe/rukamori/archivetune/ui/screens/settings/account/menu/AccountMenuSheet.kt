@@ -6,83 +6,54 @@
 
 package moe.rukamori.archivetune.ui.screens.settings.account.menu
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.component.YumaPopupSheet
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AccountMenuSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    ModalBottomSheet(
+    Dialog(
         onDismissRequest = onDismissRequest,
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        dragHandle = null,
-    ) {
-        Surface(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(horizontal = SettingsDimensions.BottomSheetHorizontalPadding)
-                .padding(bottom = SettingsDimensions.BottomSheetBottomPadding)
-                .navigationBarsPadding(),
-            shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            border = BorderStroke(
-                width = SettingsDimensions.GlassBorderThickness,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+        properties =
+            DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
             ),
-            tonalElevation = SettingsDimensions.BottomSheetTonalElevation,
-            shadowElevation = SettingsDimensions.BottomSheetShadowElevation,
+    ) {
+        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect {
+            dialogWindow?.setDimAmount(0f)
+        }
+
+        YumaPopupSheet(
+            visible = true,
+            onDismiss = onDismissRequest,
+            modifier = modifier,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = SettingsDimensions.BottomSheetContentPaddingH)
-                    .padding(
-                        top = SettingsDimensions.BottomSheetContentPaddingTop,
-                        bottom = SettingsDimensions.BottomSheetContentPaddingBottom,
-                    ),
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SectionSpacing),
             ) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(bottom = SettingsDimensions.BottomSheetDragHandleBottomPadding)
-                        .size(
-                            width = SettingsDimensions.BottomSheetDragHandleWidth,
-                            height = SettingsDimensions.BottomSheetDragHandleHeight,
-                        )
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)),
-                )
-
                 Text(
                     text = stringResource(R.string.account),
                     style = MaterialTheme.typography.titleLarge,

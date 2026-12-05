@@ -31,7 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SheetState
@@ -48,21 +47,22 @@ import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.musicrecognition.RecognitionHistorySheetUiState
 import moe.rukamori.archivetune.musicrecognition.RecognitionHistoryUiModel
+import moe.rukamori.archivetune.ui.component.YumaPopupSheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RecognitionHistoryBottomSheet(
     state: RecognitionHistorySheetUiState,
-    sheetState: SheetState,
+    @Suppress("UNUSED_PARAMETER") sheetState: SheetState,
     onDismiss: () -> Unit,
     onQueryChange: (String) -> Unit,
     onSearch: (String) -> Unit,
     onOpenUri: (String) -> Unit,
 ) {
     val clearQuery = remember(onQueryChange) { { onQueryChange("") } }
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
+    YumaPopupSheet(
+        visible = true,
+        onDismiss = onDismiss,
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {

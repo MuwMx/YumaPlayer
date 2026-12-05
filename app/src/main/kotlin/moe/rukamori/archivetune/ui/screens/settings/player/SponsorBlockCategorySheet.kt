@@ -8,44 +8,36 @@
 
 package moe.rukamori.archivetune.ui.screens.settings.player
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ProvideTextStyle
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import kotlinx.coroutines.launch
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import moe.rukamori.archivetune.ui.component.PreferenceSelectionOption
+import moe.rukamori.archivetune.ui.component.YumaPopupSheet
 import moe.rukamori.archivetune.ui.screens.settings.components.segmentedSettingsItemShape
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
@@ -60,63 +52,24 @@ internal fun SponsorBlockCategoryBottomSheet(
     onValueCheckedChange: (SponsorBlockCategoryUiModel, Boolean) -> Unit,
     onConfirm: () -> Unit,
 ) {
-    @Suppress("DEPRECATION")
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val coroutineScope = rememberCoroutineScope()
-    val hideSheet: (() -> Unit) -> Unit =
-        remember(coroutineScope, sheetState) {
-            { completion ->
-                coroutineScope
-                    .launch {
-                        sheetState.hide()
-                    }.invokeOnCompletion {
-                        completion()
-                    }
-            }
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties =
+            DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+            ),
+    ) {
+        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect {
+            dialogWindow?.setDimAmount(0f)
         }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        dragHandle = null,
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = SettingsDimensions.BottomSheetHorizontalPadding)
-                .padding(bottom = SettingsDimensions.BottomSheetBottomPadding)
-                .navigationBarsPadding(),
-            shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            border = BorderStroke(
-                width = SettingsDimensions.GlassBorderThickness,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-            ),
-            tonalElevation = SettingsDimensions.BottomSheetTonalElevation,
-            shadowElevation = SettingsDimensions.BottomSheetShadowElevation,
+        YumaPopupSheet(
+            visible = true,
+            onDismiss = onDismiss,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = SettingsDimensions.BottomSheetContentPaddingH)
-                    .padding(
-                        top = SettingsDimensions.BottomSheetContentPaddingTop,
-                        bottom = SettingsDimensions.BottomSheetContentPaddingBottom,
-                    ),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(bottom = SettingsDimensions.BottomSheetDragHandleBottomPadding)
-                        .size(
-                            width = SettingsDimensions.BottomSheetDragHandleWidth,
-                            height = SettingsDimensions.BottomSheetDragHandleHeight,
-                        )
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)),
-                )
 
                 ProvideTextStyle(
                     MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
@@ -165,7 +118,7 @@ internal fun SponsorBlockCategoryBottomSheet(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     TextButton(
-                        onClick = { hideSheet(onDismiss) },
+                        onClick = onDismiss,
                         shapes = ButtonDefaults.shapes(),
                         colors = ButtonDefaults.textButtonColors(
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -178,7 +131,7 @@ internal fun SponsorBlockCategoryBottomSheet(
                     }
                     Spacer(Modifier.width(SettingsDimensions.BottomSheetActionButtonSpacing))
                     TextButton(
-                        onClick = { hideSheet(onConfirm) },
+                        onClick = onConfirm,
                         shapes = ButtonDefaults.shapes(),
                         colors = ButtonDefaults.textButtonColors(
                             contentColor = MaterialTheme.colorScheme.primary,
@@ -191,7 +144,6 @@ internal fun SponsorBlockCategoryBottomSheet(
                         )
                     }
                 }
-            }
         }
     }
 }

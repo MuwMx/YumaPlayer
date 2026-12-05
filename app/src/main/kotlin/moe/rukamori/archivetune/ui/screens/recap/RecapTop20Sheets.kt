@@ -30,12 +30,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import moe.rukamori.archivetune.ui.component.YumaPopupSheet
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -121,14 +119,12 @@ internal fun RecapTop20Anchor(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RecapTop20Sheet(
     kind: RecapTop20Kind,
     data: RecapStoryData,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
     var expandedId by remember(kind) { mutableStateOf<String?>(null) }
 
     val titleRes = when (kind) {
@@ -139,9 +135,9 @@ internal fun RecapTop20Sheet(
 
     val rows = buildTop20Rows(kind, data)
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
+    YumaPopupSheet(
+        visible = true,
+        onDismiss = onDismiss,
         containerColor = Color(0xFF141416),
         contentColor = Color.White,
     ) {

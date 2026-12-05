@@ -14,7 +14,6 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.SnackbarHostState
@@ -31,7 +30,6 @@ import moe.rukamori.archivetune.BuildConfig
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.*
 import moe.rukamori.archivetune.defaultUpdateChannel
-import moe.rukamori.archivetune.ui.component.BottomSheetPageState
 import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
 import moe.rukamori.archivetune.ui.theme.ThemePreviews
 import moe.rukamori.archivetune.utils.*
@@ -59,9 +57,10 @@ fun UpdateScreen(
     val showDownloadDialog = remember { mutableStateOf(false) }
     val showUpToDateDialog = remember { mutableStateOf(false) }
     val showErrorDialog = remember { mutableStateOf(false) }
-    val updateSheetState = remember { BottomSheetPageState() }
+    var showUpdateSheet by remember { mutableStateOf(false) }
     var updateSheetLoading by remember { mutableStateOf(false) }
     var updateSheetVersion by remember { mutableStateOf<String?>(null) }
+    var updateSheetImageUrl by remember { mutableStateOf<String?>(null) }
     var updateSheetNotes by remember { mutableStateOf<String?>(null) }
     var updateSheetError by remember { mutableStateOf<String?>(null) }
     var updateDownloadProgress by remember { mutableStateOf<Float?>(null) }
@@ -111,21 +110,22 @@ fun UpdateScreen(
         if (shouldAutostart && !hasAutostarted && downloadUrl.isNotBlank()) { hasAutostarted = true; installUpdate(downloadUrl) }
     }
 
-    val updateSheetContent: @Composable ColumnScope.() -> Unit = {
-        UpdateReleaseSheetContent(
-            version = updateSheetVersion, notes = updateSheetNotes, useInAppUpdateInstaller = useInAppUpdateInstaller,
-            onDownloadOrInstall = { if (!useInAppUpdateInstaller) openUpdateUrl(downloadUrl) else installUpdate(downloadUrl) },
-        )
-    }
-
     val handleCheckForUpdate: () -> Unit = {
         if (!isCheckingForUpdate && BuildConfig.UPDATER_AVAILABLE) {
             coroutineScope.launch {
-                isCheckingForUpdate = true; updateSheetLoading = true; updateSheetVersion = null; updateSheetNotes = null; updateSheetError = null
+                isCheckingForUpdate = true; updateSheetLoading = true; updateSheetVersion = null; updateSheetImageUrl = null; updateSheetNotes = null; updateSheetError = null
                 runCatching {
                     checkReleaseUpdate(
                         updateChannel = updateChannel,
-                        onAvailable = { v, notes -> updateSheetVersion = v; latestVersion = v; updateSheetNotes = notes; updateSheetLoading = false; updateSheetState.show(updateSheetContent) },
+                        onAvailable = { v, notes, img ->
+                            updateSheetVersion = v
+                            latestVersion = v
+                            if (!img.isNullOrBlank()) latestImageUrl = img
+                            updateSheetImageUrl = img ?: latestImageUrl
+                            updateSheetNotes = notes
+                            updateSheetLoading = false
+                            showUpdateSheet = true
+                        },
                         onUpToDate = { updateSheetLoading = false; showUpToDateDialog.value = true },
                         onError = { updateSheetLoading = false; updateSheetError = it.ifBlank { context.getString(R.string.error_unknown) }; showErrorDialog.value = true },
                     )
@@ -171,7 +171,14 @@ fun UpdateScreen(
         latestCommit = latestCommit, onInstallNightly = { installUpdate(Updater.getLatestDownloadUrl()) },
         commits = commits, isLoadingCommits = isLoadingCommits, isExpanded = isExpanded, rotationAngle = rotationAngle,
         onToggleExpanded = { isExpanded = !isExpanded }, onCommitClick = { commit -> uriHandler.openUri(commit.url) },
-        sheetState = updateSheetState, snackbarHostState = snackbarHostState,
+        showUpdateSheet = showUpdateSheet, onDismissUpdateSheet = { showUpdateSheet = false },
+        updateSheetVersion = updateSheetVersion, updateSheetImageUrl = updateSheetImageUrl, updateSheetNotes = updateSheetNotes,
+        useInAppUpdateInstaller = useInAppUpdateInstaller,
+        onDownloadOrInstallFromSheet = {
+            showUpdateSheet = false
+            if (!useInAppUpdateInstaller) openUpdateUrl(downloadUrl) else installUpdate(downloadUrl)
+        },
+        snackbarHostState = snackbarHostState,
     )
 
     UpdateScreenDialogsHost(

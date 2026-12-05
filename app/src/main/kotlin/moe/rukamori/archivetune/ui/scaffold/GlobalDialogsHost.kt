@@ -10,22 +10,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.ButtonDefaults
@@ -44,9 +39,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
@@ -63,9 +56,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.exoplayer.offline.Download
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -90,15 +80,12 @@ import moe.rukamori.archivetune.ui.component.DownloadBatchSummaryPopup
 import moe.rukamori.archivetune.ui.component.DownloadPopupState
 import moe.rukamori.archivetune.ui.component.LocalBottomSheetPageState
 import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.component.MarkdownText
 import moe.rukamori.archivetune.ui.component.NetworkStatusBanner
-import moe.rukamori.archivetune.ui.component.SineWaveLine
 import moe.rukamori.archivetune.ui.component.StarDialog
-import moe.rukamori.archivetune.ui.component.YumaMascot
-import moe.rukamori.archivetune.ui.component.YumaMood
 import moe.rukamori.archivetune.ui.main.LocalDownloadUtil
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.ui.menu.YouTubeSongMenu
+import moe.rukamori.archivetune.ui.screens.settings.UpdateReleaseSheet
 import moe.rukamori.archivetune.ui.utils.sendRemoveDownloads
 import moe.rukamori.archivetune.utils.UpdateNotificationManager
 import moe.rukamori.archivetune.utils.Updater
@@ -199,92 +186,7 @@ fun BoxScope.GlobalDialogsHost(
     var latestUpdateChannel by remember { mutableStateOf(defaultUpdateChannel) }
     var latestImageUrl by remember { mutableStateOf<String?>(null) }
     var releaseNotes by remember { mutableStateOf<String?>(null) }
-
-    val updateSheetContent: @Composable ColumnScope.() -> Unit = {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            YumaMascot(
-                mood = YumaMood.Chill,
-                modifier = Modifier
-                    .fillMaxWidth(0.44f)
-                    .widthIn(min = 130.dp, max = 180.dp)
-                    .aspectRatio(1f),
-            )
-            Spacer(Modifier.height(8.dp))
-            SineWaveLine(
-                modifier = Modifier.fillMaxWidth().height(26.dp).padding(horizontal = 8.dp),
-                color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.75f),
-                alpha = 0.95f,
-                strokeWidth = 4.dp,
-                amplitude = 4.dp,
-                waves = 7.6f,
-                animate = true,
-                animationDurationMillis = 2000,
-                samples = 400,
-            )
-        }
-        latestImageUrl?.takeIf { it.isNotBlank() }?.let { url ->
-            AsyncImage(
-                model = ImageRequest.Builder(context).data(url).crossfade(true).build(),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().heightIn(max = 180.dp).clip(RoundedCornerShape(16.dp)),
-            )
-        }
-        Spacer(Modifier.height(12.dp))
-        Box(
-            modifier = Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()),
-        ) {
-            val notes = releaseNotes
-            if (!notes.isNullOrBlank()) {
-                MarkdownText(
-                    markdown = notes,
-                    modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            } else {
-                Text(
-                    text = stringResource(R.string.release_notes_unavailable),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
-        androidx.compose.material3.Button(
-            onClick = {
-                bottomSheetPageState.dismiss()
-                if (BuildConfig.DISTRIBUTION.equals("gms", ignoreCase = true)) {
-                    navController.navigate("settings/update?autostart=1") {
-                        launchSingleTop = true
-                    }
-                } else {
-                    val releaseUrl =
-                        if (latestUpdateChannel == UpdateChannel.DAILY_NIGHTLY) {
-                            Updater.getLatestCanaryDownloadUrl().ifBlank {
-                                "https://github.com/MuwMx/YumaCanary/releases/latest"
-                            }
-                        } else {
-                            Updater.getLatestDownloadUrl().ifBlank {
-                                "https://github.com/MuwMx/YumaPlayer/releases/latest"
-                            }
-                        }
-                    try {
-                        uriHandler.openUri(releaseUrl)
-                    } catch (_: Exception) {
-                        navController.navigate("settings/update") {
-                            launchSingleTop = true
-                        }
-                    }
-                }
-            },
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 16.dp),
-            shapes = ButtonDefaults.shapes(),
-        ) {
-            Text(text = stringResource(R.string.update_text))
-        }
-    }
+    var showUpdateSheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         while (playerConnection == null) {
@@ -333,7 +235,7 @@ fun BoxScope.GlobalDialogsHost(
             latestUpdateChannel == expectedChannel &&
             Updater.isUpdateAvailable(latestVersionName, BuildConfig.VERSION_NAME)
         ) {
-            bottomSheetPageState.show(updateSheetContent)
+            showUpdateSheet = true
         }
     }
 
@@ -414,6 +316,41 @@ fun BoxScope.GlobalDialogsHost(
     BottomSheetPage(
         state = bottomSheetPageState,
         modifier = Modifier.align(Alignment.BottomCenter),
+    )
+
+    UpdateReleaseSheet(
+        visible = showUpdateSheet,
+        onDismiss = { showUpdateSheet = false },
+        version = latestVersionName,
+        imageUrl = latestImageUrl,
+        notes = releaseNotes,
+        useInAppUpdateInstaller = BuildConfig.DISTRIBUTION.equals("gms", ignoreCase = true),
+        onDownloadOrInstall = {
+            showUpdateSheet = false
+            if (BuildConfig.DISTRIBUTION.equals("gms", ignoreCase = true)) {
+                navController.navigate("settings/update?autostart=1") {
+                    launchSingleTop = true
+                }
+            } else {
+                val releaseUrl =
+                    if (latestUpdateChannel == UpdateChannel.DAILY_NIGHTLY) {
+                        Updater.getLatestCanaryDownloadUrl().ifBlank {
+                            "https://github.com/MuwMx/YumaCanary/releases/latest"
+                        }
+                    } else {
+                        Updater.getLatestDownloadUrl().ifBlank {
+                            "https://github.com/MuwMx/YumaPlayer/releases/latest"
+                        }
+                    }
+                try {
+                    uriHandler.openUri(releaseUrl)
+                } catch (_: Exception) {
+                    navController.navigate("settings/update") {
+                        launchSingleTop = true
+                    }
+                }
+            }
+        },
     )
 
     var sharedSong by remember { mutableStateOf<SongItem?>(null) }

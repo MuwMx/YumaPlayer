@@ -37,12 +37,11 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import moe.rukamori.archivetune.ui.component.YumaPopupSheet
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -829,26 +828,16 @@ private fun ReviewCandidateSheet(
     onPickCandidate: (TransferCandidate) -> Unit,
     onSkip: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val displayCandidates = searchResults.ifEmpty { item.alternatives }
     val videoTag = stringResource(R.string.spotify_transfer_video_tag)
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
+    YumaPopupSheet(
+        visible = true,
+        onDismiss = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape =
-            RoundedCornerShape(
-                topStart = SettingsDimensions.BottomSheetCornerRadius,
-                topEnd = SettingsDimensions.BottomSheetCornerRadius,
-            ),
     ) {
         Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
-                    .padding(bottom = 24.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
