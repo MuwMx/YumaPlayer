@@ -393,8 +393,6 @@ internal suspend fun StoryDirector.discoveries(prevPage: Int) {
 // -- the previous slide exits, the shareable summary carousel enters -------------------------
 internal suspend fun StoryDirector.end(prevPage: Int) {
     showPage(P_END)
-    s.cardBack = false
-    s.cardAlpha.snapTo(0f)
     s.text.offsetY.snapTo(0f)
     together(
         { s.pages[prevPage].exit.go(1f, 700, EmphasizedAccelerate) },

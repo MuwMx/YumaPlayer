@@ -299,8 +299,6 @@ private fun RecapStoryLoader(
             coverPalettes = coverPalettes,
         )
     }
-    val payload = remember(range) { recapBarcodePayload(range) }
-    val caption = remember(payload, cardNumber) { recapBarcodeCaption(payload, cardNumber) }
 
     val density = LocalDensity.current
     val topInsetPx = maxOf(
@@ -318,8 +316,6 @@ private fun RecapStoryLoader(
     RecapStoryHost(
         data = storyData,
         anchors = anchors,
-        payload = payload,
-        caption = caption,
         snippet = snippet,
         onCovered = {},
         onReturned = {},

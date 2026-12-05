@@ -24,16 +24,10 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -68,13 +62,11 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -107,8 +99,6 @@ import kotlinx.coroutines.withContext
 internal fun RecapStoryHost(
     data: RecapStoryData,
     anchors: RecapAnchors,
-    payload: String,
-    caption: String,
     snippet: RecapSnippetPlayer,
     onCovered: () -> Unit,
     onReturned: () -> Unit,
@@ -175,7 +165,7 @@ internal fun RecapStoryHost(
             onDispose { if (wasPlaying) player?.play() }
         }
 
-        RecapStory(data, anchors, payload, caption, snippet, exitRequests, onCovered, onReturned, onClosed)
+        RecapStory(data, anchors, snippet, exitRequests, onCovered, onReturned, onClosed)
     }
 }
 
@@ -183,8 +173,6 @@ internal fun RecapStoryHost(
 private fun RecapStory(
     data: RecapStoryData,
     anchors: RecapAnchors,
-    payload: String,
-    caption: String,
     snippet: RecapSnippetPlayer,
     exitRequests: Channel<Unit>,
     onCovered: () -> Unit,
@@ -254,7 +242,7 @@ private fun RecapStory(
         val initialPalette = remember(data) {
             data.songPalette.takeIf { it != RecapPalette.Fallback } ?: data.artistPalette
         }
-        val s = remember(geo) { StoryState(geo, startCard, startAvatar, initialPalette = initialPalette) }
+        val s = remember(geo) { StoryState(geo, startAvatar, initialPalette = initialPalette) }
         val currentData by rememberUpdatedState(data)
         val director = remember(s) {
             StoryDirector(
@@ -429,10 +417,14 @@ private fun RecapStory(
                     modifier = Modifier
                         .fillMaxSize()
                         .drawWithContent {
-                            slideLayer.record {
-                                this@drawWithContent.drawContent()
+                            if (showShareButton) {
+                                slideLayer.record {
+                                    this@drawWithContent.drawContent()
+                                }
+                                drawLayer(slideLayer)
+                            } else {
+                                drawContent()
                             }
-                            drawLayer(slideLayer)
                         },
                 ) {
                     // backdrop colour, accent vertical gradient on intro slides, mesh palette, giant words
@@ -494,8 +486,6 @@ private fun RecapStory(
                     )
 
                     StoryAvatar(s, data)
-                    val cardWidth = if (startCard.width > 0f) startCard.width else (geo.width - 2f * geo.inset)
-                    StoryCard(s, data, payload, caption, time, cardWidth = cardWidth)
                 }
 
                 StoryProgressBars(s, data)
@@ -517,18 +507,13 @@ private fun RecapStory(
                     s.sheetOpen = activeTop20Kind != null
                 }
 
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth(),
-                ) {
-                    StoryLogo(
-                        s = s,
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .onSizeChanged { logoBarHeightPx = it.height },
-                    )
-                    val onShareClick: () -> Unit = {
+                StoryBottomBar(
+                    s = s,
+                    data = data,
+                    showShareButton = showShareButton,
+                    anchorSpec = anchorSpec,
+                    visibleAnchorSpec = visibleAnchorSpec,
+                    onShareClick = {
                         scope.launch {
                             s.isInteracting = true
                             try {
@@ -537,61 +522,13 @@ private fun RecapStory(
                                 s.isInteracting = false
                             }
                         }
-                    }
-                    if (showShareButton && visibleAnchorSpec != null) {
-                        val count = top20Count(visibleAnchorSpec.second, data)
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(start = 56.dp),
-                        ) {
-                            SharePillButton(
-                                onClick = onShareClick,
-                                compact = true,
-                                modifier = Modifier
-                                    .navigationBarsPadding()
-                                    .padding(bottom = 12.dp)
-                                    .onSizeChanged { shareBarHeightPx = it.height },
-                            )
-                            RecapTop20Anchor(
-                                label = stringResource(visibleAnchorSpec.first, count),
-                                onClick = { activeTop20Kind = visibleAnchorSpec.second },
-                                modifier = Modifier.onSizeChanged { top20BarHeightPx = it.height },
-                            )
-                        }
-                    } else {
-                        if (showShareButton) {
-                            SharePillButton(
-                                onClick = onShareClick,
-                                compact = true,
-                                modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .navigationBarsPadding()
-                                    .padding(bottom = 12.dp)
-                                    .onSizeChanged { shareBarHeightPx = it.height },
-                            )
-                        } else {
-                            StoryNavCue(
-                                s = s,
-                                hasTop20Anchor = anchorSpec != null,
-                                showShareButton = false,
-                                modifier = Modifier.align(Alignment.BottomCenter),
-                            )
-                        }
-                        if (visibleAnchorSpec != null) {
-                            val count = top20Count(visibleAnchorSpec.second, data)
-                            RecapTop20Anchor(
-                                label = stringResource(visibleAnchorSpec.first, count),
-                                onClick = { activeTop20Kind = visibleAnchorSpec.second },
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .onSizeChanged { top20BarHeightPx = it.height },
-                            )
-                        }
-                    }
-                }
+                    },
+                    onSelectTop20 = { activeTop20Kind = it },
+                    onLogoHeightChanged = { logoBarHeightPx = it },
+                    onShareHeightChanged = { shareBarHeightPx = it },
+                    onTop20HeightChanged = { top20BarHeightPx = it },
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
                 activeTop20Kind?.let { kind ->
                     RecapTop20Sheet(
                         kind = kind,

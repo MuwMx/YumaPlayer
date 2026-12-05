@@ -112,7 +112,6 @@ internal const val P_MINUTES_CASCADE = 15
 internal const val P_FIRST_SONG = 16
 internal const val P_SONG_3 = 17
 internal const val P_SONG_2 = 18
-internal const val P_SONG_1 = 19
 internal const val P_ALBUMS = 20
 internal const val P_GENRES = 21
 
@@ -167,7 +166,6 @@ internal class StoryGeometry(val width: Float, val height: Float, val top: Float
 @Stable
 internal class StoryState(
     val geo: StoryGeometry,
-    startCard: Rect,
     val startAvatar: Rect = Rect.Zero,
     initialPalette: RecapPalette = RecapPalette.Fallback,
 ) {
@@ -186,13 +184,6 @@ internal class StoryState(
     val paletteMix = Animatable(1f)
 
     val text = GiantTextState("YUMA", half = 4, filledRows = 0..0).also { it.color = { textColor() } }
-
-    val cardX = Animatable(startCard.left)
-    val cardY = Animatable(startCard.top)
-    val cardRot = Animatable(0f)
-    val cardAlpha = Animatable(1f)
-    var cardBack by mutableStateOf(true)
-    val scan = Animatable(0f)
 
     val avX = Animatable(geo.avatar(P_HEY)[0])
     val avY = Animatable(geo.avatar(P_HEY)[1])

@@ -254,8 +254,6 @@ internal class StoryDirector(
             s.paletteTo = entryPalette
             s.paletteMix.snapTo(1f)
         }
-        s.cardAlpha.snapTo(0f)
-        s.cardBack = false
         s.text.centerX.snapTo(0.5f)
         s.text.row(-1).fill.snapTo(1f)
         s.text.row(1).fill.snapTo(1f)

@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -399,42 +400,78 @@ internal fun StoryAvatar(s: StoryState, data: RecapStoryData) {
 }
 
 @Composable
-internal fun StoryCard(s: StoryState, data: RecapStoryData, payload: String, caption: String, time: RecapTime, cardWidth: Float) {
-    val density = LocalDensity.current
-    val widthDp = with(density) { cardWidth.toDp() }
-    val deviceTilt = rememberDeviceTilt()
-    Box(
-        modifier = Modifier
-            .requiredSize(widthDp, widthDp / IdCardAspect)
-            .layoutAtOrigin()
-            .graphicsLayer {
-                translationX = s.cardX.value
-                translationY = s.cardY.value
-                rotationZ = s.cardRot.value
-                rotationX = deviceTilt.rotationX
-                rotationY = deviceTilt.rotationY
-                alpha = s.cardAlpha.value
-                cameraDistance = 16f * this.density
-            },
-    ) {
-        if (s.cardBack) {
-            IdCardBack(
-                username = data.username,
-                payload = payload,
-                caption = caption,
-                scratch = null,
-                time = time,
-                scan = { s.scan.value },
-                verdict = { ScanVerdict.Valid },
-            )
+internal fun StoryBottomBar(
+    s: StoryState,
+    data: RecapStoryData,
+    showShareButton: Boolean,
+    anchorSpec: Pair<Int, RecapTop20Kind>?,
+    visibleAnchorSpec: Pair<Int, RecapTop20Kind>?,
+    onShareClick: () -> Unit,
+    onSelectTop20: (RecapTop20Kind) -> Unit,
+    onLogoHeightChanged: (Int) -> Unit,
+    onShareHeightChanged: (Int) -> Unit,
+    onTop20HeightChanged: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier.fillMaxWidth()) {
+        StoryLogo(
+            s = s,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .onSizeChanged { onLogoHeightChanged(it.height) },
+        )
+        if (showShareButton && visibleAnchorSpec != null) {
+            val count = top20Count(visibleAnchorSpec.second, data)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(start = 56.dp),
+            ) {
+                SharePillButton(
+                    onClick = onShareClick,
+                    compact = true,
+                    modifier = Modifier
+                        .navigationBarsPadding()
+                        .padding(bottom = 12.dp)
+                        .onSizeChanged { onShareHeightChanged(it.height) },
+                )
+                RecapTop20Anchor(
+                    label = stringResource(visibleAnchorSpec.first, count),
+                    onClick = { onSelectTop20(visibleAnchorSpec.second) },
+                    modifier = Modifier.onSizeChanged { onTop20HeightChanged(it.height) },
+                )
+            }
         } else {
-            ProfileIdCard(
-                username = data.username,
-                photo = data.photo,
-                cardNumber = data.cardNumber,
-                joinedText = data.joinedText,
-                showIdCardOf = true,
-            )
+            if (showShareButton) {
+                SharePillButton(
+                    onClick = onShareClick,
+                    compact = true,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(bottom = 12.dp)
+                        .onSizeChanged { onShareHeightChanged(it.height) },
+                )
+            } else {
+                StoryNavCue(
+                    s = s,
+                    hasTop20Anchor = anchorSpec != null,
+                    showShareButton = false,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
+            }
+            if (visibleAnchorSpec != null) {
+                val count = top20Count(visibleAnchorSpec.second, data)
+                RecapTop20Anchor(
+                    label = stringResource(visibleAnchorSpec.first, count),
+                    onClick = { onSelectTop20(visibleAnchorSpec.second) },
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .onSizeChanged { onTop20HeightChanged(it.height) },
+                )
+            }
         }
     }
 }
