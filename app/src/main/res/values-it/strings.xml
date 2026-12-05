@@ -1045,7 +1045,7 @@
     <string name="together_welcome_title">Benvenuto a Yuma Music Together</string>
     <string name="together_welcome_body">Music Together permette a più dispositivi di condividere una sessione di ascolto.</string>
     <string name="together_welcome_host_title">Hosta una sessione</string>
-    <string name="together_welcome_host_body">Premi Inizia sessione, poi condividi il link di sessione. Tieni YumaPlyer aperto in background mentre hosti.</string>
+    <string name="together_welcome_host_body">Premi Inizia sessione, poi condividi il link di sessione. Tieni Yuma aperto in background mentre hosti.</string>
     <string name="together_welcome_join_title">Unisciti da un altro dispositivo</string>
     <string name="together_welcome_join_body">Apri il link condiviso o inserisci il codice e premi Unisciti. La coda e riproduzione seguiranno l\'host.</string>
     <string name="together_welcome_permissions_title">Permessi e sicurezza</string>
@@ -1809,7 +1809,7 @@
     <string name="storage_clear_downloads_progress">Eliminando i download...%1$d%%</string>
     <string name="storage_clear_image_cache_progress">Eliminando la cache delle immagini...%1$d%%</string>
     <string name="storage_clear_canvas_cache_progress">Eliminando la cache dei canva...%1$d%%</string>
-    <string name="storage_cache_clear_warning">Tieni YumaPLayer aperto mentre elimini la cache dei file.</string>
+    <string name="storage_cache_clear_warning">Tieni Yuma aperto mentre elimini la cache dei file.</string>
     <string name="storage_size_ratio">%1$s / %2$s</string>
     <string name="history_duration_desc">Tempo minimo trascorso per contare un brano come ascoltato</string>
     <string name="history_duration_seconds">%1$s s</string>
