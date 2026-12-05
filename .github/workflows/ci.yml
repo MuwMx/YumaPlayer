@@ -1,0 +1,262 @@
+# CI Workflow - Continuous Integration Checks
+# Runs on every PR and push to main
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.parallel=true -Dorg.gradle.workers.max=4"
+  ANDROID_HOME: /usr/local/lib/android/sdk
+
+jobs:
+  # Android Lint & Detekt
+  android-lint:
+    name: Android Lint & Detekt
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          ndk-version: r27c
+          accept-android-sdk-licenses: true
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+
+      - name: Run Android Lint
+        run: ./gradlew :app:lint --no-daemon --no-configuration-cache
+
+      - name: Run Detekt
+        run: ./gradlew detekt --no-daemon --no-configuration-cache
+
+      - name: Upload Lint Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results*.html
+          retention-days: 7
+
+      - name: Upload Detekt Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: detekt-report
+          path: build/reports/detekt*.html
+          retention-days: 7
+
+  # Unit Tests
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          accept-android-sdk-licenses: true
+
+      - name: Run Unit Tests
+        run: ./gradlew test --no-daemon --no-configuration-cache --max-workers=4
+
+      - name: Upload Test Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: '**/build/reports/tests/**/*.xml'
+          retention-days: 7
+
+      - name: Upload Coverage Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: '**/build/reports/jacoco/**/*.html'
+          retention-days: 7
+
+  # KMP Shared Modules Tests
+  kmp-tests:
+    name: KMP Shared Modules Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Run KMP Tests
+        run: ./gradlew :kmp-shared:yuma-domain:test :kmp-shared:yuma-network:test :kmp-shared:yuma-tidal-core:test :kmp-shared:yuma-flac-core:test :kmp-shared:yuma-download-core:test :kmp-shared:yuma-db:test :kmp-shared:yuma-data:test :kmp-shared:yuma-audio-core:test :kmp-shared:yuma-spotify-core:test :kmp-shared:yuma-flac-core:test --no-daemon --no-configuration-cache --max-workers=4
+
+      - name: Upload Test Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kmp-test-report
+          path: '**/kmp-shared/**/build/reports/tests/**/*.xml'
+          retention-days: 7
+
+  # SQLDelight Code Generation
+  sqldelight:
+    name: SQLDelight Code Generation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Generate SQLDelight Code
+        run: ./gradlew :kmp-shared:yuma-db:generateSqlDelight --no-daemon --no-configuration-cache
+
+      - name: Verify Generated Code
+        run: |
+          ls -la kmp-shared/yuma-db/src/main/generated/
+          test -f kmp-shared/yuma-db/src/main/generated/com/yuma/db/YumaDatabase.kt
+
+  # Dependency Check
+  dependency-check:
+    name: Dependency Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Check for Dependency Updates
+        run: ./gradlew dependencyUpdates --no-daemon --no-configuration-cache -Drevision=release
+
+      - name: Upload Dependency Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-report
+          path: build/dependencyUpdates/report.txt
+          retention-days: 7
+
+  # Verify Gradle Wrapper
+  gradle-wrapper:
+    name: Verify Gradle Wrapper
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Gradle Wrapper
+        uses: gradle/wrapper-validation-action@v2
+
+  # Build Android APK (Quick verification)
+  build-android:
+    name: Build Android APK (Verify)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [android-lint, unit-tests]
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          ndk-version: r27c
+          accept-android-sdk-licenses: true
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+
+      - name: Build Debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon --no-configuration-cache --max-workers=4
+
+      - name: Verify APK
+        run: |
+          ls -la app/build/outputs/apk/debug/
+          file app/build/outputs/apk/debug/app-debug.apk
+
+  # Build Windows EXE (Verify)
+  build-windows:
+    name: Build Windows EXE (Verify)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    needs: [android-lint, unit-tests]
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Install WiX Toolset
+        run: choco install wixtoolset -y --version 3.14.1.20250415
+
+      - name: Build Windows Installer
+        run: ./gradlew :desktopApp:jpackage --no-daemon --no-configuration-cache --max-workers=4
+
+      - name: Verify EXE
+        run: |
+          $exe = Get-ChildItem desktopApp/build/jpackage -Filter "*.exe" -Recurse | Select-Object -First 1
+          if ($exe) {
+            $size = [math]::Round($exe.Length / 1MB, 2)
+            Write-Host "EXE: $($exe.Name) - ${size}MB"
+          } else {
+            Write-Error "No EXE found"
+            exit 1
+          }

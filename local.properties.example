@@ -1,0 +1,32 @@
+# Yuma Player - Local Properties Example
+# Copy this file to local.properties and fill in your values
+# NEVER commit local.properties with real credentials!
+
+# Android SDK Location (REQUIRED)
+sdk.dir=/path/to/your/android/sdk
+
+# Signing Configuration (REQUIRED for Release builds)
+# Generate keystore: keytool -genkey -v -keystore release.keystore -alias release -keyalg RSA -keysize 2048 -validity 10000
+STORE_PASSWORD=your_keystore_password
+KEY_PASSWORD=your_key_password
+ALIAS=your_key_alias
+
+# API Keys (Optional - for development features)
+# Last.fm - Get from https://www.last.fm/api/account/create
+LASTFM_API_KEY=your_lastfm_api_key
+LASTFM_SECRET=your_lastfm_secret
+
+# Together AI - For AI lyrics translation (https://api.together.xyz/)
+TOGETHER_BEARER_TOKEN=your_together_ai_token
+
+# Canvas Video Backgrounds
+# Get from Canvas API or leave empty to disable
+CANVAS_BEARER_TOKEN=your_canvas_token
+CANVAS_TIDAL_TOKEN=your_canvas_tidal_token
+
+# YouTube Extractor (for YouTube Music)
+EXTRACTOR_BEARER=your_extractor_token
+
+# Development/Testing
+# NIGHTLY_BUILD_HASH=optional_build_hash
+# IS_CANARY=false

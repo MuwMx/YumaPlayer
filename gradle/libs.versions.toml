@@ -72,6 +72,7 @@ okhttp-logging-interceptor = { module = "com.squareup.okhttp3:logging-intercepto
 sqlDelight-runtime = { module = "com.squareup.sqldelight:runtime", version.ref = "sqlDelight" }
 sqlDelight-android-driver = { module = "com.squareup.sqldelight:android-driver", version.ref = "sqlDelight" }
 sqlDelight-jvm-driver = { module = "com.squareup.sqldelight:jvm-driver", version.ref = "sqlDelight" }
+sqlDelight-gradle-plugin = { id = "com.squareup.sqldelight", version.ref = "sqlDelight" }
 
 # Room
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }

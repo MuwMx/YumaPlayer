@@ -1,0 +1,342 @@
+# Dependabot Configuration for Yuma Player
+# Automated dependency updates for GitHub Actions, Gradle, and Docker
+
+version: 2
+updates:
+  # GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Sao_Paulo"
+    labels:
+      - "dependencies"
+      - "github-actions"
+    commit-message:
+      prefix: "ci"
+      prefix-development: "ci"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # Gradle (Version Catalog)
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Sao_Paulo"
+    labels:
+      - "dependencies"
+      - "gradle"
+    commit-message:
+      prefix: "deps"
+      prefix-development: "deps"
+    # Only update patch and minor versions by default
+    allow:
+      - dependency-type: "direct"
+        update-type: "version-update:semver-patch"
+      - dependency-type: "direct"
+        update-type: "version-update:semver-minor"
+    groups:
+      kotlin-ecosystem:
+        patterns:
+          - "org.jetbrains.kotlin*"
+          - "org.jetbrains.compose*"
+          - "org.jetbrains.kotlinx*"
+        update-types:
+          - "minor"
+          - "patch"
+      android-ecosystem:
+        patterns:
+          - "com.android*"
+          - "androidx*"
+          - "com.google.android*"
+          - "com.google.dagger*"
+        update-types:
+          - "minor"
+          - "patch"
+      jetbrains-ecosystem:
+        patterns:
+          - "org.jetbrains*"
+          - "com.jetbrains*"
+        update-types:
+          - "minor"
+          - "patch"
+      google-ecosystem:
+        patterns:
+          - "com.google*"
+          - "androidx*"
+        update-types:
+          - "minor"
+          - "patch"
+      ktor:
+        patterns:
+          - "io.ktor*"
+        update-types:
+          - "minor"
+          - "patch"
+      sqlDelight:
+        patterns:
+          - "com.squareup.sqldelight*"
+        update-types:
+          - "minor"
+          - "patch"
+      room:
+        patterns:
+          - "androidx.room*"
+        update-types:
+          - "minor"
+          - "patch"
+      hilt:
+        patterns:
+          - "com.google.dagger*"
+          - "com.google.android.libraries.hilt*"
+        update-types:
+          - "minor"
+          - "patch"
+      compose:
+        patterns:
+          - "androidx.compose*"
+          - "org.jetbrains.compose*"
+        update-types:
+          - "minor"
+          - "patch"
+      media3:
+        patterns:
+          - "androidx.media3*"
+        update-types:
+          - "minor"
+          - "patch"
+      okhttp:
+        patterns:
+          - "com.squareup.okhttp3*"
+        update-types:
+          - "minor"
+          - "patch"
+      ktor:
+        patterns:
+          - "io.ktor*"
+        update-types:
+          - "minor"
+          - "patch"
+      kotlinx:
+        patterns:
+          - "org.jetbrains.kotlinx*"
+        update-types:
+          - "minor"
+          - "patch"
+      mockk:
+        patterns:
+          - "io.mockk*"
+        update-types:
+          - "minor"
+          - "patch"
+      junit:
+        patterns:
+          - "junit*"
+          - "org.junit*"
+        update-types:
+          - "minor"
+          - "patch"
+      mockito:
+        patterns:
+          - "org.mockito*"
+        update-types:
+          - "minor"
+          - "patch"
+      robolectric:
+        patterns:
+          - "org.robolectric*"
+        update-types:
+          - "minor"
+          - "patch"
+      truth:
+        patterns:
+          - "com.google.truth*"
+        update-types:
+          - "minor"
+          - "patch"
+      espresso:
+        patterns:
+          - "androidx.test.espresso*"
+        update-types:
+          - "minor"
+          - "patch"
+      ui-automator:
+        patterns:
+          - "androidx.test.uiautomator*"
+        update-types:
+          - "minor"
+          - "patch"
+      coroutines:
+        patterns:
+          - "org.jetbrains.kotlinx:kotlinx-coroutines*"
+        update-types:
+          - "minor"
+          - "patch"
+      kotlinx-serialization:
+        patterns:
+          - "org.jetbrains.kotlinx:kotlinx-serialization*"
+        update-types:
+          - "minor"
+          - "patch"
+      kotlinx-datetime:
+        patterns:
+          - "org.jetbrains.kotlinx:kotlinx-datetime*"
+        update-types:
+          - "minor"
+          - "patch"
+      kotlinx-collections-immutable:
+        patterns:
+          - "org.jetbrains.kotlinx:kotlinx-collections-immutable*"
+        update-types:
+          - "minor"
+          - "patch"
+      mockk:
+        patterns:
+          - "io.mockk*"
+        update-types:
+          - "minor"
+          - "patch"
+      robolectric:
+        patterns:
+          - "org.robolectric*"
+        update-types:
+          - "minor"
+          - "patch"
+      truth:
+        patterns:
+          - "com.google.truth*"
+        update-types:
+          - "minor"
+          - "patch"
+      espresso:
+        patterns:
+          - "androidx.test.espresso*"
+        update-types:
+          - "minor"
+          - "patch"
+      ui-automator:
+        patterns:
+          - "androidx.test.uiautomator*"
+        update-types:
+          - "minor"
+          - "patch"
+      coroutines:
+        patterns:
+          - "org.jetbrains.kotlinx:kotlinx-coroutines*"
+        update-types:
+          - "minor"
+          - "patch"
+      kotlinx-serialization:
+        patterns:
+          - "org.jetbrains.kotlinx:kotlinx-serialization*"
+        update-types:
+          - "minor"
+          - "patch"
+      kotlinx-datetime:
+        patterns:
+          - "org.jetbrains.kotlinx:kotlinx-datetime*"
+        update-types:
+          - "minor"
+          - "patch"
+      kotlinx-collections-immutable:
+        patterns:
+          - "org.jetbrains.kotlinx:kotlinx-collections-immutable*"
+        update-types:
+          - "minor"
+          - "patch"
+      mockk:
+        patterns:
+          - "io.mockk*"
+        update-types:
+          - "minor"
+          - "patch"
+      robolectric:
+        patterns:
+          - "org.robolectric*"
+        update-types:
+          - "minor"
+          - "patch"
+      truth:
+        patterns:
+          - "com.google.truth*"
+        update-types:
+          - "minor"
+          - "patch"
+      espresso:
+        patterns:
+          - "androidx.test.espresso*"
+        update-types:
+          - "minor"
+          - "patch"
+      ui-automator:
+        patterns:
+          - "androidx.test.uiautomator*"
+        update-types:
+          - "minor"
+          - "patch"
+      coroutines:
+        patterns:
+          - "org.jetbrains.kotlinx:kotlinx-coroutines*"
+        update-types:
+          - "minor"
+          - "patch"
+      kotlinx-serialization:
+        patterns:
+          - "org.jetbrains.kotlinx:kotlinx-serialization*"
+        update-types:
+          - "minor"
+          - "patch"
+      kotlinx-datetime:
+        patterns:
+          - "org.jetbrains.kotlinx:kotlinx-datetime*"
+        update-types:
+          - "minor"
+          - "patch"
+      kotlinx-collections-immutable:
+        patterns:
+          - "org.jetbrains.kotlinx:kotlinx-collections-immutable*"
+        update-types:
+          - "minor"
+          - "patch"
+
+    # Ignore major version updates that might break things
+    ignore:
+      - dependency-name: "org.jetbrains.kotlin:kotlin*"
+        update-type: "version-update:semver-major"
+      - dependency-name: "com.android.tools.build:gradle*"
+        update-type: "version-update:semver-major"
+      - dependency-name: "org.jetbrains.kotlin:kotlin-gradle-plugin*"
+        update-type: "version-update:semver-major"
+      - dependency-name: "org.jetbrains.compose:compose*"
+        update-type: "version-update:semver-major"
+      - dependency-name: "androidx.compose:compose*"
+        update-type: "version-update:semver-major"
+      - dependency-name: "com.google.devtools.ksp*"
+        update-type: "version-update:semver-major"
+      - dependency-name: "org.jetbrains.kotlin:kotlin*"
+        update-type: "version-update:semver-major"
+
+  # Docker (if applicable)
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Sao_Paulo"
+    labels:
+      - "dependencies"
+      - "docker"
+    commit-message:
+      prefix: "deps"
+      prefix-development: "deps"
