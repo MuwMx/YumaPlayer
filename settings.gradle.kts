@@ -10,6 +10,10 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal()
         maven { url = uri("https://maven.pkg.jetbrains.space/public/p/compose/dev") }
+        maven {
+            name = "JitPack"
+            url = uri("https://jitpack.io")
+        }
     }
 }
 
@@ -23,7 +27,10 @@ dependencyResolutionManagement {
             forRepository {
                 maven { name = "JitPack"; setUrl("https://jitpack.io") }
             }
-            filter { includeGroup("com.github.TeamNewPipe") }
+            filter {
+                includeGroup("com.github.TeamNewPipe")
+                includeGroup("com.github.mikepenz")
+            }
         }
     }
 }
