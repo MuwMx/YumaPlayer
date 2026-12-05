@@ -26,7 +26,8 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          cmdline-tools-version: '14.0'
+          api-level: 34
+          ndk-version: r27c
           accept-android-sdk-licenses: true
           packages: 'platform-tools platforms;android-34 build-tools;34.0.0 ndk;27.2.12479018'
       - name: Build Android Release
