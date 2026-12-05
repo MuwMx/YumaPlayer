@@ -239,7 +239,7 @@ internal fun top20AnchorSpec(page: Int, data: RecapStoryData): Pair<Int, RecapTo
     } else {
         null
     }
-    P_SONGS, P_SONG, P_SONG_3, P_SONG_2, P_SONG_1 -> if (data.stats.topSongs.isNotEmpty()) {
+    P_SONGS, P_SONG, P_SONG_3, P_SONG_2 -> if (data.stats.topSongs.isNotEmpty()) {
         R.string.rc_story_top20_songs_cta to RecapTop20Kind.Songs
     } else {
         null
@@ -256,7 +256,6 @@ internal fun isKeySharePage(page: Int): Boolean = when (page) {
     P_FIRST_SONG,
     P_ARTIST,
     P_SONG,
-    P_SONG_1,
     P_ALBUMS,
     P_GENRES,
     P_REPEAT -> true

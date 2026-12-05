@@ -173,7 +173,7 @@ internal fun ArtistSequence(
                         val panT = easeInOutCubic(spinProg)
                         val exitT = easeInCubic(spinAnim.exit.value)
                         alpha = enterT * (1f - exitT)
-                        translationX = geo.dp(96f) * (1f - enterT) - geo.dp(40f) * panT - geo.width * 0.65f * exitT
+                        translationX = geo.dp(96f) * (1f - enterT) - geo.dp(24f) * panT - geo.width * 0.65f * exitT
                         val blurPx = ((1f - enterT) * 14f + exitT * 18f).coerceIn(0f, 20f)
                         renderEffect = if (blurPx > 0.6f) BlurEffectCache.get(blurPx) else null
                     },
@@ -192,7 +192,7 @@ internal fun ArtistSequence(
                         val panT = easeInOutCubic(spinProg)
                         val exitT = easeInCubic(spinAnim.exit.value)
                         alpha = enterT * (1f - exitT)
-                        translationX = geo.dp(120f) * (1f - enterT) - geo.dp(30f) * panT - geo.width * 0.72f * exitT
+                        translationX = geo.dp(120f) * (1f - enterT) - geo.dp(24f) * panT - geo.width * 0.72f * exitT
                         val blurPx = ((1f - enterT) * 16f + exitT * 18f).coerceIn(0f, 20f)
                         renderEffect = if (blurPx > 0.6f) BlurEffectCache.get(blurPx) else null
                     },

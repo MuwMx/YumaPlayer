@@ -39,10 +39,9 @@ internal fun StoryPages(
         if (data.genres.isNotEmpty() && visible(p[P_GENRES])) {
             GenresReelPage(s, data, bottomInsetDp = bottomInsetDp)
         }
-        if (visible(p[P_SONGS], p[P_MELODY], p[P_SONG])) SongSequence(s, data)
         if (data.songs.size >= 3 && visible(p[P_SONG_3])) SongCountdownPage(s, data, rank = 3, bottomInsetDp = bottomInsetDp)
         if (data.songs.size >= 2 && visible(p[P_SONG_2])) SongCountdownPage(s, data, rank = 2, bottomInsetDp = bottomInsetDp)
-        if (data.songs.isNotEmpty() && visible(p[P_SONG_1])) SongCountdownPage(s, data, rank = 1, bottomInsetDp = bottomInsetDp)
+        if (visible(p[P_SONGS], p[P_MELODY], p[P_SONG])) SongSequence(s, data)
         if (data.stats.topAlbums.isNotEmpty() && visible(p[P_ALBUMS])) {
             AlbumsDeckPage(
                 s,

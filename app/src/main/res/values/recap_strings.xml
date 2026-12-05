@@ -41,6 +41,7 @@
     <string name="rc_story_habits_longest_session">Longest session: %1$s</string>
 
     <string name="rc_story_repeat_label">ON REPEAT</string>
+    <string name="rc_story_repeat_title">Caught on loop</string>
     <string name="rc_story_repeat_plays_on">plays on %1$s</string>
 
     <string name="rc_story_discoveries_title">new tracks discovered</string>
@@ -76,6 +77,7 @@
     <string name="rc_story_minutes_of_music">minutes of music</string>
     <string name="rc_story_minutes_vs_prev">%1$s vs previous period</string>
 
+    <string name="rc_story_songs_label">TOP SONGS</string>
     <string name="rc_story_countdown_rank">#%1$d SONG</string>
     <string name="rc_story_countdown_peak_day">Peak day: %1$d plays</string>
     <string name="rc_story_countdown_peak_month">Peak month: %1$s</string>
@@ -89,6 +91,9 @@
     <string name="rc_story_genres_label">TOP GENRES</string>
     <string name="rc_story_genres_title">Your #1 genre</string>
     <string name="rc_story_genres_breakdown">GENRE MIX</string>
+    <string name="rc_story_vinyl_total_listening">TOTAL LISTENING</string>
+    <string name="rc_story_hide_profile">Hide profile</string>
+    <string name="rc_story_show_profile">Show profile</string>
 
     <plurals name="rc_story_hours">
         <item quantity="one">hour</item>

@@ -84,7 +84,6 @@ internal suspend fun StoryDirector.enterStepBackward(targetPage: Int, prevPage: 
                     val backPalette = when (targetPage) {
                         P_SONG_3 -> data.songs.getOrNull(2)?.thumbnailUrl?.let { data.coverPalettes[it] } ?: songPalette
                         P_SONG_2 -> data.songs.getOrNull(1)?.thumbnailUrl?.let { data.coverPalettes[it] } ?: songPalette
-                        P_SONG_1 -> data.songs.getOrNull(0)?.thumbnailUrl?.let { data.coverPalettes[it] } ?: songPalette
                         P_ALBUMS -> data.stats.topAlbums.firstOrNull()?.thumbnailUrl?.let { data.coverPalettes[it] } ?: songPalette
                         P_GENRES -> artistPalette
                         else -> null
@@ -288,7 +287,7 @@ internal suspend fun StoryDirector.genresReel(prevPage: Int) {
 
 internal suspend fun StoryDirector.songsFromArtist(prevPage: Int = P_ARTIST) {
     val heroTrackId = data.heroArtist?.topSong?.id
-    val sameTrack = heroTrackId != null && heroTrackId == data.heroSong?.id
+    val sameTrack = prevPage == P_ARTIST && heroTrackId != null && heroTrackId == data.heroSong?.id
     showPage(P_SONGS)
     together(
         { s.pages[prevPage].exit.go(1f, 800, FastOutSlowInEasing) },
@@ -346,13 +345,21 @@ internal suspend fun StoryDirector.countdownSong(pageId: Int, prevPage: Int) {
     showPage(pageId)
     val rankIdx = when (pageId) {
         P_SONG_3 -> 2
-        P_SONG_2 -> 1
-        else -> 0
+        else -> 1
     }
     val targetPalette = data.songs.getOrNull(rankIdx)?.thumbnailUrl?.let { data.coverPalettes[it] } ?: songPalette
+    val enteringMesh = !isMeshPage(prevPage)
     together(
         { s.pages[prevPage].exit.go(1f, 650, FastOutSlowInEasing) },
-        { if (s.mesh.value < 1f) s.mesh.go(1f, 900, FastOutSlowInEasing) },
+        {
+            if (enteringMesh) {
+                launch { s.text.alpha.go(0f, 900) }
+                launch { s.dots.go(0f, 900) }
+                launch { s.avatarTo(P_ARTISTS, 1000) }
+                launch { s.avRingAlpha.go(0f, 700) }
+            }
+            if (s.mesh.value < 1f) s.mesh.go(1f, 900, FastOutSlowInEasing)
+        },
         { s.crossfadePalette(targetPalette, 700) },
         { s.pages[pageId].enter.go(1f, 1400, LinearEasing, delayMs = 220) },
     )

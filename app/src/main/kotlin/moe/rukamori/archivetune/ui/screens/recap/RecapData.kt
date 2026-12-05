@@ -384,11 +384,13 @@ internal object RecapRepository {
                 albumAcc.plays += s.plays
                 for (m in 0 until 12) albumAcc.monthlyMs[m] += s.monthlyMs.getOrElse(m) { 0L }
             }
-            song.artists.distinctBy { it.name.trim().lowercase() }.forEach { artist ->
-                val key = artist.name.trim().lowercase()
-                if (key.isEmpty()) return@forEach
-                val acc = perArtist.getOrPut(key) { ArtistAcc(artist.id, artist.name.trim(), artist.thumbnailUrl) }
-                if (acc.thumb == null) acc.thumb = artist.thumbnailUrl
+            val primaryArtist = song.artists.firstOrNull()
+            val key = primaryArtist?.name?.trim()?.lowercase().orEmpty()
+            if (key.isNotEmpty() && primaryArtist != null) {
+                val acc = perArtist.getOrPut(key) {
+                    ArtistAcc(primaryArtist.id, primaryArtist.name.trim(), primaryArtist.thumbnailUrl)
+                }
+                if (acc.thumb == null) acc.thumb = primaryArtist.thumbnailUrl
                 acc.ms += s.playTimeMs
                 acc.plays += s.plays
                 for (m in 0 until 12) acc.monthlyMs[m] += s.monthlyMs.getOrElse(m) { 0L }
@@ -495,7 +497,7 @@ private fun ListeningStats.withExtras(
         hourMs = hourMs,
         bucketMs = bucketMs,
         habits = habits,
-        newSongs = newSongs.take(10),
+        newSongs = newSongs.take(20),
         newSongCount = newSongs.size,
         newMs = newSongs.sumOf { it.playTimeMs },
         repeat = repeat,

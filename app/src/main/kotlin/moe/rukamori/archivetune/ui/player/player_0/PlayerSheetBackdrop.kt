@@ -100,11 +100,6 @@ internal fun Modifier.playerSheetBackdrop(
     } else {
         Modifier.background(backgroundBrush)
     }
-    val opaqueMiniFallback = if (pureBlack) {
-        Modifier.background(Color.Black)
-    } else {
-        Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
-    }
 
     if (hazeState != null && !pureBlack && effectiveBlurNavBar && !disableBlur) {
         val currentProvider by rememberUpdatedState(expansionFractionProvider)
@@ -125,8 +120,6 @@ internal fun Modifier.playerSheetBackdrop(
         } else {
             baseBackground
         }
-    } else if (expansionFractionProvider() < 0.99f) {
-        opaqueMiniFallback
     } else {
         baseBackground
     }

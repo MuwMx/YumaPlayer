@@ -35,19 +35,24 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.theme.AppFontFamily
 import kotlin.math.roundToInt
 
 @Composable
 internal fun VinylSummaryShareCard(
     s: StoryState,
     data: RecapStoryData,
+    hideProfile: Boolean = false,
 ) {
     val heroSong = data.heroSong
     val palette = remember(heroSong?.thumbnailUrl, data.coverPalettes, s.paletteTo) {
@@ -148,7 +153,7 @@ internal fun VinylSummaryShareCard(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
-                    "YUMA $year",
+                    stringResource(R.string.rc_story_vinyl_total_listening),
                     style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.65f)),
                 )
                 Text(
@@ -163,6 +168,34 @@ internal fun VinylSummaryShareCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+            }
+            if (!hideProfile) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(42.dp)
+                        .border(1.5.dp, Color.White.copy(alpha = 0.42f), CircleShape)
+                        .padding(2.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFFE8E8E8)),
+                ) {
+                    if (data.photo != null) {
+                        AsyncImage(
+                            model = data.photo,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.matchParentSize(),
+                        )
+                    } else {
+                        Text(
+                            text = data.name.first().uppercase(),
+                            fontFamily = AppFontFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 17.sp,
+                            color = Color(0xFF2C2C2E),
+                        )
+                    }
+                }
             }
         }
 
@@ -293,6 +326,7 @@ private fun VinylSummaryRow(
 internal fun TopTrackSpotlightCard(
     s: StoryState,
     data: RecapStoryData,
+    hideProfile: Boolean = false,
 ) {
     val song = data.heroSong
     val palette = remember(song?.thumbnailUrl, data.coverPalettes, s.paletteTo) {
@@ -338,7 +372,7 @@ internal fun TopTrackSpotlightCard(
             )
         }
         Text(
-            "YUMA · ${data.name}",
+            if (hideProfile) "YUMA · ${data.stats.range.year}" else "YUMA · ${data.name}",
             style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.5f)),
         )
     }
@@ -348,6 +382,7 @@ internal fun TopTrackSpotlightCard(
 internal fun TopMomentsShareCard(
     s: StoryState,
     data: RecapStoryData,
+    hideProfile: Boolean = false,
 ) {
     val palette = remember(s.paletteTo) { s.paletteTo }
     val heroArtist = data.heroArtist
@@ -429,7 +464,7 @@ internal fun TopMomentsShareCard(
             )
         }
         Text(
-            "YUMA · ${data.name}",
+            if (hideProfile) "YUMA · ${data.stats.range.year}" else "YUMA · ${data.name}",
             style = MonoHint.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.55f)),
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )

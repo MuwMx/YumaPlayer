@@ -110,7 +110,7 @@ internal class StoryDirector(
             P_ARTISTS, P_ARTIST -> data.heroArtist?.topSong?.id ?: act2Fallback
             P_SONG_3 -> data.songs.getOrNull(2)?.id ?: act2Fallback
             P_SONG_2 -> data.songs.getOrNull(1)?.id ?: act2Fallback
-            P_SONG_1, P_END -> data.songs.getOrNull(0)?.id ?: data.heroSong?.id
+            P_END -> data.songs.getOrNull(0)?.id ?: data.heroSong?.id
             P_ALBUMS -> data.stats.topAlbums.firstOrNull()?.previewSong?.id ?: act2Fallback
             P_REPEAT -> data.stats.repeat?.song?.id ?: act2Fallback
             P_GENRES, P_DISCOVERIES -> act2Fallback
@@ -128,7 +128,7 @@ internal class StoryDirector(
         P_ARTIST -> 8500L
         P_GENRES -> 7000L
         P_SONG -> 13500L
-        P_SONG_3, P_SONG_2, P_SONG_1 -> 7500L
+        P_SONG_3, P_SONG_2 -> 7500L
         P_ALBUMS -> 9000L
         P_END -> 1200L
         else -> 6500L
@@ -223,7 +223,7 @@ internal class StoryDirector(
                     s.pages[P_MELODY].exit.snapTo(0f)
                     s.pages[P_SONG].enter.snapTo(0f)
                     s.pages[P_SONG].exit.snapTo(0f)
-                    if (prevPage == P_ARTIST) {
+                    if (prevPage == P_ARTIST || prevPage == P_SONG_3 || prevPage == P_SONG_2) {
                         songsFromArtist(prevPage)
                     } else {
                         songsFromWeekday(prevPage)
@@ -232,7 +232,6 @@ internal class StoryDirector(
                 }
                 P_SONG_3 -> countdownSong(P_SONG_3, prevPage)
                 P_SONG_2 -> countdownSong(P_SONG_2, prevPage)
-                P_SONG_1 -> countdownSong(P_SONG_1, prevPage)
                 P_ALBUMS -> albumsDeck(prevPage)
                 P_REPEAT -> repeatPage(prevPage)
                 P_DISCOVERIES -> discoveries(prevPage)

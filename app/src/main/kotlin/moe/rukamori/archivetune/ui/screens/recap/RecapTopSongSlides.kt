@@ -323,8 +323,7 @@ internal fun SongCountdownPage(
     val song = data.songs.getOrNull(rank - 1) ?: return
     val pageId = when (rank) {
         3 -> P_SONG_3
-        2 -> P_SONG_2
-        else -> P_SONG_1
+        else -> P_SONG_2
     }
     val geo = s.geo
     val anim = s.pages[pageId]
@@ -379,7 +378,7 @@ internal fun SongCountdownPage(
             else -> null
         }
 
-        val topInsetDp = with(LocalDensity.current) { (geo.top + geo.dp(88f)).toDp() }
+        val topInsetDp = with(LocalDensity.current) { (geo.top + geo.dp(74f)).toDp() }
         if (hasCanvas) {
             BoxWithConstraints(
                 modifier = Modifier
@@ -387,14 +386,24 @@ internal fun SongCountdownPage(
                     .padding(top = topInsetDp, bottom = bottomInsetDp + 16.dp, start = 32.dp, end = 32.dp),
             ) {
                 val isCompact = maxHeight < 520.dp
-                Text(
-                    text = stringResource(R.string.rc_story_countdown_rank, rank),
-                    style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.78f)),
-                    textAlign = TextAlign.Center,
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .lineMotion(anim, 0, n, drag = drag),
-                )
+                ) {
+                    Text(
+                        text = stringResource(R.string.rc_story_songs_label),
+                        style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.72f)),
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.rc_story_countdown_rank, rank),
+                        style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.78f)),
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
@@ -466,12 +475,22 @@ internal fun SongCountdownPage(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(
-                        text = stringResource(R.string.rc_story_countdown_rank, rank),
-                        style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.78f)),
-                        textAlign = TextAlign.Center,
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.lineMotion(anim, 0, n, drag = drag),
-                    )
+                    ) {
+                        Text(
+                            text = stringResource(R.string.rc_story_songs_label),
+                            style = MonoHint.copy(fontSize = 13.sp, color = Color.White.copy(alpha = 0.72f)),
+                            textAlign = TextAlign.Center,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(R.string.rc_story_countdown_rank, rank),
+                            style = MonoHint.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.78f)),
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                     Spacer(Modifier.height(16.dp))
                     RecapSpotlightCard(
                         coverUrl = song.thumbnailUrl,
