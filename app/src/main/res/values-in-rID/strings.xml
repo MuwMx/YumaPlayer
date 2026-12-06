@@ -2372,4 +2372,7 @@
     <string name="spotify_transfer_link_title">Tempel tautan playlist</string>
     <string name="spotify_transfer_link_hint">URL atau ID playlist Spotify publik</string>
     <string name="spotify_transfer_start">Mulai transfer</string>
+    <string name="spotify_transfer_loading_tracks">Memuat lagu dari Spotify…</string>
+    <string name="spotify_transfer_matching">Mencocokkan lagu…</string>
+    <string name="spotify_transfer_matched">Cocok</string>
 </resources>
