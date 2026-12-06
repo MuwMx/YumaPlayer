@@ -1859,7 +1859,7 @@
     <string name="spotify_reload_playlist">Muat Ulang Playlist</string>
     <string name="spotify_reload_playlist_desc">Segarkan playlist Spotify dari akun Anda.</string>
     <string name="spotify_no_tracks">Lagu Spotify tidak ditemukan.</string>
-    <string name="spotify_liked_songs">Lagu yang Disukai</string>
+    <string name="spotify_liked_songs">Lagu yang disukai</string>
     <string name="login_success">Berhasil masuk</string>
     <string name="ai_integration">Integrasi AI</string>
     <string name="ai_integration_desc">Konfigurasikan terjemahan AI dan otomatisasi pengguna yang dipersonalisasi</string>
@@ -2366,4 +2366,8 @@
     <string name="together_online_servers">Server online</string>
     <string name="together_online_servers_empty">Tidak ada server yang dikonfigurasi — ketuk untuk menambahkan</string>
     <string name="download_batch_match_failed_suffix">%1$d tidak ditemukan di YouTube</string>
+    <string name="download_failed_match">Tidak ditemukan di YouTube</string>
+    <string name="spotify_transfer_title">Transfer dari Spotify</string>
+    <string name="spotify_transfer_desc">Impor playlist atau lagu yang disukai ke YouTube Music</string>
+    <string name="spotify_transfer_link_title">Tempel tautan playlist</string>
 </resources>
