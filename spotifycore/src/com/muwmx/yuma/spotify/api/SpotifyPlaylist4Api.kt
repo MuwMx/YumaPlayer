@@ -2,35 +2,16 @@
 
 package moe.rukamori.archivetune.spotify.api
 
-import io.ktor.client.HttpClient
-import io.ktor.client.call.body
-import io.ktor.client.engine.okhttp.OkHttp
-import io.ktor.client.request.get
-import io.ktor.client.request.header
-import io.ktor.client.request.post
-import io.ktor.client.request.setBody
-import io.ktor.client.statement.HttpResponse
-import io.ktor.http.ContentType
-import io.ktor.http.HttpHeaders
-import io.ktor.http.HttpStatusCode
-import io.ktor.http.content.ByteArrayContent
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import moe.rukamori.archivetune.spotify.Spotify
 import moe.rukamori.archivetune.spotify.Spotify.PlaylistItemRef
 import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
-import moe.rukamori.archivetune.spotify.SpotifyLibraryApi
-import moe.rukamori.archivetune.spotify.auth.SpotifyAndroidIdentity
 import moe.rukamori.archivetune.spotify.auth.SpotifyProto
 import moe.rukamori.archivetune.spotify.auth.proto
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistOwner
-import moe.rukamori.archivetune.spotify.net.SpotifyGqlExecutor
-import java.util.Locale
-import java.util.concurrent.TimeUnit
+import moe.rukamori.archivetune.spotify.net.SpotifySpclientTransport
 
 internal object SpotifyPlaylist4Api {
-    private const val SPCLIENT_BASE = "https://spclient.wg.spotify.com/"
     private const val ROW_PAGE = 500
     private const val ROOTLIST_PAGE = 300
     private const val ADD_CHUNK = 100
@@ -38,19 +19,6 @@ internal object SpotifyPlaylist4Api {
     private const val OP_ADD = 2
     private const val OP_REM = 3
     private const val OP_UPDATE_LIST_ATTRIBUTES = 6
-
-    private val protoClient by lazy {
-        HttpClient(OkHttp) {
-            engine {
-                config {
-                    connectTimeout(15, TimeUnit.SECONDS)
-                    readTimeout(30, TimeUnit.SECONDS)
-                    writeTimeout(15, TimeUnit.SECONDS)
-                }
-            }
-            expectSuccess = false
-        }
-    }
 
     internal class PlaylistRow(
         val index: Int,
@@ -300,71 +268,21 @@ internal object SpotifyPlaylist4Api {
             block()
         }
 
-    private suspend fun requireUsername(): String {
-        SpotifyGraphqlClient.username?.takeIf { it.isNotBlank() }?.let { return it }
-        val resolved =
-            SpotifyLibraryApi.me().getOrNull()?.id?.takeIf { it.isNotBlank() }
-                ?: throw Spotify.SpotifyException(401, "Spotify username unavailable")
-        SpotifyGraphqlClient.username = resolved
-        return resolved
-    }
+    private fun requireUsername(): String = SpotifySpclientTransport.requireUsername()
 
     private suspend fun getProto(pathWithQuery: String): ByteArray =
-        withContext(Dispatchers.IO) {
-            val token = SpotifyGqlExecutor.requireToken(pathWithQuery, "PLAYLIST4_GET")
-            val clientToken = SpotifyGqlExecutor.resolveClientToken()
-            val response: HttpResponse =
-                protoClient.get("$SPCLIENT_BASE$pathWithQuery") {
-                    header(HttpHeaders.Authorization, "Bearer $token")
-                    clientToken?.let { header("client-token", it) }
-                    header(HttpHeaders.UserAgent, SpotifyGqlExecutor.resolveUserAgent())
-                    header("App-Platform", SpotifyAndroidIdentity.PLATFORM)
-                    header("Spotify-App-Version", SpotifyAndroidIdentity.CLIENT_VERSION)
-                    header("X-Client-Id", SpotifyAndroidIdentity.CLIENT_ID)
-                    header(HttpHeaders.Accept, "application/protobuf")
-                    header(HttpHeaders.AcceptLanguage, Locale.getDefault().toLanguageTag())
-                }
-            checkProtoResponse(response, "GET", pathWithQuery)
-            response.body()
-        }
+        SpotifySpclientTransport.getBytes(pathWithQuery, accept = "application/protobuf")
 
     private suspend fun postProto(
         path: String,
         body: ByteArray,
     ): ByteArray =
-        withContext(Dispatchers.IO) {
-            val token = SpotifyGqlExecutor.requireToken(path, "PLAYLIST4_POST")
-            val clientToken = SpotifyGqlExecutor.resolveClientToken()
-            val response: HttpResponse =
-                protoClient.post("$SPCLIENT_BASE$path") {
-                    header(HttpHeaders.Authorization, "Bearer $token")
-                    clientToken?.let { header("client-token", it) }
-                    header(HttpHeaders.UserAgent, SpotifyGqlExecutor.resolveUserAgent())
-                    header("App-Platform", SpotifyAndroidIdentity.PLATFORM)
-                    header("Spotify-App-Version", SpotifyAndroidIdentity.CLIENT_VERSION)
-                    header("X-Client-Id", SpotifyAndroidIdentity.CLIENT_ID)
-                    header(HttpHeaders.Accept, "application/protobuf")
-                    header(HttpHeaders.AcceptLanguage, Locale.getDefault().toLanguageTag())
-                    setBody(ByteArrayContent(body, ContentType("application", "protobuf")))
-                }
-            checkProtoResponse(response, "POST", path)
-            response.body()
-        }
-
-    private suspend fun checkProtoResponse(
-        response: HttpResponse,
-        method: String,
-        path: String,
-    ) {
-        if (response.status == HttpStatusCode.Unauthorized) {
-            throw Spotify.SpotifyException(401, "Token expired or invalid")
-        }
-        if (response.status.value !in 200..299) {
-            val bodyText = SpotifyGqlExecutor.parseErrorResponseBody(response)
-            SpotifyGraphqlClient.log("E", "Playlist4 $method $path FAILED: ${response.status.value} — ${bodyText.take(200)}")
-            throw Spotify.SpotifyException(response.status.value, "Spotify Playlist4 error ${response.status.value}: $bodyText")
-        }
-    }
+        SpotifySpclientTransport.postBytes(
+            pathWithQuery = path,
+            body = body,
+            contentType = "application/protobuf",
+            accept = "application/protobuf",
+        )
 
     private fun playlistPath(idOrUri: String): String = "playlist/v2/playlist/${normalizePlaylistId(idOrUri)}"
 

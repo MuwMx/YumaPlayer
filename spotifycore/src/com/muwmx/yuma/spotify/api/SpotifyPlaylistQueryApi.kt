@@ -6,73 +6,83 @@
 
 package moe.rukamori.archivetune.spotify.api
 
-import kotlinx.serialization.json.add
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonArray
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.spotify.Spotify.SpotifyException
-import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
-import moe.rukamori.archivetune.spotify.SpotifyParsers
-import moe.rukamori.archivetune.spotify.arr
-import moe.rukamori.archivetune.spotify.int
-import moe.rukamori.archivetune.spotify.obj
-import moe.rukamori.archivetune.spotify.str
+import moe.rukamori.archivetune.spotify.auth.SpotifyProto
+import moe.rukamori.archivetune.spotify.models.SpotifyImage
 import moe.rukamori.archivetune.spotify.models.SpotifyLibraryItem
 import moe.rukamori.archivetune.spotify.models.SpotifyPaging
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistOwner
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistTrack
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistTracksRef
+import moe.rukamori.archivetune.spotify.models.SpotifySimpleAlbum
+import moe.rukamori.archivetune.spotify.models.SpotifySimpleArtist
+import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import moe.rukamori.archivetune.spotify.net.SpotifySpclientTransport
+import moe.rukamori.archivetune.spotify.parser.SpotifyLocalFile
+import java.net.URLEncoder
 
 object SpotifyPlaylistQueryApi {
+    private const val ROOTLIST_DECORATE = "revision,attributes,length,owner,capabilities,status_code"
+    private const val PLAYLIST_DECORATE = "revision,attributes,length,owner,capabilities,status_code"
+    private const val ROOTLIST_PAGE_LENGTH = 300
+    private const val PLAYLIST_PAGE_LENGTH = 100
+
     suspend fun myPlaylists(
         limit: Int = 50,
         offset: Int = 0,
     ): Result<SpotifyPaging<SpotifyPlaylist>> =
         runCatching {
-            val vars =
-                buildJsonObject {
-                    putJsonArray("filters") { add("Playlists") }
-                    put("order", null as String?)
-                    put("textFilter", "")
-                    putJsonArray("features") {
-                        listOf("LIKED_SONGS", "YOUR_EPISODES_V2", "PRERELEASES", "EVENTS").forEach { add(it) }
-                    }
-                    put("limit", limit)
-                    put("offset", offset)
-                    put("flatten", true)
-                    putJsonArray("expandedFolders") {}
-                    put("folderUri", null as String?)
-                    put("includeFoldersWhenFlattening", false)
-                }
-
-            val response =
-                SpotifyGraphqlClient.graphqlPost(
-                    operationName = "libraryV3",
-                    variables = vars,
+            val username = SpotifySpclientTransport.requireUsername()
+            val encodedUser = URLEncoder.encode(username, "UTF-8")
+            val safeOffset = offset.coerceAtLeast(0)
+            val bytes =
+                SpotifySpclientTransport.getBytes(
+                    pathWithQuery =
+                        "playlist/v2/user/$encodedUser/rootlist" +
+                            "?decorate=$ROOTLIST_DECORATE&from=$safeOffset&length=$ROOTLIST_PAGE_LENGTH",
+                    accept = "application/x-protobuf",
                 )
-
-            val libraryData =
-                response.obj("data")?.obj("me")?.obj("libraryV3")
-                    ?: throw SpotifyException(500, "Invalid libraryV3 response")
-
-            val totalCount = libraryData.int("totalCount") ?: 0
-            val pagingInfo = libraryData.obj("pagingInfo")
-
+            val response = SpotifyProto(bytes)
+            val contents = response.message(5)
+            val items = contents?.messages(3).orEmpty()
+            val metadata = contents?.messages(4).orEmpty()
             val playlists =
-                libraryData.arr("items")?.mapNotNull { itemElem ->
-                    val wrapper = itemElem.jsonObject.obj("item") ?: return@mapNotNull null
-                    if (wrapper.str("__typename") != "PlaylistResponseWrapper") return@mapNotNull null
-                    SpotifyParsers.parsePlaylistWrapper(wrapper)
-                } ?: emptyList()
-
+                items.mapIndexedNotNull { index, item ->
+                    val rawUri = item.text(1) ?: return@mapIndexedNotNull null
+                    val uri = SpotifySpclientMetadata.canonicalMusicUri(rawUri) ?: return@mapIndexedNotNull null
+                    if (!uri.startsWith("spotify:playlist:")) return@mapIndexedNotNull null
+                    val info = metadata.getOrNull(index)
+                    val status = info?.sint32(9) ?: 0
+                    if (status in 400..599) return@mapIndexedNotNull null
+                    val attrs = info?.message(2)
+                    val name = attrs?.text(1)?.takeIf(String::isNotBlank) ?: "Playlist"
+                    val description = attrs?.text(2)?.takeIf(String::isNotBlank)
+                    val imageUrl = SpotifySpclientMetadata.playlistImage(attrs)
+                    val ownerId = info?.text(5).orEmpty()
+                    val trackCount = info?.number(3)
+                    val isPublic = item.message(2)?.number(10) == 1
+                    SpotifyPlaylist(
+                        id = uri.substringAfterLast(':'),
+                        name = name,
+                        description = description,
+                        images = listOfNotNull(imageUrl?.let { SpotifyImage(url = it) }),
+                        owner =
+                            SpotifyPlaylistOwner(
+                                id = ownerId,
+                                displayName = ownerId.ifBlank { null },
+                                uri = ownerId.takeIf { it.isNotBlank() }?.let { "spotify:user:$it" },
+                            ),
+                        tracks = SpotifyPlaylistTracksRef(total = trackCount),
+                        uri = uri,
+                        public = isPublic,
+                    )
+                }
+            val total = response.number(2) ?: playlists.size
             SpotifyPaging(
-                items = playlists,
-                total = totalCount,
-                limit = pagingInfo?.int("limit") ?: limit,
-                offset = pagingInfo?.int("offset") ?: offset,
+                items = if (limit > 0) playlists.take(limit) else emptyList(),
+                total = total,
+                limit = limit,
+                offset = safeOffset,
             )
         }
 
@@ -82,117 +92,54 @@ object SpotifyPlaylistQueryApi {
         offset: Int = 0,
     ): Result<SpotifyPaging<SpotifyLibraryItem>> =
         runCatching {
-            val vars =
-                buildJsonObject {
-                    putJsonArray("filters") { add("Playlists") }
-                    put("order", null as String?)
-                    put("textFilter", "")
-                    putJsonArray("features") {
-                        listOf("LIKED_SONGS", "YOUR_EPISODES_V2", "PRERELEASES", "EVENTS").forEach { add(it) }
-                    }
-                    put("limit", limit)
-                    put("offset", offset)
-                    put("flatten", false)
-                    putJsonArray("expandedFolders") {}
-                    if (folderUri != null) put("folderUri", folderUri) else put("folderUri", null as String?)
-                    put("includeFoldersWhenFlattening", true)
-                }
-
-            val response =
-                SpotifyGraphqlClient.graphqlPost(
-                    operationName = "libraryV3",
-                    variables = vars,
-                )
-
-            val libraryData =
-                response.obj("data")?.obj("me")?.obj("libraryV3")
-                    ?: throw SpotifyException(500, "Invalid libraryV3 response")
-
-            val totalCount = libraryData.int("totalCount") ?: 0
-            val pagingInfo = libraryData.obj("pagingInfo")
-            val rawItems = libraryData.arr("items").orEmpty()
-
-            val items =
-                rawItems.mapNotNull { itemElem ->
-                    val wrapper = itemElem.jsonObject.obj("item") ?: return@mapNotNull null
-                    val typeName = wrapper.str("__typename") ?: ""
-                    when {
-                        typeName == "PlaylistResponseWrapper" || typeName.contains("Playlist", ignoreCase = true) -> {
-                            SpotifyParsers.parsePlaylistWrapper(wrapper)?.let {
-                                SpotifyLibraryItem.Playlist(it)
-                            }
-                        }
-
-                        typeName == "FolderResponseWrapper" || typeName.contains("Folder", ignoreCase = true) -> {
-                            SpotifyParsers.parseFolderWrapper(wrapper)?.let {
-                                SpotifyLibraryItem.Folder(it)
-                            } ?: run {
-                                SpotifyGraphqlClient.log(
-                                    "W",
-                                    "myLibraryNode: failed to parse folder wrapper, keys=${wrapper.keys}, dataKeys=${wrapper.obj("data")?.keys}",
-                                )
-                                null
-                            }
-                        }
-
-                        else -> {
-                            SpotifyGraphqlClient.log("D", "myLibraryNode: skipping unknown __typename='$typeName'")
-                            null
-                        }
-                    }
-                }
-
+            if (folderUri != null) {
+                return@runCatching SpotifyPaging(items = emptyList(), total = 0, limit = limit, offset = offset)
+            }
+            val page = myPlaylists(limit = limit, offset = offset).getOrThrow()
             SpotifyPaging(
-                items = items,
-                total = totalCount,
-                limit = pagingInfo?.int("limit") ?: limit,
-                offset = pagingInfo?.int("offset") ?: offset,
+                items = page.items.map { SpotifyLibraryItem.Playlist(it) },
+                total = page.total,
+                limit = page.limit,
+                offset = page.offset,
             )
         }
 
     suspend fun playlist(playlistId: String): Result<SpotifyPlaylist> =
         runCatching {
-            val vars =
-                buildJsonObject {
-                    put("uri", "spotify:playlist:$playlistId")
-                    put("offset", 0)
-                    put("limit", 25)
-                    put("enableWatchFeedEntrypoint", true)
-                }
-
-            val response =
-                SpotifyGraphqlClient.graphqlPost(
-                    operationName = "fetchPlaylist",
-                    variables = vars,
+            val cleanId = playlistId.substringAfterLast(':').trim()
+            val bytes =
+                SpotifySpclientTransport.getBytes(
+                    pathWithQuery =
+                        "playlist/v2/playlist/$cleanId" +
+                            "?decorate=$PLAYLIST_DECORATE&from=0&length=0",
+                    accept = "application/x-protobuf",
                 )
-
-            val playlist =
-                response.obj("data")?.obj("playlistV2")
-                    ?: throw SpotifyException(500, "Invalid fetchPlaylist response")
-
-            val ownerData = playlist.obj("ownerV2")?.obj("data")
-            val ownerUri = ownerData?.str("uri") ?: ""
-
-            val images = SpotifyParsers.parseGqlPlaylistImages(playlist.obj("images"))
-
+            val list = SpotifyProto(bytes)
+            val attrs = list.message(3)
+            val name = attrs?.text(1)?.takeIf(String::isNotBlank) ?: ""
+            val description = attrs?.text(2)
+            val imageUrl = SpotifySpclientMetadata.playlistImage(attrs)
+            val ownerId = list.text(16).orEmpty()
+            val total = list.number(2) ?: 0
+            val collaborative = list.number(4) == 1
             SpotifyPlaylist(
-                id = playlistId,
-                name = playlist.str("name") ?: "",
-                description = playlist.str("description"),
-                images = images,
+                id = cleanId,
+                name = name,
+                description = description,
+                images = listOfNotNull(imageUrl?.let { SpotifyImage(url = it) }),
                 owner =
                     SpotifyPlaylistOwner(
-                        id = ownerUri.substringAfterLast(":"),
-                        displayName = ownerData?.str("name"),
-                        uri = ownerUri.ifEmpty { null },
+                        id = ownerId,
+                        displayName = ownerId.ifBlank { null },
+                        uri = ownerId.takeIf { it.isNotBlank() }?.let { "spotify:user:$it" },
                     ),
-                tracks = SpotifyPlaylistTracksRef(total = SpotifyParsers.parsePlaylistTrackCount(playlist)),
-                collaborative = (playlist.obj("members")?.arr("items")?.size ?: 0) > 1,
+                tracks = SpotifyPlaylistTracksRef(total = total),
+                uri = "spotify:playlist:$cleanId",
+                collaborative = collaborative,
             )
         }
 
-    suspend fun playlistMetadata(playlistId: String): Result<SpotifyPlaylist> =
-        playlist(playlistId)
+    suspend fun playlistMetadata(playlistId: String): Result<SpotifyPlaylist> = playlist(playlistId)
 
     suspend fun playlistTracks(
         playlistId: String,
@@ -200,41 +147,73 @@ object SpotifyPlaylistQueryApi {
         offset: Int = 0,
     ): Result<SpotifyPaging<SpotifyPlaylistTrack>> =
         runCatching {
-            val vars =
-                buildJsonObject {
-                    put("uri", "spotify:playlist:$playlistId")
-                    put("offset", offset)
-                    put("limit", limit)
-                    put("enableWatchFeedEntrypoint", false)
+            val cleanId = playlistId.substringAfterLast(':').trim()
+            val safeOffset = offset.coerceAtLeast(0)
+            val bytes =
+                SpotifySpclientTransport.getBytes(
+                    pathWithQuery =
+                        "playlist/v2/playlist/$cleanId" +
+                            "?decorate=$PLAYLIST_DECORATE&from=$safeOffset&length=$PLAYLIST_PAGE_LENGTH",
+                    accept = "application/x-protobuf",
+                )
+            val list = SpotifyProto(bytes)
+            val contents = list.message(5)
+            val rawItems = contents?.messages(3).orEmpty()
+            val cappedRaw = if (limit > 0) rawItems.take(limit) else emptyList()
+
+            val rowEntries =
+                cappedRaw.mapNotNull { row ->
+                    val rawUri = row.text(1) ?: return@mapNotNull null
+                    val uid = row.message(2)?.bytes(12)?.joinToString("") { "%02x".format(it.toInt() and 0xFF) }
+                    when {
+                        rawUri.startsWith("spotify:local:") -> RowEntry(uri = rawUri, isLocal = true, uid = uid)
+                        else -> {
+                            val canonical = SpotifySpclientMetadata.canonicalMusicUri(rawUri) ?: return@mapNotNull null
+                            if (!canonical.startsWith("spotify:track:")) return@mapNotNull null
+                            RowEntry(uri = canonical, isLocal = false, uid = uid)
+                        }
+                    }
                 }
 
-            val response =
-                SpotifyGraphqlClient.graphqlPost(
-                    operationName = "fetchPlaylist",
-                    variables = vars,
-                )
-
-            val content =
-                response.obj("data")?.obj("playlistV2")?.obj("content")
-                    ?: throw SpotifyException(500, "No content in fetchPlaylist response")
+            val trackUris = rowEntries.filterNot { it.isLocal }.map { it.uri }
+            val hydrated = SpotifySpclientMetadata.hydrateTracks(trackUris)
 
             val tracks =
-                content.arr("items")?.mapNotNull { elem ->
-                    val itemWrapper = elem.jsonObject.obj("itemV2") ?: return@mapNotNull null
-                    val itemData = itemWrapper.obj("data") ?: return@mapNotNull null
-                    val wrapperUri = itemWrapper.str("_uri") ?: itemWrapper.str("uri")
-                    val uid = elem.jsonObject.str("uid") ?: itemWrapper.str("uid")
-                    SpotifyPlaylistTrack(
-                        track = SpotifyParsers.parseGqlTrack(itemData, uriOverride = wrapperUri),
-                        uid = uid,
-                    )
-                } ?: emptyList()
+                rowEntries.mapNotNull { entry ->
+                    if (entry.isLocal) {
+                        val local = SpotifyLocalFile.parse(entry.uri) ?: return@mapNotNull null
+                        SpotifyPlaylistTrack(
+                            track =
+                                SpotifyTrack(
+                                    id = local.id,
+                                    name = local.title ?: "",
+                                    artists = listOfNotNull(local.artist?.let { SpotifySimpleArtist(name = it) }),
+                                    album = local.album?.let { SpotifySimpleAlbum(name = it) },
+                                    durationMs = (local.durationSec ?: 0) * 1000,
+                                    isLocal = true,
+                                    uri = entry.uri,
+                                ),
+                            isLocal = true,
+                            uid = entry.uid,
+                        )
+                    } else {
+                        val track = hydrated[entry.uri] ?: return@mapNotNull null
+                        SpotifyPlaylistTrack(track = track, isLocal = false, uid = entry.uid)
+                    }
+                }
 
+            val total = list.number(2) ?: rawItems.size
             SpotifyPaging(
                 items = tracks,
-                total = content.int("totalCount") ?: 0,
+                total = total,
                 limit = limit,
-                offset = offset,
+                offset = safeOffset,
             )
         }
+
+    private class RowEntry(
+        val uri: String,
+        val isLocal: Boolean,
+        val uid: String?,
+    )
 }

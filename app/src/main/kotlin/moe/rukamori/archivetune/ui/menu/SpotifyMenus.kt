@@ -61,6 +61,7 @@ import moe.rukamori.archivetune.spotify.SpotifyMapper
 import moe.rukamori.archivetune.spotify.SpotifyPageTargets
 import moe.rukamori.archivetune.spotify.SpotifyPlaybackResolver
 import moe.rukamori.archivetune.spotify.SpotifyTracksQueue
+import moe.rukamori.archivetune.spotify.auth.SpotifyAuthManager
 import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
 import moe.rukamori.archivetune.spotify.models.SpotifyArtist
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
@@ -82,6 +83,17 @@ import moe.rukamori.archivetune.ui.utils.ShowMediaInfoContent
 import moe.rukamori.archivetune.ui.utils.resize
 import moe.rukamori.archivetune.utils.isTrackLiked
 import moe.rukamori.archivetune.utils.joinByBullet
+
+private suspend fun <T> spotifyResultWithTokenRetry(
+    context: Context,
+    block: suspend () -> Result<T>,
+): Result<T> {
+    val first = block()
+    val error = first.exceptionOrNull()
+    if ((error as? Spotify.SpotifyException)?.statusCode != 401) return first
+    val refreshed = SpotifyAuthManager.get(context).refreshAccessToken()
+    return if (refreshed.isSuccess) block() else first
+}
 
 internal fun enqueueSpotifyTrack(
     scope: CoroutineScope,
@@ -381,7 +393,10 @@ fun SpotifyTrackMenu(
                             onClick = {
                                 val targetPlaylistId = playlistId ?: return@NewMenuItem
                                 scope.launch(Dispatchers.IO) {
-                                    val result = Spotify.removeTrackFromPlaylist(targetPlaylistId, track.id, trackOccurrence)
+                                    val result =
+                                        spotifyResultWithTokenRetry(context) {
+                                            Spotify.removeTrackFromPlaylist(targetPlaylistId, track.id, trackOccurrence)
+                                        }
                                     withContext(Dispatchers.Main) {
                                         if (result.isSuccess) {
                                             onRemovedFromPlaylist?.invoke()
@@ -531,7 +546,7 @@ fun SpotifyPlaylistMenu(
             onSave = { newName ->
                 showRenameDialog = false
                 scope.launch(Dispatchers.IO) {
-                    val result = Spotify.renamePlaylist(playlist.id, newName)
+                    val result = spotifyResultWithTokenRetry(context) { Spotify.renamePlaylist(playlist.id, newName) }
                     withContext(Dispatchers.Main) {
                         if (result.isSuccess) {
                             Toast.makeText(context, R.string.spotify_playlist_renamed, Toast.LENGTH_SHORT).show()
@@ -567,7 +582,7 @@ fun SpotifyPlaylistMenu(
                     onClick = {
                         showUnfollowDialog = false
                         scope.launch(Dispatchers.IO) {
-                            val result = Spotify.unfollowPlaylist(playlist.id)
+                            val result = spotifyResultWithTokenRetry(context) { Spotify.unfollowPlaylist(playlist.id) }
                             withContext(Dispatchers.Main) {
                                 if (result.isSuccess) {
                                     Toast.makeText(context, R.string.spotify_playlist_unfollowed, Toast.LENGTH_SHORT).show()
@@ -686,7 +701,7 @@ private fun SpotifyAddToPlaylistDialog(
     LaunchedEffect(Unit) {
         val loaded =
             withContext(Dispatchers.IO) {
-                val all = Spotify.myPlaylists(limit = 50).getOrNull()?.items.orEmpty()
+                val all = spotifyResultWithTokenRetry(context) { Spotify.myPlaylists(limit = 50) }.getOrNull()?.items.orEmpty()
                 val username = Spotify.username
                 if (username.isNullOrBlank()) all else all.filter { it.owner?.id == null || it.owner?.id == username }
             }
@@ -731,7 +746,10 @@ private fun SpotifyAddToPlaylistDialog(
                             .fillMaxWidth()
                             .clickable {
                                 scope.launch(Dispatchers.IO) {
-                                    val result = Spotify.addTracksToPlaylist(target.id, listOf(track.id))
+                                    val result =
+                                        spotifyResultWithTokenRetry(context) {
+                                            Spotify.addTracksToPlaylist(target.id, listOf(track.id))
+                                        }
                                     withContext(Dispatchers.Main) {
                                         if (result.isSuccess) {
                                             Toast

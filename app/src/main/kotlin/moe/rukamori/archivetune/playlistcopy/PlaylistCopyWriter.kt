@@ -19,6 +19,7 @@ import moe.rukamori.archivetune.innertube.YouTube
 import moe.rukamori.archivetune.models.MediaMetadata
 import moe.rukamori.archivetune.spotify.Spotify
 import moe.rukamori.archivetune.spotify.SpotifyPlaceholders
+import moe.rukamori.archivetune.spotify.library.SpotifySessionRepository
 import timber.log.Timber
 import java.time.LocalDateTime
 import javax.inject.Inject
@@ -61,6 +62,7 @@ class PlaylistCopyWriter
     @Inject
     constructor(
         private val database: MusicDatabase,
+        private val sessionRepository: SpotifySessionRepository,
     ) {
         suspend fun createPersonal(
             name: String,
@@ -183,13 +185,22 @@ class PlaylistCopyWriter
                             else -> "spotify:track:$id"
                         }
                     }
-                val created = Spotify.createPlaylist(name, isPublic = false).getOrThrow()
+                val created =
+                    sessionRepository.spotifyCallWithTokenRetry {
+                        Spotify.createPlaylist(name, isPublic = false).getOrThrow()
+                    }
                 try {
-                    Spotify.addTracksToPlaylist(created.id, trackUris).getOrThrow()
+                    sessionRepository.spotifyCallWithTokenRetry {
+                        Spotify.addTracksToPlaylist(created.id, trackUris).getOrThrow()
+                    }
                     PlaylistWrite(created.id, trackUris.size)
                 } catch (e: Throwable) {
                     withContext(NonCancellable) {
-                        Spotify.unfollowPlaylist(created.id).onFailure {
+                        runCatching {
+                            sessionRepository.spotifyCallWithTokenRetry {
+                                Spotify.unfollowPlaylist(created.id).getOrThrow()
+                            }
+                        }.onFailure {
                             Timber.tag(TAG).w(it, "Could not remove incomplete Spotify playlist %s", created.id)
                         }
                     }

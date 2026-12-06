@@ -62,7 +62,7 @@ class PlaylistCopyWriterTest {
                 }
 
                 try {
-                    PlaylistCopyWriter(database).createYouTube("Mix", null, listOf(track("a")))
+                    PlaylistCopyWriter(database, mockk(relaxed = true)).createYouTube("Mix", null, listOf(track("a")))
                     fail("expected the copy to fail")
                 } catch (expected: IllegalStateException) {
                     // The playlist created on YouTube must not be left behind.
@@ -85,7 +85,7 @@ class PlaylistCopyWriterTest {
                 coEvery { YouTube.deletePlaylist("PL1") } returns Result.success(mockk<HttpResponse>())
 
                 try {
-                    PlaylistCopyWriter(database).createYouTube("Mix", null, listOf(track("a")))
+                    PlaylistCopyWriter(database, mockk(relaxed = true)).createYouTube("Mix", null, listOf(track("a")))
                     fail("expected the copy to fail")
                 } catch (expected: IOException) {
                     // Nothing was written locally and the remote playlist is gone.

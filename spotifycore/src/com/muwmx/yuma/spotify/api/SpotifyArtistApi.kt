@@ -6,45 +6,38 @@
 
 package moe.rukamori.archivetune.spotify.api
 
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.put
 import moe.rukamori.archivetune.spotify.ArtistTopTracksResponse
 import moe.rukamori.archivetune.spotify.RelatedArtistsResponse
 import moe.rukamori.archivetune.spotify.Spotify.SpotifyException
-import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
-import moe.rukamori.archivetune.spotify.SpotifyParsers
-import moe.rukamori.archivetune.spotify.arr
+import moe.rukamori.archivetune.spotify.auth.SpotifyProto
 import moe.rukamori.archivetune.spotify.models.SpotifyArtist
+import moe.rukamori.archivetune.spotify.models.SpotifyImage
+import moe.rukamori.archivetune.spotify.net.SpotifyGqlExecutor
+import moe.rukamori.archivetune.spotify.net.SpotifySpclientTransport
 import moe.rukamori.archivetune.spotify.obj
 import moe.rukamori.archivetune.spotify.str
+import java.util.Locale
 
 object SpotifyArtistApi {
     suspend fun artist(artistId: String): Result<SpotifyArtist> =
         runCatching {
-            val vars =
-                buildJsonObject {
-                    put("uri", "spotify:artist:$artistId")
-                    put("locale", "")
-                }
+            val cleanId = artistId.substringAfterLast(':').trim()
+            val uri = "spotify:artist:$cleanId"
+            val raw =
+                SpotifySpclientMetadata.fetchMetadata(listOf(uri))[uri]
+                    ?: throw SpotifyException(404, "Artist metadata unavailable for $cleanId")
+            val base =
+                SpotifySpclientMetadata.decodeMetadataArtist(SpotifyProto(raw))
+                    ?: throw SpotifyException(500, "Failed to decode artist metadata for $cleanId")
+            if (base.images.isNotEmpty()) return@runCatching base
 
-            val response =
-                SpotifyGraphqlClient.graphqlPost(
-                    operationName = "queryArtistOverview",
-                    variables = vars,
-                )
-
-            val artistData =
-                response.obj("data")?.obj("artistUnion")
-                    ?: throw SpotifyException(500, "Invalid queryArtistOverview response")
-
-            SpotifyArtist(
-                id = artistId,
-                name = artistData.obj("profile")?.str("name") ?: "",
-                images = SpotifyParsers.parseGqlImages(artistData.obj("visuals")?.obj("avatarImage")?.arr("sources")),
-                uri = "spotify:artist:$artistId",
-            )
+            val headerImage = fetchAboutHeaderImage(cleanId)
+            if (headerImage != null) {
+                base.copy(images = listOf(SpotifyImage(url = headerImage)))
+            } else {
+                base
+            }
         }
 
     suspend fun artistTopTracks(
@@ -52,79 +45,83 @@ object SpotifyArtistApi {
         market: String = "US",
     ): Result<ArtistTopTracksResponse> =
         runCatching {
-            val vars =
-                buildJsonObject {
-                    put("uri", "spotify:artist:$artistId")
-                    put("locale", "")
-                }
-
-            val response =
-                SpotifyGraphqlClient.graphqlPost(
-                    operationName = "queryArtistOverview",
-                    variables = vars,
-                )
-
-            val artistData =
-                response.obj("data")?.obj("artistUnion")
-                    ?: throw SpotifyException(500, "Invalid queryArtistOverview response")
-
-            val topTracksItems =
-                artistData
-                    .obj("discography")
-                    ?.obj("topTracks")
-                    ?.arr("items") ?: JsonArray(emptyList())
-
-            val tracks =
-                topTracksItems.mapNotNull { elem ->
-                    val trackObj = elem.jsonObject.obj("track") ?: return@mapNotNull null
-                    SpotifyParsers.parseGqlTrack(trackObj)
-                }
-
-            ArtistTopTracksResponse(tracks = tracks)
+            val cleanId = artistId.substringAfterLast(':').trim()
+            val uri = "spotify:artist:$cleanId"
+            val raw =
+                SpotifySpclientMetadata.fetchMetadata(listOf(uri))[uri]
+                    ?: throw SpotifyException(404, "Artist metadata unavailable for $cleanId")
+            val artistProto = SpotifyProto(raw)
+            val country = Locale.getDefault().country.ifBlank { market }
+            val topGroups = artistProto.messages(4)
+            val matchedGroup =
+                topGroups.firstOrNull { it.text(1).equals(country, ignoreCase = true) }
+                    ?: topGroups.firstOrNull { it.text(1).equals(market, ignoreCase = true) }
+                    ?: topGroups.firstOrNull()
+            var topUris =
+                matchedGroup
+                    ?.messages(2)
+                    .orEmpty()
+                    .mapNotNull { SpotifySpclientMetadata.gidUri("track", it.bytes(1)) }
+            if (topUris.isEmpty()) {
+                val ext =
+                    SpotifySpclientMetadata.fetchExtensions(
+                        listOf(uri),
+                        listOf(SpotifySpclientMetadata.KIND_TOP_PLAYABLES),
+                    )
+                val payload = ext[SpotifySpclientMetadata.KIND_TOP_PLAYABLES to uri]?.let(::SpotifyProto)
+                topUris =
+                    payload
+                        ?.messages(1)
+                        .orEmpty()
+                        .flatMap { it.messages(1) }
+                        .mapNotNull { it.text(1)?.let(SpotifySpclientMetadata::canonicalMusicUri) }
+                        .filter { it.startsWith("spotify:track:") }
+            }
+            val hydrated = SpotifySpclientMetadata.hydrateTracks(topUris)
+            ArtistTopTracksResponse(tracks = topUris.mapNotNull { hydrated[it] })
         }
 
     suspend fun artistRelatedArtists(artistId: String): Result<List<SpotifyArtist>> =
         runCatching {
-            val vars =
-                buildJsonObject {
-                    put("uri", "spotify:artist:$artistId")
-                    put("locale", "")
-                }
+            val cleanId = artistId.substringAfterLast(':').trim()
+            val uri = "spotify:artist:$cleanId"
+            val raw = SpotifySpclientMetadata.fetchMetadata(listOf(uri))[uri]
+            val inline =
+                raw
+                    ?.let(::SpotifyProto)
+                    ?.messages(15)
+                    .orEmpty()
+                    .mapNotNull(SpotifySpclientMetadata::decodeMetadataArtist)
+            if (inline.isNotEmpty()) return@runCatching inline
 
-            val response =
-                SpotifyGraphqlClient.graphqlPost(
-                    operationName = "queryArtistOverview",
-                    variables = vars,
+            val ext =
+                SpotifySpclientMetadata.fetchExtensions(
+                    listOf(uri),
+                    listOf(SpotifySpclientMetadata.KIND_RELATED_CREATORS),
                 )
-
-            val artistData =
-                response.obj("data")?.obj("artistUnion")
-                    ?: throw SpotifyException(500, "Invalid queryArtistOverview response")
-
-            val relatedItems =
-                artistData
-                    .obj("relatedContent")
-                    ?.obj("relatedArtists")
-                    ?.arr("items")
-                    ?: JsonArray(emptyList())
-
-            relatedItems.mapNotNull { elem ->
-                val uri = elem.jsonObject.str("uri") ?: return@mapNotNull null
-                val id = uri.substringAfterLast(":")
-                val name = elem.jsonObject.obj("profile")?.str("name") ?: return@mapNotNull null
-                val images =
-                    SpotifyParsers.parseGqlImages(
-                        elem.jsonObject
-                            .obj("visuals")
-                            ?.obj("avatarImage")
-                            ?.arr("sources"),
-                    )
-                SpotifyArtist(id = id, name = name, images = images, uri = uri)
-            }
+            val payload = ext[SpotifySpclientMetadata.KIND_RELATED_CREATORS to uri]?.let(::SpotifyProto)
+            val relatedUris =
+                payload
+                    ?.messages(1)
+                    .orEmpty()
+                    .flatMap { it.messages(1) }
+                    .mapNotNull { it.text(1)?.let(SpotifySpclientMetadata::canonicalMusicUri) }
+                    .filter { it.startsWith("spotify:artist:") }
+            val hydrated = SpotifySpclientMetadata.hydrateArtists(relatedUris)
+            relatedUris.mapNotNull { hydrated[it] }
         }
 
     suspend fun relatedArtists(artistId: String): Result<RelatedArtistsResponse> =
+        artistRelatedArtists(artistId).map { RelatedArtistsResponse(artists = it) }
+
+    private suspend fun fetchAboutHeaderImage(artistId: String): String? =
         runCatching {
-            SpotifyGraphqlClient.authenticatedGet("artists/$artistId/related-artists")
-        }
+            val raw =
+                SpotifySpclientTransport.getText(
+                    pathWithQuery = "creatorabout/v0/artist/$artistId/about?fields=artist,listenerCount,monthlyListenerRank,isVerified",
+                    accept = "application/json",
+                )
+            val json = SpotifyGqlExecutor.json.parseToJsonElement(raw).jsonObject
+            SpotifySpclientMetadata.spotifyArtwork(json.obj("headerImage")?.str("uri"))
+        }.getOrNull()
 }

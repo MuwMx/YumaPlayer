@@ -50,9 +50,13 @@ object SpotifyGqlExecutor {
     fun resolveUserAgent(): String =
         SpotifyGraphqlClient.androidUserAgent ?: SpotifyAndroidIdentity.defaultUserAgent()
 
-    suspend fun resolveClientToken(): String? =
-        SpotifyGraphqlClient.clientToken?.takeIf { it.isNotBlank() }
-            ?: SpotifyGraphqlClient.clientTokenProvider?.invoke()?.takeIf { it.isNotBlank() }
+    suspend fun resolveClientToken(): String? {
+        val provider = SpotifyGraphqlClient.clientTokenProvider
+        if (provider != null) {
+            return provider.invoke()?.takeIf { it.isNotBlank() }
+        }
+        return SpotifyGraphqlClient.clientToken?.takeIf { it.isNotBlank() }
+    }
 
     val restClient by lazy {
         HttpClient(OkHttp) {

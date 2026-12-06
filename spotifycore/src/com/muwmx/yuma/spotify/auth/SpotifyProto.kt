@@ -116,6 +116,8 @@ internal class SpotifyProto(bytes: ByteArray) {
 
     fun number(field: Int): Int? = varints[field]?.toInt()
 
+    fun sint32(field: Int): Int? = varints[field]?.toInt()?.let { (it ushr 1) xor -(it and 1) }
+
     fun long(field: Int): Long? = varints[field]
 
     fun message(field: Int): SpotifyProto? = bytes(field)?.let(::SpotifyProto)
