@@ -2375,4 +2375,5 @@
     <string name="spotify_transfer_loading_tracks">Memuat lagu dari Spotify…</string>
     <string name="spotify_transfer_matching">Mencocokkan lagu…</string>
     <string name="spotify_transfer_matched">Cocok</string>
+    <string name="spotify_transfer_needs_look">Perlu diperiksa</string>
 </resources>
