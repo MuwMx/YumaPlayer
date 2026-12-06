@@ -2379,4 +2379,9 @@
     <string name="spotify_transfer_review_title">Periksa lagu</string>
     <string name="spotify_transfer_review_subtitle">Ketuk lagu untuk memilih yang cocok atau melewatinya</string>
     <string name="spotify_transfer_filter_needs_look">Perlu di periksa (%1$d)</string>
+    <string name="spotify_transfer_filter_skipped">Dilewati (%1$d)</string>
+    <string name="spotify_transfer_search_ytm">Telusuri di YouTube Music</string>
+    <string name="spotify_transfer_candidates">Kandidat</string>
+    <string name="spotify_transfer_no_candidates">Tidak ada kandidat yang ditemukan. Coba penelusuran kustom.</string>
+    <string name="spotify_transfer_another">Transfer lainnya</string>
 </resources>
