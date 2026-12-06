@@ -32,6 +32,7 @@ import moe.rukamori.archivetune.spotify.Spotify
 import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
 import moe.rukamori.archivetune.spotify.arr
 import moe.rukamori.archivetune.spotify.auth.SpotifyAndroidIdentity
+import moe.rukamori.archivetune.spotify.auth.SpotifyWebClientTokenResolver
 import moe.rukamori.archivetune.spotify.str
 import okhttp3.Dispatcher
 import java.util.Locale
@@ -88,9 +89,6 @@ object SpotifyGqlExecutor {
                 }
             }
             defaultRequest {
-                header("App-Platform", SpotifyAndroidIdentity.PLATFORM)
-                header("Spotify-App-Version", SpotifyAndroidIdentity.CLIENT_VERSION)
-                header("X-Client-Id", SpotifyAndroidIdentity.CLIENT_ID)
                 header("Accept", "application/json")
                 header("Accept-Language", Locale.getDefault().toLanguageTag())
             }
@@ -129,24 +127,25 @@ object SpotifyGqlExecutor {
         body: JsonObject,
     ): GqlResult {
         val maxRetries = 3
-        val clientToken = resolveClientToken()
-        val userAgent = resolveUserAgent()
+        val webClientToken = SpotifyWebClientTokenResolver.resolve()
         for (attempt in 0 until maxRetries) {
             val retrySuffix = if (attempt > 0) " [retry $attempt]" else ""
             SpotifyGraphqlClient.log("D", "GQL POST $operationName$retrySuffix")
 
             val response = gqlClient.post(GQL_URL) {
-                header(HttpHeaders.UserAgent, userAgent)
+                header("app-platform", "WebPlayer")
+                header(HttpHeaders.Origin, SpotifyWebClientTokenResolver.WEB_ORIGIN)
+                header(HttpHeaders.Referrer, SpotifyWebClientTokenResolver.WEB_REFERER)
+                header(HttpHeaders.UserAgent, SpotifyWebClientTokenResolver.WEB_USER_AGENT)
                 header("Authorization", "Bearer $token")
-                if (!clientToken.isNullOrBlank()) {
-                    header("client-token", clientToken)
-                }
+                header("client-token", webClientToken)
                 setBody(TextContent(body.toString(), ContentType.Application.Json.withParameter("charset", "UTF-8")))
             }
 
             SpotifyGraphqlClient.log("D", "GQL POST $operationName -> ${response.status.value}")
 
             if (response.status == HttpStatusCode.Unauthorized) {
+                SpotifyWebClientTokenResolver.invalidate()
                 throw Spotify.SpotifyException(401, "Token expired or invalid")
             }
             if (response.status == HttpStatusCode.TooManyRequests) {
@@ -160,9 +159,12 @@ object SpotifyGqlExecutor {
             }
             if (response.status == HttpStatusCode.PreconditionFailed) return GqlResult(json = null, isPersistedQueryNotFound = true)
             if (response.status.value !in 200..299) {
+                if (response.status == HttpStatusCode.Forbidden) {
+                    SpotifyWebClientTokenResolver.invalidate()
+                }
                 val bodyText = parseErrorResponseBody(response)
                 SpotifyGraphqlClient.log("E", "GQL $operationName FAILED: ${response.status.value} — ${bodyText.take(200)}")
-                throw Spotify.SpotifyException(response.status.value, "GraphQL error ${response.status.value}: $bodyText")
+                throw Spotify.SpotifyException(response.status.value, "GraphQL error ${response.status.value}: ${bodyText.take(200)}")
             }
 
             val responseJson = json.parseToJsonElement(response.bodyAsText()).jsonObject

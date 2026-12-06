@@ -8,6 +8,7 @@ package moe.rukamori.archivetune.spotify
 
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import moe.rukamori.archivetune.spotify.api.SpotifyFeedApi
 import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
 import moe.rukamori.archivetune.spotify.models.SpotifyArtist
 import moe.rukamori.archivetune.spotify.models.SpotifyHomeFeed
@@ -70,6 +71,12 @@ object Spotify {
         get() = SpotifyGraphqlClient.logger
         set(value) {
             SpotifyGraphqlClient.logger = value
+        }
+
+    var feedLogger: ((level: String, message: String) -> Unit)?
+        get() = SpotifyFeedApi.logger
+        set(value) {
+            SpotifyFeedApi.logger = value
         }
 
     var onHashExpired: ((operationName: String) -> Unit)?

@@ -3,15 +3,21 @@
 package moe.rukamori.archivetune.spotify.api
 
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.jsonObject
 import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
 import moe.rukamori.archivetune.spotify.SpotifySearchApi
+import moe.rukamori.archivetune.spotify.arr
 import moe.rukamori.archivetune.spotify.auth.SpotifyProto
+import moe.rukamori.archivetune.spotify.auth.SpotifyWebClientTokenResolver
 import moe.rukamori.archivetune.spotify.auth.proto
 import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
+import moe.rukamori.archivetune.spotify.models.SpotifyHomeFeedItem
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistOwner
 import moe.rukamori.archivetune.spotify.models.SpotifySimpleArtist
 import moe.rukamori.archivetune.spotify.net.SpotifyGqlExecutor
+import moe.rukamori.archivetune.spotify.obj
+import moe.rukamori.archivetune.spotify.str
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -285,5 +291,181 @@ class SpotifySpclientReadTest {
 
         val deduped = SpotifyFeedApi.deduplicateStationUris(uris)
         assertEquals(listOf("spotify:playlist:$id1", "spotify:playlist:$id2"), deduped)
+    }
+
+    @Test
+    fun `web client token payload and response parsing use webplayer client_id`() {
+        val payload = SpotifyWebClientTokenResolver.buildRequestPayload(deviceId = "test-device-123")
+        val payloadJson = SpotifyGqlExecutor.json.parseToJsonElement(payload).jsonObject
+        val clientData = payloadJson.obj("client_data")!!
+        assertEquals(SpotifyWebClientTokenResolver.WEB_CLIENT_ID, clientData.str("client_id"))
+        assertEquals("test-device-123", clientData.obj("js_sdk_data")?.str("device_id"))
+        assertEquals("computer", clientData.obj("js_sdk_data")?.str("device_type"))
+
+        val responseJson =
+            """
+            {
+              "response_type": "RESPONSE_TYPE_GRANTED_TOKEN_RESPONSE",
+              "granted_token": {
+                "token": "web-token-abc",
+                "expires_after_seconds": 1200,
+                "refresh_after_seconds": 900,
+                "domains": [
+                  { "domain": "api-partner.spotify.com" }
+                ]
+              }
+            }
+            """.trimIndent()
+        val nowMs = 1_000_000L
+        val grant = SpotifyWebClientTokenResolver.parseClientTokenResponse(responseJson, nowMs = nowMs)
+        assertEquals("web-token-abc", grant.token)
+        assertEquals(true, grant.coversHost("api-partner.spotify.com"))
+        assertEquals(true, grant.isValid(nowMs + 800_000L))
+        assertEquals(false, grant.isValid(nowMs + 900_000L))
+    }
+
+    @Test
+    fun `parseGqlHomeResponse decodes greeting and section types`() {
+        val jsonText =
+            """
+            {
+              "data": {
+                "home": {
+                  "greeting": { "transformedLabel": "Good evening" },
+                  "sectionContainer": {
+                    "sections": {
+                      "items": [
+                        {
+                          "uri": "spotify:section:made_for_you",
+                          "data": {
+                            "__typename": "HomeGenericSectionData",
+                            "title": { "transformedLabel": "Made For You" }
+                          },
+                          "sectionItems": {
+                            "totalCount": 1,
+                            "items": [
+                              {
+                                "content": {
+                                  "__typename": "PlaylistResponseWrapper",
+                                  "data": {
+                                    "uri": "spotify:playlist:37i9dQZF1E35",
+                                    "name": "Daily Mix 1",
+                                    "description": "With M83",
+                                    "ownerV2": { "data": { "name": "Spotify" } },
+                                    "images": {
+                                      "items": [
+                                        {
+                                          "sources": [{ "url": "https://i.scdn.co/image/dm1", "width": 300, "height": 300 }]
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "uri": "spotify:section:stations",
+                          "data": {
+                            "__typename": "HomeGenericSectionData",
+                            "title": { "transformedLabel": "Recommended Stations" }
+                          },
+                          "sectionItems": {
+                            "totalCount": 2,
+                            "items": [
+                              {
+                                "content": {
+                                  "__typename": "AlbumResponseWrapper",
+                                  "data": {
+                                    "uri": "spotify:album:album123",
+                                    "name": "Hurry Up",
+                                    "type": "ALBUM",
+                                    "artists": { "items": [{ "uri": "spotify:artist:m83", "profile": { "name": "M83" } }] },
+                                    "coverArt": { "sources": [{ "url": "https://i.scdn.co/image/alb" }] }
+                                  }
+                                }
+                              },
+                              {
+                                "content": {
+                                  "__typename": "ArtistResponseWrapper",
+                                  "data": {
+                                    "uri": "spotify:artist:m83",
+                                    "profile": { "name": "M83" },
+                                    "visuals": { "avatarImage": { "sources": [{ "url": "https://i.scdn.co/image/art" }] } }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+            """.trimIndent()
+        val root = SpotifyGqlExecutor.json.parseToJsonElement(jsonText).jsonObject
+        val feed = SpotifyFeedApi.parseGqlHomeResponse(root)
+        assertEquals("Good evening", feed.greeting)
+        assertEquals(2, feed.sections.size)
+        assertEquals("Made For You", feed.sections[0].title)
+        val dm = feed.sections[0].items.single() as SpotifyHomeFeedItem.Playlist
+        assertEquals("Daily Mix 1", dm.name)
+        assertEquals("Spotify", dm.ownerName)
+        assertEquals("Recommended Stations", feed.sections[1].title)
+        assertEquals(2, feed.sections[1].items.size)
+        val album = feed.sections[1].items[0] as SpotifyHomeFeedItem.Album
+        assertEquals("Hurry Up", album.name)
+        val artist = feed.sections[1].items[1] as SpotifyHomeFeedItem.Artist
+        assertEquals("M83", artist.name)
+    }
+
+    @Test
+    fun `parseWhatsNewFeedResponse decodes albums and paging`() {
+        val jsonText =
+            """
+            {
+              "data": {
+                "whatsNewFeedItems": {
+                  "totalCount": 42,
+                  "pagingInfo": { "limit": 20, "offset": 0 },
+                  "items": [
+                    {
+                      "content": {
+                        "__typename": "AlbumResponseWrapper",
+                        "data": {
+                          "__typename": "Album",
+                          "uri": "spotify:album:abc123",
+                          "name": "New Album",
+                          "albumType": "ALBUM",
+                          "date": { "isoString": "2026-12-01T00:00:00Z" },
+                          "artists": {
+                            "items": [{ "uri": "spotify:artist:art1", "profile": { "name": "Artist One" } }]
+                          },
+                          "coverArt": {
+                            "sources": [{ "url": "https://i.scdn.co/image/new1", "width": 640, "height": 640 }]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+            """.trimIndent()
+        val root = SpotifyGqlExecutor.json.parseToJsonElement(jsonText).jsonObject
+        val res = SpotifyFeedApi.parseWhatsNewFeedResponse(root, limit = 20, offset = 0)
+        val paging = res.albums!!
+        assertEquals(42, paging.total)
+        assertEquals(20, paging.limit)
+        assertEquals(0, paging.offset)
+        val album = paging.items.single()
+        assertEquals("abc123", album.id)
+        assertEquals("New Album", album.name)
+        assertEquals("album", album.albumType)
+        assertEquals("Artist One", album.artists.single().name)
+        assertEquals("2026-12-01T00:00:00Z", album.releaseDate)
     }
 }
