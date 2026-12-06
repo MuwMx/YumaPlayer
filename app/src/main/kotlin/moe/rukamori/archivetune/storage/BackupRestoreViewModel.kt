@@ -9,6 +9,7 @@ package moe.rukamori.archivetune.storage
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.util.Base64
 import android.widget.Toast
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -20,6 +21,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +34,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import moe.rukamori.archivetune.MainActivity
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.constants.SpotifyConnectedKey
 import moe.rukamori.archivetune.db.InternalDatabase
 import moe.rukamori.archivetune.db.MusicDatabase
 import moe.rukamori.archivetune.db.entities.ArtistEntity
@@ -42,8 +45,12 @@ import moe.rukamori.archivetune.extensions.zipInputStream
 import moe.rukamori.archivetune.extensions.zipOutputStream
 import moe.rukamori.archivetune.playback.MusicService
 import moe.rukamori.archivetune.playback.queue.QueuePersistenceStore.Companion.PERSISTENT_QUEUE_FILE
+import moe.rukamori.archivetune.spotify.auth.SpotifySessionVault
+import moe.rukamori.archivetune.spotify.auth.SpotifyStoredCredential
 import moe.rukamori.archivetune.utils.dataStore
 import moe.rukamori.archivetune.utils.reportException
+import org.json.JSONException
+import org.json.JSONObject
 import org.xmlpull.v1.XmlPullParser
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -197,6 +204,12 @@ class BackupRestoreViewModel
                     val includeAccount = BackupCategory.ACCOUNT in categories
                     val includeLibrary = BackupCategory.LIBRARY in categories
                     val settingsExcludedKeys = if (includeAccount) emptySet() else ACCOUNT_PREF_KEYS
+                    val spotifyCredential =
+                        if (includeAccount) {
+                            SpotifySessionVault(context).loadCredential()
+                        } else {
+                            null
+                        }
                     val dbFile = context.getDatabasePath(InternalDatabase.DB_NAME)
                     val dbFiles =
                         if (includeLibrary) {
@@ -210,7 +223,11 @@ class BackupRestoreViewModel
                             emptyList()
                         }
 
-                    val totalUnits = (if (includeSettings) 1 else 0) + (if (includeLibrary) 1 else 0) + dbFiles.size
+                    val totalUnits =
+                        (if (includeSettings) 1 else 0) +
+                            (if (spotifyCredential != null) 1 else 0) +
+                            (if (includeLibrary) 1 else 0) +
+                            dbFiles.size
                     val unitSpan = 100f / totalUnits.coerceAtLeast(1)
                     var completedUnits = 0
                     var lastPercent = -1
@@ -243,6 +260,14 @@ class BackupRestoreViewModel
                                 emit(context.getString(R.string.backup_step_export_settings), indeterminate = true)
                                 zipStream.putNextEntry(ZipEntry(SETTINGS_XML_FILENAME))
                                 writeSettingsToXml(context, zipStream, settingsExcludedKeys)
+                                zipStream.closeEntry()
+                                completedUnits++
+                            }
+
+                            spotifyCredential?.let { cred ->
+                                emit(context.getString(R.string.backup_step_export_settings), indeterminate = true)
+                                zipStream.putNextEntry(ZipEntry(SPOTIFY_CREDENTIAL_FILENAME))
+                                writeSpotifyCredentialToJson(cred, zipStream)
                                 zipStream.closeEntry()
                                 completedUnits++
                             }
@@ -337,6 +362,7 @@ class BackupRestoreViewModel
                     val restoreEntries =
                         entryNames.filter { name ->
                             (includeSettings && (name == SETTINGS_XML_FILENAME || name == SETTINGS_FILENAME)) ||
+                                (includeAccount && name == SPOTIFY_CREDENTIAL_FILENAME) ||
                                 (
                                     includeLibrary && (
                                         name == InternalDatabase.DB_NAME ||
@@ -369,6 +395,7 @@ class BackupRestoreViewModel
                         completedUnits++
                     }
 
+                    var restoredSpotifyCredential = false
                     context.applicationContext.contentResolver.openInputStream(uri)?.use { stream ->
                         stream.zipInputStream().use { zip ->
                             var entry = zip.nextEntry
@@ -393,6 +420,13 @@ class BackupRestoreViewModel
                                         }
                                     }
 
+                                    SPOTIFY_CREDENTIAL_FILENAME -> {
+                                        emit(context.getString(R.string.restore_step_restoring_settings), indeterminate = true)
+                                        if (restoreSpotifyCredentialFromJson(context, zip)) {
+                                            restoredSpotifyCredential = true
+                                        }
+                                    }
+
                                     InternalDatabase.DB_NAME,
                                     "${InternalDatabase.DB_NAME}-wal",
                                     "${InternalDatabase.DB_NAME}-shm",
@@ -411,6 +445,12 @@ class BackupRestoreViewModel
                                 completedUnits++
                                 entry = zip.nextEntry
                             }
+                        }
+                    }
+
+                    if (restoredSpotifyCredential) {
+                        context.dataStore.edit { prefs ->
+                            prefs[SpotifyConnectedKey] = true
                         }
                     }
 
@@ -441,6 +481,60 @@ class BackupRestoreViewModel
                 } finally {
                     _backupRestoreProgress.value = null
                 }
+            }
+        }
+
+        private fun writeSpotifyCredentialToJson(
+            credential: SpotifyStoredCredential,
+            outputStream: java.io.OutputStream,
+        ) {
+            val payload =
+                JSONObject()
+                    .put("username", credential.username)
+                    .put("credential", Base64.encodeToString(credential.bytes, Base64.NO_WRAP))
+                    .toString()
+                    .encodeToByteArray()
+            try {
+                outputStream.write(payload)
+            } finally {
+                payload.fill(0)
+            }
+        }
+
+        private fun restoreSpotifyCredentialFromJson(
+            context: Context,
+            inputStream: java.io.InputStream,
+        ): Boolean {
+            val raw = inputStream.readBytes()
+            return try {
+                val json = JSONObject(raw.decodeToString())
+                val username = json.optString("username")
+                val encoded = json.optString("credential")
+                if (username.isBlank() || encoded.isBlank()) {
+                    false
+                } else {
+                    val credBytes = Base64.decode(encoded, Base64.NO_WRAP)
+                    try {
+                        if (credBytes.isEmpty()) {
+                            false
+                        } else {
+                            SpotifySessionVault(context).saveCredential(
+                                SpotifyStoredCredential(username, credBytes),
+                            )
+                            true
+                        }
+                    } finally {
+                        credBytes.fill(0)
+                    }
+                }
+            } catch (e: JSONException) {
+                reportException(e)
+                false
+            } catch (e: IllegalArgumentException) {
+                reportException(e)
+                false
+            } finally {
+                raw.fill(0)
             }
         }
 
@@ -771,9 +865,13 @@ class BackupRestoreViewModel
                         }
                         val categories = mutableSetOf<BackupCategory>()
                         val hasSettings = SETTINGS_XML_FILENAME in entryNames || SETTINGS_FILENAME in entryNames
+                        val hasAccount = SPOTIFY_CREDENTIAL_FILENAME in entryNames
                         val hasDb = entryNames.any { it.startsWith(InternalDatabase.DB_NAME) }
                         if (hasSettings) {
                             categories.add(BackupCategory.SETTINGS)
+                            categories.add(BackupCategory.ACCOUNT)
+                        }
+                        if (hasAccount) {
                             categories.add(BackupCategory.ACCOUNT)
                         }
                         if (hasDb) {
@@ -805,6 +903,7 @@ class BackupRestoreViewModel
         companion object {
             const val SETTINGS_FILENAME = "settings.preferences_pb"
             const val SETTINGS_XML_FILENAME = "settings.xml"
+            const val SPOTIFY_CREDENTIAL_FILENAME = "spotify_login5.json"
             private const val BUFFER_SIZE = 64 * 1024
 
             val ACCOUNT_PREF_KEYS: Set<String> =
@@ -833,6 +932,7 @@ class BackupRestoreViewModel
                     "discordName",
                     "proxyUsername",
                     "proxyPassword",
+                    "spotify_connected",
                     "spotify_sp_dc",
                     "spotify_sp_key",
                     "spotify_access_token",

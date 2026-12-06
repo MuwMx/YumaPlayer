@@ -95,7 +95,7 @@ fun SpotifyLikedSongsScreen(
     val error by viewModel.error.collectAsStateWithLifecycle()
     val total by viewModel.total.collectAsStateWithLifecycle()
     val spotifyState by spotifyAccountViewModel.uiState.collectAsStateWithLifecycle()
-    var showSpotifyLogin by remember { mutableStateOf(false) }
+    var showSpotifyLogin by rememberSaveable { mutableStateOf(false) }
 
     val playerConnection = LocalPlayerConnection.current
     val database = playerConnection?.service?.database

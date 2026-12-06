@@ -124,7 +124,7 @@ fun SpotifyLoginSheet(
     onDismiss: () -> Unit,
     onConnected: () -> Unit = {},
 ) {
-    var wasAuthenticatedOnOpen by remember { mutableStateOf(uiState.isAuthenticated) }
+    var wasAuthenticatedOnOpen by rememberSaveable { mutableStateOf(uiState.isAuthenticated) }
 
     LaunchedEffect(uiState.isAuthenticated) {
         if (uiState.isAuthenticated && !wasAuthenticatedOnOpen) {
