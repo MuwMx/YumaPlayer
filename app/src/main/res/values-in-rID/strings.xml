@@ -2370,4 +2370,6 @@
     <string name="spotify_transfer_title">Transfer dari Spotify</string>
     <string name="spotify_transfer_desc">Impor playlist atau lagu yang disukai ke YouTube Music</string>
     <string name="spotify_transfer_link_title">Tempel tautan playlist</string>
+    <string name="spotify_transfer_link_hint">URL atau ID playlist Spotify publik</string>
+    <string name="spotify_transfer_start">Mulai transfer</string>
 </resources>
