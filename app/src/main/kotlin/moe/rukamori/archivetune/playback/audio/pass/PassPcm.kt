@@ -7,11 +7,15 @@
 package moe.rukamori.archivetune.playback.audio.pass
 
 import androidx.media3.common.C
+import androidx.media3.common.Format
+import androidx.media3.common.util.UnstableApi
+import moe.rukamori.archivetune.playback.audio.AudioDecoderPolicy
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
+@UnstableApi
 internal object PassPcm {
 
     val Encodings = setOf(C.ENCODING_PCM_16BIT, C.ENCODING_PCM_24BIT, C.ENCODING_PCM_32BIT, C.ENCODING_PCM_FLOAT)
@@ -21,6 +25,9 @@ internal object PassPcm {
         C.ENCODING_PCM_24BIT -> 3
         else -> 4
     }
+
+    fun sourceBits(encoding: Int, source: Format?): Int =
+        AudioDecoderPolicy.sourceBitDepth(source) ?: sourceBits(encoding, source?.pcmEncoding)
 
     fun sourceBits(encoding: Int, fileEncoding: Int?): Int = when (fileEncoding) {
         C.ENCODING_PCM_16BIT -> 16

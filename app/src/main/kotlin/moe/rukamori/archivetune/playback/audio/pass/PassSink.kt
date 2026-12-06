@@ -43,7 +43,7 @@ class PassSink(private val pass: AudioPass) : AudioSink {
     fun canTake(format: Format, source: Format?): Boolean = pass.canTake(format, source, this)
 
     fun configure(format: Format, source: Format?) {
-        val bits = PassPcm.sourceBits(format.pcmEncoding, source?.pcmEncoding)
+        val bits = PassPcm.sourceBits(format.pcmEncoding, source)
         val open = transport
         if (open != null && (open.sampleRate != format.sampleRate || open.channels != format.channelCount || open.bits < bits)) {
             closeTransport()

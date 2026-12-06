@@ -30,6 +30,9 @@ class PrecisionSink(
     private val inspector: StreamInspector? = null,
 ) : ForwardingAudioSink(delegate) {
 
+    @Volatile
+    var sourceFormat: Format? = null
+
     private var inputFormat: Format? = null
     private var bufferSize = 0
     private var outputChannels: IntArray? = null
@@ -51,7 +54,9 @@ class PrecisionSink(
     private var dither = 0x2545F491
 
     override fun getFormatSupport(format: Format): Int {
-        if (format.pcmEncoding == C.ENCODING_PCM_FLOAT && MimeTypes.AUDIO_RAW == format.sampleMimeType && (!outputs.floatAllowed || format.channelCount > 2)) {
+        if (format.pcmEncoding == C.ENCODING_PCM_FLOAT && MimeTypes.AUDIO_RAW == format.sampleMimeType &&
+            (!outputs.floatAllowed || format.channelCount > 2 || !AudioDecoderPolicy.shouldRequestFloat(sourceFormat))
+        ) {
             return AudioSink.SINK_FORMAT_SUPPORTED_WITH_TRANSCODING
         }
         return super.getFormatSupport(format)
@@ -77,7 +82,7 @@ class PrecisionSink(
         val capped = configuredCap?.takeIf { format.sampleRate > it }
         val target = listOfNotNull(configuredTarget, capped).minOrNull()?.takeIf { workable && it != format.sampleRate }
         val nextResampler = target?.let {
-            resampler?.takeIf { r -> r.inRate == format.sampleRate && r.outRate == it }
+            resampler?.takeIf { r -> r.inRate == format.sampleRate && r.outRate == it && r.channels == format.channelCount }
                 ?: SincResampler.create(format.sampleRate, it, format.channelCount)
         }
         val reworked = nextResampler != null || hiRes
@@ -181,7 +186,7 @@ class PrecisionSink(
             ?: ByteBuffer.allocateDirect(bytes + bytes / 4).order(ByteOrder.LITTLE_ENDIAN).also { out = it }
         target.clear()
         if (outEncoding == C.ENCODING_PCM_FLOAT) {
-            for (i in 0 until count) for (c in 0 until channels) target.putFloat(data[c][i])
+            for (i in 0 until count) for (c in 0 until channels) target.putFloat(clampFloat(data[c][i]))
         } else {
             for (i in 0 until count) for (c in 0 until channels) target.putShort(ditherTo16(data[c][i]))
         }
@@ -218,6 +223,13 @@ class PrecisionSink(
                 planes[c][i] = input.getFloat(start + (i * channels + c) * 4)
             }
         }
+    }
+
+    private fun clampFloat(sample: Float): Float = when {
+        !sample.isFinite() -> 0f
+        sample > 1f -> 1f
+        sample < -1f -> -1f
+        else -> sample
     }
 
     private fun ditherTo16(sample: Float): Short {

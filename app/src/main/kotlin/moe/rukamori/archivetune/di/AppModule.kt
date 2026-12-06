@@ -269,8 +269,8 @@ object AppModule {
         credentialStore: moe.rukamori.archivetune.flaccore.qbdlx.QbdlxCredentialStore
     ): moe.rukamori.archivetune.flaccore.qbdlx.QbdlxApiClient {
         val sharedClient = okhttp3.OkHttpClient.Builder()
-            .connectTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
-            .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+            .connectTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
             .build()
         return moe.rukamori.archivetune.flaccore.qbdlx.QbdlxApiClient(
             config = config,
@@ -318,8 +318,8 @@ object AppModule {
     @Provides
     fun provideMonoHttpClient(): moe.rukamori.archivetune.flaccore.monochrome.MonoHttpClient {
         val client = okhttp3.OkHttpClient.Builder()
-            .connectTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
-            .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+            .connectTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
             .build()
         return moe.rukamori.archivetune.lossless.MonoHttpClientImpl(client)
     }
@@ -387,6 +387,7 @@ object AppModule {
             monochrome = { q, ql -> monochromeResolver.resolve(q, ql) },
             providerOrder = { monochromeConfig.providerOrder() },
             dynamicResolvers = { addonManager.getResolvers() },
+            onDiagnostics = { message -> timber.log.Timber.tag("FlacPipeline").i(message) },
         )
     }
 

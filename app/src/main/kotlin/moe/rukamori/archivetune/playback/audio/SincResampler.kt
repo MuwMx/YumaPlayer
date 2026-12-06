@@ -15,7 +15,7 @@ import kotlin.math.sqrt
 class SincResampler private constructor(
     val inRate: Int,
     val outRate: Int,
-    private val channels: Int,
+    val channels: Int,
     private val table: Table,
 ) {
     val taps: Int get() = table.taps
