@@ -2365,4 +2365,5 @@
     <string name="spotify_transfer_link_placeholder">https://open.spotify.com/playlist/…</string>
     <string name="together_online_servers">Server online</string>
     <string name="together_online_servers_empty">Tidak ada server yang dikonfigurasi — ketuk untuk menambahkan</string>
+    <string name="download_batch_match_failed_suffix">%1$d tidak ditemukan di YouTube</string>
 </resources>
