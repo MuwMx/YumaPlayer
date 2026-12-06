@@ -111,10 +111,10 @@ internal fun rememberAccountModalsCoordinator(
     val dialogsActions =
         AccountDialogsActions(
             onDismissSpotifyLogin = { showSpotifyLogin = false },
-            onCookiesCaptured = { spDc, spKey ->
-                spotifyAccountViewModel.connectWithCookies(spDc = spDc, spKey = spKey)
-                showSpotifyLogin = false
-            },
+            onSpotifyEmailLogin = spotifyAccountViewModel::loginWithEmail,
+            onSpotifyPasswordLogin = spotifyAccountViewModel::loginWithPassword,
+            onSpotifyOtpSubmit = spotifyAccountViewModel::submitOtpCode,
+            onSpotifyCancelLogin = spotifyAccountViewModel::cancelLogin,
             onShowSpotifyPlaylistsChange = session.onShowSpotifyPlaylistsChange,
             onConnectSpotify = {
                 showSpotifyOptionsDialog = false

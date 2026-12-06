@@ -44,6 +44,15 @@ object SpotifyGraphqlClient {
     var accessToken: String? = null
 
     @Volatile
+    var clientToken: String? = null
+
+    @Volatile
+    var androidUserAgent: String? = null
+
+    @Volatile
+    var clientTokenProvider: (suspend () -> String?)? = null
+
+    @Volatile
     var logger: ((level: String, message: String) -> Unit)? = null
 
     @Volatile

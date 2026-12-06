@@ -14,7 +14,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
-import moe.rukamori.archivetune.constants.SpotifySpDcKey
+import moe.rukamori.archivetune.constants.SpotifyConnectedKey
 import moe.rukamori.archivetune.constants.UseSpotifyHomeKey
 import moe.rukamori.archivetune.musicrecognition.MusicRecognitionRoute
 import moe.rukamori.archivetune.ui.screens.Screens
@@ -52,8 +52,8 @@ fun NavGraphBuilder.navigationBuilder(
 ) {
     yumaComposable(Screens.Home.route) {
         val useSpotify by rememberPreference(UseSpotifyHomeKey, defaultValue = false)
-        val spDc by rememberPreference(SpotifySpDcKey, defaultValue = "")
-        if (useSpotify && spDc.isNotBlank()) {
+        val spotifyConnected by rememberPreference(SpotifyConnectedKey, defaultValue = false)
+        if (useSpotify && spotifyConnected) {
             SpotifyHomeScreen(navController, headerScrollConnection = homeScrollConnection)
         } else {
             HomeScreen(navController, headerScrollConnection = homeScrollConnection)

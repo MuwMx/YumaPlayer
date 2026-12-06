@@ -20,6 +20,7 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import io.ktor.serialization.kotlinx.json.json
@@ -30,6 +31,7 @@ import kotlinx.serialization.json.jsonObject
 import moe.rukamori.archivetune.spotify.Spotify
 import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
 import moe.rukamori.archivetune.spotify.arr
+import moe.rukamori.archivetune.spotify.auth.SpotifyAndroidIdentity
 import moe.rukamori.archivetune.spotify.str
 import okhttp3.Dispatcher
 import java.util.Locale
@@ -45,22 +47,21 @@ object SpotifyGqlExecutor {
             coerceInputValues = true
         }
 
-    fun randomUserAgent(): String {
-        val os = arrayOf("Windows NT 10.0; Win64; x64", "Macintosh; Intel Mac OS X 10_15_7", "X11; Linux x86_64").random()
-        val chromeMajor = 140 - (0..4).random()
-        val chromePatch = (0..499).random()
-        return "Mozilla/5.0 ($os) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$chromeMajor.0.$chromePatch.0 Safari/537.36"
-    }
+    fun resolveUserAgent(): String =
+        SpotifyGraphqlClient.androidUserAgent ?: SpotifyAndroidIdentity.defaultUserAgent()
+
+    suspend fun resolveClientToken(): String? =
+        SpotifyGraphqlClient.clientToken?.takeIf { it.isNotBlank() }
+            ?: SpotifyGraphqlClient.clientTokenProvider?.invoke()?.takeIf { it.isNotBlank() }
 
     val restClient by lazy {
         HttpClient(OkHttp) {
             install(ContentNegotiation) { json(json) }
             defaultRequest {
                 url("https://api.spotify.com/v1/")
-                header("User-Agent", randomUserAgent())
-                header("app-platform", "WebPlayer")
-                header("Origin", "https://open.spotify.com")
-                header("Referer", "https://open.spotify.com/")
+                header("App-Platform", SpotifyAndroidIdentity.PLATFORM)
+                header("Spotify-App-Version", SpotifyAndroidIdentity.CLIENT_VERSION)
+                header("X-Client-Id", SpotifyAndroidIdentity.CLIENT_ID)
                 header("Accept-Language", Locale.getDefault().toLanguageTag())
             }
             expectSuccess = false
@@ -83,10 +84,9 @@ object SpotifyGqlExecutor {
                 }
             }
             defaultRequest {
-                header("User-Agent", randomUserAgent())
-                header("app-platform", "WebPlayer")
-                header("Origin", "https://open.spotify.com")
-                header("Referer", "https://open.spotify.com/")
+                header("App-Platform", SpotifyAndroidIdentity.PLATFORM)
+                header("Spotify-App-Version", SpotifyAndroidIdentity.CLIENT_VERSION)
+                header("X-Client-Id", SpotifyAndroidIdentity.CLIENT_ID)
                 header("Accept", "application/json")
                 header("Accept-Language", Locale.getDefault().toLanguageTag())
             }
@@ -125,12 +125,18 @@ object SpotifyGqlExecutor {
         body: JsonObject,
     ): GqlResult {
         val maxRetries = 3
+        val clientToken = resolveClientToken()
+        val userAgent = resolveUserAgent()
         for (attempt in 0 until maxRetries) {
             val retrySuffix = if (attempt > 0) " [retry $attempt]" else ""
-            SpotifyGraphqlClient.log("D", "GQL POST $operationName (token: ${token.take(8)}...)$retrySuffix")
+            SpotifyGraphqlClient.log("D", "GQL POST $operationName$retrySuffix")
 
             val response = gqlClient.post(GQL_URL) {
+                header(HttpHeaders.UserAgent, userAgent)
                 header("Authorization", "Bearer $token")
+                if (!clientToken.isNullOrBlank()) {
+                    header("client-token", clientToken)
+                }
                 setBody(TextContent(body.toString(), ContentType.Application.Json.withParameter("charset", "UTF-8")))
             }
 
@@ -178,13 +184,19 @@ object SpotifyGqlExecutor {
         crossinline block: io.ktor.client.request.HttpRequestBuilder.() -> Unit = {},
     ): T {
         val token = requireToken(endpoint, "REST")
+        val clientToken = resolveClientToken()
+        val userAgent = resolveUserAgent()
         val maxRetries = if (failFastOn429) 1 else 3
         val maxRetryDelaySec = 3L
         for (attempt in 0 until maxRetries) {
             val retrySuffix = if (attempt > 0) " [retry $attempt]" else ""
-            SpotifyGraphqlClient.log("D", "REST GET $endpoint (token: ${token.take(8)}...)$retrySuffix")
+            SpotifyGraphqlClient.log("D", "REST GET $endpoint$retrySuffix")
             val response = restClient.get(endpoint) {
+                header(HttpHeaders.UserAgent, userAgent)
                 header("Authorization", "Bearer $token")
+                if (!clientToken.isNullOrBlank()) {
+                    header("client-token", clientToken)
+                }
                 block()
             }
             SpotifyGraphqlClient.log("D", "REST GET $endpoint -> ${response.status.value}")
@@ -217,9 +229,15 @@ object SpotifyGqlExecutor {
         crossinline block: io.ktor.client.request.HttpRequestBuilder.() -> Unit = {},
     ): T {
         val token = requireToken(endpoint, "REST POST")
+        val clientToken = resolveClientToken()
+        val userAgent = resolveUserAgent()
         val response =
             restClient.post(endpoint) {
+                header(HttpHeaders.UserAgent, userAgent)
                 header("Authorization", "Bearer $token")
+                if (!clientToken.isNullOrBlank()) {
+                    header("client-token", clientToken)
+                }
                 if (body != null) setBody(body)
                 block()
             }
@@ -232,9 +250,15 @@ object SpotifyGqlExecutor {
         crossinline block: io.ktor.client.request.HttpRequestBuilder.() -> Unit = {},
     ): T {
         val token = requireToken(endpoint, "REST PUT")
+        val clientToken = resolveClientToken()
+        val userAgent = resolveUserAgent()
         val response =
             restClient.put(endpoint) {
+                header(HttpHeaders.UserAgent, userAgent)
                 header("Authorization", "Bearer $token")
+                if (!clientToken.isNullOrBlank()) {
+                    header("client-token", clientToken)
+                }
                 if (body != null) setBody(body)
                 block()
             }
@@ -246,9 +270,15 @@ object SpotifyGqlExecutor {
         crossinline block: io.ktor.client.request.HttpRequestBuilder.() -> Unit = {},
     ): T {
         val token = requireToken(endpoint, "REST DELETE")
+        val clientToken = resolveClientToken()
+        val userAgent = resolveUserAgent()
         val response =
             restClient.delete(endpoint) {
+                header(HttpHeaders.UserAgent, userAgent)
                 header("Authorization", "Bearer $token")
+                if (!clientToken.isNullOrBlank()) {
+                    header("client-token", clientToken)
+                }
                 block()
             }
         return checkResponse(response, "DELETE", endpoint).body()

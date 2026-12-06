@@ -49,7 +49,7 @@ import moe.rukamori.archivetune.constants.PlaylistSortDescendingKey
 import moe.rukamori.archivetune.constants.PlaylistSortType
 import moe.rukamori.archivetune.constants.PlaylistSortTypeKey
 import moe.rukamori.archivetune.constants.PureBlackKey
-import moe.rukamori.archivetune.constants.SpotifySpDcKey
+import moe.rukamori.archivetune.constants.SpotifyConnectedKey
 import moe.rukamori.archivetune.db.entities.Playlist
 import moe.rukamori.archivetune.extensions.move
 import moe.rukamori.archivetune.extensions.toMediaItem
@@ -91,10 +91,10 @@ fun LibraryPlaylistsScreen(
     val haptics = rememberYumaHaptics()
 
     val (enableSpotify) = rememberPreference(EnableSpotifyKey, true)
-    val spDc by rememberPreference(SpotifySpDcKey, defaultValue = "")
+    val spotifyConnected by rememberPreference(SpotifyConnectedKey, defaultValue = false)
     val spotifyAccountState by spotifyAccountViewModel.uiState.collectAsStateWithLifecycle()
     val likedSongsTotal by spotifyLibraryViewModel.likedSongsTotal.collectAsStateWithLifecycle()
-    val isSpotifyActive = enableSpotify && (spotifyAccountState.isAuthenticated || spDc.isNotBlank())
+    val isSpotifyActive = enableSpotify && (spotifyAccountState.isAuthenticated || spotifyConnected)
     val showSpotifyLikedSongs = isSpotifyActive && (likedSongsTotal > 0 || spotifyAccountState.isAuthenticated)
 
     val playSpotifyLikedSongs: () -> Unit = {

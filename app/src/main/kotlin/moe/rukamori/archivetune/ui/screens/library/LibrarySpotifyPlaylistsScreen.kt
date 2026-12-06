@@ -112,18 +112,20 @@ fun LibrarySpotifyPlaylistsScreen(
 
     if (showSpotifyLogin) {
         SpotifyLoginSheet(
+            uiState = spotifyState,
+            onLoginWithEmail = spotifyAccountViewModel::loginWithEmail,
+            onLoginWithPassword = spotifyAccountViewModel::loginWithPassword,
+            onSubmitOtpCode = spotifyAccountViewModel::submitOtpCode,
+            onCancelLogin = spotifyAccountViewModel::cancelLogin,
             onDismiss = { showSpotifyLogin = false },
-            onCookiesCaptured = { spDc, spKey ->
-                spotifyAccountViewModel.connectWithCookies(spDc = spDc, spKey = spKey)
-                showSpotifyLogin = false
-                viewModel.refreshPlaylists()
-            },
+            onConnected = { viewModel.refreshPlaylists() },
         )
     }
 
     if (!spotifyState.isAuthenticated) {
         SpotifyLoginFallback(
             onLoginClick = { showSpotifyLogin = true },
+            requiresRelogin = spotifyState.requiresRelogin,
             modifier = Modifier.padding(LocalPlayerAwareWindowInsets.current.asPaddingValues()),
         )
         return

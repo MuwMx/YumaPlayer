@@ -32,7 +32,7 @@ import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.EnableSpotifyKey
 import moe.rukamori.archivetune.constants.LibraryFilter
 import moe.rukamori.archivetune.constants.LikeSource
-import moe.rukamori.archivetune.constants.SpotifySpDcKey
+import moe.rukamori.archivetune.constants.SpotifyConnectedKey
 import moe.rukamori.archivetune.extensions.toMediaItem
 import moe.rukamori.archivetune.playback.queues.ListQueue
 import moe.rukamori.archivetune.spotify.Spotify
@@ -68,8 +68,8 @@ fun LibraryMixScreen(
     val spotifyAccountState by spotifyAccountViewModel.uiState.collectAsStateWithLifecycle()
     val likedSongsTotal by spotifyLibraryViewModel.likedSongsTotal.collectAsStateWithLifecycle()
     val (enableSpotify) = rememberPreference(EnableSpotifyKey, true)
-    val spDc by rememberPreference(SpotifySpDcKey, defaultValue = "")
-    val isSpotifyActive = enableSpotify && (spotifyAccountState.isAuthenticated || spDc.isNotBlank())
+    val spotifyConnected by rememberPreference(SpotifyConnectedKey, defaultValue = false)
+    val isSpotifyActive = enableSpotify && (spotifyAccountState.isAuthenticated || spotifyConnected)
 
     val filteredPlaylistIds by database
         .playlistIdsByTags(

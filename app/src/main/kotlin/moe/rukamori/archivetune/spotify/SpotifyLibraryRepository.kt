@@ -50,13 +50,23 @@ class SpotifyLibraryRepository
 
         suspend fun restoreSession(): SpotifyAccountSession = sessionRepository.restoreSession()
 
-        suspend fun connectWithCookies(
-            spDc: String,
-            spKey: String,
+        suspend fun loginWithEmailCode(
+            email: String,
+            onCodeChallenge: suspend (codeLength: Int) -> String,
         ): SpotifyAccountSession {
             playlistsRepository.clear()
             likedRepository.clear()
-            return sessionRepository.connectWithCookies(spDc, spKey)
+            return sessionRepository.loginWithEmailCode(email, onCodeChallenge)
+        }
+
+        suspend fun loginWithPassword(
+            usernameOrEmail: String,
+            password: String,
+            onCodeChallenge: suspend (codeLength: Int) -> String,
+        ): SpotifyAccountSession {
+            playlistsRepository.clear()
+            likedRepository.clear()
+            return sessionRepository.loginWithPassword(usernameOrEmail, password, onCodeChallenge)
         }
 
         suspend fun logout() {
@@ -82,4 +92,5 @@ data class SpotifyAccountSession(
     val isAuthenticated: Boolean = false,
     val accountName: String = "",
     val accountAvatarUrl: String? = null,
+    val requiresRelogin: Boolean = false,
 )

@@ -238,12 +238,13 @@ internal fun CustomizationPage(
 
     if (showSpotifyLogin) {
         SpotifyLoginSheet(
+            uiState = spotifyState,
+            onLoginWithEmail = spotifyAccountViewModel::loginWithEmail,
+            onLoginWithPassword = spotifyAccountViewModel::loginWithPassword,
+            onSubmitOtpCode = spotifyAccountViewModel::submitOtpCode,
+            onCancelLogin = spotifyAccountViewModel::cancelLogin,
             onDismiss = { showSpotifyLogin = false },
-            onCookiesCaptured = { spDc, spKey ->
-                spotifyAccountViewModel.connectWithCookies(spDc = spDc, spKey = spKey)
-                onUseSpotifyHomeChange(true)
-                showSpotifyLogin = false
-            },
+            onConnected = { onUseSpotifyHomeChange(true) },
         )
     }
 

@@ -11,7 +11,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +31,9 @@ class SpotifyAccountViewModel
         private val _uiState = MutableStateFlow(SpotifyAccountUiState(isLoading = true))
         val uiState: StateFlow<SpotifyAccountUiState> = _uiState.asStateFlow()
 
+        private var loginJob: Job? = null
+        private var pendingOtpDeferred: CompletableDeferred<String>? = null
+
         init {
             restoreSession()
         }
@@ -42,6 +47,7 @@ class SpotifyAccountViewModel
                                 isAuthenticated = session.isAuthenticated,
                                 accountName = session.accountName,
                                 accountAvatarUrl = session.accountAvatarUrl,
+                                requiresRelogin = session.requiresRelogin,
                                 isLoading = false,
                             )
                         }
@@ -60,34 +66,105 @@ class SpotifyAccountViewModel
             }
         }
 
-        fun connectWithCookies(
-            spDc: String,
-            spKey: String,
+        fun loginWithEmail(email: String) {
+            val trimmed = email.trim()
+            if (trimmed.isBlank()) return
+            startLoginFlow {
+                repository.loginWithEmailCode(trimmed) { codeLength ->
+                    awaitOtpCode(codeLength)
+                }
+            }
+        }
+
+        fun loginWithPassword(
+            usernameOrEmail: String,
+            password: String,
         ) {
-            if (spDc.isBlank()) return
-            viewModelScope.launch(Dispatchers.IO) {
-                _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-                runCatching { repository.connectWithCookies(spDc = spDc, spKey = spKey) }
-                    .onSuccess { session ->
-                        _uiState.update {
-                            it.copy(
-                                isAuthenticated = true,
-                                accountName = session.accountName,
-                                accountAvatarUrl = session.accountAvatarUrl,
-                                isLoading = false,
-                            )
-                        }
-                        reloadPlaylists()
-                    }.onFailure { error ->
-                        if (error is CancellationException) throw error
-                        reportException(error)
-                        _uiState.update {
-                            it.copy(
-                                isLoading = false,
-                                errorMessage = error.message,
-                            )
-                        }
+            val trimmed = usernameOrEmail.trim()
+            if (trimmed.isBlank() || password.isEmpty()) return
+            startLoginFlow {
+                repository.loginWithPassword(trimmed, password) { codeLength ->
+                    awaitOtpCode(codeLength)
+                }
+            }
+        }
+
+        fun submitOtpCode(code: String) {
+            pendingOtpDeferred?.complete(code.trim())
+            pendingOtpDeferred = null
+        }
+
+        fun cancelLogin() {
+            pendingOtpDeferred?.cancel()
+            pendingOtpDeferred = null
+            loginJob?.cancel()
+            loginJob = null
+            _uiState.update {
+                it.copy(
+                    isLoggingIn = false,
+                    loginStep = SpotifyLoginStep.Credentials,
+                )
+            }
+        }
+
+        private fun startLoginFlow(block: suspend () -> SpotifyAccountSession) {
+            pendingOtpDeferred?.cancel()
+            pendingOtpDeferred = null
+            loginJob?.cancel()
+            loginJob =
+                viewModelScope.launch(Dispatchers.IO) {
+                    _uiState.update {
+                        it.copy(
+                            isLoggingIn = true,
+                            loginStep = SpotifyLoginStep.Credentials,
+                            errorMessage = null,
+                        )
                     }
+                    runCatching { block() }
+                        .onSuccess { session ->
+                            _uiState.update {
+                                it.copy(
+                                    isAuthenticated = true,
+                                    accountName = session.accountName,
+                                    accountAvatarUrl = session.accountAvatarUrl,
+                                    requiresRelogin = false,
+                                    isLoggingIn = false,
+                                    loginStep = SpotifyLoginStep.Credentials,
+                                    errorMessage = null,
+                                )
+                            }
+                            reloadPlaylists()
+                        }.onFailure { error ->
+                            if (error is CancellationException) return@onFailure
+                            reportException(error)
+                            _uiState.update {
+                                it.copy(
+                                    isLoggingIn = false,
+                                    loginStep = SpotifyLoginStep.Credentials,
+                                    errorMessage = error.message,
+                                )
+                            }
+                        }
+                }
+        }
+
+        private suspend fun awaitOtpCode(codeLength: Int): String {
+            val deferred = CompletableDeferred<String>()
+            pendingOtpDeferred?.cancel()
+            pendingOtpDeferred = deferred
+            _uiState.update {
+                it.copy(
+                    isLoggingIn = true,
+                    loginStep = SpotifyLoginStep.OtpChallenge(codeLength = codeLength),
+                    errorMessage = null,
+                )
+            }
+            return try {
+                deferred.await()
+            } finally {
+                if (pendingOtpDeferred === deferred) {
+                    pendingOtpDeferred = null
+                }
             }
         }
 
@@ -108,6 +185,7 @@ class SpotifyAccountViewModel
 
         fun logout() {
             if (_uiState.value.isLoading) return
+            cancelLogin()
             viewModelScope.launch(Dispatchers.IO) {
                 _uiState.update { it.copy(isLoading = true, errorMessage = null) }
                 runCatching { repository.logout() }
@@ -132,11 +210,24 @@ class SpotifyAccountViewModel
     }
 
 @Immutable
+sealed interface SpotifyLoginStep {
+    data object Credentials : SpotifyLoginStep
+
+    @Immutable
+    data class OtpChallenge(
+        val codeLength: Int = 6,
+    ) : SpotifyLoginStep
+}
+
+@Immutable
 data class SpotifyAccountUiState(
     val isAuthenticated: Boolean = false,
     val accountName: String = "",
     val accountAvatarUrl: String? = null,
     val playlistCount: Int = 0,
     val isLoading: Boolean = false,
+    val isLoggingIn: Boolean = false,
+    val loginStep: SpotifyLoginStep = SpotifyLoginStep.Credentials,
+    val requiresRelogin: Boolean = false,
     val errorMessage: String? = null,
 )

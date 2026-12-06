@@ -37,13 +37,21 @@ import moe.rukamori.archivetune.ui.theme.yumaClickable
 @Composable
 fun AccountSpotifyLoginSheet(
     show: Boolean,
+    spotifyState: SpotifyAccountUiState,
     onDismiss: () -> Unit,
-    onCookiesCaptured: (spDc: String, spKey: String) -> Unit,
+    onLoginWithEmail: (email: String) -> Unit,
+    onLoginWithPassword: (usernameOrEmail: String, password: String) -> Unit,
+    onSubmitOtpCode: (code: String) -> Unit,
+    onCancelLogin: () -> Unit,
 ) {
     if (show) {
         SpotifyLoginSheet(
+            uiState = spotifyState,
+            onLoginWithEmail = onLoginWithEmail,
+            onLoginWithPassword = onLoginWithPassword,
+            onSubmitOtpCode = onSubmitOtpCode,
+            onCancelLogin = onCancelLogin,
             onDismiss = onDismiss,
-            onCookiesCaptured = onCookiesCaptured,
         )
     }
 }
@@ -101,7 +109,14 @@ internal fun SpotifyOptionsDialog(
                                     fontWeight = FontWeight.Bold,
                                 )
                                 Text(
-                                    text = stringResource(R.string.spotify_not_connected),
+                                    text =
+                                        stringResource(
+                                            if (spotifyState.requiresRelogin) {
+                                                R.string.spotify_relogin_required
+                                            } else {
+                                                R.string.spotify_not_connected
+                                            },
+                                        ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f),
                                 )

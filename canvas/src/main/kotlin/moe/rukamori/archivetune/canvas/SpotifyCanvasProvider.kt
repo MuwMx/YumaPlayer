@@ -57,6 +57,12 @@ object SpotifyCanvasProvider {
     private var tokenProvider: (suspend () -> String?)? = null
 
     @Volatile
+    private var androidClientTokenProvider: (suspend () -> String?)? = null
+
+    @Volatile
+    private var androidUserAgent: String? = null
+
+    @Volatile
     private var logger: ((String) -> Unit)? = null
 
     @Volatile
@@ -71,6 +77,14 @@ object SpotifyCanvasProvider {
     ) {
         tokenProvider = provider
         this.logger = logger
+    }
+
+    fun configureAndroidClient(
+        clientTokenProvider: (suspend () -> String?)?,
+        userAgent: String?,
+    ) {
+        androidClientTokenProvider = clientTokenProvider
+        androidUserAgent = userAgent?.takeIf { it.isNotBlank() }
     }
 
     private val json =
@@ -171,13 +185,26 @@ object SpotifyCanvasProvider {
                 }
             }
 
+        val clientToken = androidClientTokenProvider?.invoke()?.takeIf { it.isNotBlank() }
+        val userAgent = androidUserAgent
+
         val response =
             client.post(PATHFINDER_URL) {
                 header(HttpHeaders.Authorization, "Bearer $token")
-                header(HttpHeaders.UserAgent, WEB_USER_AGENT)
-                header("app-platform", "WebPlayer")
-                header(HttpHeaders.Origin, "https://open.spotify.com")
-                header(HttpHeaders.Referrer, "https://open.spotify.com/")
+                if (!clientToken.isNullOrBlank()) {
+                    header("client-token", clientToken)
+                }
+                if (userAgent != null) {
+                    header(HttpHeaders.UserAgent, userAgent)
+                    header("App-Platform", "Android")
+                    header("Spotify-App-Version", "9.2.0.26")
+                    header("X-Client-Id", "9a8d2f0ce77a4e248bb71fefcb557637")
+                } else {
+                    header(HttpHeaders.UserAgent, WEB_USER_AGENT)
+                    header("app-platform", "WebPlayer")
+                    header(HttpHeaders.Origin, "https://open.spotify.com")
+                    header(HttpHeaders.Referrer, "https://open.spotify.com/")
+                }
                 header(HttpHeaders.Accept, "application/json")
                 header(HttpHeaders.AcceptLanguage, "en")
                 contentType(ContentType.Application.Json)
@@ -280,13 +307,26 @@ object SpotifyCanvasProvider {
                 }
             }
 
+        val clientToken = androidClientTokenProvider?.invoke()?.takeIf { it.isNotBlank() }
+        val userAgent = androidUserAgent
+
         val response =
             client.post(PATHFINDER_URL) {
                 header(HttpHeaders.Authorization, "Bearer $token")
-                header(HttpHeaders.UserAgent, WEB_USER_AGENT)
-                header("app-platform", "WebPlayer")
-                header(HttpHeaders.Origin, "https://open.spotify.com")
-                header(HttpHeaders.Referrer, "https://open.spotify.com/")
+                if (!clientToken.isNullOrBlank()) {
+                    header("client-token", clientToken)
+                }
+                if (userAgent != null) {
+                    header(HttpHeaders.UserAgent, userAgent)
+                    header("App-Platform", "Android")
+                    header("Spotify-App-Version", "9.2.0.26")
+                    header("X-Client-Id", "9a8d2f0ce77a4e248bb71fefcb557637")
+                } else {
+                    header(HttpHeaders.UserAgent, WEB_USER_AGENT)
+                    header("app-platform", "WebPlayer")
+                    header(HttpHeaders.Origin, "https://open.spotify.com")
+                    header(HttpHeaders.Referrer, "https://open.spotify.com/")
+                }
                 header(HttpHeaders.Accept, "application/json")
                 header(HttpHeaders.AcceptLanguage, "en")
                 contentType(ContentType.Application.Json)
@@ -324,16 +364,19 @@ object SpotifyCanvasProvider {
         token: String,
     ): String? {
         val requestBytes = encodeCanvazRequest(trackUri)
-        val clientToken = getOrFetchClientToken()
+        val clientToken =
+            androidClientTokenProvider?.invoke()?.takeIf { it.isNotBlank() }
+                ?: getOrFetchClientToken()
         val hasClientToken = !clientToken.isNullOrBlank()
+        val userAgent = androidUserAgent ?: IOS_USER_AGENT
 
         val response =
             client.post(CANVAZ_URL) {
                 header(HttpHeaders.Authorization, "Bearer $token")
                 header(HttpHeaders.Accept, "application/protobuf")
-                header(HttpHeaders.UserAgent, IOS_USER_AGENT)
+                header(HttpHeaders.UserAgent, userAgent)
                 if (hasClientToken) {
-                    header("Client-Token", clientToken)
+                    header("client-token", clientToken)
                 }
                 contentType(ContentType.parse("application/protobuf"))
                 setBody(requestBytes)

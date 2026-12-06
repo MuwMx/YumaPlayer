@@ -36,6 +36,24 @@ object Spotify {
             SpotifyGraphqlClient.accessToken = value
         }
 
+    var clientToken: String?
+        get() = SpotifyGraphqlClient.clientToken
+        set(value) {
+            SpotifyGraphqlClient.clientToken = value
+        }
+
+    var androidUserAgent: String?
+        get() = SpotifyGraphqlClient.androidUserAgent
+        set(value) {
+            SpotifyGraphqlClient.androidUserAgent = value
+        }
+
+    var clientTokenProvider: (suspend () -> String?)?
+        get() = SpotifyGraphqlClient.clientTokenProvider
+        set(value) {
+            SpotifyGraphqlClient.clientTokenProvider = value
+        }
+
     class SpotifyException(
         val statusCode: Int,
         override val message: String,

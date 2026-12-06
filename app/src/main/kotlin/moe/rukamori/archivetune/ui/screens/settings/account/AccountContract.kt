@@ -141,7 +141,10 @@ data class AccountDialogsState(
 @Immutable
 data class AccountDialogsActions(
     val onDismissSpotifyLogin: () -> Unit = {},
-    val onCookiesCaptured: (spDc: String, spKey: String) -> Unit = { _, _ -> },
+    val onSpotifyEmailLogin: (email: String) -> Unit = {},
+    val onSpotifyPasswordLogin: (usernameOrEmail: String, password: String) -> Unit = { _, _ -> },
+    val onSpotifyOtpSubmit: (code: String) -> Unit = {},
+    val onSpotifyCancelLogin: () -> Unit = {},
     val onShowSpotifyPlaylistsChange: (Boolean) -> Unit = {},
     val onConnectSpotify: () -> Unit = {},
     val onSpotifyLogout: () -> Unit = {},
