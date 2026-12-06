@@ -2384,4 +2384,7 @@
     <string name="spotify_transfer_candidates">Kandidat</string>
     <string name="spotify_transfer_no_candidates">Tidak ada kandidat yang ditemukan. Coba penelusuran kustom.</string>
     <string name="spotify_transfer_another">Transfer lainnya</string>
+    <string name="together_online_servers_hint">Masukkan satu URL server per baris (http:// atau https://). Kosongkan untuk menghapus.</string>
+    <string name="together_online_servers_invalid_url">Setiap baris yang tidak kosong harus berupa URL http:// atau https:// yang valid</string>
+    <string name="together_online_server_required">Tidak ada server online yang dikonfigurasi. Tambahkan URL server di bawah atau beralih ke mode LAN.</string>
 </resources>
