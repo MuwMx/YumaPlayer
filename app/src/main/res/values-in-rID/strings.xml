@@ -2376,4 +2376,7 @@
     <string name="spotify_transfer_matching">Mencocokkan lagu…</string>
     <string name="spotify_transfer_matched">Cocok</string>
     <string name="spotify_transfer_needs_look">Perlu diperiksa</string>
+    <string name="spotify_transfer_review_title">Periksa lagu</string>
+    <string name="spotify_transfer_review_subtitle">Ketuk lagu untuk memilih yang cocok atau melewatinya</string>
+    <string name="spotify_transfer_filter_needs_look">Perlu di periksa (%1$d)</string>
 </resources>
