@@ -1,5 +1,9 @@
 package moe.rukamori.archivetune.playlistcopy
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.preferencesOf
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -8,6 +12,7 @@ import io.mockk.slot
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import moe.rukamori.archivetune.constants.DeletedSpotifyCopyIdsKey
 import moe.rukamori.archivetune.db.MusicDatabase
 import moe.rukamori.archivetune.db.entities.Playlist
 import moe.rukamori.archivetune.db.entities.PlaylistEntity
@@ -26,7 +31,8 @@ class SpotifyCopySyncTest {
     private val repository = mockk<SpotifyLibraryRepository>()
     private val writer = mockk<PlaylistCopyWriter>()
     private val snapshots = mockk<SpotifyCopySnapshots>(relaxed = true)
-    private val sync = SpotifyCopySync(database, repository, writer, snapshots)
+    private val dataStore = mockk<DataStore<Preferences>>()
+    private val sync = SpotifyCopySync(database, repository, writer, snapshots, dataStore)
     private val spotifyPlaylists = MutableStateFlow<List<SpotifyPlaylist>>(emptyList())
 
     init {
@@ -35,6 +41,7 @@ class SpotifyCopySyncTest {
         coEvery { repository.playlistsWithoutCounts() } returns emptyList()
         every { database.playlistsByCreateDateAsc() } returns flowOf(emptyList())
         every { snapshots.read(any()) } returns setOf("spotify:1", "spotify:2")
+        every { dataStore.data } returns flowOf(emptyPreferences())
     }
 
     private fun spotifyPlaylist(
@@ -228,5 +235,21 @@ class SpotifyCopySyncTest {
             // A playlist without a count cannot be known to be up to date, so it is read.
             assertEquals(listOf("a"), plans.captured.map { it.spotifyId })
             coVerify(exactly = 0) { repository.refreshPlaylists() }
+        }
+
+    @Test
+    fun doesNotRecreateDeletedSpotifyCopy() =
+        runBlocking {
+            every { dataStore.data } returns flowOf(preferencesOf(DeletedSpotifyCopyIdsKey to setOf("a")))
+            spotifyPlaylists.value = listOf(spotifyPlaylist("a", 2), spotifyPlaylist("b", 1))
+            coEvery { repository.playlistTracks("b") } returns listOf(spotifyTrack("1"))
+            val plans = slot<List<SpotifyCopyPlan>>()
+            coEvery { writer.writeSpotifyCopies(capture(plans)) } returns SpotifyCopyWriteResult(1, 0, 1)
+
+            val report = sync.sync()
+
+            assertEquals(1, report?.created)
+            assertEquals(listOf("b"), plans.captured.map { it.spotifyId })
+            coVerify(exactly = 0) { repository.playlistTracks("a") }
         }
 }

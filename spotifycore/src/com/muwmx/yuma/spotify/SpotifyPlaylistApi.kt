@@ -48,17 +48,35 @@ object SpotifyPlaylistApi {
     ): Result<SpotifyPlaylist> =
         SpotifyPlaylistMutationApi.createPlaylist(name, description, isPublic)
 
+    suspend fun renamePlaylist(
+        playlistId: String,
+        newName: String,
+    ): Result<Unit> =
+        SpotifyPlaylistMutationApi.renamePlaylist(playlistId, newName)
+
     suspend fun addTracksToPlaylist(
         playlistId: String,
         trackUris: List<String>,
     ): Result<Unit> =
         SpotifyPlaylistMutationApi.addTracksToPlaylist(playlistId, trackUris)
 
+    suspend fun removeTrackFromPlaylist(
+        playlistId: String,
+        trackUri: String,
+        occurrence: Int = 0,
+    ): Result<Unit> =
+        SpotifyPlaylistMutationApi.removeTrackFromPlaylist(playlistId, trackUri, occurrence)
+
     suspend fun removeTracksFromPlaylist(
         playlistId: String,
         items: List<PlaylistItemRef>,
     ): Result<Unit> =
         SpotifyPlaylistMutationApi.removeTracksFromPlaylist(playlistId, items)
+
+    suspend fun unfollowPlaylist(
+        playlistId: String,
+    ): Result<Unit> =
+        SpotifyPlaylistMutationApi.unfollowPlaylist(playlistId)
 
     suspend fun moveItemsInPlaylist(
         playlistId: String,

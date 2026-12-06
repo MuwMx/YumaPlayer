@@ -38,6 +38,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.InnerTubeCookieKey
 import moe.rukamori.archivetune.constants.ListThumbnailSize
+import moe.rukamori.archivetune.constants.SpotifyConnectedKey
 import moe.rukamori.archivetune.constants.ThumbnailCornerRadius
 import moe.rukamori.archivetune.db.entities.Playlist
 import moe.rukamori.archivetune.db.entities.PlaylistEntity
@@ -71,6 +72,7 @@ fun PlaylistCopyDialog(
     val database = LocalDatabase.current
     val playlists by database.playlistsByCreateDateAsc().collectAsStateWithLifecycle(initialValue = emptyList())
     val (cookie) = rememberPreference(InnerTubeCookieKey, "")
+    val (spotifyConnected) = rememberPreference(SpotifyConnectedKey, false)
     val isLoggedIn = remember(cookie) { hasYouTubeLoginCookie(cookie) }
     val targets = remember(playlists, isLoggedIn, source) { copyTargets(playlists, isLoggedIn, source) }
     val editableCopy =
@@ -129,6 +131,11 @@ fun PlaylistCopyDialog(
                 if (isLoggedIn) {
                     NewPlaylistRow(stringResource(R.string.copy_new_youtube)) {
                         manager.start(PlaylistCopyRequest(source, PlaylistCopyDestination.NewYouTube(source.name)))
+                    }
+                }
+                if (spotifyConnected) {
+                    NewPlaylistRow(stringResource(R.string.copy_new_spotify)) {
+                        manager.start(PlaylistCopyRequest(source, PlaylistCopyDestination.NewSpotify(source.name)))
                     }
                 }
                 targets.forEach { target ->

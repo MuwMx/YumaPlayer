@@ -221,4 +221,43 @@ class PlaylistCopierTest {
                 copier.editableCopyDestination("sp", "Road trip"),
             )
         }
+
+    @Test
+    fun personalPlaylistExportsToNewSpotify() =
+        runBlocking {
+            val spotifyCopier =
+                PlaylistCopier(
+                    database = database,
+                    spotifyReader = spotifyReader,
+                    personalReader = personalReader,
+                    youTubeReader = youTubeReader,
+                    writer = writer,
+                    resolveSpotifyTrack = { null },
+                    resolveToSpotifyTrackId = { track -> if (track.songId == "yt1") "sp1" else null },
+                )
+            val placeholder = CopyTrack(songId = "spotify:sp0", metadata = youtube("spotify:sp0"))
+            val matchedYt = CopyTrack(songId = "yt1", metadata = youtube("yt1"))
+            val missingYt = CopyTrack(songId = "yt2", metadata = youtube("yt2"))
+            val local = CopyTrack(songId = "LA_1", metadata = youtube("LA_1"), isLocalFile = true)
+            coEvery { personalReader.read("local") } returns listOf(placeholder, matchedYt, missingYt, local)
+            val written = slot<List<CopyTrack>>()
+            coEvery { writer.createSpotify("Mix", capture(written)) } returns PlaylistWrite("sp-new", 2)
+
+            val outcome =
+                spotifyCopier.copy(
+                    PlaylistCopyRequest(
+                        PlaylistCopySource.Personal("local", "Mix"),
+                        PlaylistCopyDestination.NewSpotify("Mix"),
+                    ),
+                )
+
+            assertEquals(listOf("spotify:track:sp0", "spotify:track:sp1"), written.captured.map { it.songId })
+            val result = (outcome as PlaylistCopyState.Success).result
+            assertEquals("sp-new", result.playlistId)
+            assertEquals(2, result.added)
+            assertEquals(
+                listOf(CopyFailureReason.NO_MATCH, CopyFailureReason.LOCAL_FILE),
+                result.failed.map { it.reason },
+            )
+        }
 }

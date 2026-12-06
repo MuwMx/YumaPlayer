@@ -106,7 +106,7 @@ internal class SpotifyAuthManager private constructor(
                 val currentClient = clientGrant
                 val currentLogin = loginGrant
                 if (currentClient?.isValid() == true && currentLogin?.isValid() == true) {
-                    applyTokens(currentLogin.accessToken, currentClient.token)
+                    applyTokens(currentLogin.accessToken, currentClient.token, stored.username)
                     context.dataStore.edit { it[SpotifyConnectedKey] = true }
                     Timber.tag(TAG).d("stage=refresh outcome=cache_hit")
                     return@withLock RestoreOutcome.Authenticated
@@ -114,7 +114,7 @@ internal class SpotifyAuthManager private constructor(
 
                 try {
                     val refreshed = renewWithStoredLocked(stored)
-                    applyTokens(refreshed.first.accessToken, refreshed.second.token)
+                    applyTokens(refreshed.first.accessToken, refreshed.second.token, refreshed.first.credential?.username ?: stored.username)
                     context.dataStore.edit { it[SpotifyConnectedKey] = true }
                     RestoreOutcome.Authenticated
                 } catch (e: CancellationException) {
@@ -150,13 +150,13 @@ internal class SpotifyAuthManager private constructor(
                 val currentClient = clientGrant
                 val currentLogin = loginGrant
                 if (currentClient?.isValid() == true && currentLogin?.isValid() == true) {
-                    applyTokens(currentLogin.accessToken, currentClient.token)
+                    applyTokens(currentLogin.accessToken, currentClient.token, stored.username)
                     return@withLock true
                 }
 
                 try {
                     val refreshed = renewWithStoredLocked(stored)
-                    applyTokens(refreshed.first.accessToken, refreshed.second.token)
+                    applyTokens(refreshed.first.accessToken, refreshed.second.token, refreshed.first.credential?.username ?: stored.username)
                     true
                 } catch (e: CancellationException) {
                     throw e
@@ -193,7 +193,7 @@ internal class SpotifyAuthManager private constructor(
                     // Force fresh token on explicit 401 refresh.
                     loginGrant = null
                     val refreshed = renewWithStoredLocked(stored)
-                    applyTokens(refreshed.first.accessToken, refreshed.second.token)
+                    applyTokens(refreshed.first.accessToken, refreshed.second.token, refreshed.first.credential?.username ?: stored.username)
                     Result.success(Unit)
                 } catch (e: CancellationException) {
                     throw e
@@ -318,7 +318,7 @@ internal class SpotifyAuthManager private constructor(
             clientUntilMs = cToken.validUntilMs,
             domains = cToken.domains,
         )
-        applyTokens(grant.accessToken, cToken.token)
+        applyTokens(grant.accessToken, cToken.token, cred?.username ?: vault.loadCredential()?.username)
         context.dataStore.edit { prefs ->
             prefs.remove(SpotifySpDcKey)
             prefs.remove(SpotifySpKeyKey)
@@ -340,9 +340,13 @@ internal class SpotifyAuthManager private constructor(
     private fun applyTokens(
         accessToken: String,
         clientToken: String,
+        username: String?,
     ) {
         Spotify.accessToken = accessToken
         Spotify.clientToken = clientToken
+        if (!username.isNullOrBlank()) {
+            Spotify.username = username
+        }
     }
 
     private suspend fun clearLegacySessionLocked() {
@@ -356,6 +360,7 @@ internal class SpotifyAuthManager private constructor(
         loginGrant = null
         Spotify.accessToken = null
         Spotify.clientToken = null
+        Spotify.username = null
         context.dataStore.edit { prefs ->
             prefs.remove(SpotifySpDcKey)
             prefs.remove(SpotifySpKeyKey)

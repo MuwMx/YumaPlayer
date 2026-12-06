@@ -39,6 +39,10 @@ internal class ProtoWriter {
         writeInt32(field, value)
     }
 
+    fun writeBool(field: Int, value: Boolean) {
+        writeInt32(field, if (value) 1 else 0)
+    }
+
     fun toByteArray(): ByteArray = out.toByteArray()
 
     private fun writeTag(field: Int, wireType: Int) {

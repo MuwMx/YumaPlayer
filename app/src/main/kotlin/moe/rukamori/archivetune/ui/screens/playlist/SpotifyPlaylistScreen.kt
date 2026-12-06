@@ -304,6 +304,16 @@ fun SpotifyPlaylistScreen(
                 } else null,
                 onTrackLongClick = { track ->
                     haptics.longPress()
+                    val trackIndex =
+                        tracks.indexOfFirst { item -> item === track }.let { idx ->
+                            if (idx >= 0) idx else tracks.indexOf(track)
+                        }
+                    val occurrence =
+                        if (trackIndex > 0) {
+                            tracks.subList(0, trackIndex).count { item -> item.id == track.id }
+                        } else {
+                            0
+                        }
                     menuState.show {
                         SpotifyTrackMenu(
                             track = track,
@@ -316,6 +326,9 @@ fun SpotifyPlaylistScreen(
                                         ?: 0
                                 playPlaylist(startIndex = startIndex)
                             },
+                            playlistId = playlist?.id,
+                            trackOccurrence = occurrence,
+                            onRemovedFromPlaylist = { viewModel.reload() },
                             onDismiss = menuState::dismiss,
                         )
                     }

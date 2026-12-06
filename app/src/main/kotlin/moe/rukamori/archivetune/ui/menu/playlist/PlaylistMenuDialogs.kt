@@ -14,19 +14,23 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.datastore.preferences.core.edit
 import androidx.media3.exoplayer.offline.DownloadService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.constants.DeletedSpotifyCopyIdsKey
 import moe.rukamori.archivetune.db.MusicDatabase
 import moe.rukamori.archivetune.db.entities.Playlist
 import moe.rukamori.archivetune.db.entities.Song
 import moe.rukamori.archivetune.innertube.YouTube
 import moe.rukamori.archivetune.playback.ExoDownloadService
 import moe.rukamori.archivetune.ui.component.DefaultDialog
+import moe.rukamori.archivetune.utils.dataStore
 
 @Composable
 internal fun PlaylistMenuRemoveDownloadDialog(
@@ -124,6 +128,7 @@ internal fun PlaylistMenuDeleteDialog(
     onDismissMenu: () -> Unit,
 ) {
     if (!isVisible) return
+    val appContext = LocalContext.current.applicationContext
     DefaultDialog(
         onDismiss = onDismiss,
         content = {
@@ -144,6 +149,7 @@ internal fun PlaylistMenuDeleteDialog(
                 onClick = {
                     onDismiss()
                     onDismissMenu()
+                    val spotifySourceId = playlist.playlist.spotifySourceId
                     database.transaction {
                         if (playlist.playlist.bookmarkedAt != null) {
                             update(playlist.playlist.toggleLike())
@@ -151,6 +157,12 @@ internal fun PlaylistMenuDeleteDialog(
                         delete(playlist.playlist)
                     }
                     coroutineScope.launch(Dispatchers.IO) {
+                        if (!spotifySourceId.isNullOrBlank()) {
+                            appContext.dataStore.edit { prefs ->
+                                val current = prefs[DeletedSpotifyCopyIdsKey].orEmpty()
+                                prefs[DeletedSpotifyCopyIdsKey] = current + spotifySourceId
+                            }
+                        }
                         playlist.playlist.browseId?.let { YouTube.deletePlaylist(it) }
                     }
                 },

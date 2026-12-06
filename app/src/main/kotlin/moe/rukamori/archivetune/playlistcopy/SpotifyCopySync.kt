@@ -6,6 +6,8 @@
 
 package moe.rukamori.archivetune.playlistcopy
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +22,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
+import moe.rukamori.archivetune.constants.DeletedSpotifyCopyIdsKey
 import moe.rukamori.archivetune.db.MusicDatabase
 import moe.rukamori.archivetune.db.entities.Playlist
 import moe.rukamori.archivetune.spotify.SpotifyLibraryRepository
@@ -46,6 +49,7 @@ class SpotifyCopySync
         private val repository: SpotifyLibraryRepository,
         private val writer: PlaylistCopyWriter,
         private val snapshots: SpotifyCopySnapshots,
+        private val dataStore: DataStore<Preferences>,
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         private val mutex = Mutex()
@@ -81,13 +85,26 @@ class SpotifyCopySync
                         .filter { it.playlist.spotifySourceId != null }
                         .associateBy { it.playlist.spotifySourceId!! }
 
+                val deletedCopyIds =
+                    dataStore.data
+                        .first()[DeletedSpotifyCopyIdsKey]
+                        .orEmpty()
+
                 val countPermits = Semaphore(COUNT_PARALLELISM)
                 val readPermits = Semaphore(READ_PARALLELISM)
                 val results =
                     coroutineScope {
                         spotifyPlaylists
                             .map { playlist ->
-                                async { planFor(playlist, copiesBySource[playlist.id], countPermits, readPermits) }
+                                async {
+                                    planFor(
+                                        playlist = playlist,
+                                        copy = copiesBySource[playlist.id],
+                                        deletedCopyIds = deletedCopyIds,
+                                        countPermits = countPermits,
+                                        readPermits = readPermits,
+                                    )
+                                }
                             }.awaitAll()
                     }
                 val plans = results.filterIsInstance<PlanResult.Write>().map { it.plan }
@@ -117,9 +134,11 @@ class SpotifyCopySync
         private suspend fun planFor(
             playlist: SpotifyPlaylist,
             copy: Playlist?,
+            deletedCopyIds: Set<String>,
             countPermits: Semaphore,
             readPermits: Semaphore,
         ): PlanResult {
+            if (copy == null && playlist.id in deletedCopyIds) return PlanResult.UpToDate
             if (copy != null && copy.playlist.browseId != null) return PlanResult.UpToDate
             val synced = copy?.let { snapshots.read(playlist.id) }
             val canSkip = copy != null && synced != null && database.legacyLocalFileMaps(copy.id).isEmpty()

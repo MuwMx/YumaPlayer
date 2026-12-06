@@ -210,6 +210,13 @@
     <string name="editable_copy_description">A Personal playlist you can edit. It is kept up to date with new songs from Spotify.</string>
     <string name="copy_new_personal">New Personal playlist</string>
     <string name="copy_new_youtube">New YouTube playlist</string>
+    <string name="copy_new_spotify">New Spotify playlist</string>
+    <string name="rename_playlist">Rename playlist</string>
+    <string name="unfollow_playlist_confirm">Remove \"%1$s\" from your Spotify library?</string>
+    <string name="add_to_spotify_playlist">Add to Spotify playlist</string>
+    <string name="spotify_playlist_renamed">Playlist renamed</string>
+    <string name="spotify_playlist_unfollowed">Removed from Spotify library</string>
+    <string name="spotify_playlist_action_failed">Spotify action failed</string>
     <string name="copy_reading">Reading playlist…</string>
     <string name="copy_matching">Matching %1$d of %2$d</string>
     <string name="copy_writing">Writing playlist…</string>

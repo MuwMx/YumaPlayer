@@ -42,6 +42,12 @@ object Spotify {
             SpotifyGraphqlClient.clientToken = value
         }
 
+    var username: String?
+        get() = SpotifyGraphqlClient.username
+        set(value) {
+            SpotifyGraphqlClient.username = value
+        }
+
     var androidUserAgent: String?
         get() = SpotifyGraphqlClient.androidUserAgent
         set(value) {
@@ -125,15 +131,36 @@ object Spotify {
         offset: Int = 0,
     ): Result<SpotifyPaging<SpotifyPlaylistTrack>> = SpotifyPlaylistApi.playlistTracks(playlistId, limit, offset)
 
+    suspend fun createPlaylist(
+        name: String,
+        description: String? = null,
+        isPublic: Boolean = false,
+    ): Result<SpotifyPlaylist> = SpotifyPlaylistApi.createPlaylist(name, description, isPublic)
+
+    suspend fun renamePlaylist(
+        playlistId: String,
+        newName: String,
+    ): Result<Unit> = SpotifyPlaylistApi.renamePlaylist(playlistId, newName)
+
     suspend fun addTracksToPlaylist(
         playlistId: String,
         trackUris: List<String>,
     ): Result<Unit> = SpotifyPlaylistApi.addTracksToPlaylist(playlistId, trackUris)
 
+    suspend fun removeTrackFromPlaylist(
+        playlistId: String,
+        trackUri: String,
+        occurrence: Int = 0,
+    ): Result<Unit> = SpotifyPlaylistApi.removeTrackFromPlaylist(playlistId, trackUri, occurrence)
+
     suspend fun removeTracksFromPlaylist(
         playlistId: String,
         items: List<PlaylistItemRef>,
     ): Result<Unit> = SpotifyPlaylistApi.removeTracksFromPlaylist(playlistId, items)
+
+    suspend fun unfollowPlaylist(
+        playlistId: String,
+    ): Result<Unit> = SpotifyPlaylistApi.unfollowPlaylist(playlistId)
 
     suspend fun moveItemsInPlaylist(
         playlistId: String,

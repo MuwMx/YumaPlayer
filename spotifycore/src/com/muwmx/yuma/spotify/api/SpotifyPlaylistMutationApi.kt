@@ -28,60 +28,37 @@ object SpotifyPlaylistMutationApi {
         description: String? = null,
         isPublic: Boolean = false,
     ): Result<SpotifyPlaylist> =
-        runCatching {
-            val body =
-                buildJsonObject {
-                    put("name", name)
-                    if (description != null) put("description", description)
-                    put("public", isPublic)
-                }
-            SpotifyGraphqlClient.restPost<SpotifyPlaylist>("me/playlists", body = body)
-        }
+        SpotifyPlaylist4Api.createPlaylist(name, description, isPublic)
+
+    suspend fun renamePlaylist(
+        playlistId: String,
+        newName: String,
+    ): Result<Unit> =
+        SpotifyPlaylist4Api.renamePlaylist(playlistId, newName)
 
     suspend fun addTracksToPlaylist(
         playlistId: String,
         trackUris: List<String>,
     ): Result<Unit> =
-        runCatching {
-            val vars =
-                buildJsonObject {
-                    put("playlistUri", "spotify:playlist:$playlistId")
-                    putJsonArray("playlistItemUris") {
-                        trackUris.forEach { add(it) }
-                    }
-                    putJsonObject("newPosition") {
-                        put("moveType", "BOTTOM_OF_PLAYLIST")
-                        put("fromUid", JsonNull)
-                    }
-                }
-            SpotifyGraphqlClient.log("D", "addTracksToPlaylist: sending mutation for $playlistId with ${trackUris.size} tracks, vars=$vars")
-            withTimeout(20_000L) {
-                SpotifyGraphqlClient.graphqlPost(
-                    operationName = "addToPlaylist",
-                    variables = vars,
-                )
-            }
-            SpotifyGraphqlClient.log("D", "addTracksToPlaylist: added ${trackUris.size} tracks to $playlistId")
-        }
+        SpotifyPlaylist4Api.addTracksToPlaylist(playlistId, trackUris)
+
+    suspend fun removeTrackFromPlaylist(
+        playlistId: String,
+        trackUri: String,
+        occurrence: Int = 0,
+    ): Result<Unit> =
+        SpotifyPlaylist4Api.removeTrackFromPlaylist(playlistId, trackUri, occurrence)
 
     suspend fun removeTracksFromPlaylist(
         playlistId: String,
         items: List<PlaylistItemRef>,
     ): Result<Unit> =
-        runCatching {
-            val vars =
-                buildJsonObject {
-                    put("playlistUri", "spotify:playlist:$playlistId")
-                    putJsonArray("uids") {
-                        items.forEach { item -> add(item.uid) }
-                    }
-                }
-            SpotifyGraphqlClient.graphqlPost(
-                operationName = "removeFromPlaylist",
-                variables = vars,
-            )
-            SpotifyGraphqlClient.log("D", "removeTracksFromPlaylist: removed ${items.size} items from $playlistId")
-        }
+        SpotifyPlaylist4Api.removeTracksFromPlaylist(playlistId, items)
+
+    suspend fun unfollowPlaylist(
+        playlistId: String,
+    ): Result<Unit> =
+        SpotifyPlaylist4Api.unfollowPlaylist(playlistId)
 
     suspend fun moveItemsInPlaylist(
         playlistId: String,
@@ -117,17 +94,5 @@ object SpotifyPlaylistMutationApi {
         newName: String? = null,
         newDescription: String? = null,
     ): Result<Unit> =
-        runCatching {
-            val vars =
-                buildJsonObject {
-                    put("playlistUri", "spotify:playlist:$playlistId")
-                    if (newName != null) put("newName", newName)
-                    if (newDescription != null) put("newDescription", newDescription)
-                }
-            SpotifyGraphqlClient.graphqlPost(
-                operationName = "editPlaylistAttributes",
-                variables = vars,
-            )
-            SpotifyGraphqlClient.log("D", "editPlaylistAttributes: updated $playlistId (name=$newName)")
-        }
+        SpotifyPlaylist4Api.editPlaylistAttributes(playlistId, newName, newDescription)
 }

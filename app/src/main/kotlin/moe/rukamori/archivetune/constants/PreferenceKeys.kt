@@ -789,6 +789,7 @@ val SpotifyProfileArtistsKey = stringPreferencesKey("spotify_profile_artists_jso
 val SpotifyProfileCacheTsKey = longPreferencesKey("spotify_profile_cache_ts")
 val UseSpotifySearchKey = booleanPreferencesKey("use_spotify_search")
 val SpotifySyncLikesKey = booleanPreferencesKey("spotify_sync_likes")
+val DeletedSpotifyCopyIdsKey = stringSetPreferencesKey("deleted_spotify_copy_ids")
 val HideYtmLikedSongsKey = booleanPreferencesKey("hide_ytm_liked_songs")
 val EnableLosslessKey = booleanPreferencesKey("enable_lossless")
 val EnableMonochromeKey = booleanPreferencesKey("enable_monochrome")

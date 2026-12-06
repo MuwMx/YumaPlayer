@@ -38,6 +38,10 @@ sealed interface PlaylistCopyDestination {
         val name: String,
     ) : PlaylistCopyDestination
 
+    data class NewSpotify(
+        val name: String,
+    ) : PlaylistCopyDestination
+
     data class Existing(
         val playlistId: String,
     ) : PlaylistCopyDestination}
