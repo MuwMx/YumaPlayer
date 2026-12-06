@@ -2363,4 +2363,5 @@
     <string name="spotify_transfer_saving">Membuat playlist…</string>
     <string name="spotify_transfer_complete_title">Playlist dibuat</string>
     <string name="spotify_transfer_link_placeholder">https://open.spotify.com/playlist/…</string>
+    <string name="together_online_servers">Server online</string>
 </resources>
