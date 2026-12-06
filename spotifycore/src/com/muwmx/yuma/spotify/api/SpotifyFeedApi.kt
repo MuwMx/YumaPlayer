@@ -7,24 +7,42 @@
 package moe.rukamori.archivetune.spotify.api
 
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.jsonObject
 import moe.rukamori.archivetune.spotify.NewReleasesResponse
 import moe.rukamori.archivetune.spotify.Spotify.SpotifyException
 import moe.rukamori.archivetune.spotify.arr
 import moe.rukamori.archivetune.spotify.auth.SpotifyProto
+import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
+import moe.rukamori.archivetune.spotify.models.SpotifyArtist
 import moe.rukamori.archivetune.spotify.models.SpotifyHomeFeed
 import moe.rukamori.archivetune.spotify.models.SpotifyHomeFeedItem
 import moe.rukamori.archivetune.spotify.models.SpotifyHomeFeedSection
 import moe.rukamori.archivetune.spotify.models.SpotifyPaging
+import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
 import moe.rukamori.archivetune.spotify.models.SpotifyRecommendationSeed
 import moe.rukamori.archivetune.spotify.models.SpotifyRecommendations
 import moe.rukamori.archivetune.spotify.net.SpotifyGqlExecutor
 import moe.rukamori.archivetune.spotify.net.SpotifySpclientTransport
 import moe.rukamori.archivetune.spotify.str
 import java.net.URLEncoder
+import java.util.Locale
 
 object SpotifyFeedApi {
+    private val WHITESPACE_REGEX = Regex("\\s+")
+    private val MADE_FOR_YOU_PATTERNS =
+        listOf(
+            "daily mix",
+            "discover weekly",
+            "release radar",
+            "daylist",
+            "on repeat",
+            "repeat rewind",
+            "time capsule",
+            "your top songs",
+            "blend",
+        )
     suspend fun recommendations(
         seedTrackIds: List<String> = emptyList(),
         seedArtistIds: List<String> = emptyList(),
@@ -93,13 +111,14 @@ object SpotifyFeedApi {
 
             val pageUris =
                 if (offset >= releaseUris.size) emptyList()
-                else releaseUris.drop(offset.coerceAtLeast(0)).take(limit.coerceAtLeast(1) * 2)
+                else releaseUris.drop(offset.coerceAtLeast(0)).take(limit.coerceAtLeast(1) * 3)
             val hydrated = SpotifySpclientMetadata.hydrateAlbums(pageUris)
             val albums =
-                pageUris
-                    .mapNotNull { hydrated[it] }
-                    .sortedByDescending { it.releaseDate.orEmpty() }
-                    .take(limit)
+                deduplicateAlbums(
+                    pageUris
+                        .mapNotNull { hydrated[it] }
+                        .sortedByDescending { it.releaseDate.orEmpty() },
+                ).take(limit)
 
             NewReleasesResponse(
                 albums =
@@ -123,114 +142,184 @@ object SpotifyFeedApi {
             val username = SpotifySpclientTransport.requireUsername()
             val itemLimit = sectionItemsLimit.coerceIn(1, 30)
 
-            val (playlistsPage, artistUris, collectionUris) =
+            val (playlistsPage, artistUris, collectionUris, recentContexts) =
                 coroutineScope {
-                    val playlistsDeferred = async { SpotifyPlaylistQueryApi.myPlaylists(limit = itemLimit, offset = 0).getOrThrow() }
-                    val artistsDeferred = async {
-                        runCatching { SpotifyLibraryQueryApi.fetchCollectionUris(username, "artist") }.getOrElse { e ->
-                            if ((e as? SpotifyException)?.statusCode == 401) throw e
-                            emptyList()
+                    val playlistsDeferred =
+                        async { SpotifyPlaylistQueryApi.myPlaylists(limit = maxOf(itemLimit * 4, 100), offset = 0).getOrThrow() }
+                    val artistsDeferred =
+                        async {
+                            runCatching { SpotifyLibraryQueryApi.fetchCollectionUris(username, "artist") }.getOrElse { e ->
+                                if ((e as? SpotifyException)?.statusCode == 401) throw e
+                                emptyList()
+                            }
                         }
-                    }
-                    val collectionDeferred = async {
-                        runCatching { SpotifyLibraryQueryApi.fetchCollectionUris(username, "collection") }.getOrElse { e ->
-                            if ((e as? SpotifyException)?.statusCode == 401) throw e
-                            emptyList()
+                    val collectionDeferred =
+                        async {
+                            runCatching { SpotifyLibraryQueryApi.fetchCollectionUris(username, "collection") }.getOrElse { e ->
+                                if ((e as? SpotifyException)?.statusCode == 401) throw e
+                                emptyList()
+                            }
                         }
-                    }
-                    Triple(playlistsDeferred.await(), artistsDeferred.await(), collectionDeferred.await())
+                    val recentDeferred =
+                        async {
+                            runCatching { SpotifyLibraryQueryApi.fetchRecentlyPlayedContexts(limit = 20) }.getOrElse { e ->
+                                if ((e as? SpotifyException)?.statusCode == 401) throw e
+                                emptyList()
+                            }
+                        }
+                    HomeBootData(
+                        playlistsPage = playlistsDeferred.await(),
+                        artistUris = artistsDeferred.await(),
+                        collectionUris = collectionDeferred.await(),
+                        recentContexts = recentDeferred.await(),
+                    )
+                }
+
+            val (madeForYouPlaylists, userPlaylists) = partitionHomePlaylists(playlistsPage.items, itemLimit)
+            val playlistsByUri =
+                playlistsPage.items.associateBy { pl ->
+                    pl.uri?.let(SpotifySpclientMetadata::canonicalMusicUri) ?: "spotify:playlist:${pl.id}"
                 }
 
             val topArtistsUris = artistUris.filter { it.startsWith("spotify:artist:") }.take(itemLimit)
             val savedAlbumUris = collectionUris.filter { it.startsWith("spotify:album:") }.take(itemLimit)
-            val seedUri =
-                collectionUris.firstOrNull { it.startsWith("spotify:track:") }
-                    ?: topArtistsUris.firstOrNull()
+            val recentTrackUris = recentContexts.mapNotNull { it.lastPlayedTrackUri }.distinct()
+            val stationSeeds = selectDiverseStationSeeds(recentTrackUris, topArtistsUris, maxSeeds = 6)
 
-            val (hydratedArtists, hydratedAlbums, mixPlaylist) =
+            val recentTargetContexts = recentContexts.distinctBy { it.uri }.take(8)
+            val recentAlbumUris = recentTargetContexts.map { it.uri }.filter { it.startsWith("spotify:album:") }
+            val recentArtistUris = recentTargetContexts.map { it.uri }.filter { it.startsWith("spotify:artist:") }
+            val missingRecentPlaylistUris =
+                recentTargetContexts
+                    .map { it.uri }
+                    .filter { it.startsWith("spotify:playlist:") && it !in playlistsByUri }
+                    .distinct()
+
+            val (hydratedArtists, hydratedAlbums, extraRecentPlaylists, stationPlaylists) =
                 coroutineScope {
-                    val artistsDef = async { SpotifySpclientMetadata.hydrateArtists(topArtistsUris) }
-                    val albumsDef = async { SpotifySpclientMetadata.hydrateAlbums(savedAlbumUris) }
-                    val mixDef =
+                    val artistsDef =
+                        async { SpotifySpclientMetadata.hydrateArtists((topArtistsUris + recentArtistUris).distinct()) }
+                    val albumsDef =
+                        async { SpotifySpclientMetadata.hydrateAlbums((savedAlbumUris + recentAlbumUris).distinct()) }
+                    val extraPlaylistsDef =
                         async {
-                            seedUri?.let { seed ->
-                                runCatching {
-                                    val mixUri = fetchInspiredMixPlaylistUri(seed) ?: return@runCatching null
-                                    SpotifyPlaylistQueryApi.playlist(mixUri.substringAfterLast(':')).getOrNull()
-                                }.getOrNull()
-                            }
+                            missingRecentPlaylistUris
+                                .map { uri ->
+                                    async {
+                                        runCatching {
+                                            SpotifyPlaylistQueryApi.playlist(uri.substringAfterLast(':')).getOrNull()
+                                        }.getOrNull()
+                                    }
+                                }.awaitAll()
+                                .filterNotNull()
                         }
-                    Triple(artistsDef.await(), albumsDef.await(), mixDef.await())
+                    val stationsDef =
+                        async {
+                            val stationUris =
+                                deduplicateStationUris(
+                                    stationSeeds
+                                        .map { seed ->
+                                            async {
+                                                runCatching { fetchInspiredMixPlaylistUri(seed) }.getOrElse { e ->
+                                                    if ((e as? SpotifyException)?.statusCode == 401) throw e
+                                                    null
+                                                }
+                                            }
+                                        }.awaitAll(),
+                                )
+                            stationUris
+                                .map { uri ->
+                                    async {
+                                        runCatching {
+                                            SpotifyPlaylistQueryApi.playlist(uri.substringAfterLast(':')).getOrNull()
+                                        }.getOrNull()
+                                    }
+                                }.awaitAll()
+                                .filterNotNull()
+                                .distinctBy { it.id }
+                        }
+                    HomeHydratedData(
+                        artists = artistsDef.await(),
+                        albums = albumsDef.await(),
+                        extraPlaylists = extraPlaylistsDef.await(),
+                        stations = stationsDef.await(),
+                    )
                 }
 
-            val playlistItems =
-                (listOfNotNull(mixPlaylist) + playlistsPage.items)
-                    .distinctBy { it.id }
-                    .take(itemLimit)
-                    .map { pl ->
-                        SpotifyHomeFeedItem.Playlist(
-                            uri = pl.uri ?: "spotify:playlist:${pl.id}",
-                            id = pl.id,
-                            name = pl.name,
-                            description = pl.description,
-                            format = null,
-                            totalCount = pl.tracks?.total ?: 0,
-                            imageUrl = pl.images.firstOrNull()?.url,
-                            extractedColorHex = null,
-                            ownerName = pl.owner?.displayName ?: pl.owner?.id,
-                            madeForUsername = null,
-                            images = pl.images,
-                        )
+            val allKnownPlaylists =
+                buildMap {
+                    putAll(playlistsByUri)
+                    extraRecentPlaylists.forEach { pl ->
+                        val key = pl.uri ?: "spotify:playlist:${pl.id}"
+                        put(key, pl)
                     }
-
-            val albumItems =
-                savedAlbumUris.mapNotNull { uri ->
-                    val album = hydratedAlbums[uri] ?: return@mapNotNull null
-                    SpotifyHomeFeedItem.Album(
-                        uri = album.uri ?: uri,
-                        id = album.id,
-                        name = album.name,
-                        albumType = album.albumType,
-                        artists = album.artists,
-                        imageUrl = album.images.firstOrNull()?.url,
-                        images = album.images,
-                    )
                 }
 
-            val artistItems =
-                topArtistsUris.mapNotNull { uri ->
-                    val artist = hydratedArtists[uri] ?: return@mapNotNull null
-                    SpotifyHomeFeedItem.Artist(
-                        uri = artist.uri ?: uri,
-                        id = artist.id,
-                        name = artist.name,
-                        imageUrl = artist.images.firstOrNull()?.url,
-                        images = artist.images,
-                    )
+            val madeForYouItems = madeForYouPlaylists.map(::toHomePlaylistItem)
+            val userPlaylistItems = userPlaylists.map(::toHomePlaylistItem)
+            val stationItems = stationPlaylists.map(::toHomePlaylistItem)
+            val albumItems = savedAlbumUris.mapNotNull { uri -> hydratedAlbums[uri]?.toHomeAlbumItem(uri) }
+            val artistItems = topArtistsUris.mapNotNull { uri -> hydratedArtists[uri]?.toHomeArtistItem(uri) }
+
+            val hydratedRecentItems =
+                recentTargetContexts.mapNotNull { ctx ->
+                    when {
+                        ctx.uri.startsWith("spotify:playlist:") -> allKnownPlaylists[ctx.uri]?.let(::toHomePlaylistItem)
+                        ctx.uri.startsWith("spotify:album:") -> hydratedAlbums[ctx.uri]?.toHomeAlbumItem(ctx.uri)
+                        ctx.uri.startsWith("spotify:artist:") -> hydratedArtists[ctx.uri]?.toHomeArtistItem(ctx.uri)
+                        else -> null
+                    }
+                }
+            val recentItems =
+                if (hydratedRecentItems.isNotEmpty()) {
+                    hydratedRecentItems
+                } else {
+                    ((madeForYouItems + userPlaylistItems).take(4) + albumItems.take(4)).take(8)
                 }
 
             val sections =
                 buildList {
-                    val recentMix = (playlistItems.take(4) + albumItems.take(4)).take(8)
-                    if (recentMix.isNotEmpty()) {
+                    if (recentItems.isNotEmpty()) {
                         add(
                             SpotifyHomeFeedSection(
                                 sectionUri = "spotify:section:recent",
                                 title = null,
                                 typename = "HomeShortsSectionData",
-                                totalCount = recentMix.size,
-                                items = recentMix,
+                                totalCount = recentItems.size,
+                                items = recentItems,
                             ),
                         )
                     }
-                    if (playlistItems.isNotEmpty()) {
+                    if (madeForYouItems.isNotEmpty()) {
+                        add(
+                            SpotifyHomeFeedSection(
+                                sectionUri = "spotify:section:made_for_you",
+                                title = "Made For You",
+                                typename = "HomeGenericSectionData",
+                                totalCount = madeForYouItems.size,
+                                items = madeForYouItems,
+                            ),
+                        )
+                    }
+                    if (stationItems.isNotEmpty()) {
+                        add(
+                            SpotifyHomeFeedSection(
+                                sectionUri = "spotify:section:stations",
+                                title = "Recommended Stations",
+                                typename = "HomeGenericSectionData",
+                                totalCount = stationItems.size,
+                                items = stationItems,
+                            ),
+                        )
+                    }
+                    if (userPlaylistItems.isNotEmpty()) {
                         add(
                             SpotifyHomeFeedSection(
                                 sectionUri = "spotify:section:playlists",
                                 title = "Your Playlists",
                                 typename = "HomeGenericSectionData",
-                                totalCount = playlistItems.size,
-                                items = playlistItems,
+                                totalCount = userPlaylistItems.size,
+                                items = userPlaylistItems,
                             ),
                         )
                     }
@@ -263,6 +352,117 @@ object SpotifyFeedApi {
                 sections = sections,
             )
         }
+
+    internal fun deduplicateAlbums(albums: List<SpotifyAlbum>): List<SpotifyAlbum> {
+        val seenIds = HashSet<String>()
+        val seenNameArtists = HashSet<String>()
+        return albums.filter { album ->
+            val canonicalId =
+                (album.uri?.let(SpotifySpclientMetadata::canonicalMusicUri)?.substringAfterLast(':')
+                    ?: album.id)
+                    .trim()
+            if (canonicalId.isNotEmpty() && !seenIds.add(canonicalId)) {
+                return@filter false
+            }
+            val normName = normalizeDedupeKey(album.name)
+            val normArtist = normalizeDedupeKey(album.artists.firstOrNull()?.name.orEmpty())
+            if (normName.isNotEmpty() && !seenNameArtists.add("$normName\u0000$normArtist")) {
+                return@filter false
+            }
+            true
+        }
+    }
+
+    internal fun isMadeForYouPlaylist(playlist: SpotifyPlaylist): Boolean {
+        if (!playlist.owner?.id.equals("spotify", ignoreCase = true)) return false
+        val normalized = playlist.name.trim().lowercase(Locale.ROOT)
+        return MADE_FOR_YOU_PATTERNS.any { normalized.contains(it) } || normalized.endsWith(" mix")
+    }
+
+    internal fun partitionHomePlaylists(
+        playlists: List<SpotifyPlaylist>,
+        limit: Int,
+    ): Pair<List<SpotifyPlaylist>, List<SpotifyPlaylist>> {
+        val unique = playlists.distinctBy { it.id }
+        val (madeForYou, userOwned) = unique.partition(::isMadeForYouPlaylist)
+        return madeForYou.take(limit) to userOwned.take(limit)
+    }
+
+    internal fun deduplicateStationUris(uris: List<String?>): List<String> =
+        uris
+            .mapNotNull { raw ->
+                val trimmed = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                SpotifySpclientMetadata.canonicalMusicUri(trimmed) ?: trimmed
+            }.filter { it.startsWith("spotify:playlist:") }
+            .distinct()
+
+    internal fun selectDiverseStationSeeds(
+        trackUris: List<String>,
+        artistUris: List<String>,
+        maxSeeds: Int = 6,
+    ): List<String> {
+        val result = LinkedHashSet<String>()
+        val maxLen = maxOf(trackUris.size, artistUris.size)
+        for (i in 0 until maxLen) {
+            if (result.size >= maxSeeds) break
+            trackUris.getOrNull(i)?.let { result.add(it) }
+            if (result.size >= maxSeeds) break
+            artistUris.getOrNull(i)?.let { result.add(it) }
+        }
+        return result.toList()
+    }
+
+    private fun normalizeDedupeKey(value: String): String =
+        value.trim().replace(WHITESPACE_REGEX, " ").lowercase(Locale.ROOT)
+
+    private fun toHomePlaylistItem(pl: SpotifyPlaylist): SpotifyHomeFeedItem.Playlist =
+        SpotifyHomeFeedItem.Playlist(
+            uri = pl.uri ?: "spotify:playlist:${pl.id}",
+            id = pl.id,
+            name = pl.name,
+            description = pl.description,
+            format = null,
+            totalCount = pl.tracks?.total ?: 0,
+            imageUrl = pl.images.firstOrNull()?.url,
+            extractedColorHex = null,
+            ownerName = pl.owner?.displayName ?: pl.owner?.id,
+            madeForUsername = null,
+            images = pl.images,
+        )
+
+    private fun SpotifyAlbum.toHomeAlbumItem(fallbackUri: String): SpotifyHomeFeedItem.Album =
+        SpotifyHomeFeedItem.Album(
+            uri = uri ?: fallbackUri,
+            id = id,
+            name = name,
+            albumType = albumType,
+            artists = artists,
+            imageUrl = images.firstOrNull()?.url,
+            images = images,
+        )
+
+    private fun SpotifyArtist.toHomeArtistItem(fallbackUri: String): SpotifyHomeFeedItem.Artist =
+        SpotifyHomeFeedItem.Artist(
+            uri = uri ?: fallbackUri,
+            id = id,
+            name = name,
+            imageUrl = images.firstOrNull()?.url,
+            images = images,
+        )
+
+    private data class HomeBootData(
+        val playlistsPage: SpotifyPaging<SpotifyPlaylist>,
+        val artistUris: List<String>,
+        val collectionUris: List<String>,
+        val recentContexts: List<RecentlyPlayedContext>,
+    )
+
+    private data class HomeHydratedData(
+        val artists: Map<String, SpotifyArtist>,
+        val albums: Map<String, SpotifyAlbum>,
+        val extraPlaylists: List<SpotifyPlaylist>,
+        val stations: List<SpotifyPlaylist>,
+    )
 
     internal suspend fun fetchInspiredMixPlaylistUri(seedUri: String): String? {
         val encodedSeed = URLEncoder.encode(seedUri, "UTF-8")

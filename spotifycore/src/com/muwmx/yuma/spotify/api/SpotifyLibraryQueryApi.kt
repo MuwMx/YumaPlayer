@@ -22,6 +22,7 @@ import moe.rukamori.archivetune.spotify.models.SpotifyArtist
 import moe.rukamori.archivetune.spotify.models.SpotifyImage
 import moe.rukamori.archivetune.spotify.models.SpotifyPaging
 import moe.rukamori.archivetune.spotify.models.SpotifyRecentlyPlayed
+import moe.rukamori.archivetune.spotify.models.SpotifyRecentlyPlayedItem
 import moe.rukamori.archivetune.spotify.models.SpotifySavedTrack
 import moe.rukamori.archivetune.spotify.models.SpotifyTrack
 import moe.rukamori.archivetune.spotify.models.SpotifyUser
@@ -30,7 +31,14 @@ import moe.rukamori.archivetune.spotify.net.SpotifySpclientTransport
 import moe.rukamori.archivetune.spotify.obj
 import moe.rukamori.archivetune.spotify.str
 import java.net.URLEncoder
+import java.time.Instant
 import java.util.UUID
+
+internal data class RecentlyPlayedContext(
+    val uri: String,
+    val lastPlayedTrackUri: String?,
+    val lastPlayedTime: String?,
+)
 
 object SpotifyLibraryQueryApi {
     private const val COLLECTION_CONTENT_TYPE = "application/vnd.collection-v2.spotify.proto"
@@ -119,10 +127,63 @@ object SpotifyLibraryQueryApi {
 
     suspend fun recentlyPlayed(limit: Int = 20): Result<SpotifyRecentlyPlayed> =
         runCatching {
-            SpotifyGraphqlClient.authenticatedGet("me/player/recently-played", failFastOn429 = true) {
-                parameter("limit", limit)
-            }
+            val safeLimit = limit.coerceIn(1, 50)
+            val contexts = fetchRecentlyPlayedContexts(safeLimit)
+            val trackUris = contexts.mapNotNull { it.lastPlayedTrackUri }.distinct()
+            val hydrated = SpotifySpclientMetadata.hydrateTracks(trackUris)
+            val items =
+                contexts
+                    .mapNotNull { ctx ->
+                        val trackUri = ctx.lastPlayedTrackUri ?: return@mapNotNull null
+                        val track = hydrated[trackUri] ?: return@mapNotNull null
+                        SpotifyRecentlyPlayedItem(
+                            track = track,
+                            playedAt = ctx.lastPlayedTime,
+                        )
+                    }.distinctBy { it.track.id }
+                    .take(safeLimit)
+            SpotifyRecentlyPlayed(items = items)
         }
+
+    internal suspend fun fetchRecentlyPlayedContexts(limit: Int = 20): List<RecentlyPlayedContext> {
+        val username = SpotifySpclientTransport.requireUsername()
+        val encodedUser = URLEncoder.encode(username, "UTF-8")
+        val safeLimit = limit.coerceIn(1, 50)
+        val raw =
+            SpotifySpclientTransport.getText(
+                pathWithQuery =
+                    "recently-played/v3/user/$encodedUser/recently-played" +
+                        "?format=json&offset=0&limit=$safeLimit&filter=default,collection-new-episodes",
+                accept = "application/json",
+            )
+        return parseRecentlyPlayedContexts(raw)
+    }
+
+    internal fun parseRecentlyPlayedContexts(rawJson: String): List<RecentlyPlayedContext> {
+        val root = SpotifyGqlExecutor.json.parseToJsonElement(rawJson).jsonObject
+        val contexts = root.arr("playContexts") ?: return emptyList()
+        return contexts.mapNotNull { element ->
+            val obj = element as? JsonObject ?: return@mapNotNull null
+            val rawUri = obj.str("uri")?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+            val canonicalUri = SpotifySpclientMetadata.canonicalMusicUri(rawUri) ?: rawUri
+            val rawTrackUri = obj.str("lastPlayedTrackUri")?.trim()?.takeIf { it.isNotEmpty() }
+            val canonicalTrackUri =
+                rawTrackUri
+                    ?.let { SpotifySpclientMetadata.canonicalMusicUri(it) ?: it }
+                    ?.takeIf { it.startsWith("spotify:track:") }
+            RecentlyPlayedContext(
+                uri = canonicalUri,
+                lastPlayedTrackUri = canonicalTrackUri,
+                lastPlayedTime = formatPlayedTime(obj["lastPlayedTime"]),
+            )
+        }
+    }
+
+    private fun formatPlayedTime(element: JsonElement?): String? {
+        val raw = (element as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val epochMs = raw.toLongOrNull()
+        return if (epochMs != null && epochMs > 0L) Instant.ofEpochMilli(epochMs).toString() else raw
+    }
 
     suspend fun topTracks(
         timeRange: String = "medium_term",

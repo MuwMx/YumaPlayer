@@ -7,6 +7,10 @@ import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
 import moe.rukamori.archivetune.spotify.SpotifySearchApi
 import moe.rukamori.archivetune.spotify.auth.SpotifyProto
 import moe.rukamori.archivetune.spotify.auth.proto
+import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
+import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
+import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistOwner
+import moe.rukamori.archivetune.spotify.models.SpotifySimpleArtist
 import moe.rukamori.archivetune.spotify.net.SpotifyGqlExecutor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -178,4 +182,108 @@ class SpotifySpclientReadTest {
                 SpotifyGraphqlClient.clientTokenProvider = prevProvider
             }
         }
+
+    @Test
+    fun `parseRecentlyPlayedContexts parses playContexts and normalizes uris`() {
+        val playlistId = "0123456789abcdefghijkl"
+        val trackId = "4uLU6hMCjMI75M1A2tKUQC"
+        val albumId = "2noRn2Aes5aoNVsU6iWThc"
+        val trackId2 = "1uLU6hMCjMI75M1A2tKUQC"
+        val json =
+            """
+            {
+              "playContexts": [
+                {
+                  "uri": "spotify:user:alice:playlist:$playlistId",
+                  "lastPlayedTrackUri": "spotify:track:$trackId",
+                  "lastPlayedTime": 1700000000000
+                },
+                {
+                  "uri": "spotify:album:$albumId",
+                  "lastPlayedTrackUri": "spotify:track:$trackId2",
+                  "lastPlayedTime": "2025-01-01T00:00:00Z"
+                },
+                {
+                  "uri": "",
+                  "lastPlayedTrackUri": "spotify:track:$trackId"
+                }
+              ]
+            }
+            """.trimIndent()
+
+        val contexts = SpotifyLibraryQueryApi.parseRecentlyPlayedContexts(json)
+        assertEquals(2, contexts.size)
+        assertEquals("spotify:playlist:$playlistId", contexts[0].uri)
+        assertEquals("spotify:track:$trackId", contexts[0].lastPlayedTrackUri)
+        assertEquals("2023-11-14T22:13:20Z", contexts[0].lastPlayedTime)
+        assertEquals("spotify:album:$albumId", contexts[1].uri)
+        assertEquals("spotify:track:$trackId2", contexts[1].lastPlayedTrackUri)
+        assertEquals("2025-01-01T00:00:00Z", contexts[1].lastPlayedTime)
+    }
+
+    @Test
+    fun `deduplicateAlbums removes duplicate canonical ids and normalized name plus artist`() {
+        val albums =
+            listOf(
+                SpotifyAlbum(
+                    id = "album1",
+                    name = "  Dark   Side of the Moon ",
+                    artists = listOf(SpotifySimpleArtist(name = "Pink  Floyd")),
+                ),
+                SpotifyAlbum(
+                    id = "album1",
+                    name = "Duplicate ID",
+                    artists = listOf(SpotifySimpleArtist(name = "Other Artist")),
+                ),
+                SpotifyAlbum(
+                    id = "album2",
+                    name = "dark side of the moon",
+                    artists = listOf(SpotifySimpleArtist(name = "pink floyd")),
+                ),
+                SpotifyAlbum(
+                    id = "album3",
+                    name = "Dark Side of the Moon",
+                    artists = listOf(SpotifySimpleArtist(name = "Flaming Lips")),
+                ),
+            )
+
+        val deduped = SpotifyFeedApi.deduplicateAlbums(albums)
+        assertEquals(listOf("album1", "album3"), deduped.map { it.id })
+    }
+
+    @Test
+    fun `partitionHomePlaylists separates Made For You from user playlists without overlap`() {
+        val playlists =
+            listOf(
+                SpotifyPlaylist(id = "mfy1", name = "Daily Mix 1", owner = SpotifyPlaylistOwner(id = "spotify")),
+                SpotifyPlaylist(id = "mfy2", name = "Discover Weekly", owner = SpotifyPlaylistOwner(id = "spotify")),
+                SpotifyPlaylist(id = "mfy3", name = "Release Radar", owner = SpotifyPlaylistOwner(id = "spotify")),
+                SpotifyPlaylist(id = "mfy4", name = "daylist", owner = SpotifyPlaylistOwner(id = "spotify")),
+                SpotifyPlaylist(id = "mfy5", name = "On Repeat", owner = SpotifyPlaylistOwner(id = "spotify")),
+                SpotifyPlaylist(id = "mfy6", name = "Chill Mix", owner = SpotifyPlaylistOwner(id = "spotify")),
+                SpotifyPlaylist(id = "user1", name = "Workout Mix", owner = SpotifyPlaylistOwner(id = "alice")),
+                SpotifyPlaylist(id = "user2", name = "Late Night", owner = SpotifyPlaylistOwner(id = "alice")),
+            )
+
+        val (madeForYou, userPlaylists) = SpotifyFeedApi.partitionHomePlaylists(playlists, limit = 10)
+        assertEquals(listOf("mfy1", "mfy2", "mfy3", "mfy4", "mfy5", "mfy6"), madeForYou.map { it.id })
+        assertEquals(listOf("user1", "user2"), userPlaylists.map { it.id })
+    }
+
+    @Test
+    fun `deduplicateStationUris normalizes and deduplicates station playlist uris`() {
+        val id1 = "0123456789abcdefghijkl"
+        val id2 = "abcdefghij0123456789ab"
+        val uris =
+            listOf(
+                "spotify:user:spotify:playlist:$id1",
+                null,
+                "spotify:playlist:$id1",
+                "spotify:playlist:$id2",
+                "spotify:track:$id1",
+            )
+
+        val deduped = SpotifyFeedApi.deduplicateStationUris(uris)
+        assertEquals(listOf("spotify:playlist:$id1", "spotify:playlist:$id2"), deduped)
+    }
 }
