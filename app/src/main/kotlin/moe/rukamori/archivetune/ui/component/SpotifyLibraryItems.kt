@@ -57,6 +57,7 @@ fun SpotifyLibraryPlaylistListItem(
     modifier: Modifier = Modifier,
     position: YumaSegmentPosition = YumaSegmentPosition.Single,
     onLongClick: (() -> Unit)? = null,
+    onMoreClick: (() -> Unit)? = null,
 ) {
     val thumbnailUrl = remember(playlist) { SpotifyMapper.getPlaylistThumbnail(playlist) }
     val yumaColors = LocalYumaColors.current
@@ -154,14 +155,16 @@ fun SpotifyLibraryPlaylistListItem(
 
         Spacer(modifier = Modifier.width(4.dp))
 
+        val moreAction = onMoreClick ?: onLongClick
         IconButton(
-            onClick = { },
+            onClick = { moreAction?.invoke() },
+            enabled = moreAction != null,
             modifier = Modifier.size(36.dp),
         ) {
             Icon(
-                painter = painterResource(id = R.drawable.spotify_icon),
-                contentDescription = stringResource(R.string.spotify_account),
-                tint = MaterialTheme.colorScheme.primary,
+                painter = painterResource(id = R.drawable.more_vert),
+                contentDescription = stringResource(R.string.more_options),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
             )
         }

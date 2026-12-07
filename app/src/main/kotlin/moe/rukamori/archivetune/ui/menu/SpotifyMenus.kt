@@ -87,12 +87,14 @@ import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.ListThumbnailSize
 import moe.rukamori.archivetune.constants.ThumbnailCornerRadius
 import moe.rukamori.archivetune.db.MusicDatabase
+import moe.rukamori.archivetune.extensions.toMediaItem
 import moe.rukamori.archivetune.playback.PlayerConnection
 import moe.rukamori.archivetune.playback.queues.YouTubeQueue
 import moe.rukamori.archivetune.spotify.Spotify
 import moe.rukamori.archivetune.spotify.SpotifyLibraryRepository
 import moe.rukamori.archivetune.spotify.SpotifyMapper
 import moe.rukamori.archivetune.spotify.SpotifyPageTargets
+import moe.rukamori.archivetune.spotify.SpotifyPlaceholders
 import moe.rukamori.archivetune.spotify.SpotifyPlaybackResolver
 import moe.rukamori.archivetune.spotify.SpotifyTracksQueue
 import moe.rukamori.archivetune.spotify.auth.SpotifyAuthManager
@@ -102,6 +104,7 @@ import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
 import moe.rukamori.archivetune.spotify.models.SpotifyTrack
 import moe.rukamori.archivetune.spotify.sync.SpotifyLibraryMutations
 import moe.rukamori.archivetune.spotify.toPlaceholderId
+import moe.rukamori.archivetune.spotify.toPlaceholderMetadata
 import moe.rukamori.archivetune.ui.component.CreatePlaylistSheetContent
 import moe.rukamori.archivetune.ui.component.DefaultDialog
 import moe.rukamori.archivetune.ui.component.EditPlaylistDialog
@@ -516,6 +519,15 @@ fun SpotifyTrackMenu(
                                         spotifyResultWithTokenRetry(context) {
                                             Spotify.removeTrackFromPlaylist(targetPlaylistId, track.id, trackOccurrence)
                                         }
+                                    if (result.isSuccess) {
+                                        Timber.tag("SpotifySync").i("remove_tracks count=1 outcome=ok")
+                                    } else {
+                                        val err = result.exceptionOrNull()
+                                        Timber.tag("SpotifySync").w(
+                                            "remove_tracks count=1 outcome=error error=%s",
+                                            err?.let { it::class.simpleName } ?: "Unknown",
+                                        )
+                                    }
                                     withContext(Dispatchers.Main) {
                                         if (result.isSuccess) {
                                             onRemovedFromPlaylist?.invoke()
@@ -880,12 +892,30 @@ fun SpotifyTrackMenu(
                                         isSubmittingAdd = true
                                         scope.launch(Dispatchers.IO) {
                                             var successCount = 0
+                                            var lastErrorName: String? = null
                                             targetIds.forEach { targetId ->
                                                 val result =
                                                     spotifyResultWithTokenRetry(context) {
                                                         Spotify.addTracksToPlaylist(targetId, listOf(track.id))
                                                     }
-                                                if (result.isSuccess) successCount++
+                                                if (result.isSuccess) {
+                                                    successCount++
+                                                } else {
+                                                    lastErrorName = result.exceptionOrNull()?.let { it::class.simpleName }
+                                                }
+                                            }
+                                            if (successCount > 0) {
+                                                Timber.tag("SpotifySync").i(
+                                                    "add_tracks count=1 targets=%d success=%d outcome=ok",
+                                                    targetIds.size,
+                                                    successCount,
+                                                )
+                                            } else {
+                                                Timber.tag("SpotifySync").w(
+                                                    "add_tracks count=1 targets=%d outcome=error error=%s",
+                                                    targetIds.size,
+                                                    lastErrorName ?: "Unknown",
+                                                )
                                             }
                                             withContext(Dispatchers.Main) {
                                                 isSubmittingAdd = false
@@ -1079,7 +1109,16 @@ fun SpotifyPlaylistMenu(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    val playerConnection = LocalPlayerConnection.current
     val scope = rememberCoroutineScope()
+    val repository =
+        remember(context) {
+            EntryPointAccessors
+                .fromApplication(
+                    context.applicationContext,
+                    SpotifyMenusEntryPoint::class.java,
+                ).spotifyLibraryRepository()
+        }
     val thumbnailUrl = remember(playlist) { SpotifyMapper.getPlaylistThumbnail(playlist) }
     val trackCount = playlist.tracks?.total ?: 0
     val countText = if (trackCount > 0) pluralStringResource(R.plurals.n_track, trackCount, trackCount) else null
@@ -1088,12 +1127,67 @@ fun SpotifyPlaylistMenu(
     var showRenameDialog by remember { mutableStateOf(false) }
     var showUnfollowDialog by remember { mutableStateOf(false) }
 
+    val hasPlaylistId = playlist.id.isNotBlank()
     val isOfficialPlaylist =
         playlist.id.startsWith("37i9dQZF1") || playlist.id.startsWith("37i9dQZEVX")
-    val canModify = Spotify.isAuthenticated() && playlist.id.isNotBlank() && !isOfficialPlaylist
+    val canModify = Spotify.isAuthenticated() && hasPlaylistId && !isOfficialPlaylist
     val canRename =
         canModify &&
             (Spotify.username == null || playlist.owner?.id == null || playlist.owner?.id == Spotify.username)
+
+    fun launchPlaylistPlayback(shuffled: Boolean) {
+        val conn = playerConnection ?: return
+        if (!hasPlaylistId) return
+        scope.launch {
+            val tracks =
+                withContext(Dispatchers.IO) {
+                    runCatching { repository.playlistTracks(playlist.id) }.getOrNull().orEmpty()
+                }
+            if (tracks.isNotEmpty()) {
+                val queueTracks = if (shuffled) tracks.shuffled() else tracks
+                val preload = queueTracks.firstOrNull()?.toPlaceholderMetadata()
+                conn.playQueue(
+                    SpotifyTracksQueue(
+                        title = playlist.name,
+                        allTracks = queueTracks,
+                        startIndex = 0,
+                        preloadItem = preload,
+                        totalCount = queueTracks.size,
+                        hasCustomOrder = true,
+                    ),
+                )
+                onDismiss()
+            } else {
+                Toast.makeText(context, R.string.spotify_playlist_action_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    fun launchPlaylistEnqueue(playNext: Boolean) {
+        val conn = playerConnection ?: return
+        if (!hasPlaylistId) return
+        scope.launch {
+            val mediaItems =
+                withContext(Dispatchers.IO) {
+                    val tracks = runCatching { repository.playlistTracks(playlist.id) }.getOrNull().orEmpty()
+                    val metadataList = tracks.mapNotNull { it.toPlaceholderMetadata() }
+                    if (metadataList.isNotEmpty()) {
+                        SpotifyPlaceholders.register(metadataList)
+                    }
+                    metadataList.map { it.toMediaItem() }
+                }
+            if (mediaItems.isNotEmpty()) {
+                if (playNext) {
+                    conn.playNext(mediaItems)
+                } else {
+                    conn.addToQueue(mediaItems)
+                }
+                onDismiss()
+            } else {
+                Toast.makeText(context, R.string.spotify_playlist_action_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     if (showRenameDialog) {
         EditPlaylistDialog(
@@ -1141,21 +1235,13 @@ fun SpotifyPlaylistMenu(
                             val result = spotifyResultWithTokenRetry(context) { Spotify.unfollowPlaylist(playlist.id) }
                             if (result.isSuccess) {
                                 Timber.tag("SpotifySync").i("delete_playlist playlistId=%s outcome=ok", playlist.id)
-                                runCatching {
-                                    EntryPointAccessors
-                                        .fromApplication(
-                                            context.applicationContext,
-                                            SpotifyMenusEntryPoint::class.java,
-                                        ).spotifyLibraryRepository()
-                                        .refreshPlaylists()
-                                }
+                                runCatching { repository.refreshPlaylists() }
                             } else {
                                 val err = result.exceptionOrNull()
                                 Timber.tag("SpotifySync").w(
-                                    err,
                                     "delete_playlist playlistId=%s outcome=error error=%s",
                                     playlist.id,
-                                    err?.let { it::class.simpleName },
+                                    err?.let { it::class.simpleName } ?: "Unknown",
                                 )
                             }
                             withContext(Dispatchers.Main) {
@@ -1193,20 +1279,26 @@ fun SpotifyPlaylistMenu(
             Spacer(modifier = Modifier.height(8.dp))
         }
 
-        item {
-            NewActionGrid(
-                actions = buildList {
-                    add(
-                        NewAction(
-                            icon = { MenuActionIcon(R.drawable.queue_music) },
-                            text = stringResource(R.string.view_all),
-                            onClick = {
-                                onDismiss()
-                                onOpen()
-                            },
-                        ),
-                    )
-                    if (playlist.id.isNotBlank()) {
+        if (hasPlaylistId) {
+            item {
+                NewActionGrid(
+                    actions = buildList {
+                        if (playerConnection != null) {
+                            add(
+                                NewAction(
+                                    icon = { MenuActionIcon(R.drawable.play) },
+                                    text = stringResource(R.string.play),
+                                    onClick = { launchPlaylistPlayback(shuffled = false) },
+                                ),
+                            )
+                            add(
+                                NewAction(
+                                    icon = { MenuActionIcon(R.drawable.shuffle) },
+                                    text = stringResource(R.string.shuffle),
+                                    onClick = { launchPlaylistPlayback(shuffled = true) },
+                                ),
+                            )
+                        }
                         add(
                             NewAction(
                                 icon = { MenuActionIcon(R.drawable.ic_share) },
@@ -1217,12 +1309,18 @@ fun SpotifyPlaylistMenu(
                                 },
                             ),
                         )
-                    }
-                },
-            )
+                    },
+                )
+            }
         }
 
-        val actionCount = (if (canRename) 1 else 0) + (if (canModify) 1 else 0)
+        val showQueueActions = playerConnection != null && hasPlaylistId
+        val showSyncAction = hasPlaylistId
+        val actionCount =
+            (if (showQueueActions) 2 else 0) +
+                (if (showSyncAction) 1 else 0) +
+                (if (canRename) 1 else 0) +
+                (if (canModify) 1 else 0)
         if (actionCount > 0) {
             item {
                 Spacer(modifier = Modifier.height(12.dp))
@@ -1230,6 +1328,55 @@ fun SpotifyPlaylistMenu(
             item {
                 MenuSurfaceSection {
                     var idx = 0
+                    if (showQueueActions) {
+                        NewMenuItem(
+                            headlineContent = { Text(text = stringResource(R.string.play_next)) },
+                            leadingContent = {
+                                Icon(
+                                    painter = painterResource(R.drawable.playlist_play),
+                                    contentDescription = null,
+                                )
+                            },
+                            onClick = { launchPlaylistEnqueue(playNext = true) },
+                            index = idx++,
+                            count = actionCount,
+                        )
+                        NewMenuItem(
+                            headlineContent = { Text(text = stringResource(R.string.add_to_queue)) },
+                            leadingContent = {
+                                Icon(
+                                    painter = painterResource(R.drawable.queue_music),
+                                    contentDescription = null,
+                                )
+                            },
+                            onClick = { launchPlaylistEnqueue(playNext = false) },
+                            index = idx++,
+                            count = actionCount,
+                        )
+                    }
+                    if (showSyncAction) {
+                        NewMenuItem(
+                            headlineContent = { Text(text = stringResource(R.string.sync_playlist)) },
+                            leadingContent = {
+                                Icon(
+                                    painter = painterResource(R.drawable.sync),
+                                    contentDescription = null,
+                                )
+                            },
+                            onClick = {
+                                scope.launch(Dispatchers.IO) {
+                                    repository.refreshPlaylists()
+                                    withContext(Dispatchers.Main) {
+                                        Toast.makeText(context, R.string.playlist_synced, Toast.LENGTH_SHORT).show()
+                                        onPlaylistChanged?.invoke()
+                                        onDismiss()
+                                    }
+                                }
+                            },
+                            index = idx++,
+                            count = actionCount,
+                        )
+                    }
                     if (canRename) {
                         NewMenuItem(
                             headlineContent = { Text(text = stringResource(R.string.rename_playlist)) },

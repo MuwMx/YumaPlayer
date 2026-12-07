@@ -122,6 +122,17 @@ fun LibraryPlaylistsScreen(
         }
     }
 
+    val showSpotifyPlaylistMenu: (SpotifyPlaylist) -> Unit = { playlist ->
+        menuState.show {
+            SpotifyPlaylistMenu(
+                playlist = playlist,
+                navController = navController,
+                onOpen = { navController.navigate("spotify_playlist/${playlist.id}") },
+                onDismiss = menuState::dismiss,
+            )
+        }
+    }
+
     val playSpotifyLikedSongs: () -> Unit = {
         playerConnection?.let { conn ->
             coroutineScope.launch {
@@ -319,14 +330,7 @@ fun LibraryPlaylistsScreen(
                                 onClick = { navController.navigate("spotify_playlist/${playlist.id}") },
                                 onLongClick = {
                                     haptics.longPress()
-                                    menuState.show {
-                                        SpotifyPlaylistMenu(
-                                            playlist = playlist,
-                                            navController = navController,
-                                            onOpen = { navController.navigate("spotify_playlist/${playlist.id}") },
-                                            onDismiss = menuState::dismiss,
-                                        )
-                                    }
+                                    showSpotifyPlaylistMenu(playlist)
                                 },
                                 onPlay = { playSpotifyPlaylist(playlist) },
                             )
@@ -426,15 +430,9 @@ fun LibraryPlaylistsScreen(
                                 onPlay = { playSpotifyPlaylist(playlist) },
                                 onLongClick = {
                                     haptics.longPress()
-                                    menuState.show {
-                                        SpotifyPlaylistMenu(
-                                            playlist = playlist,
-                                            navController = navController,
-                                            onOpen = { navController.navigate("spotify_playlist/${playlist.id}") },
-                                            onDismiss = menuState::dismiss,
-                                        )
-                                    }
+                                    showSpotifyPlaylistMenu(playlist)
                                 },
+                                onMoreClick = { showSpotifyPlaylistMenu(playlist) },
                             )
                         }
                     }
