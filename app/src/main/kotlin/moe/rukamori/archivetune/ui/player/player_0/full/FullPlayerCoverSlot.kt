@@ -34,10 +34,6 @@ import moe.rukamori.archivetune.ui.player.player_0.PlayerCoverGlow
 import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
 import moe.rukamori.archivetune.ui.player.player_0.playerArtworkFade
 import moe.rukamori.archivetune.ui.state.PlayerUiState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.constants.DisablePlayerCoverAnimationsKey
 import moe.rukamori.archivetune.utils.rememberPreference
@@ -67,8 +63,6 @@ internal fun FullPlayerCoverSlot(
         isPlaying = state.isPlaying,
         disabled = disableCoverAnimations,
     )
-    val trackSwitchScale = remember { Animatable(1f) }
-    val coroutineScope = rememberCoroutineScope()
     val coverMorphState = LocalCoverMorphState.current
 
     val isCoverGlowEnabled by remember(
@@ -117,7 +111,7 @@ internal fun FullPlayerCoverSlot(
                 }
                 .graphicsLayer {
                     val isCoverVisible = !state.isImmersiveEnabled && !motionState.isOverlayVisible
-                    val effectiveScale = playPauseScaleState.value * trackSwitchScale.value
+                    val effectiveScale = playPauseScaleState.value
                     coverMorphState?.updateFullCardScale(playPauseScaleState.value)
 
                     val kinematics = calculateCoverKinematics(
@@ -162,20 +156,6 @@ internal fun FullPlayerCoverSlot(
                     isPlaying = state.isPlaying,
                     canvasHostEnabled = !state.isImmersiveEnabled,
                     canvasState = canvasState,
-                    onCoverLoaded = {
-                        if (!disableCoverAnimations) {
-                            coroutineScope.launch {
-                                trackSwitchScale.snapTo(0.88f)
-                                trackSwitchScale.animateTo(
-                                    targetValue = 1f,
-                                    animationSpec = spring(
-                                        dampingRatio = 0.58f,
-                                        stiffness = 340f,
-                                    )
-                                )
-                            }
-                        }
-                    },
                     onNext = { onAction(PlayerAction.Next) },
                     onPrevious = { onAction(PlayerAction.SkipPrevious) },
                     onDoubleTap = likeBurst?.let { burst ->

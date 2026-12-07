@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -31,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.text.HtmlCompat
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
 import moe.rukamori.archivetune.ui.component.YumaHeroHeaderContainer
@@ -132,7 +134,12 @@ internal fun SpotifyPlaylistHeader(
             }
         }
 
-        playlist.description?.takeIf(String::isNotBlank)?.let { description ->
+        val cleanDescription = remember(playlist.description) {
+            playlist.description?.let { raw ->
+                HtmlCompat.fromHtml(raw, HtmlCompat.FROM_HTML_MODE_COMPACT).toString().trim()
+            }
+        }
+        cleanDescription?.takeIf(String::isNotBlank)?.let { description ->
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = description,
