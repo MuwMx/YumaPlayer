@@ -318,6 +318,10 @@
     <string name="edit_playlist">Edit playlist</string>
     <string name="create_playlist">Create playlist</string>
     <string name="playlist_name">Playlist name</string>
+    <string name="playlist_target_local">Local</string>
+    <string name="playlist_target_spotify">Spotify</string>
+    <string name="playlist_target_youtube">YouTube</string>
+    <string name="not_logged_in_sign_in_settings">Not logged in — sign in via Settings</string>
     <string name="artist_name">Artist name</string>
     <string name="duplicates">Duplicates</string>
     <string name="skip_duplicates">Skip duplicates</string>

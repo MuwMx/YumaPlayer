@@ -103,8 +103,12 @@ class SpotifyLibraryViewModel
         val playlists: StateFlow<List<SpotifyPlaylist>> =
             repository.playlists.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
+        private val _isManualRefreshing = MutableStateFlow(false)
+
         val isRefreshing: StateFlow<Boolean> =
-            repository.isRefreshing.stateIn(viewModelScope, SharingStarted.Lazily, false)
+            combine(_isManualRefreshing, repository.isRefreshing) { manual, repo ->
+                manual || repo
+            }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
         val errorMessage: StateFlow<String?> =
             repository.errorMessage.stateIn(viewModelScope, SharingStarted.Lazily, null)
@@ -149,9 +153,15 @@ class SpotifyLibraryViewModel
         }
 
         fun refreshPlaylists() {
+            if (_isManualRefreshing.value) return
+            _isManualRefreshing.value = true
             viewModelScope.launch(Dispatchers.IO) {
-                syncUtils.trySpotifyAutoSync(authoritative = true)
-                repository.refreshPlaylists()
+                try {
+                    syncUtils.trySpotifyAutoSync(authoritative = true)
+                    repository.refreshPlaylists()
+                } finally {
+                    _isManualRefreshing.value = false
+                }
             }
         }
 

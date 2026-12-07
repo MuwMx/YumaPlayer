@@ -9,16 +9,22 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
@@ -32,17 +38,28 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import coil3.compose.AsyncImage
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
@@ -77,8 +94,13 @@ import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
 import moe.rukamori.archivetune.ui.component.NewAction
 import moe.rukamori.archivetune.ui.component.NewActionGrid
 import moe.rukamori.archivetune.ui.component.NewMenuItem
+import moe.rukamori.archivetune.ui.component.YumaPopupSheet
 import moe.rukamori.archivetune.ui.main.LocalDatabase
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
+import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import moe.rukamori.archivetune.ui.theme.LocalYumaColors
+import moe.rukamori.archivetune.ui.theme.yumaClickable
+import moe.rukamori.archivetune.ui.theme.yumaGlassCard
 import moe.rukamori.archivetune.ui.utils.ShowMediaInfoContent
 import moe.rukamori.archivetune.ui.utils.resize
 import moe.rukamori.archivetune.utils.isTrackLiked
@@ -698,6 +720,7 @@ private fun SpotifyAddToPlaylistDialog(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val yumaColors = LocalYumaColors.current
     var playlists by remember { mutableStateOf<List<SpotifyPlaylist>?>(null) }
 
     LaunchedEffect(Unit) {
@@ -710,66 +733,149 @@ private fun SpotifyAddToPlaylistDialog(
         playlists = loaded
     }
 
-    DefaultDialog(
-        onDismiss = onDismiss,
-        title = { Text(stringResource(R.string.add_to_spotify_playlist)) },
-        contentScrollable = true,
-        buttons = {
-            TextButton(
-                onClick = onDismiss,
-                shapes = ButtonDefaults.shapes(),
-            ) {
-                Text(stringResource(android.R.string.cancel))
-            }
-        },
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties =
+            DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+            ),
     ) {
-        val items = playlists
-        if (items == null) {
-            CircularWavyProgressIndicator()
-        } else {
-            items.forEach { target ->
-                ListItem(
-                    title = target.name,
-                    subtitle = target.tracks?.total?.let { count ->
-                        pluralStringResource(R.plurals.n_track, count, count)
-                    },
-                    thumbnailContent = {
-                        ItemThumbnail(
-                            thumbnailUrl = SpotifyMapper.getPlaylistThumbnail(target)?.resize(200, 200),
-                            isActive = false,
-                            isPlaying = false,
-                            shape = RoundedCornerShape(ThumbnailCornerRadius),
-                            placeholderIconRes = R.drawable.queue_music,
-                            modifier = Modifier.size(ListThumbnailSize),
+        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect {
+            dialogWindow?.setDimAmount(0f)
+        }
+
+        YumaPopupSheet(
+            visible = true,
+            onDismiss = onDismiss,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.add_to_spotify_playlist),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+
+                val items = playlists
+                when {
+                    items == null -> {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(140.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            CircularWavyProgressIndicator()
+                        }
+                    }
+                    items.isEmpty() -> {
+                        Text(
+                            text = stringResource(R.string.spotify_no_sources),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 16.dp),
                         )
-                    },
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                scope.launch(Dispatchers.IO) {
-                                    val result =
-                                        spotifyResultWithTokenRetry(context) {
-                                            Spotify.addTracksToPlaylist(target.id, listOf(track.id))
-                                        }
-                                    withContext(Dispatchers.Main) {
-                                        if (result.isSuccess) {
-                                            Toast
-                                                .makeText(
-                                                    context,
-                                                    context.getString(R.string.added_to_playlist, target.name),
-                                                    Toast.LENGTH_SHORT,
-                                                ).show()
-                                            onDismiss()
-                                        } else {
-                                            Toast
-                                                .makeText(context, R.string.spotify_playlist_action_failed, Toast.LENGTH_SHORT)
-                                                .show()
+                    }
+                    else -> {
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = 420.dp),
+                        ) {
+                            items(
+                                items = items,
+                                key = { target -> target.id },
+                            ) { target ->
+                                val rowShape = RoundedCornerShape(16.dp)
+                                val coverShape = RoundedCornerShape(ThumbnailCornerRadius)
+                                val coverUrl = SpotifyMapper.getPlaylistThumbnail(target)?.resize(200, 200)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .yumaClickable {
+                                                scope.launch(Dispatchers.IO) {
+                                                    val result =
+                                                        spotifyResultWithTokenRetry(context) {
+                                                            Spotify.addTracksToPlaylist(target.id, listOf(track.id))
+                                                        }
+                                                    withContext(Dispatchers.Main) {
+                                                        if (result.isSuccess) {
+                                                            Toast
+                                                                .makeText(
+                                                                    context,
+                                                                    context.getString(R.string.added_to_playlist, target.name),
+                                                                    Toast.LENGTH_SHORT,
+                                                                ).show()
+                                                            onDismiss()
+                                                        } else {
+                                                            Toast
+                                                                .makeText(
+                                                                    context,
+                                                                    R.string.spotify_playlist_action_failed,
+                                                                    Toast.LENGTH_SHORT,
+                                                                ).show()
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            .yumaGlassCard(
+                                                shape = rowShape,
+                                                backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                                borderColor = yumaColors.glassBorder,
+                                                strokeWidth = SettingsDimensions.GlassBorderThickness,
+                                            )
+                                            .clip(rowShape)
+                                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                                ) {
+                                    AsyncImage(
+                                        model = coverUrl,
+                                        contentDescription = null,
+                                        placeholder = painterResource(R.drawable.queue_music),
+                                        error = painterResource(R.drawable.queue_music),
+                                        contentScale = ContentScale.Crop,
+                                        modifier =
+                                            Modifier
+                                                .size(ListThumbnailSize)
+                                                .clip(coverShape),
+                                    )
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                                    ) {
+                                        Text(
+                                            text = target.name,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        target.tracks?.total?.let { count ->
+                                            Text(
+                                                text = pluralStringResource(R.plurals.n_track, count, count),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
                                         }
                                     }
                                 }
-                            },
-                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
