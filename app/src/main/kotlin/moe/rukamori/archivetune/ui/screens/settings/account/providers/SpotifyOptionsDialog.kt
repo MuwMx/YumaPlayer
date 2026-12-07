@@ -43,6 +43,7 @@ fun AccountSpotifyLoginSheet(
     onLoginWithPassword: (usernameOrEmail: String, password: String) -> Unit,
     onSubmitOtpCode: (code: String) -> Unit,
     onCancelLogin: () -> Unit,
+    onLoginWithGoogle: (authCode: String?, idToken: String?) -> Unit = { _, _ -> },
 ) {
     if (show) {
         SpotifyLoginSheet(
@@ -52,6 +53,7 @@ fun AccountSpotifyLoginSheet(
             onSubmitOtpCode = onSubmitOtpCode,
             onCancelLogin = onCancelLogin,
             onDismiss = onDismiss,
+            onLoginWithGoogle = onLoginWithGoogle,
         )
     }
 }

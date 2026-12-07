@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import moe.rukamori.archivetune.LocalMarqueeEnabled
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.models.SpotifyRecentItem
@@ -96,10 +97,12 @@ internal fun SpotifyRecentPanel(
     onAlbumLongClick: ((SpotifyRecentItem.Album) -> Unit)? = null,
     onArtistLongClick: ((SpotifyArtist) -> Unit)? = null,
 ) {
+    val marqueeEnabled = LocalMarqueeEnabled.current
     Column(modifier = modifier) {
         if (recentItems.isNotEmpty()) {
             HomeSectionHeader(
                 title = stringResource(R.string.spotify_recently_played),
+                marqueeEnabled = marqueeEnabled,
             )
             SpotifyQuickGrid(
                 items = recentItems,
@@ -135,6 +138,7 @@ internal fun SpotifyRecentPanel(
             Spacer(modifier = Modifier.height(8.dp))
             HomeSectionHeader(
                 title = stringResource(R.string.spotify_frequently_listened),
+                marqueeEnabled = marqueeEnabled,
             )
             SpotifyQuickGrid(
                 items = frequentArtists,

@@ -36,6 +36,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.LocalAnimationsDisabled
+import moe.rukamori.archivetune.LocalMarqueeEnabled
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.ui.scaffold.BindHeaderScroll
@@ -322,6 +323,7 @@ fun SpotifyHomeScreen(
                             ) {
                                 HomeSectionHeader(
                                     title = resolveSpotifySectionTitle(section),
+                                    marqueeEnabled = LocalMarqueeEnabled.current,
                                     modifier = Modifier.animateItem()
                                 )
                             }

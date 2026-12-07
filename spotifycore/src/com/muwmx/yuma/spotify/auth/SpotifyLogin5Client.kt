@@ -12,6 +12,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.content.ByteArrayContent
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.CancellationException
 import moe.rukamori.archivetune.spotify.Spotify
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -101,34 +102,141 @@ class SpotifyLogin5Client(
                 writeString(2, password)
             }
         return try {
-            try {
-                exchange(
-                    clientToken = clientToken,
-                    deviceId = deviceId,
-                    userAgent = userAgent,
-                    method = METHOD_PASSWORD,
-                    credentials = credential,
-                    version = 4,
-                    flowId = UUID.randomUUID().toString(),
-                    onCodeChallenge = onCodeChallenge,
-                )
-            } catch (refused: Login5ProtocolRefusedException) {
-                authLogger("W", "login5", "v4 refused for password flow, falling back to v3")
-                exchange(
-                    clientToken = clientToken,
-                    deviceId = deviceId,
-                    userAgent = userAgent,
-                    method = METHOD_PASSWORD,
-                    credentials = credential,
-                    version = 3,
-                    flowId = null,
-                    onCodeChallenge = onCodeChallenge,
-                )
-            }
+            exchangeWithV3Fallback(
+                clientToken = clientToken,
+                deviceId = deviceId,
+                userAgent = userAgent,
+                method = METHOD_PASSWORD,
+                credentials = credential,
+                onCodeChallenge = onCodeChallenge,
+            )
         } finally {
             credential.fill(0)
         }
     }
+
+    suspend fun loginWithGoogle(
+        clientToken: String,
+        authCode: String?,
+        idToken: String?,
+        redirectUri: String,
+        onCodeRequired: suspend (Int) -> String,
+    ): SpotifyLoginGrant =
+        loginWithGoogle(
+            clientToken = clientToken,
+            deviceId = "",
+            userAgent = SpotifyAndroidIdentity.defaultUserAgent(),
+            authCode = authCode,
+            idToken = idToken,
+            redirectUri = redirectUri,
+            onCodeChallenge = onCodeRequired,
+        )
+
+    suspend fun loginWithGoogle(
+        clientToken: String,
+        deviceId: String,
+        userAgent: String,
+        authCode: String?,
+        idToken: String?,
+        redirectUri: String,
+        onCodeChallenge: suspend (codeLength: Int) -> String,
+    ): SpotifyLoginGrant {
+        val cleanIdToken = idToken?.trim()?.takeIf { it.isNotEmpty() }
+        val cleanAuthCode = authCode?.trim()?.takeIf { it.isNotEmpty() }
+        val cleanRedirectUri = redirectUri.trim().takeIf { it.isNotEmpty() }
+
+        if (cleanIdToken == null && cleanAuthCode == null) {
+            throw Login5Exception(400, "Missing Google Sign-In credentials.")
+        }
+
+        if (cleanIdToken != null) {
+            val idCredential =
+                buildGoogleSignInCredentialBytes(
+                    authCode = null,
+                    idToken = cleanIdToken,
+                    redirectUri = null,
+                )
+            try {
+                return exchangeWithV3Fallback(
+                    clientToken = clientToken,
+                    deviceId = deviceId,
+                    userAgent = userAgent,
+                    method = METHOD_GOOGLE,
+                    credentials = idCredential,
+                    onCodeChallenge = onCodeChallenge,
+                )
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                if (cleanAuthCode == null) throw e
+                authLogger("W", "login5", "google id_token failed, falling back to auth_code")
+            } finally {
+                idCredential.fill(0)
+            }
+        }
+
+        val authCredential =
+            buildGoogleSignInCredentialBytes(
+                authCode = cleanAuthCode,
+                idToken = null,
+                redirectUri = cleanRedirectUri,
+            )
+        return try {
+            exchangeWithV3Fallback(
+                clientToken = clientToken,
+                deviceId = deviceId,
+                userAgent = userAgent,
+                method = METHOD_GOOGLE,
+                credentials = authCredential,
+                onCodeChallenge = onCodeChallenge,
+            )
+        } finally {
+            authCredential.fill(0)
+        }
+    }
+
+    internal fun buildGoogleSignInCredentialBytes(
+        authCode: String?,
+        idToken: String?,
+        redirectUri: String?,
+    ): ByteArray =
+        proto {
+            authCode?.trim()?.takeIf { it.isNotEmpty() }?.let { writeString(1, it) }
+            redirectUri?.trim()?.takeIf { it.isNotEmpty() }?.let { writeString(2, it) }
+            idToken?.trim()?.takeIf { it.isNotEmpty() }?.let { writeString(3, it) }
+        }
+
+    private suspend fun exchangeWithV3Fallback(
+        clientToken: String,
+        deviceId: String,
+        userAgent: String,
+        method: Int,
+        credentials: ByteArray,
+        onCodeChallenge: suspend (codeLength: Int) -> String,
+    ): SpotifyLoginGrant =
+        try {
+            exchange(
+                clientToken = clientToken,
+                deviceId = deviceId,
+                userAgent = userAgent,
+                method = method,
+                credentials = credentials,
+                version = 4,
+                flowId = UUID.randomUUID().toString(),
+                onCodeChallenge = onCodeChallenge,
+            )
+        } catch (_: Login5ProtocolRefusedException) {
+            authLogger("W", "login5", "v4 refused for ${methodLabel(method)} flow, falling back to v3")
+            exchange(
+                clientToken = clientToken,
+                deviceId = deviceId,
+                userAgent = userAgent,
+                method = method,
+                credentials = credentials,
+                version = 3,
+                flowId = null,
+                onCodeChallenge = onCodeChallenge,
+            )
+        }
 
     suspend fun restoreWithCredential(
         clientToken: String,
@@ -364,6 +472,7 @@ class SpotifyLogin5Client(
         when (method) {
             METHOD_STORED_CREDENTIAL -> "restore"
             METHOD_PASSWORD -> "password"
+            METHOD_GOOGLE -> "google"
             METHOD_EMAIL -> "email"
             else -> "unknown"
         }
@@ -373,6 +482,7 @@ class SpotifyLogin5Client(
         val PROTOBUF_CONTENT_TYPE = ContentType.parse(PROTOBUF_MIME)
         const val METHOD_STORED_CREDENTIAL = 100
         const val METHOD_PASSWORD = 101
+        const val METHOD_GOOGLE = 108
         const val METHOD_EMAIL = 111
         const val MAX_ROUNDS = 4
     }

@@ -25,6 +25,7 @@ import moe.rukamori.archivetune.constants.SpotifySpDcKey
 import moe.rukamori.archivetune.constants.SpotifySpKeyKey
 import moe.rukamori.archivetune.spotify.Spotify
 import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
+import moe.rukamori.archivetune.ui.screens.settings.SPOTIFY_GOOGLE_REDIRECT
 import moe.rukamori.archivetune.utils.clearWebAuthSession
 import moe.rukamori.archivetune.utils.dataStore
 import timber.log.Timber
@@ -258,6 +259,29 @@ internal class SpotifyAuthManager private constructor(
                     userAgent = platformInfo.userAgent,
                     usernameOrEmail = usernameOrEmail,
                     password = password,
+                    onCodeChallenge = onCodeChallenge,
+                )
+            saveInteractiveGrantLocked(grant, cToken)
+        }
+    }
+
+    suspend fun loginWithGoogle(
+        authCode: String?,
+        idToken: String?,
+        redirectUri: String = SPOTIFY_GOOGLE_REDIRECT,
+        onCodeChallenge: suspend (codeLength: Int) -> String,
+    ) = withContext(Dispatchers.IO) {
+        authLock.withLock {
+            configureClients()
+            val cToken = ensureClientTokenLocked()
+            val grant =
+                login5Client.loginWithGoogle(
+                    clientToken = cToken.token,
+                    deviceId = deviceId,
+                    userAgent = platformInfo.userAgent,
+                    authCode = authCode,
+                    idToken = idToken,
+                    redirectUri = redirectUri,
                     onCodeChallenge = onCodeChallenge,
                 )
             saveInteractiveGrantLocked(grant, cToken)

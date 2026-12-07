@@ -26,6 +26,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -122,6 +123,7 @@ fun SpotifyLoginSheet(
     onSubmitOtpCode: (code: String) -> Unit,
     onCancelLogin: () -> Unit,
     onDismiss: () -> Unit,
+    onLoginWithGoogle: (authCode: String?, idToken: String?) -> Unit = { _, _ -> },
     onConnected: () -> Unit = {},
 ) {
     var wasAuthenticatedOnOpen by rememberSaveable { mutableStateOf(uiState.isAuthenticated) }
@@ -168,6 +170,7 @@ fun SpotifyLoginSheet(
                 uiState = uiState,
                 onLoginWithEmail = onLoginWithEmail,
                 onLoginWithPassword = onLoginWithPassword,
+                onLoginWithGoogle = onLoginWithGoogle,
                 onSubmitOtpCode = onSubmitOtpCode,
                 onCancelLogin = onCancelLogin,
                 onDismiss = handleDismiss,
@@ -181,6 +184,7 @@ private fun SpotifyLoginFormContent(
     uiState: SpotifyAccountUiState,
     onLoginWithEmail: (email: String) -> Unit,
     onLoginWithPassword: (usernameOrEmail: String, password: String) -> Unit,
+    onLoginWithGoogle: (authCode: String?, idToken: String?) -> Unit,
     onSubmitOtpCode: (code: String) -> Unit,
     onCancelLogin: () -> Unit,
     onDismiss: () -> Unit,
@@ -191,6 +195,7 @@ private fun SpotifyLoginFormContent(
     var password by rememberSaveable { mutableStateOf("") }
     var passwordMode by rememberSaveable { mutableStateOf(false) }
     var otpCode by rememberSaveable { mutableStateOf("") }
+    var showGoogleSignIn by rememberSaveable { mutableStateOf(false) }
 
     val step = uiState.loginStep
     val isWorking = uiState.isLoggingIn
@@ -375,6 +380,19 @@ private fun SpotifyLoginFormContent(
                     }
                 }
 
+                OutlinedButton(
+                    onClick = {
+                        autofillManager?.cancel()
+                        focusManager.clearFocus()
+                        showGoogleSignIn = true
+                    },
+                    enabled = !isWorking,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                ) {
+                    Text(stringResource(R.string.spotify_login_continue_google))
+                }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -403,6 +421,21 @@ private fun SpotifyLoginFormContent(
                     }
                 }
             }
+        }
+
+        if (showGoogleSignIn) {
+            SpotifyGoogleSignIn(
+                onSigned = { code, idToken ->
+                    showGoogleSignIn = false
+                    onLoginWithGoogle(code, idToken)
+                },
+                onFailed = {
+                    showGoogleSignIn = false
+                },
+                onClose = {
+                    showGoogleSignIn = false
+                },
+            )
         }
     }
 }

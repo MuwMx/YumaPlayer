@@ -8,6 +8,7 @@ import moe.rukamori.archivetune.spotify.Spotify
 import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
 import moe.rukamori.archivetune.spotify.SpotifySearchApi
 import moe.rukamori.archivetune.spotify.arr
+import moe.rukamori.archivetune.spotify.auth.SpotifyLogin5Client
 import moe.rukamori.archivetune.spotify.auth.SpotifyProto
 import moe.rukamori.archivetune.spotify.auth.SpotifyWebClientTokenResolver
 import moe.rukamori.archivetune.spotify.auth.proto
@@ -762,5 +763,67 @@ class SpotifySpclientReadTest {
         assertTrue(sanitized.contains("client-token=[REDACTED]"))
         assertTrue(sanitized.contains("access_token=[REDACTED]"))
         assertTrue(sanitized.contains("endpoint=searchview/v3/search"))
+    }
+
+    @Test
+    fun `buildGoogleSignInCredentialBytes encodes authCode redirectUri and idToken fields`() {
+        val client = SpotifyLogin5Client()
+
+        val idTokenOnly =
+            SpotifyProto(
+                client.buildGoogleSignInCredentialBytes(
+                    authCode = null,
+                    idToken = "  google-id-token-123  ",
+                    redirectUri = "   ",
+                ),
+            )
+        assertNull(idTokenOnly.text(1))
+        assertNull(idTokenOnly.text(2))
+        assertEquals("google-id-token-123", idTokenOnly.text(3))
+
+        val authCodeOnly =
+            SpotifyProto(
+                client.buildGoogleSignInCredentialBytes(
+                    authCode = "4/0AeanS0-code",
+                    idToken = "",
+                    redirectUri = "com.spotify.music://callback",
+                ),
+            )
+        assertEquals("4/0AeanS0-code", authCodeOnly.text(1))
+        assertEquals("com.spotify.music://callback", authCodeOnly.text(2))
+        assertNull(authCodeOnly.text(3))
+
+        val allFields =
+            SpotifyProto(
+                client.buildGoogleSignInCredentialBytes(
+                    authCode = "code-abc",
+                    idToken = "id-xyz",
+                    redirectUri = "https://accounts.spotify.com/callback",
+                ),
+            )
+        assertEquals("code-abc", allFields.text(1))
+        assertEquals("https://accounts.spotify.com/callback", allFields.text(2))
+        assertEquals("id-xyz", allFields.text(3))
+    }
+
+    @Test
+    fun `write op error sanitization redacts bearer tokens and credentials`() {
+        val raw =
+            "[SpotifySync] like_track count=2 outcome=error status=401 " +
+                "err=Authorization: Bearer BQD_secret_bearer_token_9876543210 " +
+                "sp_dc=AQB_secret_cookie_value_123456 " +
+                "client-token: CT_secret_client_token_abcdef " +
+                "refresh_token=RT_secret_refresh_token_xyz"
+
+        val sanitized = SpotifyGqlExecutor.sanitizeLogMessage(raw)
+        assertFalse(sanitized.contains("BQD_secret_bearer_token"))
+        assertFalse(sanitized.contains("AQB_secret_cookie_value"))
+        assertFalse(sanitized.contains("CT_secret_client_token"))
+        assertFalse(sanitized.contains("RT_secret_refresh_token"))
+        assertTrue(sanitized.contains("like_track"))
+        assertTrue(sanitized.contains("Bearer [REDACTED]"))
+        assertTrue(sanitized.contains("sp_dc=[REDACTED]"))
+        assertTrue(sanitized.contains("client-token=[REDACTED]"))
+        assertTrue(sanitized.contains("refresh_token=[REDACTED]"))
     }
 }

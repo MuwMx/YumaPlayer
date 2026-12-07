@@ -21,6 +21,7 @@ internal fun AccountDialogsHost(
         onDismiss = actions.onDismissSpotifyLogin,
         onLoginWithEmail = actions.onSpotifyEmailLogin,
         onLoginWithPassword = actions.onSpotifyPasswordLogin,
+        onLoginWithGoogle = actions.onSpotifyGoogleLogin,
         onSubmitOtpCode = actions.onSpotifyOtpSubmit,
         onCancelLogin = actions.onSpotifyCancelLogin,
     )

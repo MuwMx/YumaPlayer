@@ -45,6 +45,7 @@ internal fun SpotifyPlaylistHeader(
     thumbnailUrl: String?,
     systemBarsTopPadding: Dp,
     hasTracks: Boolean,
+    isRefreshing: Boolean = false,
     headerProgress: () -> Float,
     disableBlur: Boolean = false,
     onReload: () -> Unit,
@@ -148,6 +149,7 @@ internal fun SpotifyPlaylistHeader(
 
         SpotifyPlaylistControls(
             hasTracks = hasTracks,
+            isRefreshing = isRefreshing,
             onReload = onReload,
             onPlay = onPlay,
             onShuffle = onShuffle,

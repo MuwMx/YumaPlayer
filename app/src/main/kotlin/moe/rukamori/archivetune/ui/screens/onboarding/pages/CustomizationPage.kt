@@ -245,6 +245,7 @@ internal fun CustomizationPage(
             onSubmitOtpCode = spotifyAccountViewModel::submitOtpCode,
             onCancelLogin = spotifyAccountViewModel::cancelLogin,
             onDismiss = { showSpotifyLogin = false },
+            onLoginWithGoogle = spotifyAccountViewModel::loginWithGoogle,
             onConnected = { onUseSpotifyHomeChange(true) },
         )
     }

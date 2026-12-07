@@ -92,6 +92,27 @@ class SpotifySessionRepository
                 )
             }
 
+        suspend fun loginWithGoogle(
+            authCode: String?,
+            idToken: String?,
+            onCodeChallenge: suspend (codeLength: Int) -> String,
+        ): SpotifyAccountSession =
+            withContext(Dispatchers.IO) {
+                profileCache.clearCache()
+                authManager.loginWithGoogle(
+                    authCode = authCode,
+                    idToken = idToken,
+                    onCodeChallenge = onCodeChallenge,
+                )
+                refreshProfile()
+                val prefs = context.dataStore.data.first()
+                SpotifyAccountSession(
+                    isAuthenticated = true,
+                    accountName = prefs[SpotifyAccountNameKey].orEmpty(),
+                    accountAvatarUrl = prefs[SpotifyAccountAvatarUrlKey],
+                )
+            }
+
         suspend fun logout() {
             withContext(Dispatchers.IO) {
                 profileCache.clearCache()

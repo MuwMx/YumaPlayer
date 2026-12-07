@@ -6,6 +6,7 @@
 
 package moe.rukamori.archivetune.ui.screens.home
 
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,7 @@ fun HomeSectionHeader(
     modifier: Modifier = Modifier,
     label: String? = null,
     thumbnail: (@Composable () -> Unit)? = null,
+    marqueeEnabled: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
     Row(
@@ -66,6 +68,7 @@ fun HomeSectionHeader(
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                modifier = if (marqueeEnabled) Modifier.basicMarquee() else Modifier,
             )
         }
         if (onClick != null) {

@@ -298,6 +298,7 @@ fun BackupAndRestore(
             onSubmitOtpCode = spotifyAccountViewModel::submitOtpCode,
             onCancelLogin = spotifyAccountViewModel::cancelLogin,
             onDismiss = { showSpotifyLogin = false },
+            onLoginWithGoogle = spotifyAccountViewModel::loginWithGoogle,
         )
     }
 

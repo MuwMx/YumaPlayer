@@ -64,11 +64,12 @@ class SpotifyPlaylistViewModel
                             tracks = cachedTracks,
                             canModifyTracks = canModifyPlaylistTracks(resolvedPlaylist),
                             isLoading = false,
+                            isRefreshing = true,
                             errorMessage = null,
                         )
                     }
                 } else {
-                    _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+                    _uiState.update { it.copy(isLoading = true, isRefreshing = true, errorMessage = null) }
                 }
 
                 try {
@@ -146,6 +147,8 @@ class SpotifyPlaylistViewModel
                             )
                         }
                     }
+                } finally {
+                    _uiState.update { it.copy(isRefreshing = false) }
                 }
             }
         }
@@ -165,5 +168,6 @@ data class SpotifyPlaylistUiState(
     val tracks: List<SpotifyTrack> = emptyList(),
     val canModifyTracks: Boolean = false,
     val isLoading: Boolean = false,
+    val isRefreshing: Boolean = false,
     val errorMessage: String? = null,
 )

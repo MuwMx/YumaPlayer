@@ -9,6 +9,7 @@ import moe.rukamori.archivetune.spotify.auth.SpotifyProto
 import moe.rukamori.archivetune.spotify.auth.proto
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistOwner
+import moe.rukamori.archivetune.spotify.net.SpotifyGqlExecutor
 import moe.rukamori.archivetune.spotify.net.SpotifySpclientTransport
 
 internal object SpotifyPlaylist4Api {
@@ -73,7 +74,7 @@ internal object SpotifyPlaylist4Api {
                 public = isPublic,
                 owner = SpotifyPlaylistOwner(id = username),
             )
-        }
+        }.logWrite("create_playlist", count = 1)
 
     suspend fun renamePlaylist(
         playlistId: String,
@@ -114,7 +115,7 @@ internal object SpotifyPlaylist4Api {
             normalized.chunked(ADD_CHUNK).forEach { chunk ->
                 changePlaylist(playlistId, listOf(addOp(chunk)))
             }
-        }
+        }.logWrite("add_tracks", count = trackUris.size)
 
     suspend fun removeTrackFromPlaylist(
         playlistId: String,
@@ -136,7 +137,8 @@ internal object SpotifyPlaylist4Api {
                     changes = listChanges(revision, listOf(removeOp(row)), username),
                 )
             }
-        }
+            Unit
+        }.logWrite("remove_tracks", count = 1)
 
     suspend fun removeTracksFromPlaylist(
         playlistId: String,
@@ -164,7 +166,7 @@ internal object SpotifyPlaylist4Api {
                     )
                 }
             }
-        }
+        }.logWrite("remove_tracks", count = items.size)
 
     suspend fun unfollowPlaylist(playlistId: String): Result<Unit> =
         runCatching {
@@ -259,6 +261,18 @@ internal object SpotifyPlaylist4Api {
         path: String,
         changes: ByteArray,
     ): SpotifyProto = SpotifyProto(postProto("$path/changes", changes))
+
+    private fun <T> Result<T>.logWrite(
+        op: String,
+        count: Int,
+    ): Result<T> =
+        onSuccess {
+            SpotifyGraphqlClient.log("I", "[SpotifySync] $op count=$count outcome=ok")
+        }.onFailure { error ->
+            val status = (error as? Spotify.SpotifyException)?.statusCode?.toString() ?: "none"
+            val err = SpotifyGqlExecutor.sanitizeLogMessage(error.message.orEmpty().ifBlank { error::class.simpleName ?: "unknown" })
+            SpotifyGraphqlClient.log("E", "[SpotifySync] $op count=$count outcome=error status=$status err=$err")
+        }
 
     private suspend fun <T> retryOnConflict(block: suspend () -> T): T =
         try {

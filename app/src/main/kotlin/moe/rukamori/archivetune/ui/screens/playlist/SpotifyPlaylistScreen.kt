@@ -239,6 +239,7 @@ fun SpotifyPlaylistScreen(
                             thumbnailUrl = thumbnailUrl,
                             systemBarsTopPadding = systemBarsTopPadding,
                             hasTracks = tracks.isNotEmpty(),
+                            isRefreshing = state.isRefreshing,
                             headerProgress = headerProgress,
                             disableBlur = disableBlur,
                             onReload = { viewModel.reload() },

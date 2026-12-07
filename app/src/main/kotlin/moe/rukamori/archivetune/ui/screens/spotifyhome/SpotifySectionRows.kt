@@ -253,7 +253,7 @@ internal fun SpotifyPlaylistSectionRow(
                     id = playlist.id,
                     title = playlist.name,
                     author = playlist.owner?.displayName?.let { Artist(it, null) },
-                    songCountText = playlist.tracks?.total?.toString(),
+                    songCountText = playlist.tracks?.total?.takeIf { it > 0 }?.toString(),
                     thumbnail = SpotifyMapper.getPlaylistThumbnail(playlist).orEmpty(),
                     playEndpoint = null,
                     shuffleEndpoint = null,

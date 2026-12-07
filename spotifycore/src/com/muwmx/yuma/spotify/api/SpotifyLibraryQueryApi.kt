@@ -254,8 +254,9 @@ object SpotifyLibraryQueryApi {
     private suspend fun writeCollection(
         uris: List<String>,
         removed: Boolean,
-    ): Result<Unit> =
-        runCatching {
+    ): Result<Unit> {
+        val op = if (removed) "unlike_track" else "like_track"
+        return runCatching {
             val username = SpotifySpclientTransport.requireUsername()
             val canonical = uris.mapNotNull(SpotifySpclientMetadata::canonicalMusicUri)
             if (canonical.isEmpty()) return@runCatching
@@ -294,7 +295,14 @@ object SpotifyLibraryQueryApi {
 
             postSet("collection", otherUris)
             postSet("artist", artistUris)
+        }.onSuccess {
+            SpotifyGraphqlClient.log("I", "[SpotifySync] $op count=${uris.size} outcome=ok")
+        }.onFailure { error ->
+            val status = (error as? SpotifyException)?.statusCode?.toString() ?: "none"
+            val err = SpotifyGqlExecutor.sanitizeLogMessage(error.message.orEmpty().ifBlank { error::class.simpleName ?: "unknown" })
+            SpotifyGraphqlClient.log("E", "[SpotifySync] $op count=${uris.size} outcome=error status=$status err=$err")
         }
+    }
 
     private fun extractProfileImageUrl(element: JsonElement?): String? =
         when (element) {

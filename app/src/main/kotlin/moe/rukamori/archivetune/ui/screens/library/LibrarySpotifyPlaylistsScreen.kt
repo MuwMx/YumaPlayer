@@ -119,6 +119,7 @@ fun LibrarySpotifyPlaylistsScreen(
             onSubmitOtpCode = spotifyAccountViewModel::submitOtpCode,
             onCancelLogin = spotifyAccountViewModel::cancelLogin,
             onDismiss = { showSpotifyLogin = false },
+            onLoginWithGoogle = spotifyAccountViewModel::loginWithGoogle,
             onConnected = { viewModel.refreshPlaylists() },
         )
     }

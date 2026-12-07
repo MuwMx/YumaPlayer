@@ -1941,6 +1941,7 @@
     <string name="spotify_login_code_prompt">Enter the %1$d-digit code sent to your email.</string>
     <string name="spotify_login_code_label">Verification code</string>
     <string name="spotify_login_code_confirm">Confirm code</string>
+    <string name="spotify_login_continue_google">Continue with Google</string>
     <string name="spotify_relogin_required">Session expired. Please sign in to Spotify again.</string>
     <string name="spotify_show_playlist">Show Playlist</string>
     <string name="spotify_show_playlist_desc">Show Spotify playlists in Library.</string>

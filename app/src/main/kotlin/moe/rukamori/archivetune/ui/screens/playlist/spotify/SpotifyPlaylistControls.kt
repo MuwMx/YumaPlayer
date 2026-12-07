@@ -6,6 +6,12 @@
 
 package moe.rukamori.archivetune.ui.screens.playlist.spotify
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,9 +27,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -43,6 +51,7 @@ import moe.rukamori.archivetune.ui.theme.yumaGlassCard
 @Composable
 internal fun SpotifyPlaylistControls(
     hasTracks: Boolean,
+    isRefreshing: Boolean = false,
     onReload: () -> Unit,
     onPlay: () -> Unit,
     onShuffle: () -> Unit,
@@ -51,6 +60,22 @@ internal fun SpotifyPlaylistControls(
     val syncLabel = stringResource(R.string.spotify_reload_playlist)
     val playLabel = stringResource(R.string.play)
     val shuffleLabel = stringResource(R.string.shuffle)
+    val rotationAngle =
+        if (isRefreshing) {
+            val infiniteTransition = rememberInfiniteTransition(label = "playlistRefresh")
+            val angle by infiniteTransition.animateFloat(
+                initialValue = 0f,
+                targetValue = 360f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 1000, easing = LinearEasing),
+                    repeatMode = RepeatMode.Restart,
+                ),
+                label = "playlistRefreshAngle",
+            )
+            angle
+        } else {
+            0f
+        }
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -79,8 +104,13 @@ internal fun SpotifyPlaylistControls(
             Icon(
                 painter = painterResource(R.drawable.sync),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
+                tint = if (isRefreshing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier =
+                    Modifier
+                        .size(SettingsDimensions.RowIconInnerSize)
+                        .graphicsLayer {
+                            rotationZ = rotationAngle
+                        },
             )
         }
 

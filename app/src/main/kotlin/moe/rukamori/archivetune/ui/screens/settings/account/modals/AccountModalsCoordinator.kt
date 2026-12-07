@@ -114,6 +114,7 @@ internal fun rememberAccountModalsCoordinator(
             onDismissSpotifyLogin = { showSpotifyLogin = false },
             onSpotifyEmailLogin = spotifyAccountViewModel::loginWithEmail,
             onSpotifyPasswordLogin = spotifyAccountViewModel::loginWithPassword,
+            onSpotifyGoogleLogin = spotifyAccountViewModel::loginWithGoogle,
             onSpotifyOtpSubmit = spotifyAccountViewModel::submitOtpCode,
             onSpotifyCancelLogin = spotifyAccountViewModel::cancelLogin,
             onShowSpotifyPlaylistsChange = session.onShowSpotifyPlaylistsChange,

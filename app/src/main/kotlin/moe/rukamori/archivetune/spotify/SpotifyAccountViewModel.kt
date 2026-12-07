@@ -89,6 +89,18 @@ class SpotifyAccountViewModel
             }
         }
 
+        fun loginWithGoogle(
+            authCode: String?,
+            idToken: String?,
+        ) {
+            if (authCode.isNullOrBlank() && idToken.isNullOrBlank()) return
+            startLoginFlow {
+                repository.loginWithGoogle(authCode, idToken) { codeLength ->
+                    awaitOtpCode(codeLength)
+                }
+            }
+        }
+
         fun submitOtpCode(code: String) {
             pendingOtpDeferred?.complete(code.trim())
             pendingOtpDeferred = null
