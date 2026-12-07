@@ -92,7 +92,8 @@ class SpotifyPlaylistsRepository
             playlistId: String,
             revisionId: String?,
             tracks: List<SpotifyTrack>,
-        ) = cacheStore.savePlaylistTracks(playlistId, revisionId, tracks)
+            playlist: SpotifyPlaylist? = null,
+        ) = cacheStore.savePlaylistTracks(playlistId, revisionId, tracks, playlist)
 
         suspend fun playlistTracks(playlistId: String): List<SpotifyTrack> =
             withContext(Dispatchers.IO) {

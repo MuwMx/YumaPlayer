@@ -203,7 +203,11 @@
     <string name="import_failed_items_title">Failed Items:</string>
     <string name="update_button">Update</string>
     <string name="add">Add</string>
+    <string name="add_count">Add (%1$d)</string>
+    <string name="create">Create</string>
     <string name="add_to_playlist">Add to playlist</string>
+    <string name="sort_date_updated">Date updated</string>
+    <string name="sort_date_added">Date added</string>
     <string name="copy_to_playlist">Copy to playlist…</string>
     <string name="copy_choose_target">Choose where to copy this playlist</string>
     <string name="make_editable_copy">Make editable copy</string>
@@ -213,6 +217,7 @@
     <string name="copy_new_youtube">New YouTube playlist</string>
     <string name="copy_new_spotify">New Spotify playlist</string>
     <string name="rename_playlist">Rename playlist</string>
+    <string name="delete_playlist">Delete playlist</string>
     <string name="unfollow_playlist_confirm">Remove \"%1$s\" from your Spotify library?</string>
     <string name="add_to_spotify_playlist">Add to Spotify playlist</string>
     <string name="spotify_playlist_renamed">Playlist renamed</string>

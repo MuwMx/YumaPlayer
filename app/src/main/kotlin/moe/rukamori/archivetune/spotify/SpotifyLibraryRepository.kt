@@ -102,7 +102,8 @@ class SpotifyLibraryRepository
             playlistId: String,
             revisionId: String?,
             tracks: List<SpotifyTrack>,
-        ) = playlistsRepository.saveCachedPlaylistTracks(playlistId, revisionId, tracks)
+            playlist: SpotifyPlaylist? = null,
+        ) = playlistsRepository.saveCachedPlaylistTracks(playlistId, revisionId, tracks, playlist)
 
         suspend fun playlistTrackCount(playlistId: String): Int? = playlistsRepository.playlistTrackCount(playlistId)
 

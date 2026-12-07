@@ -11,7 +11,6 @@ package moe.rukamori.archivetune.ui.screens.playlist
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
@@ -70,7 +69,6 @@ import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AppBarHeight
 import moe.rukamori.archivetune.constants.DisableBlurKey
 import moe.rukamori.archivetune.constants.PlaylistSongSortType
 import moe.rukamori.archivetune.extensions.togglePlayPause
@@ -194,16 +192,6 @@ fun SpotifyPlaylistScreen(
             tracks.sumOf { track -> track.durationMs.toLong() }
         }
 
-    var hasSeenPlaylistMetadata by rememberSaveable { mutableStateOf(playlist != null) }
-    LaunchedEffect(playlist != null, isSearching) {
-        if (playlist != null && !hasSeenPlaylistMetadata) {
-            hasSeenPlaylistMetadata = true
-            if (!isSearching && lazyListState.firstVisibleItemIndex <= 1) {
-                lazyListState.scrollToItem(0)
-            }
-        }
-    }
-
     LaunchedEffect(isSearching) {
         if (isSearching) focusRequester.requestFocus()
     }
@@ -254,9 +242,8 @@ fun SpotifyPlaylistScreen(
             modifier = Modifier.fillMaxSize().hazeSource(hazeState),
         ) {
             if (!isSearching) {
-                item(key = "header") {
-                    val currentPlaylist = playlist
-                    if (currentPlaylist != null) {
+                playlist?.let { currentPlaylist ->
+                    item(key = "header") {
                         SpotifyPlaylistHeader(
                             playlist = currentPlaylist,
                             tracksCount = tracks.size,
@@ -270,13 +257,6 @@ fun SpotifyPlaylistScreen(
                             onReload = { viewModel.reload() },
                             onPlay = { playPlaylist() },
                             onShuffle = { playPlaylist(shuffled = true) },
-                        )
-                    } else {
-                        Spacer(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(systemBarsTopPadding + AppBarHeight),
                         )
                     }
                 }

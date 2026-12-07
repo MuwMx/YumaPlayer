@@ -29,6 +29,7 @@ import javax.inject.Singleton
 data class CachedPlaylistTracks(
     val revisionId: String? = null,
     val tracks: List<SpotifyTrack> = emptyList(),
+    val playlist: SpotifyPlaylist? = null,
 )
 
 @Singleton
@@ -138,6 +139,7 @@ class SpotifyCacheStore
             playlistId: String,
             revisionId: String?,
             tracks: List<SpotifyTrack>,
+            playlist: SpotifyPlaylist? = null,
         ) {
             withContext(Dispatchers.IO) {
                 runCatching {
@@ -148,7 +150,11 @@ class SpotifyCacheStore
                     temp.writeText(
                         spotifyCacheJson.encodeToString(
                             CachedPlaylistTracks.serializer(),
-                            CachedPlaylistTracks(revisionId = revisionId, tracks = tracks),
+                            CachedPlaylistTracks(
+                                revisionId = revisionId,
+                                tracks = tracks,
+                                playlist = playlist,
+                            ),
                         ),
                     )
                     if (!temp.renameTo(file)) {

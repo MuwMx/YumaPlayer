@@ -58,7 +58,7 @@ class SpotifyPlaylistViewModel
 
                 if (cachedTracks.isNotEmpty()) {
                     _uiState.update { state ->
-                        val resolvedPlaylist = state.playlist ?: cachedPlaylist
+                        val resolvedPlaylist = state.playlist ?: cached?.playlist ?: cachedPlaylist
                         state.copy(
                             playlist = resolvedPlaylist,
                             tracks = cachedTracks,
@@ -81,6 +81,14 @@ class SpotifyPlaylistViewModel
                             playlist.snapshotId == cached.revisionId &&
                             cachedTracks.isNotEmpty()
                     if (revisionMatches) {
+                        if (cached.playlist != playlist) {
+                            repository.saveCachedPlaylistTracks(
+                                playlistId,
+                                playlist.snapshotId,
+                                cachedTracks,
+                                playlist,
+                            )
+                        }
                         Timber.tag("SpotifySync").d(
                             "playlist_revalidate playlistId=%s outcome=revision_unchanged count=%d",
                             playlistId,
@@ -110,8 +118,16 @@ class SpotifyPlaylistViewModel
                                 canModifyTracks = canModifyTracks,
                                 isLoading = false,
                             )
-                        repository.saveCachedPlaylistTracks(playlistId, playlist.snapshotId, tracks)
+                        repository.saveCachedPlaylistTracks(playlistId, playlist.snapshotId, tracks, playlist)
                     } else {
+                        if (cached.playlist != playlist) {
+                            repository.saveCachedPlaylistTracks(
+                                playlistId,
+                                playlist.snapshotId,
+                                cachedTracks,
+                                playlist,
+                            )
+                        }
                         _uiState.update { state ->
                             state.copy(
                                 playlist = playlist,
