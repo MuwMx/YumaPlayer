@@ -275,14 +275,15 @@ class SpotifySpclientReadTest {
                 SpotifyPlaylist(id = "mfy3", name = "Release Radar", owner = SpotifyPlaylistOwner(id = "spotify")),
                 SpotifyPlaylist(id = "mfy4", name = "daylist", owner = SpotifyPlaylistOwner(id = "spotify")),
                 SpotifyPlaylist(id = "mfy5", name = "On Repeat", owner = SpotifyPlaylistOwner(id = "spotify")),
-                SpotifyPlaylist(id = "mfy6", name = "Chill Mix", owner = SpotifyPlaylistOwner(id = "spotify")),
+                SpotifyPlaylist(id = "mix1", name = "Chill Mix", owner = SpotifyPlaylistOwner(id = "spotify")),
                 SpotifyPlaylist(id = "user1", name = "Workout Mix", owner = SpotifyPlaylistOwner(id = "alice")),
                 SpotifyPlaylist(id = "user2", name = "Late Night", owner = SpotifyPlaylistOwner(id = "alice")),
             )
 
         val (madeForYou, userPlaylists) = SpotifyFeedApi.partitionHomePlaylists(playlists, limit = 10)
-        assertEquals(listOf("mfy1", "mfy2", "mfy3", "mfy4", "mfy5", "mfy6"), madeForYou.map { it.id })
-        assertEquals(listOf("user1", "user2"), userPlaylists.map { it.id })
+        assertEquals(listOf("mfy1", "mfy2", "mfy3", "mfy4", "mfy5"), madeForYou.map { it.id })
+        assertEquals(listOf("mix1", "user1", "user2"), userPlaylists.map { it.id })
+        assertTrue(SpotifyFeedApi.isTopMixPlaylist(playlists.first { it.id == "mix1" }))
     }
 
     @Test
@@ -646,9 +647,10 @@ class SpotifySpclientReadTest {
         }
 
     @Test
-    fun `assembleSpclientHomeFeed preserves Saved Albums Made For You Stations and Your Artists`() {
+    fun `assembleSpclientHomeFeed preserves Saved Albums Made For You Stations and Your Favorite Artists`() {
         val mfy = SpotifyPlaylist(id = "mfy1", name = "Daily Mix 1", owner = SpotifyPlaylistOwner(id = "spotify"))
         val userPl = SpotifyPlaylist(id = "user1", name = "Road Trip", owner = SpotifyPlaylistOwner(id = "alice"))
+        val recentPl = SpotifyPlaylist(id = "rec1", name = "Recently Played Mix", owner = SpotifyPlaylistOwner(id = "alice"))
         val station = SpotifyPlaylist(id = "st1", name = "M83 Radio", owner = SpotifyPlaylistOwner(id = "spotify"))
         val albumUri = "spotify:album:2noRn2Aes5aoNVsU6iWThc"
         val artistUri = "spotify:artist:0TnOYISbd1XYRBk9myaseg"
@@ -657,8 +659,8 @@ class SpotifySpclientReadTest {
 
         val feed =
             SpotifyFeedApi.assembleSpclientHomeFeed(
-                recentTargetContexts = listOf(RecentlyPlayedContext(uri = albumUri, lastPlayedTrackUri = null, lastPlayedTime = null)),
-                allKnownPlaylists = mapOf("spotify:playlist:mfy1" to mfy, "spotify:playlist:user1" to userPl),
+                recentTargetContexts = listOf(RecentlyPlayedContext(uri = "spotify:playlist:rec1", lastPlayedTrackUri = null, lastPlayedTime = null)),
+                allKnownPlaylists = mapOf("spotify:playlist:rec1" to recentPl, "spotify:playlist:mfy1" to mfy, "spotify:playlist:user1" to userPl),
                 hydratedAlbums = mapOf(albumUri to album),
                 hydratedArtists = mapOf(artistUri to artist),
                 madeForYouPlaylists = listOf(mfy),
@@ -670,13 +672,102 @@ class SpotifySpclientReadTest {
 
         val titles = feed.sections.map { it.title }
         assertEquals(
-            listOf(null, "Made For You", "Recommended Stations", "Your Playlists", "Your Artists", "Saved Albums"),
+            listOf(null, "Made For You", "Recommended Stations", "Your Playlists", "Your Favorite Artists", "Saved Albums"),
             titles,
         )
         assertTrue(feed.sections.first().isShortsOrRecent)
         val savedAlbums = feed.sections.last()
         assertEquals("Saved Albums", savedAlbums.title)
         assertEquals("Discovery", (savedAlbums.items.single() as SpotifyHomeFeedItem.Album).name)
+    }
+
+    @Test
+    fun `assembleSpclientHomeFeed produces full native shelves without duplicate URIs`() {
+        val recentContexts =
+            (1..10).map { idx ->
+                RecentlyPlayedContext(uri = "spotify:playlist:recent_$idx", lastPlayedTrackUri = null, lastPlayedTime = null)
+            }
+        val recentPlaylists =
+            (1..10).associate { idx ->
+                "spotify:playlist:recent_$idx" to
+                    SpotifyPlaylist(id = "recent_$idx", name = "Recent Mix $idx", owner = SpotifyPlaylistOwner(id = "alice"))
+            }
+
+        val mfy1 = SpotifyPlaylist(id = "dw1", name = "Discover Weekly", owner = SpotifyPlaylistOwner(id = "spotify"))
+        val mfy2 = SpotifyPlaylist(id = "dm1", name = "Daily Mix 1", owner = SpotifyPlaylistOwner(id = "spotify"))
+        val topMix = SpotifyPlaylist(id = "chill1", name = "Chill Mix", owner = SpotifyPlaylistOwner(id = "spotify"))
+        val bestOf = SpotifyPlaylist(id = "thisis1", name = "This Is Daft Punk", owner = SpotifyPlaylistOwner(id = "spotify"))
+        val contextualPl = SpotifyPlaylist(id = "ctx1", name = "Morning Coffee", owner = SpotifyPlaylistOwner(id = "spotify"))
+
+        val anchorArtist = SpotifyArtist(id = "anchor1", name = "Daft Punk", uri = "spotify:artist:anchor1")
+        val relatedArtist = SpotifyArtist(id = "rel1", name = "Justice", uri = "spotify:artist:rel1")
+        val radioPl = SpotifyPlaylist(id = "radio1", name = "Daft Punk Radio", owner = SpotifyPlaylistOwner(id = "spotify"))
+        val moreLikeGroup =
+            SpotifyFeedApi.ArtistMoreLikeGroup(
+                anchorArtist = anchorArtist,
+                playlists = listOf(radioPl, mfy1), // mfy1 intentionally overlaps with Made For You
+                relatedArtists = listOf(relatedArtist),
+            )
+
+        val favArtistUri = "spotify:artist:fav1"
+        val favArtist = SpotifyArtist(id = "fav1", name = "M83", uri = favArtistUri)
+        val savedAlbumUri = "spotify:album:2noRn2Aes5aoNVsU6iWThc"
+        val savedAlbum = SpotifyAlbum(id = "2noRn2Aes5aoNVsU6iWThc", name = "Discovery", uri = savedAlbumUri)
+
+        val feed =
+            SpotifyFeedApi.assembleSpclientHomeFeed(
+                recentTargetContexts = recentContexts,
+                allKnownPlaylists = recentPlaylists,
+                hydratedAlbums = mapOf(savedAlbumUri to savedAlbum),
+                hydratedArtists = mapOf(favArtistUri to favArtist),
+                madeForYouPlaylists = listOf(mfy1, mfy2),
+                userPlaylists = emptyList(),
+                stationPlaylists = emptyList(),
+                savedAlbumUris = listOf(savedAlbumUri),
+                topArtistsUris = listOf(favArtistUri),
+                topMixPlaylists = listOf(topMix, mfy2), // mfy2 intentionally overlaps
+                bestOfArtistsPlaylists = listOf(bestOf),
+                moreLikeGroups = listOf(moreLikeGroup),
+                contextualPlaylists = listOf(contextualPl),
+                dayOfWeek = 1,
+                hourOfDay = 9,
+            )
+
+        val shorts = feed.sections.first()
+        assertEquals("HomeShortsSectionData", shorts.typename)
+        assertTrue(shorts.items.size <= 8)
+        assertEquals(8, shorts.items.size)
+
+        val titles = feed.sections.map { it.title }
+        assertEquals(
+            listOf(
+                null,
+                "Made For You",
+                "Your Top Mixes",
+                "Soundtrack your Monday morning",
+                "Best of Artists",
+                "More Like Daft Punk",
+                "Your Favorite Artists",
+                "Saved Albums",
+            ),
+            titles,
+        )
+
+        val allUris = feed.sections.flatMap { section -> section.items.map { it.uri } }
+        assertEquals(allUris.size, allUris.distinct().size)
+
+        val moreLikeItems = feed.sections.first { it.title == "More Like Daft Punk" }.items
+        assertEquals(2, moreLikeItems.size) // mfy1 was deduplicated, radioPl + relatedArtist remain
+        assertTrue(moreLikeItems.any { it is SpotifyHomeFeedItem.Playlist && it.name == "Daft Punk Radio" })
+        assertTrue(moreLikeItems.any { it is SpotifyHomeFeedItem.Artist && it.name == "Justice" })
+    }
+
+    @Test
+    fun `contextualDayTimeTitle returns expected morning afternoon and evening titles`() {
+        assertEquals("Soundtrack your Monday morning", SpotifyFeedApi.contextualDayTimeTitle(dayOfWeek = 1, hourOfDay = 8))
+        assertEquals("Soundtrack your Wednesday afternoon", SpotifyFeedApi.contextualDayTimeTitle(dayOfWeek = 3, hourOfDay = 14))
+        assertEquals("Soundtrack your Friday evening", SpotifyFeedApi.contextualDayTimeTitle(dayOfWeek = 5, hourOfDay = 21))
+        assertEquals("Soundtrack your Sunday evening", SpotifyFeedApi.contextualDayTimeTitle(dayOfWeek = 7, hourOfDay = 2))
     }
 
     @Test
@@ -766,6 +857,104 @@ class SpotifySpclientReadTest {
         assertNull(albumsOnly.tracks)
         assertNull(albumsOnly.artists)
         assertNull(albumsOnly.playlists)
+    }
+
+    @Test
+    fun `decodeSearch resolves artwork from primary uri and nested fallback fields`() {
+        val albumId = "2noRn2Aes5aoNVsU6iWThc"
+        val playlistId = "37i9dQZF1DXcBWIGoYBM5M"
+        val albumHex = "ab67616d00004851" + "1".repeat(24)
+        val playlistHex = "ab67706f00000002" + "2".repeat(24)
+        val rawImageBytes = ByteArray(20) { 0xCD.toByte() }
+        val artistId = "0TnOYISbd1XYRBk9myaseg"
+
+        val responseBytes =
+            proto {
+                // Album with empty primary field 3, fallback in nested album submessage (field 6 -> field 9 image)
+                writeBytes(
+                    1,
+                    proto {
+                        writeString(1, "spotify:album:$albumId")
+                        writeString(2, "Discovery")
+                        writeString(3, "")
+                        writeBytes(
+                            6,
+                            proto {
+                                writeString(1, "Daft Punk")
+                                writeBytes(
+                                    9,
+                                    proto {
+                                        writeString(2, "spotify:image:$albumHex")
+                                        writeInt32(3, 640 shl 1)
+                                    },
+                                )
+                            },
+                        )
+                    },
+                )
+                // Playlist with no primary field 3, fallback in nested playlist submessage (field 7 -> field 13 sized image)
+                writeBytes(
+                    1,
+                    proto {
+                        writeString(1, "spotify:playlist:$playlistId")
+                        writeString(2, "Today's Top Hits")
+                        writeBytes(
+                            7,
+                            proto {
+                                writeString(5, "Spotify")
+                                writeBytes(
+                                    13,
+                                    proto {
+                                        writeString(2, "spotify:image:$playlistHex")
+                                        writeInt32(3, 300 shl 1)
+                                    },
+                                )
+                            },
+                        )
+                    },
+                )
+                // Artist with 20-byte raw image hash inside nested submessage (field 8 -> field 1)
+                writeBytes(
+                    1,
+                    proto {
+                        writeString(1, "spotify:artist:$artistId")
+                        writeString(2, "Daft Punk")
+                        writeBytes(
+                            8,
+                            proto {
+                                writeBytes(1, rawImageBytes)
+                            },
+                        )
+                    },
+                )
+            }
+
+        val result =
+            SpotifySearchApi.decodeSearch(
+                responseBytes,
+                types = listOf("album", "playlist", "artist"),
+                limit = 20,
+                offset = 0,
+            )
+
+        assertEquals(
+            "https://i.scdn.co/image/ab67616d0000b273${"1".repeat(24)}",
+            result.albums?.items?.single()?.images?.singleOrNull()?.url,
+        )
+        assertEquals(
+            "https://i.scdn.co/image/$playlistHex",
+            result.playlists?.items?.single()?.images?.singleOrNull()?.url,
+        )
+        assertEquals(
+            "https://i.scdn.co/image/${"cd".repeat(20)}",
+            result.artists?.items?.single()?.images?.singleOrNull()?.url,
+        )
+
+        val directEntity = SpotifyProto(proto { writeString(3, "spotify:image:$albumHex") })
+        assertEquals(
+            "https://i.scdn.co/image/ab67616d0000b273${"1".repeat(24)}",
+            SpotifySearchApi.resolveSearchArtworkUrl(directEntity),
+        )
     }
 
     @Test

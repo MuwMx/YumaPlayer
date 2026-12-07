@@ -51,6 +51,8 @@ import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.constants.OnlineSearchEngine
+import moe.rukamori.archivetune.constants.SpotifyConnectedKey
 import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_ALBUM
 import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_ARTIST
 import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_COMMUNITY_PLAYLIST
@@ -59,6 +61,7 @@ import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_SONG
 import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_VIDEO
 import moe.rukamori.archivetune.innertube.models.YTItem
 import moe.rukamori.archivetune.innertube.pages.SearchSummary
+import moe.rukamori.archivetune.spotify.Spotify
 import moe.rukamori.archivetune.spotify.SpotifyTracksQueue
 import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
 import moe.rukamori.archivetune.spotify.models.SpotifyArtist
@@ -74,6 +77,7 @@ import moe.rukamori.archivetune.ui.menu.SpotifyArtistMenu
 import moe.rukamori.archivetune.ui.menu.SpotifyPlaylistMenu
 import moe.rukamori.archivetune.ui.menu.SpotifyTrackMenu
 import moe.rukamori.archivetune.ui.screens.search.OnlineSearchViewModel
+import moe.rukamori.archivetune.utils.rememberPreference
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -92,6 +96,9 @@ fun OnlineSearchResult(
 
     val searchFilter by viewModel.filter.collectAsStateWithLifecycle()
     val searchSort by viewModel.sort.collectAsStateWithLifecycle()
+    val searchEngine by viewModel.searchEngine.collectAsStateWithLifecycle()
+    val spotifyConnected by rememberPreference(SpotifyConnectedKey, false)
+    val isSpotifyAuthenticated = spotifyConnected && Spotify.isAuthenticated()
     val spotifyResult by viewModel.spotifyResult.collectAsStateWithLifecycle()
     val isSpotifyLoading by viewModel.isSpotifyLoading.collectAsStateWithLifecycle()
     val searchSummary = viewModel.summaryPage
@@ -240,6 +247,16 @@ fun OnlineSearchResult(
                     lazyListState.animateScrollToItem(0)
                 }
             },
+            searchEngine = searchEngine,
+            isSpotifyAuthenticated = isSpotifyAuthenticated,
+            onSearchEngineChange = { engine ->
+                if (viewModel.searchEngine.value != engine) {
+                    viewModel.setSearchEngine(engine)
+                    coroutineScope.launch {
+                        lazyListState.animateScrollToItem(0)
+                    }
+                }
+            },
         )
 
         LazyColumn(
@@ -251,131 +268,17 @@ fun OnlineSearchResult(
                     .asPaddingValues(),
             modifier = Modifier.weight(1f),
         ) {
-            if (searchFilter == null) {
-                allModeSections.forEachIndexed { index, summary ->
-                    if (index > 0) {
-                        item(key = "divider_$index", contentType = "divider") {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-                                thickness = 0.5.dp,
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+            if (searchEngine == OnlineSearchEngine.SPOTIFY) {
+                if (searchFilter == null) {
+                    if (spotifyTracks.isNotEmpty()) {
+                        item(key = "spotify_header_tracks", contentType = "section_header") {
+                            OnlineSearchSectionHeader(
+                                summary = SearchSummary(title = stringResource(R.string.filter_songs), items = emptyList()),
                             )
                         }
-                    }
-
-                    item(
-                        key = "section_header_${summary.title}_$index",
-                        contentType = "section_header",
-                    ) {
-                        OnlineSearchSectionHeader(summary = summary)
-                    }
-
-                    itemsIndexed(
-                        items = viewModel.sortedItems(summary.items, searchSort),
-                        key = { itemIndex, item -> "${summary.title}/${item.id}/$itemIndex" },
-                        contentType = { _, _ -> "search_result" },
-                    ) { _, item ->
-                        ytItemContent(item)
-                    }
-
-                    item(
-                        key = "section_spacer_${summary.title}_$index",
-                        contentType = "section_spacer",
-                    ) {
-                        Spacer(Modifier.height(4.dp))
-                    }
-                }
-
-                if (spotifyTracks.isNotEmpty()) {
-                    item(key = "spotify_header_tracks", contentType = "section_header") {
-                        OnlineSearchSectionHeader(
-                            summary = SearchSummary(title = "${stringResource(R.string.spotify_integration)} • ${stringResource(R.string.filter_songs)}", items = emptyList()),
-                        )
-                    }
-                    items(
-                        items = spotifyTracks.distinctBy { it.id },
-                        key = { "spotify_all_track_${it.id}" },
-                        contentType = { "spotify_search_track" },
-                    ) { track ->
-                        SpotifySearchTrackRow(
-                            track = track,
-                            isActive = mediaMetadata?.id == track.id,
-                            isPlaying = isPlaying,
-                            onClick = { onSpotifyTrackClick(track, spotifyTracks) },
-                            onMenuClick = { onSpotifyTrackMenu(track, spotifyTracks) },
-                            modifier = Modifier.animateItem(),
-                        )
-                    }
-                }
-                if (spotifyAlbums.isNotEmpty()) {
-                    item(key = "spotify_header_albums", contentType = "section_header") {
-                        OnlineSearchSectionHeader(
-                            summary = SearchSummary(title = "${stringResource(R.string.spotify_integration)} • ${stringResource(R.string.filter_albums)}", items = emptyList()),
-                        )
-                    }
-                    items(
-                        items = spotifyAlbums.distinctBy { it.id },
-                        key = { "spotify_all_album_${it.id}" },
-                        contentType = { "spotify_search_album" },
-                    ) { album ->
-                        SpotifySearchAlbumRow(
-                            album = album,
-                            onClick = { navController.navigate("spotify_album/${album.id}") },
-                            onMenuClick = { onSpotifyAlbumMenu(album) },
-                            modifier = Modifier.animateItem(),
-                        )
-                    }
-                }
-                if (spotifyArtists.isNotEmpty()) {
-                    item(key = "spotify_header_artists", contentType = "section_header") {
-                        OnlineSearchSectionHeader(
-                            summary = SearchSummary(title = "${stringResource(R.string.spotify_integration)} • ${stringResource(R.string.filter_artists)}", items = emptyList()),
-                        )
-                    }
-                    items(
-                        items = spotifyArtists.distinctBy { it.id },
-                        key = { "spotify_all_artist_${it.id}" },
-                        contentType = { "spotify_search_artist" },
-                    ) { artist ->
-                        SpotifySearchArtistRow(
-                            artist = artist,
-                            onClick = { viewModel.resolveSpotifyArtist(artist.name) },
-                            onMenuClick = { onSpotifyArtistMenu(artist) },
-                            modifier = Modifier.animateItem(),
-                        )
-                    }
-                }
-                if (spotifyPlaylists.isNotEmpty()) {
-                    item(key = "spotify_header_playlists", contentType = "section_header") {
-                        OnlineSearchSectionHeader(
-                            summary = SearchSummary(title = "${stringResource(R.string.spotify_integration)} • ${stringResource(R.string.filter_playlists)}", items = emptyList()),
-                        )
-                    }
-                    items(
-                        items = spotifyPlaylists.distinctBy { it.id },
-                        key = { "spotify_all_playlist_${it.id}" },
-                        contentType = { "spotify_search_playlist" },
-                    ) { playlist ->
-                        SpotifySearchPlaylistRow(
-                            playlist = playlist,
-                            onClick = { navController.navigate("spotify_playlist/${playlist.id}") },
-                            onMenuClick = { onSpotifyPlaylistMenu(playlist) },
-                            modifier = Modifier.animateItem(),
-                        )
-                    }
-                }
-
-                if (allModeSections.isEmpty() && !hasAnySpotifyResults && isAllModeLoaded && !isSpotifyLoading) {
-                    item(key = "empty_all", contentType = "empty") {
-                        OnlineSearchEmptyBlock()
-                    }
-                }
-            } else {
-                when (searchFilter) {
-                    FILTER_SONG -> {
                         items(
                             items = spotifyTracks.distinctBy { it.id },
-                            key = { "spotify_filtered_track_${it.id}" },
+                            key = { "spotify_all_track_${it.id}" },
                             contentType = { "spotify_search_track" },
                         ) { track ->
                             SpotifySearchTrackRow(
@@ -388,11 +291,15 @@ fun OnlineSearchResult(
                             )
                         }
                     }
-
-                    FILTER_ALBUM -> {
+                    if (spotifyAlbums.isNotEmpty()) {
+                        item(key = "spotify_header_albums", contentType = "section_header") {
+                            OnlineSearchSectionHeader(
+                                summary = SearchSummary(title = stringResource(R.string.filter_albums), items = emptyList()),
+                            )
+                        }
                         items(
                             items = spotifyAlbums.distinctBy { it.id },
-                            key = { "spotify_filtered_album_${it.id}" },
+                            key = { "spotify_all_album_${it.id}" },
                             contentType = { "spotify_search_album" },
                         ) { album ->
                             SpotifySearchAlbumRow(
@@ -403,11 +310,15 @@ fun OnlineSearchResult(
                             )
                         }
                     }
-
-                    FILTER_ARTIST -> {
+                    if (spotifyArtists.isNotEmpty()) {
+                        item(key = "spotify_header_artists", contentType = "section_header") {
+                            OnlineSearchSectionHeader(
+                                summary = SearchSummary(title = stringResource(R.string.filter_artists), items = emptyList()),
+                            )
+                        }
                         items(
                             items = spotifyArtists.distinctBy { it.id },
-                            key = { "spotify_filtered_artist_${it.id}" },
+                            key = { "spotify_all_artist_${it.id}" },
                             contentType = { "spotify_search_artist" },
                         ) { artist ->
                             SpotifySearchArtistRow(
@@ -418,11 +329,15 @@ fun OnlineSearchResult(
                             )
                         }
                     }
-
-                    FILTER_COMMUNITY_PLAYLIST, FILTER_FEATURED_PLAYLIST -> {
+                    if (spotifyPlaylists.isNotEmpty()) {
+                        item(key = "spotify_header_playlists", contentType = "section_header") {
+                            OnlineSearchSectionHeader(
+                                summary = SearchSummary(title = stringResource(R.string.filter_playlists), items = emptyList()),
+                            )
+                        }
                         items(
                             items = spotifyPlaylists.distinctBy { it.id },
-                            key = { "spotify_filtered_playlist_${it.id}" },
+                            key = { "spotify_all_playlist_${it.id}" },
                             contentType = { "spotify_search_playlist" },
                         ) { playlist ->
                             SpotifySearchPlaylistRow(
@@ -434,42 +349,170 @@ fun OnlineSearchResult(
                         }
                     }
 
-                    else -> Unit
-                }
-
-                items(
-                    items = viewModel.sortedItems(itemsPage?.items.orEmpty().distinctBy { it.id }, searchSort),
-                    key = { "filtered_${it.id}" },
-                    contentType = { "search_result" },
-                    itemContent = ytItemContent,
-                )
-
-                if (itemsPage?.continuation != null) {
-                    item(key = "loading", contentType = "loading") {
-                        OnlineSearchLoadingBlock()
+                    if (!hasAnySpotifyResults && !isSpotifyLoading) {
+                        item(key = "empty_spotify_all", contentType = "empty") {
+                            OnlineSearchEmptyBlock()
+                        }
                     }
-                }
-
-                val hasFilteredSpotifyItems =
+                } else {
                     when (searchFilter) {
-                        FILTER_SONG -> spotifyTracks.isNotEmpty()
-                        FILTER_ALBUM -> spotifyAlbums.isNotEmpty()
-                        FILTER_ARTIST -> spotifyArtists.isNotEmpty()
-                        FILTER_COMMUNITY_PLAYLIST, FILTER_FEATURED_PLAYLIST -> spotifyPlaylists.isNotEmpty()
-                        else -> false
+                        FILTER_SONG -> {
+                            items(
+                                items = spotifyTracks.distinctBy { it.id },
+                                key = { "spotify_filtered_track_${it.id}" },
+                                contentType = { "spotify_search_track" },
+                            ) { track ->
+                                SpotifySearchTrackRow(
+                                    track = track,
+                                    isActive = mediaMetadata?.id == track.id,
+                                    isPlaying = isPlaying,
+                                    onClick = { onSpotifyTrackClick(track, spotifyTracks) },
+                                    onMenuClick = { onSpotifyTrackMenu(track, spotifyTracks) },
+                                    modifier = Modifier.animateItem(),
+                                )
+                            }
+                        }
+
+                        FILTER_ALBUM -> {
+                            items(
+                                items = spotifyAlbums.distinctBy { it.id },
+                                key = { "spotify_filtered_album_${it.id}" },
+                                contentType = { "spotify_search_album" },
+                            ) { album ->
+                                SpotifySearchAlbumRow(
+                                    album = album,
+                                    onClick = { navController.navigate("spotify_album/${album.id}") },
+                                    onMenuClick = { onSpotifyAlbumMenu(album) },
+                                    modifier = Modifier.animateItem(),
+                                )
+                            }
+                        }
+
+                        FILTER_ARTIST -> {
+                            items(
+                                items = spotifyArtists.distinctBy { it.id },
+                                key = { "spotify_filtered_artist_${it.id}" },
+                                contentType = { "spotify_search_artist" },
+                            ) { artist ->
+                                SpotifySearchArtistRow(
+                                    artist = artist,
+                                    onClick = { viewModel.resolveSpotifyArtist(artist.name) },
+                                    onMenuClick = { onSpotifyArtistMenu(artist) },
+                                    modifier = Modifier.animateItem(),
+                                )
+                            }
+                        }
+
+                        FILTER_COMMUNITY_PLAYLIST -> {
+                            items(
+                                items = spotifyPlaylists.distinctBy { it.id },
+                                key = { "spotify_filtered_playlist_${it.id}" },
+                                contentType = { "spotify_search_playlist" },
+                            ) { playlist ->
+                                SpotifySearchPlaylistRow(
+                                    playlist = playlist,
+                                    onClick = { navController.navigate("spotify_playlist/${playlist.id}") },
+                                    onMenuClick = { onSpotifyPlaylistMenu(playlist) },
+                                    modifier = Modifier.animateItem(),
+                                )
+                            }
+                        }
+
+                        else -> Unit
                     }
-                if (itemsPage?.items?.isEmpty() == true && !hasFilteredSpotifyItems && !isSpotifyLoading) {
-                    item(key = "empty_filtered", contentType = "empty") {
-                        OnlineSearchEmptyBlock()
+
+                    val hasFilteredSpotifyItems =
+                        when (searchFilter) {
+                            FILTER_SONG -> spotifyTracks.isNotEmpty()
+                            FILTER_ALBUM -> spotifyAlbums.isNotEmpty()
+                            FILTER_ARTIST -> spotifyArtists.isNotEmpty()
+                            FILTER_COMMUNITY_PLAYLIST -> spotifyPlaylists.isNotEmpty()
+                            else -> false
+                        }
+                    if (!hasFilteredSpotifyItems && !isSpotifyLoading) {
+                        item(key = "empty_spotify_filtered", contentType = "empty") {
+                            OnlineSearchEmptyBlock()
+                        }
                     }
                 }
-            }
 
-            if (searchFilter == null && allModeSections.isEmpty() && !hasAnySpotifyResults && (!isAllModeLoaded || isSpotifyLoading) || searchFilter != null && itemsPage == null && !isSpotifyLoading) {
-                item(key = "initial_loading", contentType = "loading") {
-                    ShimmerHost {
-                        repeat(8) {
-                            ListItemPlaceHolder()
+                if (isSpotifyLoading && !hasAnySpotifyResults) {
+                    item(key = "initial_loading_spotify", contentType = "loading") {
+                        ShimmerHost {
+                            repeat(8) {
+                                ListItemPlaceHolder()
+                            }
+                        }
+                    }
+                }
+            } else {
+                if (searchFilter == null) {
+                    allModeSections.forEachIndexed { index, summary ->
+                        if (index > 0) {
+                            item(key = "divider_$index", contentType = "divider") {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                                    thickness = 0.5.dp,
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                )
+                            }
+                        }
+
+                        item(
+                            key = "section_header_${summary.title}_$index",
+                            contentType = "section_header",
+                        ) {
+                            OnlineSearchSectionHeader(summary = summary)
+                        }
+
+                        itemsIndexed(
+                            items = viewModel.sortedItems(summary.items, searchSort),
+                            key = { itemIndex, item -> "${summary.title}/${item.id}/$itemIndex" },
+                            contentType = { _, _ -> "search_result" },
+                        ) { _, item ->
+                            ytItemContent(item)
+                        }
+
+                        item(
+                            key = "section_spacer_${summary.title}_$index",
+                            contentType = "section_spacer",
+                        ) {
+                            Spacer(Modifier.height(4.dp))
+                        }
+                    }
+
+                    if (allModeSections.isEmpty() && isAllModeLoaded) {
+                        item(key = "empty_all", contentType = "empty") {
+                            OnlineSearchEmptyBlock()
+                        }
+                    }
+                } else {
+                    items(
+                        items = viewModel.sortedItems(itemsPage?.items.orEmpty().distinctBy { it.id }, searchSort),
+                        key = { "filtered_${it.id}" },
+                        contentType = { "search_result" },
+                        itemContent = ytItemContent,
+                    )
+
+                    if (itemsPage?.continuation != null) {
+                        item(key = "loading", contentType = "loading") {
+                            OnlineSearchLoadingBlock()
+                        }
+                    }
+
+                    if (itemsPage?.items?.isEmpty() == true) {
+                        item(key = "empty_filtered", contentType = "empty") {
+                            OnlineSearchEmptyBlock()
+                        }
+                    }
+                }
+
+                if ((searchFilter == null && allModeSections.isEmpty() && !isAllModeLoaded) || (searchFilter != null && itemsPage == null)) {
+                    item(key = "initial_loading", contentType = "loading") {
+                        ShimmerHost {
+                            repeat(8) {
+                                ListItemPlaceHolder()
+                            }
                         }
                     }
                 }

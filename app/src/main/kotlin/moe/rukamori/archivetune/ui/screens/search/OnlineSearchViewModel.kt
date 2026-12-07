@@ -21,14 +21,22 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.aicontentfilter.FilterAiContentUseCase
 import moe.rukamori.archivetune.aicontentfilter.LoadAiContentFilterPolicyUseCase
 import moe.rukamori.archivetune.constants.HideExplicitKey
 import moe.rukamori.archivetune.constants.HideVideoKey
+import moe.rukamori.archivetune.constants.OnlineSearchEngine
+import moe.rukamori.archivetune.constants.OnlineSearchEngineKey
+import moe.rukamori.archivetune.extensions.toEnum
 import moe.rukamori.archivetune.innertube.YouTube
 import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_ALBUM
 import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_ARTIST
@@ -48,6 +56,7 @@ import moe.rukamori.archivetune.spotify.SpotifyPageTargets
 import moe.rukamori.archivetune.spotify.models.SpotifySearchResult
 import moe.rukamori.archivetune.ui.screens.search.OnlineSearchResultArgument
 import moe.rukamori.archivetune.ui.screens.search.decodeOnlineSearchQuery
+import moe.rukamori.archivetune.utils.PreferenceStore
 import moe.rukamori.archivetune.utils.dataStore
 import moe.rukamori.archivetune.utils.get
 import moe.rukamori.archivetune.utils.reportException
@@ -86,6 +95,20 @@ class OnlineSearchViewModel
         private val _openArtistEvents = MutableSharedFlow<String>(extraBufferCapacity = 1)
         val openArtistEvents: SharedFlow<String> = _openArtistEvents.asSharedFlow()
 
+        val searchEngine: StateFlow<OnlineSearchEngine> =
+            context.dataStore.data
+                .map { prefs ->
+                    resolveSearchEngine(prefs[OnlineSearchEngineKey].toEnum(OnlineSearchEngine.YOUTUBE_MUSIC))
+                }.distinctUntilChanged()
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.Eagerly,
+                    initialValue =
+                        resolveSearchEngine(
+                            PreferenceStore.get(OnlineSearchEngineKey).toEnum(OnlineSearchEngine.YOUTUBE_MUSIC),
+                        ),
+                )
+
         private val allModeFilters =
             listOf(
                 FILTER_SONG,
@@ -99,24 +122,52 @@ class OnlineSearchViewModel
         private val loadingFilters = mutableSetOf<String>()
 
         init {
-            viewModelScope.launch(Dispatchers.IO) {
-                loadSpotifySearchIfNeeded()
+            viewModelScope.launch {
+                searchEngine.collect { engine ->
+                    if (engine == OnlineSearchEngine.SPOTIFY) {
+                        if (filter.value == FILTER_VIDEO || filter.value == FILTER_FEATURED_PLAYLIST) {
+                            filter.value = null
+                        }
+                        launch(Dispatchers.IO) {
+                            loadSpotifySearchIfNeeded()
+                        }
+                    }
+                }
             }
             viewModelScope.launch {
-                filter.collect { selectedFilter ->
+                combine(searchEngine, filter) { engine, selectedFilter ->
+                    engine to selectedFilter
+                }.collect { (engine, selectedFilter) ->
+                    if (engine != OnlineSearchEngine.YOUTUBE_MUSIC) return@collect
                     if (selectedFilter == null) {
-                        viewModelScope.launch {
+                        launch {
                             loadSummaryIfNeeded()
                         }
                         allModeFilters.forEach { allModeFilter ->
-                            viewModelScope.launch {
+                            launch {
                                 loadFilterIfNeeded(allModeFilter)
                             }
                         }
                     } else {
-                        loadFilterIfNeeded(selectedFilter)
+                        launch {
+                            loadFilterIfNeeded(selectedFilter)
+                        }
                     }
                 }
+            }
+        }
+
+        private fun resolveSearchEngine(engine: OnlineSearchEngine): OnlineSearchEngine =
+            if (engine == OnlineSearchEngine.SPOTIFY && Spotify.isAuthenticated()) {
+                OnlineSearchEngine.SPOTIFY
+            } else {
+                OnlineSearchEngine.YOUTUBE_MUSIC
+            }
+
+        fun setSearchEngine(engine: OnlineSearchEngine) {
+            val target = resolveSearchEngine(engine)
+            PreferenceStore.launchEdit(context.dataStore) {
+                this[OnlineSearchEngineKey] = target.name
             }
         }
 
@@ -157,8 +208,16 @@ class OnlineSearchViewModel
 
         fun resolveSpotifyArtist(artistName: String) {
             viewModelScope.launch(Dispatchers.IO) {
+                val searchResult = YouTube.search(artistName, FILTER_ARTIST)
+                searchResult.onFailure { error ->
+                    Timber.tag("SpotifySync").w(
+                        error,
+                        "artist_resolve_failed error=%s",
+                        error::class.simpleName,
+                    )
+                }
                 val artistItems =
-                    YouTube.search(artistName, FILTER_ARTIST)
+                    searchResult
                         .getOrNull()
                         ?.items
                         ?.filterIsInstance<ArtistItem>()
@@ -168,6 +227,8 @@ class OnlineSearchViewModel
                         ?: artistItems.firstOrNull()
                 if (match != null) {
                     _openArtistEvents.emit(match.id)
+                } else {
+                    Timber.tag("SpotifySync").d("artist_resolve_no_match")
                 }
             }
         }
@@ -235,6 +296,7 @@ class OnlineSearchViewModel
         }
 
         fun loadMore() {
+            if (searchEngine.value != OnlineSearchEngine.YOUTUBE_MUSIC) return
             val filter = filter.value?.value
             viewModelScope.launch {
                 if (filter == null) return@launch

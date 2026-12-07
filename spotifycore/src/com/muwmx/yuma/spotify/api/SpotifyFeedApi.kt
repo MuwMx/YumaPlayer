@@ -36,7 +36,11 @@ import moe.rukamori.archivetune.spotify.net.SpotifySpclientTransport
 import moe.rukamori.archivetune.spotify.obj
 import moe.rukamori.archivetune.spotify.str
 import java.net.URLEncoder
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalTime
 import java.time.Year
+import java.time.format.TextStyle
 import java.util.Locale
 import java.util.UUID
 
@@ -330,6 +334,8 @@ object SpotifyFeedApi {
     private suspend fun homeViaSpclient(sectionItemsLimit: Int): SpotifyHomeFeed {
         val username = SpotifySpclientTransport.requireUsername()
         val itemLimit = sectionItemsLimit.coerceIn(1, 30)
+        val nowDate = LocalDate.now()
+        val nowTime = LocalTime.now()
 
         val (playlistsPage, artistUris, collectionUris, recentContexts) =
             coroutineScope {
@@ -364,9 +370,16 @@ object SpotifyFeedApi {
                 )
             }
 
-        val (madeForYouPlaylists, userPlaylists) = partitionHomePlaylists(playlistsPage.items, itemLimit)
+        val uniqueLibPlaylists = playlistsPage.items.distinctBy { it.id }
+        val madeForYouFromLib = uniqueLibPlaylists.filter(::isMadeForYouPlaylist)
+        val topMixFromLib = uniqueLibPlaylists.filter(::isTopMixPlaylist)
+        val bestOfFromLib = uniqueLibPlaylists.filter(::isBestOfArtistPlaylist)
+        val userPlaylists =
+            uniqueLibPlaylists
+                .filterNot { isMadeForYouPlaylist(it) || isTopMixPlaylist(it) || isBestOfArtistPlaylist(it) }
+                .take(itemLimit)
         val playlistsByUri =
-            playlistsPage.items.associateBy { pl ->
+            uniqueLibPlaylists.associateBy { pl ->
                 pl.uri?.let(SpotifySpclientMetadata::canonicalMusicUri) ?: "spotify:playlist:${pl.id}"
             }
 
@@ -435,6 +448,131 @@ object SpotifyFeedApi {
                 )
             }
 
+        val anchorArtists = topArtistsUris.mapNotNull { hydratedArtists[it] }
+        val (madeForYouPlaylists, topMixPlaylists, bestOfArtistsPlaylists, moreLikeGroups, contextualPlaylists) =
+            coroutineScope {
+                val mfyDef =
+                    async {
+                        val hasDiscover = madeForYouFromLib.any { it.name.contains("discover weekly", ignoreCase = true) }
+                        val dailyCount = madeForYouFromLib.count { it.name.contains("daily mix", ignoreCase = true) }
+                        if (hasDiscover && dailyCount >= 3) {
+                            madeForYouFromLib.take(itemLimit)
+                        } else {
+                            val fallbackQueries =
+                                buildList {
+                                    if (!hasDiscover) add("Discover Weekly")
+                                    if (dailyCount < 3) add("Daily Mix")
+                                }
+                            val searched =
+                                fallbackQueries
+                                    .map { q -> async { searchOfficialPlaylists(q, limit = 6) } }
+                                    .awaitAll()
+                                    .flatten()
+                                    .filter(::isMadeForYouPlaylist)
+                            (madeForYouFromLib + searched).distinctBy { it.id }.take(itemLimit)
+                        }
+                    }
+                val topMixDef =
+                    async {
+                        if (topMixFromLib.size >= 4) {
+                            topMixFromLib.take(itemLimit)
+                        } else {
+                            val searched =
+                                listOf("Chill Mix", "Mood Mix", "2010s Mix")
+                                    .map { q -> async { searchOfficialPlaylists(q, limit = 4) } }
+                                    .awaitAll()
+                                    .flatten()
+                                    .filter(::isTopMixPlaylist)
+                            (topMixFromLib + searched).distinctBy { it.id }.take(itemLimit)
+                        }
+                    }
+                val bestOfDef =
+                    async {
+                        val targetArtists = anchorArtists.take(6)
+                        val missingArtists =
+                            targetArtists.filter { artist ->
+                                bestOfFromLib.none { pl ->
+                                    pl.name.contains(artist.name, ignoreCase = true)
+                                }
+                            }
+                        val searched =
+                            missingArtists
+                                .map { artist ->
+                                    async {
+                                        searchOfficialPlaylists("This Is ${artist.name}", limit = 3)
+                                            .firstOrNull { isBestOfArtistPlaylist(it) && it.name.contains(artist.name, ignoreCase = true) }
+                                    }
+                                }.awaitAll()
+                                .filterNotNull()
+                        (bestOfFromLib + searched).distinctBy { it.id }.take(itemLimit)
+                    }
+                val moreLikeDef =
+                    async {
+                        anchorArtists
+                            .take(3)
+                            .map { artist ->
+                                async {
+                                    val artistUri = artist.uri ?: "spotify:artist:${artist.id}"
+                                    val radioDef =
+                                        async {
+                                            val inspiredUri =
+                                                runCatching { fetchInspiredMixPlaylistUri(artistUri) }.getOrNull()
+                                            val inspiredPl =
+                                                inspiredUri?.let { uri ->
+                                                    runCatching { SpotifyPlaylistQueryApi.playlist(uri.substringAfterLast(':')).getOrNull() }.getOrNull()
+                                                }
+                                            inspiredPl ?: searchOfficialPlaylists("${artist.name} Radio", limit = 2).firstOrNull()
+                                        }
+                                    val curatedDef =
+                                        async { searchOfficialPlaylists("${artist.name} Mix", limit = 3) }
+                                    val relatedDef =
+                                        async {
+                                            runCatching { SpotifyArtistApi.artistRelatedArtists(artist.id).getOrNull() }
+                                                .getOrNull()
+                                                .orEmpty()
+                                                .take(4)
+                                        }
+                                    val playlists =
+                                        (listOfNotNull(radioDef.await()) + curatedDef.await())
+                                            .distinctBy { it.id }
+                                            .take(4)
+                                    ArtistMoreLikeGroup(
+                                        anchorArtist = artist,
+                                        playlists = playlists,
+                                        relatedArtists = relatedDef.await(),
+                                    )
+                                }
+                            }.awaitAll()
+                            .filter { it.playlists.isNotEmpty() || it.relatedArtists.isNotEmpty() }
+                    }
+                val contextualDef =
+                    async {
+                        val keywords = contextualDayTimeKeywords(nowTime.hour)
+                        val fromLib =
+                            uniqueLibPlaylists.filter { pl ->
+                                val lower = pl.name.lowercase(Locale.ROOT)
+                                keywords.any { lower.contains(it) }
+                            }
+                        if (fromLib.size >= 4) {
+                            fromLib.take(itemLimit)
+                        } else {
+                            val searched =
+                                contextualDayTimeQueries(nowTime.hour)
+                                    .map { q -> async { searchOfficialPlaylists(q, limit = 4) } }
+                                    .awaitAll()
+                                    .flatten()
+                            (fromLib + searched).distinctBy { it.id }.take(itemLimit)
+                        }
+                    }
+                HomeEnrichedShelves(
+                    madeForYou = mfyDef.await(),
+                    topMixes = topMixDef.await(),
+                    bestOfArtists = bestOfDef.await(),
+                    moreLikeGroups = moreLikeDef.await(),
+                    contextual = contextualDef.await(),
+                )
+            }
+
         val allKnownPlaylists =
             buildMap {
                 putAll(playlistsByUri)
@@ -454,8 +592,32 @@ object SpotifyFeedApi {
             stationPlaylists = stationPlaylists,
             savedAlbumUris = savedAlbumUris,
             topArtistsUris = topArtistsUris,
+            topMixPlaylists = topMixPlaylists,
+            bestOfArtistsPlaylists = bestOfArtistsPlaylists,
+            moreLikeGroups = moreLikeGroups,
+            contextualPlaylists = contextualPlaylists,
+            dayOfWeek = nowDate.dayOfWeek.value,
+            hourOfDay = nowTime.hour,
         )
     }
+
+    private suspend fun searchOfficialPlaylists(
+        query: String,
+        limit: Int,
+    ): List<SpotifyPlaylist> =
+        runCatching {
+            SpotifySearchApi
+                .search(query = query, types = listOf("playlist"), limit = limit)
+                .getOrNull()
+                ?.playlists
+                ?.items
+                .orEmpty()
+                .filter(::isSpotifyOwnedPlaylist)
+        }.getOrElse { e ->
+            if (e is CancellationException) throw e
+            if ((e as? SpotifyException)?.statusCode == 401) throw e
+            emptyList()
+        }
 
     internal fun assembleSpclientHomeFeed(
         recentTargetContexts: List<RecentlyPlayedContext>,
@@ -467,23 +629,51 @@ object SpotifyFeedApi {
         stationPlaylists: List<SpotifyPlaylist>,
         savedAlbumUris: List<String>,
         topArtistsUris: List<String>,
+        topMixPlaylists: List<SpotifyPlaylist> = emptyList(),
+        bestOfArtistsPlaylists: List<SpotifyPlaylist> = emptyList(),
+        moreLikeGroups: List<ArtistMoreLikeGroup> = emptyList(),
+        contextualPlaylists: List<SpotifyPlaylist> = emptyList(),
+        dayOfWeek: Int = LocalDate.now().dayOfWeek.value,
+        hourOfDay: Int = LocalTime.now().hour,
     ): SpotifyHomeFeed {
+        val seenUris = HashSet<String>()
+        val seenTitleKeys = HashSet<String>()
+
+        fun dedupeItems(items: List<SpotifyHomeFeedItem>): List<SpotifyHomeFeedItem> =
+            items.filter { item ->
+                val canonicalUri = SpotifySpclientMetadata.canonicalMusicUri(item.uri) ?: item.uri
+                val titleKey = itemTitleKey(item)
+                val uriAdded = seenUris.add(canonicalUri)
+                val titleAdded = titleKey == null || seenTitleKeys.add(titleKey)
+                if (uriAdded && titleAdded) {
+                    true
+                } else {
+                    if (uriAdded) seenUris.remove(canonicalUri)
+                    if (titleAdded && titleKey != null) seenTitleKeys.remove(titleKey)
+                    false
+                }
+            }
+
         val madeForYouItems = madeForYouPlaylists.map(::toHomePlaylistItem)
+        val topMixItems = topMixPlaylists.map(::toHomePlaylistItem)
+        val contextualItems = contextualPlaylists.map(::toHomePlaylistItem)
+        val bestOfItems = bestOfArtistsPlaylists.map(::toHomePlaylistItem)
         val userPlaylistItems = userPlaylists.map(::toHomePlaylistItem)
         val stationItems = stationPlaylists.map(::toHomePlaylistItem)
         val albumItems = savedAlbumUris.mapNotNull { uri -> hydratedAlbums[uri]?.toHomeAlbumItem(uri) }
         val artistItems = topArtistsUris.mapNotNull { uri -> hydratedArtists[uri]?.toHomeArtistItem(uri) }
 
         val hydratedRecentItems =
-            recentTargetContexts.mapNotNull { ctx ->
-                when {
-                    ctx.uri.startsWith("spotify:playlist:") -> allKnownPlaylists[ctx.uri]?.let(::toHomePlaylistItem)
-                    ctx.uri.startsWith("spotify:album:") -> hydratedAlbums[ctx.uri]?.toHomeAlbumItem(ctx.uri)
-                    ctx.uri.startsWith("spotify:artist:") -> hydratedArtists[ctx.uri]?.toHomeArtistItem(ctx.uri)
-                    else -> null
-                }
-            }
-        val recentItems =
+            recentTargetContexts
+                .mapNotNull { ctx ->
+                    when {
+                        ctx.uri.startsWith("spotify:playlist:") -> allKnownPlaylists[ctx.uri]?.let(::toHomePlaylistItem)
+                        ctx.uri.startsWith("spotify:album:") -> hydratedAlbums[ctx.uri]?.toHomeAlbumItem(ctx.uri)
+                        ctx.uri.startsWith("spotify:artist:") -> hydratedArtists[ctx.uri]?.toHomeArtistItem(ctx.uri)
+                        else -> null
+                    }
+                }.take(8)
+        val rawRecentItems =
             if (hydratedRecentItems.isNotEmpty()) {
                 hydratedRecentItems
             } else {
@@ -492,72 +682,94 @@ object SpotifyFeedApi {
 
         val sections =
             buildList {
-                if (recentItems.isNotEmpty()) {
+                fun addSection(
+                    sectionUri: String,
+                    title: String?,
+                    typename: String,
+                    candidates: List<SpotifyHomeFeedItem>,
+                    cap: Int? = null,
+                ) {
+                    val deduped = dedupeItems(candidates).let { if (cap != null) it.take(cap) else it }
+                    if (deduped.isEmpty()) return
                     add(
                         SpotifyHomeFeedSection(
-                            sectionUri = "spotify:section:recent",
-                            title = null,
-                            typename = "HomeShortsSectionData",
-                            totalCount = recentItems.size,
-                            items = recentItems,
+                            sectionUri = sectionUri,
+                            title = title,
+                            typename = typename,
+                            totalCount = deduped.size,
+                            items = deduped,
                         ),
                     )
                 }
-                if (madeForYouItems.isNotEmpty()) {
-                    add(
-                        SpotifyHomeFeedSection(
-                            sectionUri = "spotify:section:made_for_you",
-                            title = "Made For You",
-                            typename = "HomeGenericSectionData",
-                            totalCount = madeForYouItems.size,
-                            items = madeForYouItems,
-                        ),
+
+                addSection(
+                    sectionUri = "spotify:section:recent",
+                    title = null,
+                    typename = "HomeShortsSectionData",
+                    candidates = rawRecentItems,
+                    cap = 8,
+                )
+                addSection(
+                    sectionUri = "spotify:section:made_for_you",
+                    title = "Made For You",
+                    typename = "HomeGenericSectionData",
+                    candidates = madeForYouItems,
+                )
+                addSection(
+                    sectionUri = "spotify:section:top_mixes",
+                    title = "Your Top Mixes",
+                    typename = "HomeGenericSectionData",
+                    candidates = topMixItems,
+                )
+                addSection(
+                    sectionUri = "spotify:section:contextual_day_time",
+                    title = contextualDayTimeTitle(dayOfWeek, hourOfDay),
+                    typename = "HomeGenericSectionData",
+                    candidates = contextualItems,
+                )
+                addSection(
+                    sectionUri = "spotify:section:best_of_artists",
+                    title = "Best of Artists",
+                    typename = "HomeGenericSectionData",
+                    candidates = bestOfItems,
+                )
+                moreLikeGroups.take(3).forEach { group ->
+                    val mixed =
+                        group.playlists.map(::toHomePlaylistItem) +
+                            group.relatedArtists.map { artist ->
+                                artist.toHomeArtistItem(artist.uri ?: "spotify:artist:${artist.id}")
+                            }
+                    addSection(
+                        sectionUri = "spotify:section:more_like_${group.anchorArtist.id}",
+                        title = "More Like ${group.anchorArtist.name}",
+                        typename = "HomeGenericSectionData",
+                        candidates = mixed,
                     )
                 }
-                if (stationItems.isNotEmpty()) {
-                    add(
-                        SpotifyHomeFeedSection(
-                            sectionUri = "spotify:section:stations",
-                            title = "Recommended Stations",
-                            typename = "HomeGenericSectionData",
-                            totalCount = stationItems.size,
-                            items = stationItems,
-                        ),
-                    )
-                }
-                if (userPlaylistItems.isNotEmpty()) {
-                    add(
-                        SpotifyHomeFeedSection(
-                            sectionUri = "spotify:section:playlists",
-                            title = "Your Playlists",
-                            typename = "HomeGenericSectionData",
-                            totalCount = userPlaylistItems.size,
-                            items = userPlaylistItems,
-                        ),
-                    )
-                }
-                if (artistItems.isNotEmpty()) {
-                    add(
-                        SpotifyHomeFeedSection(
-                            sectionUri = "spotify:section:artists",
-                            title = "Your Artists",
-                            typename = "HomeGenericSectionData",
-                            totalCount = artistItems.size,
-                            items = artistItems,
-                        ),
-                    )
-                }
-                if (albumItems.isNotEmpty()) {
-                    add(
-                        SpotifyHomeFeedSection(
-                            sectionUri = "spotify:section:albums",
-                            title = "Saved Albums",
-                            typename = "HomeGenericSectionData",
-                            totalCount = albumItems.size,
-                            items = albumItems,
-                        ),
-                    )
-                }
+                addSection(
+                    sectionUri = "spotify:section:stations",
+                    title = "Recommended Stations",
+                    typename = "HomeGenericSectionData",
+                    candidates = stationItems,
+                )
+                addSection(
+                    sectionUri = "spotify:section:playlists",
+                    title = "Your Playlists",
+                    typename = "HomeGenericSectionData",
+                    candidates = userPlaylistItems,
+                )
+                addSection(
+                    sectionUri = "spotify:section:artists",
+                    title = "Your Favorite Artists",
+                    typename = "HomeGenericSectionData",
+                    candidates = artistItems,
+                )
+                addSection(
+                    sectionUri = "spotify:section:albums",
+                    title = "Saved Albums",
+                    typename = "HomeGenericSectionData",
+                    candidates = albumItems,
+                )
             }
 
         return SpotifyHomeFeed(
@@ -586,11 +798,57 @@ object SpotifyFeedApi {
         }
     }
 
+    private fun isSpotifyOwnedPlaylist(playlist: SpotifyPlaylist): Boolean =
+        playlist.owner?.id.equals("spotify", ignoreCase = true) ||
+            playlist.owner?.displayName.equals("Spotify", ignoreCase = true)
+
     internal fun isMadeForYouPlaylist(playlist: SpotifyPlaylist): Boolean {
-        if (!playlist.owner?.id.equals("spotify", ignoreCase = true)) return false
+        if (!isSpotifyOwnedPlaylist(playlist)) return false
         val normalized = playlist.name.trim().lowercase(Locale.ROOT)
-        return MADE_FOR_YOU_PATTERNS.any { normalized.contains(it) } || normalized.endsWith(" mix")
+        return MADE_FOR_YOU_PATTERNS.any { normalized.contains(it) }
     }
+
+    internal fun isTopMixPlaylist(playlist: SpotifyPlaylist): Boolean {
+        if (!isSpotifyOwnedPlaylist(playlist)) return false
+        if (isMadeForYouPlaylist(playlist) || isBestOfArtistPlaylist(playlist)) return false
+        val normalized = playlist.name.trim().lowercase(Locale.ROOT)
+        return normalized.endsWith(" mix") || normalized.contains(" mix ")
+    }
+
+    internal fun isBestOfArtistPlaylist(playlist: SpotifyPlaylist): Boolean {
+        if (!isSpotifyOwnedPlaylist(playlist)) return false
+        val normalized = playlist.name.trim().lowercase(Locale.ROOT)
+        return normalized.startsWith("this is ")
+    }
+
+    internal fun contextualDayTimeTitle(
+        dayOfWeek: Int,
+        hourOfDay: Int,
+    ): String {
+        val safeDay = ((dayOfWeek - 1).mod(7)) + 1
+        val weekday = DayOfWeek.of(safeDay).getDisplayName(TextStyle.FULL, Locale.ENGLISH)
+        val period =
+            when (hourOfDay.mod(24)) {
+                in 5..11 -> "morning"
+                in 12..17 -> "afternoon"
+                else -> "evening"
+            }
+        return "Soundtrack your $weekday $period"
+    }
+
+    private fun contextualDayTimeKeywords(hourOfDay: Int): List<String> =
+        when (hourOfDay.mod(24)) {
+            in 5..11 -> listOf("morning", "coffee", "wake up", "acoustic", "happy", "sunrise")
+            in 12..17 -> listOf("afternoon", "focus", "energy", "work", "upbeat", "pop")
+            else -> listOf("evening", "late night", "night", "lofi", "lo-fi", "relax", "chill", "sleep")
+        }
+
+    private fun contextualDayTimeQueries(hourOfDay: Int): List<String> =
+        when (hourOfDay.mod(24)) {
+            in 5..11 -> listOf("morning mix", "coffee chill", "wake up happy")
+            in 12..17 -> listOf("afternoon mix", "focus mix", "upbeat energy")
+            else -> listOf("evening chill", "late night vibes", "lofi relax")
+        }
 
     internal fun partitionHomePlaylists(
         playlists: List<SpotifyPlaylist>,
@@ -599,6 +857,24 @@ object SpotifyFeedApi {
         val unique = playlists.distinctBy { it.id }
         val (madeForYou, userOwned) = unique.partition(::isMadeForYouPlaylist)
         return madeForYou.take(limit) to userOwned.take(limit)
+    }
+
+    private fun itemTitleKey(item: SpotifyHomeFeedItem): String? {
+        val rawTitle =
+            when (item) {
+                is SpotifyHomeFeedItem.Playlist -> item.name
+                is SpotifyHomeFeedItem.Album -> item.name
+                is SpotifyHomeFeedItem.Artist -> item.name
+            }
+        val norm = normalizeDedupeKey(rawTitle)
+        if (norm.isEmpty()) return null
+        val kind =
+            when (item) {
+                is SpotifyHomeFeedItem.Playlist -> "playlist"
+                is SpotifyHomeFeedItem.Album -> "album"
+                is SpotifyHomeFeedItem.Artist -> "artist"
+            }
+        return "$kind:$norm"
     }
 
     internal fun deduplicateStationUris(uris: List<String?>): List<String> =
@@ -675,6 +951,20 @@ object SpotifyFeedApi {
         val albums: Map<String, SpotifyAlbum>,
         val extraPlaylists: List<SpotifyPlaylist>,
         val stations: List<SpotifyPlaylist>,
+    )
+
+    internal data class ArtistMoreLikeGroup(
+        val anchorArtist: SpotifyArtist,
+        val playlists: List<SpotifyPlaylist> = emptyList(),
+        val relatedArtists: List<SpotifyArtist> = emptyList(),
+    )
+
+    private data class HomeEnrichedShelves(
+        val madeForYou: List<SpotifyPlaylist>,
+        val topMixes: List<SpotifyPlaylist>,
+        val bestOfArtists: List<SpotifyPlaylist>,
+        val moreLikeGroups: List<ArtistMoreLikeGroup>,
+        val contextual: List<SpotifyPlaylist>,
     )
 
     internal suspend fun fetchInspiredMixPlaylistUri(seedUri: String): String? {

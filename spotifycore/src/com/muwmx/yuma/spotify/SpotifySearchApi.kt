@@ -90,14 +90,13 @@ object SpotifySearchApi {
             val uri = entity.text(1) ?: return@forEach
             if (!seenUris.add(uri)) return@forEach
             val title = entity.text(2)?.takeIf(String::isNotBlank) ?: return@forEach
-            val imageUrl = SpotifySpclientMetadata.spotifyArtwork(entity.text(3))
-            val images = listOfNotNull(imageUrl?.let { SpotifyImage(url = it) })
             val id = uri.substringAfterLast(':')
 
             when {
                 uri.startsWith("spotify:track:") -> {
                     val trackProto = entity.message(5)
                     if (trackProto?.number(14) in 3..4) return@forEach
+                    val images = searchImages(entity, trackProto, trackProto?.message(5))
                     val trackArtists =
                         trackProto
                             ?.messages(4)
@@ -117,9 +116,10 @@ object SpotifySearchApi {
                 }
 
                 uri.startsWith("spotify:album:") -> {
+                    val albumProto = entity.message(6)
+                    val images = searchImages(entity, albumProto)
                     val albumArtists =
-                        entity
-                            .message(6)
+                        albumProto
                             ?.texts(1)
                             ?.filter(String::isNotBlank)
                             ?.map { SpotifySimpleArtist(name = it) }
@@ -135,6 +135,8 @@ object SpotifySearchApi {
                 }
 
                 uri.startsWith("spotify:artist:") -> {
+                    val artistProto = entity.message(8) ?: entity.message(4)
+                    val images = searchImages(entity, artistProto)
                     artists +=
                         SpotifyArtist(
                             id = id,
@@ -145,7 +147,9 @@ object SpotifySearchApi {
                 }
 
                 uri.startsWith("spotify:playlist:") -> {
-                    val ownerName = entity.message(7)?.text(5)?.takeIf(String::isNotBlank)
+                    val playlistProto = entity.message(7)
+                    val images = searchImages(entity, playlistProto)
+                    val ownerName = playlistProto?.text(5)?.takeIf(String::isNotBlank)
                     playlists +=
                         SpotifyPlaylist(
                             id = id,
@@ -185,5 +189,63 @@ object SpotifySearchApi {
                     null
                 },
         )
+    }
+
+    private fun searchImages(
+        entity: SpotifyProto,
+        vararg fallbackMessages: SpotifyProto?,
+    ): List<SpotifyImage> =
+        listOfNotNull(resolveSearchArtworkUrl(entity, *fallbackMessages)?.let { SpotifyImage(url = it) })
+
+    internal fun resolveSearchArtworkUrl(
+        entity: SpotifyProto,
+        vararg fallbackMessages: SpotifyProto?,
+    ): String? {
+        SpotifySpclientMetadata.spotifyArtwork(entity.text(3))?.let { return it }
+        entity.texts(3).firstNotNullOfOrNull(SpotifySpclientMetadata::spotifyArtwork)?.let { return it }
+
+        val candidates = buildList {
+            add(entity)
+            fallbackMessages.filterNotNull().forEach(::add)
+        }
+        for (candidate in candidates) {
+            extractArtworkFromProto(candidate, depth = 0)?.let { return it }
+        }
+        return null
+    }
+
+    private fun extractArtworkFromProto(
+        proto: SpotifyProto,
+        depth: Int,
+    ): String? {
+        val textFields = intArrayOf(3, 2, 1, 4, 5, 8, 9, 10, 11, 13)
+        for (field in textFields) {
+            for (raw in proto.texts(field)) {
+                SpotifySpclientMetadata.spotifyArtwork(raw)?.let { return it }
+            }
+        }
+
+        for (field in intArrayOf(1, 3)) {
+            val rawBytes = proto.bytes(field)
+            if (rawBytes != null && rawBytes.size == 20) {
+                val hex = rawBytes.joinToString("") { "%02x".format(it.toInt() and 0xFF) }
+                SpotifySpclientMetadata.spotifyArtwork("https://i.scdn.co/image/$hex")?.let { return it }
+            }
+        }
+
+        if (depth >= 2) return null
+
+        val nestedFields = intArrayOf(17, 13, 9, 11, 3, 4, 5, 6, 7, 8, 2, 1)
+        for (field in nestedFields) {
+            val nested =
+                runCatching { proto.messages(field) }
+                    .getOrNull()
+                    .orEmpty()
+                    .sortedByDescending { it.sint32(3) ?: it.number(3) ?: 0 }
+            for (child in nested) {
+                extractArtworkFromProto(child, depth + 1)?.let { return it }
+            }
+        }
+        return null
     }
 }

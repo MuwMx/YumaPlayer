@@ -747,6 +747,7 @@ val PlayerVolumeKey = floatPreferencesKey("playerVolume")
 val RepeatModeKey = intPreferencesKey("repeatMode")
 
 val SearchSourceKey = stringPreferencesKey("searchSource")
+val OnlineSearchEngineKey = stringPreferencesKey("onlineSearchEngine")
 val SwipeThumbnailKey = booleanPreferencesKey("swipeThumbnail")
 val SwipeSensitivityKey = floatPreferencesKey("swipeSensitivity")
 
@@ -759,6 +760,18 @@ enum class SearchSource {
         when (this) {
             LOCAL -> ONLINE
             ONLINE -> LOCAL
+        }
+}
+
+enum class OnlineSearchEngine {
+    YOUTUBE_MUSIC,
+    SPOTIFY,
+    ;
+
+    fun toggle() =
+        when (this) {
+            YOUTUBE_MUSIC -> SPOTIFY
+            SPOTIFY -> YOUTUBE_MUSIC
         }
 }
 

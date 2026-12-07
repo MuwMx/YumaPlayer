@@ -7,7 +7,9 @@
 package moe.rukamori.archivetune.ui.screens.search
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.add
@@ -30,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.AppBarHeight
+import moe.rukamori.archivetune.constants.OnlineSearchEngine
 import moe.rukamori.archivetune.innertube.SearchFilter
 import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_ALBUM
 import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_ARTIST
@@ -44,6 +47,9 @@ fun SearchFilterHeader(
     searchFilter: SearchFilter?,
     onFilterChange: (SearchFilter?) -> Unit,
     modifier: Modifier = Modifier,
+    searchEngine: OnlineSearchEngine = OnlineSearchEngine.YOUTUBE_MUSIC,
+    isSpotifyAuthenticated: Boolean = false,
+    onSearchEngineChange: (OnlineSearchEngine) -> Unit = {},
 ) {
     Surface(
         color = Color.Transparent,
@@ -54,15 +60,26 @@ fun SearchFilterHeader(
                 .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top).add(WindowInsets(top = AppBarHeight)))
                 .fillMaxWidth(),
     ) {
-        val chips = listOf(
-            null to stringResource(R.string.filter_all),
-            FILTER_SONG to stringResource(R.string.filter_songs),
-            FILTER_VIDEO to stringResource(R.string.filter_videos),
-            FILTER_ALBUM to stringResource(R.string.filter_albums),
-            FILTER_ARTIST to stringResource(R.string.filter_artists),
-            FILTER_COMMUNITY_PLAYLIST to stringResource(R.string.filter_community_playlists),
-            FILTER_FEATURED_PLAYLIST to stringResource(R.string.filter_featured_playlists),
-        )
+        val chips =
+            if (searchEngine == OnlineSearchEngine.SPOTIFY) {
+                listOf(
+                    null to stringResource(R.string.filter_all),
+                    FILTER_SONG to stringResource(R.string.filter_songs),
+                    FILTER_ALBUM to stringResource(R.string.filter_albums),
+                    FILTER_ARTIST to stringResource(R.string.filter_artists),
+                    FILTER_COMMUNITY_PLAYLIST to stringResource(R.string.filter_playlists),
+                )
+            } else {
+                listOf(
+                    null to stringResource(R.string.filter_all),
+                    FILTER_SONG to stringResource(R.string.filter_songs),
+                    FILTER_VIDEO to stringResource(R.string.filter_videos),
+                    FILTER_ALBUM to stringResource(R.string.filter_albums),
+                    FILTER_ARTIST to stringResource(R.string.filter_artists),
+                    FILTER_COMMUNITY_PLAYLIST to stringResource(R.string.filter_community_playlists),
+                    FILTER_FEATURED_PLAYLIST to stringResource(R.string.filter_featured_playlists),
+                )
+            }
         val icons = mapOf(
             null to R.drawable.ic_search,
             FILTER_SONG to R.drawable.music_note,
@@ -72,33 +89,71 @@ fun SearchFilterHeader(
             FILTER_COMMUNITY_PLAYLIST to R.drawable.queue_music,
             FILTER_FEATURED_PLAYLIST to R.drawable.playlist_play,
         )
-        LazyRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            items(
-                items = chips,
-                key = { it.first?.value ?: "all" },
-            ) { (filter, label) ->
-                val iconRes = icons[filter]
-                YumaChip(
-                    label = label,
-                    selected = searchFilter == filter,
-                    onClick = { onFilterChange(filter) },
-                    leadingIcon = iconRes?.let { res ->
-                        {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            if (isSpotifyAuthenticated) {
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    YumaChip(
+                        label = stringResource(R.string.home_provider_youtube_music),
+                        selected = searchEngine == OnlineSearchEngine.YOUTUBE_MUSIC,
+                        onClick = { onSearchEngineChange(OnlineSearchEngine.YOUTUBE_MUSIC) },
+                        leadingIcon = {
                             Icon(
-                                painter = painterResource(res),
+                                painter = painterResource(R.drawable.language),
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                             )
-                        }
-                    },
-                )
+                        },
+                    )
+                    YumaChip(
+                        label = stringResource(R.string.spotify_integration),
+                        selected = searchEngine == OnlineSearchEngine.SPOTIFY,
+                        onClick = { onSearchEngineChange(OnlineSearchEngine.SPOTIFY) },
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(R.drawable.music_note),
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        },
+                    )
+                }
+            }
+            LazyRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                items(
+                    items = chips,
+                    key = { it.first?.value ?: "all" },
+                ) { (filter, label) ->
+                    val iconRes = icons[filter]
+                    YumaChip(
+                        label = label,
+                        selected = searchFilter == filter,
+                        onClick = { onFilterChange(filter) },
+                        leadingIcon = iconRes?.let { res ->
+                            {
+                                Icon(
+                                    painter = painterResource(res),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        },
+                    )
+                }
             }
         }
     }

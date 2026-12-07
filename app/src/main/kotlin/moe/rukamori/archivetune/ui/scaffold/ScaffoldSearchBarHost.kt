@@ -16,16 +16,20 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
@@ -33,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAny
@@ -40,13 +45,19 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import dev.chrisbanes.haze.HazeState
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.constants.OnlineSearchEngine
+import moe.rukamori.archivetune.constants.OnlineSearchEngineKey
 import moe.rukamori.archivetune.constants.SearchSource
+import moe.rukamori.archivetune.constants.SpotifyConnectedKey
+import moe.rukamori.archivetune.spotify.Spotify
 import moe.rukamori.archivetune.ui.component.IconButton
 import moe.rukamori.archivetune.ui.component.TopSearch
 import moe.rukamori.archivetune.ui.screens.Screens
 import moe.rukamori.archivetune.ui.screens.search.OnlineSearchResultRoutePrefix
 import moe.rukamori.archivetune.ui.screens.search.OnlineSearchSortMenu
 import moe.rukamori.archivetune.ui.utils.backToMain
+import moe.rukamori.archivetune.utils.rememberEnumPreference
+import moe.rukamori.archivetune.utils.rememberPreference
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,6 +76,15 @@ fun ScaffoldSearchBarHost(
     val voiceSearchLauncher = rememberVoiceSearchLauncher(searchState)
     val (onlineSearchViewModel, onlineSearchSortState) = rememberOnlineSearchSort(navBackStackEntry)
     val onlineSearchSort by onlineSearchSortState
+    val spotifyConnected by rememberPreference(SpotifyConnectedKey, false)
+    val isSpotifyAuthenticated = spotifyConnected && Spotify.isAuthenticated()
+    var onlineSearchEngine by rememberEnumPreference(OnlineSearchEngineKey, OnlineSearchEngine.YOUTUBE_MUSIC)
+    val effectiveSearchEngine =
+        if (isSpotifyAuthenticated && onlineSearchEngine == OnlineSearchEngine.SPOTIFY) {
+            OnlineSearchEngine.SPOTIFY
+        } else {
+            OnlineSearchEngine.YOUTUBE_MUSIC
+        }
     val currentRoute = navBackStackEntry?.destination?.route
 
     AnimatedVisibility(
@@ -85,7 +105,13 @@ fun ScaffoldSearchBarHost(
                     text = stringResource(
                         when (searchState.searchSource) {
                             SearchSource.LOCAL -> R.string.search_library
-                            SearchSource.ONLINE -> R.string.search_yt_music
+                            SearchSource.ONLINE -> {
+                                if (effectiveSearchEngine == OnlineSearchEngine.SPOTIFY) {
+                                    R.string.search_spotify
+                                } else {
+                                    R.string.search_yt_music
+                                }
+                            }
                         },
                     ),
                 )
@@ -150,6 +176,38 @@ fun ScaffoldSearchBarHost(
                                     Icon(painterResource(R.drawable.mic), stringResource(R.string.voice_search))
                                 }
                             }
+                            if (searchState.searchSource == SearchSource.ONLINE && isSpotifyAuthenticated) {
+                                Surface(
+                                    onClick = { onlineSearchEngine = effectiveSearchEngine.toggle() },
+                                    shape = CircleShape,
+                                    color =
+                                        if (effectiveSearchEngine == OnlineSearchEngine.SPOTIFY) {
+                                            MaterialTheme.colorScheme.primaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.secondaryContainer
+                                        },
+                                    contentColor =
+                                        if (effectiveSearchEngine == OnlineSearchEngine.SPOTIFY) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSecondaryContainer
+                                        },
+                                    modifier = Modifier.padding(end = 4.dp),
+                                ) {
+                                    Text(
+                                        text = stringResource(
+                                            if (effectiveSearchEngine == OnlineSearchEngine.SPOTIFY) {
+                                                R.string.spotify_integration
+                                            } else {
+                                                R.string.home_provider_youtube_music
+                                            },
+                                        ),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    )
+                                }
+                            }
                             IconButton(
                                 onClick = {
                                     searchState.onSearchSourceChange(
@@ -167,7 +225,7 @@ fun ScaffoldSearchBarHost(
                                     null,
                                 )
                             }
-                        } else if (onlineSearchViewModel != null) {
+                        } else if (onlineSearchViewModel != null && effectiveSearchEngine == OnlineSearchEngine.YOUTUBE_MUSIC) {
                             OnlineSearchSortMenu(selectedSort = onlineSearchSort, onSortSelected = onlineSearchViewModel::updateSort)
                         }
                     }
