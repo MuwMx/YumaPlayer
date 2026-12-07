@@ -97,6 +97,22 @@ object SpotifyGqlExecutor {
         }
     }
 
+    private val BEARER_REGEX = Regex("(?i)\\bBearer\\s+[A-Za-z0-9._\\-+/=]+")
+    private val TOKEN_KV_REGEX =
+        Regex("(?i)\\b(client[-_]?token|access[-_]?token|refresh[-_]?token|authorization|sp_dc|sp_key)\\s*[:=]\\s*(?!Bearer\\b)[^\\s,;\"']+")
+    private val LONG_TOKEN_REGEX = Regex("\\b[A-Za-z0-9_\\-]{32,}\\b")
+    private val JWT_REGEX = Regex("\\beyJ[A-Za-z0-9_\\-]+\\.[A-Za-z0-9_\\-]+\\.[A-Za-z0-9_\\-]+\\b")
+
+    internal fun sanitizeLogMessage(raw: String): String {
+        if (raw.isBlank()) return ""
+        return raw
+            .replace(BEARER_REGEX, "Bearer [REDACTED]")
+            .replace(TOKEN_KV_REGEX) { match -> "${match.groupValues[1]}=[REDACTED]" }
+            .replace(JWT_REGEX, "[REDACTED]")
+            .replace(LONG_TOKEN_REGEX, "[REDACTED]")
+            .take(300)
+    }
+
     suspend fun parseErrorResponseBody(response: HttpResponse): String =
         try { response.bodyAsText() } catch (_: Exception) { "" }
 
@@ -106,7 +122,7 @@ object SpotifyGqlExecutor {
         }
         if (response.status.value !in 200..299) {
             val bodyText = parseErrorResponseBody(response)
-            SpotifyGraphqlClient.log("E", "REST $method $endpoint FAILED: ${response.status.value} — ${bodyText.take(200)}")
+            SpotifyGraphqlClient.log("E", "[SpotifySync] REST $method $endpoint status=${response.status.value}")
             throw Spotify.SpotifyException(response.status.value, "Spotify API error ${response.status.value}: $bodyText")
         }
         return response
@@ -114,7 +130,7 @@ object SpotifyGqlExecutor {
 
     fun requireToken(endpoint: String, method: String = "REST"): String =
         SpotifyGraphqlClient.accessToken ?: throw Spotify.SpotifyException(401, "Not authenticated").also {
-            SpotifyGraphqlClient.log("E", "$method $endpoint — no token")
+            SpotifyGraphqlClient.log("E", "[SpotifySync] $method $endpoint missing_token")
         }
 
     class GqlResult(
@@ -146,17 +162,11 @@ object SpotifyGqlExecutor {
     ): GqlResult {
         val maxRetries = 3
         val webClientToken = SpotifyWebClientTokenResolver.resolve()
-        val sha256Hash = body.obj("extensions")?.obj("persistedQuery")?.str("sha256Hash")
         for (attempt in 0 until maxRetries) {
-            val retrySuffix = if (attempt > 0) " [retry $attempt]" else ""
-            SpotifyGraphqlClient.log("D", "GQL POST $operationName$retrySuffix")
+            val retrySuffix = if (attempt > 0) " retry=$attempt" else ""
+            SpotifyGraphqlClient.log("D", "[SpotifySync] GQL POST $operationName$retrySuffix")
 
             val pathfinderHeaders = buildPathfinderHeaders(token, webClientToken)
-            val appPlatform = pathfinderHeaders["app-platform"]
-            SpotifyGraphqlClient.log(
-                "D",
-                "[SpotifyHomeDiag] GQL req: op=$operationName$retrySuffix hash=${sha256Hash ?: "null"} appPlatform=$appPlatform hasClientToken=${webClientToken.isNotBlank()} clientTokenLen=${webClientToken.length} hasAccessToken=${token.isNotBlank()} accessTokenLen=${token.length}",
-            )
             val response = gqlClient.post(GQL_URL) {
                 headers.remove(HttpHeaders.Accept)
                 pathfinderHeaders.forEach { (name, value) ->
@@ -165,44 +175,25 @@ object SpotifyGqlExecutor {
                 setBody(TextContent(body.toString(), ContentType.parse(PATHFINDER_CONTENT_TYPE)))
             }
 
-            SpotifyGraphqlClient.log("D", "GQL POST $operationName -> ${response.status.value}")
-            SpotifyGraphqlClient.log(
-                "D",
-                "[SpotifyHomeDiag] GQL resp: op=$operationName status=${response.status.value}",
-            )
+            SpotifyGraphqlClient.log("D", "[SpotifySync] GQL POST $operationName status=${response.status.value}")
 
             if (response.status == HttpStatusCode.Unauthorized) {
-                val bodyText = parseErrorResponseBody(response)
-                SpotifyGraphqlClient.log(
-                    "E",
-                    "[SpotifyHomeDiag] GQL $operationName non-200: status=401 body=${bodyText.take(400)}",
-                )
-                SpotifyGraphqlClient.log("E", "GQL $operationName FAILED: 401 — ${bodyText.take(200)}")
+                SpotifyGraphqlClient.log("E", "[SpotifySync] GQL $operationName status=401")
                 SpotifyWebClientTokenResolver.invalidate()
                 throw Spotify.SpotifyException(401, "Token expired or invalid")
             }
             if (response.status == HttpStatusCode.TooManyRequests) {
                 val retryAfter = response.headers["Retry-After"]?.toLongOrNull() ?: (2L * (attempt + 1))
-                val bodyText = parseErrorResponseBody(response)
-                SpotifyGraphqlClient.log(
-                    "W",
-                    "[SpotifyHomeDiag] GQL $operationName non-200: status=429 body=${bodyText.take(400)}",
-                )
                 if (attempt < maxRetries - 1) {
-                    SpotifyGraphqlClient.log("W", "GQL $operationName -> 429, waiting ${retryAfter}s (attempt ${attempt + 1}/$maxRetries)")
+                    SpotifyGraphqlClient.log("W", "[SpotifySync] GQL $operationName status=429 retryAfter=${retryAfter}s attempt=${attempt + 1}/$maxRetries")
                     delay(retryAfter * 1000)
                     continue
                 }
-                SpotifyGraphqlClient.log("E", "GQL $operationName FAILED: 429 — ${bodyText.take(200)}")
+                SpotifyGraphqlClient.log("E", "[SpotifySync] GQL $operationName status=429")
                 throw Spotify.SpotifyException(429, "Rate limited", retryAfterSec = retryAfter)
             }
             if (response.status == HttpStatusCode.PreconditionFailed) {
-                val bodyText = parseErrorResponseBody(response)
-                SpotifyGraphqlClient.log(
-                    "W",
-                    "[SpotifyHomeDiag] GQL $operationName non-200: status=412 body=${bodyText.take(400)}",
-                )
-                SpotifyGraphqlClient.log("W", "GQL $operationName -> 412 — ${bodyText.take(200)}")
+                SpotifyGraphqlClient.log("W", "[SpotifySync] GQL $operationName status=412")
                 return GqlResult(json = null, isPersistedQueryNotFound = true)
             }
             if (response.status.value !in 200..299) {
@@ -210,11 +201,7 @@ object SpotifyGqlExecutor {
                     SpotifyWebClientTokenResolver.invalidate()
                 }
                 val bodyText = parseErrorResponseBody(response)
-                SpotifyGraphqlClient.log(
-                    "E",
-                    "[SpotifyHomeDiag] GQL $operationName non-200: status=${response.status.value} body=${bodyText.take(400)}",
-                )
-                SpotifyGraphqlClient.log("E", "GQL $operationName FAILED: ${response.status.value} — ${bodyText.take(200)}")
+                SpotifyGraphqlClient.log("E", "[SpotifySync] GQL $operationName status=${response.status.value}")
                 throw Spotify.SpotifyException(response.status.value, "GraphQL error ${response.status.value}: ${bodyText.take(200)}")
             }
 
@@ -222,27 +209,12 @@ object SpotifyGqlExecutor {
             val responseJson = json.parseToJsonElement(rawBody).jsonObject
             val errors = responseJson.arr("errors")
             if (errors != null && errors.isNotEmpty()) {
-                SpotifyGraphqlClient.log(
-                    "E",
-                    "[SpotifyHomeDiag] GQL $operationName 200 errors=${errors.toString().take(400)}",
-                )
                 val errorMsg = errors[0].jsonObject.str("message") ?: "Unknown GraphQL error"
                 if (errorMsg.contains("PersistedQueryNotFound", ignoreCase = true)) {
                     return GqlResult(json = null, isPersistedQueryNotFound = true)
                 }
-                SpotifyGraphqlClient.log("E", "GQL $operationName returned error: $errorMsg")
+                SpotifyGraphqlClient.log("E", "[SpotifySync] GQL $operationName error=${sanitizeLogMessage(errorMsg)}")
                 throw Spotify.SpotifyException(400, "GraphQL: $errorMsg")
-            }
-
-            if (operationName == "home") {
-                val homeData = responseJson.obj("data")?.obj("home")
-                val items = homeData?.obj("sectionContainer")?.obj("sections")?.arr("items")
-                if (homeData == null || items == null || items.isEmpty()) {
-                    SpotifyGraphqlClient.log(
-                        "W",
-                        "[SpotifyHomeDiag] GQL home 200 empty/null: homeNull=${homeData == null} itemsCount=${items?.size ?: -1} body=${rawBody.take(400)}",
-                    )
-                }
             }
 
             return GqlResult(json = responseJson, isPersistedQueryNotFound = false)
@@ -262,8 +234,8 @@ object SpotifyGqlExecutor {
         val maxRetries = if (failFastOn429) 1 else 3
         val maxRetryDelaySec = 3L
         for (attempt in 0 until maxRetries) {
-            val retrySuffix = if (attempt > 0) " [retry $attempt]" else ""
-            SpotifyGraphqlClient.log("D", "REST GET $endpoint$retrySuffix")
+            val retrySuffix = if (attempt > 0) " retry=$attempt" else ""
+            SpotifyGraphqlClient.log("D", "[SpotifySync] REST GET $endpoint$retrySuffix")
             val response = restClient.get(endpoint) {
                 header(HttpHeaders.UserAgent, userAgent)
                 header("Authorization", "Bearer $token")
@@ -272,7 +244,7 @@ object SpotifyGqlExecutor {
                 }
                 block()
             }
-            SpotifyGraphqlClient.log("D", "REST GET $endpoint -> ${response.status.value}")
+            SpotifyGraphqlClient.log("D", "[SpotifySync] REST GET $endpoint status=${response.status.value}")
 
             if (response.status == HttpStatusCode.Unauthorized) {
                 throw Spotify.SpotifyException(401, "Token expired or invalid")
@@ -280,11 +252,11 @@ object SpotifyGqlExecutor {
             if (response.status == HttpStatusCode.TooManyRequests) {
                 val retryAfter = response.headers["Retry-After"]?.toLongOrNull() ?: (2L * (attempt + 1))
                 if (failFastOn429 || retryAfter > maxRetryDelaySec) {
-                    SpotifyGraphqlClient.log("W", "REST $endpoint -> 429, failing fast (retryAfter=${retryAfter}s)")
+                    SpotifyGraphqlClient.log("W", "[SpotifySync] REST $endpoint status=429 retryAfter=${retryAfter}s failFast=true")
                     throw Spotify.SpotifyException(429, "Rate limited", retryAfterSec = retryAfter)
                 }
                 if (attempt < maxRetries - 1) {
-                    SpotifyGraphqlClient.log("W", "REST $endpoint -> 429, waiting ${retryAfter}s (attempt ${attempt + 1}/$maxRetries)")
+                    SpotifyGraphqlClient.log("W", "[SpotifySync] REST $endpoint status=429 retryAfter=${retryAfter}s attempt=${attempt + 1}/$maxRetries")
                     delay(retryAfter * 1000)
                     continue
                 }

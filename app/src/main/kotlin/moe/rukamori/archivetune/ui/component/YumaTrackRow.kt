@@ -80,6 +80,7 @@ fun YumaTrackRow(
     showInLibraryIcon: Boolean = false,
     showDownloadIcon: Boolean = true,
     showSongIconPlaceholder: Boolean = false,
+    sourceBadge: (@Composable () -> Unit)? = null,
     isDownloaded: Boolean = false,
     downloadState: Int? = if (isDownloaded) Download.STATE_COMPLETED else null,
     downloadProgress: Float = -1f,
@@ -125,6 +126,7 @@ fun YumaTrackRow(
             downloadProgress = downloadProgress,
             showSongIconPlaceholder = showSongIconPlaceholder,
             showBadges = showBadges,
+            sourceBadge = sourceBadge,
             isSelected = isSelected,
             isActive = isActive,
             isPlaying = isPlaying,
@@ -171,6 +173,7 @@ fun YumaTrackRow(
     downloadProgress: Float = -1f,
     showSongIconPlaceholder: Boolean = false,
     showBadges: Boolean = true,
+    sourceBadge: (@Composable () -> Unit)? = null,
     isSelected: Boolean = false,
     isActive: Boolean = false,
     isPlaying: Boolean = false,
@@ -298,6 +301,7 @@ fun YumaTrackRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     if (showBadges) {
+                        sourceBadge?.invoke()
                         if (showLikedIcon && isLiked && onToggleLike == null) {
                             ItemFavoriteBadge()
                         }

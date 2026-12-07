@@ -9,6 +9,7 @@ package moe.rukamori.archivetune.spotify
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.StateFlow
+import moe.rukamori.archivetune.spotify.library.CachedPlaylistTracks
 import moe.rukamori.archivetune.spotify.library.SpotifyCacheStore
 import moe.rukamori.archivetune.spotify.library.SpotifyLikedRepository
 import moe.rukamori.archivetune.spotify.library.SpotifyPlaylistsRepository
@@ -80,6 +81,18 @@ class SpotifyLibraryRepository
         suspend fun playlistsWithoutCounts(): List<SpotifyPlaylist> = playlistsRepository.playlistsWithoutCounts()
 
         suspend fun playlist(playlistId: String): SpotifyPlaylist = playlistsRepository.playlist(playlistId)
+
+        fun cachedPlaylistMetadata(playlistId: String): SpotifyPlaylist? =
+            playlistsRepository.cachedPlaylistMetadata(playlistId)
+
+        suspend fun loadCachedPlaylistTracks(playlistId: String): CachedPlaylistTracks? =
+            playlistsRepository.loadCachedPlaylistTracks(playlistId)
+
+        suspend fun saveCachedPlaylistTracks(
+            playlistId: String,
+            revisionId: String?,
+            tracks: List<SpotifyTrack>,
+        ) = playlistsRepository.saveCachedPlaylistTracks(playlistId, revisionId, tracks)
 
         suspend fun playlistTrackCount(playlistId: String): Int? = playlistsRepository.playlistTrackCount(playlistId)
 

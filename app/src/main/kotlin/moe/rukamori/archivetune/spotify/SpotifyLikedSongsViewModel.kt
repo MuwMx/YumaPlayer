@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.spotify.models.SpotifyTrack
 import moe.rukamori.archivetune.utils.reportException
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -48,7 +49,9 @@ class SpotifyLikedSongsViewModel
         init {
             viewModelScope.launch {
                 repository.likedSongs.collect { tracks ->
-                    _tracks.value = tracks
+                    if (tracks != _tracks.value) {
+                        _tracks.value = tracks
+                    }
                     if (tracks.isNotEmpty()) _isLoading.value = false
                 }
             }
@@ -64,21 +67,44 @@ class SpotifyLikedSongsViewModel
 
         fun loadLikedSongs() {
             viewModelScope.launch(Dispatchers.IO) {
-                _isLoading.value = true
                 _error.value = null
                 try {
                     repository.restoreCachedLikedSongs()
-                    repository.refreshLikedSongsTotal()
-                    if (repository.likedSongs.value.isEmpty()) {
-                        repository.refreshLikedSongs()
-                    } else {
+                    val cachedTracks = repository.likedSongs.value
+                    val hasCache = cachedTracks.isNotEmpty()
+                    Timber.tag("SpotifySync").d(
+                        "liked_songs_cache hit=%b count=%d",
+                        hasCache,
+                        cachedTracks.size,
+                    )
+                    if (hasCache) {
+                        if (_tracks.value != cachedTracks) {
+                            _tracks.value = cachedTracks
+                        }
                         _isLoading.value = false
+                    } else {
+                        _isLoading.value = true
                     }
+
+                    repository.refreshLikedSongsTotal()
+                    val serverTotal = repository.likedSongsTotal.value
+                    if (!hasCache || (serverTotal > 0 && serverTotal != cachedTracks.size)) {
+                        repository.refreshLikedSongs()
+                    }
+                    _isLoading.value = false
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Throwable) {
+                    Timber.tag("SpotifySync").w(
+                        e,
+                        "liked_songs_load_failed error=%s message=%s",
+                        e::class.simpleName,
+                        e.message,
+                    )
                     reportException(e)
-                    _error.value = e.message
+                    if (_tracks.value.isEmpty()) {
+                        _error.value = e.message
+                    }
                     _isLoading.value = false
                 }
             }

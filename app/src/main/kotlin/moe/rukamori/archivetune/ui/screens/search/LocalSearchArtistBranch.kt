@@ -30,6 +30,7 @@ import moe.rukamori.archivetune.playback.queues.ListQueue
 import moe.rukamori.archivetune.ui.component.AlbumListItem
 import moe.rukamori.archivetune.ui.component.ArtistListItem
 import moe.rukamori.archivetune.ui.component.EmptyPlaceholder
+import moe.rukamori.archivetune.ui.component.ItemLocalSourceBadge
 import moe.rukamori.archivetune.ui.component.MenuState
 import moe.rukamori.archivetune.ui.component.PlaylistListItem
 import moe.rukamori.archivetune.ui.component.YumaTrackRow
@@ -127,6 +128,7 @@ internal fun LazyItemScope.LocalSearchSongItem(
             }
         },
         showInLibraryIcon = true,
+        sourceBadge = { ItemLocalSourceBadge() },
         isActive = song.id == mediaMetadata?.id,
         isPlaying = isPlaying,
         modifier = Modifier.animateItem(),
@@ -144,6 +146,7 @@ internal fun LazyItemScope.LocalSearchAlbumItem(
         album = album,
         isActive = album.id == mediaMetadata?.album?.id,
         isPlaying = isPlaying,
+        badges = { ItemLocalSourceBadge() },
         modifier =
             Modifier
                 .containerTransformSource(
@@ -184,6 +187,7 @@ internal fun LazyItemScope.LocalSearchPlaylistItem(
 ) {
     PlaylistListItem(
         playlist = playlist,
+        badges = { ItemLocalSourceBadge() },
         modifier =
             Modifier
                 .containerTransformSource(

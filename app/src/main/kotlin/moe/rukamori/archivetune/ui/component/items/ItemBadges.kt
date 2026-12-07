@@ -222,6 +222,32 @@ fun ItemLibraryBadge(modifier: Modifier = Modifier) {
 }
 
 @Composable
+fun ItemSpotifySourceBadge(modifier: Modifier = Modifier) {
+    Icon(
+        painter = painterResource(R.drawable.spotify_icon),
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier =
+            modifier
+                .size(16.dp)
+                .padding(end = 2.dp),
+    )
+}
+
+@Composable
+fun ItemLocalSourceBadge(modifier: Modifier = Modifier) {
+    Icon(
+        painter = painterResource(R.drawable.library_music),
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier =
+            modifier
+                .size(16.dp)
+                .padding(end = 2.dp),
+    )
+}
+
+@Composable
 fun ItemDownloadBadge(
     state: Int?,
     percent: Float = -1f,

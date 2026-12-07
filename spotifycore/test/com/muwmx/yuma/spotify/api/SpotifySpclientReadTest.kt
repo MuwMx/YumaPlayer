@@ -4,6 +4,7 @@ package moe.rukamori.archivetune.spotify.api
 
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.jsonObject
+import moe.rukamori.archivetune.spotify.Spotify
 import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
 import moe.rukamori.archivetune.spotify.SpotifyHashProvider
 import moe.rukamori.archivetune.spotify.SpotifySearchApi
@@ -14,6 +15,7 @@ import moe.rukamori.archivetune.spotify.auth.proto
 import moe.rukamori.archivetune.spotify.bool
 import moe.rukamori.archivetune.spotify.int
 import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
+import moe.rukamori.archivetune.spotify.models.SpotifyArtist
 import moe.rukamori.archivetune.spotify.models.SpotifyHomeFeedItem
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistOwner
@@ -610,5 +612,177 @@ class SpotifySpclientReadTest {
         assertEquals("Your top mixes", shelf.title)
         assertFalse(shelf.isShortsOrRecent)
         assertEquals("Indie Mix", (shelf.items.single() as SpotifyHomeFeedItem.Playlist).name)
+    }
+
+    @Test
+    fun `home uses spclient directly without Pathfinder and logs SpotifySync`() =
+        runBlocking {
+            val prevUsername = SpotifyGraphqlClient.username
+            val prevToken = SpotifyGraphqlClient.accessToken
+            val prevProvider = SpotifyGraphqlClient.clientTokenProvider
+            val prevFeedLogger = SpotifyFeedApi.logger
+            val logs = mutableListOf<String>()
+            try {
+                SpotifyGraphqlClient.username = null
+                SpotifyGraphqlClient.accessToken = null
+                SpotifyGraphqlClient.clientTokenProvider = {
+                    error("Pathfinder clientTokenProvider must not be invoked by home()")
+                }
+                SpotifyFeedApi.logger = { level, message -> logs += "$level:$message" }
+
+                val result = SpotifyFeedApi.home()
+                assertTrue(result.isFailure)
+                val ex = result.exceptionOrNull() as? Spotify.SpotifyException
+                assertNotNull(ex)
+                assertEquals(401, ex!!.statusCode)
+                assertTrue(logs.any { it.contains("[SpotifySync] home spclient failed:") })
+                assertTrue(logs.none { it.contains("SpotifyHomeDiag") })
+            } finally {
+                SpotifyGraphqlClient.username = prevUsername
+                SpotifyGraphqlClient.accessToken = prevToken
+                SpotifyGraphqlClient.clientTokenProvider = prevProvider
+                SpotifyFeedApi.logger = prevFeedLogger
+            }
+        }
+
+    @Test
+    fun `assembleSpclientHomeFeed preserves Saved Albums Made For You Stations and Your Artists`() {
+        val mfy = SpotifyPlaylist(id = "mfy1", name = "Daily Mix 1", owner = SpotifyPlaylistOwner(id = "spotify"))
+        val userPl = SpotifyPlaylist(id = "user1", name = "Road Trip", owner = SpotifyPlaylistOwner(id = "alice"))
+        val station = SpotifyPlaylist(id = "st1", name = "M83 Radio", owner = SpotifyPlaylistOwner(id = "spotify"))
+        val albumUri = "spotify:album:2noRn2Aes5aoNVsU6iWThc"
+        val artistUri = "spotify:artist:0TnOYISbd1XYRBk9myaseg"
+        val album = SpotifyAlbum(id = "2noRn2Aes5aoNVsU6iWThc", name = "Discovery", uri = albumUri)
+        val artist = SpotifyArtist(id = "0TnOYISbd1XYRBk9myaseg", name = "Daft Punk", uri = artistUri)
+
+        val feed =
+            SpotifyFeedApi.assembleSpclientHomeFeed(
+                recentTargetContexts = listOf(RecentlyPlayedContext(uri = albumUri, lastPlayedTrackUri = null, lastPlayedTime = null)),
+                allKnownPlaylists = mapOf("spotify:playlist:mfy1" to mfy, "spotify:playlist:user1" to userPl),
+                hydratedAlbums = mapOf(albumUri to album),
+                hydratedArtists = mapOf(artistUri to artist),
+                madeForYouPlaylists = listOf(mfy),
+                userPlaylists = listOf(userPl),
+                stationPlaylists = listOf(station),
+                savedAlbumUris = listOf(albumUri),
+                topArtistsUris = listOf(artistUri),
+            )
+
+        val titles = feed.sections.map { it.title }
+        assertEquals(
+            listOf(null, "Made For You", "Recommended Stations", "Your Playlists", "Your Artists", "Saved Albums"),
+            titles,
+        )
+        assertTrue(feed.sections.first().isShortsOrRecent)
+        val savedAlbums = feed.sections.last()
+        assertEquals("Saved Albums", savedAlbums.title)
+        assertEquals("Discovery", (savedAlbums.items.single() as SpotifyHomeFeedItem.Album).name)
+    }
+
+    @Test
+    fun `filterAndSortNewReleases removes undated or stale items and sorts strictly descending`() {
+        val albums =
+            listOf(
+                SpotifyAlbum(id = "undated1", name = "No Date", releaseDate = null),
+                SpotifyAlbum(id = "undated2", name = "Blank Date", releaseDate = "   "),
+                SpotifyAlbum(id = "stale1", name = "Old Classic", releaseDate = "2020-05-01"),
+                SpotifyAlbum(id = "stale2", name = "Older Album", releaseDate = "2024-11-15"),
+                SpotifyAlbum(id = "recent1", name = "Last Year", releaseDate = "2025-12-20"),
+                SpotifyAlbum(id = "recent2", name = "Spring Release", releaseDate = "2026-03-01"),
+                SpotifyAlbum(id = "recent3", name = "Month Only", releaseDate = "2026-11"),
+                SpotifyAlbum(id = "recent4", name = "Brand New", releaseDate = "2026-12-05"),
+            )
+
+        val sorted = SpotifyFeedApi.filterAndSortNewReleases(albums, currentYear = 2026)
+        assertEquals(
+            listOf("2026-12-05", "2026-11", "2026-03-01", "2025-12-20"),
+            sorted.map { it.releaseDate },
+        )
+    }
+
+    @Test
+    fun `decodeSearch parses categorized tracks albums artists and playlists`() {
+        val trackId = "4uLU6hMCjMI75M1A2tKUQC"
+        val albumId = "2noRn2Aes5aoNVsU6iWThc"
+        val artistId = "0TnOYISbd1XYRBk9myaseg"
+        val playlistId = "37i9dQZF1DXcBWIGoYBM5M"
+        val responseBytes =
+            proto {
+                writeBytes(
+                    1,
+                    proto {
+                        writeString(1, "spotify:track:$trackId")
+                        writeString(2, "One More Time")
+                        writeBytes(
+                            5,
+                            proto {
+                                writeBytes(4, proto { writeString(2, "Daft Punk") })
+                                writeBytes(18, proto { writeInt32(1, 320) })
+                            },
+                        )
+                    },
+                )
+                writeBytes(
+                    1,
+                    proto {
+                        writeString(1, "spotify:album:$albumId")
+                        writeString(2, "Discovery")
+                        writeBytes(6, proto { writeString(1, "Daft Punk") })
+                    },
+                )
+                writeBytes(
+                    1,
+                    proto {
+                        writeString(1, "spotify:artist:$artistId")
+                        writeString(2, "Daft Punk")
+                    },
+                )
+                writeBytes(
+                    1,
+                    proto {
+                        writeString(1, "spotify:playlist:$playlistId")
+                        writeString(2, "Today's Top Hits")
+                        writeBytes(7, proto { writeString(5, "Spotify") })
+                    },
+                )
+            }
+
+        val all =
+            SpotifySearchApi.decodeSearch(
+                responseBytes,
+                types = listOf("track", "album", "artist", "playlist"),
+                limit = 20,
+                offset = 0,
+            )
+        assertEquals("One More Time", all.tracks?.items?.single()?.name)
+        assertEquals("Discovery", all.albums?.items?.single()?.name)
+        assertEquals("Daft Punk", all.albums?.items?.single()?.artists?.single()?.name)
+        assertEquals("Daft Punk", all.artists?.items?.single()?.name)
+        assertEquals("Today's Top Hits", all.playlists?.items?.single()?.name)
+        assertEquals("Spotify", all.playlists?.items?.single()?.owner?.displayName)
+
+        val albumsOnly = SpotifySearchApi.decodeSearch(responseBytes, types = listOf("album"), limit = 20, offset = 0)
+        assertEquals(1, albumsOnly.albums?.items?.size)
+        assertNull(albumsOnly.tracks)
+        assertNull(albumsOnly.artists)
+        assertNull(albumsOnly.playlists)
+    }
+
+    @Test
+    fun `sanitizeLogMessage redacts bearer tokens client-token headers and long token strings`() {
+        val raw =
+            "HTTP 403 Authorization: Bearer BQD1234567890abcdefghijklmnopqrstuvwxyz " +
+                "client-token: AABBCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTt " +
+                "access_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMifQ.abc123def456 " +
+                "endpoint=searchview/v3/search"
+
+        val sanitized = SpotifyGqlExecutor.sanitizeLogMessage(raw)
+        assertFalse(sanitized.contains("BQD123456"))
+        assertFalse(sanitized.contains("AABBCcDdEe"))
+        assertFalse(sanitized.contains("eyJhbGci"))
+        assertTrue(sanitized.contains("Bearer [REDACTED]"))
+        assertTrue(sanitized.contains("client-token=[REDACTED]"))
+        assertTrue(sanitized.contains("access_token=[REDACTED]"))
+        assertTrue(sanitized.contains("endpoint=searchview/v3/search"))
     }
 }

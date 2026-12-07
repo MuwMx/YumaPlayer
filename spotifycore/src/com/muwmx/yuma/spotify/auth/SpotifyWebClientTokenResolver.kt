@@ -62,21 +62,13 @@ object SpotifyWebClientTokenResolver {
     suspend fun resolve(): String {
         val current = cachedGrant
         if (current != null && current.isValid()) {
-            val ttlSec = ((current.validUntilMs - System.currentTimeMillis()) / 1000L).coerceAtLeast(0L)
-            SpotifyGraphqlClient.log(
-                "D",
-                "[SpotifyHomeDiag] WebPlayer client-token: cached=true len=${current.token.length} ttlSec=$ttlSec",
-            )
+            SpotifyGraphqlClient.log("D", "[SpotifySync] clienttoken cache=hit")
             return current.token
         }
         return mutex.withLock {
             val rechecked = cachedGrant
             if (rechecked != null && rechecked.isValid()) {
-                val ttlSec = ((rechecked.validUntilMs - System.currentTimeMillis()) / 1000L).coerceAtLeast(0L)
-                SpotifyGraphqlClient.log(
-                    "D",
-                    "[SpotifyHomeDiag] WebPlayer client-token: cached=true len=${rechecked.token.length} ttlSec=$ttlSec",
-                )
+                SpotifyGraphqlClient.log("D", "[SpotifySync] clienttoken cache=hit")
                 return@withLock rechecked.token
             }
             val fresh = fetchClientToken()
@@ -154,7 +146,7 @@ object SpotifyWebClientTokenResolver {
             } catch (e: Exception) {
                 SpotifyGraphqlClient.log(
                     "E",
-                    "[SpotifyHomeDiag] WebPlayer client-token network exception: ${e::class.simpleName}: ${e.message?.take(300)}",
+                    "[SpotifySync] clienttoken POST failed: ${e::class.simpleName}: ${SpotifyGqlExecutor.sanitizeLogMessage(e.message.orEmpty())}",
                 )
                 throw e
             }
@@ -164,22 +156,14 @@ object SpotifyWebClientTokenResolver {
             } catch (_: Exception) {
                 ""
             }
-        SpotifyGraphqlClient.log(
-            "D",
-            "[SpotifyHomeDiag] WebPlayer client-token fetch: cached=false status=${response.status.value}",
-        )
         if (!response.status.isSuccess()) {
             SpotifyGraphqlClient.log(
                 "W",
-                "[SpotifyHomeDiag] WebPlayer client-token non-200: status=${response.status.value} body=${bodyText.take(300)}",
-            )
-            SpotifyGraphqlClient.log(
-                "W",
-                "Web client-token failed: status=${response.status.value} body=${bodyText.take(200)}",
+                "[SpotifySync] clienttoken POST status=${response.status.value} cache=miss",
             )
             throw Spotify.SpotifyException(
                 response.status.value,
-                "Web client-token failed with ${response.status.value}: ${bodyText.take(200)}",
+                "Web client-token failed with ${response.status.value}",
             )
         }
         val grant =
@@ -188,16 +172,14 @@ object SpotifyWebClientTokenResolver {
             } catch (e: Exception) {
                 SpotifyGraphqlClient.log(
                     "E",
-                    "[SpotifyHomeDiag] WebPlayer client-token parse failed: status=${response.status.value} err=${e.message} body=${bodyText.take(300)}",
+                    "[SpotifySync] clienttoken parse failed: status=${response.status.value} ${e::class.simpleName}: ${SpotifyGqlExecutor.sanitizeLogMessage(e.message.orEmpty())}",
                 )
                 throw e
             }
-        val ttlSec = ((grant.validUntilMs - System.currentTimeMillis()) / 1000L).coerceAtLeast(0L)
         SpotifyGraphqlClient.log(
             "D",
-            "[SpotifyHomeDiag] WebPlayer client-token acquired: cached=false status=${response.status.value} len=${grant.token.length} ttlSec=$ttlSec domains=${grant.domains.size}",
+            "[SpotifySync] clienttoken POST status=${response.status.value} cache=miss domains=${grant.domains.size}",
         )
-        SpotifyGraphqlClient.log("D", "Web client-token acquired domains=${grant.domains.size}")
         return grant
     }
 }

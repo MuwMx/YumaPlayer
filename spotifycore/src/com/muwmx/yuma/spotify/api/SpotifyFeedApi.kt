@@ -11,15 +11,14 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonArray
 import moe.rukamori.archivetune.spotify.NewReleasesResponse
 import moe.rukamori.archivetune.spotify.Spotify.SpotifyException
 import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
 import moe.rukamori.archivetune.spotify.SpotifyParsers
+import moe.rukamori.archivetune.spotify.SpotifySearchApi
 import moe.rukamori.archivetune.spotify.arr
 import moe.rukamori.archivetune.spotify.auth.SpotifyProto
 import moe.rukamori.archivetune.spotify.int
@@ -37,6 +36,7 @@ import moe.rukamori.archivetune.spotify.net.SpotifySpclientTransport
 import moe.rukamori.archivetune.spotify.obj
 import moe.rukamori.archivetune.spotify.str
 import java.net.URLEncoder
+import java.time.Year
 import java.util.Locale
 import java.util.UUID
 
@@ -44,11 +44,12 @@ object SpotifyFeedApi {
     @Volatile
     var logger: ((level: String, message: String) -> Unit)? = null
 
-    private fun logFeed(
+    private fun logSync(
         level: String,
         message: String,
     ) {
-        logger?.invoke(level, message) ?: SpotifyGraphqlClient.log(level, "SpotifyFeed: $message")
+        val formatted = "[SpotifySync] $message"
+        logger?.invoke(level, formatted) ?: SpotifyGraphqlClient.log(level, formatted)
     }
 
     private val WHITESPACE_REGEX = Regex("\\s+")
@@ -105,36 +106,18 @@ object SpotifyFeedApi {
         offset: Int = 0,
     ): Result<NewReleasesResponse> =
         runCatching {
-            try {
-                logFeed("D", "newReleases: GQL queryWhatsNewFeed limit=$limit offset=$offset")
-                val vars =
-                    buildJsonObject {
-                        put("offset", offset)
-                        put("limit", limit)
-                        put("onlyUnPlayedItems", false)
-                        putJsonArray("includedContentTypes") { add("ALBUM") }
-                    }
-                val response =
-                    SpotifyGraphqlClient.graphqlPost(
-                        operationName = "queryWhatsNewFeed",
-                        variables = vars,
-                    )
-                val decoded = parseWhatsNewFeedResponse(response, limit, offset)
-                logFeed(
-                    "I",
-                    "newReleases: GQL ok albums=${decoded.albums?.items?.size ?: 0} total=${decoded.albums?.total ?: 0}",
-                )
-                decoded
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                val status = (e as? SpotifyException)?.statusCode?.toString() ?: "error"
-                val detail = e.message?.take(200).orEmpty()
-                logFeed("W", "newReleases: GQL failed status=$status msg=$detail, falling back to spclient")
-                val fallback = newReleasesViaSpclient(limit, offset)
-                logFeed("I", "newReleases: spclient fallback albums=${fallback.albums?.items?.size ?: 0}")
-                fallback
-            }
+            val result = newReleasesViaSpclient(limit, offset)
+            logSync(
+                "I",
+                "newReleases spclient albums=${result.albums?.items?.size ?: 0} total=${result.albums?.total ?: 0}",
+            )
+            result
+        }.onFailure { e ->
+            if (e is CancellationException) throw e
+            logSync(
+                "W",
+                "newReleases spclient failed: ${e::class.simpleName}: ${SpotifyGqlExecutor.sanitizeLogMessage(e.message.orEmpty())}",
+            )
         }
 
     internal fun parseWhatsNewFeedResponse(
@@ -185,50 +168,105 @@ object SpotifyFeedApi {
         offset: Int,
     ): NewReleasesResponse {
         val username = SpotifySpclientTransport.requireUsername()
-        val (artistUris, collectionUris) =
+        val currentYear = Year.now().value
+        val safeLimit = limit.coerceAtLeast(1)
+        val safeOffset = offset.coerceAtLeast(0)
+
+        val (artistUris, searchAlbumUris) =
             coroutineScope {
-                val artists = async { SpotifyLibraryQueryApi.fetchCollectionUris(username, "artist") }
-                val collection = async { SpotifyLibraryQueryApi.fetchCollectionUris(username, "collection") }
-                artists.await().filter { it.startsWith("spotify:artist:") } to
-                    collection.await().filter { it.startsWith("spotify:album:") }
+                val artistsDef =
+                    async {
+                        runCatching { SpotifyLibraryQueryApi.fetchCollectionUris(username, "artist") }
+                            .getOrElse { e ->
+                                if (e is CancellationException) throw e
+                                if ((e as? SpotifyException)?.statusCode == 401) throw e
+                                emptyList()
+                            }.filter { it.startsWith("spotify:artist:") }
+                    }
+                val searchDef =
+                    async {
+                        runCatching {
+                            SpotifySearchApi
+                                .search(
+                                    query = "year:$currentYear",
+                                    types = listOf("album"),
+                                    limit = 20,
+                                ).getOrNull()
+                                ?.albums
+                                ?.items
+                                ?.map { it.uri ?: "spotify:album:${it.id}" }
+                                .orEmpty()
+                        }.getOrElse { e ->
+                            if (e is CancellationException) throw e
+                            emptyList()
+                        }
+                    }
+                artistsDef.await() to searchDef.await()
             }
 
-        val sampledArtists = artistUris.take(8)
-        val artistMeta = SpotifySpclientMetadata.fetchMetadata(sampledArtists)
-        val releaseUris =
+        val sampledArtists = artistUris.take(12)
+        val artistMeta =
+            if (sampledArtists.isNotEmpty()) {
+                SpotifySpclientMetadata.fetchMetadata(sampledArtists)
+            } else {
+                emptyMap()
+            }
+        val artistReleaseUris =
             buildList {
                 sampledArtists.forEach { artistUri ->
                     val raw = artistMeta[artistUri] ?: return@forEach
                     val proto = SpotifyProto(raw)
                     listOf(5, 6).forEach { field ->
-                        proto.messages(field).flatMap { it.messages(1) }.forEach { album ->
+                        val groupAlbums = proto.messages(field).flatMap { it.messages(1) }
+                        val candidates =
+                            if (groupAlbums.size <= 8) groupAlbums else groupAlbums.take(4) + groupAlbums.takeLast(4)
+                        candidates.forEach { album ->
                             SpotifySpclientMetadata.gidUri("album", album.bytes(1))?.let(::add)
                         }
                     }
                 }
-                addAll(collectionUris)
-            }.distinct()
+            }
 
-        val pageUris =
-            if (offset >= releaseUris.size) emptyList()
-            else releaseUris.drop(offset.coerceAtLeast(0)).take(limit.coerceAtLeast(1) * 3)
-        val hydrated = SpotifySpclientMetadata.hydrateAlbums(pageUris)
-        val albums =
-            deduplicateAlbums(
-                pageUris
-                    .mapNotNull { hydrated[it] }
-                    .sortedByDescending { it.releaseDate.orEmpty() },
-            ).take(limit)
+        val candidateUris = (artistReleaseUris + searchAlbumUris).distinct().take(80)
+        val hydrated =
+            if (candidateUris.isNotEmpty()) {
+                SpotifySpclientMetadata.hydrateAlbums(candidateUris)
+            } else {
+                emptyMap()
+            }
+        val filtered = filterAndSortNewReleases(hydrated.values.toList(), currentYear = currentYear)
+        val pageItems =
+            if (safeOffset >= filtered.size) {
+                emptyList()
+            } else {
+                filtered.drop(safeOffset).take(safeLimit)
+            }
 
         return NewReleasesResponse(
             albums =
                 SpotifyPaging(
-                    items = albums,
-                    total = releaseUris.size,
+                    items = pageItems,
+                    total = filtered.size,
                     limit = limit,
                     offset = offset,
                 ),
         )
+    }
+
+    internal fun filterAndSortNewReleases(
+        albums: List<SpotifyAlbum>,
+        currentYear: Int = Year.now().value,
+    ): List<SpotifyAlbum> {
+        val dated = albums.filter { !it.releaseDate.isNullOrBlank() }
+        val minFreshYear = currentYear - 1
+        val fresh =
+            dated.filter { album ->
+                val year = album.releaseDate?.take(4)?.toIntOrNull() ?: return@filter false
+                year >= minFreshYear
+            }
+        val pool = if (fresh.isNotEmpty()) fresh else dated
+        val sorted = pool.sortedByDescending { it.releaseDate.orEmpty() }
+        return deduplicateAlbums(sorted)
     }
 
     internal fun buildHomeVariables(
@@ -257,38 +295,16 @@ object SpotifyFeedApi {
                 .id,
     ): Result<SpotifyHomeFeed> =
         runCatching {
-            val accessToken = SpotifyGraphqlClient.accessToken
-            logFeed(
-                "D",
-                "[SpotifyHomeDiag] home() entry: sectionItemsLimit=$sectionItemsLimit timeZone=$timeZone hasAccessToken=${!accessToken.isNullOrBlank()} accessTokenLen=${accessToken?.length ?: 0}",
+            val feed = homeViaSpclient(sectionItemsLimit)
+            val totalItems = feed.sections.sumOf { it.items.size }
+            logSync("I", "home spclient sections=${feed.sections.size} items=$totalItems")
+            feed
+        }.onFailure { e ->
+            if (e is CancellationException) throw e
+            logSync(
+                "W",
+                "home spclient failed: ${e::class.simpleName}: ${SpotifyGqlExecutor.sanitizeLogMessage(e.message.orEmpty())}",
             )
-            try {
-                logFeed("D", "home: GQL request timeZone=$timeZone limit=$sectionItemsLimit")
-                val vars = buildHomeVariables(sectionItemsLimit = sectionItemsLimit, timeZone = timeZone)
-                val response =
-                    SpotifyGraphqlClient.graphqlPost(
-                        operationName = "home",
-                        variables = vars,
-                    )
-                val feed = parseGqlHomeResponse(response)
-                val titles = feed.sections.mapNotNull { it.title }.joinToString(", ")
-                logFeed("I", "home: GQL ok greeting=${feed.greeting != null} sections=${feed.sections.size} titles=[$titles]")
-                feed
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                logFeed(
-                    "E",
-                    "[SpotifyHomeDiag] home() GQL exception -> spclient fallback: class=${e::class.qualifiedName} msg=${e.message} stack=${e.stackTraceToString().take(800)}",
-                )
-                val status = (e as? SpotifyException)?.statusCode?.toString() ?: "error"
-                val detail = e.message?.take(200).orEmpty()
-                logFeed("W", "home: GQL failed status=$status msg=$detail, falling back to spclient")
-                val fallback = homeViaSpclient(sectionItemsLimit)
-                val titles = fallback.sections.mapNotNull { it.title }.joinToString(", ")
-                logFeed("I", "home: spclient fallback sections=${fallback.sections.size} titles=[$titles]")
-                fallback
-            }
         }
 
     internal fun parseGqlHomeResponse(response: JsonObject): SpotifyHomeFeed {
@@ -297,31 +313,17 @@ object SpotifyFeedApi {
                 ?: throw SpotifyException(500, "Invalid home response")
 
         val greeting = homeData.obj("greeting")?.str("transformedLabel")
-        val homeChipsCount = homeData.obj("homeChips")?.arr("items")?.size ?: homeData.arr("homeChips")?.size ?: 0
         val sectionElements =
             homeData
                 .obj("sectionContainer")
                 ?.obj("sections")
                 ?.arr("items")
-                ?: run {
-                    logFeed(
-                        "W",
-                        "[SpotifyHomeDiag] parseGqlHomeResponse: greeting=$greeting homeChips=$homeChipsCount rawSections=0 parsedSections=0 skippedSections=0 totalItems=0 (no sectionContainer.sections.items)",
-                    )
-                    return SpotifyHomeFeed(greeting = greeting, sections = emptyList())
-                }
+                ?: return SpotifyHomeFeed(greeting = greeting, sections = emptyList())
 
         val sections =
             sectionElements.mapNotNull { elem ->
                 SpotifyParsers.parseHomeSection(elem.jsonObject)
             }
-        val parsedCount = sections.size
-        val skippedCount = sectionElements.size - parsedCount
-        val totalItems = sections.sumOf { it.items.size }
-        logFeed(
-            "D",
-            "[SpotifyHomeDiag] parseGqlHomeResponse: greeting=$greeting homeChips=$homeChipsCount rawSections=${sectionElements.size} parsedSections=$parsedCount skippedSections=$skippedCount totalItems=$totalItems",
-        )
         return SpotifyHomeFeed(greeting = greeting, sections = sections)
     }
 
@@ -442,6 +444,30 @@ object SpotifyFeedApi {
                 }
             }
 
+        return assembleSpclientHomeFeed(
+            recentTargetContexts = recentTargetContexts,
+            allKnownPlaylists = allKnownPlaylists,
+            hydratedAlbums = hydratedAlbums,
+            hydratedArtists = hydratedArtists,
+            madeForYouPlaylists = madeForYouPlaylists,
+            userPlaylists = userPlaylists,
+            stationPlaylists = stationPlaylists,
+            savedAlbumUris = savedAlbumUris,
+            topArtistsUris = topArtistsUris,
+        )
+    }
+
+    internal fun assembleSpclientHomeFeed(
+        recentTargetContexts: List<RecentlyPlayedContext>,
+        allKnownPlaylists: Map<String, SpotifyPlaylist>,
+        hydratedAlbums: Map<String, SpotifyAlbum>,
+        hydratedArtists: Map<String, SpotifyArtist>,
+        madeForYouPlaylists: List<SpotifyPlaylist>,
+        userPlaylists: List<SpotifyPlaylist>,
+        stationPlaylists: List<SpotifyPlaylist>,
+        savedAlbumUris: List<String>,
+        topArtistsUris: List<String>,
+    ): SpotifyHomeFeed {
         val madeForYouItems = madeForYouPlaylists.map(::toHomePlaylistItem)
         val userPlaylistItems = userPlaylists.map(::toHomePlaylistItem)
         val stationItems = stationPlaylists.map(::toHomePlaylistItem)

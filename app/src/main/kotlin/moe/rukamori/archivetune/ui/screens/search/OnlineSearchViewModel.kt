@@ -16,7 +16,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.aicontentfilter.FilterAiContentUseCase
 import moe.rukamori.archivetune.aicontentfilter.LoadAiContentFilterPolicyUseCase
@@ -29,17 +36,22 @@ import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_COMMUNIT
 import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_FEATURED_PLAYLIST
 import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_SONG
 import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_VIDEO
+import moe.rukamori.archivetune.innertube.models.ArtistItem
 import moe.rukamori.archivetune.innertube.models.SongItem
 import moe.rukamori.archivetune.innertube.models.YTItem
 import moe.rukamori.archivetune.innertube.models.filterExplicit
 import moe.rukamori.archivetune.innertube.models.filterVideo
 import moe.rukamori.archivetune.innertube.pages.SearchSummaryPage
 import moe.rukamori.archivetune.models.ItemsPage
+import moe.rukamori.archivetune.spotify.Spotify
+import moe.rukamori.archivetune.spotify.SpotifyPageTargets
+import moe.rukamori.archivetune.spotify.models.SpotifySearchResult
 import moe.rukamori.archivetune.ui.screens.search.OnlineSearchResultArgument
 import moe.rukamori.archivetune.ui.screens.search.decodeOnlineSearchQuery
 import moe.rukamori.archivetune.utils.dataStore
 import moe.rukamori.archivetune.utils.get
 import moe.rukamori.archivetune.utils.reportException
+import timber.log.Timber
 import javax.inject.Inject
 
 enum class OnlineSearchSort {
@@ -65,6 +77,15 @@ class OnlineSearchViewModel
         var summaryPage by mutableStateOf<SearchSummaryPage?>(null)
         val viewStateMap = mutableStateMapOf<String, ItemsPage?>()
 
+        private val _spotifyResult = MutableStateFlow<SpotifySearchResult?>(null)
+        val spotifyResult: StateFlow<SpotifySearchResult?> = _spotifyResult.asStateFlow()
+
+        private val _isSpotifyLoading = MutableStateFlow(false)
+        val isSpotifyLoading: StateFlow<Boolean> = _isSpotifyLoading.asStateFlow()
+
+        private val _openArtistEvents = MutableSharedFlow<String>(extraBufferCapacity = 1)
+        val openArtistEvents: SharedFlow<String> = _openArtistEvents.asSharedFlow()
+
         private val allModeFilters =
             listOf(
                 FILTER_SONG,
@@ -78,6 +99,9 @@ class OnlineSearchViewModel
         private val loadingFilters = mutableSetOf<String>()
 
         init {
+            viewModelScope.launch(Dispatchers.IO) {
+                loadSpotifySearchIfNeeded()
+            }
             viewModelScope.launch {
                 filter.collect { selectedFilter ->
                     if (selectedFilter == null) {
@@ -92,6 +116,58 @@ class OnlineSearchViewModel
                     } else {
                         loadFilterIfNeeded(selectedFilter)
                     }
+                }
+            }
+        }
+
+        private suspend fun loadSpotifySearchIfNeeded() {
+            if (!Spotify.isAuthenticated() || query.isBlank()) return
+            if (_spotifyResult.value != null || _isSpotifyLoading.value) return
+
+            _isSpotifyLoading.value = true
+            try {
+                Spotify.search(
+                    query = query,
+                    types = listOf("track", "album", "artist", "playlist"),
+                    limit = 20,
+                ).onSuccess { result ->
+                    _spotifyResult.value = result
+                    Timber.tag("SpotifySync").d(
+                        "search_ok tracks=%d albums=%d artists=%d playlists=%d",
+                        result.tracks?.items?.size ?: 0,
+                        result.albums?.items?.size ?: 0,
+                        result.artists?.items?.size ?: 0,
+                        result.playlists?.items?.size ?: 0,
+                    )
+                }.onFailure { error ->
+                    Timber.tag("SpotifySync").w(
+                        error,
+                        "search_failed error=%s message=%s",
+                        error::class.simpleName,
+                        error.message,
+                    )
+                    reportException(error)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } finally {
+                _isSpotifyLoading.value = false
+            }
+        }
+
+        fun resolveSpotifyArtist(artistName: String) {
+            viewModelScope.launch(Dispatchers.IO) {
+                val artistItems =
+                    YouTube.search(artistName, FILTER_ARTIST)
+                        .getOrNull()
+                        ?.items
+                        ?.filterIsInstance<ArtistItem>()
+                        .orEmpty()
+                val match =
+                    artistItems.firstOrNull { SpotifyPageTargets.sameArtist(it.title, artistName) }
+                        ?: artistItems.firstOrNull()
+                if (match != null) {
+                    _openArtistEvents.emit(match.id)
                 }
             }
         }

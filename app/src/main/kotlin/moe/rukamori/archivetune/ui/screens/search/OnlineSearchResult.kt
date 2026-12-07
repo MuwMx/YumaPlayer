@@ -59,11 +59,20 @@ import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_SONG
 import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_VIDEO
 import moe.rukamori.archivetune.innertube.models.YTItem
 import moe.rukamori.archivetune.innertube.pages.SearchSummary
+import moe.rukamori.archivetune.spotify.SpotifyTracksQueue
+import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
+import moe.rukamori.archivetune.spotify.models.SpotifyArtist
+import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
+import moe.rukamori.archivetune.spotify.models.SpotifyTrack
 import moe.rukamori.archivetune.ui.component.EmptyPlaceholder
 import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.shimmer.ListItemPlaceHolder
 import moe.rukamori.archivetune.ui.component.shimmer.ShimmerHost
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
+import moe.rukamori.archivetune.ui.menu.SpotifyAlbumMenu
+import moe.rukamori.archivetune.ui.menu.SpotifyArtistMenu
+import moe.rukamori.archivetune.ui.menu.SpotifyPlaylistMenu
+import moe.rukamori.archivetune.ui.menu.SpotifyTrackMenu
 import moe.rukamori.archivetune.ui.screens.search.OnlineSearchViewModel
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
@@ -83,7 +92,15 @@ fun OnlineSearchResult(
 
     val searchFilter by viewModel.filter.collectAsStateWithLifecycle()
     val searchSort by viewModel.sort.collectAsStateWithLifecycle()
+    val spotifyResult by viewModel.spotifyResult.collectAsStateWithLifecycle()
+    val isSpotifyLoading by viewModel.isSpotifyLoading.collectAsStateWithLifecycle()
     val searchSummary = viewModel.summaryPage
+
+    LaunchedEffect(viewModel) {
+        viewModel.openArtistEvents.collect { artistId ->
+            navController.navigate("artist/$artistId")
+        }
+    }
     val itemsPage by remember(searchFilter) {
         derivedStateOf {
             searchFilter?.value?.let {
@@ -148,6 +165,68 @@ fun OnlineSearchResult(
         )
     }
 
+    val spotifyTracks = spotifyResult?.tracks?.items.orEmpty()
+    val spotifyAlbums = spotifyResult?.albums?.items.orEmpty()
+    val spotifyArtists = spotifyResult?.artists?.items.orEmpty()
+    val spotifyPlaylists = spotifyResult?.playlists?.items.orEmpty()
+    val hasAnySpotifyResults =
+        spotifyTracks.isNotEmpty() ||
+            spotifyAlbums.isNotEmpty() ||
+            spotifyArtists.isNotEmpty() ||
+            spotifyPlaylists.isNotEmpty()
+
+    val onSpotifyTrackClick: (SpotifyTrack, List<SpotifyTrack>) -> Unit = { track, queueTracks ->
+        playerConnection.playQueue(
+            SpotifyTracksQueue(
+                title = viewModel.query,
+                initialTracks = queueTracks,
+                startIndex = queueTracks.indexOf(track).coerceAtLeast(0),
+                totalCount = queueTracks.size,
+                hasCustomOrder = true,
+            ),
+        )
+    }
+    val onSpotifyTrackMenu: (SpotifyTrack, List<SpotifyTrack>) -> Unit = { track, queueTracks ->
+        menuState.show {
+            SpotifyTrackMenu(
+                track = track,
+                navController = navController,
+                onPlay = { onSpotifyTrackClick(track, queueTracks) },
+                onDismiss = menuState::dismiss,
+            )
+        }
+    }
+    val onSpotifyAlbumMenu: (SpotifyAlbum) -> Unit = { album ->
+        menuState.show {
+            SpotifyAlbumMenu(
+                album = album,
+                navController = navController,
+                onOpen = { navController.navigate("spotify_album/${album.id}") },
+                onDismiss = menuState::dismiss,
+            )
+        }
+    }
+    val onSpotifyArtistMenu: (SpotifyArtist) -> Unit = { artist ->
+        menuState.show {
+            SpotifyArtistMenu(
+                artist = artist,
+                navController = navController,
+                onOpen = { viewModel.resolveSpotifyArtist(artist.name) },
+                onDismiss = menuState::dismiss,
+            )
+        }
+    }
+    val onSpotifyPlaylistMenu: (SpotifyPlaylist) -> Unit = { playlist ->
+        menuState.show {
+            SpotifyPlaylistMenu(
+                playlist = playlist,
+                navController = navController,
+                onOpen = { navController.navigate("spotify_playlist/${playlist.id}") },
+                onDismiss = menuState::dismiss,
+            )
+        }
+    }
+
     Column(
         modifier = Modifier.fillMaxSize(),
     ) {
@@ -207,12 +286,157 @@ fun OnlineSearchResult(
                     }
                 }
 
-                if (allModeSections.isEmpty() && isAllModeLoaded) {
+                if (spotifyTracks.isNotEmpty()) {
+                    item(key = "spotify_header_tracks", contentType = "section_header") {
+                        OnlineSearchSectionHeader(
+                            summary = SearchSummary(title = "${stringResource(R.string.spotify_integration)} • ${stringResource(R.string.filter_songs)}", items = emptyList()),
+                        )
+                    }
+                    items(
+                        items = spotifyTracks.distinctBy { it.id },
+                        key = { "spotify_all_track_${it.id}" },
+                        contentType = { "spotify_search_track" },
+                    ) { track ->
+                        SpotifySearchTrackRow(
+                            track = track,
+                            isActive = mediaMetadata?.id == track.id,
+                            isPlaying = isPlaying,
+                            onClick = { onSpotifyTrackClick(track, spotifyTracks) },
+                            onMenuClick = { onSpotifyTrackMenu(track, spotifyTracks) },
+                            modifier = Modifier.animateItem(),
+                        )
+                    }
+                }
+                if (spotifyAlbums.isNotEmpty()) {
+                    item(key = "spotify_header_albums", contentType = "section_header") {
+                        OnlineSearchSectionHeader(
+                            summary = SearchSummary(title = "${stringResource(R.string.spotify_integration)} • ${stringResource(R.string.filter_albums)}", items = emptyList()),
+                        )
+                    }
+                    items(
+                        items = spotifyAlbums.distinctBy { it.id },
+                        key = { "spotify_all_album_${it.id}" },
+                        contentType = { "spotify_search_album" },
+                    ) { album ->
+                        SpotifySearchAlbumRow(
+                            album = album,
+                            onClick = { navController.navigate("spotify_album/${album.id}") },
+                            onMenuClick = { onSpotifyAlbumMenu(album) },
+                            modifier = Modifier.animateItem(),
+                        )
+                    }
+                }
+                if (spotifyArtists.isNotEmpty()) {
+                    item(key = "spotify_header_artists", contentType = "section_header") {
+                        OnlineSearchSectionHeader(
+                            summary = SearchSummary(title = "${stringResource(R.string.spotify_integration)} • ${stringResource(R.string.filter_artists)}", items = emptyList()),
+                        )
+                    }
+                    items(
+                        items = spotifyArtists.distinctBy { it.id },
+                        key = { "spotify_all_artist_${it.id}" },
+                        contentType = { "spotify_search_artist" },
+                    ) { artist ->
+                        SpotifySearchArtistRow(
+                            artist = artist,
+                            onClick = { viewModel.resolveSpotifyArtist(artist.name) },
+                            onMenuClick = { onSpotifyArtistMenu(artist) },
+                            modifier = Modifier.animateItem(),
+                        )
+                    }
+                }
+                if (spotifyPlaylists.isNotEmpty()) {
+                    item(key = "spotify_header_playlists", contentType = "section_header") {
+                        OnlineSearchSectionHeader(
+                            summary = SearchSummary(title = "${stringResource(R.string.spotify_integration)} • ${stringResource(R.string.filter_playlists)}", items = emptyList()),
+                        )
+                    }
+                    items(
+                        items = spotifyPlaylists.distinctBy { it.id },
+                        key = { "spotify_all_playlist_${it.id}" },
+                        contentType = { "spotify_search_playlist" },
+                    ) { playlist ->
+                        SpotifySearchPlaylistRow(
+                            playlist = playlist,
+                            onClick = { navController.navigate("spotify_playlist/${playlist.id}") },
+                            onMenuClick = { onSpotifyPlaylistMenu(playlist) },
+                            modifier = Modifier.animateItem(),
+                        )
+                    }
+                }
+
+                if (allModeSections.isEmpty() && !hasAnySpotifyResults && isAllModeLoaded && !isSpotifyLoading) {
                     item(key = "empty_all", contentType = "empty") {
                         OnlineSearchEmptyBlock()
                     }
                 }
             } else {
+                when (searchFilter) {
+                    FILTER_SONG -> {
+                        items(
+                            items = spotifyTracks.distinctBy { it.id },
+                            key = { "spotify_filtered_track_${it.id}" },
+                            contentType = { "spotify_search_track" },
+                        ) { track ->
+                            SpotifySearchTrackRow(
+                                track = track,
+                                isActive = mediaMetadata?.id == track.id,
+                                isPlaying = isPlaying,
+                                onClick = { onSpotifyTrackClick(track, spotifyTracks) },
+                                onMenuClick = { onSpotifyTrackMenu(track, spotifyTracks) },
+                                modifier = Modifier.animateItem(),
+                            )
+                        }
+                    }
+
+                    FILTER_ALBUM -> {
+                        items(
+                            items = spotifyAlbums.distinctBy { it.id },
+                            key = { "spotify_filtered_album_${it.id}" },
+                            contentType = { "spotify_search_album" },
+                        ) { album ->
+                            SpotifySearchAlbumRow(
+                                album = album,
+                                onClick = { navController.navigate("spotify_album/${album.id}") },
+                                onMenuClick = { onSpotifyAlbumMenu(album) },
+                                modifier = Modifier.animateItem(),
+                            )
+                        }
+                    }
+
+                    FILTER_ARTIST -> {
+                        items(
+                            items = spotifyArtists.distinctBy { it.id },
+                            key = { "spotify_filtered_artist_${it.id}" },
+                            contentType = { "spotify_search_artist" },
+                        ) { artist ->
+                            SpotifySearchArtistRow(
+                                artist = artist,
+                                onClick = { viewModel.resolveSpotifyArtist(artist.name) },
+                                onMenuClick = { onSpotifyArtistMenu(artist) },
+                                modifier = Modifier.animateItem(),
+                            )
+                        }
+                    }
+
+                    FILTER_COMMUNITY_PLAYLIST, FILTER_FEATURED_PLAYLIST -> {
+                        items(
+                            items = spotifyPlaylists.distinctBy { it.id },
+                            key = { "spotify_filtered_playlist_${it.id}" },
+                            contentType = { "spotify_search_playlist" },
+                        ) { playlist ->
+                            SpotifySearchPlaylistRow(
+                                playlist = playlist,
+                                onClick = { navController.navigate("spotify_playlist/${playlist.id}") },
+                                onMenuClick = { onSpotifyPlaylistMenu(playlist) },
+                                modifier = Modifier.animateItem(),
+                            )
+                        }
+                    }
+
+                    else -> Unit
+                }
+
                 items(
                     items = viewModel.sortedItems(itemsPage?.items.orEmpty().distinctBy { it.id }, searchSort),
                     key = { "filtered_${it.id}" },
@@ -226,14 +450,22 @@ fun OnlineSearchResult(
                     }
                 }
 
-                if (itemsPage?.items?.isEmpty() == true) {
+                val hasFilteredSpotifyItems =
+                    when (searchFilter) {
+                        FILTER_SONG -> spotifyTracks.isNotEmpty()
+                        FILTER_ALBUM -> spotifyAlbums.isNotEmpty()
+                        FILTER_ARTIST -> spotifyArtists.isNotEmpty()
+                        FILTER_COMMUNITY_PLAYLIST, FILTER_FEATURED_PLAYLIST -> spotifyPlaylists.isNotEmpty()
+                        else -> false
+                    }
+                if (itemsPage?.items?.isEmpty() == true && !hasFilteredSpotifyItems && !isSpotifyLoading) {
                     item(key = "empty_filtered", contentType = "empty") {
                         OnlineSearchEmptyBlock()
                     }
                 }
             }
 
-            if (searchFilter == null && allModeSections.isEmpty() && !isAllModeLoaded || searchFilter != null && itemsPage == null) {
+            if (searchFilter == null && allModeSections.isEmpty() && !hasAnySpotifyResults && (!isAllModeLoaded || isSpotifyLoading) || searchFilter != null && itemsPage == null && !isSpotifyLoading) {
                 item(key = "initial_loading", contentType = "loading") {
                     ShimmerHost {
                         repeat(8) {

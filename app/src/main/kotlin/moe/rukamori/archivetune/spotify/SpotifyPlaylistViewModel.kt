@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
 import moe.rukamori.archivetune.spotify.models.SpotifyTrack
 import moe.rukamori.archivetune.utils.reportException
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -45,25 +46,89 @@ class SpotifyPlaylistViewModel
                 return
             }
             viewModelScope.launch(Dispatchers.IO) {
-                _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+                val cached = repository.loadCachedPlaylistTracks(playlistId)
+                val cachedTracks = cached?.tracks.orEmpty()
+                val cachedPlaylist = repository.cachedPlaylistMetadata(playlistId)
+                Timber.tag("SpotifySync").d(
+                    "playlist_cache playlistId=%s hit=%b count=%d",
+                    playlistId,
+                    cachedTracks.isNotEmpty(),
+                    cachedTracks.size,
+                )
+
+                if (cachedTracks.isNotEmpty()) {
+                    _uiState.update { state ->
+                        state.copy(
+                            playlist = state.playlist ?: cachedPlaylist,
+                            tracks = cachedTracks,
+                            isLoading = false,
+                            errorMessage = null,
+                        )
+                    }
+                } else {
+                    _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+                }
+
                 try {
                     val playlist = repository.playlist(playlistId)
-                    val tracks = repository.playlistTracks(playlistId)
-                    _uiState.value =
-                        SpotifyPlaylistUiState(
-                            playlist = playlist,
-                            tracks = tracks,
-                            isLoading = false,
+                    val revisionMatches =
+                        cached != null &&
+                            !playlist.snapshotId.isNullOrBlank() &&
+                            playlist.snapshotId == cached.revisionId &&
+                            cachedTracks.isNotEmpty()
+                    if (revisionMatches) {
+                        Timber.tag("SpotifySync").d(
+                            "playlist_revalidate playlistId=%s outcome=revision_unchanged count=%d",
+                            playlistId,
+                            cachedTracks.size,
                         )
+                        _uiState.update { state ->
+                            if (state.playlist == playlist) state else state.copy(playlist = playlist, isLoading = false)
+                        }
+                        return@launch
+                    }
+
+                    val tracks = repository.playlistTracks(playlistId)
+                    val changed = cached == null || playlist.snapshotId != cached.revisionId || tracks != cachedTracks
+                    if (changed) {
+                        _uiState.value =
+                            SpotifyPlaylistUiState(
+                                playlist = playlist,
+                                tracks = tracks,
+                                isLoading = false,
+                            )
+                        repository.saveCachedPlaylistTracks(playlistId, playlist.snapshotId, tracks)
+                    } else {
+                        _uiState.update { state ->
+                            state.copy(playlist = playlist, isLoading = false)
+                        }
+                    }
+                    Timber.tag("SpotifySync").d(
+                        "playlist_revalidate playlistId=%s outcome=updated changed=%b count=%d",
+                        playlistId,
+                        changed,
+                        tracks.size,
+                    )
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Throwable) {
+                    Timber.tag("SpotifySync").w(
+                        error,
+                        "playlist_revalidate_failed playlistId=%s error=%s message=%s",
+                        playlistId,
+                        error::class.simpleName,
+                        error.message,
+                    )
                     reportException(error)
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            errorMessage = error.message,
-                        )
+                    _uiState.update { state ->
+                        if (state.tracks.isNotEmpty()) {
+                            state.copy(isLoading = false)
+                        } else {
+                            state.copy(
+                                isLoading = false,
+                                errorMessage = error.message,
+                            )
+                        }
                     }
                 }
             }

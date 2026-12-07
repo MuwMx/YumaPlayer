@@ -17,14 +17,21 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.db.MusicDatabase
+import moe.rukamori.archivetune.db.entities.Song
 import moe.rukamori.archivetune.innertube.YouTube
 import moe.rukamori.archivetune.innertube.models.ArtistItem
 import moe.rukamori.archivetune.models.SpotifyRecentItem
 import moe.rukamori.archivetune.spotify.models.SpotifyArtist
+import moe.rukamori.archivetune.spotify.models.SpotifyExternalIds
 import moe.rukamori.archivetune.spotify.models.SpotifyHomeFeedItem
+import moe.rukamori.archivetune.spotify.models.SpotifyImage
+import moe.rukamori.archivetune.spotify.models.SpotifySimpleAlbum
+import moe.rukamori.archivetune.spotify.models.SpotifySimpleArtist
 import moe.rukamori.archivetune.spotify.models.SpotifyTrack
 import timber.log.Timber
 import javax.inject.Inject
@@ -33,6 +40,7 @@ import javax.inject.Inject
 class SpotifyHomeViewModel @Inject constructor(
     private val repository: SpotifyLibraryRepository,
     private val profileCache: SpotifyProfileCache,
+    private val database: MusicDatabase,
 ) : ViewModel() {
 
     private val _screenState = MutableStateFlow<SpotifyHomeScreenState>(SpotifyHomeScreenState.Loading)
@@ -83,12 +91,18 @@ class SpotifyHomeViewModel @Inject constructor(
                 _isRefreshing.value = true
             }
 
+            val localShelves = loadLocalHistoryShelves()
             val cachedData = profileCache.restoreFromDataStore()
-            val hasCachedData = cachedData.recentItems.isNotEmpty() || cachedData.topTracks.isNotEmpty() || cachedData.frequentArtists.isNotEmpty()
-            Timber.tag("SpotifyHomeDiag").d(
-                "load(force=%b) start: hasCachedData=%b recentItems=%d topTracks=%d frequentArtists=%d",
+            val hasCachedData =
+                localShelves.isNotEmpty() ||
+                    cachedData.recentItems.isNotEmpty() ||
+                    cachedData.topTracks.isNotEmpty() ||
+                    cachedData.frequentArtists.isNotEmpty()
+            Timber.tag(SYNC_TAG).d(
+                "home_load force=%b cache=%s localShelves=%d recentItems=%d topTracks=%d artists=%d",
                 force,
-                hasCachedData,
+                if (hasCachedData) "hit" else "miss",
+                localShelves.size,
                 cachedData.recentItems.size,
                 cachedData.topTracks.size,
                 cachedData.frequentArtists.size,
@@ -97,6 +111,7 @@ class SpotifyHomeViewModel @Inject constructor(
             if (hasCachedData) {
                 if (_screenState.value !is SpotifyHomeScreenState.Success) {
                     val cachedSections = mutableListOf<SpotifyHomeSection>()
+                    cachedSections.addAll(localShelves)
                     if (cachedData.topTracks.isNotEmpty()) {
                         cachedSections.add(
                             SpotifyHomeSection(
@@ -120,15 +135,10 @@ class SpotifyHomeViewModel @Inject constructor(
 
             try {
                 val session = repository.restoreSession()
-                Timber.tag("SpotifyHomeDiag").d(
-                    "load() session: isAuthenticated=%b requiresRelogin=%b spotifyAuth=%b hasAccessToken=%b accessTokenLen=%d hasClientToken=%b clientTokenLen=%d",
+                Timber.tag(SYNC_TAG).d(
+                    "home_session authenticated=%b requiresRelogin=%b",
                     session.isAuthenticated,
                     session.requiresRelogin,
-                    Spotify.isAuthenticated(),
-                    !Spotify.accessToken.isNullOrBlank(),
-                    Spotify.accessToken?.length ?: 0,
-                    !Spotify.clientToken.isNullOrBlank(),
-                    Spotify.clientToken?.length ?: 0,
                 )
                 if (!session.isAuthenticated) {
                     _screenState.update { SpotifyHomeScreenState.Error(R.string.spotify_not_connected, notAuthenticated = true) }
@@ -136,6 +146,7 @@ class SpotifyHomeViewModel @Inject constructor(
                 }
 
                 val sections = mutableListOf<SpotifyHomeSection>()
+                sections.addAll(localShelves)
                 var frequentArtists = emptyList<SpotifyArtist>()
                 var recentItems = emptyList<SpotifyRecentItem>()
 
@@ -227,9 +238,8 @@ class SpotifyHomeViewModel @Inject constructor(
                                 }
                             }
                         }
-                        Timber.tag("SpotifyHomeDiag").d(
-                            "Spotify.home() success: hasGreeting=%b feedSections=%d recentItems=%d convertedSections=%d totalSections=%d",
-                            feed.greeting != null,
+                        Timber.tag(SYNC_TAG).d(
+                            "home_feed_ok feedSections=%d recentItems=%d converted=%d totalSections=%d",
                             feed.sections.size,
                             recentItems.size,
                             convertedHomeSections,
@@ -237,7 +247,7 @@ class SpotifyHomeViewModel @Inject constructor(
                         )
                     }
                     .onFailure { err ->
-                        Timber.tag("SpotifyHomeDiag").e(err, "Spotify.home() failed: ${err::class.simpleName}: ${err.message}")
+                        Timber.tag(SYNC_TAG).e(err, "home_feed_failed error=%s message=%s", err::class.simpleName, err.message)
                     }
 
                 if (recentItems.isEmpty()) {
@@ -267,6 +277,7 @@ class SpotifyHomeViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                Timber.tag(SYNC_TAG).w(e, "home_load_failed error=%s message=%s", e::class.simpleName, e.message)
                 if (e is Spotify.SpotifyException && e.statusCode == 401) {
                     _screenState.update { SpotifyHomeScreenState.Error(R.string.spotify_not_connected, notAuthenticated = true) }
                 } else if (_screenState.value !is SpotifyHomeScreenState.Success) {
@@ -278,5 +289,71 @@ class SpotifyHomeViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    private suspend fun loadLocalHistoryShelves(): List<SpotifyHomeSection> {
+        val shelves = mutableListOf<SpotifyHomeSection>()
+        val recentTracks =
+            runCatching { database.recentSongs(limit = LOCAL_SHELF_LIMIT).first() }
+                .getOrElse { emptyList() }
+                .map { it.toSpotifyTrack() }
+        if (recentTracks.isNotEmpty()) {
+            shelves.add(
+                SpotifyHomeSection(
+                    title = "Recently Played",
+                    type = SectionType.TRACKS,
+                    tracks = recentTracks,
+                ),
+            )
+        }
+
+        val thirtyDaysAgo = System.currentTimeMillis() - THIRTY_DAYS_MS
+        val inRotationSongs =
+            runCatching {
+                database.mostPlayedSongs(fromTimeStamp = thirtyDaysAgo, limit = LOCAL_SHELF_LIMIT).first()
+                    .ifEmpty { database.mostPlayedSongs(fromTimeStamp = 0L, limit = LOCAL_SHELF_LIMIT).first() }
+            }.getOrElse { emptyList() }
+                .map { it.toSpotifyTrack() }
+        if (inRotationSongs.isNotEmpty()) {
+            shelves.add(
+                SpotifyHomeSection(
+                    title = "In Rotation",
+                    type = SectionType.TRACKS,
+                    tracks = inRotationSongs,
+                ),
+            )
+        }
+        return shelves
+    }
+
+    private fun Song.toSpotifyTrack(): SpotifyTrack =
+        SpotifyTrack(
+            id = song.id,
+            name = song.title,
+            artists = artists.map { SpotifySimpleArtist(id = it.id, name = it.name) },
+            album =
+                song.albumName?.let { albumName ->
+                    SpotifySimpleAlbum(
+                        id = song.albumId.orEmpty(),
+                        name = albumName,
+                        images = listOfNotNull(song.thumbnailUrl?.let { SpotifyImage(url = it) }),
+                    )
+                } ?: song.thumbnailUrl?.let { url ->
+                    SpotifySimpleAlbum(
+                        id = song.albumId.orEmpty(),
+                        name = "",
+                        images = listOf(SpotifyImage(url = url)),
+                    )
+                },
+            durationMs = song.duration.coerceAtLeast(0) * 1000,
+            explicit = song.explicit,
+            isLocal = song.isLocal,
+            externalIds = song.isrc?.let { SpotifyExternalIds(isrc = it) },
+        )
+
+    private companion object {
+        const val SYNC_TAG = "SpotifySync"
+        const val LOCAL_SHELF_LIMIT = 20
+        const val THIRTY_DAYS_MS = 30L * 24 * 60 * 60 * 1000
     }
 }

@@ -71,8 +71,8 @@ internal class SpotifyAuthManager private constructor(
         SpotifyGraphqlClient.clientTokenProvider = { ensureClientTokenLockedOrCached() }
         Spotify.feedLogger = { level, message ->
             val (tag, msg) =
-                if (message.startsWith("[SpotifyHomeDiag] ")) {
-                    "SpotifyHomeDiag" to message.removePrefix("[SpotifyHomeDiag] ")
+                if (message.startsWith("[SpotifySync] ")) {
+                    "SpotifySync" to message.removePrefix("[SpotifySync] ")
                 } else {
                     "SpotifyFeed" to message
                 }

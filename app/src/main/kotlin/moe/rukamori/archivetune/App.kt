@@ -148,8 +148,8 @@ class App :
         LastFM.initialize(apiKey = BuildConfig.LASTFM_API_KEY, secret = BuildConfig.LASTFM_SECRET)
         Spotify.logger = { level, message ->
             val (tag, msg) =
-                if (message.startsWith("[SpotifyHomeDiag] ")) {
-                    "SpotifyHomeDiag" to message.removePrefix("[SpotifyHomeDiag] ")
+                if (message.startsWith("[SpotifySync] ")) {
+                    "SpotifySync" to message.removePrefix("[SpotifySync] ")
                 } else {
                     "SpotifyPipeline" to message
                 }
