@@ -147,11 +147,17 @@ class App :
         if (languageTag == "zh-TW") KuGou.useTraditionalChinese = true
         LastFM.initialize(apiKey = BuildConfig.LASTFM_API_KEY, secret = BuildConfig.LASTFM_SECRET)
         Spotify.logger = { level, message ->
+            val (tag, msg) =
+                if (message.startsWith("[SpotifyHomeDiag] ")) {
+                    "SpotifyHomeDiag" to message.removePrefix("[SpotifyHomeDiag] ")
+                } else {
+                    "SpotifyPipeline" to message
+                }
             when (level) {
-                "D" -> Timber.tag("SpotifyPipeline").d(message)
-                "W" -> Timber.tag("SpotifyPipeline").w(message)
-                "E" -> Timber.tag("SpotifyPipeline").e(message)
-                else -> Timber.tag("SpotifyPipeline").i(message)
+                "D" -> Timber.tag(tag).d(msg)
+                "W" -> Timber.tag(tag).w(msg)
+                "E" -> Timber.tag(tag).e(msg)
+                else -> Timber.tag(tag).i(msg)
             }
         }
         installSpotifyHashRefresher()

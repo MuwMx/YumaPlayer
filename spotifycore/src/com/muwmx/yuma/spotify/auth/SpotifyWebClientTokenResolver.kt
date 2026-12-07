@@ -12,6 +12,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.content.TextContent
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.buildJsonObject
@@ -61,11 +62,21 @@ object SpotifyWebClientTokenResolver {
     suspend fun resolve(): String {
         val current = cachedGrant
         if (current != null && current.isValid()) {
+            val ttlSec = ((current.validUntilMs - System.currentTimeMillis()) / 1000L).coerceAtLeast(0L)
+            SpotifyGraphqlClient.log(
+                "D",
+                "[SpotifyHomeDiag] WebPlayer client-token: cached=true len=${current.token.length} ttlSec=$ttlSec",
+            )
             return current.token
         }
         return mutex.withLock {
             val rechecked = cachedGrant
             if (rechecked != null && rechecked.isValid()) {
+                val ttlSec = ((rechecked.validUntilMs - System.currentTimeMillis()) / 1000L).coerceAtLeast(0L)
+                SpotifyGraphqlClient.log(
+                    "D",
+                    "[SpotifyHomeDiag] WebPlayer client-token: cached=true len=${rechecked.token.length} ttlSec=$ttlSec",
+                )
                 return@withLock rechecked.token
             }
             val fresh = fetchClientToken()
@@ -130,12 +141,22 @@ object SpotifyWebClientTokenResolver {
     private suspend fun fetchClientToken(): SpotifyClientTokenGrant {
         val payload = buildRequestPayload()
         val response =
-            httpClient.post(CLIENT_TOKEN_URL) {
-                header(HttpHeaders.Accept, "application/json")
-                header(HttpHeaders.UserAgent, WEB_USER_AGENT)
-                header(HttpHeaders.Origin, WEB_ORIGIN)
-                header(HttpHeaders.Referrer, WEB_REFERER)
-                setBody(TextContent(payload, ContentType.Application.Json))
+            try {
+                httpClient.post(CLIENT_TOKEN_URL) {
+                    header(HttpHeaders.Accept, "application/json")
+                    header(HttpHeaders.UserAgent, WEB_USER_AGENT)
+                    header(HttpHeaders.Origin, WEB_ORIGIN)
+                    header(HttpHeaders.Referrer, WEB_REFERER)
+                    setBody(TextContent(payload, ContentType.Application.Json))
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                SpotifyGraphqlClient.log(
+                    "E",
+                    "[SpotifyHomeDiag] WebPlayer client-token network exception: ${e::class.simpleName}: ${e.message?.take(300)}",
+                )
+                throw e
             }
         val bodyText =
             try {
@@ -143,7 +164,15 @@ object SpotifyWebClientTokenResolver {
             } catch (_: Exception) {
                 ""
             }
+        SpotifyGraphqlClient.log(
+            "D",
+            "[SpotifyHomeDiag] WebPlayer client-token fetch: cached=false status=${response.status.value}",
+        )
         if (!response.status.isSuccess()) {
+            SpotifyGraphqlClient.log(
+                "W",
+                "[SpotifyHomeDiag] WebPlayer client-token non-200: status=${response.status.value} body=${bodyText.take(300)}",
+            )
             SpotifyGraphqlClient.log(
                 "W",
                 "Web client-token failed: status=${response.status.value} body=${bodyText.take(200)}",
@@ -153,7 +182,21 @@ object SpotifyWebClientTokenResolver {
                 "Web client-token failed with ${response.status.value}: ${bodyText.take(200)}",
             )
         }
-        val grant = parseClientTokenResponse(bodyText)
+        val grant =
+            try {
+                parseClientTokenResponse(bodyText)
+            } catch (e: Exception) {
+                SpotifyGraphqlClient.log(
+                    "E",
+                    "[SpotifyHomeDiag] WebPlayer client-token parse failed: status=${response.status.value} err=${e.message} body=${bodyText.take(300)}",
+                )
+                throw e
+            }
+        val ttlSec = ((grant.validUntilMs - System.currentTimeMillis()) / 1000L).coerceAtLeast(0L)
+        SpotifyGraphqlClient.log(
+            "D",
+            "[SpotifyHomeDiag] WebPlayer client-token acquired: cached=false status=${response.status.value} len=${grant.token.length} ttlSec=$ttlSec domains=${grant.domains.size}",
+        )
         SpotifyGraphqlClient.log("D", "Web client-token acquired domains=${grant.domains.size}")
         return grant
     }

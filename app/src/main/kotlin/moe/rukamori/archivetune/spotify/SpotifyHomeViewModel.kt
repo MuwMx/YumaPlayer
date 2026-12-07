@@ -85,6 +85,14 @@ class SpotifyHomeViewModel @Inject constructor(
 
             val cachedData = profileCache.restoreFromDataStore()
             val hasCachedData = cachedData.recentItems.isNotEmpty() || cachedData.topTracks.isNotEmpty() || cachedData.frequentArtists.isNotEmpty()
+            Timber.tag("SpotifyHomeDiag").d(
+                "load(force=%b) start: hasCachedData=%b recentItems=%d topTracks=%d frequentArtists=%d",
+                force,
+                hasCachedData,
+                cachedData.recentItems.size,
+                cachedData.topTracks.size,
+                cachedData.frequentArtists.size,
+            )
 
             if (hasCachedData) {
                 if (_screenState.value !is SpotifyHomeScreenState.Success) {
@@ -112,6 +120,16 @@ class SpotifyHomeViewModel @Inject constructor(
 
             try {
                 val session = repository.restoreSession()
+                Timber.tag("SpotifyHomeDiag").d(
+                    "load() session: isAuthenticated=%b requiresRelogin=%b spotifyAuth=%b hasAccessToken=%b accessTokenLen=%d hasClientToken=%b clientTokenLen=%d",
+                    session.isAuthenticated,
+                    session.requiresRelogin,
+                    Spotify.isAuthenticated(),
+                    !Spotify.accessToken.isNullOrBlank(),
+                    Spotify.accessToken?.length ?: 0,
+                    !Spotify.clientToken.isNullOrBlank(),
+                    Spotify.clientToken?.length ?: 0,
+                )
                 if (!session.isAuthenticated) {
                     _screenState.update { SpotifyHomeScreenState.Error(R.string.spotify_not_connected, notAuthenticated = true) }
                     return@launch
@@ -175,38 +193,52 @@ class SpotifyHomeViewModel @Inject constructor(
                     frequentArtists = cachedData.frequentArtists
                 }
 
-                homeResult.onSuccess { feed ->
-                    feed.sections.forEach { raw ->
-                        val isRecent = raw.isShortsOrRecent
+                var convertedHomeSections = 0
+                homeResult
+                    .onSuccess { feed ->
+                        feed.sections.forEach { raw ->
+                            val isRecent = raw.isShortsOrRecent
 
-                        if (isRecent && recentItems.isEmpty()) {
-                            recentItems = raw.items.mapNotNull { item ->
-                                when (item) {
-                                    is SpotifyHomeFeedItem.Album -> SpotifyRecentItem.Album(
-                                        id = item.id,
-                                        title = item.name,
-                                        subtitle = item.artists.joinToString { it.name },
-                                        thumbnailUrl = item.imageUrl,
-                                        artists = item.artists
-                                    )
-                                    is SpotifyHomeFeedItem.Playlist -> SpotifyRecentItem.Playlist(
-                                        id = item.id,
-                                        title = item.name,
-                                        subtitle = item.ownerName.orEmpty(),
-                                        thumbnailUrl = item.imageUrl,
-                                        trackCount = item.totalCount
-                                    )
-                                    is SpotifyHomeFeedItem.Artist -> null
+                            if (isRecent && recentItems.isEmpty()) {
+                                recentItems = raw.items.mapNotNull { item ->
+                                    when (item) {
+                                        is SpotifyHomeFeedItem.Album -> SpotifyRecentItem.Album(
+                                            id = item.id,
+                                            title = item.name,
+                                            subtitle = item.artists.joinToString { it.name },
+                                            thumbnailUrl = item.imageUrl,
+                                            artists = item.artists
+                                        )
+                                        is SpotifyHomeFeedItem.Playlist -> SpotifyRecentItem.Playlist(
+                                            id = item.id,
+                                            title = item.name,
+                                            subtitle = item.ownerName.orEmpty(),
+                                            thumbnailUrl = item.imageUrl,
+                                            trackCount = item.totalCount
+                                        )
+                                        is SpotifyHomeFeedItem.Artist -> null
+                                    }
+                                }
+                            } else if (!isRecent) {
+                                val converted = convertHomeSection(raw)
+                                if (converted != null) {
+                                    sections.add(converted)
+                                    convertedHomeSections++
                                 }
                             }
-                        } else if (!isRecent) {
-                            val converted = convertHomeSection(raw)
-                            if (converted != null) {
-                                sections.add(converted)
-                            }
                         }
+                        Timber.tag("SpotifyHomeDiag").d(
+                            "Spotify.home() success: hasGreeting=%b feedSections=%d recentItems=%d convertedSections=%d totalSections=%d",
+                            feed.greeting != null,
+                            feed.sections.size,
+                            recentItems.size,
+                            convertedHomeSections,
+                            sections.size,
+                        )
                     }
-                }
+                    .onFailure { err ->
+                        Timber.tag("SpotifyHomeDiag").e(err, "Spotify.home() failed: ${err::class.simpleName}: ${err.message}")
+                    }
 
                 if (recentItems.isEmpty()) {
                     recentItems = cachedData.recentItems

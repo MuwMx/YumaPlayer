@@ -70,11 +70,17 @@ internal class SpotifyAuthManager private constructor(
         SpotifyGraphqlClient.androidUserAgent = platformInfo.userAgent
         SpotifyGraphqlClient.clientTokenProvider = { ensureClientTokenLockedOrCached() }
         Spotify.feedLogger = { level, message ->
+            val (tag, msg) =
+                if (message.startsWith("[SpotifyHomeDiag] ")) {
+                    "SpotifyHomeDiag" to message.removePrefix("[SpotifyHomeDiag] ")
+                } else {
+                    "SpotifyFeed" to message
+                }
             when (level) {
-                "E" -> Timber.tag("SpotifyFeed").e(message)
-                "W" -> Timber.tag("SpotifyFeed").w(message)
-                "I" -> Timber.tag("SpotifyFeed").i(message)
-                else -> Timber.tag("SpotifyFeed").d(message)
+                "E" -> Timber.tag(tag).e(msg)
+                "W" -> Timber.tag(tag).w(msg)
+                "I" -> Timber.tag(tag).i(msg)
+                else -> Timber.tag(tag).d(msg)
             }
         }
         SpotifyCanvasProvider.configureAndroidClient(

@@ -257,6 +257,11 @@ object SpotifyFeedApi {
                 .id,
     ): Result<SpotifyHomeFeed> =
         runCatching {
+            val accessToken = SpotifyGraphqlClient.accessToken
+            logFeed(
+                "D",
+                "[SpotifyHomeDiag] home() entry: sectionItemsLimit=$sectionItemsLimit timeZone=$timeZone hasAccessToken=${!accessToken.isNullOrBlank()} accessTokenLen=${accessToken?.length ?: 0}",
+            )
             try {
                 logFeed("D", "home: GQL request timeZone=$timeZone limit=$sectionItemsLimit")
                 val vars = buildHomeVariables(sectionItemsLimit = sectionItemsLimit, timeZone = timeZone)
@@ -272,6 +277,10 @@ object SpotifyFeedApi {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                logFeed(
+                    "E",
+                    "[SpotifyHomeDiag] home() GQL exception -> spclient fallback: class=${e::class.qualifiedName} msg=${e.message} stack=${e.stackTraceToString().take(800)}",
+                )
                 val status = (e as? SpotifyException)?.statusCode?.toString() ?: "error"
                 val detail = e.message?.take(200).orEmpty()
                 logFeed("W", "home: GQL failed status=$status msg=$detail, falling back to spclient")
@@ -288,17 +297,31 @@ object SpotifyFeedApi {
                 ?: throw SpotifyException(500, "Invalid home response")
 
         val greeting = homeData.obj("greeting")?.str("transformedLabel")
+        val homeChipsCount = homeData.obj("homeChips")?.arr("items")?.size ?: homeData.arr("homeChips")?.size ?: 0
         val sectionElements =
             homeData
                 .obj("sectionContainer")
                 ?.obj("sections")
                 ?.arr("items")
-                ?: return SpotifyHomeFeed(greeting = greeting, sections = emptyList())
+                ?: run {
+                    logFeed(
+                        "W",
+                        "[SpotifyHomeDiag] parseGqlHomeResponse: greeting=$greeting homeChips=$homeChipsCount rawSections=0 parsedSections=0 skippedSections=0 totalItems=0 (no sectionContainer.sections.items)",
+                    )
+                    return SpotifyHomeFeed(greeting = greeting, sections = emptyList())
+                }
 
         val sections =
             sectionElements.mapNotNull { elem ->
                 SpotifyParsers.parseHomeSection(elem.jsonObject)
             }
+        val parsedCount = sections.size
+        val skippedCount = sectionElements.size - parsedCount
+        val totalItems = sections.sumOf { it.items.size }
+        logFeed(
+            "D",
+            "[SpotifyHomeDiag] parseGqlHomeResponse: greeting=$greeting homeChips=$homeChipsCount rawSections=${sectionElements.size} parsedSections=$parsedCount skippedSections=$skippedCount totalItems=$totalItems",
+        )
         return SpotifyHomeFeed(greeting = greeting, sections = sections)
     }
 

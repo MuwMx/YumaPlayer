@@ -33,6 +33,7 @@ import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
 import moe.rukamori.archivetune.spotify.arr
 import moe.rukamori.archivetune.spotify.auth.SpotifyAndroidIdentity
 import moe.rukamori.archivetune.spotify.auth.SpotifyWebClientTokenResolver
+import moe.rukamori.archivetune.spotify.obj
 import moe.rukamori.archivetune.spotify.str
 import okhttp3.Dispatcher
 import java.util.Locale
@@ -145,11 +146,17 @@ object SpotifyGqlExecutor {
     ): GqlResult {
         val maxRetries = 3
         val webClientToken = SpotifyWebClientTokenResolver.resolve()
+        val sha256Hash = body.obj("extensions")?.obj("persistedQuery")?.str("sha256Hash")
         for (attempt in 0 until maxRetries) {
             val retrySuffix = if (attempt > 0) " [retry $attempt]" else ""
             SpotifyGraphqlClient.log("D", "GQL POST $operationName$retrySuffix")
 
             val pathfinderHeaders = buildPathfinderHeaders(token, webClientToken)
+            val appPlatform = pathfinderHeaders["app-platform"]
+            SpotifyGraphqlClient.log(
+                "D",
+                "[SpotifyHomeDiag] GQL req: op=$operationName$retrySuffix hash=${sha256Hash ?: "null"} appPlatform=$appPlatform hasClientToken=${webClientToken.isNotBlank()} clientTokenLen=${webClientToken.length} hasAccessToken=${token.isNotBlank()} accessTokenLen=${token.length}",
+            )
             val response = gqlClient.post(GQL_URL) {
                 headers.remove(HttpHeaders.Accept)
                 pathfinderHeaders.forEach { (name, value) ->
@@ -159,26 +166,42 @@ object SpotifyGqlExecutor {
             }
 
             SpotifyGraphqlClient.log("D", "GQL POST $operationName -> ${response.status.value}")
+            SpotifyGraphqlClient.log(
+                "D",
+                "[SpotifyHomeDiag] GQL resp: op=$operationName status=${response.status.value}",
+            )
 
             if (response.status == HttpStatusCode.Unauthorized) {
                 val bodyText = parseErrorResponseBody(response)
+                SpotifyGraphqlClient.log(
+                    "E",
+                    "[SpotifyHomeDiag] GQL $operationName non-200: status=401 body=${bodyText.take(400)}",
+                )
                 SpotifyGraphqlClient.log("E", "GQL $operationName FAILED: 401 — ${bodyText.take(200)}")
                 SpotifyWebClientTokenResolver.invalidate()
                 throw Spotify.SpotifyException(401, "Token expired or invalid")
             }
             if (response.status == HttpStatusCode.TooManyRequests) {
                 val retryAfter = response.headers["Retry-After"]?.toLongOrNull() ?: (2L * (attempt + 1))
+                val bodyText = parseErrorResponseBody(response)
+                SpotifyGraphqlClient.log(
+                    "W",
+                    "[SpotifyHomeDiag] GQL $operationName non-200: status=429 body=${bodyText.take(400)}",
+                )
                 if (attempt < maxRetries - 1) {
                     SpotifyGraphqlClient.log("W", "GQL $operationName -> 429, waiting ${retryAfter}s (attempt ${attempt + 1}/$maxRetries)")
                     delay(retryAfter * 1000)
                     continue
                 }
-                val bodyText = parseErrorResponseBody(response)
                 SpotifyGraphqlClient.log("E", "GQL $operationName FAILED: 429 — ${bodyText.take(200)}")
                 throw Spotify.SpotifyException(429, "Rate limited", retryAfterSec = retryAfter)
             }
             if (response.status == HttpStatusCode.PreconditionFailed) {
                 val bodyText = parseErrorResponseBody(response)
+                SpotifyGraphqlClient.log(
+                    "W",
+                    "[SpotifyHomeDiag] GQL $operationName non-200: status=412 body=${bodyText.take(400)}",
+                )
                 SpotifyGraphqlClient.log("W", "GQL $operationName -> 412 — ${bodyText.take(200)}")
                 return GqlResult(json = null, isPersistedQueryNotFound = true)
             }
@@ -187,19 +210,39 @@ object SpotifyGqlExecutor {
                     SpotifyWebClientTokenResolver.invalidate()
                 }
                 val bodyText = parseErrorResponseBody(response)
+                SpotifyGraphqlClient.log(
+                    "E",
+                    "[SpotifyHomeDiag] GQL $operationName non-200: status=${response.status.value} body=${bodyText.take(400)}",
+                )
                 SpotifyGraphqlClient.log("E", "GQL $operationName FAILED: ${response.status.value} — ${bodyText.take(200)}")
                 throw Spotify.SpotifyException(response.status.value, "GraphQL error ${response.status.value}: ${bodyText.take(200)}")
             }
 
-            val responseJson = json.parseToJsonElement(response.bodyAsText()).jsonObject
+            val rawBody = response.bodyAsText()
+            val responseJson = json.parseToJsonElement(rawBody).jsonObject
             val errors = responseJson.arr("errors")
             if (errors != null && errors.isNotEmpty()) {
+                SpotifyGraphqlClient.log(
+                    "E",
+                    "[SpotifyHomeDiag] GQL $operationName 200 errors=${errors.toString().take(400)}",
+                )
                 val errorMsg = errors[0].jsonObject.str("message") ?: "Unknown GraphQL error"
                 if (errorMsg.contains("PersistedQueryNotFound", ignoreCase = true)) {
                     return GqlResult(json = null, isPersistedQueryNotFound = true)
                 }
                 SpotifyGraphqlClient.log("E", "GQL $operationName returned error: $errorMsg")
                 throw Spotify.SpotifyException(400, "GraphQL: $errorMsg")
+            }
+
+            if (operationName == "home") {
+                val homeData = responseJson.obj("data")?.obj("home")
+                val items = homeData?.obj("sectionContainer")?.obj("sections")?.arr("items")
+                if (homeData == null || items == null || items.isEmpty()) {
+                    SpotifyGraphqlClient.log(
+                        "W",
+                        "[SpotifyHomeDiag] GQL home 200 empty/null: homeNull=${homeData == null} itemsCount=${items?.size ?: -1} body=${rawBody.take(400)}",
+                    )
+                }
             }
 
             return GqlResult(json = responseJson, isPersistedQueryNotFound = false)
