@@ -87,6 +87,8 @@ import moe.rukamori.archivetune.library.TopMixGenerationFailure
 import moe.rukamori.archivetune.models.MediaMetadata
 import moe.rukamori.archivetune.models.toMediaMetadata
 import moe.rukamori.archivetune.download.DownloadUtil
+import moe.rukamori.archivetune.spotify.Spotify
+import moe.rukamori.archivetune.spotify.SpotifyLibraryRepository
 import moe.rukamori.archivetune.utils.SyncUtils
 import moe.rukamori.archivetune.utils.dataStore
 import moe.rukamori.archivetune.utils.get
@@ -427,6 +429,7 @@ class LibraryPlaylistsViewModel
         @ApplicationContext context: Context,
         private val database: MusicDatabase,
         private val syncUtils: SyncUtils,
+        private val spotifyLibraryRepository: SpotifyLibraryRepository,
     ) : ViewModel() {
         val allPlaylists =
             context.dataStore.data
@@ -446,9 +449,19 @@ class LibraryPlaylistsViewModel
         fun sync() {
             viewModelScope.launch(Dispatchers.IO) {
                 _isRefreshing.value = true
-                syncUtils.syncSavedPlaylists()
-                syncUtils.syncAutoSyncPlaylists()
-                _isRefreshing.value = false
+                try {
+                    syncUtils.syncSavedPlaylists()
+                    syncUtils.syncAutoSyncPlaylists()
+                    if (Spotify.isAuthenticated()) {
+                        spotifyLibraryRepository.refreshPlaylists()
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    reportException(e)
+                } finally {
+                    _isRefreshing.value = false
+                }
             }
         }
 

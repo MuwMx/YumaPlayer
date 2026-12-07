@@ -62,6 +62,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -568,9 +569,10 @@ fun SpotifyTrackMenu(
                             modifier = Modifier.size(36.dp),
                         ) {
                             Icon(
-                                painter = painterResource(R.drawable.arrow_back),
+                                painter = painterResource(R.drawable.ic_arrow_right),
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.graphicsLayer(scaleX = -1f),
                             )
                         }
                         Text(
@@ -618,8 +620,8 @@ fun SpotifyTrackMenu(
                                 OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = MaterialTheme.colorScheme.primary,
                                     unfocusedBorderColor = yumaColors.glassBorder,
-                                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    focusedContainerColor = yumaColors.glassBackground,
+                                    unfocusedContainerColor = yumaColors.glassBackground,
                                 ),
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -740,7 +742,7 @@ fun SpotifyTrackMenu(
                                                         if (isSelected) {
                                                             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
                                                         } else {
-                                                            MaterialTheme.colorScheme.surfaceContainerLow
+                                                            yumaColors.glassBackground
                                                         },
                                                     borderColor =
                                                         if (isSelected) {
@@ -851,7 +853,7 @@ fun SpotifyTrackMenu(
                                     .yumaClickable(enabled = !isSubmittingAdd, onClick = onDismiss)
                                     .yumaGlassCard(
                                         shape = CircleShape,
-                                        backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                        backgroundColor = yumaColors.glassBackground,
                                         borderColor = yumaColors.glassBorder,
                                         strokeWidth = SettingsDimensions.GlassBorderThickness,
                                     )
@@ -911,16 +913,23 @@ fun SpotifyTrackMenu(
                                             }
                                         }
                                     }
-                                    .clip(CircleShape)
-                                    .background(
-                                        color =
+                                    .yumaGlassCard(
+                                        shape = CircleShape,
+                                        backgroundColor =
                                             if (canSubmit) {
                                                 MaterialTheme.colorScheme.primary
                                             } else {
-                                                MaterialTheme.colorScheme.surfaceContainerLow
+                                                yumaColors.glassBackground
                                             },
-                                        shape = CircleShape,
-                                    ),
+                                        borderColor =
+                                            if (canSubmit) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                yumaColors.glassBorder
+                                            },
+                                        strokeWidth = SettingsDimensions.GlassBorderThickness,
+                                    )
+                                    .clip(CircleShape),
                         ) {
                             Text(
                                 text =

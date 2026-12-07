@@ -21,6 +21,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -205,10 +206,22 @@ fun Modifier.yumaClickable(
     val interactionSource = remember { MutableInteractionSource() }
     val disableAnimations = LocalDisableAnimations.current
     val haptics = LocalYumaHaptics.current
-    val hapticOnClick = remember(onClick, haptics) {
+    val currentOnClick by rememberUpdatedState(onClick)
+    val currentOnLongClick by rememberUpdatedState(onLongClick)
+    val currentEnabled by rememberUpdatedState(enabled)
+    val hapticOnClick = remember(haptics) {
         {
-            haptics.click()
-            onClick()
+            if (currentEnabled) {
+                haptics.click()
+                currentOnClick()
+            }
+        }
+    }
+    val resolvedOnLongClick = remember {
+        {
+            if (currentEnabled) {
+                currentOnLongClick?.invoke()
+            }
         }
     }
 
@@ -220,7 +233,7 @@ fun Modifier.yumaClickable(
                 enabled = enabled,
                 hapticFeedbackEnabled = false,
                 onClick = hapticOnClick,
-                onLongClick = onLongClick,
+                onLongClick = resolvedOnLongClick,
             )
         } else {
             this.clickable(
@@ -282,16 +295,16 @@ fun Modifier.yumaClickable(
         scaled.combinedClickable(
             interactionSource = interactionSource,
             indication = null,
-            enabled = true,
+            enabled = enabled,
             hapticFeedbackEnabled = false,
             onClick = hapticOnClick,
-            onLongClick = onLongClick,
+            onLongClick = resolvedOnLongClick,
         )
     } else {
         scaled.clickable(
             interactionSource = interactionSource,
             indication = null,
-            enabled = true,
+            enabled = enabled,
             onClick = hapticOnClick
         )
     }

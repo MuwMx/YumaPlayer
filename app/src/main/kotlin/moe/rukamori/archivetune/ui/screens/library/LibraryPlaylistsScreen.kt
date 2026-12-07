@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.ui.main.LocalDatabase
@@ -59,16 +60,22 @@ import moe.rukamori.archivetune.spotify.SpotifyAccountViewModel
 import moe.rukamori.archivetune.spotify.SpotifyLibraryViewModel
 import moe.rukamori.archivetune.spotify.SpotifyLikedSongsQueue
 import moe.rukamori.archivetune.spotify.SpotifyPlaybackResolver
+import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
+import moe.rukamori.archivetune.spotify.spotifyAwareQueue
+import moe.rukamori.archivetune.spotify.toPlaceholderMetadata
 import moe.rukamori.archivetune.ui.component.CreatePlaylistDialog
 import moe.rukamori.archivetune.ui.component.ExpressivePullToRefreshBox
 import moe.rukamori.archivetune.ui.component.LibraryEmptyState
 import moe.rukamori.archivetune.ui.component.LocalMenuState
+import moe.rukamori.archivetune.ui.component.SpotifyLibraryPlaylistListItem
 import moe.rukamori.archivetune.ui.component.SpotifyLikedSongsListCard
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
+import moe.rukamori.archivetune.ui.menu.SpotifyPlaylistMenu
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.YumaSegmentPosition
 import moe.rukamori.archivetune.utils.rememberEnumPreference
 import moe.rukamori.archivetune.utils.rememberPreference
+import moe.rukamori.archivetune.utils.reportException
 import moe.rukamori.archivetune.ui.screens.library.LibraryPlaylistsViewModel
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -93,9 +100,27 @@ fun LibraryPlaylistsScreen(
     val (enableSpotify) = rememberPreference(EnableSpotifyKey, true)
     val spotifyConnected by rememberPreference(SpotifyConnectedKey, defaultValue = false)
     val spotifyAccountState by spotifyAccountViewModel.uiState.collectAsStateWithLifecycle()
+    val spotifyPlaylists by spotifyLibraryViewModel.playlists.collectAsStateWithLifecycle()
     val likedSongsTotal by spotifyLibraryViewModel.likedSongsTotal.collectAsStateWithLifecycle()
     val isSpotifyActive = enableSpotify && (spotifyAccountState.isAuthenticated || spotifyConnected)
     val showSpotifyLikedSongs = isSpotifyActive && (likedSongsTotal > 0 || spotifyAccountState.isAuthenticated)
+
+    val playSpotifyPlaylist: (SpotifyPlaylist) -> Unit = { playlist ->
+        playerConnection?.let { conn ->
+            coroutineScope.launch {
+                val items =
+                    try {
+                        spotifyLibraryViewModel.playlistTracks(playlist.id).mapNotNull { it.toPlaceholderMetadata() }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        reportException(e)
+                        return@launch
+                    }
+                if (items.isNotEmpty()) conn.playQueue(spotifyAwareQueue(playlist.name, items))
+            }
+        }
+    }
 
     val playSpotifyLikedSongs: () -> Unit = {
         playerConnection?.let { conn ->
@@ -139,6 +164,15 @@ fun LibraryPlaylistsScreen(
                 val matchesTags = selectedTagIds.isEmpty() || (filterIds != null && playlist.id in filterIds)
                 val matchesVisibility = showHidden || !playlist.playlist.isHidden
                 matchesName && matchesTags && matchesVisibility
+            }
+        }
+    val displayedSpotifyPlaylists =
+        remember(isSpotifyActive, spotifyPlaylists, visiblePlaylists) {
+            if (!isSpotifyActive) {
+                emptyList()
+            } else {
+                val localSpotifyIds = visiblePlaylists.mapNotNullTo(HashSet()) { it.playlist.spotifyId }
+                spotifyPlaylists.filter { it.id !in localSpotifyIds }
             }
         }
     val mutablePlaylists = remember { mutableStateListOf<Playlist>() }
@@ -234,7 +268,7 @@ fun LibraryPlaylistsScreen(
                         }
                     }
 
-                    if (visiblePlaylists.isEmpty()) {
+                    if (visiblePlaylists.isEmpty() && displayedSpotifyPlaylists.isEmpty()) {
                         if (selectedTagIds.isEmpty() || filteredPlaylistIds != null) {
                             item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(2) }, key = KEY_EMPTY_PLAYLISTS_GRID) {
                                 LibraryEmptyState(
@@ -275,6 +309,28 @@ fun LibraryPlaylistsScreen(
                                 },
                             )
                         }
+                        items(
+                            items = displayedSpotifyPlaylists,
+                            key = { playlist -> "spotify_${playlist.id}" },
+                            contentType = { "spotify_playlist_grid" },
+                        ) { playlist ->
+                            SpotifyLibraryPlaylistGridCard(
+                                playlist = playlist,
+                                onClick = { navController.navigate("spotify_playlist/${playlist.id}") },
+                                onLongClick = {
+                                    haptics.longPress()
+                                    menuState.show {
+                                        SpotifyPlaylistMenu(
+                                            playlist = playlist,
+                                            navController = navController,
+                                            onOpen = { navController.navigate("spotify_playlist/${playlist.id}") },
+                                            onDismiss = menuState::dismiss,
+                                        )
+                                    }
+                                },
+                                onPlay = { playSpotifyPlaylist(playlist) },
+                            )
+                        }
                     }
                 }
             } else {
@@ -303,7 +359,7 @@ fun LibraryPlaylistsScreen(
                         }
                     }
 
-                    if (listPlaylists.isEmpty()) {
+                    if (listPlaylists.isEmpty() && displayedSpotifyPlaylists.isEmpty()) {
                         if (selectedTagIds.isEmpty() || filteredPlaylistIds != null) {
                             item(key = KEY_EMPTY_PLAYLISTS) {
                                 LibraryEmptyState(
@@ -357,6 +413,29 @@ fun LibraryPlaylistsScreen(
                                             .graphicsLayer { alpha = 0.99f },
                                 )
                             }
+                        }
+                        itemsIndexed(
+                            items = displayedSpotifyPlaylists,
+                            key = { _, playlist -> "spotify_${playlist.id}" },
+                            contentType = { _, _ -> "spotify_playlist" },
+                        ) { _, playlist ->
+                            SpotifyLibraryPlaylistListItem(
+                                playlist = playlist,
+                                position = YumaSegmentPosition.Single,
+                                navController = navController,
+                                onPlay = { playSpotifyPlaylist(playlist) },
+                                onLongClick = {
+                                    haptics.longPress()
+                                    menuState.show {
+                                        SpotifyPlaylistMenu(
+                                            playlist = playlist,
+                                            navController = navController,
+                                            onOpen = { navController.navigate("spotify_playlist/${playlist.id}") },
+                                            onDismiss = menuState::dismiss,
+                                        )
+                                    }
+                                },
+                            )
                         }
                     }
                 }

@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -161,28 +162,30 @@ internal fun CreatePlaylistSheetContent(
     val isValid = trimmedName.isNotEmpty() && !isCreating
 
     fun submitCreate() {
-        if (!isValid) return
+        val nameToCreate = textFieldValue.text.trim()
+        if (nameToCreate.isEmpty() || isCreating) return
         isCreating = true
         coroutineScope.launch(Dispatchers.IO) {
             var createdId: String? = null
             when (selectedTarget) {
                 PlaylistCreateTarget.LOCAL -> {
-                    database.withTransaction {
-                        insert(
-                            PlaylistEntity(
-                                name = trimmedName,
-                                browseId = null,
-                                bookmarkedAt = LocalDateTime.now(),
-                                isEditable = true,
-                            ),
+                    val entity =
+                        PlaylistEntity(
+                            name = nameToCreate,
+                            browseId = null,
+                            bookmarkedAt = LocalDateTime.now(),
+                            isEditable = true,
                         )
+                    database.withTransaction {
+                        insert(entity)
                     }
+                    createdId = entity.id
                 }
                 PlaylistCreateTarget.SPOTIFY -> {
                     if (!Spotify.isAuthenticated()) {
                         Timber.tag("SpotifySync").w("create_playlist outcome=skipped reason=not_authenticated")
                     } else {
-                        val result = Spotify.createPlaylist(trimmedName)
+                        val result = Spotify.createPlaylist(nameToCreate)
                         if (result.isSuccess) {
                             createdId = result.getOrNull()?.id
                             Timber.tag("SpotifySync").i("create_playlist outcome=success")
@@ -206,17 +209,18 @@ internal fun CreatePlaylistSheetContent(
                 }
                 PlaylistCreateTarget.YOUTUBE -> {
                     if (isYouTubeSignedIn) {
-                        val browseId = YouTube.createPlaylist(trimmedName).getOrNull()
-                        database.withTransaction {
-                            insert(
-                                PlaylistEntity(
-                                    name = trimmedName,
-                                    browseId = browseId,
-                                    bookmarkedAt = LocalDateTime.now(),
-                                    isEditable = true,
-                                ),
+                        val browseId = YouTube.createPlaylist(nameToCreate).getOrNull()
+                        val entity =
+                            PlaylistEntity(
+                                name = nameToCreate,
+                                browseId = browseId,
+                                bookmarkedAt = LocalDateTime.now(),
+                                isEditable = true,
                             )
+                        database.withTransaction {
+                            insert(entity)
                         }
+                        createdId = entity.id
                     }
                 }
             }
@@ -239,9 +243,10 @@ internal fun CreatePlaylistSheetContent(
             if (showHeaderBack) {
                 IconButton(onClick = onBack, modifier = Modifier.size(36.dp)) {
                     Icon(
-                        painter = painterResource(R.drawable.arrow_back),
+                        painter = painterResource(R.drawable.ic_arrow_right),
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.graphicsLayer(scaleX = -1f),
                     )
                 }
             } else {
@@ -274,8 +279,8 @@ internal fun CreatePlaylistSheetContent(
                 OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = yumaColors.glassBorder,
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    focusedContainerColor = yumaColors.glassBackground,
+                    unfocusedContainerColor = yumaColors.glassBackground,
                 ),
             modifier =
                 Modifier
@@ -302,7 +307,7 @@ internal fun CreatePlaylistSheetContent(
                         if (isSelected) {
                             MaterialTheme.colorScheme.primaryContainer
                         } else {
-                            MaterialTheme.colorScheme.surfaceContainerLow
+                            yumaColors.glassBackground
                         }
                     val borderColor =
                         if (isSelected) {
@@ -383,7 +388,7 @@ internal fun CreatePlaylistSheetContent(
                         .yumaClickable(enabled = !isCreating, onClick = onCancel)
                         .yumaGlassCard(
                             shape = cancelShape,
-                            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            backgroundColor = yumaColors.glassBackground,
                             borderColor = yumaColors.glassBorder,
                             strokeWidth = SettingsDimensions.GlassBorderThickness,
                         )
@@ -404,17 +409,24 @@ internal fun CreatePlaylistSheetContent(
                     Modifier
                         .weight(1f)
                         .height(46.dp)
-                        .yumaClickable(enabled = isValid, onClick = ::submitCreate)
-                        .clip(createShape)
-                        .background(
-                            color =
+                        .yumaClickable(enabled = isValid, onClick = { submitCreate() })
+                        .yumaGlassCard(
+                            shape = createShape,
+                            backgroundColor =
                                 if (isValid) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
-                                    MaterialTheme.colorScheme.surfaceContainerLow
+                                    yumaColors.glassBackground
                                 },
-                            shape = createShape,
-                        ),
+                            borderColor =
+                                if (isValid) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    yumaColors.glassBorder
+                                },
+                            strokeWidth = SettingsDimensions.GlassBorderThickness,
+                        )
+                        .clip(createShape),
             ) {
                 Text(
                     text = stringResource(R.string.create),
