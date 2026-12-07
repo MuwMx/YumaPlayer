@@ -326,7 +326,7 @@ fun SpotifyPlaylistScreen(
                                         ?: 0
                                 playPlaylist(startIndex = startIndex)
                             },
-                            playlistId = playlist?.id,
+                            playlistId = if (state.canModifyTracks) playlist?.id else null,
                             trackOccurrence = occurrence,
                             onRemovedFromPlaylist = { viewModel.reload() },
                             onDismiss = menuState::dismiss,

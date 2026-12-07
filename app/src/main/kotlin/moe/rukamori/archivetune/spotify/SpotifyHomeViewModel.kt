@@ -25,7 +25,6 @@ import moe.rukamori.archivetune.innertube.models.ArtistItem
 import moe.rukamori.archivetune.models.SpotifyRecentItem
 import moe.rukamori.archivetune.spotify.models.SpotifyArtist
 import moe.rukamori.archivetune.spotify.models.SpotifyHomeFeedItem
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -134,34 +133,16 @@ class SpotifyHomeViewModel @Inject constructor(
                 }
 
                 val sections = mutableListOf<SpotifyHomeSection>()
-                var frequentArtists = emptyList<SpotifyArtist>()
+                val frequentArtists = cachedData.frequentArtists
                 var recentItems = emptyList<SpotifyRecentItem>()
 
-                val topTracksDeferred = async { Spotify.topTracks(limit = 20) }
                 val newReleasesDeferred = async { Spotify.newReleases(limit = 20) }
                 val homeDeferred = async { Spotify.home(sectionItemsLimit = 10) }
-                val topArtistsDeferred = async { Spotify.topArtists(limit = 20) }
 
-                val topTracksResult = topTracksDeferred.await()
                 val newReleasesResult = newReleasesDeferred.await()
                 val homeResult = homeDeferred.await()
-                val topArtistsResult = topArtistsDeferred.await()
 
-                var topTracksList = emptyList<SpotifyTrack>()
-                topTracksResult.onSuccess { topTracks ->
-                    if (topTracks.items.isNotEmpty()) {
-                        topTracksList = topTracks.items
-                        sections.add(
-                            SpotifyHomeSection(
-                                title = "spotify_top_tracks",
-                                type = SectionType.TRACKS,
-                                tracks = topTracks.items
-                            )
-                        )
-                    }
-                }
-
-                if (topTracksList.isEmpty() && cachedData.topTracks.isNotEmpty()) {
+                if (cachedData.topTracks.isNotEmpty()) {
                     sections.add(
                         SpotifyHomeSection(
                             title = "spotify_top_tracks",
@@ -182,13 +163,6 @@ class SpotifyHomeViewModel @Inject constructor(
                             )
                         )
                     }
-                }
-
-                topArtistsResult.onSuccess { topArtists ->
-                    frequentArtists = topArtists.items
-                }
-                if (frequentArtists.isEmpty()) {
-                    frequentArtists = cachedData.frequentArtists
                 }
 
                 var convertedHomeSections = 0
@@ -241,10 +215,10 @@ class SpotifyHomeViewModel @Inject constructor(
                     recentItems = cachedData.recentItems.take(MAX_RECENT_ITEMS)
                 }
 
-                if (recentItems.isNotEmpty() || topTracksList.isNotEmpty() || frequentArtists.isNotEmpty()) {
+                if (recentItems.isNotEmpty() || cachedData.topTracks.isNotEmpty() || frequentArtists.isNotEmpty()) {
                     profileCache.persistToDataStore(
                         recentItems = recentItems,
-                        topTracks = topTracksList.ifEmpty { cachedData.topTracks },
+                        topTracks = cachedData.topTracks,
                         frequentArtists = frequentArtists,
                     )
                 }

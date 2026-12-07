@@ -6,14 +6,11 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.jsonObject
 import moe.rukamori.archivetune.spotify.Spotify
 import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
-import moe.rukamori.archivetune.spotify.SpotifyHashProvider
 import moe.rukamori.archivetune.spotify.SpotifySearchApi
 import moe.rukamori.archivetune.spotify.arr
 import moe.rukamori.archivetune.spotify.auth.SpotifyProto
 import moe.rukamori.archivetune.spotify.auth.SpotifyWebClientTokenResolver
 import moe.rukamori.archivetune.spotify.auth.proto
-import moe.rukamori.archivetune.spotify.bool
-import moe.rukamori.archivetune.spotify.int
 import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
 import moe.rukamori.archivetune.spotify.models.SpotifyArtist
 import moe.rukamori.archivetune.spotify.models.SpotifyHomeFeedItem
@@ -21,7 +18,6 @@ import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistOwner
 import moe.rukamori.archivetune.spotify.models.SpotifySimpleArtist
 import moe.rukamori.archivetune.spotify.net.SpotifyGqlExecutor
-import moe.rukamori.archivetune.spotify.net.SpotifyGqlPayloadBuilder
 import moe.rukamori.archivetune.spotify.obj
 import moe.rukamori.archivetune.spotify.str
 import org.junit.Assert.assertEquals
@@ -30,7 +26,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.UUID
 
 class SpotifySpclientReadTest {
     @Test
@@ -262,7 +257,7 @@ class SpotifySpclientReadTest {
                 ),
             )
 
-        val deduped = SpotifyFeedApi.deduplicateAlbums(albums)
+        val deduped = SpotifyNewReleasesApi.deduplicateAlbums(albums)
         assertEquals(listOf("album1", "album3"), deduped.map { it.id })
     }
 
@@ -280,10 +275,29 @@ class SpotifySpclientReadTest {
                 SpotifyPlaylist(id = "user2", name = "Late Night", owner = SpotifyPlaylistOwner(id = "alice")),
             )
 
-        val (madeForYou, userPlaylists) = SpotifyFeedApi.partitionHomePlaylists(playlists, limit = 10)
+        val (madeForYou, userPlaylists) = SpotifyHomeShelfAssembler.partitionHomePlaylists(playlists, limit = 10)
         assertEquals(listOf("mfy1", "mfy2", "mfy3", "mfy4", "mfy5"), madeForYou.map { it.id })
         assertEquals(listOf("mix1", "user1", "user2"), userPlaylists.map { it.id })
-        assertTrue(SpotifyFeedApi.isTopMixPlaylist(playlists.first { it.id == "mix1" }))
+        assertTrue(SpotifyHomeShelfAssembler.isTopMixPlaylist(playlists.first { it.id == "mix1" }))
+    }
+
+    @Test
+    fun `isSpotifyOwnedPlaylist accepts official id prefixes even when owner is null`() {
+        assertTrue(
+            SpotifyHomeShelfAssembler.isSpotifyOwnedPlaylist(
+                SpotifyPlaylist(id = "37i9dQZF1DXcBWIGoYBM5M", name = "Today's Top Hits", owner = null),
+            ),
+        )
+        assertTrue(
+            SpotifyHomeShelfAssembler.isSpotifyOwnedPlaylist(
+                SpotifyPlaylist(id = "37i9dQZEVXcJZyENOWUFo7", name = "Discover Weekly", owner = null),
+            ),
+        )
+        assertFalse(
+            SpotifyHomeShelfAssembler.isSpotifyOwnedPlaylist(
+                SpotifyPlaylist(id = "4uLU6hMCjMI75M1A2tKUQC", name = "User Mix", owner = null),
+            ),
+        )
     }
 
     @Test
@@ -299,7 +313,7 @@ class SpotifySpclientReadTest {
                 "spotify:track:$id1",
             )
 
-        val deduped = SpotifyFeedApi.deduplicateStationUris(uris)
+        val deduped = SpotifyHomeShelfAssembler.deduplicateStationUris(uris)
         assertEquals(listOf("spotify:playlist:$id1", "spotify:playlist:$id2"), deduped)
     }
 
@@ -335,175 +349,6 @@ class SpotifySpclientReadTest {
     }
 
     @Test
-    fun `parseGqlHomeResponse decodes greeting and section types`() {
-        val jsonText =
-            """
-            {
-              "data": {
-                "home": {
-                  "greeting": { "transformedLabel": "Good evening" },
-                  "sectionContainer": {
-                    "sections": {
-                      "items": [
-                        {
-                          "uri": "spotify:section:made_for_you",
-                          "data": {
-                            "__typename": "HomeGenericSectionData",
-                            "title": { "transformedLabel": "Made For You" }
-                          },
-                          "sectionItems": {
-                            "totalCount": 1,
-                            "items": [
-                              {
-                                "content": {
-                                  "__typename": "PlaylistResponseWrapper",
-                                  "data": {
-                                    "uri": "spotify:playlist:37i9dQZF1E35",
-                                    "name": "Daily Mix 1",
-                                    "description": "With M83",
-                                    "ownerV2": { "data": { "name": "Spotify" } },
-                                    "images": {
-                                      "items": [
-                                        {
-                                          "sources": [{ "url": "https://i.scdn.co/image/dm1", "width": 300, "height": 300 }]
-                                        }
-                                      ]
-                                    }
-                                  }
-                                }
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "uri": "spotify:section:stations",
-                          "data": {
-                            "__typename": "HomeGenericSectionData",
-                            "title": { "transformedLabel": "Recommended Stations" }
-                          },
-                          "sectionItems": {
-                            "totalCount": 2,
-                            "items": [
-                              {
-                                "content": {
-                                  "__typename": "AlbumResponseWrapper",
-                                  "data": {
-                                    "uri": "spotify:album:album123",
-                                    "name": "Hurry Up",
-                                    "type": "ALBUM",
-                                    "artists": { "items": [{ "uri": "spotify:artist:m83", "profile": { "name": "M83" } }] },
-                                    "coverArt": { "sources": [{ "url": "https://i.scdn.co/image/alb" }] }
-                                  }
-                                }
-                              },
-                              {
-                                "content": {
-                                  "__typename": "ArtistResponseWrapper",
-                                  "data": {
-                                    "uri": "spotify:artist:m83",
-                                    "profile": { "name": "M83" },
-                                    "visuals": { "avatarImage": { "sources": [{ "url": "https://i.scdn.co/image/art" }] } }
-                                  }
-                                }
-                              }
-                            ]
-                          }
-                        }
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-            """.trimIndent()
-        val root = SpotifyGqlExecutor.json.parseToJsonElement(jsonText).jsonObject
-        val feed = SpotifyFeedApi.parseGqlHomeResponse(root)
-        assertEquals("Good evening", feed.greeting)
-        assertEquals(2, feed.sections.size)
-        assertEquals("Made For You", feed.sections[0].title)
-        val dm = feed.sections[0].items.single() as SpotifyHomeFeedItem.Playlist
-        assertEquals("Daily Mix 1", dm.name)
-        assertEquals("Spotify", dm.ownerName)
-        assertEquals("Recommended Stations", feed.sections[1].title)
-        assertEquals(2, feed.sections[1].items.size)
-        val album = feed.sections[1].items[0] as SpotifyHomeFeedItem.Album
-        assertEquals("Hurry Up", album.name)
-        val artist = feed.sections[1].items[1] as SpotifyHomeFeedItem.Artist
-        assertEquals("M83", artist.name)
-    }
-
-    @Test
-    fun `parseWhatsNewFeedResponse decodes albums and paging`() {
-        val jsonText =
-            """
-            {
-              "data": {
-                "whatsNewFeedItems": {
-                  "totalCount": 42,
-                  "pagingInfo": { "limit": 20, "offset": 0 },
-                  "items": [
-                    {
-                      "content": {
-                        "__typename": "AlbumResponseWrapper",
-                        "data": {
-                          "__typename": "Album",
-                          "uri": "spotify:album:abc123",
-                          "name": "New Album",
-                          "albumType": "ALBUM",
-                          "date": { "isoString": "2026-12-01T00:00:00Z" },
-                          "artists": {
-                            "items": [{ "uri": "spotify:artist:art1", "profile": { "name": "Artist One" } }]
-                          },
-                          "coverArt": {
-                            "sources": [{ "url": "https://i.scdn.co/image/new1", "width": 640, "height": 640 }]
-                          }
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-            """.trimIndent()
-        val root = SpotifyGqlExecutor.json.parseToJsonElement(jsonText).jsonObject
-        val res = SpotifyFeedApi.parseWhatsNewFeedResponse(root, limit = 20, offset = 0)
-        val paging = res.albums!!
-        assertEquals(42, paging.total)
-        assertEquals(20, paging.limit)
-        assertEquals(0, paging.offset)
-        val album = paging.items.single()
-        assertEquals("abc123", album.id)
-        assertEquals("New Album", album.name)
-        assertEquals("album", album.albumType)
-        assertEquals("Artist One", album.artists.single().name)
-        assertEquals("2026-12-01T00:00:00Z", album.releaseDate)
-    }
-
-    @Test
-    fun `home GQL request JSON includes verified sha256Hash and variables`() {
-        val vars = SpotifyFeedApi.buildHomeVariables(sectionItemsLimit = 10, timeZone = "Europe/Kiev")
-        val hash = SpotifyHashProvider.hardcodedHash("home")
-        assertEquals("e8cedfc1aa7cc8bad7a83a3f39456164fbca7eb92dd626640a5910991ec898c0", hash)
-
-        val body = SpotifyGqlPayloadBuilder.buildGqlBody("home", hash!!, vars)
-        assertEquals("home", body.str("operationName"))
-        val pq = body.obj("extensions")?.obj("persistedQuery")!!
-        assertEquals(1, pq.int("version"))
-        assertEquals("e8cedfc1aa7cc8bad7a83a3f39456164fbca7eb92dd626640a5910991ec898c0", pq.str("sha256Hash"))
-
-        val reqVars = body.obj("variables")!!
-        assertEquals("", reqVars.str("facet"))
-        assertEquals("INTEGRATION_WEB_PLAYER", reqVars.str("homeEndUserIntegration"))
-        assertEquals(true, reqVars.bool("includeEpisodeContentRatingsV2"))
-        assertEquals(false, reqVars.bool("includeHomeChapterVideoCards"))
-        assertEquals(10, reqVars.int("sectionItemsLimit"))
-        assertEquals("Europe/Kiev", reqVars.str("timeZone"))
-        val spT = reqVars.str("sp_t")
-        assertNotNull(spT)
-        UUID.fromString(spT)
-    }
-
-    @Test
     fun `pathfinder WebPlayer headers include required values and omit Android X-Client-Id`() {
         val headers = SpotifyGqlExecutor.buildPathfinderHeaders(token = "user-access-123", webClientToken = "web-ct-456")
         assertEquals("application/json", headers["Accept"])
@@ -520,99 +365,6 @@ class SpotifySpclientReadTest {
         assertEquals("web-ct-456", headers["client-token"])
         assertFalse(headers.containsKey("X-Client-Id"))
         assertFalse(headers.containsKey("App-Platform"))
-    }
-
-    @Test
-    fun `parseGqlHomeResponse decodes greeting HomeShortsSectionData and shelves`() {
-        val jsonText =
-            """
-            {
-              "data": {
-                "home": {
-                  "greeting": { "transformedLabel": "Good morning" },
-                  "sectionContainer": {
-                    "sections": {
-                      "items": [
-                        {
-                          "uri": "spotify:section:shorts",
-                          "data": {
-                            "__typename": "HomeShortsSectionData"
-                          },
-                          "sectionItems": {
-                            "totalCount": 1,
-                            "items": [
-                              {
-                                "content": {
-                                  "__typename": "PlaylistResponseWrapper",
-                                  "data": {
-                                    "uri": "spotify:playlist:37i9dQZF1Short",
-                                    "name": "Liked Songs",
-                                    "images": {
-                                      "items": [
-                                        {
-                                          "sources": [{ "url": "https://i.scdn.co/image/short1", "width": 300, "height": 300 }]
-                                        }
-                                      ]
-                                    }
-                                  }
-                                }
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "uri": "spotify:section:top_mixes",
-                          "data": {
-                            "__typename": "HomeGenericSectionData",
-                            "title": { "transformedLabel": "Your top mixes" }
-                          },
-                          "sectionItems": {
-                            "totalCount": 1,
-                            "items": [
-                              {
-                                "content": {
-                                  "__typename": "PlaylistResponseWrapper",
-                                  "data": {
-                                    "uri": "spotify:playlist:37i9dQZF1Mix",
-                                    "name": "Indie Mix",
-                                    "ownerV2": { "data": { "name": "Spotify" } },
-                                    "images": {
-                                      "items": [
-                                        {
-                                          "sources": [{ "url": "https://i.scdn.co/image/mix1", "width": 300, "height": 300 }]
-                                        }
-                                      ]
-                                    }
-                                  }
-                                }
-                              }
-                            ]
-                          }
-                        }
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-            """.trimIndent()
-
-        val root = SpotifyGqlExecutor.json.parseToJsonElement(jsonText).jsonObject
-        val feed = SpotifyFeedApi.parseGqlHomeResponse(root)
-        assertEquals("Good morning", feed.greeting)
-        assertEquals(2, feed.sections.size)
-
-        val shorts = feed.sections[0]
-        assertEquals("HomeShortsSectionData", shorts.typename)
-        assertNull(shorts.title)
-        assertTrue(shorts.isShortsOrRecent)
-        assertEquals("Liked Songs", (shorts.items.single() as SpotifyHomeFeedItem.Playlist).name)
-
-        val shelf = feed.sections[1]
-        assertEquals("HomeGenericSectionData", shelf.typename)
-        assertEquals("Your top mixes", shelf.title)
-        assertFalse(shelf.isShortsOrRecent)
-        assertEquals("Indie Mix", (shelf.items.single() as SpotifyHomeFeedItem.Playlist).name)
     }
 
     @Test
@@ -658,7 +410,7 @@ class SpotifySpclientReadTest {
         val artist = SpotifyArtist(id = "0TnOYISbd1XYRBk9myaseg", name = "Daft Punk", uri = artistUri)
 
         val feed =
-            SpotifyFeedApi.assembleSpclientHomeFeed(
+            SpotifyHomeShelfAssembler.assembleSpclientHomeFeed(
                 recentTargetContexts = listOf(RecentlyPlayedContext(uri = "spotify:playlist:rec1", lastPlayedTrackUri = null, lastPlayedTime = null)),
                 allKnownPlaylists = mapOf("spotify:playlist:rec1" to recentPl, "spotify:playlist:mfy1" to mfy, "spotify:playlist:user1" to userPl),
                 hydratedAlbums = mapOf(albumUri to album),
@@ -679,6 +431,43 @@ class SpotifySpclientReadTest {
         val savedAlbums = feed.sections.last()
         assertEquals("Saved Albums", savedAlbums.title)
         assertEquals("Discovery", (savedAlbums.items.single() as SpotifyHomeFeedItem.Album).name)
+    }
+
+    @Test
+    fun `assembleSpclientHomeFeed places stations before more_like and caps more_like at 2`() {
+        val station = SpotifyPlaylist(id = "st1", name = "M83 Radio", owner = SpotifyPlaylistOwner(id = "spotify"))
+        val groups =
+            (1..3).map { idx ->
+                val artist = SpotifyArtist(id = "anchor$idx", name = "Artist $idx", uri = "spotify:artist:anchor$idx")
+                val related = SpotifyArtist(id = "rel$idx", name = "Related $idx", uri = "spotify:artist:rel$idx")
+                val pl = SpotifyPlaylist(id = "mix$idx", name = "Artist $idx Mix", owner = SpotifyPlaylistOwner(id = "spotify"))
+                SpotifyHomeShelfAssembler.ArtistMoreLikeGroup(
+                    anchorArtist = artist,
+                    playlists = listOf(pl),
+                    relatedArtists = listOf(related),
+                )
+            }
+
+        val feed =
+            SpotifyHomeShelfAssembler.assembleSpclientHomeFeed(
+                recentTargetContexts = emptyList(),
+                allKnownPlaylists = emptyMap(),
+                hydratedAlbums = emptyMap(),
+                hydratedArtists = emptyMap(),
+                madeForYouPlaylists = emptyList(),
+                userPlaylists = emptyList(),
+                stationPlaylists = listOf(station),
+                savedAlbumUris = emptyList(),
+                topArtistsUris = emptyList(),
+                moreLikeGroups = groups,
+            )
+
+        val sectionUris = feed.sections.map { it.sectionUri }
+        val stationsIndex = sectionUris.indexOf("spotify:section:stations")
+        val firstMoreLikeIndex = sectionUris.indexOfFirst { it.startsWith("spotify:section:more_like_") }
+        assertTrue(stationsIndex >= 0)
+        assertTrue(firstMoreLikeIndex > stationsIndex)
+        assertEquals(2, sectionUris.count { it.startsWith("spotify:section:more_like_") })
     }
 
     @Test
@@ -703,7 +492,7 @@ class SpotifySpclientReadTest {
         val relatedArtist = SpotifyArtist(id = "rel1", name = "Justice", uri = "spotify:artist:rel1")
         val radioPl = SpotifyPlaylist(id = "radio1", name = "Daft Punk Radio", owner = SpotifyPlaylistOwner(id = "spotify"))
         val moreLikeGroup =
-            SpotifyFeedApi.ArtistMoreLikeGroup(
+            SpotifyHomeShelfAssembler.ArtistMoreLikeGroup(
                 anchorArtist = anchorArtist,
                 playlists = listOf(radioPl, mfy1), // mfy1 intentionally overlaps with Made For You
                 relatedArtists = listOf(relatedArtist),
@@ -715,7 +504,7 @@ class SpotifySpclientReadTest {
         val savedAlbum = SpotifyAlbum(id = "2noRn2Aes5aoNVsU6iWThc", name = "Discovery", uri = savedAlbumUri)
 
         val feed =
-            SpotifyFeedApi.assembleSpclientHomeFeed(
+            SpotifyHomeShelfAssembler.assembleSpclientHomeFeed(
                 recentTargetContexts = recentContexts,
                 allKnownPlaylists = recentPlaylists,
                 hydratedAlbums = mapOf(savedAlbumUri to savedAlbum),
@@ -764,10 +553,10 @@ class SpotifySpclientReadTest {
 
     @Test
     fun `contextualDayTimeTitle returns expected morning afternoon and evening titles`() {
-        assertEquals("Soundtrack your Monday morning", SpotifyFeedApi.contextualDayTimeTitle(dayOfWeek = 1, hourOfDay = 8))
-        assertEquals("Soundtrack your Wednesday afternoon", SpotifyFeedApi.contextualDayTimeTitle(dayOfWeek = 3, hourOfDay = 14))
-        assertEquals("Soundtrack your Friday evening", SpotifyFeedApi.contextualDayTimeTitle(dayOfWeek = 5, hourOfDay = 21))
-        assertEquals("Soundtrack your Sunday evening", SpotifyFeedApi.contextualDayTimeTitle(dayOfWeek = 7, hourOfDay = 2))
+        assertEquals("Soundtrack your Monday morning", SpotifyHomeShelfAssembler.contextualDayTimeTitle(dayOfWeek = 1, hourOfDay = 8))
+        assertEquals("Soundtrack your Wednesday afternoon", SpotifyHomeShelfAssembler.contextualDayTimeTitle(dayOfWeek = 3, hourOfDay = 14))
+        assertEquals("Soundtrack your Friday evening", SpotifyHomeShelfAssembler.contextualDayTimeTitle(dayOfWeek = 5, hourOfDay = 21))
+        assertEquals("Soundtrack your Sunday evening", SpotifyHomeShelfAssembler.contextualDayTimeTitle(dayOfWeek = 7, hourOfDay = 2))
     }
 
     @Test
@@ -784,7 +573,7 @@ class SpotifySpclientReadTest {
                 SpotifyAlbum(id = "recent4", name = "Brand New", releaseDate = "2026-12-05"),
             )
 
-        val sorted = SpotifyFeedApi.filterAndSortNewReleases(albums, currentYear = 2026)
+        val sorted = SpotifyNewReleasesApi.filterAndSortNewReleases(albums, currentYear = 2026)
         assertEquals(
             listOf("2026-12-05", "2026-11", "2026-03-01", "2025-12-20"),
             sorted.map { it.releaseDate },

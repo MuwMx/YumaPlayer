@@ -58,9 +58,11 @@ class SpotifyPlaylistViewModel
 
                 if (cachedTracks.isNotEmpty()) {
                     _uiState.update { state ->
+                        val resolvedPlaylist = state.playlist ?: cachedPlaylist
                         state.copy(
-                            playlist = state.playlist ?: cachedPlaylist,
+                            playlist = resolvedPlaylist,
                             tracks = cachedTracks,
+                            canModifyTracks = canModifyPlaylistTracks(resolvedPlaylist),
                             isLoading = false,
                             errorMessage = null,
                         )
@@ -71,6 +73,7 @@ class SpotifyPlaylistViewModel
 
                 try {
                     val playlist = repository.playlist(playlistId)
+                    val canModifyTracks = canModifyPlaylistTracks(playlist)
                     val revisionMatches =
                         cached != null &&
                             !playlist.snapshotId.isNullOrBlank() &&
@@ -83,7 +86,15 @@ class SpotifyPlaylistViewModel
                             cachedTracks.size,
                         )
                         _uiState.update { state ->
-                            if (state.playlist == playlist) state else state.copy(playlist = playlist, isLoading = false)
+                            if (state.playlist == playlist && state.canModifyTracks == canModifyTracks) {
+                                state
+                            } else {
+                                state.copy(
+                                    playlist = playlist,
+                                    canModifyTracks = canModifyTracks,
+                                    isLoading = false,
+                                )
+                            }
                         }
                         return@launch
                     }
@@ -95,12 +106,17 @@ class SpotifyPlaylistViewModel
                             SpotifyPlaylistUiState(
                                 playlist = playlist,
                                 tracks = tracks,
+                                canModifyTracks = canModifyTracks,
                                 isLoading = false,
                             )
                         repository.saveCachedPlaylistTracks(playlistId, playlist.snapshotId, tracks)
                     } else {
                         _uiState.update { state ->
-                            state.copy(playlist = playlist, isLoading = false)
+                            state.copy(
+                                playlist = playlist,
+                                canModifyTracks = canModifyTracks,
+                                isLoading = false,
+                            )
                         }
                     }
                     Timber.tag("SpotifySync").d(
@@ -133,12 +149,21 @@ class SpotifyPlaylistViewModel
                 }
             }
         }
+        private fun canModifyPlaylistTracks(playlist: SpotifyPlaylist?): Boolean {
+            if (playlist == null) return false
+            val currentUsername = Spotify.username
+            return !playlist.id.startsWith("37i9dQZF1") &&
+                !playlist.id.startsWith("37i9dQZEVX") &&
+                ((!currentUsername.isNullOrBlank() && playlist.owner?.id.equals(currentUsername, ignoreCase = true)) ||
+                    playlist.collaborative)
+        }
     }
 
 @Immutable
 data class SpotifyPlaylistUiState(
     val playlist: SpotifyPlaylist? = null,
     val tracks: List<SpotifyTrack> = emptyList(),
+    val canModifyTracks: Boolean = false,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
 )

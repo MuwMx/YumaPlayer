@@ -358,7 +358,9 @@ fun SpotifyTrackMenu(
         }
 
         val canModifySpotify = Spotify.isAuthenticated() && track.id.isNotBlank()
-        val canRemoveFromPlaylist = canModifySpotify && !playlistId.isNullOrBlank()
+        val isReadOnlyOfficialPlaylist =
+            playlistId != null && (playlistId.startsWith("37i9dQZF1") || playlistId.startsWith("37i9dQZEVX"))
+        val canRemoveFromPlaylist = canModifySpotify && !playlistId.isNullOrBlank() && !isReadOnlyOfficialPlaylist
         val playlistActionCount = (if (canModifySpotify) 1 else 0) + (if (canRemoveFromPlaylist) 1 else 0)
         if (playlistActionCount > 0) {
             item {
