@@ -378,6 +378,10 @@ object SpotifyFeedApi {
             uniqueLibPlaylists
                 .filterNot { isMadeForYouPlaylist(it) || isTopMixPlaylist(it) || isBestOfArtistPlaylist(it) }
                 .take(itemLimit)
+        logSync(
+            "D",
+            "home libPartition libTotal=${uniqueLibPlaylists.size} madeForYouFromLib=${madeForYouFromLib.size} topMixFromLib=${topMixFromLib.size} bestOfFromLib=${bestOfFromLib.size} userPlaylists=${userPlaylists.size}",
+        )
         val playlistsByUri =
             uniqueLibPlaylists.associateBy { pl ->
                 pl.uri?.let(SpotifySpclientMetadata::canonicalMusicUri) ?: "spotify:playlist:${pl.id}"
@@ -429,16 +433,22 @@ object SpotifyFeedApi {
                                         }
                                     }.awaitAll(),
                             )
-                        stationUris
-                            .map { uri ->
-                                async {
-                                    runCatching {
-                                        SpotifyPlaylistQueryApi.playlist(uri.substringAfterLast(':')).getOrNull()
-                                    }.getOrNull()
-                                }
-                            }.awaitAll()
-                            .filterNotNull()
-                            .distinctBy { it.id }
+                        val stations =
+                            stationUris
+                                .map { uri ->
+                                    async {
+                                        runCatching {
+                                            SpotifyPlaylistQueryApi.playlist(uri.substringAfterLast(':')).getOrNull()
+                                        }.getOrNull()
+                                    }
+                                }.awaitAll()
+                                .filterNotNull()
+                                .distinctBy { it.id }
+                        logSync(
+                            "D",
+                            "home stations stationSeedCount=${stationSeeds.size} inspiredUriResolvedCount=${stationUris.size} stationPlaylists=${stations.size}",
+                        )
+                        stations
                     }
                 HomeHydratedData(
                     artists = artistsDef.await(),
@@ -572,6 +582,14 @@ object SpotifyFeedApi {
                     contextual = contextualDef.await(),
                 )
             }
+        val moreLikeSummary =
+            moreLikeGroups.joinToString("; ") { g ->
+                "(artistName=${g.anchorArtist.name}, playlistsCount=${g.playlists.size}, relatedArtistsCount=${g.relatedArtists.size})"
+            }
+        logSync(
+            "D",
+            "home enrichedShelves madeForYou=${madeForYouPlaylists.size} topMix=${topMixPlaylists.size} bestOf=${bestOfArtistsPlaylists.size} contextual=${contextualPlaylists.size} moreLike=[$moreLikeSummary]",
+        )
 
         val allKnownPlaylists =
             buildMap {
@@ -606,13 +624,23 @@ object SpotifyFeedApi {
         limit: Int,
     ): List<SpotifyPlaylist> =
         runCatching {
-            SpotifySearchApi
-                .search(query = query, types = listOf("playlist"), limit = limit)
-                .getOrNull()
-                ?.playlists
-                ?.items
-                .orEmpty()
-                .filter(::isSpotifyOwnedPlaylist)
+            val raw =
+                SpotifySearchApi
+                    .search(query = query, types = listOf("playlist"), limit = limit)
+                    .getOrNull()
+                    ?.playlists
+                    ?.items
+                    .orEmpty()
+            val filtered = raw.filter(::isSpotifyOwnedPlaylist)
+            val sample =
+                raw.take(3).joinToString("; ") { pl ->
+                    "(idPrefix=${pl.id.take(10)}, ownerId=${pl.owner?.id}, ownerName=${pl.owner?.displayName}, name=${pl.name.take(30)})"
+                }
+            logSync(
+                "D",
+                "searchOfficialPlaylists query=$query rawCount=${raw.size} afterOwnerFilterCount=${filtered.size} sample=[$sample]",
+            )
+            filtered
         }.getOrElse { e ->
             if (e is CancellationException) throw e
             if ((e as? SpotifyException)?.statusCode == 401) throw e
@@ -690,6 +718,10 @@ object SpotifyFeedApi {
                     cap: Int? = null,
                 ) {
                     val deduped = dedupeItems(candidates).let { if (cap != null) it.take(cap) else it }
+                    logSync(
+                        "D",
+                        "assembleSection sectionUri=$sectionUri candidatesCount=${candidates.size} dedupedCount=${deduped.size}",
+                    )
                     if (deduped.isEmpty()) return
                     add(
                         SpotifyHomeFeedSection(
