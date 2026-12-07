@@ -32,7 +32,10 @@ internal fun SpotifyPlaylistTrackRow(
     isActive: Boolean,
     isPlaying: Boolean,
     isLiked: Boolean = false,
+    isSelected: Boolean = false,
+    inSelectionMode: Boolean = false,
     onToggleLike: (() -> Unit)? = null,
+    onMenuClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -49,7 +52,8 @@ internal fun SpotifyPlaylistTrackRow(
             isExplicit = track.explicit,
             onClick = onClick,
             onLongClick = onLongClick,
-            onMenuClick = onLongClick,
+            onMenuClick = if (inSelectionMode) null else onMenuClick,
+            isSelected = isSelected,
             isLiked = isLiked,
             onToggleLike = onToggleLike,
             isActive = isActive,
@@ -59,7 +63,7 @@ internal fun SpotifyPlaylistTrackRow(
         )
     }
 
-    if (swipeEnabled) {
+    if (swipeEnabled && !inSelectionMode) {
         val playerConnection = LocalPlayerConnection.current
         val database = playerConnection?.service?.database ?: LocalDatabase.current
         val scope = rememberCoroutineScope()
@@ -80,13 +84,17 @@ internal fun LazyListScope.spotifyPlaylistTrackRows(
     mediaMetadata: MediaMetadata?,
     isPlaying: Boolean,
     likedKeys: Set<String> = emptySet(),
+    selection: Boolean = false,
+    selectedTrackKeys: Set<String> = emptySet(),
+    trackKeyOf: (index: Int, track: SpotifyTrack) -> String = { index, track -> "spotify_track_${track.id}_$index" },
     onToggleLike: ((SpotifyTrack) -> Unit)? = null,
+    onTrackMenuClick: ((SpotifyTrack) -> Unit)? = null,
     onTrackLongClick: ((SpotifyTrack) -> Unit)? = null,
     onTrackClick: (track: SpotifyTrack, index: Int, isActive: Boolean) -> Unit,
 ) {
     itemsIndexed(
         items = filteredTracks,
-        key = { index, track -> "spotify_track_${track.id}_$index" },
+        key = { index, track -> trackKeyOf(index, track) },
         contentType = { _, _ -> "spotify_track" },
     ) { index, track ->
         val trackIsActive =
@@ -94,13 +102,18 @@ internal fun LazyListScope.spotifyPlaylistTrackRows(
                 track.isResolvedAs(mediaMetadata)
             }
         val isLiked = remember(track, likedKeys) { likedKeys.isTrackLiked(track) }
+        val rowKey = trackKeyOf(index, track)
+        val isSelected = selection && rowKey in selectedTrackKeys
 
         SpotifyPlaylistTrackRow(
             track = track,
             isActive = trackIsActive,
             isPlaying = isPlaying,
             isLiked = isLiked,
+            isSelected = isSelected,
+            inSelectionMode = selection,
             onToggleLike = onToggleLike?.let { toggle -> { toggle(track) } },
+            onMenuClick = { onTrackMenuClick?.invoke(track) },
             onLongClick = onTrackLongClick?.let { cb -> { cb(track) } },
             onClick = {
                 onTrackClick(track, index, trackIsActive)

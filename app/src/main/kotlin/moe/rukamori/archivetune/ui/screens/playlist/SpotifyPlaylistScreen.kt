@@ -8,9 +8,13 @@
 
 package moe.rukamori.archivetune.ui.screens.playlist
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
@@ -53,6 +57,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
@@ -66,7 +71,9 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
+import moe.rukamori.archivetune.ui.main.LocalDatabase
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.DisableBlurKey
@@ -74,7 +81,10 @@ import moe.rukamori.archivetune.constants.PlaylistSongSortType
 import moe.rukamori.archivetune.extensions.togglePlayPause
 import moe.rukamori.archivetune.models.MediaMetadata
 import moe.rukamori.archivetune.playlistcopy.PlaylistCopySource
+import moe.rukamori.archivetune.spotify.Spotify
 import moe.rukamori.archivetune.spotify.SpotifyMapper
+import moe.rukamori.archivetune.spotify.SpotifyPlaybackResolver
+import moe.rukamori.archivetune.spotify.auth.SpotifyAuthManager
 import moe.rukamori.archivetune.spotify.spotifyAwareQueue
 import moe.rukamori.archivetune.spotify.sync.SpotifyLibraryMutations
 import moe.rukamori.archivetune.spotify.toPlaceholderId
@@ -86,6 +96,8 @@ import moe.rukamori.archivetune.ui.component.ExpressivePullToRefreshBox
 import moe.rukamori.archivetune.ui.component.IconButton
 import moe.rukamori.archivetune.ui.component.ImmersiveArtworkTokens
 import moe.rukamori.archivetune.ui.component.LocalMenuState
+import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
+import moe.rukamori.archivetune.ui.component.NewMenuItem
 import moe.rukamori.archivetune.ui.component.ProvideArtworkSurface
 import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
 import moe.rukamori.archivetune.ui.component.YumaDropdownMenuItem
@@ -95,6 +107,7 @@ import moe.rukamori.archivetune.ui.component.YumaSortPill
 import moe.rukamori.archivetune.ui.component.artworkBackground
 import moe.rukamori.archivetune.ui.component.rememberArtworkBackground
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
+import moe.rukamori.archivetune.ui.menu.AddToPlaylistDialog
 import moe.rukamori.archivetune.ui.menu.SpotifyTrackMenu
 import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
 import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
@@ -104,7 +117,9 @@ import moe.rukamori.archivetune.ui.screens.playlist.spotify.spotifyPlaylistTrack
 import moe.rukamori.archivetune.ui.utils.backToMain
 import moe.rukamori.archivetune.ui.utils.resize
 import moe.rukamori.archivetune.utils.rememberPreference
+import timber.log.Timber
 import java.text.Collator
+import java.util.IdentityHashMap
 import kotlin.math.abs
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -117,10 +132,10 @@ fun SpotifyPlaylistScreen(
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val playerConnection = LocalPlayerConnection.current
-    val database = playerConnection?.service?.database
+    val database = playerConnection?.service?.database ?: LocalDatabase.current
     val syncUtils = playerConnection?.service?.syncUtils
     val likedKeys by remember(database) {
-        database?.likedSpotifyTrackKeys()?.map { it.toSet() } ?: kotlinx.coroutines.flow.flowOf(emptySet())
+        database.likedSpotifyTrackKeys().map { it.toSet() }
     }.collectAsStateWithLifecycle(initialValue = emptySet())
     val scope = rememberCoroutineScope()
     val menuState = LocalMenuState.current
@@ -164,10 +179,30 @@ fun SpotifyPlaylistScreen(
     }
     val contentPadding = contentInsets.union(imeInsets).asPaddingValues()
     var showCopyDialog by rememberSaveable { mutableStateOf(false) }
+    var showBatchAddToPlaylistDialog by rememberSaveable { mutableStateOf(false) }
+    var selection by rememberSaveable { mutableStateOf(false) }
+    var selectedTrackKeys by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var query by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
     var sortType by rememberSaveable { mutableStateOf(PlaylistSongSortType.CUSTOM) }
     var sortDescending by rememberSaveable { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
+
+    val trackKeysByIdentity =
+        remember(tracks) {
+            val occurrences = HashMap<String, Int>(tracks.size)
+            IdentityHashMap<SpotifyTrack, String>(tracks.size).apply {
+                tracks.forEach { track ->
+                    val occ = occurrences.getOrDefault(track.id, 0)
+                    occurrences[track.id] = occ + 1
+                    put(track, "spotify_track_${track.id}_$occ")
+                }
+            }
+        }
+
+    fun keyForTrack(index: Int, track: SpotifyTrack): String =
+        trackKeysByIdentity[track] ?: "spotify_track_${track.id}_$index"
+
+    val selectedKeySet = remember(selectedTrackKeys) { selectedTrackKeys.toSet() }
 
     val filteredTracks =
         remember(tracks, query.text) {
@@ -187,6 +222,18 @@ fun SpotifyPlaylistScreen(
             sortSpotifyPlaylistTracks(filteredTracks, sortType, sortDescending)
         }
 
+    val displayedKeys =
+        remember(displayedTracks, trackKeysByIdentity) {
+            displayedTracks.mapIndexed { index, track -> keyForTrack(index, track) }
+        }
+    val selectedTracks =
+        remember(tracks, selectedKeySet, trackKeysByIdentity) {
+            tracks.filterIndexed { index, track ->
+                keyForTrack(index, track) in selectedKeySet
+            }
+        }
+    val isAllSelected = displayedKeys.isNotEmpty() && displayedKeys.all { it in selectedKeySet }
+
     val loadedDurationMs =
         remember(tracks) {
             tracks.sumOf { track -> track.durationMs.toLong() }
@@ -196,11 +243,16 @@ fun SpotifyPlaylistScreen(
         if (isSearching) focusRequester.requestFocus()
     }
 
-    if (isSearching) {
+    if (isSearching && !selection) {
         BackHandler {
             isSearching = false
             query = TextFieldValue()
         }
+    }
+
+    BackHandler(enabled = selection) {
+        selection = false
+        selectedTrackKeys = emptyList()
     }
 
     fun playPlaylist(
@@ -318,15 +370,17 @@ fun SpotifyPlaylistScreen(
                 mediaMetadata = mediaMetadata,
                 isPlaying = isPlaying,
                 likedKeys = likedKeys,
-                onToggleLike = if (database != null && syncUtils != null) {
+                selection = selection,
+                selectedTrackKeys = selectedKeySet,
+                trackKeyOf = ::keyForTrack,
+                onToggleLike = if (syncUtils != null) {
                     { track ->
                         scope.launch(Dispatchers.IO) {
                             SpotifyLibraryMutations.toggleTrackLike(track, database, syncUtils)
                         }
                     }
                 } else null,
-                onTrackLongClick = { track ->
-                    haptics.longPress()
+                onTrackMenuClick = { track ->
                     val trackIndex =
                         tracks.indexOfFirst { item -> item === track }.let { idx ->
                             if (idx >= 0) idx else tracks.indexOf(track)
@@ -356,8 +410,35 @@ fun SpotifyPlaylistScreen(
                         )
                     }
                 },
+                onTrackLongClick = { track ->
+                    haptics.longPress()
+                    val trackIndex =
+                        tracks.indexOfFirst { item -> item === track }.let { idx ->
+                            if (idx >= 0) idx else tracks.indexOf(track)
+                        }
+                    val key = keyForTrack(trackIndex.coerceAtLeast(0), track)
+                    if (!selection) {
+                        selection = true
+                        selectedTrackKeys = listOf(key)
+                    } else {
+                        selectedTrackKeys =
+                            if (key in selectedKeySet) {
+                                selectedTrackKeys - key
+                            } else {
+                                selectedTrackKeys + key
+                            }
+                    }
+                },
                 onTrackClick = { track, index, trackIsActive ->
-                    if (trackIsActive) {
+                    if (selection) {
+                        val key = keyForTrack(index, track)
+                        selectedTrackKeys =
+                            if (key in selectedKeySet) {
+                                selectedTrackKeys - key
+                            } else {
+                                selectedTrackKeys + key
+                            }
+                    } else if (trackIsActive) {
                         playerConnection?.player?.togglePlayPause()
                     } else {
                         val startIndex =
@@ -396,7 +477,13 @@ fun SpotifyPlaylistScreen(
                     scrolledContainerColor = Color.Transparent,
                 ),
             title = {
-                if (isSearching) {
+                if (selection) {
+                    val selectedCount = selectedTracks.size
+                    Text(
+                        text = pluralStringResource(R.plurals.n_song, selectedCount, selectedCount),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                } else if (isSearching) {
                     TextField(
                         value = query,
                         onValueChange = { query = it },
@@ -430,11 +517,16 @@ fun SpotifyPlaylistScreen(
                 }
             },
             navigationIcon = {
-                if (isSearching) {
+                if (selection || isSearching) {
                     IconButton(
                         onClick = {
-                            isSearching = false
-                            query = TextFieldValue()
+                            if (selection) {
+                                selection = false
+                                selectedTrackKeys = emptyList()
+                            } else {
+                                isSearching = false
+                                query = TextFieldValue()
+                            }
                         },
                         onLongClick = {},
                     ) {
@@ -452,7 +544,57 @@ fun SpotifyPlaylistScreen(
                 }
             },
             actions = {
-                if (!isSearching) {
+                if (selection) {
+                    IconButton(
+                        onClick = {
+                            selectedTrackKeys =
+                                if (isAllSelected) {
+                                    emptyList()
+                                } else {
+                                    displayedKeys
+                                }
+                        },
+                        onLongClick = {},
+                    ) {
+                        Icon(
+                            painter =
+                                painterResource(
+                                    if (isAllSelected) R.drawable.deselect else R.drawable.select_all,
+                                ),
+                            contentDescription = null,
+                        )
+                    }
+                    IconButton(
+                        onClick = {
+                            if (selectedTracks.isNotEmpty()) {
+                                val tracksSnapshot = selectedTracks
+                                menuState.show {
+                                    SpotifyPlaylistSelectionMenu(
+                                        selectedTracks = tracksSnapshot,
+                                        playlistId = playlist?.id,
+                                        canModifyTracks = state.canModifyTracks,
+                                        onAddToPlaylist = {
+                                            menuState.dismiss()
+                                            showBatchAddToPlaylistDialog = true
+                                        },
+                                        onReload = { viewModel.reload() },
+                                        onClearSelection = {
+                                            selection = false
+                                            selectedTrackKeys = emptyList()
+                                        },
+                                        onDismiss = menuState::dismiss,
+                                    )
+                                }
+                            }
+                        },
+                        onLongClick = {},
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.more_vert),
+                            contentDescription = null,
+                        )
+                    }
+                } else if (!isSearching) {
                     IconButton(
                         onClick = { isSearching = true },
                         onLongClick = {},
@@ -474,6 +616,33 @@ fun SpotifyPlaylistScreen(
                 }
             },
             scrollBehavior = null,
+        )
+
+        AddToPlaylistDialog(
+            isVisible = showBatchAddToPlaylistDialog,
+            onGetSong = {
+                selectedTracks.mapNotNull { track ->
+                    track.toPlaceholderMetadata()?.also { database.insert(it) }?.id
+                }
+            },
+            spotifyTrackIdsOverride = selectedTracks.mapNotNull { it.id.takeIf { id -> id.isNotBlank() } },
+            onDismiss = { showBatchAddToPlaylistDialog = false },
+            onAddComplete = { songCount, playlistNames ->
+                val message =
+                    when {
+                        songCount == 1 && playlistNames.size == 1 ->
+                            context.getString(R.string.added_to_playlist, playlistNames.first())
+                        songCount > 1 && playlistNames.size == 1 ->
+                            context.getString(R.string.added_n_songs_to_playlist, songCount, playlistNames.first())
+                        songCount == 1 ->
+                            context.getString(R.string.added_to_n_playlists, playlistNames.size)
+                        else ->
+                            context.getString(R.string.added_n_songs_to_n_playlists, songCount, playlistNames.size)
+                    }
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                selection = false
+                selectedTrackKeys = emptyList()
+            },
         )
 
         if (showCopyDialog) {
@@ -623,4 +792,168 @@ private fun sortSpotifyPlaylistTracks(
         .mapIndexed { index, track -> index to track }
         .sortedWith(comparator)
         .map { it.second }
+}
+
+@Composable
+private fun SpotifyPlaylistSelectionMenu(
+    selectedTracks: List<SpotifyTrack>,
+    playlistId: String?,
+    canModifyTracks: Boolean,
+    onAddToPlaylist: () -> Unit,
+    onReload: () -> Unit,
+    onClearSelection: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val playerConnection = LocalPlayerConnection.current
+    val database = playerConnection?.service?.database ?: LocalDatabase.current
+    val scope = rememberCoroutineScope()
+
+    val canRemoveFromPlaylist =
+        canModifyTracks &&
+            !playlistId.isNullOrBlank() &&
+            Spotify.isAuthenticated() &&
+            selectedTracks.any { it.id.isNotBlank() }
+    val itemCount = (if (playerConnection != null) 2 else 0) + 1 + (if (canRemoveFromPlaylist) 1 else 0)
+
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(bottom = 12.dp),
+    ) {
+        Spacer(modifier = Modifier.height(8.dp))
+        MenuSurfaceSection {
+            var idx = 0
+            if (playerConnection != null) {
+                NewMenuItem(
+                    headlineContent = { Text(text = stringResource(R.string.play_next)) },
+                    leadingContent = {
+                        Icon(
+                            painter = painterResource(R.drawable.playlist_play),
+                            contentDescription = null,
+                        )
+                    },
+                    onClick = {
+                        onDismiss()
+                        onClearSelection()
+                        scope.launch {
+                            val items =
+                                withContext(Dispatchers.IO) {
+                                    selectedTracks.mapNotNull { track ->
+                                        SpotifyPlaybackResolver.resolveToMediaItem(track, database)
+                                    }
+                                }
+                            if (items.isNotEmpty()) {
+                                withContext(Dispatchers.Main) {
+                                    playerConnection.playNext(items)
+                                }
+                            }
+                        }
+                    },
+                    index = idx++,
+                    count = itemCount,
+                )
+                NewMenuItem(
+                    headlineContent = { Text(text = stringResource(R.string.add_to_queue)) },
+                    leadingContent = {
+                        Icon(
+                            painter = painterResource(R.drawable.queue_music),
+                            contentDescription = null,
+                        )
+                    },
+                    onClick = {
+                        onDismiss()
+                        onClearSelection()
+                        scope.launch {
+                            val items =
+                                withContext(Dispatchers.IO) {
+                                    selectedTracks.mapNotNull { track ->
+                                        SpotifyPlaybackResolver.resolveToMediaItem(track, database)
+                                    }
+                                }
+                            if (items.isNotEmpty()) {
+                                withContext(Dispatchers.Main) {
+                                    playerConnection.addToQueue(items)
+                                }
+                            }
+                        }
+                    },
+                    index = idx++,
+                    count = itemCount,
+                )
+            }
+            NewMenuItem(
+                headlineContent = { Text(text = stringResource(R.string.add_to_playlist)) },
+                leadingContent = {
+                    Icon(
+                        painter = painterResource(R.drawable.playlist_add),
+                        contentDescription = null,
+                    )
+                },
+                onClick = onAddToPlaylist,
+                index = idx++,
+                count = itemCount,
+            )
+            if (canRemoveFromPlaylist) {
+                NewMenuItem(
+                    headlineContent = {
+                        Text(
+                            text = stringResource(R.string.remove_from_playlist),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    },
+                    leadingContent = {
+                        Icon(
+                            painter = painterResource(R.drawable.delete),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                    },
+                    onClick = {
+                        val targetPlaylistId = playlistId
+                        val refs =
+                            selectedTracks.mapNotNull { track ->
+                                track.id.takeIf { it.isNotBlank() }?.let { id ->
+                                    Spotify.PlaylistItemRef(uri = id, uid = "")
+                                }
+                            }
+                        if (refs.isEmpty()) return@NewMenuItem
+                        scope.launch(Dispatchers.IO) {
+                            val first = Spotify.removeTracksFromPlaylist(targetPlaylistId, refs)
+                            val result =
+                                if ((first.exceptionOrNull() as? Spotify.SpotifyException)?.statusCode == 401 &&
+                                    SpotifyAuthManager.get(context).refreshAccessToken().isSuccess
+                                ) {
+                                    Spotify.removeTracksFromPlaylist(targetPlaylistId, refs)
+                                } else {
+                                    first
+                                }
+                            if (result.isSuccess) {
+                                Timber.tag("SpotifySync").i("remove_tracks count=%d outcome=ok", refs.size)
+                            } else {
+                                val err = result.exceptionOrNull()
+                                Timber.tag("SpotifySync").w(
+                                    "remove_tracks count=%d outcome=error error=%s",
+                                    refs.size,
+                                    err?.let { it::class.simpleName } ?: "Unknown",
+                                )
+                            }
+                            withContext(Dispatchers.Main) {
+                                if (result.isSuccess) {
+                                    onClearSelection()
+                                    onDismiss()
+                                    onReload()
+                                } else {
+                                    Toast.makeText(context, R.string.spotify_playlist_action_failed, Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        }
+                    },
+                    index = idx,
+                    count = itemCount,
+                )
+            }
+        }
+    }
 }

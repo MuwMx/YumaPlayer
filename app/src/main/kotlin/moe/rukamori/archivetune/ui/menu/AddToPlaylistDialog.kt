@@ -210,13 +210,59 @@ private suspend fun resolveSpotifyTrackIds(
     return songIds.mapNotNull { resolved[it] }.distinct()
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AddToPlaylistDialog(
     isVisible: Boolean,
     allowSyncing: Boolean = true,
     initialTextFieldValue: String? = null,
     onGetSong: suspend () -> List<String>,
+    spotifyTrackIdsOverride: List<String>? = null,
+    onDismiss: () -> Unit,
+    onAddComplete: ((songCount: Int, playlistNames: List<String>) -> Unit)? = null,
+) {
+    if (!isVisible) return
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties =
+            DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+            ),
+    ) {
+        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect {
+            dialogWindow?.setDimAmount(0f)
+        }
+
+        YumaPopupSheet(
+            visible = true,
+            onDismiss = onDismiss,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+            UnifiedAddToPlaylistSheetContent(
+                showBackButton = false,
+                onBack = null,
+                allowSyncing = allowSyncing,
+                initialTextFieldValue = initialTextFieldValue,
+                onGetSong = onGetSong,
+                spotifyTrackIdsOverride = spotifyTrackIdsOverride,
+                onDismiss = onDismiss,
+                onAddComplete = onAddComplete,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun UnifiedAddToPlaylistSheetContent(
+    showBackButton: Boolean = false,
+    onBack: (() -> Unit)? = null,
+    allowSyncing: Boolean = true,
+    initialTextFieldValue: String? = null,
+    onGetSong: suspend () -> List<String>,
+    spotifyTrackIdsOverride: List<String>? = null,
     onDismiss: () -> Unit,
     onAddComplete: ((songCount: Int, playlistNames: List<String>) -> Unit)? = null,
 ) {
@@ -227,14 +273,14 @@ fun AddToPlaylistDialog(
     val playlistPlayCounts by database.playlistPlayCounts().collectAsStateWithLifecycle(initialValue = emptyList())
     val (innerTubeCookie) = rememberPreference(InnerTubeCookieKey, "")
     val isLoggedIn = remember(innerTubeCookie) { hasYouTubeLoginCookie(innerTubeCookie) }
-    val isSpotifyAuthenticated = remember(isVisible) { Spotify.isAuthenticated() }
+    val isSpotifyAuthenticated = remember { Spotify.isAuthenticated() }
 
     var step by remember { mutableStateOf(AddToPlaylistStep.LIST) }
     var sortOption by rememberSaveable { mutableStateOf(AddToPlaylistSortOption.RECENTLY_CREATED) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var showSearchField by rememberSaveable { mutableStateOf(false) }
 
-    var spotifyPlaylists by remember { mutableStateOf<List<SpotifyPlaylist>?>(null) }
+    var spotifyPlaylists by remember { mutableStateOf<List<SpotifyPlaylist>?>(if (isSpotifyAuthenticated) null else emptyList()) }
     var spotifyRefreshKey by remember { mutableIntStateOf(0) }
 
     val availableLocalPlaylists = remember(allLocalPlaylists) { playlistsForAddToPlaylist(allLocalPlaylists) }
@@ -282,24 +328,7 @@ fun AddToPlaylistDialog(
     var selectedKeys by remember { mutableStateOf<Set<String>>(emptySet()) }
     var isAddingToPlaylist by remember { mutableStateOf(false) }
 
-    LaunchedEffect(isVisible) {
-        if (isVisible) {
-            step = AddToPlaylistStep.LIST
-            songIds = null
-            selectedKeys = emptySet()
-            isAddingToPlaylist = false
-            showDuplicateDialog = false
-            playlistsWithDuplicates = emptyList()
-            duplicateSongsMap = emptyMap()
-            searchQuery = ""
-            showSearchField = false
-            sortOption = AddToPlaylistSortOption.RECENTLY_CREATED
-            spotifyPlaylists = if (Spotify.isAuthenticated()) null else emptyList()
-        }
-    }
-
-    LaunchedEffect(isVisible, isSpotifyAuthenticated, spotifyRefreshKey) {
-        if (!isVisible) return@LaunchedEffect
+    LaunchedEffect(isSpotifyAuthenticated, spotifyRefreshKey) {
         if (!isSpotifyAuthenticated) {
             spotifyPlaylists = emptyList()
             return@LaunchedEffect
@@ -320,97 +349,92 @@ fun AddToPlaylistDialog(
         spotifyPlaylists = loaded
     }
 
-    if (isVisible) {
-        Dialog(
-            onDismissRequest = onDismiss,
-            properties =
-                DialogProperties(
-                    usePlatformDefaultWidth = false,
-                    decorFitsSystemWindows = false,
-                ),
-        ) {
-            val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
-            SideEffect {
-                dialogWindow?.setDimAmount(0f)
+    BackHandler(enabled = step == AddToPlaylistStep.CREATE_PLAYLIST) {
+        step = AddToPlaylistStep.LIST
+    }
+
+    AnimatedContent(
+        targetState = step,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .animateContentSize(),
+        transitionSpec = {
+            val isForward = targetState.ordinal > initialState.ordinal
+            if (isForward) {
+                (slideInHorizontally { it } + fadeIn()) togetherWith
+                    (slideOutHorizontally { -it / 3 } + fadeOut())
+            } else {
+                (slideInHorizontally { -it / 3 } + fadeIn()) togetherWith
+                    (slideOutHorizontally { it } + fadeOut())
             }
-
-            YumaPopupSheet(
-                visible = true,
-                onDismiss = onDismiss,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            ) {
-                BackHandler(enabled = step == AddToPlaylistStep.CREATE_PLAYLIST) {
-                    step = AddToPlaylistStep.LIST
-                }
-
-                AnimatedContent(
-                    targetState = step,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .animateContentSize(),
-                    transitionSpec = {
-                        val isForward = targetState.ordinal > initialState.ordinal
-                        if (isForward) {
-                            (slideInHorizontally { it } + fadeIn()) togetherWith
-                                (slideOutHorizontally { -it / 3 } + fadeOut())
-                        } else {
-                            (slideInHorizontally { -it / 3 } + fadeIn()) togetherWith
-                                (slideOutHorizontally { it } + fadeOut())
-                        }
-                    },
-                    label = "addToPlaylistStep",
-                ) { currentStep ->
-                    when (currentStep) {
-                        AddToPlaylistStep.LIST -> {
-                            val yumaColors = LocalYumaColors.current
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
+        },
+        label = "addToPlaylistStep",
+    ) { currentStep ->
+        when (currentStep) {
+            AddToPlaylistStep.LIST -> {
+                val yumaColors = LocalYumaColors.current
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        if (showBackButton && onBack != null) {
+                            IconButton(
+                                onClick = onBack,
+                                modifier = Modifier.size(36.dp),
                             ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.playlist_add),
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.add_to_playlist),
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    IconButton(
-                                        onClick = {
-                                            showSearchField = !showSearchField
-                                            if (!showSearchField) searchQuery = ""
-                                        },
-                                        modifier = Modifier.size(36.dp),
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(if (showSearchField) R.drawable.close else R.drawable.search),
-                                            contentDescription = stringResource(R.string.search),
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                    IconButton(
-                                        onClick = { step = AddToPlaylistStep.CREATE_PLAYLIST },
-                                        modifier = Modifier.size(36.dp),
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(R.drawable.add),
-                                            contentDescription = stringResource(R.string.create_playlist),
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_arrow_right),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.graphicsLayer(scaleX = -1f),
+                                )
+                            }
+                        } else {
+                            Icon(
+                                painter = painterResource(R.drawable.playlist_add),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.add_to_playlist),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        IconButton(
+                            onClick = {
+                                showSearchField = !showSearchField
+                                if (!showSearchField) searchQuery = ""
+                            },
+                            modifier = Modifier.size(36.dp),
+                        ) {
+                            Icon(
+                                painter = painterResource(if (showSearchField) R.drawable.close else R.drawable.search),
+                                contentDescription = stringResource(R.string.search),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        IconButton(
+                            onClick = { step = AddToPlaylistStep.CREATE_PLAYLIST },
+                            modifier = Modifier.size(36.dp),
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.add),
+                                contentDescription = stringResource(R.string.create_playlist),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
 
                                 AnimatedVisibility(visible = showSearchField) {
                                     OutlinedTextField(
@@ -683,26 +707,35 @@ fun AddToPlaylistDialog(
                                                 .height(46.dp)
                                                 .yumaClickable(enabled = canSubmit) {
                                                     val selectionSnapshot = selectedKeys.toSet()
+                                                    val selectedLocalIds =
+                                                        selectionSnapshot
+                                                            .filter { it.startsWith(AddToPlaylistTarget.LOCAL_PREFIX) }
+                                                            .mapTo(linkedSetOf()) { it.removePrefix(AddToPlaylistTarget.LOCAL_PREFIX) }
+                                                    val selectedSpotifyIds =
+                                                        selectionSnapshot
+                                                            .filter { it.startsWith(AddToPlaylistTarget.SPOTIFY_PREFIX) }
+                                                            .mapTo(linkedSetOf()) { it.removePrefix(AddToPlaylistTarget.SPOTIFY_PREFIX) }
+                                                    val overrideSpotifyIds =
+                                                        spotifyTrackIdsOverride
+                                                            ?.filter { it.isNotBlank() }
+                                                            ?.distinct()
+                                                            .orEmpty()
+
                                                     isAddingToPlaylist = true
                                                     coroutineScope.launch {
                                                         val resolvedSongIds =
-                                                            withContext(Dispatchers.IO) {
-                                                                songIds ?: onGetSong()
+                                                            if (selectedLocalIds.isNotEmpty() || overrideSpotifyIds.isEmpty()) {
+                                                                withContext(Dispatchers.IO) {
+                                                                    songIds ?: onGetSong()
+                                                                }
+                                                            } else {
+                                                                emptyList()
                                                             }
-                                                        if (resolvedSongIds.isEmpty()) {
+                                                        if (resolvedSongIds.isEmpty() && !(selectedSpotifyIds.isNotEmpty() && overrideSpotifyIds.isNotEmpty())) {
                                                             isAddingToPlaylist = false
                                                             onDismiss()
                                                             return@launch
                                                         }
-
-                                                        val selectedLocalIds =
-                                                            selectionSnapshot
-                                                                .filter { it.startsWith(AddToPlaylistTarget.LOCAL_PREFIX) }
-                                                                .mapTo(linkedSetOf()) { it.removePrefix(AddToPlaylistTarget.LOCAL_PREFIX) }
-                                                        val selectedSpotifyIds =
-                                                            selectionSnapshot
-                                                                .filter { it.startsWith(AddToPlaylistTarget.SPOTIFY_PREFIX) }
-                                                                .mapTo(linkedSetOf()) { it.removePrefix(AddToPlaylistTarget.SPOTIFY_PREFIX) }
 
                                                         val localResult =
                                                             if (selectedLocalIds.isNotEmpty()) {
@@ -728,7 +761,9 @@ fun AddToPlaylistDialog(
                                                                     .associate { it.id to it.name }
                                                             withContext(Dispatchers.IO) {
                                                                 val spotifyTrackIds =
-                                                                    resolveSpotifyTrackIds(resolvedSongIds, database)
+                                                                    overrideSpotifyIds.ifEmpty {
+                                                                        resolveSpotifyTrackIds(resolvedSongIds, database)
+                                                                    }
                                                                 if (spotifyTrackIds.isEmpty()) {
                                                                     Timber.tag("SpotifySync").w(
                                                                         "add_to_playlist outcome=skipped reason=no_spotify_track_ids count=%d",
@@ -758,15 +793,22 @@ fun AddToPlaylistDialog(
                                                         songIds = resolvedSongIds
                                                         val allAddedNames =
                                                             localResult?.addedPlaylistNames.orEmpty() + addedSpotifyNames
+                                                        val addedCount =
+                                                            if (resolvedSongIds.isNotEmpty()) {
+                                                                resolvedSongIds.size
+                                                            } else {
+                                                                overrideSpotifyIds.size
+                                                            }
                                                         if (allAddedNames.isNotEmpty()) {
-                                                            onAddComplete?.invoke(resolvedSongIds.size, allAddedNames)
+                                                            onAddComplete?.invoke(addedCount, allAddedNames)
                                                         }
                                                         if (localResult?.withDuplicates?.isNotEmpty() == true) {
                                                             playlistsWithDuplicates = localResult.withDuplicates
                                                             duplicateSongsMap = localResult.duplicatesMap
                                                             showDuplicateDialog = true
+                                                        } else {
+                                                            onDismiss()
                                                         }
-                                                        onDismiss()
                                                     }
                                                 }
                                                 .yumaGlassCard(
@@ -834,9 +876,6 @@ fun AddToPlaylistDialog(
                         }
                     }
                 }
-            }
-        }
-    }
 
     AddToPlaylistDuplicateDialog(
         isVisible = showDuplicateDialog,

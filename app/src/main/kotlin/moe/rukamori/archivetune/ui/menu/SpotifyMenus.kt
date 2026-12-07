@@ -40,14 +40,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -71,7 +68,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -105,7 +101,6 @@ import moe.rukamori.archivetune.spotify.models.SpotifyTrack
 import moe.rukamori.archivetune.spotify.sync.SpotifyLibraryMutations
 import moe.rukamori.archivetune.spotify.toPlaceholderId
 import moe.rukamori.archivetune.spotify.toPlaceholderMetadata
-import moe.rukamori.archivetune.ui.component.CreatePlaylistSheetContent
 import moe.rukamori.archivetune.ui.component.DefaultDialog
 import moe.rukamori.archivetune.ui.component.EditPlaylistDialog
 import moe.rukamori.archivetune.ui.component.ItemThumbnail
@@ -115,15 +110,8 @@ import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
 import moe.rukamori.archivetune.ui.component.NewAction
 import moe.rukamori.archivetune.ui.component.NewActionGrid
 import moe.rukamori.archivetune.ui.component.NewMenuItem
-import moe.rukamori.archivetune.ui.component.PlaylistCreateTarget
-import moe.rukamori.archivetune.ui.component.YumaChip
 import moe.rukamori.archivetune.ui.main.LocalDatabase
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
-import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
 import moe.rukamori.archivetune.ui.utils.ShowMediaInfoContent
 import moe.rukamori.archivetune.ui.utils.resize
 import moe.rukamori.archivetune.utils.isTrackLiked
@@ -133,13 +121,6 @@ import timber.log.Timber
 private enum class TrackMenuStep {
     MAIN,
     ADD_TO_PLAYLIST,
-    CREATE_PLAYLIST,
-}
-
-private enum class AddToPlaylistSort {
-    DATE_UPDATED,
-    DATE_ADDED,
-    NAME,
 }
 
 @EntryPoint
@@ -198,40 +179,9 @@ fun SpotifyTrackMenu(
     val scope = rememberCoroutineScope()
 
     var step by remember { mutableStateOf(TrackMenuStep.MAIN) }
-    var playlists by remember { mutableStateOf<List<SpotifyPlaylist>?>(null) }
-    var playlistsRefreshKey by remember { mutableIntStateOf(0) }
-    var selectedPlaylistIds by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var sortMode by remember { mutableStateOf(AddToPlaylistSort.DATE_UPDATED) }
-    var isSearchVisible by remember { mutableStateOf(false) }
-    var searchQuery by remember { mutableStateOf("") }
-    var isSubmittingAdd by remember { mutableStateOf(false) }
 
     BackHandler(enabled = step != TrackMenuStep.MAIN) {
-        step =
-            if (step == TrackMenuStep.CREATE_PLAYLIST) {
-                TrackMenuStep.ADD_TO_PLAYLIST
-            } else {
-                TrackMenuStep.MAIN
-            }
-    }
-
-    LaunchedEffect(step, playlistsRefreshKey) {
-        if (step == TrackMenuStep.ADD_TO_PLAYLIST && (playlists == null || playlistsRefreshKey > 0)) {
-            val loaded =
-                withContext(Dispatchers.IO) {
-                    val all =
-                        spotifyResultWithTokenRetry(context) {
-                            Spotify.myPlaylists(limit = 50)
-                        }.getOrNull()?.items.orEmpty()
-                    val username = Spotify.username
-                    if (username.isNullOrBlank()) {
-                        all
-                    } else {
-                        all.filter { it.owner?.id == null || it.owner?.id == username }
-                    }
-                }
-            playlists = loaded
-        }
+        step = TrackMenuStep.MAIN
     }
 
     val likedKeys by remember(database) {
@@ -473,75 +423,71 @@ fun SpotifyTrackMenu(
         val isReadOnlyOfficialPlaylist =
             playlistId != null && (playlistId.startsWith("37i9dQZF1") || playlistId.startsWith("37i9dQZEVX"))
         val canRemoveFromPlaylist = canModifySpotify && !playlistId.isNullOrBlank() && !isReadOnlyOfficialPlaylist
-        val playlistActionCount = (if (canModifySpotify) 1 else 0) + (if (canRemoveFromPlaylist) 1 else 0)
-        if (playlistActionCount > 0) {
-            item {
-                Spacer(modifier = Modifier.height(12.dp))
-            }
-            item {
-                MenuSurfaceSection {
-                    var idx = 0
-                    if (canModifySpotify) {
-                        NewMenuItem(
-                            headlineContent = { Text(text = stringResource(R.string.add_to_playlist)) },
-                            leadingContent = {
-                                Icon(
-                                    painter = painterResource(R.drawable.playlist_add),
-                                    contentDescription = null,
-                                )
-                            },
-                            trailingContent = {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_arrow_right),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            },
-                            onClick = { step = TrackMenuStep.ADD_TO_PLAYLIST },
-                            index = idx++,
-                            count = playlistActionCount,
+        val playlistActionCount = 1 + (if (canRemoveFromPlaylist) 1 else 0)
+        item {
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+        item {
+            MenuSurfaceSection {
+                var idx = 0
+                NewMenuItem(
+                    headlineContent = { Text(text = stringResource(R.string.add_to_playlist)) },
+                    leadingContent = {
+                        Icon(
+                            painter = painterResource(R.drawable.playlist_add),
+                            contentDescription = null,
                         )
-                    }
-                    if (canRemoveFromPlaylist) {
-                        NewMenuItem(
-                            headlineContent = { Text(text = stringResource(R.string.remove_from_playlist)) },
-                            leadingContent = {
-                                Icon(
-                                    painter = painterResource(R.drawable.delete),
-                                    contentDescription = null,
-                                )
-                            },
-                            onClick = {
-                                val targetPlaylistId = playlistId ?: return@NewMenuItem
-                                scope.launch(Dispatchers.IO) {
-                                    val result =
-                                        spotifyResultWithTokenRetry(context) {
-                                            Spotify.removeTrackFromPlaylist(targetPlaylistId, track.id, trackOccurrence)
-                                        }
-                                    if (result.isSuccess) {
-                                        Timber.tag("SpotifySync").i("remove_tracks count=1 outcome=ok")
-                                    } else {
-                                        val err = result.exceptionOrNull()
-                                        Timber.tag("SpotifySync").w(
-                                            "remove_tracks count=1 outcome=error error=%s",
-                                            err?.let { it::class.simpleName } ?: "Unknown",
-                                        )
+                    },
+                    trailingContent = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_arrow_right),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                    onClick = { step = TrackMenuStep.ADD_TO_PLAYLIST },
+                    index = idx++,
+                    count = playlistActionCount,
+                )
+                if (canRemoveFromPlaylist) {
+                    NewMenuItem(
+                        headlineContent = { Text(text = stringResource(R.string.remove_from_playlist)) },
+                        leadingContent = {
+                            Icon(
+                                painter = painterResource(R.drawable.delete),
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = {
+                            val targetPlaylistId = playlistId
+                            scope.launch(Dispatchers.IO) {
+                                val result =
+                                    spotifyResultWithTokenRetry(context) {
+                                        Spotify.removeTrackFromPlaylist(targetPlaylistId, track.id, trackOccurrence)
                                     }
-                                    withContext(Dispatchers.Main) {
-                                        if (result.isSuccess) {
-                                            onRemovedFromPlaylist?.invoke()
-                                            onDismiss()
-                                        } else {
-                                            Toast.makeText(context, R.string.spotify_playlist_action_failed, Toast.LENGTH_SHORT).show()
-                                        }
+                                if (result.isSuccess) {
+                                    Timber.tag("SpotifySync").i("remove_tracks count=1 outcome=ok")
+                                } else {
+                                    val err = result.exceptionOrNull()
+                                    Timber.tag("SpotifySync").w(
+                                        "remove_tracks count=1 outcome=error error=%s",
+                                        err?.let { it::class.simpleName } ?: "Unknown",
+                                    )
+                                }
+                                withContext(Dispatchers.Main) {
+                                    if (result.isSuccess) {
+                                        onRemovedFromPlaylist?.invoke()
+                                        onDismiss()
+                                    } else {
+                                        Toast.makeText(context, R.string.spotify_playlist_action_failed, Toast.LENGTH_SHORT).show()
                                     }
                                 }
-                            },
-                            index = idx,
-                            count = playlistActionCount,
-                        )
-                    }
+                            }
+                        },
+                        index = idx,
+                        count = playlistActionCount,
+                    )
                 }
             }
         }
@@ -550,450 +496,30 @@ fun SpotifyTrackMenu(
 }
 
             TrackMenuStep.ADD_TO_PLAYLIST -> {
-                val yumaColors = LocalYumaColors.current
-                val displayedPlaylists =
-                    remember(playlists, searchQuery, sortMode) {
-                        val base = playlists.orEmpty()
-                        val filtered =
-                            if (searchQuery.isBlank()) {
-                                base
-                            } else {
-                                base.filter { it.name.contains(searchQuery, ignoreCase = true) }
+                UnifiedAddToPlaylistSheetContent(
+                    showBackButton = true,
+                    onBack = { step = TrackMenuStep.MAIN },
+                    allowSyncing = true,
+                    onGetSong = {
+                        listOfNotNull(
+                            track.toPlaceholderMetadata()?.also { database.insert(it) }?.id,
+                        )
+                    },
+                    spotifyTrackIdsOverride = listOfNotNull(track.id.takeIf { it.isNotBlank() }),
+                    onDismiss = onDismiss,
+                    onAddComplete = { songCount, playlistNames ->
+                        val message =
+                            when {
+                                songCount == 1 && playlistNames.size == 1 ->
+                                    context.getString(R.string.added_to_playlist, playlistNames.first())
+                                songCount > 1 && playlistNames.size == 1 ->
+                                    context.getString(R.string.added_n_songs_to_playlist, songCount, playlistNames.first())
+                                songCount == 1 ->
+                                    context.getString(R.string.added_to_n_playlists, playlistNames.size)
+                                else ->
+                                    context.getString(R.string.added_n_songs_to_n_playlists, songCount, playlistNames.size)
                             }
-                        when (sortMode) {
-                            AddToPlaylistSort.DATE_UPDATED -> filtered
-                            AddToPlaylistSort.DATE_ADDED -> filtered.asReversed()
-                            AddToPlaylistSort.NAME -> filtered.sortedBy { it.name.lowercase() }
-                        }
-                    }
-
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        IconButton(
-                            onClick = { step = TrackMenuStep.MAIN },
-                            modifier = Modifier.size(36.dp),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_arrow_right),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.graphicsLayer(scaleX = -1f),
-                            )
-                        }
-                        Text(
-                            text = stringResource(R.string.add_to_playlist),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
-                        IconButton(
-                            onClick = {
-                                isSearchVisible = !isSearchVisible
-                                if (!isSearchVisible) searchQuery = ""
-                            },
-                            modifier = Modifier.size(36.dp),
-                        ) {
-                            Icon(
-                                painter = painterResource(if (isSearchVisible) R.drawable.close else R.drawable.search),
-                                contentDescription = stringResource(R.string.search),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        IconButton(
-                            onClick = { step = TrackMenuStep.CREATE_PLAYLIST },
-                            modifier = Modifier.size(36.dp),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.add),
-                                contentDescription = stringResource(R.string.create_playlist),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-
-                    AnimatedVisibility(visible = isSearchVisible) {
-                        OutlinedTextField(
-                            value = searchQuery,
-                            onValueChange = { searchQuery = it },
-                            placeholder = { Text(text = stringResource(R.string.search)) },
-                            singleLine = true,
-                            shape = RoundedCornerShape(16.dp),
-                            colors =
-                                OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                    unfocusedBorderColor = yumaColors.glassBorder,
-                                    focusedContainerColor = yumaColors.glassBackground,
-                                    unfocusedContainerColor = yumaColors.glassBackground,
-                                ),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        YumaChip(
-                            label = stringResource(R.string.sort_date_updated),
-                            selected = sortMode == AddToPlaylistSort.DATE_UPDATED,
-                            onClick = { sortMode = AddToPlaylistSort.DATE_UPDATED },
-                        )
-                        YumaChip(
-                            label = stringResource(R.string.sort_date_added),
-                            selected = sortMode == AddToPlaylistSort.DATE_ADDED,
-                            onClick = { sortMode = AddToPlaylistSort.DATE_ADDED },
-                        )
-                        YumaChip(
-                            label = stringResource(R.string.sort_by_name),
-                            selected = sortMode == AddToPlaylistSort.NAME,
-                            onClick = { sortMode = AddToPlaylistSort.NAME },
-                        )
-                    }
-
-                    val items = playlists
-                    when {
-                        items == null -> {
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .height(160.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                CircularWavyProgressIndicator()
-                            }
-                        }
-                        displayedPlaylists.isEmpty() -> {
-                            Text(
-                                text =
-                                    stringResource(
-                                        if (searchQuery.isNotBlank()) {
-                                            R.string.ai_model_no_results
-                                        } else {
-                                            R.string.spotify_no_sources
-                                        },
-                                    ),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(vertical = 16.dp),
-                            )
-                        }
-                        else -> {
-                            LazyColumn(
-                                verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .heightIn(max = 360.dp),
-                            ) {
-                                itemsIndexed(
-                                    items = displayedPlaylists,
-                                    key = { _, target -> target.id },
-                                ) { index, target ->
-                                    val isSelected = target.id in selectedPlaylistIds
-                                    val rowShape =
-                                        remember(index, displayedPlaylists.size) {
-                                            val large = SettingsDimensions.SegmentedCornerLarge
-                                            val small = SettingsDimensions.SegmentedCornerSmall
-                                            when {
-                                                displayedPlaylists.size <= 1 -> RoundedCornerShape(large)
-                                                index == 0 ->
-                                                    RoundedCornerShape(
-                                                        topStart = large,
-                                                        topEnd = large,
-                                                        bottomEnd = small,
-                                                        bottomStart = small,
-                                                    )
-                                                index == displayedPlaylists.size - 1 ->
-                                                    RoundedCornerShape(
-                                                        topStart = small,
-                                                        topEnd = small,
-                                                        bottomEnd = large,
-                                                        bottomStart = large,
-                                                    )
-                                                else -> RoundedCornerShape(small)
-                                            }
-                                        }
-                                    val position =
-                                        remember(index, displayedPlaylists.size) {
-                                            yumaSegmentPosition(index, displayedPlaylists.size)
-                                        }
-                                    val coverShape = RoundedCornerShape(ThumbnailCornerRadius)
-                                    val coverUrl = SpotifyMapper.getPlaylistThumbnail(target)?.resize(200, 200)
-
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                        modifier =
-                                            Modifier
-                                                .fillMaxWidth()
-                                                .yumaClickable {
-                                                    selectedPlaylistIds =
-                                                        if (isSelected) {
-                                                            selectedPlaylistIds - target.id
-                                                        } else {
-                                                            selectedPlaylistIds + target.id
-                                                        }
-                                                }
-                                                .yumaGlassCard(
-                                                    shape = rowShape,
-                                                    backgroundColor =
-                                                        if (isSelected) {
-                                                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                                                        } else {
-                                                            yumaColors.glassBackground
-                                                        },
-                                                    borderColor =
-                                                        if (isSelected) {
-                                                            MaterialTheme.colorScheme.primary
-                                                        } else {
-                                                            yumaColors.glassBorder
-                                                        },
-                                                    strokeWidth = SettingsDimensions.GlassBorderThickness,
-                                                    position = position,
-                                                )
-                                                .clip(rowShape)
-                                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                                    ) {
-                                        AsyncImage(
-                                            model = coverUrl,
-                                            contentDescription = null,
-                                            placeholder = painterResource(R.drawable.queue_music),
-                                            error = painterResource(R.drawable.queue_music),
-                                            contentScale = ContentScale.Crop,
-                                            modifier =
-                                                Modifier
-                                                    .size(48.dp)
-                                                    .clip(coverShape),
-                                        )
-                                        Column(
-                                            modifier = Modifier.weight(1f),
-                                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                                        ) {
-                                            Text(
-                                                text = target.name,
-                                                style = MaterialTheme.typography.titleMedium,
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                            ) {
-                                                target.tracks?.total?.let { count ->
-                                                    Text(
-                                                        text = pluralStringResource(R.plurals.n_track, count, count),
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis,
-                                                    )
-                                                }
-                                                Surface(
-                                                    shape = CircleShape,
-                                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                ) {
-                                                    Text(
-                                                        text = stringResource(R.string.playlist_target_spotify),
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                                    )
-                                                }
-                                            }
-                                        }
-                                        Box(
-                                            contentAlignment = Alignment.Center,
-                                            modifier =
-                                                Modifier
-                                                    .size(24.dp)
-                                                    .clip(CircleShape)
-                                                    .then(
-                                                        if (isSelected) {
-                                                            Modifier.background(MaterialTheme.colorScheme.primary, CircleShape)
-                                                        } else {
-                                                            Modifier.border(
-                                                                width = 1.5.dp,
-                                                                color = yumaColors.glassBorder,
-                                                                shape = CircleShape,
-                                                            )
-                                                        },
-                                                    ),
-                                        ) {
-                                            if (isSelected) {
-                                                Icon(
-                                                    painter = painterResource(R.drawable.check),
-                                                    contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.onPrimary,
-                                                    modifier = Modifier.size(16.dp),
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(top = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier =
-                                Modifier
-                                    .weight(1f)
-                                    .height(46.dp)
-                                    .yumaClickable(enabled = !isSubmittingAdd, onClick = onDismiss)
-                                    .yumaGlassCard(
-                                        shape = CircleShape,
-                                        backgroundColor = yumaColors.glassBackground,
-                                        borderColor = yumaColors.glassBorder,
-                                        strokeWidth = SettingsDimensions.GlassBorderThickness,
-                                    )
-                                    .clip(CircleShape),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.cancel),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-
-                        val canSubmit = selectedPlaylistIds.isNotEmpty() && !isSubmittingAdd
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier =
-                                Modifier
-                                    .weight(1f)
-                                    .height(46.dp)
-                                    .yumaClickable(enabled = canSubmit) {
-                                        val targetIds = selectedPlaylistIds.toList()
-                                        val selectedPlaylists = displayedPlaylists.filter { it.id in selectedPlaylistIds }
-                                        isSubmittingAdd = true
-                                        scope.launch(Dispatchers.IO) {
-                                            var successCount = 0
-                                            var lastErrorName: String? = null
-                                            targetIds.forEach { targetId ->
-                                                val result =
-                                                    spotifyResultWithTokenRetry(context) {
-                                                        Spotify.addTracksToPlaylist(targetId, listOf(track.id))
-                                                    }
-                                                if (result.isSuccess) {
-                                                    successCount++
-                                                } else {
-                                                    lastErrorName = result.exceptionOrNull()?.let { it::class.simpleName }
-                                                }
-                                            }
-                                            if (successCount > 0) {
-                                                Timber.tag("SpotifySync").i(
-                                                    "add_tracks count=1 targets=%d success=%d outcome=ok",
-                                                    targetIds.size,
-                                                    successCount,
-                                                )
-                                            } else {
-                                                Timber.tag("SpotifySync").w(
-                                                    "add_tracks count=1 targets=%d outcome=error error=%s",
-                                                    targetIds.size,
-                                                    lastErrorName ?: "Unknown",
-                                                )
-                                            }
-                                            withContext(Dispatchers.Main) {
-                                                isSubmittingAdd = false
-                                                if (successCount > 0) {
-                                                    val label =
-                                                        selectedPlaylists
-                                                            .firstOrNull()
-                                                            ?.name
-                                                            ?: targetIds.first()
-                                                    Toast
-                                                        .makeText(
-                                                            context,
-                                                            context.getString(R.string.added_to_playlist, label),
-                                                            Toast.LENGTH_SHORT,
-                                                        ).show()
-                                                    onDismiss()
-                                                } else {
-                                                    Toast
-                                                        .makeText(
-                                                            context,
-                                                            R.string.spotify_playlist_action_failed,
-                                                            Toast.LENGTH_SHORT,
-                                                        ).show()
-                                                }
-                                            }
-                                        }
-                                    }
-                                    .yumaGlassCard(
-                                        shape = CircleShape,
-                                        backgroundColor =
-                                            if (canSubmit) {
-                                                MaterialTheme.colorScheme.primary
-                                            } else {
-                                                yumaColors.glassBackground
-                                            },
-                                        borderColor =
-                                            if (canSubmit) {
-                                                MaterialTheme.colorScheme.primary
-                                            } else {
-                                                yumaColors.glassBorder
-                                            },
-                                        strokeWidth = SettingsDimensions.GlassBorderThickness,
-                                    )
-                                    .clip(CircleShape),
-                        ) {
-                            Text(
-                                text =
-                                    if (selectedPlaylistIds.isNotEmpty()) {
-                                        stringResource(R.string.add_count, selectedPlaylistIds.size)
-                                    } else {
-                                        stringResource(R.string.add)
-                                    },
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color =
-                                    if (canSubmit) {
-                                        MaterialTheme.colorScheme.onPrimary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                                    },
-                            )
-                        }
-                    }
-                }
-            }
-
-            TrackMenuStep.CREATE_PLAYLIST -> {
-                CreatePlaylistSheetContent(
-                    defaultTarget = PlaylistCreateTarget.SPOTIFY,
-                    showHeaderBack = true,
-                    onBack = { step = TrackMenuStep.ADD_TO_PLAYLIST },
-                    onCancel = { step = TrackMenuStep.ADD_TO_PLAYLIST },
-                    onCreated = { _, createdId ->
-                        playlistsRefreshKey++
-                        if (!createdId.isNullOrBlank()) {
-                            selectedPlaylistIds = selectedPlaylistIds + createdId
-                        }
-                        step = TrackMenuStep.ADD_TO_PLAYLIST
+                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                     },
                 )
             }
