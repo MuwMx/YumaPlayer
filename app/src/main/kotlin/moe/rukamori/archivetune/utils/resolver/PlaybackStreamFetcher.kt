@@ -42,6 +42,10 @@ object PlaybackStreamFetcher {
         pinnedFormat: PinnedStreamFormat? = null,
         allowVisionOs: Boolean = true,
     ): Result<PlaybackData> {
+        if (videoId.startsWith("spotify:")) {
+            Timber.tag(logTag).w("Refusing to fetch playback stream for unresolved Spotify placeholder: %s", videoId)
+            return Result.failure(IllegalArgumentException("Unresolved Spotify placeholder: $videoId"))
+        }
         val coalesceKey = "$videoId:$audioQuality:${pinnedFormat?.itag}:$allowVisionOs"
         val deferred = CompletableDeferred<Result<PlaybackData>>()
         val existing = inFlightRequests.putIfAbsent(coalesceKey, deferred)
@@ -200,6 +204,10 @@ object PlaybackStreamFetcher {
         connectivityManager: ConnectivityManager,
         networkMetered: Boolean? = null,
     ): Result<PlaybackData> {
+        if (videoId.startsWith("spotify:")) {
+            Timber.tag(logTag).w("Refusing to fetch download stream for unresolved Spotify placeholder: %s", videoId)
+            return Result.failure(IllegalArgumentException("Unresolved Spotify placeholder: $videoId"))
+        }
         return try {
             Timber.tag(logTag).i("Fetching download response for videoId: $videoId, playlistId: $playlistId")
             var lastError: Throwable? = null
@@ -269,6 +277,10 @@ object PlaybackStreamFetcher {
         playlistId: String? = null,
         authState: PlaybackAuthState = YouTube.currentPlaybackAuthState(),
     ): Result<PlayerResponse> {
+        if (videoId.startsWith("spotify:")) {
+            Timber.tag(logTag).w("Refusing to fetch metadata for unresolved Spotify placeholder: %s", videoId)
+            return Result.failure(IllegalArgumentException("Unresolved Spotify placeholder: $videoId"))
+        }
         return PlaybackMetadataFetcher.fetchMetadataOnly(
             videoId = videoId,
             playlistId = playlistId,

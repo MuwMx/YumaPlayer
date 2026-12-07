@@ -262,5 +262,7 @@ object Spotify {
 
     suspend fun relatedArtists(artistId: String): Result<RelatedArtistsResponse> = SpotifyLibraryApi.relatedArtists(artistId)
 
+    suspend fun track(trackId: String): Result<SpotifyTrack?> = SpotifyLibraryApi.track(trackId)
+
     fun isAuthenticated(): Boolean = SpotifyGraphqlClient.isAuthenticated()
 }

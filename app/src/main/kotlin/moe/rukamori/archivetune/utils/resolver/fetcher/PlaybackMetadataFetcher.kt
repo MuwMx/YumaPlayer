@@ -38,6 +38,10 @@ internal object PlaybackMetadataFetcher {
         initialCanUseLoggedInPlayback: Boolean,
         fetchAttemptId: Long,
     ): PlaybackMetadataResult {
+        if (videoId.startsWith("spotify:")) {
+            Timber.tag(TAG).w("Refusing to fetch YouTube playback metadata for unresolved Spotify placeholder: %s", videoId)
+            throw IllegalArgumentException("Unresolved Spotify placeholder: $videoId")
+        }
         var authState = initialAuthState
         var canUseLoggedInPlayback = initialCanUseLoggedInPlayback
         val sessionId = authState.visitorData
@@ -194,6 +198,10 @@ internal object PlaybackMetadataFetcher {
         playlistId: String? = null,
         authState: PlaybackAuthState = YouTube.currentPlaybackAuthState(),
     ): Result<PlayerResponse> {
+        if (videoId.startsWith("spotify:")) {
+            Timber.tag(TAG).w("Refusing to fetch YouTube metadata for unresolved Spotify placeholder: %s", videoId)
+            return Result.failure(IllegalArgumentException("Unresolved Spotify placeholder: $videoId"))
+        }
         Timber.tag(TAG).i("Fetching metadata player response for videoId: $videoId")
 
         val signatureTimestamp = PlaybackStreamUrlDecipher.getSignatureTimestampOrNull(videoId)
