@@ -38,6 +38,7 @@ import moe.rukamori.archivetune.spotify.obj
 import moe.rukamori.archivetune.spotify.str
 import java.net.URLEncoder
 import java.util.Locale
+import java.util.UUID
 
 object SpotifyFeedApi {
     @Volatile
@@ -230,6 +231,24 @@ object SpotifyFeedApi {
         )
     }
 
+    internal fun buildHomeVariables(
+        sectionItemsLimit: Int = 10,
+        timeZone: String =
+            java.util.TimeZone
+                .getDefault()
+                .id,
+        spT: String = UUID.randomUUID().toString(),
+    ): JsonObject =
+        buildJsonObject {
+            put("facet", "")
+            put("homeEndUserIntegration", "INTEGRATION_WEB_PLAYER")
+            put("includeEpisodeContentRatingsV2", true)
+            put("includeHomeChapterVideoCards", false)
+            put("sectionItemsLimit", sectionItemsLimit)
+            put("sp_t", spT)
+            put("timeZone", timeZone)
+        }
+
     suspend fun home(
         sectionItemsLimit: Int = 10,
         timeZone: String =
@@ -240,15 +259,7 @@ object SpotifyFeedApi {
         runCatching {
             try {
                 logFeed("D", "home: GQL request timeZone=$timeZone limit=$sectionItemsLimit")
-                val vars =
-                    buildJsonObject {
-                        put("homeEndUserIntegration", "INTEGRATION_WEB_PLAYER")
-                        put("timeZone", timeZone)
-                        put("sp_t", "")
-                        put("facet", "")
-                        put("sectionItemsLimit", sectionItemsLimit)
-                        put("includeEpisodeContentRatingsV2", false)
-                    }
+                val vars = buildHomeVariables(sectionItemsLimit = sectionItemsLimit, timeZone = timeZone)
                 val response =
                     SpotifyGraphqlClient.graphqlPost(
                         operationName = "home",

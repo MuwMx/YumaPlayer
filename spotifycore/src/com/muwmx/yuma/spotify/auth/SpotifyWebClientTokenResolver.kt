@@ -31,11 +31,11 @@ import java.util.concurrent.TimeUnit
 object SpotifyWebClientTokenResolver {
     const val CLIENT_TOKEN_URL = "https://clienttoken.spotify.com/v1/clienttoken"
     const val WEB_CLIENT_ID = "d8a5ed958d274c2e8ee717e6a4b0971d"
-    const val WEB_CLIENT_VERSION = "1.2.52.442.g3a7c8b9e"
+    const val WEB_CLIENT_VERSION = "1.3.14.779.g4bab4af7ca2a"
     const val WEB_ORIGIN = "https://open.spotify.com"
     const val WEB_REFERER = "https://open.spotify.com/"
     const val WEB_USER_AGENT =
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        "Mozilla/5.0 (X11; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0"
 
     private val mutex = Mutex()
     private val deviceId: String by lazy { UUID.randomUUID().toString() }

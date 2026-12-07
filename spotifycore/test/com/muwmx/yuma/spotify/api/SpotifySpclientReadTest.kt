@@ -5,23 +5,30 @@ package moe.rukamori.archivetune.spotify.api
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.jsonObject
 import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
+import moe.rukamori.archivetune.spotify.SpotifyHashProvider
 import moe.rukamori.archivetune.spotify.SpotifySearchApi
 import moe.rukamori.archivetune.spotify.arr
 import moe.rukamori.archivetune.spotify.auth.SpotifyProto
 import moe.rukamori.archivetune.spotify.auth.SpotifyWebClientTokenResolver
 import moe.rukamori.archivetune.spotify.auth.proto
+import moe.rukamori.archivetune.spotify.bool
+import moe.rukamori.archivetune.spotify.int
 import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
 import moe.rukamori.archivetune.spotify.models.SpotifyHomeFeedItem
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistOwner
 import moe.rukamori.archivetune.spotify.models.SpotifySimpleArtist
 import moe.rukamori.archivetune.spotify.net.SpotifyGqlExecutor
+import moe.rukamori.archivetune.spotify.net.SpotifyGqlPayloadBuilder
 import moe.rukamori.archivetune.spotify.obj
 import moe.rukamori.archivetune.spotify.str
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.UUID
 
 class SpotifySpclientReadTest {
     @Test
@@ -467,5 +474,141 @@ class SpotifySpclientReadTest {
         assertEquals("album", album.albumType)
         assertEquals("Artist One", album.artists.single().name)
         assertEquals("2026-12-01T00:00:00Z", album.releaseDate)
+    }
+
+    @Test
+    fun `home GQL request JSON includes verified sha256Hash and variables`() {
+        val vars = SpotifyFeedApi.buildHomeVariables(sectionItemsLimit = 10, timeZone = "Europe/Kiev")
+        val hash = SpotifyHashProvider.hardcodedHash("home")
+        assertEquals("e8cedfc1aa7cc8bad7a83a3f39456164fbca7eb92dd626640a5910991ec898c0", hash)
+
+        val body = SpotifyGqlPayloadBuilder.buildGqlBody("home", hash!!, vars)
+        assertEquals("home", body.str("operationName"))
+        val pq = body.obj("extensions")?.obj("persistedQuery")!!
+        assertEquals(1, pq.int("version"))
+        assertEquals("e8cedfc1aa7cc8bad7a83a3f39456164fbca7eb92dd626640a5910991ec898c0", pq.str("sha256Hash"))
+
+        val reqVars = body.obj("variables")!!
+        assertEquals("", reqVars.str("facet"))
+        assertEquals("INTEGRATION_WEB_PLAYER", reqVars.str("homeEndUserIntegration"))
+        assertEquals(true, reqVars.bool("includeEpisodeContentRatingsV2"))
+        assertEquals(false, reqVars.bool("includeHomeChapterVideoCards"))
+        assertEquals(10, reqVars.int("sectionItemsLimit"))
+        assertEquals("Europe/Kiev", reqVars.str("timeZone"))
+        val spT = reqVars.str("sp_t")
+        assertNotNull(spT)
+        UUID.fromString(spT)
+    }
+
+    @Test
+    fun `pathfinder WebPlayer headers include required values and omit Android X-Client-Id`() {
+        val headers = SpotifyGqlExecutor.buildPathfinderHeaders(token = "user-access-123", webClientToken = "web-ct-456")
+        assertEquals("application/json", headers["Accept"])
+        assertEquals("application/json;charset=UTF-8", SpotifyGqlExecutor.PATHFINDER_CONTENT_TYPE)
+        assertEquals("WebPlayer", headers["app-platform"])
+        assertEquals("1.3.14.779.g4bab4af7ca2a", headers["spotify-app-version"])
+        assertEquals("https://open.spotify.com", headers["Origin"])
+        assertEquals("https://open.spotify.com/", headers["Referer"])
+        assertEquals(
+            "Mozilla/5.0 (X11; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0",
+            headers["User-Agent"],
+        )
+        assertEquals("Bearer user-access-123", headers["Authorization"])
+        assertEquals("web-ct-456", headers["client-token"])
+        assertFalse(headers.containsKey("X-Client-Id"))
+        assertFalse(headers.containsKey("App-Platform"))
+    }
+
+    @Test
+    fun `parseGqlHomeResponse decodes greeting HomeShortsSectionData and shelves`() {
+        val jsonText =
+            """
+            {
+              "data": {
+                "home": {
+                  "greeting": { "transformedLabel": "Good morning" },
+                  "sectionContainer": {
+                    "sections": {
+                      "items": [
+                        {
+                          "uri": "spotify:section:shorts",
+                          "data": {
+                            "__typename": "HomeShortsSectionData"
+                          },
+                          "sectionItems": {
+                            "totalCount": 1,
+                            "items": [
+                              {
+                                "content": {
+                                  "__typename": "PlaylistResponseWrapper",
+                                  "data": {
+                                    "uri": "spotify:playlist:37i9dQZF1Short",
+                                    "name": "Liked Songs",
+                                    "images": {
+                                      "items": [
+                                        {
+                                          "sources": [{ "url": "https://i.scdn.co/image/short1", "width": 300, "height": 300 }]
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "uri": "spotify:section:top_mixes",
+                          "data": {
+                            "__typename": "HomeGenericSectionData",
+                            "title": { "transformedLabel": "Your top mixes" }
+                          },
+                          "sectionItems": {
+                            "totalCount": 1,
+                            "items": [
+                              {
+                                "content": {
+                                  "__typename": "PlaylistResponseWrapper",
+                                  "data": {
+                                    "uri": "spotify:playlist:37i9dQZF1Mix",
+                                    "name": "Indie Mix",
+                                    "ownerV2": { "data": { "name": "Spotify" } },
+                                    "images": {
+                                      "items": [
+                                        {
+                                          "sources": [{ "url": "https://i.scdn.co/image/mix1", "width": 300, "height": 300 }]
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+            """.trimIndent()
+
+        val root = SpotifyGqlExecutor.json.parseToJsonElement(jsonText).jsonObject
+        val feed = SpotifyFeedApi.parseGqlHomeResponse(root)
+        assertEquals("Good morning", feed.greeting)
+        assertEquals(2, feed.sections.size)
+
+        val shorts = feed.sections[0]
+        assertEquals("HomeShortsSectionData", shorts.typename)
+        assertNull(shorts.title)
+        assertTrue(shorts.isShortsOrRecent)
+        assertEquals("Liked Songs", (shorts.items.single() as SpotifyHomeFeedItem.Playlist).name)
+
+        val shelf = feed.sections[1]
+        assertEquals("HomeGenericSectionData", shelf.typename)
+        assertEquals("Your top mixes", shelf.title)
+        assertFalse(shelf.isShortsOrRecent)
+        assertEquals("Indie Mix", (shelf.items.single() as SpotifyHomeFeedItem.Playlist).name)
     }
 }
