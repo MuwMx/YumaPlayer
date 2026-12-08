@@ -2387,4 +2387,14 @@
     <string name="together_online_servers_hint">Masukkan satu URL server per baris (http:// atau https://). Kosongkan untuk menghapus.</string>
     <string name="together_online_servers_invalid_url">Setiap baris yang tidak kosong harus berupa URL http:// atau https:// yang valid</string>
     <string name="together_online_server_required">Tidak ada server online yang dikonfigurasi. Tambahkan URL server di bawah atau beralih ke mode LAN.</string>
+    <string name="playlist_target_spotify">Spotify</string>
+    <string name="playlist_target_youtube">YouTube</string>
+    <string name="playlist_target_local">Lokal</string>
+    <string name="search_spotify">Cari di Spotify</string>
+    <string name="add_count">Tambah (%1$d)</string>
+    <string name="create">Buat</string>
+    <string name="sort_date_updated">Tanggal diperbarui</string>
+    <string name="sort_date_added">Tanggal ditambahkan</string>
+    <string name="copy_new_spotify">Playlist Spotify baru</string>
+    <string name="rename_playlist">Ganti nama playlist</string>
 </resources>
