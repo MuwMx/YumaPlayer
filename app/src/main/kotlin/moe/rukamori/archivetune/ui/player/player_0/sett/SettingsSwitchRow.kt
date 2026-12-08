@@ -6,8 +6,6 @@ package moe.rukamori.archivetune.ui.player.player_0.sett
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -17,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import moe.rukamori.archivetune.ui.component.YumaGooSwitch
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
@@ -73,14 +72,9 @@ fun SettingsSwitchRow(
                     fontFamily = LocalArchiveTuneFontFamily.current
                 )
             }
-            Switch(
+            YumaGooSwitch(
                 checked = checked,
-                onCheckedChange = null,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color(0xFF161616),
-                    checkedTrackColor = vibrantColor,
-                    uncheckedTrackColor = Color.DarkGray
-                )
+                onCheckedChange = onCheckedChange,
             )
         }
     }

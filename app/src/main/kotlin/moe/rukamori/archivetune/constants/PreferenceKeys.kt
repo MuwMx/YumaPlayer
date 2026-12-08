@@ -52,6 +52,7 @@ val UseSystemFontKey = booleanPreferencesKey("useSystemFont")
 val FontPreferenceKey = stringPreferencesKey("fontPreference")
 val CustomFontUriKey = stringPreferencesKey("customFontUri")
 val CustomFontNameKey = stringPreferencesKey("customFontName")
+val DotMatrixAccentsKey = booleanPreferencesKey("dotMatrixAccents")
 val DefaultOpenTabKey = stringPreferencesKey("defaultOpenTab")
 val GridItemsSizeKey = stringPreferencesKey("gridItemSize")
 val SliderStyleKey = stringPreferencesKey("sliderStyle")
@@ -160,6 +161,7 @@ enum class SliderStyle {
     Thick,
     Circular,
     Simple,
+    Stardust,
 }
 
 const val SYSTEM_DEFAULT = "SYSTEM_DEFAULT"
@@ -958,3 +960,5 @@ val SponsorBlockCategoriesKey = stringSetPreferencesKey("sponsorBlockCategories"
 val SponsorBlockApiUrlKey = stringPreferencesKey("sponsorBlockApiUrl")
 
 val AddonRepositoriesKey = stringPreferencesKey("addonRepositories")
+
+val AmbientCanvasPresetKey = stringPreferencesKey("ambientCanvasPreset")

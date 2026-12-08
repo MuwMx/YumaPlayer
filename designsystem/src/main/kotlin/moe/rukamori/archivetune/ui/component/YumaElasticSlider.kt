@@ -1,0 +1,237 @@
+/* YumaPlayer (2026) | Original work by MuwMix | GPL-3.0 License */
+
+package moe.rukamori.archivetune.ui.component
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.unit.dp
+import kotlin.math.abs
+import kotlin.math.min
+import kotlin.math.sign
+import kotlin.random.Random
+import kotlinx.coroutines.isActive
+import moe.rukamori.archivetune.ui.haptics.LocalYumaHaptics
+import moe.rukamori.archivetune.ui.theme.LocalDisableAnimations
+import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
+import moe.rukamori.archivetune.ui.theme.ThemePreviews
+import moe.rukamori.archivetune.ui.theme.YumaMotion
+
+private val SliderHeight = 40.dp
+private val TrackHeight = 8.dp
+private val ThumbRadius = 11.dp
+private val ThumbInnerRadius = 4.dp
+private val MaxStretch = 12.dp
+private const val StardustCount = 16
+private const val DisabledAlpha = 0.38f
+
+private class StardustParticle(var normX: Float, var normY: Float, val vx: Float, val vy: Float, val radiusScale: Float, val alpha: Float)
+
+private fun wrapNorm(v: Float): Float = if (v < 0f) 1f else if (v > 1f) 0f else v
+
+@Composable
+fun YumaElasticSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    onValueChangeFinished: (() -> Unit)? = null,
+    stardust: Boolean = false,
+    activeTrackColor: Color = MaterialTheme.colorScheme.primary,
+    inactiveTrackColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+) {
+    val haptics = LocalYumaHaptics.current
+    val disableAnimations = LocalDisableAnimations.current
+    val snappySpec = YumaMotion.snappySpec<Float>()
+    val thumbOuterColor = MaterialTheme.colorScheme.surfaceContainerLowest
+    val thumbShadowColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.25f)
+    val particleColor = MaterialTheme.colorScheme.onPrimary
+
+    val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(1e-6f)
+    val targetFraction = ((value - valueRange.start) / span).coerceIn(0f, 1f)
+    var isDragging by remember { mutableStateOf(false) }
+    var widthPx by remember { mutableIntStateOf(0) }
+    var stretchTargetPx by remember { mutableFloatStateOf(0f) }
+
+    val currentOnValueChange by rememberUpdatedState(onValueChange)
+    val currentOnFinished by rememberUpdatedState(onValueChangeFinished)
+    val currentFraction by rememberUpdatedState(targetFraction)
+
+    val displayFraction by animateFloatAsState(targetFraction, if (isDragging) snap() else snappySpec, label = "ElasticSliderFraction")
+    val animatedStretchPx by animateFloatAsState(if (isDragging) stretchTargetPx else 0f, if (isDragging) snap() else snappySpec, label = "ElasticSliderStretch")
+
+    val particles = remember {
+        val rng = Random(42)
+        List(StardustCount) {
+            StardustParticle(rng.nextFloat(), rng.nextFloat(), (rng.nextFloat() - 0.5f) * 0.45f, (rng.nextFloat() - 0.5f) * 0.65f, 0.6f + rng.nextFloat() * 0.8f, 0.35f + rng.nextFloat() * 0.65f)
+        }
+    }
+    var particleFrame by remember { mutableLongStateOf(0L) }
+
+    LaunchedEffect(stardust, isDragging, disableAnimations) {
+        if (!stardust || !isDragging || disableAnimations) return@LaunchedEffect
+        var lastNanos = 0L
+        while (isActive) {
+            withFrameNanos { nanos ->
+                val dt = if (lastNanos == 0L) 0.016f else ((nanos - lastNanos) / 1e9f).coerceAtMost(0.05f)
+                lastNanos = nanos
+                for (i in particles.indices) {
+                    val p = particles[i]
+                    p.normX = wrapNorm(p.normX + p.vx * dt)
+                    p.normY = wrapNorm(p.normY + p.vy * dt)
+                }
+                particleFrame++
+            }
+        }
+    }
+
+    val gestureModifier = if (!enabled) Modifier else Modifier.pointerInput(valueRange) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            down.consume()
+            isDragging = true
+            var prevBounded = currentFraction
+
+            fun handlePointer(x: Float) {
+                val w = widthPx.toFloat().coerceAtLeast(1f)
+                val raw = x / w
+                val bounded = raw.coerceIn(0f, 1f)
+                val over = if (raw < 0f) raw else if (raw > 1f) raw - 1f else 0f
+                stretchTargetPx = sign(over) * min(MaxStretch.toPx(), abs(over) * 0.45f * w)
+                val crossed = (prevBounded > 0f && bounded == 0f) ||
+                    (prevBounded < 1f && bounded == 1f) ||
+                    (prevBounded < 0.5f && bounded >= 0.5f) ||
+                    (prevBounded > 0.5f && bounded <= 0.5f)
+                if (crossed) haptics.segmentTick()
+                prevBounded = bounded
+                currentOnValueChange(valueRange.start + bounded * span)
+            }
+
+            handlePointer(down.position.x)
+            drag(down.id) { change -> change.consume(); handlePointer(change.position.x) }
+            isDragging = false
+            stretchTargetPx = 0f
+            currentOnFinished?.invoke()
+        }
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(SliderHeight)
+            .onSizeChanged { widthPx = it.width }
+            .semantics(mergeDescendants = true) {
+                if (!enabled) disabled()
+                progressBarRangeInfo = ProgressBarRangeInfo(value, valueRange)
+                setProgress { target ->
+                    currentOnValueChange(target.coerceIn(valueRange.start, valueRange.endInclusive))
+                    currentOnFinished?.invoke()
+                    true
+                }
+            }
+            .then(gestureModifier),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    val maxStretchPx = MaxStretch.toPx().coerceAtLeast(1f)
+                    val stretchRatio = (abs(animatedStretchPx) / maxStretchPx).coerceIn(0f, 1f)
+                    translationX = animatedStretchPx
+                    scaleX = 1f + stretchRatio * 0.05f
+                    transformOrigin = TransformOrigin(if (animatedStretchPx < 0f) 1f else 0f, 0.5f)
+                }
+                .drawWithCache {
+                    val trackHeightPx = TrackHeight.toPx()
+                    val trackRadius = CornerRadius(trackHeightPx / 2f)
+                    val thumbRadiusPx = ThumbRadius.toPx()
+                    val thumbInnerPx = ThumbInnerRadius.toPx()
+                    val dotBaseRadiusPx = 1.6.dp.toPx()
+                    val usableWidth = (size.width - thumbRadiusPx * 2f).coerceAtLeast(1f)
+                    val trackLeft = thumbRadiusPx
+                    val trackTop = (size.height - trackHeightPx) / 2f
+                    val centerY = size.height / 2f
+                    val activeBrush = Brush.horizontalGradient(
+                        colors = listOf(activeTrackColor.copy(alpha = 0.78f), activeTrackColor),
+                        startX = trackLeft,
+                        endX = trackLeft + usableWidth,
+                    )
+                    onDrawBehind {
+                        @Suppress("UNUSED_EXPRESSION")
+                        particleFrame
+                        val alphaMul = if (enabled) 1f else DisabledAlpha
+                        val filledWidth = usableWidth * displayFraction.coerceIn(0f, 1f)
+                        val thumbX = trackLeft + filledWidth
+                        drawRoundRect(
+                            color = inactiveTrackColor.copy(alpha = inactiveTrackColor.alpha * alphaMul),
+                            topLeft = Offset(trackLeft, trackTop),
+                            size = Size(usableWidth, trackHeightPx),
+                            cornerRadius = trackRadius,
+                        )
+                        if (filledWidth > 0.5f) {
+                            drawRoundRect(activeBrush, Offset(trackLeft, trackTop), Size(filledWidth, trackHeightPx), trackRadius, alpha = alphaMul)
+                            if (stardust && isDragging) {
+                                for (i in particles.indices) {
+                                    val p = particles[i]
+                                    drawCircle(particleColor, dotBaseRadiusPx * p.radiusScale, Offset(trackLeft + p.normX * filledWidth, trackTop + p.normY * trackHeightPx), p.alpha * alphaMul)
+                                }
+                            }
+                        }
+                        drawCircle(thumbShadowColor, thumbRadiusPx + 1.dp.toPx(), Offset(thumbX, centerY + 1.dp.toPx()), alphaMul)
+                        drawCircle(thumbOuterColor, thumbRadiusPx, Offset(thumbX, centerY), alphaMul)
+                        drawCircle(activeTrackColor, thumbInnerPx, Offset(thumbX, centerY), alphaMul)
+                    }
+                },
+        )
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun YumaElasticSliderPreview() {
+    TestThemeWrapper {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            YumaElasticSlider(value = 0.35f, onValueChange = {})
+            YumaElasticSlider(value = 0.65f, onValueChange = {}, stardust = true)
+            YumaElasticSlider(value = 0.5f, onValueChange = {}, enabled = false)
+        }
+    }
+}

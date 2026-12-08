@@ -430,6 +430,8 @@
     <string name="custom_font">Custom font</string>
     <string name="custom_font_desc">Pick a .ttf font</string>
     <string name="custom_font_invalid">Pick a .ttf font file</string>
+    <string name="dot_matrix_accents">Dot-Matrix Accents</string>
+    <string name="dot_matrix_accents_desc">Use monospace accent typography for headers and counters</string>
     <string name="color_palette">Color Palette</string>
     <string name="customize_theme_colors">Choose your app theme colors</string>
     <string name="palette_default">Default</string>
@@ -571,6 +573,7 @@
     <string name="slider_style_thick">Thick</string>
     <string name="slider_style_circular">Circular</string>
     <string name="slider_style_simple">Simple</string>
+    <string name="slider_style_stardust">Stardust</string>
     <string name="misc">Misc</string>
     <string name="marquee_enabled">Scrolling text</string>
     <string name="marquee_enabled_desc">Enable automatic scrolling for long titles</string>
@@ -2468,4 +2471,12 @@
     <string name="spotify_transfer_complete_title">Playlist created</string>
     <string name="spotify_transfer_open_playlist">Open playlist</string>
     <string name="spotify_transfer_another">Transfer another</string>
+    <string name="confirm_delete">Confirm?</string>
+    <string name="confirm_clearing">Clearing…</string>
+    <string name="confirm_cleared">Cleared</string>
+    <string name="ambient_canvas_preset">Ambient background</string>
+    <string name="ambient_canvas_none">None</string>
+    <string name="ambient_canvas_aurora">Aurora Field</string>
+    <string name="ambient_canvas_pixel_snow">Pixel Snow</string>
+    <string name="ambient_canvas_signal_flow">Signal Flow</string>
 </resources>

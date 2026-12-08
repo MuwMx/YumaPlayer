@@ -30,6 +30,10 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import moe.rukamori.archivetune.constants.SliderStyle
+import moe.rukamori.archivetune.constants.SliderStyleKey
+import moe.rukamori.archivetune.ui.component.YumaElasticSlider
+import moe.rukamori.archivetune.utils.rememberEnumPreference
 
 @Composable
 internal fun PlayerProgressSlider(
@@ -47,6 +51,32 @@ internal fun PlayerProgressSlider(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    val sliderStyle by rememberEnumPreference(SliderStyleKey, defaultValue = SliderStyle.Standard)
+    if (sliderStyle == SliderStyle.Stardust) {
+        var stardustDragging by remember { mutableStateOf(false) }
+        YumaElasticSlider(
+            value = value,
+            onValueChange = { newValue ->
+                if (!stardustDragging) {
+                    stardustDragging = true
+                    onValueChangeStarted()
+                }
+                onValueChange(newValue)
+            },
+            modifier = modifier.fillMaxWidth(),
+            enabled = enabled,
+            valueRange = valueRange,
+            onValueChangeFinished = {
+                stardustDragging = false
+                onValueChangeFinished()
+            },
+            stardust = true,
+            activeTrackColor = accentColor,
+            inactiveTrackColor = Color.White.copy(alpha = 0.2f),
+        )
+        return
+    }
+
     var isPressed by remember { mutableStateOf(false) }
     var isDragged by remember { mutableStateOf(false) }
     val isInteracting = isPressed || isDragged

@@ -51,6 +51,8 @@ fun AppearanceThemeSection(
         customFontUri = state.customFontUri,
         customFontName = state.customFontName,
         onPickCustomFont = actions.onPickCustomFont,
+        dotMatrixAccents = state.dotMatrixAccents,
+        onDotMatrixAccentsChange = actions.onDotMatrixAccentsChange,
         modifier = modifier,
     )
 }
@@ -78,6 +80,8 @@ fun AppearanceThemeSection(
     customFontUri: String,
     customFontName: String,
     onPickCustomFont: () -> Unit,
+    dotMatrixAccents: Boolean,
+    onDotMatrixAccentsChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     PreferenceGroup(
@@ -207,6 +211,16 @@ fun AppearanceThemeSection(
                 description = customFontDescription,
                 icon = { Icon(painterResource(R.drawable.text_fields), null, modifier = Modifier.size(24.dp)) },
                 onClick = onPickCustomFont,
+            )
+        }
+
+        item {
+            SwitchPreference(
+                title = { Text(stringResource(R.string.dot_matrix_accents)) },
+                description = stringResource(R.string.dot_matrix_accents_desc),
+                icon = { Icon(painterResource(R.drawable.text_fields), null, modifier = Modifier.size(24.dp)) },
+                checked = dotMatrixAccents,
+                onCheckedChange = onDotMatrixAccentsChange,
             )
         }
     }

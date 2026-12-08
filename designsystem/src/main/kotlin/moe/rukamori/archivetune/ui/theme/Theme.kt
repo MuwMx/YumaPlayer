@@ -46,6 +46,7 @@ import moe.rukamori.archivetune.core.common.math.calculateGradientDistanceScore
 val DefaultThemeColor = Color(0xFFED5564)
 val LocalArchiveTuneFontPreference = staticCompositionLocalOf { AppFontPreference.DEFAULT }
 val LocalArchiveTuneFontFamily = staticCompositionLocalOf<FontFamily> { AppFontFamily }
+val LocalAccentFontFamily = staticCompositionLocalOf<FontFamily> { AppFontFamily }
 val LocalDisableAnimations = staticCompositionLocalOf { false }
 
 @Composable
@@ -74,6 +75,7 @@ fun ArchiveTuneTheme(
     disableAnimations: Boolean = false,
     fontPreference: AppFontPreference = AppFontPreference.DEFAULT,
     customFontUri: String = "",
+    dotMatrixAccents: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -104,12 +106,29 @@ fun ArchiveTuneTheme(
             }
         }
 
-    val typography =
+    val accentFontFamily =
+        remember(dotMatrixAccents, resolvedFontFamily) {
+            if (dotMatrixAccents) DotMatrixFontFamily else resolvedFontFamily
+        }
+
+    val baseTypography =
         remember(resolvedFontFamily) {
             when (resolvedFontFamily) {
                 AppFontFamily -> AppTypography
                 FontFamily.Default -> SystemTypography
                 else -> typographyFor(resolvedFontFamily)
+            }
+        }
+
+    val typography =
+        remember(baseTypography, dotMatrixAccents, accentFontFamily) {
+            if (dotMatrixAccents) {
+                baseTypography.copy(
+                    headlineMedium = baseTypography.headlineMedium.copy(fontFamily = accentFontFamily),
+                    titleLarge = baseTypography.titleLarge.copy(fontFamily = accentFontFamily),
+                )
+            } else {
+                baseTypography
             }
         }
 
@@ -175,6 +194,7 @@ fun ArchiveTuneTheme(
     CompositionLocalProvider(
         LocalArchiveTuneFontPreference provides fontPreference,
         LocalArchiveTuneFontFamily provides resolvedFontFamily,
+        LocalAccentFontFamily provides accentFontFamily,
         LocalDisableAnimations provides disableAnimations,
     ) {
         MaterialExpressiveTheme(

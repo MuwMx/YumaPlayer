@@ -1,0 +1,208 @@
+/* YumaPlayer (2026) | Original work by MuwMix | GPL-3.0 License */
+
+package moe.rukamori.archivetune.ui.component
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
+import moe.rukamori.archivetune.ui.haptics.LocalYumaHaptics
+import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
+import moe.rukamori.archivetune.ui.theme.ThemePreviews
+import moe.rukamori.archivetune.ui.theme.YumaMotion
+
+private val SwitchWidth = 50.dp
+private val SwitchHeight = 28.dp
+private val ThumbInset = 4.dp
+private val FallbackBorderWidth = 0.5.dp
+private const val DisabledAlpha = 0.38f
+
+@Composable
+fun YumaGooSwitch(
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val haptics = LocalYumaHaptics.current
+    val targetFraction = if (checked) 1f else 0f
+
+    val leadFraction by animateFloatAsState(
+        targetValue = targetFraction,
+        animationSpec = YumaMotion.snappySpec(),
+        label = "GooSwitchLead",
+    )
+    val trailFraction by animateFloatAsState(
+        targetValue = targetFraction,
+        animationSpec = YumaMotion.gooSpec(),
+        label = "GooSwitchTrail",
+    )
+
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+    val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
+    val outlineVariantColor = MaterialTheme.colorScheme.outlineVariant
+
+    val interactiveModifier = if (onCheckedChange != null) {
+        val interactionSource = remember { MutableInteractionSource() }
+        Modifier.toggleable(
+            value = checked,
+            enabled = enabled,
+            role = Role.Switch,
+            interactionSource = interactionSource,
+            indication = null,
+            onValueChange = { next ->
+                if (next) haptics.toggleOn() else haptics.toggleOff()
+                onCheckedChange(next)
+            },
+        )
+    } else {
+        Modifier
+    }
+
+    Box(
+        modifier = modifier
+            .then(interactiveModifier)
+            .size(width = SwitchWidth, height = SwitchHeight)
+            .drawWithCache {
+                val cornerRadiusPx = size.height / 2f
+                val cornerRadius = CornerRadius(cornerRadiusPx, cornerRadiusPx)
+                val borderDp = SettingsDimensions.GlassBorderThickness.takeIf { it > 0.dp }
+                    ?: FallbackBorderWidth
+                val borderWidthPx = borderDp.toPx()
+                val thumbInsetPx = ThumbInset.toPx()
+                val thumbRadius = (size.height - thumbInsetPx * 2f) / 2f
+                val minX = size.height / 2f
+                val maxX = size.width - size.height / 2f
+                val centerY = size.height / 2f
+                val travelDistance = (maxX - minX).coerceAtLeast(1f)
+
+                val gooPath = Path()
+                val borderStroke = Stroke(width = borderWidthPx)
+                val glowRadius = size.width * 0.65f
+                val glowBrush = Brush.radialGradient(
+                    colors = listOf(
+                        primaryColor.copy(alpha = 0.32f),
+                        primaryColor.copy(alpha = 0f),
+                    ),
+                    center = Offset(maxX, centerY),
+                    radius = glowRadius,
+                )
+
+                onDrawBehind {
+                    val alphaMultiplier = if (enabled) 1f else DisabledAlpha
+                    val colorProgress = leadFraction.coerceIn(0f, 1f)
+
+                    if (colorProgress > 0.01f) {
+                        drawCircle(
+                            brush = glowBrush,
+                            radius = glowRadius,
+                            center = Offset(maxX, centerY),
+                            alpha = colorProgress * alphaMultiplier,
+                        )
+                    }
+
+                    val trackColor = lerp(uncheckedTrackColor, primaryColor, colorProgress)
+                        .let { it.copy(alpha = it.alpha * alphaMultiplier) }
+                    drawRoundRect(
+                        color = trackColor,
+                        cornerRadius = cornerRadius,
+                    )
+
+                    val borderColor = lerp(outlineVariantColor, primaryColor, colorProgress)
+                        .let { it.copy(alpha = it.alpha * alphaMultiplier) }
+                    drawRoundRect(
+                        color = borderColor,
+                        cornerRadius = cornerRadius,
+                        style = borderStroke,
+                    )
+
+                    val leadX = lerp(minX, maxX, leadFraction)
+                    val trailX = lerp(minX, maxX, trailFraction)
+                    val distance = abs(leadX - trailX)
+                    val stretchRatio = (distance / travelDistance).coerceIn(0f, 1f)
+
+                    val leadRadius = thumbRadius
+                    val trailRadius = thumbRadius * (1f - 0.16f * stretchRatio)
+                    val thumbColor = lerp(outlineVariantColor, onPrimaryColor, colorProgress)
+                        .let { it.copy(alpha = it.alpha * alphaMultiplier) }
+
+                    if (distance >= 0.5f) {
+                        val leftX = min(leadX, trailX)
+                        val rightX = max(leadX, trailX)
+                        val leftRadius = if (leadX <= trailX) leadRadius else trailRadius
+                        val rightRadius = if (leadX <= trailX) trailRadius else leadRadius
+                        val midX = (leftX + rightX) / 2f
+                        val pinch = thumbRadius * 0.55f * (distance / (thumbRadius * 2.4f)).coerceIn(0f, 1f)
+
+                        gooPath.reset()
+                        gooPath.moveTo(leftX, centerY - leftRadius)
+                        gooPath.quadraticTo(
+                            midX,
+                            centerY - min(leftRadius, rightRadius) + pinch,
+                            rightX,
+                            centerY - rightRadius,
+                        )
+                        gooPath.lineTo(rightX, centerY + rightRadius)
+                        gooPath.quadraticTo(
+                            midX,
+                            centerY + min(leftRadius, rightRadius) - pinch,
+                            leftX,
+                            centerY + leftRadius,
+                        )
+                        gooPath.close()
+                        drawPath(path = gooPath, color = thumbColor)
+                    }
+
+                    drawCircle(
+                        color = thumbColor,
+                        radius = trailRadius,
+                        center = Offset(trailX, centerY),
+                    )
+                    drawCircle(
+                        color = thumbColor,
+                        radius = leadRadius,
+                        center = Offset(leadX, centerY),
+                    )
+                }
+            },
+    )
+}
+
+@ThemePreviews
+@Composable
+private fun YumaGooSwitchPreview() {
+    TestThemeWrapper {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            YumaGooSwitch(checked = false, onCheckedChange = {})
+            YumaGooSwitch(checked = true, onCheckedChange = {})
+            YumaGooSwitch(checked = true, onCheckedChange = {}, enabled = false)
+        }
+    }
+}

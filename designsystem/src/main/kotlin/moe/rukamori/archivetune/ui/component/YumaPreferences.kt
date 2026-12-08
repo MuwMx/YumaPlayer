@@ -10,8 +10,6 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import moe.rukamori.archivetune.designsystem.R
+import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
 import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
 import moe.rukamori.archivetune.ui.settings.SettingsAnimations
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
@@ -57,7 +56,7 @@ fun YumaPreferenceCategory(
                     color = colors.textSecondary,
                     fontSize = SettingsDimensions.YumaTitleFontSize,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = LocalArchiveTuneFontFamily.current
+                    fontFamily = LocalAccentFontFamily.current
                 ),
                 modifier =
                     Modifier.padding(
@@ -271,17 +270,10 @@ fun YumaSwitchPreferenceRow(
                 }
             }
 
-            Switch(
+            YumaGooSwitch(
                 checked = checked,
                 onCheckedChange = null,
                 enabled = enabled,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.White,
-                    checkedTrackColor = Color.White.copy(alpha = SettingsDimensions.YumaSwitchTrackAlpha),
-                    uncheckedThumbColor = Color.White.copy(alpha = SettingsDimensions.YumaSwitchUncheckedThumbAlpha),
-                    uncheckedTrackColor = SettingsDimensions.YumaSwitchUncheckedTrackColor,
-                    uncheckedBorderColor = Color.Transparent
-                )
             )
         }
     }

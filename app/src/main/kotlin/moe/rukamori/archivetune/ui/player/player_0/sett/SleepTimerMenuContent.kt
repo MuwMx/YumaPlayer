@@ -24,6 +24,7 @@ import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.state.PlayerUiState
+import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
 import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.ui.theme.yumaCombinedClickable
@@ -92,7 +93,7 @@ fun SleepTimerMenuContent(
                     color = Color.White,
                     fontSize = 36.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = LocalArchiveTuneFontFamily.current
+                    fontFamily = LocalAccentFontFamily.current
                 )
                 Text(
                     text = stringResource(R.string.minutes_unit),

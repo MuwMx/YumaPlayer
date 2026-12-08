@@ -25,6 +25,7 @@ import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.playback.TransitionMarker
 import moe.rukamori.archivetune.ui.player.player_0.buttons.SleepTimerTopBadge
 import moe.rukamori.archivetune.ui.state.PlayerUiState
+import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
 import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
 import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.utils.TimeUtils
@@ -189,7 +190,7 @@ fun PlayerSeekBar(
             Text(
                 text = currentSecText,
                 color = Color(0x80FFFFFF),
-                fontFamily = LocalArchiveTuneFontFamily.current,
+                fontFamily = LocalAccentFontFamily.current,
                 fontSize = 12.sp,
                 modifier = Modifier.align(Alignment.CenterStart)
             )
@@ -238,7 +239,7 @@ fun PlayerSeekBar(
                                         Text(
                                             text = stringResource(R.string.mixing),
                                             color = Color(0xCCFFFFFF),
-                                            fontFamily = LocalArchiveTuneFontFamily.current,
+                                            fontFamily = LocalAccentFontFamily.current,
                                             fontSize = 10.sp,
                                             modifier = Modifier.graphicsLayer { alpha = pulseAlpha }
                                         )
@@ -246,7 +247,7 @@ fun PlayerSeekBar(
                                         Text(
                                             text = codecInfo,
                                             color = Color(0x80FFFFFF),
-                                            fontFamily = LocalArchiveTuneFontFamily.current,
+                                            fontFamily = LocalAccentFontFamily.current,
                                             fontSize = 10.sp
                                         )
                                     }
@@ -271,7 +272,7 @@ fun PlayerSeekBar(
             Text(
                 text = durationSecText,
                 color = Color(0x80FFFFFF),
-                fontFamily = LocalArchiveTuneFontFamily.current,
+                fontFamily = LocalAccentFontFamily.current,
                 fontSize = 12.sp,
                 modifier = Modifier.align(Alignment.CenterEnd)
             )

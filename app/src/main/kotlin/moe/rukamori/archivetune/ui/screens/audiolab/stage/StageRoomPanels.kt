@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -43,6 +42,7 @@ import moe.rukamori.archivetune.audiodsp.StageWalls
 import moe.rukamori.archivetune.ui.component.EnumListPreference
 import moe.rukamori.archivetune.ui.component.PreferenceEntry
 import moe.rukamori.archivetune.ui.component.PreferenceGroup
+import moe.rukamori.archivetune.ui.component.YumaElasticSlider
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.ui.theme.yumaClickable
@@ -116,7 +116,7 @@ internal fun StageRoomSettingsPanel(
                 title = { Text(stringResource(R.string.stage_room_size)) },
                 trailingContent = { Text("${(stage.roomSize * 100).toInt()}%", style = MaterialTheme.typography.labelLarge) },
                 content = {
-                    Slider(
+                    YumaElasticSlider(
                         value = stage.roomSize,
                         onValueChange = { v -> onUpdateStage { it.copy(presetId = null, roomSize = v) } },
                         valueRange = 0f..1f,
@@ -129,7 +129,7 @@ internal fun StageRoomSettingsPanel(
                 title = { Text(stringResource(R.string.stage_room_amount)) },
                 trailingContent = { Text("${(stage.roomAmount * 100).toInt()}%", style = MaterialTheme.typography.labelLarge) },
                 content = {
-                    Slider(
+                    YumaElasticSlider(
                         value = stage.roomAmount,
                         onValueChange = { v -> onUpdateStage { it.copy(presetId = null, roomAmount = v) } },
                         valueRange = 0f..1f,
@@ -144,7 +144,7 @@ internal fun StageRoomSettingsPanel(
                     Text(String.format(Locale.US, "%+.1f dB", stage.levelDb), style = MaterialTheme.typography.labelLarge)
                 },
                 content = {
-                    Slider(
+                    YumaElasticSlider(
                         value = stage.levelDb,
                         onValueChange = { v -> onUpdateStage { it.copy(levelDb = v) } },
                         valueRange = -12f..6f,
@@ -191,7 +191,7 @@ internal fun StageAxisSlider(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Slider(
+        YumaElasticSlider(
             value = value.coerceIn(range),
             onValueChange = onValueChange,
             valueRange = range,

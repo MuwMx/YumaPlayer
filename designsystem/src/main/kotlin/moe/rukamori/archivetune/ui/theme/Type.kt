@@ -140,6 +140,7 @@ private fun buildTypography(fontFamily: FontFamily) =
 
 val AppFontFamily = FontFamily(Font(R.font.poppins))
 val LyricsFontFamily = FontFamily(Font(R.font.sfprodisplaybold))
+val DotMatrixFontFamily = FontFamily(Font(R.font.ndot))
 val AppTypography = buildTypography(AppFontFamily)
 val SystemTypography = buildTypography(FontFamily.Default)
 

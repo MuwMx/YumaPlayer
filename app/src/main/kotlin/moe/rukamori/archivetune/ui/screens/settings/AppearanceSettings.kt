@@ -26,6 +26,7 @@ import moe.rukamori.archivetune.constants.CustomFontNameKey
 import moe.rukamori.archivetune.constants.CustomFontUriKey
 import moe.rukamori.archivetune.constants.DarkModeKey
 import moe.rukamori.archivetune.constants.DefaultOpenTabKey
+import moe.rukamori.archivetune.constants.DotMatrixAccentsKey
 import moe.rukamori.archivetune.constants.DynamicThemeKey
 import moe.rukamori.archivetune.constants.FontPreferenceKey
 import moe.rukamori.archivetune.constants.LibraryFilter
@@ -86,6 +87,7 @@ fun AppearanceSettings(navController: NavController) {
         )
     val (customFontUri, onCustomFontUriChange) = rememberPreference(CustomFontUriKey, defaultValue = "")
     val (customFontName, onCustomFontNameChange) = rememberPreference(CustomFontNameKey, defaultValue = "")
+    val (dotMatrixAccents, onDotMatrixAccentsChange) = rememberPreference(DotMatrixAccentsKey, defaultValue = false)
     val (defaultOpenTab, onDefaultOpenTabChange) =
         rememberEnumPreference(
             DefaultOpenTabKey,
@@ -181,6 +183,7 @@ fun AppearanceSettings(navController: NavController) {
             fontPreference = fontPreference,
             customFontUri = customFontUri,
             customFontName = customFontName,
+            dotMatrixAccents = dotMatrixAccents,
             quickPicksDisplayMode = quickPicksDisplayMode,
             defaultOpenTab = defaultOpenTab,
             defaultChip = defaultChip,
@@ -207,6 +210,7 @@ fun AppearanceSettings(navController: NavController) {
                 onNavigateCanvas = { navController.navigate(AppearanceContract.CANVAS_ROUTE) },
                 onFontPreferenceChange = onFontPreferenceChange,
                 onPickCustomFont = pickCustomFont,
+                onDotMatrixAccentsChange = onDotMatrixAccentsChange,
                 onQuickPicksDisplayModeChange = onQuickPicksDisplayModeChange,
                 onDefaultOpenTabChange = onDefaultOpenTabChange,
                 onDefaultChipChange = onDefaultChipChange,

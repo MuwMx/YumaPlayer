@@ -10,12 +10,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.ui.component.PreferenceEntry
+import moe.rukamori.archivetune.ui.component.YumaElasticSlider
 
 @Composable
 internal fun FxPictureSegment(
@@ -52,7 +52,7 @@ internal fun FxSliderEntry(
             )
         },
         content = {
-            Slider(
+            YumaElasticSlider(
                 value = value.coerceIn(range),
                 onValueChange = onValueChange,
                 valueRange = range,
