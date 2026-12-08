@@ -1,4 +1,4 @@
-package com.example.ipod // adapte au package de ton fork de Yuma
+package moe.rukamori.archivetune.ui.ipod
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
