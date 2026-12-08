@@ -43,6 +43,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -220,17 +221,29 @@ class DownloadUtil
                     lastResolveFailures.remove(mediaId)
                     return dataSpec.withUri(it.url.toUri())
                 }
-            val playbackData =
-                withContext(Dispatchers.IO) {
-                    context.retryWithoutPlaybackLoginContext {
-                        YTPlayerUtils.playerResponseForDownload(
-                            youtubeId,
-                            audioQuality = requestedAudioQuality,
-                            connectivityManager = connectivityManager,
-                            networkMetered = lowDataModeActive,
-                        )
+            val playbackData: YTPlayerUtils.PlaybackData =
+                run {
+                    for (attempt in 1..RESOLVE_MAX_ATTEMPTS) {
+                        try {
+                            return@run withContext(Dispatchers.IO) {
+                                context.retryWithoutPlaybackLoginContext {
+                                    YTPlayerUtils.playerResponseForDownload(
+                                        youtubeId,
+                                        audioQuality = requestedAudioQuality,
+                                        connectivityManager = connectivityManager,
+                                        networkMetered = lowDataModeActive,
+                                    )
+                                }
+                            }.getOrThrow()
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Throwable) {
+                            if (attempt == RESOLVE_MAX_ATTEMPTS) throw e
+                            delay(RESOLVE_RETRY_BASE_DELAY_MS * attempt)
+                        }
                     }
-                }.getOrThrow()
+                    error("Unreachable")
+                }
             persistPlaybackMetadata(mediaId, playbackData)
 
             val streamUrl = playbackData.streamUrl
@@ -706,6 +719,8 @@ class DownloadUtil
             private const val DOWNLOAD_CONNECTION_KEEP_ALIVE_MINUTES = 5L
             private const val DOWNLOAD_WRITE_BUFFER_SIZE = 256 * 1024
             private const val DOWNLOAD_RESOLVE_TIMEOUT_SECONDS = 20L
+            private const val RESOLVE_MAX_ATTEMPTS = 3
+            private const val RESOLVE_RETRY_BASE_DELAY_MS = 750L
             private const val BATCH_SUMMARY_NOTIFICATION_ID = 2001
         }
     }
