@@ -9,6 +9,7 @@ package moe.rukamori.archivetune.ui.theme
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.util.Log
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.Typeface
 import kotlinx.coroutines.CancellationException
@@ -17,14 +18,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import android.graphics.Typeface as AndroidTypeface
 
+
 object CustomFontLoader {
-    val supportedMimeTypes =
-        arrayOf(
-            "font/ttf",
-            "application/x-font-ttf",
-            "application/x-font-truetype",
-            "application/octet-stream",
-        )
 
     fun displayName(
         context: Context,
@@ -51,10 +46,34 @@ object CustomFontLoader {
             ?: uri.toString()
     }
 
-    fun isSupportedTtf(
+    private fun hasValidFontHeader(bytes: ByteArray): Boolean {
+        if (bytes.size < 4) return false
+        val b0 = bytes[0].toInt() and 0xFF
+        val b1 = bytes[1].toInt() and 0xFF
+        val b2 = bytes[2].toInt() and 0xFF
+        val b3 = bytes[3].toInt() and 0xFF
+
+        val isTtf = (b0 == 0x00 && b1 == 0x01 && b2 == 0x00 && b3 == 0x00) ||
+                (b0 == 0x74 && b1 == 0x72 && b2 == 0x75 && b3 == 0x65)
+        val isOtf = (b0 == 0x4F && b1 == 0x54 && b2 == 0x54 && b3 == 0x4F)
+        val isTtc = (b0 == 0x74 && b1 == 0x74 && b2 == 0x63 && b3 == 0x66)
+        return isTtf || isOtf || isTtc
+    }
+
+    suspend fun importFontToPrivateDir(
         context: Context,
         uri: Uri,
-    ): Boolean = displayName(context, uri).endsWith(".ttf", ignoreCase = true)
+    ): File? =
+        withContext(Dispatchers.IO) {
+            try {
+                copyToPrivateFontFile(context, uri, uri.toString())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("CustomFontLoader", "Failed to import font: $uri", e)
+                null
+            }
+        }
 
     suspend fun loadFontFamily(
         context: Context,
@@ -64,15 +83,19 @@ object CustomFontLoader {
             if (uriString.isBlank()) return@withContext null
 
             try {
-                val uri = Uri.parse(uriString)
-                if (!isSupportedTtf(context, uri)) return@withContext null
-
-                val fontFile = copyToPrivateFontFile(context, uri, uriString)
+                val directFile = File(uriString)
+                val fontFile =
+                    if (directFile.exists() && directFile.isFile) {
+                        directFile
+                    } else {
+                        copyToPrivateFontFile(context, Uri.parse(uriString), uriString)
+                    }
                 val androidTypeface = AndroidTypeface.createFromFile(fontFile)
                 FontFamily(Typeface(androidTypeface))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                Log.e("CustomFontLoader", "Failed to load custom font: $uriString", e)
                 null
             }
         }
@@ -80,17 +103,17 @@ object CustomFontLoader {
     private fun copyToPrivateFontFile(
         context: Context,
         uri: Uri,
-        uriString: String,
+        key: String,
     ): File {
         val fontDirectory = File(context.filesDir, "custom_fonts")
         if (!fontDirectory.exists()) fontDirectory.mkdirs()
 
-        val fontFile = File(fontDirectory, "${Integer.toHexString(uriString.hashCode())}.ttf")
+        val fontFile = File(fontDirectory, "${Integer.toHexString(key.hashCode())}.font")
         context.contentResolver.openInputStream(uri).use { inputStream ->
             requireNotNull(inputStream)
-            fontFile.outputStream().use { outputStream ->
-                inputStream.copyTo(outputStream)
-            }
+            val allBytes = inputStream.readBytes()
+            require(hasValidFontHeader(allBytes)) { "Invalid font header for $uri" }
+            fontFile.writeBytes(allBytes)
         }
         return fontFile
     }
