@@ -22,6 +22,23 @@ import moe.rukamori.archivetune.LocalAnimationsDisabled
  */
 object SettingsDimensions {
 
+    // -- Shared spacing, radii & semantic alpha tokens ---------------------
+    val SpaceXS: Dp = 4.dp
+    val SpaceS: Dp = 8.dp
+    val SpaceM: Dp = 12.dp
+    val SpaceL: Dp = 16.dp
+    val SpaceXL: Dp = 24.dp
+
+    val RadiusS: Dp = 8.dp
+    val RadiusM: Dp = 12.dp
+    val RadiusL: Dp = 16.dp
+    val RadiusXL: Dp = 24.dp
+
+    const val AlphaMedium = 0.7f
+    const val AlphaLow = 0.5f
+    const val AlphaDisabled = 0.38f
+    const val AlphaSubtle = 0.12f
+
     val SafeImmersiveMinBottom: Dp = 16.dp
     val FloatingBarBottomSpacing: Dp = 8.dp
     val PlayerControlsHorizontalPadding: Dp = 16.dp

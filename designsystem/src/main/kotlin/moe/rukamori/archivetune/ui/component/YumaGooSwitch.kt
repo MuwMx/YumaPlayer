@@ -5,18 +5,14 @@ package moe.rukamori.archivetune.ui.component
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
@@ -26,20 +22,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
-import moe.rukamori.archivetune.ui.haptics.LocalYumaHaptics
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalDisableAnimations
 import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
 import moe.rukamori.archivetune.ui.theme.ThemePreviews
 import moe.rukamori.archivetune.ui.theme.YumaMotion
+import moe.rukamori.archivetune.ui.theme.yumaToggleable
 
 private const val TrailDamping = 0.48f
 private const val TrailStiffness = 175f
@@ -53,7 +47,6 @@ fun YumaGooSwitch(
     checkedTrackColor: Color = MaterialTheme.colorScheme.primary,
     checkedThumbColor: Color = MaterialTheme.colorScheme.onPrimary,
 ) {
-    val haptics = LocalYumaHaptics.current
     val disableAnimations = LocalDisableAnimations.current
     val targetFraction = if (checked) 1f else 0f
 
@@ -72,14 +65,6 @@ fun YumaGooSwitch(
         label = "GooSwitchTrail",
     )
 
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val pressScale by animateFloatAsState(
-        targetValue = if (enabled && onCheckedChange != null && isPressed) SettingsDimensions.SwitchPressScale else 1f,
-        animationSpec = YumaMotion.snappySpec(),
-        label = "GooSwitchPressScale",
-    )
-
     val uncheckedTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = SettingsDimensions.SwitchUncheckedTrackAlpha)
     val checkedTintedTrackColor = checkedTrackColor.copy(alpha = SettingsDimensions.SwitchCheckedTrackAlpha)
     val outlineVariantColor = MaterialTheme.colorScheme.outlineVariant
@@ -89,16 +74,11 @@ fun YumaGooSwitch(
     val unusedThumbColor = checkedThumbColor
 
     val interactiveModifier = if (onCheckedChange != null) {
-        Modifier.toggleable(
+        Modifier.yumaToggleable(
             value = checked,
             enabled = enabled,
-            role = Role.Switch,
-            interactionSource = interactionSource,
-            indication = null,
-            onValueChange = { next ->
-                if (next) haptics.toggleOn() else haptics.toggleOff()
-                onCheckedChange(next)
-            },
+            pressedScale = SettingsDimensions.SwitchPressScale,
+            onValueChange = onCheckedChange,
         )
     } else {
         Modifier
@@ -107,10 +87,6 @@ fun YumaGooSwitch(
     Box(
         modifier = modifier
             .then(interactiveModifier)
-            .graphicsLayer {
-                scaleX = pressScale
-                scaleY = pressScale
-            }
             .size(width = SettingsDimensions.SwitchWidth, height = SettingsDimensions.SwitchHeight)
             .drawWithCache {
                 val cornerRadiusPx = size.height / 2f

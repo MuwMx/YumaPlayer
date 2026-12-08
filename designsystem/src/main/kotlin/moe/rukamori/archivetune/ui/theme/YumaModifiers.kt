@@ -15,6 +15,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -30,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -245,6 +247,80 @@ fun Modifier.yumaClickable(
         }
     }
 
+    val scaled = this.yumaPressScale(
+        interactionSource = interactionSource,
+        pressedScale = pressedScale,
+        immediatePress = immediatePress,
+    )
+
+    return if (onLongClick != null) {
+        scaled.combinedClickable(
+            interactionSource = interactionSource,
+            indication = null,
+            enabled = enabled,
+            hapticFeedbackEnabled = false,
+            onClick = hapticOnClick,
+            onLongClick = resolvedOnLongClick,
+        )
+    } else {
+        scaled.clickable(
+            interactionSource = interactionSource,
+            indication = null,
+            enabled = enabled,
+            onClick = hapticOnClick
+        )
+    }
+}
+
+@Composable
+fun Modifier.yumaToggleable(
+    value: Boolean,
+    enabled: Boolean = true,
+    role: Role? = Role.Switch,
+    pressedScale: Float = SettingsAnimations.PressScale,
+    immediatePress: Boolean = true,
+    onValueChange: (Boolean) -> Unit,
+): Modifier {
+    val interactionSource = remember { MutableInteractionSource() }
+    val disableAnimations = LocalDisableAnimations.current
+    val haptics = LocalYumaHaptics.current
+    val currentOnValueChange by rememberUpdatedState(onValueChange)
+    val currentEnabled by rememberUpdatedState(enabled)
+    val hapticOnValueChange = remember(haptics) {
+        { next: Boolean ->
+            if (currentEnabled) {
+                if (next) haptics.toggleOn() else haptics.toggleOff()
+                currentOnValueChange(next)
+            }
+        }
+    }
+
+    val scaled = if (disableAnimations || !enabled) {
+        this
+    } else {
+        this.yumaPressScale(
+            interactionSource = interactionSource,
+            pressedScale = pressedScale,
+            immediatePress = immediatePress,
+        )
+    }
+
+    return scaled.toggleable(
+        value = value,
+        enabled = enabled,
+        role = role,
+        interactionSource = interactionSource,
+        indication = null,
+        onValueChange = hapticOnValueChange,
+    )
+}
+
+@Composable
+private fun Modifier.yumaPressScale(
+    interactionSource: MutableInteractionSource,
+    pressedScale: Float,
+    immediatePress: Boolean,
+): Modifier {
     var isImmediatePressed by remember { mutableStateOf(false) }
     val interactionPressed by interactionSource.collectIsPressedAsState()
     val isPressed = if (immediatePress) isImmediatePressed else interactionPressed
@@ -286,27 +362,9 @@ fun Modifier.yumaClickable(
         this
     }
 
-    val scaled = pressModifier.graphicsLayer {
+    return pressModifier.graphicsLayer {
         scaleX = scale
         scaleY = scale
-    }
-
-    return if (onLongClick != null) {
-        scaled.combinedClickable(
-            interactionSource = interactionSource,
-            indication = null,
-            enabled = enabled,
-            hapticFeedbackEnabled = false,
-            onClick = hapticOnClick,
-            onLongClick = resolvedOnLongClick,
-        )
-    } else {
-        scaled.clickable(
-            interactionSource = interactionSource,
-            indication = null,
-            enabled = enabled,
-            onClick = hapticOnClick
-        )
     }
 }
 
