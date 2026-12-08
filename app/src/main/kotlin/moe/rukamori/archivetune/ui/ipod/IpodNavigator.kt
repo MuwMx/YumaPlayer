@@ -1,4 +1,4 @@
-package com.example.ipod // même package que IpodClassic.kt
+package moe.rukamori.archivetune.ui.ipod
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
