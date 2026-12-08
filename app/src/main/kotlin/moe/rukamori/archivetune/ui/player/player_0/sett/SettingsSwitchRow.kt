@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import moe.rukamori.archivetune.ui.component.YumaGooSwitch
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.ui.theme.yumaCombinedClickable
 import moe.rukamori.archivetune.ui.theme.yumaGlassCard
@@ -62,14 +61,13 @@ fun SettingsSwitchRow(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalArchiveTuneFontFamily.current)
+                Text(text = title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subtitle,
                     color = Color.White.copy(alpha = SettingsDimensions.YumaRowSubtitleAlpha),
                     fontSize = 11.sp,
-                    lineHeight = 14.sp,
-                    fontFamily = LocalArchiveTuneFontFamily.current
+                    lineHeight = 14.sp
                 )
             }
             YumaGooSwitch(

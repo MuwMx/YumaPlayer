@@ -34,6 +34,7 @@ import moe.rukamori.archivetune.LocalMarqueeEnabled
 import coil3.compose.AsyncImage
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.models.MediaMetadata
+import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 
 @Composable
 internal fun PlayerMenuHeader(
@@ -42,14 +43,14 @@ internal fun PlayerMenuHeader(
     nowPlayingSubtitle: String,
 ) {
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = SettingsDimensions.RowHorizontalPadding, vertical = SettingsDimensions.SpaceM),
         ) {
             val thumb = mediaMetadata.thumbnailUrl
             if (thumb.isNullOrBlank()) {
@@ -57,7 +58,7 @@ internal fun PlayerMenuHeader(
                     modifier =
                         Modifier
                             .size(56.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(SettingsDimensions.RadiusL))
                             .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -76,7 +77,7 @@ internal fun PlayerMenuHeader(
                     modifier =
                         Modifier
                             .size(56.dp)
-                            .clip(RoundedCornerShape(16.dp)),
+                            .clip(RoundedCornerShape(SettingsDimensions.RadiusL)),
                 )
             }
 

@@ -399,7 +399,7 @@ private fun SignalPathHeroCard(
                 modifier = Modifier
                     .clip(RoundedCornerShape(SettingsDimensions.SegmentedBadgeCornerPercent))
                     .background(badgeBg)
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                    .padding(horizontal = 10.dp, vertical = SettingsDimensions.SpaceXS),
             ) {
                 Text(
                     text = when (tone) {
@@ -471,7 +471,7 @@ private fun SignalPathHeroCard(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
                     .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f))
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = SettingsDimensions.SpaceM, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -571,7 +571,7 @@ private fun SectionHeader(title: String) {
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(
-            horizontal = 4.dp,
+            horizontal = SettingsDimensions.SpaceXS,
             vertical = SettingsDimensions.SectionHeaderBottomPadding,
         ),
     )
@@ -761,7 +761,7 @@ private fun OutputModeSection(
                     text = line,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+                    modifier = Modifier.padding(start = SettingsDimensions.SpaceXS, top = SettingsDimensions.SpaceS),
                 )
             }
         }
@@ -802,7 +802,7 @@ private fun AudioPassModeRow(
                 position = position,
             )
             .clip(shape)
-            .alpha(if (enabled) 1f else 0.5f)
+            .alpha(if (enabled) 1f else SettingsDimensions.AlphaLow)
             .padding(
                 horizontal = SettingsDimensions.SegmentedItemPaddingHorizontal,
                 vertical = SettingsDimensions.SegmentedItemPaddingVertical,
@@ -1070,14 +1070,14 @@ private fun InfoRows(rows: List<Pair<String, String>>) {
 
 @Composable
 private fun PillButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
-    val bg = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f)
+    val bg = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = SettingsDimensions.AlphaLow)
     val fg = if (enabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
     Box(
         modifier = Modifier
             .clip(CircleShape)
             .yumaClickable(enabled = enabled, onClick = onClick)
             .background(bg)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = SettingsDimensions.SpaceL, vertical = SettingsDimensions.SpaceS),
     ) {
         Text(
             text = text,
@@ -1284,7 +1284,7 @@ private fun BlockersCard(
         PassBlocker.entries.forEach { blocker ->
             val on = blocker in active
             Row(
-                modifier = Modifier.padding(vertical = 4.dp),
+                modifier = Modifier.padding(vertical = SettingsDimensions.SpaceXS),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
@@ -1298,7 +1298,7 @@ private fun BlockersCard(
                     text = stringResource(blocker.label),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                    color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = SettingsDimensions.AlphaLow),
                 )
             }
         }

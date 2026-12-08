@@ -63,17 +63,18 @@ import moe.rukamori.archivetune.ui.component.YouTubeListItem
 import moe.rukamori.archivetune.ui.menu.YouTubePlaylistMenu
 import moe.rukamori.archivetune.ui.menu.YouTubeSongMenu
 import moe.rukamori.archivetune.ui.navigation.containerTransformSource
+import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
 import moe.rukamori.archivetune.ui.theme.ThemePreviews
 
 // --- Community / Featured Card Geometry ---
 private const val CommunityCardWidthRatio = 0.88f
 private val CommunityCoverSize = 80.dp
-private val CommunityCoverCornerRadius = 12.dp
+private val CommunityCoverCornerRadius = SettingsDimensions.RadiusM
 private val CommunityActionButtonSize = 40.dp
 private val CommunityActionIconSize = 20.dp
-private val CommunityShelfSpacing = 12.dp
-private val CommunityShelfHorizontalPadding = 16.dp
+private val CommunityShelfSpacing = SettingsDimensions.SpaceM
+private val CommunityShelfHorizontalPadding = SettingsDimensions.SpaceL
 
 @Composable
 internal fun CommunityPlaylistSection(
@@ -203,8 +204,8 @@ internal fun CommunityPlaylistCard(
             ),
     ) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceM),
+            modifier = Modifier.padding(SettingsDimensions.SpaceL),
         ) {
             CommunityPlaylistCardHeader(
                 card = card,
@@ -332,11 +333,11 @@ private fun CommunityPlaylistCardPlaceholderRows() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(ListItemHeight)
-                    .padding(horizontal = 8.dp),
+                    .padding(horizontal = SettingsDimensions.SpaceS),
             ) {
                 Box(
                     modifier = Modifier
-                        .padding(8.dp)
+                        .padding(SettingsDimensions.SpaceS)
                         .size(ListThumbnailSize)
                         .clip(RoundedCornerShape(YumaThumbnailCornerRadius))
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -359,7 +360,7 @@ private fun CommunityPlaylistCardPlaceholderRows() {
                             .fillMaxWidth(0.38f)
                             .height(11.dp)
                             .clip(RoundedCornerShape(4.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f)),
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = SettingsDimensions.AlphaMedium)),
                     )
                 }
             }
@@ -379,7 +380,7 @@ private fun CommunityPlaylistCardActionsRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 4.dp),
+            .padding(top = SettingsDimensions.SpaceXS),
     ) {
         FilledIconButton(
             onClick = onPlay,
@@ -437,7 +438,7 @@ private fun CommunityPlaylistCardPreview() {
             SongItem(id = "s1", title = "Midnight Coffee", artists = emptyList(), thumbnail = "thumb1"),
             SongItem(id = "s2", title = "Rainy Window", artists = emptyList(), thumbnail = "thumb2"),
         )
-        Box(modifier = Modifier.padding(16.dp)) {
+        Box(modifier = Modifier.padding(SettingsDimensions.SpaceL)) {
             CommunityPlaylistCard(
                 card = sampleCard,
                 songs = sampleSongs,

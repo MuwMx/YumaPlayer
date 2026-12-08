@@ -61,8 +61,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import moe.rukamori.archivetune.ui.component.GlassDefaults
 import moe.rukamori.archivetune.ui.component.YumaChip
 import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
@@ -191,10 +189,10 @@ fun DebugSettings(navController: NavController) {
                 exit = shrinkVertically() + fadeOut(),
             ) {
                 Column(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier.padding(horizontal = SettingsDimensions.SpaceL),
+                    verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceL),
                 ) {
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(SettingsDimensions.SpaceS))
                     DiscordDebugSection()
                 }
             }
@@ -205,18 +203,18 @@ fun DebugSettings(navController: NavController) {
                 exit = shrinkVertically() + fadeOut(),
             ) {
                 Column(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier.padding(horizontal = SettingsDimensions.SpaceL),
+                    verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceL),
                 ) {
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(SettingsDimensions.SpaceS))
                     NerdStatsSection(playerConnection = playerConnection)
                 }
             }
 
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier.padding(horizontal = SettingsDimensions.SpaceL),
             ) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(SettingsDimensions.SpaceS))
                 LogViewerPanel()
             }
 
@@ -235,7 +233,7 @@ private fun DiscordDebugSection() {
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(SettingsDimensions.RadiusXL),
         colors =
             CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -247,7 +245,7 @@ private fun DiscordDebugSection() {
                 Modifier
                     .fillMaxWidth()
                     .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceL),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -307,7 +305,7 @@ private fun DiscordDebugSection() {
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(SettingsDimensions.RadiusM),
                     color =
                         if (isRunning) {
                             Color(0xFF43B581).copy(alpha = 0.2f)
@@ -316,7 +314,7 @@ private fun DiscordDebugSection() {
                         },
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = SettingsDimensions.SpaceM, vertical = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -494,7 +492,7 @@ private fun LogViewerPanel() {
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(SettingsDimensions.RadiusXL),
         colors =
             CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -505,8 +503,8 @@ private fun LogViewerPanel() {
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(SettingsDimensions.SpaceL),
+            verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceM),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -514,7 +512,7 @@ private fun LogViewerPanel() {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
@@ -528,7 +526,7 @@ private fun LogViewerPanel() {
                         fontWeight = FontWeight.SemiBold,
                     )
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(SettingsDimensions.RadiusS),
                         color = MaterialTheme.colorScheme.primaryContainer,
                     ) {
                         Text(
@@ -536,7 +534,7 @@ private fun LogViewerPanel() {
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                            modifier = Modifier.padding(horizontal = SettingsDimensions.SpaceS, vertical = 2.dp),
                         )
                     }
                 }
@@ -650,7 +648,7 @@ private fun LogViewerPanel() {
             }
 
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(SettingsDimensions.RadiusL),
                 color = MaterialTheme.colorScheme.surfaceContainerHighest,
                 modifier =
                     Modifier
@@ -667,7 +665,7 @@ private fun LogViewerPanel() {
                                 .fillMaxWidth()
                                 .nestedScroll(logUserScrollConnection)
                                 .nestedScroll(rememberNestedScrollInteropConnection())
-                                .padding(8.dp),
+                                .padding(SettingsDimensions.SpaceS),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         itemsIndexed(
@@ -856,7 +854,7 @@ private fun EmptyLogPlaceholder() {
             Text(
                 text = stringResource(R.string.logs_empty_message),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = SettingsDimensions.AlphaMedium),
                 textAlign = TextAlign.Center,
             )
         }
@@ -881,7 +879,7 @@ private fun LogEntryItem(
         }
 
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(SettingsDimensions.RadiusM),
         color = levelColor.copy(alpha = 0.08f),
         modifier =
             Modifier
@@ -897,7 +895,7 @@ private fun LogEntryItem(
                 ),
     ) {
         Column(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(SettingsDimensions.SpaceM),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(
@@ -1002,7 +1000,7 @@ private fun NerdStatsSection(playerConnection: moe.rukamori.archivetune.playback
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(SettingsDimensions.RadiusXL),
         colors =
             CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -1014,7 +1012,7 @@ private fun NerdStatsSection(playerConnection: moe.rukamori.archivetune.playback
                 Modifier
                     .fillMaxWidth()
                     .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceL),
         ) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -1109,13 +1107,13 @@ private fun NerdStatsSection(playerConnection: moe.rukamori.archivetune.playback
                     }
                 } else {
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(SettingsDimensions.RadiusM),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(
-                            modifier = Modifier.padding(16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.padding(SettingsDimensions.SpaceL),
+                            horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceM),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             LinearWavyProgressIndicator(
@@ -1164,7 +1162,7 @@ private fun NerdStatsSection(playerConnection: moe.rukamori.archivetune.playback
                             Modifier
                                 .fillMaxWidth()
                                 .height(8.dp)
-                                .clip(RoundedCornerShape(4.dp)),
+                                .clip(RoundedCornerShape(SettingsDimensions.SpaceXS)),
                         color =
                             when {
                                 bufferPercentage > 70 -> Color(0xFF43B581)
@@ -1214,13 +1212,13 @@ private fun NerdStatsSection(playerConnection: moe.rukamori.archivetune.playback
 
                 OutlinedCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(SettingsDimensions.RadiusM),
                 ) {
                     Row(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .padding(12.dp),
+                                .padding(SettingsDimensions.SpaceM),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -1250,7 +1248,7 @@ private fun NerdStatsSection(playerConnection: moe.rukamori.archivetune.playback
                 }
             } else {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(SettingsDimensions.RadiusL),
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -1260,7 +1258,7 @@ private fun NerdStatsSection(playerConnection: moe.rukamori.archivetune.playback
                                 .fillMaxWidth()
                                 .padding(32.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceM),
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.music_note),
@@ -1268,7 +1266,7 @@ private fun NerdStatsSection(playerConnection: moe.rukamori.archivetune.playback
                             modifier =
                                 Modifier
                                     .size(48.dp)
-                                    .alpha(0.5f),
+                                    .alpha(SettingsDimensions.AlphaLow),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
@@ -1291,13 +1289,13 @@ private fun NerdStatCard(
     accentColor: Color,
 ) {
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(SettingsDimensions.RadiusM),
         color = accentColor.copy(alpha = 0.1f),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(SettingsDimensions.SpaceM),
+            horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceM),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
@@ -1341,13 +1339,13 @@ private fun NerdStatChip(
     valueColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(SettingsDimensions.RadiusM),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = modifier,
     ) {
         Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(SettingsDimensions.SpaceM),
+            verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceXS),
         ) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),

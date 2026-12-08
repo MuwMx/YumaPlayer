@@ -62,6 +62,7 @@ import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.spotify.SpotifyAccountUiState
 import moe.rukamori.archivetune.spotify.SpotifyLoginStep
 import moe.rukamori.archivetune.ui.component.YumaPopupSheet
+import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.ui.theme.yumaGlassCard
 
@@ -75,8 +76,8 @@ fun SpotifyLoginFallback(
         modifier =
             modifier
                 .fillMaxWidth()
-                .yumaGlassCard(shape = RoundedCornerShape(24.dp))
-                .padding(24.dp),
+                .yumaGlassCard(shape = RoundedCornerShape(SettingsDimensions.RadiusXL))
+                .padding(SettingsDimensions.SpaceXL),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -86,7 +87,7 @@ fun SpotifyLoginFallback(
             modifier = Modifier.size(64.dp),
             tint = MaterialTheme.colorScheme.primary,
         )
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(SettingsDimensions.SpaceL))
         Text(
             text =
                 stringResource(
@@ -95,14 +96,14 @@ fun SpotifyLoginFallback(
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(SettingsDimensions.SpaceXL))
         Box(
             modifier =
                 Modifier
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(SettingsDimensions.RadiusL))
                     .background(MaterialTheme.colorScheme.primaryContainer)
                     .yumaClickable(onClick = onLoginClick)
-                    .padding(horizontal = 24.dp, vertical = 12.dp),
+                    .padding(horizontal = SettingsDimensions.SpaceXL, vertical = SettingsDimensions.SpaceM),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -206,11 +207,11 @@ private fun SpotifyLoginFormContent(
                 .fillMaxWidth()
                 .imePadding()
                 .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceM),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceM),
         ) {
             Icon(
                 painter = painterResource(R.drawable.spotify_icon),
@@ -227,7 +228,7 @@ private fun SpotifyLoginFormContent(
 
         if (uiState.requiresRelogin && uiState.errorMessage == null && step is SpotifyLoginStep.Credentials) {
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(SettingsDimensions.RadiusM),
                 color = MaterialTheme.colorScheme.secondaryContainer,
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -235,14 +236,14 @@ private fun SpotifyLoginFormContent(
                     text = stringResource(R.string.spotify_relogin_required),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.padding(12.dp),
+                    modifier = Modifier.padding(SettingsDimensions.SpaceM),
                 )
             }
         }
 
         uiState.errorMessage?.takeIf { it.isNotBlank() }?.let { error ->
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(SettingsDimensions.RadiusM),
                 color = MaterialTheme.colorScheme.errorContainer,
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -250,7 +251,7 @@ private fun SpotifyLoginFormContent(
                     text = error,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.padding(12.dp),
+                    modifier = Modifier.padding(SettingsDimensions.SpaceM),
                 )
             }
         }
@@ -271,7 +272,7 @@ private fun SpotifyLoginFormContent(
                     label = { Text(stringResource(R.string.spotify_login_code_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(SettingsDimensions.RadiusL),
                     modifier = Modifier.fillMaxWidth(),
                 )
 
@@ -284,7 +285,7 @@ private fun SpotifyLoginFormContent(
                     },
                     enabled = otpCode.length == step.codeLength,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(SettingsDimensions.RadiusL),
                 ) {
                     Text(stringResource(R.string.spotify_login_code_confirm))
                 }
@@ -320,7 +321,7 @@ private fun SpotifyLoginFormContent(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     enabled = !isWorking,
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(SettingsDimensions.RadiusL),
                     modifier =
                         Modifier
                             .fillMaxWidth()
@@ -338,7 +339,7 @@ private fun SpotifyLoginFormContent(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         enabled = !isWorking,
                         singleLine = true,
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(SettingsDimensions.RadiusL),
                         modifier =
                             Modifier
                                 .fillMaxWidth()
@@ -361,7 +362,7 @@ private fun SpotifyLoginFormContent(
                     },
                     enabled = !isWorking && identifier.isNotBlank() && (!passwordMode || password.isNotEmpty()),
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(SettingsDimensions.RadiusL),
                 ) {
                     if (isWorking) {
                         CircularProgressIndicator(
@@ -369,7 +370,7 @@ private fun SpotifyLoginFormContent(
                             strokeWidth = 2.dp,
                             color = MaterialTheme.colorScheme.onPrimary,
                         )
-                        Spacer(modifier = Modifier.size(8.dp))
+                        Spacer(modifier = Modifier.size(SettingsDimensions.SpaceS))
                         Text(stringResource(R.string.spotify_login_connecting))
                     } else {
                         Text(
@@ -388,7 +389,7 @@ private fun SpotifyLoginFormContent(
                     },
                     enabled = !isWorking,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(SettingsDimensions.RadiusL),
                 ) {
                     Text(stringResource(R.string.spotify_login_continue_google))
                 }

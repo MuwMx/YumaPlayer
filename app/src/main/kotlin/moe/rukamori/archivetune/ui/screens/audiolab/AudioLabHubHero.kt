@@ -171,7 +171,7 @@ fun AudioLabSpectrumHero(
                     .clip(bypassShape)
                     .yumaClickable(onClick = onToggleBypass)
                     .background(bypassBg)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .padding(horizontal = SettingsDimensions.SpaceM, vertical = 6.dp),
             ) {
                 Text(
                     text = stringResource(

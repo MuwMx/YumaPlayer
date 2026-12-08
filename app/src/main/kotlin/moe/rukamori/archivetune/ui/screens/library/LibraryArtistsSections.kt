@@ -79,7 +79,7 @@ fun SpotlightSection(
             modifier
                 .fillMaxWidth()
                 .height(IntrinsicSize.Max)
-                .padding(vertical = 4.dp),
+                .padding(vertical = SettingsDimensions.SpaceXS),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // Left Card: Top Artist
@@ -104,7 +104,7 @@ fun SpotlightSection(
                         position = YumaSegmentPosition.Single,
                     )
                     .clip(RoundedCornerShape(SettingsDimensions.LibrarySheetRadius))
-                    .padding(16.dp),
+                    .padding(SettingsDimensions.SpaceL),
         ) {
             Column(
                 modifier = Modifier.fillMaxHeight(),
@@ -204,7 +204,7 @@ fun SpotlightSection(
                         position = YumaSegmentPosition.Single,
                     )
                     .clip(RoundedCornerShape(SettingsDimensions.LibrarySheetRadius))
-                    .padding(16.dp),
+                    .padding(SettingsDimensions.SpaceL),
         ) {
             Column(
                 modifier =
@@ -314,7 +314,7 @@ fun SortFilterBar(
                                 strokeWidth = SettingsDimensions.GlassBorderThickness,
                             )
                             .clip(CircleShape)
-                            .padding(horizontal = 14.dp),
+                            .padding(horizontal = SettingsDimensions.RowHorizontalPadding),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
@@ -400,7 +400,7 @@ fun SortFilterBar(
                         strokeWidth = SettingsDimensions.GlassBorderThickness,
                     )
                     .clip(CircleShape)
-                    .padding(horizontal = 12.dp),
+                    .padding(horizontal = SettingsDimensions.SpaceM),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -487,7 +487,7 @@ fun ArtistGridCard(
             modifier = Modifier.size(32.dp),
             colors =
                 IconButtonDefaults.iconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = SettingsDimensions.AlphaSubtle),
                     contentColor = MaterialTheme.colorScheme.primary,
                 ),
         ) {

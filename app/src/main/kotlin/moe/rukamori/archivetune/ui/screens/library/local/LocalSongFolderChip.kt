@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -35,14 +36,14 @@ internal fun LocalSongFolderChip(
     onRemove: () -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(SettingsDimensions.PreferenceChipCornerRadius),
         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            modifier = Modifier.padding(start = SettingsDimensions.SpaceM, end = 6.dp, top = 6.dp, bottom = 6.dp),
         ) {
             Icon(
                 painter = painterResource(R.drawable.snippet_folder),
@@ -56,9 +57,9 @@ internal fun LocalSongFolderChip(
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(SettingsDimensions.RadiusM),
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
-                modifier = Modifier.alpha(if (enabled) 1f else 0.5f),
+                modifier = Modifier.alpha(if (enabled) 1f else SettingsDimensions.AlphaLow),
             ) {
                 Box(
                     contentAlignment = Alignment.Center,

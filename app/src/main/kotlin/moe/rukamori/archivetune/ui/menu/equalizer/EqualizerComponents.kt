@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import kotlin.math.abs
 
 @Composable
@@ -48,10 +49,10 @@ internal fun EqSection(
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(SettingsDimensions.DialogCornerRadius),
         modifier = Modifier.fillMaxWidth().animateContentSize(),
     ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 18.dp)) {
+        Column(modifier = Modifier.padding(horizontal = SettingsDimensions.SpaceL, vertical = 18.dp)) {
             Row(
                 verticalAlignment = Alignment.Top,
                 modifier = Modifier.fillMaxWidth(),
@@ -106,12 +107,12 @@ internal fun EqBandSliderRow(
 
     Surface(
         color = containerColor,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = SettingsDimensions.RowHorizontalPadding, vertical = SettingsDimensions.SpaceM),
         ) {
             Text(
                 text = label,
@@ -138,14 +139,14 @@ internal fun EqBandSliderRow(
             Spacer(Modifier.width(12.dp))
 
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(SettingsDimensions.RadiusL),
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
             ) {
                 Text(
                     text = valueLabel,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = SettingsDimensions.SpaceS),
                 )
             }
         }
@@ -178,12 +179,12 @@ internal fun EqToggleSliderRow(
 
     Surface(
         color = containerColor,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = SettingsDimensions.RowHorizontalPadding, vertical = SettingsDimensions.SpaceM),
         ) {
             Switch(
                 checked = enabled,
@@ -216,7 +217,7 @@ internal fun EqToggleSliderRow(
             Spacer(Modifier.width(12.dp))
 
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(SettingsDimensions.RadiusL),
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
             ) {
                 Text(
@@ -224,7 +225,7 @@ internal fun EqToggleSliderRow(
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.End,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = SettingsDimensions.SpaceS),
                 )
             }
         }

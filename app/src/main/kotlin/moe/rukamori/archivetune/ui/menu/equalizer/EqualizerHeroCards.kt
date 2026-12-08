@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 
 @Composable
 internal fun EqActivateRow(
@@ -53,7 +54,7 @@ internal fun EqActivateRow(
 
     Surface(
         color = containerColor,
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(SettingsDimensions.DialogCornerRadius),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
@@ -133,7 +134,7 @@ internal fun EqHeroCard(
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.padding(horizontal = SettingsDimensions.SpaceM, vertical = SettingsDimensions.SpaceS),
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.graphic_eq),

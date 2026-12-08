@@ -41,7 +41,6 @@ import moe.rukamori.archivetune.ui.component.SineWaveLine
 import moe.rukamori.archivetune.ui.component.YumaMascot
 import moe.rukamori.archivetune.ui.component.YumaMood
 import moe.rukamori.archivetune.ui.component.YumaPopupSheet
-import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
 import moe.rukamori.archivetune.ui.theme.yumaClickable
 
 @Composable
@@ -191,7 +190,6 @@ internal fun ColumnScope.UpdateReleaseSheetContent(
     ) {
         Text(
             text = updateButtonText,
-            fontFamily = LocalArchiveTuneFontFamily.current,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onPrimary,
             style = MaterialTheme.typography.labelLarge,

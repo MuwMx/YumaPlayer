@@ -149,7 +149,7 @@ fun ExpressiveSegmentedRow(
                 label = "SourceIndicatorOffset"
             )
 
-            val barShape = RoundedCornerShape(16.dp)
+            val barShape = RoundedCornerShape(SettingsDimensions.RadiusL)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -161,12 +161,12 @@ fun ExpressiveSegmentedRow(
                 BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(4.dp)
+                        .padding(SettingsDimensions.SpaceXS)
                 ) {
                     val tabWidth = maxWidth / 2
 
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(SettingsDimensions.RadiusM),
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .size(width = tabWidth, height = 36.dp)
@@ -178,7 +178,7 @@ fun ExpressiveSegmentedRow(
                             modifier = Modifier
                                 .weight(1f)
                                 .height(36.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(SettingsDimensions.RadiusM))
                                 .clickable { onValueSelected(false) },
                             contentAlignment = Alignment.Center
                         ) {
@@ -198,7 +198,7 @@ fun ExpressiveSegmentedRow(
                             modifier = Modifier
                                 .weight(1f)
                                 .height(36.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(SettingsDimensions.RadiusM))
                                 .clickable { onValueSelected(true) },
                             contentAlignment = Alignment.Center
                         ) {

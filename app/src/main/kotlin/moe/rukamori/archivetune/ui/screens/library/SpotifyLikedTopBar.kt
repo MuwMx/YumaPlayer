@@ -27,11 +27,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.component.GlassDefaults
 import moe.rukamori.archivetune.ui.component.IconButton
+import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -102,7 +101,7 @@ fun SpotifyLikedTopBar(
                 moe.rukamori.archivetune.ui.component.YumaBackButton(
                     onClick = onNavigationClick,
                     onLongClick = onNavigationLongClick,
-                    modifier = Modifier.padding(start = 8.dp),
+                    modifier = Modifier.padding(start = SettingsDimensions.SpaceS),
                 )
             }
         },

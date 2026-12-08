@@ -29,7 +29,6 @@ import moe.rukamori.archivetune.download.FlacDownloader
 import moe.rukamori.archivetune.playback.ExoDownloadService
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
 import moe.rukamori.archivetune.utils.rememberCanDownloadFlac
 
 @Composable
@@ -61,7 +60,6 @@ fun DownloadMenuContent(
             color = Color.White,
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
-            fontFamily = LocalArchiveTuneFontFamily.current,
             modifier = Modifier.padding(start = 4.dp, bottom = 16.dp)
         )
 

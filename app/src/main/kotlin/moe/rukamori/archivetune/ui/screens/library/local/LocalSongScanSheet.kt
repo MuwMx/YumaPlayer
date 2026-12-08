@@ -247,7 +247,7 @@ internal fun LocalSongScanSheet(
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center,
-                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                            modifier = Modifier.padding(horizontal = SettingsDimensions.BottomSheetContentPaddingH, vertical = SettingsDimensions.SpaceL),
                         ) {
                             CircularWavyProgressIndicator(
                                 modifier = Modifier.size(24.dp),
@@ -279,7 +279,7 @@ internal fun LocalSongScanSheet(
                             description = stringResource(R.string.permission_storage_desc),
                             trailing = {
                                 Surface(
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = RoundedCornerShape(SettingsDimensions.RadiusL),
                                     color =
                                         if (hasStoragePermission) {
                                             MaterialTheme.colorScheme.primaryContainer
@@ -290,7 +290,7 @@ internal fun LocalSongScanSheet(
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                        modifier = Modifier.padding(horizontal = SettingsDimensions.SpaceM, vertical = 6.dp),
                                     ) {
                                         Icon(
                                             painter =
@@ -484,7 +484,7 @@ internal fun LocalSongScanSheet(
                     }
                 val scanButtonFg =
                     if (scanState.isScanning) {
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = SettingsDimensions.AlphaDisabled)
                     } else if (hasStoragePermission) {
                         MaterialTheme.colorScheme.onPrimary
                     } else {
@@ -519,7 +519,7 @@ internal fun LocalSongScanSheet(
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center,
-                            modifier = Modifier.padding(horizontal = 24.dp),
+                            modifier = Modifier.padding(horizontal = SettingsDimensions.SpaceXL),
                         ) {
                             if (isScanning) {
                                 CircularWavyProgressIndicator(

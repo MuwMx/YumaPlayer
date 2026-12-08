@@ -70,7 +70,7 @@ fun SpotifyLikedHeaderHero(
         Box(
             modifier =
                 Modifier
-                    .padding(top = 8.dp, bottom = 20.dp),
+                    .padding(top = SettingsDimensions.SpaceS, bottom = 20.dp),
         ) {
             Surface(
                 modifier =
@@ -78,12 +78,12 @@ fun SpotifyLikedHeaderHero(
                         .size(240.dp)
                         .shadow(
                             elevation = 24.dp,
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
                             spotColor =
-                                gradientColors.getOrNull(0)?.copy(alpha = 0.5f)
+                                gradientColors.getOrNull(0)?.copy(alpha = SettingsDimensions.AlphaLow)
                                     ?: MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
                         ),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
                 color = MaterialTheme.colorScheme.errorContainer,
             ) {
                 Box(
@@ -119,7 +119,7 @@ fun SpotifyLikedHeaderHero(
             overflow = TextOverflow.Ellipsis,
             modifier =
                 Modifier
-                    .padding(top = 8.dp)
+                    .padding(top = SettingsDimensions.SpaceS)
                     .padding(horizontal = 32.dp),
         )
 
@@ -157,7 +157,7 @@ fun SpotifyLikedHeaderHero(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding, vertical = 8.dp),
+                    .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding, vertical = SettingsDimensions.SpaceS),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -203,7 +203,7 @@ fun SpotifyLikedHeaderHero(
                                 if (hasTracks) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)
+                                    MaterialTheme.colorScheme.primary.copy(alpha = SettingsDimensions.AlphaDisabled)
                                 },
                             shape = CircleShape,
                         )
@@ -216,7 +216,7 @@ fun SpotifyLikedHeaderHero(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier.padding(horizontal = 8.dp),
+                    modifier = Modifier.padding(horizontal = SettingsDimensions.SpaceS),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.play),
@@ -225,7 +225,7 @@ fun SpotifyLikedHeaderHero(
                             if (hasTracks) {
                                 MaterialTheme.colorScheme.onPrimary
                             } else {
-                                MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.38f)
+                                MaterialTheme.colorScheme.onPrimary.copy(alpha = SettingsDimensions.AlphaDisabled)
                             },
                         modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
                     )
@@ -238,7 +238,7 @@ fun SpotifyLikedHeaderHero(
                             if (hasTracks) {
                                 MaterialTheme.colorScheme.onPrimary
                             } else {
-                                MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.38f)
+                                MaterialTheme.colorScheme.onPrimary.copy(alpha = SettingsDimensions.AlphaDisabled)
                             },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -273,7 +273,7 @@ fun SpotifyLikedHeaderHero(
                         if (hasTracks) {
                             MaterialTheme.colorScheme.onSurface
                         } else {
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = SettingsDimensions.AlphaDisabled)
                         },
                     modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
                 )
@@ -299,7 +299,7 @@ private fun MetadataChip(
                     backgroundColor = LocalYumaColors.current.glassBackground,
                 )
                 .clip(chipShape)
-                .padding(horizontal = 8.dp, vertical = 6.dp)
+                .padding(horizontal = SettingsDimensions.SpaceS, vertical = 6.dp)
                 .semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,

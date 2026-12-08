@@ -329,7 +329,7 @@ private fun FadeOptions(
     ) {
         DurationPresets.forEach { preset ->
             val isSelected = selectedInt == preset
-            val chipShape = RoundedCornerShape(12.dp)
+            val chipShape = RoundedCornerShape(SettingsDimensions.RadiusM)
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -343,7 +343,7 @@ private fun FadeOptions(
                         },
                     )
                     .yumaClickable { onDurationChange(preset.toFloat()) }
-                    .padding(vertical = 8.dp),
+                    .padding(vertical = SettingsDimensions.SpaceS),
             ) {
                 Text(
                     text = stringResource(R.string.transition_duration_seconds, preset),
@@ -455,7 +455,7 @@ private fun CrossmixOptions(
             .clip(pickerShape)
             .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.45f))
             .yumaClickable { showStyleSheet = true }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = SettingsDimensions.SpaceM),
     ) {
         MarqueeText(
             text = selectedStyleLabel,
@@ -496,7 +496,7 @@ private fun CrossmixOptions(
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.36f))
-            .padding(12.dp),
+            .padding(SettingsDimensions.SpaceM),
     ) {
         Text(
             text = stringResource(R.string.crossmix_status_title),
@@ -635,7 +635,7 @@ private fun StyleGridTile(
     onClick: () -> Unit,
 ) {
     val colors = LocalYumaColors.current
-    val tileShape = RoundedCornerShape(12.dp)
+    val tileShape = RoundedCornerShape(SettingsDimensions.RadiusM)
     val backgroundColor = if (selected) {
         MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
     } else {
@@ -710,8 +710,8 @@ private fun SegmentedOptionRow(
         label = "CrossmixSegmentedPillOffset",
     )
 
-    val barShape = RoundedCornerShape(16.dp)
-    val pillShape = RoundedCornerShape(12.dp)
+    val barShape = RoundedCornerShape(SettingsDimensions.RadiusL)
+    val pillShape = RoundedCornerShape(SettingsDimensions.RadiusM)
     val itemHeight = 40.dp
 
     Box(
@@ -725,7 +725,7 @@ private fun SegmentedOptionRow(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(4.dp),
+                .padding(SettingsDimensions.SpaceXS),
         ) {
             val tabWidth = maxWidth / options.size
 
@@ -785,7 +785,7 @@ private fun InlineSwitchRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(SettingsDimensions.RadiusM))
             .yumaClickable { onCheckedChange(!checked) }
             .padding(vertical = 6.dp),
     ) {

@@ -28,7 +28,6 @@ import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.state.PlayerUiState
 import moe.rukamori.archivetune.ui.state.UpdateState
-import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
 import moe.rukamori.archivetune.ui.theme.yumaCombinedClickable
 import moe.rukamori.archivetune.ui.theme.yumaGlassCard
 import moe.rukamori.archivetune.utils.SpeedDialPin
@@ -69,8 +68,8 @@ fun SettingsMenuContent(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(bottom = SettingsDimensions.SpaceL),
+            horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceM)
         ) {
             MenuRowButton(
                 iconRes = R.drawable.ic_share,
@@ -113,7 +112,7 @@ fun SettingsMenuContent(
                         borderColor = Color.White.copy(alpha = 0.2f),
                         strokeWidth = SettingsDimensions.GlassBorderThickness
                     )
-                    .padding(16.dp)
+                    .padding(SettingsDimensions.SpaceL)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
@@ -125,8 +124,8 @@ fun SettingsMenuContent(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         val formattedVer = if (updateState.versionName.startsWith("v", ignoreCase = true)) updateState.versionName else "v${updateState.versionName}"
-                        Text(text = stringResource(R.string.update_available_format, formattedVer), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = LocalArchiveTuneFontFamily.current)
-                        Text(text = stringResource(R.string.update_download_telegram), color = Color.White.copy(alpha = SettingsDimensions.YumaRowSubtitleAlpha), fontSize = 12.sp, fontFamily = LocalArchiveTuneFontFamily.current)
+                        Text(text = stringResource(R.string.update_available_format, formattedVer), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(text = stringResource(R.string.update_download_telegram), color = Color.White.copy(alpha = SettingsDimensions.YumaRowSubtitleAlpha), fontSize = 12.sp)
                     }
                 }
             }

@@ -39,6 +39,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import kotlin.math.roundToInt
 
 @Composable
@@ -50,7 +51,7 @@ internal fun PlayerVolumeCard(
     val safeVolume = volume.coerceIn(0f, 1f)
 
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -76,7 +77,7 @@ internal fun PlayerVolumeCard(
             }
 
             Surface(
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(SettingsDimensions.GroupCardCornerRadius),
                 color = MaterialTheme.colorScheme.surfaceContainerHighest,
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -86,7 +87,7 @@ internal fun PlayerVolumeCard(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                            .padding(horizontal = SettingsDimensions.SpaceM, vertical = SettingsDimensions.RowVerticalPadding),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.volume_off),

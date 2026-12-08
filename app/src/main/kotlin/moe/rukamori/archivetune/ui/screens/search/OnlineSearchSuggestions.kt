@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.db.entities.SearchHistory
+import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 
 @OptIn(ExperimentalFoundationApi::class)
 internal fun LazyListScope.onlineSearchSuggestions(
@@ -175,7 +176,7 @@ fun SuggestionItem(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = SearchRowMinHeight)
-                    .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                    .padding(start = SettingsDimensions.SpaceM, end = SettingsDimensions.SpaceXS, top = SettingsDimensions.SpaceS, bottom = SettingsDimensions.SpaceS),
         ) {
             Box(
                 contentAlignment = Alignment.Center,

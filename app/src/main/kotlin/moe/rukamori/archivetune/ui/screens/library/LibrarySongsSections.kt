@@ -78,7 +78,7 @@ fun SongsFilterRow(
         modifier = modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding, vertical = 8.dp),
+            .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding, vertical = SettingsDimensions.SpaceS),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -129,7 +129,7 @@ fun SongsFilterRow(
                         strokeWidth = SettingsDimensions.GlassBorderThickness,
                     )
                     .clip(CircleShape)
-                    .padding(horizontal = 14.dp),
+                    .padding(horizontal = SettingsDimensions.RowHorizontalPadding),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -323,7 +323,7 @@ fun SongsEmptySection(
         title = stringResource(R.string.no_results_found),
         subtitle = stringResource(filterNameRes),
         modifier = modifier
-            .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding, vertical = 24.dp),
+            .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding, vertical = SettingsDimensions.SpaceXL),
     )
 }
 
@@ -346,7 +346,7 @@ fun LazyItemScope.SongRow(
             .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius))
             .then(
                 if (isActive) {
-                    Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                    Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = SettingsDimensions.AlphaSubtle))
                 } else {
                     Modifier
                 }
@@ -355,7 +355,7 @@ fun LazyItemScope.SongRow(
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = SettingsDimensions.SpaceM, vertical = SettingsDimensions.SpaceS),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ItemThumbnail(
@@ -412,8 +412,8 @@ fun LazyItemScope.SongRow(
             Box(
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (isActive) 0.5f else 0.8f))
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (isActive) SettingsDimensions.AlphaLow else 0.8f))
+                    .padding(horizontal = SettingsDimensions.SpaceS, vertical = SettingsDimensions.SpaceXS),
             ) {
                 Text(
                     text = durationText,

@@ -61,7 +61,7 @@ private val BigStageHeight = 144.dp
 private val MinStageHeight = 44.dp
 private val CardPadding = 14.dp
 private val CardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
-private val StageShape = RoundedCornerShape(16.dp)
+private val StageShape = RoundedCornerShape(SettingsDimensions.RadiusL)
 private val CardSpring = spring<Float>(dampingRatio = 0.86f, stiffness = 360f)
 
 private class CardMotion(

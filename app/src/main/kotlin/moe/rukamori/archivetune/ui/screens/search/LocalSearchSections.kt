@@ -42,6 +42,7 @@ import moe.rukamori.archivetune.models.MediaMetadata
 import moe.rukamori.archivetune.playback.PlayerConnection
 import moe.rukamori.archivetune.ui.component.MenuState
 import moe.rukamori.archivetune.ui.screens.search.LocalFilter
+import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 
 internal fun LazyListScope.localSearchSectionHeader(
     filter: LocalFilter,
@@ -58,7 +59,7 @@ internal fun LazyListScope.localSearchSectionHeader(
                     .fillMaxWidth()
                     .focusable()
                     .clickable(onClick = onClick)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = SettingsDimensions.SpaceL, vertical = SettingsDimensions.SpaceM),
         ) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -80,7 +81,7 @@ internal fun LazyListScope.localSearchSectionHeader(
                 Icon(
                     painter = painterResource(filterIcon),
                     contentDescription = null,
-                    tint = if (pureBlack) Color.White.copy(alpha = 0.7f) else MaterialTheme.colorScheme.primary,
+                    tint = if (pureBlack) Color.White.copy(alpha = SettingsDimensions.AlphaMedium) else MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(18.dp),
                 )
             }

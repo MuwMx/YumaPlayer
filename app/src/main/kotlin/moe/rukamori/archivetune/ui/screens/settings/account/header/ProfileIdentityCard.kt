@@ -114,9 +114,9 @@ fun ProfileIdentityCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = SettingsDimensions.SpaceL, vertical = SettingsDimensions.FlatPaddingV),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.RowIconSpacing),
         ) {
             ProfileAvatarBadge(
                 accountImageUrl = accountImageUrl,
@@ -156,27 +156,30 @@ fun ProfileIdentityCard(
                     Text(
                         text = stringResource(R.string.not_logged_in),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.70f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = SettingsDimensions.AlphaMedium),
                     )
                 }
 
-                Box(modifier = Modifier.padding(top = 6.dp)) {
+                Box(modifier = Modifier.padding(top = SettingsDimensions.BadgeSpacing)) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape(SettingsDimensions.PreferenceChipCornerRadius),
                             color = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier
-                                .height(38.dp)
+                                .height(SettingsDimensions.PreferenceChipHeight)
                                 .yumaClickable(pressedScale = 0.95f, onClick = onPrimaryAction),
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                modifier = Modifier.padding(
+                                    horizontal = SettingsDimensions.PreferenceChipPaddingH,
+                                    vertical = SettingsDimensions.SpaceS,
+                                ),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.BadgeSpacing),
                             ) {
                                 Icon(
                                     painter = painterResource(if (isLoggedIn) R.drawable.account else R.drawable.login),
@@ -193,11 +196,11 @@ fun ProfileIdentityCard(
 
                         if (isLoggedIn) {
                             Surface(
-                                shape = RoundedCornerShape(20.dp),
+                                shape = RoundedCornerShape(SettingsDimensions.PreferenceChipCornerRadius),
                                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier
-                                    .size(38.dp)
+                                    .size(SettingsDimensions.PreferenceChipHeight)
                                     .yumaClickable(
                                         pressedScale = 0.95f,
                                         onClick = { accountMenuExpanded = !accountMenuExpanded },
@@ -239,9 +242,9 @@ fun ProfileIdentityCard(
                         pressedScale = 0.94f,
                         onClick = onSecondaryAction,
                     )
-                    .border(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.40f), RoundedCornerShape(12.dp))
-                    .background(colors.glassBackground, RoundedCornerShape(12.dp))
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                    .border(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.40f), RoundedCornerShape(SettingsDimensions.RadiusM))
+                    .background(colors.glassBackground, RoundedCornerShape(SettingsDimensions.RadiusM))
+                    .padding(horizontal = SettingsDimensions.PreferenceChipPaddingH, vertical = SettingsDimensions.SpaceS),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
