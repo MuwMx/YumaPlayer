@@ -114,6 +114,7 @@ import moe.rukamori.archivetune.ui.component.YumaMood
 import moe.rukamori.archivetune.ui.component.YumaTopBarTitle
 import moe.rukamori.archivetune.ui.component.artworkBackground
 import moe.rukamori.archivetune.ui.component.rememberArtworkBackground
+import moe.rukamori.archivetune.ui.component.rememberArtworkPlayButtonColors
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.menu.SelectionSongMenu
 import moe.rukamori.archivetune.ui.menu.SongMenu
@@ -700,6 +701,8 @@ private fun CachePlaylistHeroSection(
             val playLabel = stringResource(R.string.play)
             val shuffleLabel = stringResource(R.string.shuffle)
             val queueLabel = stringResource(R.string.add_to_queue)
+            val yumaColors = LocalYumaColors.current
+            val (playBg, playFg) = rememberArtworkPlayButtonColors(enabled = hasSongs)
 
             Row(
                 modifier =
@@ -720,12 +723,7 @@ private fun CachePlaylistHeroSection(
                                 onClick = onPlay,
                             )
                             .background(
-                                color =
-                                    if (hasSongs) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)
-                                    },
+                                color = playBg,
                                 shape = CircleShape,
                             )
                             .clip(CircleShape)
@@ -742,12 +740,7 @@ private fun CachePlaylistHeroSection(
                         Icon(
                             painter = painterResource(R.drawable.play),
                             contentDescription = null,
-                            tint =
-                                if (hasSongs) {
-                                    MaterialTheme.colorScheme.onPrimary
-                                } else {
-                                    MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.38f)
-                                },
+                            tint = playFg,
                             modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -755,12 +748,7 @@ private fun CachePlaylistHeroSection(
                             text = playLabel,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
-                            color =
-                                if (hasSongs) {
-                                    MaterialTheme.colorScheme.onPrimary
-                                } else {
-                                    MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.38f)
-                                },
+                            color = playFg,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -778,7 +766,8 @@ private fun CachePlaylistHeroSection(
                             )
                             .yumaGlassCard(
                                 shape = CircleShape,
-                                backgroundColor = LocalYumaColors.current.glassBackground,
+                                backgroundColor = yumaColors.artworkGlassBackground,
+                                borderColor = yumaColors.artworkGlassBorder,
                             )
                             .clip(CircleShape)
                             .semantics(mergeDescendants = true) {
@@ -811,7 +800,8 @@ private fun CachePlaylistHeroSection(
                             )
                             .yumaGlassCard(
                                 shape = CircleShape,
-                                backgroundColor = LocalYumaColors.current.glassBackground,
+                                backgroundColor = yumaColors.artworkGlassBackground,
+                                borderColor = yumaColors.artworkGlassBorder,
                             )
                             .clip(CircleShape)
                             .semantics(mergeDescendants = true) {

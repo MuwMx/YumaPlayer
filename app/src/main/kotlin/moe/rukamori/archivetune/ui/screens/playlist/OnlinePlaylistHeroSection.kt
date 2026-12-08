@@ -44,7 +44,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.innertube.models.PlaylistItem
+import moe.rukamori.archivetune.ui.component.LocalArtworkAccentColor
 import moe.rukamori.archivetune.ui.component.YumaHeroHeaderContainer
+import moe.rukamori.archivetune.ui.component.rememberArtworkPlayButtonColors
 import moe.rukamori.archivetune.ui.settings.SettingsAnimations
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
@@ -154,6 +156,9 @@ fun OnlinePlaylistHeroSection(
                 val radioLabel = stringResource(R.string.radio)
                 val likeLabel = stringResource(R.string.liked)
                 val downloadLabel = stringResource(R.string.download)
+                val yumaColors = LocalYumaColors.current
+                val artworkAccent = LocalArtworkAccentColor.current?.value
+                val (playBg, playFg) = rememberArtworkPlayButtonColors()
 
                 if (hasLike) {
                     Box(
@@ -166,7 +171,8 @@ fun OnlinePlaylistHeroSection(
                                 )
                                 .yumaGlassCard(
                                     shape = CircleShape,
-                                    backgroundColor = LocalYumaColors.current.glassBackground,
+                                    backgroundColor = yumaColors.artworkGlassBackground,
+                                    borderColor = yumaColors.artworkGlassBorder,
                                 )
                                 .clip(CircleShape)
                                 .semantics(mergeDescendants = true) {
@@ -205,7 +211,8 @@ fun OnlinePlaylistHeroSection(
                                 )
                                 .yumaGlassCard(
                                     shape = CircleShape,
-                                    backgroundColor = LocalYumaColors.current.glassBackground,
+                                    backgroundColor = yumaColors.artworkGlassBackground,
+                                    borderColor = yumaColors.artworkGlassBorder,
                                 )
                                 .clip(CircleShape)
                                 .semantics(mergeDescendants = true) {
@@ -234,7 +241,7 @@ fun OnlinePlaylistHeroSection(
                                     onClick = actions.onPlay,
                                 )
                                 .background(
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = playBg,
                                     shape = CircleShape,
                                 )
                                 .clip(CircleShape)
@@ -251,7 +258,7 @@ fun OnlinePlaylistHeroSection(
                             Icon(
                                 painter = painterResource(R.drawable.play),
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimary,
+                                tint = playFg,
                                 modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -259,7 +266,7 @@ fun OnlinePlaylistHeroSection(
                                 text = playLabel,
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onPrimary,
+                                color = playFg,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -278,7 +285,8 @@ fun OnlinePlaylistHeroSection(
                                 )
                                 .yumaGlassCard(
                                     shape = CircleShape,
-                                    backgroundColor = LocalYumaColors.current.glassBackground,
+                                    backgroundColor = yumaColors.artworkGlassBackground,
+                                    borderColor = yumaColors.artworkGlassBorder,
                                 )
                                 .clip(CircleShape)
                                 .semantics(mergeDescendants = true) {
@@ -306,7 +314,8 @@ fun OnlinePlaylistHeroSection(
                             )
                             .yumaGlassCard(
                                 shape = CircleShape,
-                                backgroundColor = LocalYumaColors.current.glassBackground,
+                                backgroundColor = yumaColors.artworkGlassBackground,
+                                borderColor = yumaColors.artworkGlassBorder,
                             )
                             .clip(CircleShape)
                             .semantics(mergeDescendants = true) {
@@ -321,7 +330,7 @@ fun OnlinePlaylistHeroSection(
                             Icon(
                                 painter = painterResource(R.drawable.offline),
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = artworkAccent ?: MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
                             )
                         }

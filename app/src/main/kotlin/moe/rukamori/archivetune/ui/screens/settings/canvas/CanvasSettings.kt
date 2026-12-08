@@ -9,8 +9,6 @@ package moe.rukamori.archivetune.ui.screens.settings.canvas
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -23,9 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -33,17 +29,11 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AmbientCanvasPresetKey
 import moe.rukamori.archivetune.ui.component.ActionPromptDialog
-import moe.rukamori.archivetune.ui.component.ListPreference
-import moe.rukamori.archivetune.ui.component.PreferenceGroup
-import moe.rukamori.archivetune.ui.component.YumaCanvasPreset
 import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
 import moe.rukamori.archivetune.ui.theme.ThemePreviews
 import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.utils.rememberEnumPreference
 
 @Composable
 fun CanvasSettings(
@@ -52,10 +42,6 @@ fun CanvasSettings(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val onIntent = remember(viewModel) { viewModel::onIntent }
-    var ambientPreset by rememberEnumPreference(
-        key = AmbientCanvasPresetKey,
-        defaultValue = YumaCanvasPreset.None,
-    )
     val lifecycleOwner = LocalLifecycleOwner.current
 
     DisposableEffect(lifecycleOwner, viewModel) {
@@ -75,8 +61,6 @@ fun CanvasSettings(
 
     CanvasSettingsScreen(
         state = state,
-        ambientPreset = ambientPreset,
-        onAmbientPresetSelected = { ambientPreset = it },
         onIntent = onIntent,
         onErrorDismissed = viewModel::onErrorDismissed,
         onBackClick = navController::navigateUp,
@@ -87,8 +71,6 @@ fun CanvasSettings(
 @Composable
 internal fun CanvasSettingsScreen(
     state: CanvasSettingsUiState,
-    ambientPreset: YumaCanvasPreset = YumaCanvasPreset.None,
-    onAmbientPresetSelected: (YumaCanvasPreset) -> Unit = {},
     onIntent: (CanvasSettingsUiIntent) -> Unit,
     onErrorDismissed: () -> Unit,
     onBackClick: () -> Unit,
@@ -119,34 +101,6 @@ internal fun CanvasSettingsScreen(
                 isBusy = state.isBusy,
                 onIntent = onIntent,
             )
-
-            PreferenceGroup(title = stringResource(R.string.ambient_canvas_preset)) {
-                item {
-                    ListPreference(
-                        title = { Text(stringResource(R.string.ambient_canvas_preset)) },
-                        icon = {
-                            Icon(
-                                painter = painterResource(R.drawable.motion_photos_on),
-                                contentDescription = null,
-                                modifier = Modifier.size(SettingsDimensions.RowIconSize),
-                            )
-                        },
-                        selectedValue = ambientPreset,
-                        values = YumaCanvasPreset.entries,
-                        valueText = { preset ->
-                            when (preset) {
-                                YumaCanvasPreset.None -> stringResource(R.string.ambient_canvas_none)
-                                YumaCanvasPreset.AuroraField -> stringResource(R.string.ambient_canvas_aurora)
-                                YumaCanvasPreset.PixelSnow -> stringResource(R.string.ambient_canvas_pixel_snow)
-                                YumaCanvasPreset.AuroraSnow -> stringResource(R.string.ambient_canvas_aurora_snow)
-                                YumaCanvasPreset.SignalFlow -> stringResource(R.string.ambient_canvas_signal_flow)
-                                YumaCanvasPreset.DotGrid -> stringResource(R.string.ambient_canvas_dot_grid)
-                            }
-                        },
-                        onValueSelected = onAmbientPresetSelected,
-                    )
-                }
-            }
 
             if (state.enabled) {
                 CanvasHealthSection(

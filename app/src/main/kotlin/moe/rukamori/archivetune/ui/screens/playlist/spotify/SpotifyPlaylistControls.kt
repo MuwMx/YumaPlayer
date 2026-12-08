@@ -42,6 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.component.LocalArtworkAccentColor
+import moe.rukamori.archivetune.ui.component.rememberArtworkPlayButtonColors
 import moe.rukamori.archivetune.ui.settings.SettingsAnimations
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
@@ -77,6 +79,10 @@ internal fun SpotifyPlaylistControls(
             0f
         }
 
+    val yumaColors = LocalYumaColors.current
+    val artworkAccent = LocalArtworkAccentColor.current?.value
+    val (playBg, playFg) = rememberArtworkPlayButtonColors()
+
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -92,7 +98,8 @@ internal fun SpotifyPlaylistControls(
                     )
                     .yumaGlassCard(
                         shape = CircleShape,
-                        backgroundColor = LocalYumaColors.current.glassBackground,
+                        backgroundColor = yumaColors.artworkGlassBackground,
+                        borderColor = yumaColors.artworkGlassBorder,
                     )
                     .clip(CircleShape)
                     .semantics(mergeDescendants = true) {
@@ -104,7 +111,7 @@ internal fun SpotifyPlaylistControls(
             Icon(
                 painter = painterResource(R.drawable.sync),
                 contentDescription = null,
-                tint = if (isRefreshing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (isRefreshing) (artworkAccent ?: MaterialTheme.colorScheme.primary) else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier =
                     Modifier
                         .size(SettingsDimensions.RowIconInnerSize)
@@ -125,7 +132,7 @@ internal fun SpotifyPlaylistControls(
                         onClick = onPlay,
                     )
                     .background(
-                        color = MaterialTheme.colorScheme.primary,
+                        color = playBg,
                         shape = CircleShape,
                     )
                     .clip(CircleShape)
@@ -142,7 +149,7 @@ internal fun SpotifyPlaylistControls(
                 Icon(
                     painter = painterResource(R.drawable.play),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = playFg,
                     modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
                 )
                 Spacer(modifier = Modifier.width(6.dp))
@@ -150,7 +157,7 @@ internal fun SpotifyPlaylistControls(
                     text = playLabel,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = playFg,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -168,7 +175,8 @@ internal fun SpotifyPlaylistControls(
                     )
                     .yumaGlassCard(
                         shape = CircleShape,
-                        backgroundColor = LocalYumaColors.current.glassBackground,
+                        backgroundColor = yumaColors.artworkGlassBackground,
+                        borderColor = yumaColors.artworkGlassBorder,
                     )
                     .clip(CircleShape)
                     .semantics(mergeDescendants = true) {

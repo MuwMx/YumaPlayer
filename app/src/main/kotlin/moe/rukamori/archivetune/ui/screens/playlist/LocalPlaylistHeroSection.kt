@@ -54,7 +54,9 @@ import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.AppBarHeight
 import moe.rukamori.archivetune.db.entities.Playlist
 import moe.rukamori.archivetune.ui.component.ImmersiveArtworkTokens
+import moe.rukamori.archivetune.ui.component.LocalArtworkAccentColor
 import moe.rukamori.archivetune.ui.component.YumaImmersiveArtworkHeader
+import moe.rukamori.archivetune.ui.component.rememberArtworkPlayButtonColors
 import moe.rukamori.archivetune.ui.settings.SettingsAnimations
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
@@ -70,12 +72,14 @@ internal fun MetadataChip(
     text: String,
     modifier: Modifier = Modifier,
 ) {
+    val yumaColors = LocalYumaColors.current
     Row(
         modifier =
             modifier
                 .yumaGlassCard(
                     shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
-                    backgroundColor = LocalYumaColors.current.glassBackground,
+                    backgroundColor = yumaColors.artworkGlassBackground,
+                    borderColor = yumaColors.artworkGlassBorder,
                 )
                 .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius))
                 .padding(horizontal = 8.dp, vertical = 6.dp),
@@ -190,7 +194,8 @@ fun LocalPlaylistHeroSection(
                     )
                     .yumaGlassCard(
                         shape = CircleShape,
-                        backgroundColor = LocalYumaColors.current.glassBackground,
+                        backgroundColor = LocalYumaColors.current.artworkGlassBackground,
+                        borderColor = LocalYumaColors.current.artworkGlassBorder,
                     )
                     .clip(CircleShape)
                     .semantics(mergeDescendants = true) {
@@ -291,6 +296,9 @@ fun LocalPlaylistHeroSection(
         val likeLabel = stringResource(R.string.liked)
         val downloadLabel = stringResource(R.string.download)
         val editLabel = stringResource(R.string.edit)
+        val yumaColors = LocalYumaColors.current
+        val artworkAccent = LocalArtworkAccentColor.current?.value
+        val (playBg, playFg) = rememberArtworkPlayButtonColors()
 
         Row(
             modifier =
@@ -311,7 +319,8 @@ fun LocalPlaylistHeroSection(
                             )
                             .yumaGlassCard(
                                 shape = CircleShape,
-                                backgroundColor = LocalYumaColors.current.glassBackground,
+                                backgroundColor = yumaColors.artworkGlassBackground,
+                                borderColor = yumaColors.artworkGlassBorder,
                             )
                             .clip(CircleShape)
                             .semantics(mergeDescendants = true) {
@@ -339,7 +348,8 @@ fun LocalPlaylistHeroSection(
                             )
                             .yumaGlassCard(
                                 shape = CircleShape,
-                                backgroundColor = LocalYumaColors.current.glassBackground,
+                                backgroundColor = yumaColors.artworkGlassBackground,
+                                borderColor = yumaColors.artworkGlassBorder,
                             )
                             .clip(CircleShape)
                             .semantics(mergeDescendants = true) {
@@ -375,7 +385,7 @@ fun LocalPlaylistHeroSection(
                             onClick = actions.onPlay,
                         )
                         .background(
-                            color = MaterialTheme.colorScheme.primary,
+                            color = playBg,
                             shape = CircleShape,
                         )
                         .clip(CircleShape)
@@ -392,7 +402,7 @@ fun LocalPlaylistHeroSection(
                     Icon(
                         painter = painterResource(R.drawable.play),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimary,
+                        tint = playFg,
                         modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -400,7 +410,7 @@ fun LocalPlaylistHeroSection(
                         text = playLabel,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = playFg,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -417,7 +427,8 @@ fun LocalPlaylistHeroSection(
                         )
                         .yumaGlassCard(
                             shape = CircleShape,
-                            backgroundColor = LocalYumaColors.current.glassBackground,
+                            backgroundColor = yumaColors.artworkGlassBackground,
+                            borderColor = yumaColors.artworkGlassBorder,
                         )
                         .clip(CircleShape)
                         .semantics(mergeDescendants = true) {
@@ -444,7 +455,8 @@ fun LocalPlaylistHeroSection(
                         )
                         .yumaGlassCard(
                             shape = CircleShape,
-                            backgroundColor = LocalYumaColors.current.glassBackground,
+                            backgroundColor = yumaColors.artworkGlassBackground,
+                            borderColor = yumaColors.artworkGlassBorder,
                         )
                         .clip(CircleShape)
                         .semantics(mergeDescendants = true) {
@@ -459,7 +471,7 @@ fun LocalPlaylistHeroSection(
                         Icon(
                             painter = painterResource(R.drawable.offline),
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = artworkAccent ?: MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
                         )
                     }

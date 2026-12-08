@@ -33,12 +33,14 @@ internal fun MetadataChip(
     modifier: Modifier = Modifier,
 ) {
     val chipShape = remember { RoundedCornerShape(SettingsDimensions.LibraryCardRadius) }
+    val yumaColors = LocalYumaColors.current
     Row(
         modifier =
             modifier
                 .yumaGlassCard(
                     shape = chipShape,
-                    backgroundColor = LocalYumaColors.current.glassBackground,
+                    backgroundColor = yumaColors.artworkGlassBackground,
+                    borderColor = yumaColors.artworkGlassBorder,
                 )
                 .clip(chipShape)
                 .padding(horizontal = 8.dp, vertical = 6.dp)

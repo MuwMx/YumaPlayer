@@ -38,6 +38,7 @@ import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.PlaylistSongSortType
 import moe.rukamori.archivetune.constants.PlaylistSortType
+import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
 import moe.rukamori.archivetune.ui.theme.ThemePreviews
 import moe.rukamori.archivetune.ui.theme.yumaClickable
@@ -63,10 +64,29 @@ fun YumaSortPill(
         label = "yumaSortPillDirection",
     )
 
+    val hasArtworkSurface = LocalArtworkSurfaceColor.current != null
+    val yumaColors = LocalYumaColors.current
+    val pillBackground =
+        if (hasArtworkSurface) {
+            yumaColors.artworkGlassBackground
+        } else {
+            yumaColors.glassBackground
+        }
+    val pillBorder =
+        if (hasArtworkSurface) {
+            yumaColors.artworkGlassBorder
+        } else {
+            yumaColors.glassBorder
+        }
+
     Row(
         modifier = modifier
             .height(40.dp)
-            .yumaGlassCard(shape = CircleShape)
+            .yumaGlassCard(
+                shape = CircleShape,
+                backgroundColor = pillBackground,
+                borderColor = pillBorder,
+            )
             .padding(start = 14.dp, end = if (showSortDirection) 4.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),

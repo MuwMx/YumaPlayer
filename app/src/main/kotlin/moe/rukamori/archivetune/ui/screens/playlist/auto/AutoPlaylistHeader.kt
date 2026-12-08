@@ -57,7 +57,9 @@ import moe.rukamori.archivetune.extensions.toMediaItem
 import moe.rukamori.archivetune.playback.PlayerConnection
 import moe.rukamori.archivetune.playback.queues.ListQueue
 import moe.rukamori.archivetune.ui.component.ImmersiveArtworkTokens
+import moe.rukamori.archivetune.ui.component.LocalArtworkAccentColor
 import moe.rukamori.archivetune.ui.component.YumaImmersiveArtworkHeader
+import moe.rukamori.archivetune.ui.component.rememberArtworkPlayButtonColors
 import moe.rukamori.archivetune.ui.screens.playlist.MetadataChip
 import moe.rukamori.archivetune.ui.settings.SettingsAnimations
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
@@ -188,6 +190,10 @@ internal fun AutoPlaylistHeader(
             val downloadsLabel = stringResource(R.string.downloads)
             val queueLabel = stringResource(R.string.add_to_queue)
 
+            val yumaColors = LocalYumaColors.current
+            val artworkAccent = LocalArtworkAccentColor.current?.value
+            val (playBg, playFg) = rememberArtworkPlayButtonColors()
+
             Row(
                 modifier =
                     Modifier
@@ -211,7 +217,8 @@ internal fun AutoPlaylistHeader(
                             )
                             .yumaGlassCard(
                                 shape = CircleShape,
-                                backgroundColor = LocalYumaColors.current.glassBackground,
+                                backgroundColor = yumaColors.artworkGlassBackground,
+                                borderColor = yumaColors.artworkGlassBorder,
                             )
                             .clip(CircleShape)
                             .semantics(mergeDescendants = true) {
@@ -225,7 +232,7 @@ internal fun AutoPlaylistHeader(
                             Icon(
                                 painter = painterResource(R.drawable.offline),
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = artworkAccent ?: MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
                             )
                         }
@@ -258,7 +265,8 @@ internal fun AutoPlaylistHeader(
                             )
                             .yumaGlassCard(
                                 shape = CircleShape,
-                                backgroundColor = LocalYumaColors.current.glassBackground,
+                                backgroundColor = yumaColors.artworkGlassBackground,
+                                borderColor = yumaColors.artworkGlassBorder,
                             )
                             .clip(CircleShape)
                             .semantics(mergeDescendants = true) {
@@ -300,7 +308,7 @@ internal fun AutoPlaylistHeader(
                                 },
                             )
                             .background(
-                                color = MaterialTheme.colorScheme.primary,
+                                color = playBg,
                                 shape = CircleShape,
                             )
                             .clip(CircleShape)
@@ -317,7 +325,7 @@ internal fun AutoPlaylistHeader(
                         Icon(
                             painter = painterResource(R.drawable.play),
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
+                            tint = playFg,
                             modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -325,7 +333,7 @@ internal fun AutoPlaylistHeader(
                             text = playLabel,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onPrimary,
+                            color = playFg,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -349,7 +357,8 @@ internal fun AutoPlaylistHeader(
                             )
                             .yumaGlassCard(
                                 shape = CircleShape,
-                                backgroundColor = LocalYumaColors.current.glassBackground,
+                                backgroundColor = yumaColors.artworkGlassBackground,
+                                borderColor = yumaColors.artworkGlassBorder,
                             )
                             .clip(CircleShape)
                             .semantics(mergeDescendants = true) {
@@ -380,7 +389,8 @@ internal fun AutoPlaylistHeader(
                             )
                             .yumaGlassCard(
                                 shape = CircleShape,
-                                backgroundColor = LocalYumaColors.current.glassBackground,
+                                backgroundColor = yumaColors.artworkGlassBackground,
+                                borderColor = yumaColors.artworkGlassBorder,
                             )
                             .clip(CircleShape)
                             .semantics(mergeDescendants = true) {

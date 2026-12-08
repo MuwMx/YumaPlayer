@@ -28,6 +28,8 @@ data class YumaColorScheme(
     val chipUnselectedBackground: Color,
     val chipUnselectedBorder: Color,
     val chipUnselectedContent: Color,
+    val artworkGlassBackground: Color,
+    val artworkGlassBorder: Color,
 )
 
 fun lightYumaColorScheme(
@@ -47,6 +49,8 @@ fun lightYumaColorScheme(
         chipUnselectedBackground = matteFill,
         chipUnselectedBorder = matteBorder,
         chipUnselectedContent = colorScheme.onSurfaceVariant,
+        artworkGlassBackground = Color.Black.copy(alpha = 0.28f),
+        artworkGlassBorder = Color.White.copy(alpha = 0.14f),
     )
 }
 
@@ -70,6 +74,8 @@ fun darkYumaColorScheme(
         chipUnselectedBackground = matteFill,
         chipUnselectedBorder = matteBorder,
         chipUnselectedContent = colorScheme.onSurfaceVariant,
+        artworkGlassBackground = Color.Black.copy(alpha = 0.28f),
+        artworkGlassBorder = Color.White.copy(alpha = 0.14f),
     )
 }
 val LocalYumaColors = staticCompositionLocalOf<YumaColorScheme> {

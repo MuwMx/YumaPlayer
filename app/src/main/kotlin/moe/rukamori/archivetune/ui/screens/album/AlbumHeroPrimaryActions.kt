@@ -47,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.db.entities.AlbumWithSongs
+import moe.rukamori.archivetune.ui.component.LocalArtworkAccentColor
+import moe.rukamori.archivetune.ui.component.rememberArtworkPlayButtonColors
 import moe.rukamori.archivetune.ui.settings.SettingsAnimations
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
@@ -67,15 +69,17 @@ internal fun AlbumHeroLikeButton(
         stringResource(
             if (isBookmarked) R.string.subscribed else R.string.subscribe,
         )
+    val yumaColors = LocalYumaColors.current
+    val artworkAccent = LocalArtworkAccentColor.current?.value
     val likeBg =
         if (isBookmarked) {
-            MaterialTheme.colorScheme.primaryContainer
+            artworkAccent?.copy(alpha = 0.24f) ?: MaterialTheme.colorScheme.primaryContainer
         } else {
-            LocalYumaColors.current.glassBackground
+            yumaColors.artworkGlassBackground
         }
     val likeFg =
         if (isBookmarked) {
-            MaterialTheme.colorScheme.onPrimaryContainer
+            artworkAccent ?: MaterialTheme.colorScheme.onPrimaryContainer
         } else {
             MaterialTheme.colorScheme.onSurface
         }
@@ -90,6 +94,7 @@ internal fun AlbumHeroLikeButton(
                 .yumaGlassCard(
                     shape = CircleShape,
                     backgroundColor = likeBg,
+                    borderColor = yumaColors.artworkGlassBorder,
                 )
                 .clip(CircleShape)
                 .semantics(mergeDescendants = true) {
@@ -116,6 +121,7 @@ internal fun RowScope.AlbumHeroPlayButton(
     actions: AlbumActions,
     modifier: Modifier = Modifier,
 ) {
+    val (playBg, playFg) = rememberArtworkPlayButtonColors()
     Box(
         modifier =
             modifier
@@ -126,7 +132,7 @@ internal fun RowScope.AlbumHeroPlayButton(
                     onClick = { actions.onPlay() },
                 )
                 .background(
-                    color = MaterialTheme.colorScheme.primary,
+                    color = playBg,
                     shape = CircleShape,
                 )
                 .clip(CircleShape)
@@ -143,7 +149,7 @@ internal fun RowScope.AlbumHeroPlayButton(
             Icon(
                 painter = painterResource(R.drawable.play),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimary,
+                tint = playFg,
                 modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
             )
             Spacer(modifier = Modifier.width(6.dp))
@@ -151,7 +157,7 @@ internal fun RowScope.AlbumHeroPlayButton(
                 text = stringResource(R.string.play),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = playFg,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

@@ -41,18 +41,26 @@ import moe.rukamori.archivetune.ui.theme.extractSeedColor
 import moe.rukamori.archivetune.utils.reportException
 
 val LocalArtworkSurfaceColor = compositionLocalOf<State<Color>?> { null }
+val LocalArtworkAccentColor = compositionLocalOf<State<Color>?> { null }
 
 @Immutable
 data class ArtworkBackgroundState(
     val targetSurface: Color,
     val animatedColor: State<Color>,
+    val targetAccent: Color = Color.Unspecified,
+    val animatedAccentColor: State<Color>? = null,
     val isActive: Boolean = true,
 ) {
     val backgroundColor: Color get() = animatedColor.value
     val surfaceColor: Color get() = targetSurface
 }
 
-private val artworkSurfaceCache = LruCache<String, Color>(64)
+private data class CachedArtworkColors(
+    val surface: Color,
+    val accent: Color,
+)
+
+private val artworkSurfaceCache = LruCache<String, CachedArtworkColors>(64)
 
 private fun deriveMutedBackgroundColor(seedColor: Color, isDarkTheme: Boolean): Color {
     val hsl = FloatArray(3)
@@ -86,16 +94,20 @@ fun rememberArtworkBackground(
         }
     }
 
-    val initialColor = remember(cacheKey, enabled, defaultSurface) {
+    val defaultPrimary = MaterialTheme.colorScheme.primary
+    val initialColors = remember(cacheKey, enabled, defaultSurface) {
         if (enabled && cacheKey != null) {
-            artworkSurfaceCache.get(cacheKey) ?: defaultSurface
+            artworkSurfaceCache.get(cacheKey)
         } else {
-            defaultSurface
+            null
         }
     }
 
     var targetSurface by remember(artworkModel, enabled, isDarkTheme, defaultSurface) {
-        mutableStateOf(initialColor)
+        mutableStateOf(initialColors?.surface ?: defaultSurface)
+    }
+    var targetAccent by remember(artworkModel, enabled, isDarkTheme, defaultSurface) {
+        mutableStateOf(initialColors?.accent ?: Color.Unspecified)
     }
 
     LaunchedEffect(artworkModel, enabled, isDarkTheme, defaultSurface, context) {
@@ -104,7 +116,8 @@ fun rememberArtworkBackground(
         }
         val cached = cacheKey?.let(artworkSurfaceCache::get)
         if (cached != null) {
-            targetSurface = cached
+            targetSurface = cached.surface
+            targetAccent = cached.accent
             return@LaunchedEffect
         }
         try {
@@ -125,13 +138,18 @@ fun rememberArtworkBackground(
                         deriveMutedBackgroundColor(seedColor, isDarkTheme)
                     }
                     if (cacheKey != null) {
-                        artworkSurfaceCache.put(cacheKey, mutedColor)
+                        artworkSurfaceCache.put(
+                            cacheKey,
+                            CachedArtworkColors(surface = mutedColor, accent = seedColor),
+                        )
                     }
                     targetSurface = mutedColor
+                    targetAccent = seedColor
                 }
                 is ErrorResult -> {
                     reportException(result.throwable)
                     targetSurface = defaultSurface
+                    targetAccent = Color.Unspecified
                 }
             }
         } catch (e: CancellationException) {
@@ -139,6 +157,7 @@ fun rememberArtworkBackground(
         } catch (e: Exception) {
             reportException(e)
             targetSurface = defaultSurface
+            targetAccent = Color.Unspecified
         }
     }
 
@@ -151,11 +170,22 @@ fun rememberArtworkBackground(
         },
         label = "artworkBackground",
     )
+    val animatedAccentColor = animateColorAsState(
+        targetValue = if (enabled && targetAccent != Color.Unspecified) targetAccent else defaultPrimary,
+        animationSpec = if (animationsDisabled) {
+            snap()
+        } else {
+            tween(durationMillis = 400, easing = FastOutSlowInEasing)
+        },
+        label = "artworkAccent",
+    )
 
-    return remember(targetSurface, animatedColor, enabled) {
+    return remember(targetSurface, animatedColor, targetAccent, animatedAccentColor, enabled) {
         ArtworkBackgroundState(
             targetSurface = targetSurface,
             animatedColor = animatedColor,
+            targetAccent = targetAccent,
+            animatedAccentColor = animatedAccentColor,
             isActive = enabled,
         )
     }
@@ -176,8 +206,12 @@ fun ProvideArtworkSurface(
     content: @Composable () -> Unit,
 ) {
     if (artworkBackground.isActive && artworkBackground.targetSurface != Color.Unspecified) {
+        val accentState = artworkBackground.animatedAccentColor?.takeIf {
+            artworkBackground.targetAccent != Color.Unspecified
+        }
         CompositionLocalProvider(
             LocalArtworkSurfaceColor provides artworkBackground.animatedColor,
+            LocalArtworkAccentColor provides accentState,
         ) {
             MaterialTheme(
                 colorScheme = MaterialTheme.colorScheme.copy(surface = artworkBackground.targetSurface),
@@ -186,5 +220,24 @@ fun ProvideArtworkSurface(
         }
     } else {
         content()
+    }
+}
+
+@Composable
+fun rememberArtworkPlayButtonColors(
+    enabled: Boolean = true,
+): Pair<Color, Color> {
+    val artworkAccent = LocalArtworkAccentColor.current?.value
+    val baseBg = artworkAccent ?: MaterialTheme.colorScheme.primary
+    val baseFg =
+        if (artworkAccent != null) {
+            if (artworkAccent.luminance() > 0.5f) Color.Black else Color.White
+        } else {
+            MaterialTheme.colorScheme.onPrimary
+        }
+    return if (enabled) {
+        baseBg to baseFg
+    } else {
+        baseBg.copy(alpha = 0.38f) to baseFg.copy(alpha = 0.38f)
     }
 }

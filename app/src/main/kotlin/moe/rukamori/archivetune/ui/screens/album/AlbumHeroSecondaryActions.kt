@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.db.entities.AlbumWithSongs
+import moe.rukamori.archivetune.ui.component.LocalArtworkAccentColor
 import moe.rukamori.archivetune.ui.settings.SettingsAnimations
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
@@ -61,6 +62,7 @@ internal fun AlbumHeroShuffleButton(
     modifier: Modifier = Modifier,
 ) {
     val shuffleLabel = stringResource(R.string.shuffle)
+    val yumaColors = LocalYumaColors.current
     Box(
         modifier =
             modifier
@@ -71,7 +73,8 @@ internal fun AlbumHeroShuffleButton(
                 )
                 .yumaGlassCard(
                     shape = CircleShape,
-                    backgroundColor = LocalYumaColors.current.glassBackground,
+                    backgroundColor = yumaColors.artworkGlassBackground,
+                    borderColor = yumaColors.artworkGlassBorder,
                 )
                 .clip(CircleShape)
                 .semantics(mergeDescendants = true) {
@@ -97,6 +100,8 @@ internal fun AlbumHeroDownloadButton(
 ) {
     val isDownloaded = downloadState == HeaderDownloadState.Completed
     val downloadContentDescription = stringResource(R.string.download)
+    val yumaColors = LocalYumaColors.current
+    val artworkAccent = LocalArtworkAccentColor.current?.value
     Box(
         modifier =
             modifier
@@ -109,10 +114,11 @@ internal fun AlbumHeroDownloadButton(
                     shape = CircleShape,
                     backgroundColor =
                         if (isDownloaded) {
-                            MaterialTheme.colorScheme.primaryContainer
+                            artworkAccent?.copy(alpha = 0.24f) ?: MaterialTheme.colorScheme.primaryContainer
                         } else {
-                            LocalYumaColors.current.glassBackground
+                            yumaColors.artworkGlassBackground
                         },
+                    borderColor = yumaColors.artworkGlassBorder,
                 )
                 .clip(CircleShape)
                 .semantics(mergeDescendants = true) {
@@ -126,7 +132,7 @@ internal fun AlbumHeroDownloadButton(
                 Icon(
                     painter = painterResource(R.drawable.offline),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    tint = artworkAccent ?: MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
                 )
             }
@@ -153,6 +159,7 @@ internal fun AlbumHeroMenuButton(
     modifier: Modifier = Modifier,
 ) {
     val moreOptionsLabel = stringResource(R.string.more_options)
+    val yumaColors = LocalYumaColors.current
     Box(
         modifier =
             modifier
@@ -163,7 +170,8 @@ internal fun AlbumHeroMenuButton(
                 )
                 .yumaGlassCard(
                     shape = CircleShape,
-                    backgroundColor = LocalYumaColors.current.glassBackground,
+                    backgroundColor = yumaColors.artworkGlassBackground,
+                    borderColor = yumaColors.artworkGlassBorder,
                 )
                 .clip(CircleShape)
                 .semantics(mergeDescendants = true) {

@@ -41,6 +41,7 @@ import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.spotify.SpotifyMapper
 import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
 import moe.rukamori.archivetune.ui.component.YumaHeroHeaderContainer
+import moe.rukamori.archivetune.ui.component.rememberArtworkPlayButtonColors
 import moe.rukamori.archivetune.ui.settings.SettingsAnimations
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
@@ -109,6 +110,9 @@ internal fun SpotifyAlbumHeader(
 
         Spacer(modifier = Modifier.height(20.dp))
 
+        val (playBg, playFg) = rememberArtworkPlayButtonColors(enabled = tracksCount > 0)
+        val yumaColors = LocalYumaColors.current
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -125,12 +129,7 @@ internal fun SpotifyAlbumHeader(
                                 onClick = onPlayAll,
                             )
                             .background(
-                                color =
-                                    if (tracksCount > 0) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)
-                                    },
+                                color = playBg,
                                 shape = CircleShape,
                             )
                             .clip(CircleShape)
@@ -145,7 +144,7 @@ internal fun SpotifyAlbumHeader(
                         Icon(
                             painter = painterResource(R.drawable.play),
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
+                            tint = playFg,
                             modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -153,7 +152,7 @@ internal fun SpotifyAlbumHeader(
                             text = stringResource(R.string.play),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onPrimary,
+                            color = playFg,
                         )
                     }
                 }
@@ -169,7 +168,8 @@ internal fun SpotifyAlbumHeader(
                             )
                             .yumaGlassCard(
                                 shape = CircleShape,
-                                backgroundColor = LocalYumaColors.current.glassBackground,
+                                backgroundColor = yumaColors.artworkGlassBackground,
+                                borderColor = yumaColors.artworkGlassBorder,
                             )
                             .clip(CircleShape)
                             .semantics(mergeDescendants = true) {
