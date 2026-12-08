@@ -41,6 +41,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
 import moe.rukamori.archivetune.utils.getCleanChromeUserAgent
 import moe.rukamori.archivetune.utils.keepScrollGestures
 import java.util.UUID
@@ -148,7 +149,12 @@ internal fun SpotifyGoogleSignIn(
                 containerColor = Color.Transparent,
                 topBar = {
                     TopAppBar(
-                        title = { Text(stringResource(R.string.spotify_login_continue_google)) },
+                        title = {
+                            Text(
+                                text = stringResource(R.string.spotify_login_continue_google),
+                                fontFamily = LocalAccentFontFamily.current,
+                            )
+                        },
                         navigationIcon = {
                             IconButton(onClick = onClose) {
                                 Icon(

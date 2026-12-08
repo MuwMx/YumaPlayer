@@ -27,7 +27,6 @@ import moe.rukamori.archivetune.ui.component.PreferenceEntry
 import moe.rukamori.archivetune.ui.component.PreferenceGroup
 import moe.rukamori.archivetune.ui.component.PreferenceGroupScope
 import moe.rukamori.archivetune.ui.component.SwitchPreference
-import moe.rukamori.archivetune.ui.component.YumaConfirmButton
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.utils.formatFileSize
 
@@ -163,7 +162,7 @@ internal fun CanvasCacheSection(
     cacheBytes: Long,
     isBusy: Boolean,
     onLimitSelected: (Int) -> Unit,
-    onClearCache: suspend () -> Unit,
+    onClearClick: () -> Unit,
 ) {
     PreferenceGroup(title = stringResource(R.string.canvas_cache)) {
         item {
@@ -211,17 +210,11 @@ internal fun CanvasCacheSection(
         }
 
         item {
-            YumaConfirmButton(
-                idleLabel = stringResource(R.string.clear_canvas_cache),
-                confirmLabel = stringResource(R.string.confirm_delete),
-                cancelLabel = stringResource(R.string.cancel),
-                busyLabel = stringResource(R.string.confirm_clearing),
-                doneLabel = stringResource(R.string.confirm_cleared),
-                onConfirm = onClearCache,
-                enabled = !isBusy,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            PreferenceEntry(
+                title = { Text(stringResource(R.string.clear_canvas_cache)) },
+                icon = { Icon(painterResource(R.drawable.delete), null, modifier = Modifier.size(SettingsDimensions.RowIconSize)) },
+                onClick = onClearClick,
+                isEnabled = !isBusy,
             )
         }
     }

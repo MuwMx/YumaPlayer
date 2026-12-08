@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -33,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.AmbientCanvasPresetKey
+import moe.rukamori.archivetune.ui.component.ActionPromptDialog
 import moe.rukamori.archivetune.ui.component.ListPreference
 import moe.rukamori.archivetune.ui.component.PreferenceGroup
 import moe.rukamori.archivetune.ui.component.YumaCanvasPreset
@@ -93,6 +95,7 @@ internal fun CanvasSettingsScreen(
     onBackLongClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var showClearDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
 
@@ -156,9 +159,24 @@ internal fun CanvasSettingsScreen(
                     cacheBytes = state.cacheBytes,
                     isBusy = state.isBusy,
                     onLimitSelected = { onIntent(CanvasSettingsUiIntent.SetCacheLimit(it)) },
-                    onClearCache = { onIntent(CanvasSettingsUiIntent.ClearCache) },
+                    onClearClick = { showClearDialog = true },
                 )
             }
+        }
+
+        if (showClearDialog) {
+            ActionPromptDialog(
+                title = stringResource(R.string.clear_canvas_cache),
+                onDismiss = { showClearDialog = false },
+                onConfirm = {
+                    onIntent(CanvasSettingsUiIntent.ClearCache)
+                    showClearDialog = false
+                },
+                onCancel = { showClearDialog = false },
+                content = {
+                    Text(text = stringResource(R.string.clear_canvas_cache_dialog))
+                },
+            )
         }
     }
 }

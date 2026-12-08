@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -23,17 +24,52 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import moe.rukamori.archivetune.constants.SliderStyle
 import moe.rukamori.archivetune.constants.SliderStyleKey
-import moe.rukamori.archivetune.ui.component.YumaElasticSlider
+import moe.rukamori.archivetune.ui.theme.LocalDisableAnimations
 import moe.rukamori.archivetune.utils.rememberEnumPreference
+import kotlin.random.Random
+
+private const val StardustParticleCount = 32
+private const val StardustFrameDelayMs = 33L
+
+private class StardustDriftParticle(
+    var normX: Float,
+    var normY: Float,
+    val vx: Float,
+    val vy: Float,
+    val radiusScale: Float,
+    val alpha: Float,
+)
+
+private class StardustDrawCache {
+    var cachedWidth: Float = -1f
+    var cachedAccent: Color = Color.Unspecified
+    var activeBrush: Brush? = null
+    var cachedGlowRadius: Float = -1f
+    var glowBrush: Brush? = null
+    var cachedClipHeight: Float = -1f
+    var cachedClipWidth: Float = -1f
+    val capsulePath: Path = Path()
+}
+
+private fun wrapUnit(v: Float): Float = if (v < 0f) 1f else if (v > 1f) 0f else v
 
 @Composable
 internal fun PlayerProgressSlider(
@@ -52,40 +88,55 @@ internal fun PlayerProgressSlider(
     enabled: Boolean = true,
 ) {
     val sliderStyle by rememberEnumPreference(SliderStyleKey, defaultValue = SliderStyle.Standard)
-    if (sliderStyle == SliderStyle.Stardust) {
-        var stardustDragging by remember { mutableStateOf(false) }
-        YumaElasticSlider(
-            value = value,
-            onValueChange = { newValue ->
-                if (!stardustDragging) {
-                    stardustDragging = true
-                    onValueChangeStarted()
-                }
-                onValueChange(newValue)
-            },
-            modifier = modifier.fillMaxWidth(),
-            enabled = enabled,
-            valueRange = valueRange,
-            onValueChangeFinished = {
-                stardustDragging = false
-                onValueChangeFinished()
-            },
-            stardust = true,
-            activeTrackColor = accentColor,
-            inactiveTrackColor = Color.White.copy(alpha = 0.2f),
-        )
-        return
-    }
+    val isStardust = sliderStyle == SliderStyle.Stardust
+    val disableAnimations = LocalDisableAnimations.current
 
     var isPressed by remember { mutableStateOf(false) }
     var isDragged by remember { mutableStateOf(false) }
     val isInteracting = isPressed || isDragged
 
     val trackHeight by animateDpAsState(
-        targetValue = if (isInteracting) 7.dp else 4.dp,
+        targetValue = if (isStardust) {
+            if (isInteracting) 15.dp else 10.dp
+        } else {
+            if (isInteracting) 7.dp else 4.dp
+        },
         animationSpec = tween(durationMillis = 250),
         label = "PlayerProgressSliderTrackHeight",
     )
+
+    val particles = remember(isStardust) {
+        if (!isStardust) {
+            emptyList()
+        } else {
+            val rng = Random(42)
+            List(StardustParticleCount) {
+                StardustDriftParticle(
+                    normX = rng.nextFloat(),
+                    normY = rng.nextFloat(),
+                    vx = (rng.nextFloat() - 0.5f) * 0.25f,
+                    vy = (rng.nextFloat() - 0.5f) * 0.45f,
+                    radiusScale = 0.55f + rng.nextFloat() * 0.85f,
+                    alpha = 0.30f + rng.nextFloat() * 0.65f,
+                )
+            }
+        }
+    }
+    var particleFrame by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(isStardust, disableAnimations) {
+        if (!isStardust || disableAnimations) return@LaunchedEffect
+        while (isActive) {
+            delay(StardustFrameDelayMs)
+            for (i in particles.indices) {
+                val p = particles[i]
+                p.normX = wrapUnit(p.normX + p.vx * 0.033f)
+                p.normY = wrapUnit(p.normY + p.vy * 0.033f)
+            }
+            particleFrame++
+        }
+    }
+    val stardustCache = remember { StardustDrawCache() }
+    val stardustGlowColors = remember { listOf(Color.White.copy(alpha = 0.28f), Color.Transparent) }
 
     val targetMarkerStart = if (markerMs != null && durationMs > 0L && maxRange > 0f) {
         (markerMs / maxRange).coerceIn(0f, 1f)
@@ -199,11 +250,102 @@ internal fun PlayerProgressSlider(
 
         val fraction = progressFractionProvider()
         val fillWidth = size.width * fraction
-        drawRoundRect(
-            color = if (isInteracting) accentColor else Color.White,
-            topLeft = Offset(0f, top),
-            size = Size(fillWidth, trackHeightPx),
-            cornerRadius = CornerRadius(trackHeightPx / 2f, trackHeightPx / 2f),
-        )
+        val cornerRadius = CornerRadius(trackHeightPx / 2f, trackHeightPx / 2f)
+
+        if (isStardust) {
+            @Suppress("UNUSED_EXPRESSION")
+            particleFrame
+
+            val activeWidth = size.width.coerceAtLeast(1f)
+            val activeBrush =
+                if (stardustCache.activeBrush != null &&
+                    stardustCache.cachedWidth == activeWidth &&
+                    stardustCache.cachedAccent == accentColor
+                ) {
+                    stardustCache.activeBrush!!
+                } else {
+                    Brush.horizontalGradient(
+                        colorStops = arrayOf(
+                            0f to lerp(Color.Black, accentColor, 0.45f),
+                            0.60f to accentColor,
+                            1f to lerp(accentColor, Color.White, 0.28f),
+                        ),
+                        startX = 0f,
+                        endX = activeWidth,
+                    ).also {
+                        stardustCache.cachedWidth = activeWidth
+                        stardustCache.cachedAccent = accentColor
+                        stardustCache.activeBrush = it
+                    }
+                }
+
+            val glowRadius = trackHeightPx * 0.65f
+            val glowBrush =
+                if (stardustCache.glowBrush != null && stardustCache.cachedGlowRadius == glowRadius) {
+                    stardustCache.glowBrush!!
+                } else {
+                    Brush.radialGradient(
+                        colors = stardustGlowColors,
+                        center = Offset.Zero,
+                        radius = glowRadius,
+                    ).also {
+                        stardustCache.cachedGlowRadius = glowRadius
+                        stardustCache.glowBrush = it
+                    }
+                }
+
+            if (stardustCache.cachedClipHeight != trackHeightPx || stardustCache.cachedClipWidth != size.width) {
+                stardustCache.cachedClipHeight = trackHeightPx
+                stardustCache.cachedClipWidth = size.width
+                stardustCache.capsulePath.reset()
+                stardustCache.capsulePath.addRoundRect(
+                    RoundRect(0f, top, size.width, top + trackHeightPx, cornerRadius),
+                )
+            }
+
+            clipPath(stardustCache.capsulePath) {
+                if (fillWidth > 0.5f) {
+                    drawRoundRect(
+                        brush = activeBrush,
+                        topLeft = Offset(0f, top),
+                        size = Size(fillWidth, trackHeightPx),
+                        cornerRadius = cornerRadius,
+                    )
+                    val baseParticleRadius = 1.4.dp.toPx()
+                    clipRect(left = 0f, top = top, right = fillWidth, bottom = top + trackHeightPx) {
+                        for (i in particles.indices) {
+                            val p = particles[i]
+                            drawCircle(
+                                color = Color.White,
+                                radius = baseParticleRadius * p.radiusScale,
+                                center = Offset(p.normX * fillWidth, top + p.normY * trackHeightPx),
+                                alpha = p.alpha,
+                            )
+                        }
+                    }
+                    val tipX = fillWidth.coerceIn(0f, size.width)
+                    val centerY = size.height / 2f
+                    translate(left = tipX, top = centerY) {
+                        drawCircle(
+                            brush = glowBrush,
+                            radius = glowRadius,
+                            center = Offset.Zero,
+                        )
+                        drawCircle(
+                            color = Color.White,
+                            radius = trackHeightPx * 0.28f,
+                            center = Offset.Zero,
+                        )
+                    }
+                }
+            }
+        } else {
+            drawRoundRect(
+                color = if (isInteracting) accentColor else Color.White,
+                topLeft = Offset(0f, top),
+                size = Size(fillWidth, trackHeightPx),
+                cornerRadius = cornerRadius,
+            )
+        }
     }
 }

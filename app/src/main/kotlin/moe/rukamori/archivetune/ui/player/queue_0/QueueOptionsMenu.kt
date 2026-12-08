@@ -32,7 +32,7 @@ import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
 import moe.rukamori.archivetune.ui.player.player_0.sett.SettingsMenuRow
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
+import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.ui.theme.darkYumaColorScheme
 
@@ -46,7 +46,7 @@ fun QueueOptionsMenu(
     modifier: Modifier = Modifier,
 ) {
     val haptics = rememberYumaHaptics()
-    val font = LocalArchiveTuneFontFamily.current
+    val font = LocalAccentFontFamily.current
 
     YumaPopupSheet(
         visible = isVisible,

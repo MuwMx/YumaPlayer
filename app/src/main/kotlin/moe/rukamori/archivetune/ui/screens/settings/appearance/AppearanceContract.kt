@@ -11,6 +11,7 @@ import moe.rukamori.archivetune.constants.AppFontPreference
 import moe.rukamori.archivetune.constants.LibraryFilter
 import moe.rukamori.archivetune.constants.QuickPicksDisplayMode
 import moe.rukamori.archivetune.constants.ScreenOrientation
+import moe.rukamori.archivetune.constants.SliderStyle
 import moe.rukamori.archivetune.constants.SplashShapePreference
 
 internal object AppearanceContract {
@@ -52,6 +53,7 @@ data class AppearanceSettingsUiState(
     val customFontUri: String = "",
     val customFontName: String = "",
     val dotMatrixAccents: Boolean = false,
+    val sliderStyle: SliderStyle = SliderStyle.Standard,
     val quickPicksDisplayMode: QuickPicksDisplayMode = QuickPicksDisplayMode.HERO,
     val defaultOpenTab: NavigationTab = NavigationTab.HOME,
     val defaultChip: LibraryFilter = LibraryFilter.LIBRARY,
@@ -80,6 +82,7 @@ data class AppearanceSettingsUiActions(
     val onFontPreferenceChange: (AppFontPreference) -> Unit = {},
     val onPickCustomFont: () -> Unit = {},
     val onDotMatrixAccentsChange: (Boolean) -> Unit = {},
+    val onSliderStyleChange: (SliderStyle) -> Unit = {},
     val onQuickPicksDisplayModeChange: (QuickPicksDisplayMode) -> Unit = {},
     val onDefaultOpenTabChange: (NavigationTab) -> Unit = {},
     val onDefaultChipChange: (LibraryFilter) -> Unit = {},

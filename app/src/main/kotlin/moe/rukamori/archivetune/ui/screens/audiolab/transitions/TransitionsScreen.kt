@@ -39,10 +39,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -87,6 +84,8 @@ import moe.rukamori.archivetune.constants.TransitionModeKey
 import moe.rukamori.archivetune.playback.crossmix.CrossmixStyle
 import moe.rukamori.archivetune.playback.crossmix.StyleUse
 import moe.rukamori.archivetune.ui.component.MarqueeText
+import moe.rukamori.archivetune.ui.component.YumaElasticSlider
+import moe.rukamori.archivetune.ui.component.YumaGooSwitch
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.ui.screens.audiolab.ListenToAudioTap
 import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
@@ -358,11 +357,10 @@ private fun FadeOptions(
     }
 
     Spacer(Modifier.height(4.dp))
-    Slider(
+    YumaElasticSlider(
         value = durationSeconds,
         onValueChange = { onDurationChange(it.roundToInt().toFloat()) },
         valueRange = MinDurationSeconds..MaxDurationSeconds,
-        steps = (MaxDurationSeconds - MinDurationSeconds).toInt() - 1,
         modifier = Modifier.fillMaxWidth(),
     )
 
@@ -814,29 +812,8 @@ private fun YumaSwitch(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    Switch(
+    YumaGooSwitch(
         checked = checked,
         onCheckedChange = onCheckedChange,
-        thumbContent = {
-            AnimatedContent(
-                targetState = checked,
-                transitionSpec = { fadeIn(tween(100)) togetherWith fadeOut(tween(100)) },
-                label = "transitionsSwitchThumb",
-            ) { isChecked ->
-                Icon(
-                    painter = painterResource(if (isChecked) R.drawable.check else R.drawable.close),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                )
-            }
-        },
-        colors = SwitchDefaults.colors(
-            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-            checkedTrackColor = MaterialTheme.colorScheme.primary,
-            checkedIconColor = MaterialTheme.colorScheme.primary,
-            uncheckedThumbColor = MaterialTheme.colorScheme.onSurface,
-            uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-            uncheckedIconColor = MaterialTheme.colorScheme.surfaceVariant,
-        ),
     )
 }

@@ -17,8 +17,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.AppFontPreference
+import moe.rukamori.archivetune.constants.SliderStyle
 import moe.rukamori.archivetune.constants.SplashShapePreference
 import moe.rukamori.archivetune.ui.component.EnumListPreference
+import moe.rukamori.archivetune.ui.component.ListPreference
 import moe.rukamori.archivetune.ui.component.PreferenceEntry
 import moe.rukamori.archivetune.ui.component.PreferenceGroup
 import moe.rukamori.archivetune.ui.component.SwitchPreference
@@ -53,6 +55,8 @@ fun AppearanceThemeSection(
         onPickCustomFont = actions.onPickCustomFont,
         dotMatrixAccents = state.dotMatrixAccents,
         onDotMatrixAccentsChange = actions.onDotMatrixAccentsChange,
+        sliderStyle = state.sliderStyle,
+        onSliderStyleChange = actions.onSliderStyleChange,
         modifier = modifier,
     )
 }
@@ -82,6 +86,8 @@ fun AppearanceThemeSection(
     onPickCustomFont: () -> Unit,
     dotMatrixAccents: Boolean,
     onDotMatrixAccentsChange: (Boolean) -> Unit,
+    sliderStyle: SliderStyle,
+    onSliderStyleChange: (SliderStyle) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     PreferenceGroup(
@@ -221,6 +227,22 @@ fun AppearanceThemeSection(
                 icon = { Icon(painterResource(R.drawable.text_fields), null, modifier = Modifier.size(24.dp)) },
                 checked = dotMatrixAccents,
                 onCheckedChange = onDotMatrixAccentsChange,
+            )
+        }
+
+        item {
+            ListPreference(
+                title = { Text(stringResource(R.string.player_slider_style)) },
+                icon = { Icon(painterResource(R.drawable.tune), null, modifier = Modifier.size(24.dp)) },
+                selectedValue = sliderStyle,
+                values = listOf(SliderStyle.Standard, SliderStyle.Stardust),
+                valueText = {
+                    when (it) {
+                        SliderStyle.Stardust -> stringResource(R.string.slider_style_stardust)
+                        else -> stringResource(R.string.slider_style_standard)
+                    }
+                },
+                onValueSelected = onSliderStyleChange,
             )
         }
     }

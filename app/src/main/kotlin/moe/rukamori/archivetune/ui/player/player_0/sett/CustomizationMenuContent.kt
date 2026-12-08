@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.sp
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.ShowInlineLyricsKey
 import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
+import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.state.PlayerUiState
 import moe.rukamori.archivetune.utils.rememberPreference
@@ -37,7 +37,7 @@ fun CustomizationMenuContent(
             color = Color.White,
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
-            fontFamily = LocalArchiveTuneFontFamily.current,
+            fontFamily = LocalAccentFontFamily.current,
             modifier = Modifier.padding(start = 4.dp, bottom = 16.dp)
         )
 

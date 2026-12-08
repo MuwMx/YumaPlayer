@@ -75,6 +75,7 @@ fun SettingsSwitchRow(
             YumaGooSwitch(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
+                checkedTrackColor = vibrantColor,
             )
         }
     }

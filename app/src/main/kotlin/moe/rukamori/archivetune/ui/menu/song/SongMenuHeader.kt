@@ -6,8 +6,15 @@
 
 package moe.rukamori.archivetune.ui.menu.song
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.widget.Toast
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,9 +24,15 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -35,7 +48,9 @@ import moe.rukamori.archivetune.playback.queues.YouTubeQueue
 import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
 import moe.rukamori.archivetune.ui.component.NewAction
 import moe.rukamori.archivetune.ui.component.NewActionGrid
+import moe.rukamori.archivetune.ui.component.YumaMorphMenu
 import moe.rukamori.archivetune.ui.component.YumaTrackRow
+import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.utils.LikeSourceResolver
 import moe.rukamori.archivetune.utils.shareLocalAudio
 
@@ -94,6 +109,7 @@ internal fun SongMenuActionGrid(
     val addToPlaylistText = stringResource(R.string.add_to_playlist)
     val shareText = stringResource(R.string.share)
     val editText = stringResource(R.string.edit)
+    var showShareMorph by remember { mutableStateOf(false) }
 
     val primaryActions =
         remember(
@@ -179,27 +195,99 @@ internal fun SongMenuActionGrid(
                 add(
                     NewAction(
                         icon = {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_share),
-                                contentDescription = null,
-                                modifier = Modifier.size(28.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            Box {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_share),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(28.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                YumaMorphMenu(
+                                    expanded = showShareMorph,
+                                    onDismissRequest = { showShareMorph = false },
+                                    title = shareText,
+                                ) {
+                                    val yumaColors = LocalYumaColors.current
+                                    if (!isLocalSong) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clip(RoundedCornerShape(12.dp))
+                                                .clickable {
+                                                    val clipboard =
+                                                        context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                                    val clip =
+                                                        ClipData.newPlainText(
+                                                            context.getString(R.string.copy_link),
+                                                            "https://music.youtube.com/watch?v=${song.id}",
+                                                        )
+                                                    clipboard.setPrimaryClip(clip)
+                                                    Toast.makeText(context, R.string.link_copied, Toast.LENGTH_SHORT).show()
+                                                    showShareMorph = false
+                                                    onDismiss()
+                                                }
+                                                .padding(horizontal = 8.dp, vertical = 10.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                        ) {
+                                            Icon(
+                                                painter = painterResource(R.drawable.link),
+                                                contentDescription = null,
+                                                tint = yumaColors.textPrimary,
+                                                modifier = Modifier.size(20.dp),
+                                            )
+                                            Text(
+                                                text = stringResource(R.string.copy_link),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = yumaColors.textPrimary,
+                                            )
+                                        }
+                                    }
+
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .clickable {
+                                                showShareMorph = false
+                                                onDismiss()
+                                                if (isLocalSong) {
+                                                    shareLocalAudio(context, song.id, song.format?.mimeType)
+                                                } else {
+                                                    val intent =
+                                                        Intent().apply {
+                                                            action = Intent.ACTION_SEND
+                                                            type = "text/plain"
+                                                            putExtra(
+                                                                Intent.EXTRA_TEXT,
+                                                                "https://music.youtube.com/watch?v=${song.id}",
+                                                            )
+                                                        }
+                                                    context.startActivity(Intent.createChooser(intent, null))
+                                                }
+                                            }
+                                            .padding(horizontal = 8.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_share),
+                                            contentDescription = null,
+                                            tint = yumaColors.textPrimary,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.share_other),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = yumaColors.textPrimary,
+                                        )
+                                    }
+                                }
+                            }
                         },
                         text = shareText,
                         onClick = {
-                            onDismiss()
-                            if (isLocalSong) {
-                                shareLocalAudio(context, song.id, song.format?.mimeType)
-                            } else {
-                                val intent =
-                                    Intent().apply {
-                                        action = Intent.ACTION_SEND
-                                        type = "text/plain"
-                                        putExtra(Intent.EXTRA_TEXT, "https://music.youtube.com/watch?v=${song.id}")
-                                    }
-                                context.startActivity(Intent.createChooser(intent, null))
-                            }
+                            showShareMorph = true
                         },
                     ),
                 )

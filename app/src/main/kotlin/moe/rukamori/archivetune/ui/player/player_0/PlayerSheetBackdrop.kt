@@ -101,14 +101,22 @@ internal fun Modifier.playerSheetBackdrop(
         Modifier.background(backgroundBrush)
     }
 
-    if (hazeState != null && !pureBlack && effectiveBlurNavBar && !disableBlur) {
+    if (hazeState != null && effectiveBlurNavBar && !disableBlur) {
         val currentProvider by rememberUpdatedState(expansionFractionProvider)
         val isBlurEnabled by remember {
             derivedStateOf { currentProvider() < 0.99f }
         }
-        val dynamicStyle = remember(hazeStyle, isBlurEnabled) {
+        val dynamicStyle = remember(hazeStyle, isBlurEnabled, pureBlack) {
             hazeStyle.then {
                 blurEnabled(isBlurEnabled)
+                if (pureBlack) {
+                    val pureBlackTint = HazeColorEffect.tint(
+                        Color.Black.copy(alpha = SettingsDimensions.HazePureBlackTintAlpha),
+                    )
+                    backgroundColor(Color.Black)
+                    colorEffects(listOf(pureBlackTint))
+                    fallbackColorEffect(pureBlackTint)
+                }
             }
         }
         if (isBlurEnabled) {

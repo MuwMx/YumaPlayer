@@ -58,6 +58,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.ui.component.IconButton
+import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
 import moe.rukamori.archivetune.utils.potoken.BotGuardTokenGenerator
 import moe.rukamori.archivetune.utils.resetAuthWebViewSession
 
@@ -379,7 +380,12 @@ class PoTokenExtractionActivity : ComponentActivity() {
             }
 
             TopAppBar(
-                title = { Text(stringResource(R.string.extracting_from_url)) },
+                title = {
+                    Text(
+                        text = stringResource(R.string.extracting_from_url),
+                        fontFamily = LocalAccentFontFamily.current,
+                    )
+                },
                 navigationIcon = {
                     IconButton(
                         onClick = { closeCanceled() },

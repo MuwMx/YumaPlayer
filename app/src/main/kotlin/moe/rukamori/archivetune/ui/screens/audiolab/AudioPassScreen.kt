@@ -47,9 +47,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -94,6 +91,8 @@ import moe.rukamori.archivetune.playback.audio.UsbDacDetails
 import moe.rukamori.archivetune.playback.audio.UsbDacReader
 import moe.rukamori.archivetune.playback.audio.pass.AudioPass
 import moe.rukamori.archivetune.playback.audio.pass.PassBlocker
+import moe.rukamori.archivetune.ui.component.YumaElasticSlider
+import moe.rukamori.archivetune.ui.component.YumaGooSwitch
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
@@ -692,34 +691,9 @@ private fun YumaSwitch(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    Switch(
+    YumaGooSwitch(
         checked = checked,
         onCheckedChange = onCheckedChange,
-        thumbContent = {
-            AnimatedContent(
-                targetState = checked,
-                transitionSpec = {
-                    fadeIn(tween(100)) togetherWith fadeOut(tween(100))
-                },
-                label = "audioPassSwitchThumb",
-            ) { isChecked ->
-                Icon(
-                    painter = painterResource(
-                        id = if (isChecked) R.drawable.check else R.drawable.close,
-                    ),
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                )
-            }
-        },
-        colors = SwitchDefaults.colors(
-            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-            checkedTrackColor = MaterialTheme.colorScheme.primary,
-            checkedIconColor = MaterialTheme.colorScheme.primary,
-            uncheckedThumbColor = MaterialTheme.colorScheme.onSurface,
-            uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-            uncheckedIconColor = MaterialTheme.colorScheme.surfaceVariant,
-        ),
     )
 }
 
@@ -1217,7 +1191,7 @@ private fun DirectUsbCard(
                                 color = MaterialTheme.colorScheme.primary,
                             )
                         }
-                        Slider(
+                        YumaElasticSlider(
                             value = AudioPass.levelOf(volume),
                             onValueChange = { level -> onVolume(AudioPass.dbAt(volume, level)) },
                             valueRange = 0f..1f,

@@ -35,11 +35,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import dev.chrisbanes.haze.HazeState
 import moe.rukamori.archivetune.LocalAnimationsDisabled
@@ -48,6 +50,7 @@ import moe.rukamori.archivetune.constants.AppBarHeight
 import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffoldInternal
 import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
 
 @Composable
 fun SettingsScreenBackground(
@@ -130,7 +133,13 @@ fun YumaSettingsScaffold(
 
     SettingsScreenBackground(modifier = modifier) {
         YumaCollapsingScaffoldInternal(
-            titleContent = title,
+            titleContent = {
+                ProvideTextStyle(
+                    value = TextStyle(fontFamily = LocalAccentFontFamily.current),
+                ) {
+                    title()
+                }
+            },
             modifier = if (scrollBehavior != null) {
                 Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
             } else {

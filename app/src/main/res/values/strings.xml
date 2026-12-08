@@ -250,6 +250,7 @@
     <string name="more">more</string>
     <string name="refetch">Refetch</string>
     <string name="share">Share</string>
+    <string name="share_other">Other</string>
     <string name="delete">Delete</string>
     <string name="hide_playlist">Hide playlist</string>
     <string name="unhide_playlist">Unhide playlist</string>

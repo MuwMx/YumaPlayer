@@ -29,7 +29,7 @@ import moe.rukamori.archivetune.ui.player.player_0.sett.SettingsMenuRow
 import moe.rukamori.archivetune.ui.player.player_0.sett.SettingsSwitchRow
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
+import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
 import moe.rukamori.archivetune.utils.rememberPreference
 
 @Composable
@@ -39,7 +39,7 @@ internal fun LyricsMenuMain(
     @Suppress("UNUSED_PARAMETER") onDismiss: () -> Unit,
     onNavigateTo: (LyricsMenuScreen) -> Unit
 ) {
-    val font = LocalArchiveTuneFontFamily.current
+    val font = LocalAccentFontFamily.current
     val count = 7
     val (showPlayerControls, setShowPlayerControls) = rememberPreference(ShowLyricsPlayerControlsKey, true)
     val (showRomanization, setShowRomanization) = rememberPreference(ShowLyricsRomanizationKey, true)

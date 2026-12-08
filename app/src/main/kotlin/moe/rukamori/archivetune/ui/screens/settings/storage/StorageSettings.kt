@@ -98,7 +98,6 @@ import moe.rukamori.archivetune.ui.component.ListPreference
 import moe.rukamori.archivetune.ui.component.PreferenceEntry
 import moe.rukamori.archivetune.ui.component.PreferenceGroup
 import moe.rukamori.archivetune.ui.component.SwitchPreference
-import moe.rukamori.archivetune.ui.component.YumaConfirmButton
 import moe.rukamori.archivetune.ui.player.CanvasArtworkPlaybackCache
 import moe.rukamori.archivetune.ui.utils.backToMain
 import moe.rukamori.archivetune.ui.utils.formatFileSize
@@ -204,6 +203,7 @@ fun StorageSettings(
         )
     var clearCacheDialog by remember { mutableStateOf(false) }
     var clearDownloads by remember { mutableStateOf(false) }
+    var clearImageCacheDialog by remember { mutableStateOf(false) }
     var clearCanvasCacheDialog by remember { mutableStateOf(false) }
     var imageCacheSize by remember { mutableLongStateOf(0L) }
     var playerCacheSize by remember { mutableLongStateOf(0L) }
@@ -475,19 +475,26 @@ fun StorageSettings(
                     CacheUsagePreference(progress = imageCacheProgress)
                 }
                 item {
-                    YumaConfirmButton(
-                        idleLabel = stringResource(R.string.clear_image_cache),
-                        confirmLabel = stringResource(R.string.confirm_delete),
-                        cancelLabel = stringResource(R.string.cancel),
-                        busyLabel = stringResource(R.string.confirm_clearing),
-                        doneLabel = stringResource(R.string.confirm_cleared),
-                        onConfirm = { viewModel.clearImageCache() },
-                        enabled = !isCacheClearInProgress,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                    PreferenceEntry(
+                        title = { Text(stringResource(R.string.clear_image_cache)) },
+                        onClick = { clearImageCacheDialog = true },
                     )
                 }
+            }
+
+            if (clearImageCacheDialog) {
+                ActionPromptDialog(
+                    title = stringResource(R.string.clear_image_cache),
+                    onDismiss = { clearImageCacheDialog = false },
+                    onConfirm = {
+                        viewModel.clearImageCache()
+                        clearImageCacheDialog = false
+                    },
+                    onCancel = { clearImageCacheDialog = false },
+                    content = {
+                        Text(text = stringResource(R.string.clear_image_cache_dialog))
+                    },
+                )
             }
 
             PreferenceGroup(title = stringResource(R.string.canvas_cache)) {
@@ -601,9 +608,7 @@ private fun StorageFolderSection(
                 }
             }
 
-            StorageSettingsScreenState.Empty -> {
-                Unit
-            }
+            StorageSettingsScreenState.Empty -> Unit
 
             is StorageSettingsScreenState.Error -> {
                 item {

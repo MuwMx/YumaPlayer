@@ -44,6 +44,7 @@ import moe.rukamori.archivetune.ui.component.LikeSlot
 import moe.rukamori.archivetune.ui.component.likeButtonTarget
 import moe.rukamori.archivetune.ui.component.MarqueeText
 import moe.rukamori.archivetune.ui.state.PlayerUiState
+import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
 import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
 import moe.rukamori.archivetune.ui.theme.SoftTextShadow
 
@@ -114,7 +115,7 @@ fun PlayerMetadata(
                         color = Color.White,
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = LocalArchiveTuneFontFamily.current,
+                        fontFamily = LocalAccentFontFamily.current,
                         shadow = SoftTextShadow
                     ),
                     maxLines = 1,

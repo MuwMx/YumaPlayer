@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -31,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
@@ -114,7 +116,14 @@ internal fun StageRoomSettingsPanel(
         item {
             PreferenceEntry(
                 title = { Text(stringResource(R.string.stage_room_size)) },
-                trailingContent = { Text("${(stage.roomSize * 100).toInt()}%", style = MaterialTheme.typography.labelLarge) },
+                trailingContent = {
+                    Text(
+                        text = "${(stage.roomSize * 100).toInt()}%",
+                        style = MaterialTheme.typography.labelLarge,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.widthIn(min = 56.dp),
+                    )
+                },
                 content = {
                     YumaElasticSlider(
                         value = stage.roomSize,
@@ -127,7 +136,14 @@ internal fun StageRoomSettingsPanel(
         item {
             PreferenceEntry(
                 title = { Text(stringResource(R.string.stage_room_amount)) },
-                trailingContent = { Text("${(stage.roomAmount * 100).toInt()}%", style = MaterialTheme.typography.labelLarge) },
+                trailingContent = {
+                    Text(
+                        text = "${(stage.roomAmount * 100).toInt()}%",
+                        style = MaterialTheme.typography.labelLarge,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.widthIn(min = 56.dp),
+                    )
+                },
                 content = {
                     YumaElasticSlider(
                         value = stage.roomAmount,
@@ -141,7 +157,12 @@ internal fun StageRoomSettingsPanel(
             PreferenceEntry(
                 title = { Text(stringResource(R.string.stage_master_level)) },
                 trailingContent = {
-                    Text(String.format(Locale.US, "%+.1f dB", stage.levelDb), style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        text = String.format(Locale.US, "%+.1f dB", stage.levelDb),
+                        style = MaterialTheme.typography.labelLarge,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.widthIn(min = 56.dp),
+                    )
                 },
                 content = {
                     YumaElasticSlider(
@@ -201,7 +222,10 @@ internal fun StageAxisSlider(
             text = valueText,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(0.18f),
+            textAlign = TextAlign.End,
+            modifier = Modifier
+                .weight(0.18f)
+                .widthIn(min = 56.dp),
             maxLines = 1,
         )
     }

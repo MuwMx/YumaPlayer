@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
 import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -65,7 +66,7 @@ internal fun ExpressivePageHeader(
         Text(
             text = stringResource(titleResId),
             style = MaterialTheme.typography.headlineMedium,
-            fontFamily = LocalArchiveTuneFontFamily.current,
+            fontFamily = LocalAccentFontFamily.current,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,

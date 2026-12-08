@@ -39,6 +39,8 @@ import moe.rukamori.archivetune.constants.ScreenOrientation
 import moe.rukamori.archivetune.constants.ScreenOrientationKey
 import moe.rukamori.archivetune.constants.ShowHomeCategoryChipsKey
 import moe.rukamori.archivetune.constants.ShowTagsInLibraryKey
+import moe.rukamori.archivetune.constants.SliderStyle
+import moe.rukamori.archivetune.constants.SliderStyleKey
 import moe.rukamori.archivetune.constants.SplashOverlayEnabledKey
 import moe.rukamori.archivetune.constants.SplashShapePreference
 import moe.rukamori.archivetune.constants.SplashShapePreferenceKey
@@ -88,6 +90,11 @@ fun AppearanceSettings(navController: NavController) {
     val (customFontUri, onCustomFontUriChange) = rememberPreference(CustomFontUriKey, defaultValue = "")
     val (customFontName, onCustomFontNameChange) = rememberPreference(CustomFontNameKey, defaultValue = "")
     val (dotMatrixAccents, onDotMatrixAccentsChange) = rememberPreference(DotMatrixAccentsKey, defaultValue = false)
+    val (sliderStyle, onSliderStyleChange) =
+        rememberEnumPreference(
+            SliderStyleKey,
+            defaultValue = SliderStyle.Standard,
+        )
     val (defaultOpenTab, onDefaultOpenTabChange) =
         rememberEnumPreference(
             DefaultOpenTabKey,
@@ -184,6 +191,7 @@ fun AppearanceSettings(navController: NavController) {
             customFontUri = customFontUri,
             customFontName = customFontName,
             dotMatrixAccents = dotMatrixAccents,
+            sliderStyle = sliderStyle,
             quickPicksDisplayMode = quickPicksDisplayMode,
             defaultOpenTab = defaultOpenTab,
             defaultChip = defaultChip,
@@ -211,6 +219,7 @@ fun AppearanceSettings(navController: NavController) {
                 onFontPreferenceChange = onFontPreferenceChange,
                 onPickCustomFont = pickCustomFont,
                 onDotMatrixAccentsChange = onDotMatrixAccentsChange,
+                onSliderStyleChange = onSliderStyleChange,
                 onQuickPicksDisplayModeChange = onQuickPicksDisplayModeChange,
                 onDefaultOpenTabChange = onDefaultOpenTabChange,
                 onDefaultChipChange = onDefaultChipChange,
