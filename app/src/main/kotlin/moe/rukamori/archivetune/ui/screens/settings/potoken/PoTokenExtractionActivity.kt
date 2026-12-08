@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -58,6 +57,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.ui.component.IconButton
+import moe.rukamori.archivetune.ui.component.YumaAlertDialog
 import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
 import moe.rukamori.archivetune.utils.potoken.BotGuardTokenGenerator
 import moe.rukamori.archivetune.utils.resetAuthWebViewSession
@@ -335,7 +335,7 @@ class PoTokenExtractionActivity : ComponentActivity() {
             )
 
             if (showAccountDialog) {
-                AlertDialog(
+                YumaAlertDialog(
                     onDismissRequest = { closeCanceled() },
                     title = {
                         Text(stringResource(R.string.po_token_account_notice_title))

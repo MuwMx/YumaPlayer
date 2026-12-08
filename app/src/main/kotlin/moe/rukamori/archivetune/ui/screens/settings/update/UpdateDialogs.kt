@@ -9,7 +9,6 @@ package moe.rukamori.archivetune.ui.screens.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,13 +18,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.component.YumaAlertDialog
 
 @Composable
 internal fun EnableUpdateNotificationConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    YumaAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.enable_update_notification)) },
         text = {
@@ -98,7 +98,7 @@ internal fun NightlyChannelConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    YumaAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.channel_nightly)) },
         text = {
@@ -171,7 +171,7 @@ internal fun DailyNightlyChannelConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    YumaAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.channel_daily_nightly)) },
         text = {

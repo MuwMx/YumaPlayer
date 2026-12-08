@@ -40,7 +40,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
@@ -56,6 +55,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import moe.rukamori.archivetune.ui.component.YumaAlertDialog
 import moe.rukamori.archivetune.ui.component.YumaPopupSheet
 import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
 import androidx.compose.runtime.Composable
@@ -230,7 +230,7 @@ fun PoTokenScreen(
         }
 
     if (showCookieBypassDialog) {
-        AlertDialog(
+        YumaAlertDialog(
             onDismissRequest = { showCookieBypassDialog = false },
             title = { Text(stringResource(R.string.use_visitor_data)) },
             text = { Text(stringResource(R.string.cookies_must_be_disabled)) },

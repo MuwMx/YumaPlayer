@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import moe.rukamori.archivetune.ui.component.YumaAlertDialog
 import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
 import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
 import moe.rukamori.archivetune.ui.component.YumaDropdownMenuItem
@@ -668,7 +669,7 @@ fun DiscordSettings(navController: NavController) {
         }
 
         if (showLogoutConfirm) {
-            AlertDialog(
+            YumaAlertDialog(
                 onDismissRequest = { showLogoutConfirm = false },
                 title = { Text(stringResource(R.string.logout_confirm_title)) },
                 text = { Text(stringResource(R.string.logout_confirm_message)) },
@@ -922,7 +923,7 @@ fun EditablePreference(
     )
     if (showDialog) {
         var text by remember { mutableStateOf(value) }
-        AlertDialog(
+        YumaAlertDialog(
             onDismissRequest = { showDialog = false },
             confirmButton = {
                 TextButton(onClick = {

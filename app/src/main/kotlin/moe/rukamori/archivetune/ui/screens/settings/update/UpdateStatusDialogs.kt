@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -41,11 +40,12 @@ import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.BuildConfig
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.UpdateChannel
+import moe.rukamori.archivetune.ui.component.YumaAlertDialog
 import kotlin.math.roundToInt
 
 @Composable
 internal fun UpdateCheckingDialog() {
-    AlertDialog(
+    YumaAlertDialog(
         onDismissRequest = {},
         icon = {
             LoadingIndicator(
@@ -95,7 +95,7 @@ internal fun UpdateDownloadDialog(
             }
         }
 
-    AlertDialog(
+    YumaAlertDialog(
         onDismissRequest = {},
         title = {
             Text(
@@ -151,7 +151,7 @@ internal fun UpdateUpToDateDialog(
     version: String?,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    YumaAlertDialog(
         onDismissRequest = onDismiss,
         icon = {
             Surface(
@@ -204,7 +204,7 @@ internal fun UpdateErrorDialog(
     errorMessage: String?,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    YumaAlertDialog(
         onDismissRequest = onDismiss,
         icon = {
             Icon(

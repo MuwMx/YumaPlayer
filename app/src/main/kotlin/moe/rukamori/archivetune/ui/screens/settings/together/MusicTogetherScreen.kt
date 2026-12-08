@@ -43,7 +43,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -88,6 +87,7 @@ import androidx.navigation.NavController
 import androidx.window.core.layout.WindowSizeClass
 import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
+import moe.rukamori.archivetune.ui.component.YumaAlertDialog
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.ui.component.LocalPreferenceGroupPosition
@@ -1402,10 +1402,8 @@ private fun WelcomeDialog(
     onGotIt: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    YumaAlertDialog(
         onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
-        containerColor = MaterialTheme.colorScheme.surface,
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -1531,10 +1529,8 @@ private fun OnlineServersDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    YumaAlertDialog(
         onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
-        containerColor = MaterialTheme.colorScheme.surface,
         title = { Text(text = stringResource(R.string.together_online_servers)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(MusicTogetherSpacing.xs)) {
@@ -1589,10 +1585,8 @@ private fun ConfirmParticipantDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    YumaAlertDialog(
         onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
-        containerColor = MaterialTheme.colorScheme.surface,
         title = { Text(text = stringResource(titleResId)) },
         text = {
             Text(
