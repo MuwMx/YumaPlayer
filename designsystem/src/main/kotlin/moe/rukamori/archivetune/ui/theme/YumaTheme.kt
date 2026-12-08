@@ -79,13 +79,14 @@ val LocalYumaColors = staticCompositionLocalOf<YumaColorScheme> {
 @Composable
 fun YumaTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    pureBlack: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
 
-    val yumaColors = remember(darkTheme, colorScheme) {
+    val yumaColors = remember(darkTheme, pureBlack, colorScheme) {
         if (darkTheme) {
-            darkYumaColorScheme(colorScheme)
+            darkYumaColorScheme(colorScheme, pureBlack = pureBlack)
         } else {
             lightYumaColorScheme(colorScheme)
         }

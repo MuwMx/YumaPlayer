@@ -62,6 +62,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import android.view.WindowManager
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
 
 object YumaSheetTokens {
     const val MaxHeightFraction = 0.86f
@@ -221,6 +225,14 @@ fun YumaPopupSheet(
             decorFitsSystemWindows = false,
         ),
     ) {
+        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect {
+            dialogWindow?.let { window ->
+                window.setDimAmount(0f)
+                window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            }
+        }
+
         Box(modifier = modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
