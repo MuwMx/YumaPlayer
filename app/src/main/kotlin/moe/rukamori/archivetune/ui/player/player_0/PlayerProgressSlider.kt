@@ -87,7 +87,7 @@ internal fun PlayerProgressSlider(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val sliderStyle by rememberEnumPreference(SliderStyleKey, defaultValue = SliderStyle.Standard)
+    val sliderStyle by rememberEnumPreference(SliderStyleKey, defaultValue = SliderStyle.Stardust)
     val isStardust = sliderStyle == SliderStyle.Stardust
     val disableAnimations = LocalDisableAnimations.current
 
@@ -312,18 +312,21 @@ internal fun PlayerProgressSlider(
                         cornerRadius = cornerRadius,
                     )
                     val baseParticleRadius = 1.4.dp.toPx()
-                    clipRect(left = 0f, top = top, right = fillWidth, bottom = top + trackHeightPx) {
-                        for (i in particles.indices) {
-                            val p = particles[i]
-                            drawCircle(
-                                color = Color.White,
-                                radius = baseParticleRadius * p.radiusScale,
-                                center = Offset(p.normX * fillWidth, top + p.normY * trackHeightPx),
-                                alpha = p.alpha,
-                            )
+                    val particleReveal = ((fraction - 0.04f) / 0.25f).coerceIn(0f, 1f)
+                    if (particleReveal > 0f) {
+                        clipRect(left = 0f, top = top, right = fillWidth, bottom = top + trackHeightPx) {
+                            for (i in particles.indices) {
+                                val p = particles[i]
+                                drawCircle(
+                                    color = Color.White,
+                                    radius = baseParticleRadius * p.radiusScale,
+                                    center = Offset(p.normX * fillWidth, top + p.normY * trackHeightPx),
+                                    alpha = p.alpha * 0.85f * particleReveal,
+                                )
+                            }
                         }
                     }
-                    val tipX = fillWidth.coerceIn(0f, size.width)
+                    val tipX = (fillWidth.coerceIn(0f, size.width) - trackHeightPx * 0.25f).coerceAtLeast(0f)
                     val centerY = size.height / 2f
                     translate(left = tipX, top = centerY) {
                         drawCircle(

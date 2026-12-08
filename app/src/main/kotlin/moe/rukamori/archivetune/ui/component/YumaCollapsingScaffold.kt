@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -105,7 +106,9 @@ internal fun YumaCollapsingScaffoldInternal(
     val applyContentHazeSource = externalHazeState == null
     val (disableBlur) = rememberPreference(DisableBlurKey, false)
     val (blurNavBar) = rememberPreference(BlurNavBarKey, true)
-    val (pureBlack) = rememberPreference(PureBlackKey, false)
+    val (pureBlackPref) = rememberPreference(PureBlackKey, false)
+    val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val pureBlack = pureBlackPref && isDarkTheme
     val animationsDisabled = LocalAnimationsDisabled.current
 
     val canElementBlur = blurNavBar &&

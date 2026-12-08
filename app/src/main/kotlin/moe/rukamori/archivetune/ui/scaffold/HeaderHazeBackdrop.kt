@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -55,7 +56,8 @@ fun HeaderHazeBackdrop(
     val (pureBlackPref) = rememberPreference(PureBlackKey, false)
     val (blurRadiusPref) = rememberPreference(BlurRadiusKey, SettingsDimensions.BlurRadiusDefault)
 
-    val effectivePureBlack = pureBlack ?: pureBlackPref
+    val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val effectivePureBlack = (pureBlack ?: pureBlackPref) && isDarkTheme
     val effectiveBlurRadius = blurRadius ?: blurRadiusPref
 
     val isBlurActive = blurNavBar && !disableBlur &&

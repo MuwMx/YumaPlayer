@@ -163,7 +163,7 @@ fun YumaApp(
     val homeBackgroundBrightness by rememberPreference(HomeBackgroundBrightnessKey, defaultValue = 1f)
     val fontPreference by rememberEnumPreference(FontPreferenceKey, defaultValue = AppFontPreference.DEFAULT)
     val customFontUri by rememberPreference(CustomFontUriKey, defaultValue = "")
-    val dotMatrixAccents by rememberPreference(DotMatrixAccentsKey, defaultValue = false)
+    val dotMatrixAccents by rememberPreference(DotMatrixAccentsKey, defaultValue = true)
     val legacyUseSystemFont by rememberPreference(UseSystemFontKey, defaultValue = false)
     val isSystemInDarkTheme = isSystemInDarkTheme()
     val useDarkTheme =
