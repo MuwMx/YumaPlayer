@@ -126,6 +126,7 @@ fun ArchiveTuneTheme(
                 baseTypography.copy(
                     headlineMedium = baseTypography.headlineMedium.copy(fontFamily = accentFontFamily),
                     titleLarge = baseTypography.titleLarge.copy(fontFamily = accentFontFamily),
+                    titleSmall = baseTypography.titleSmall.copy(fontFamily = accentFontFamily),
                 )
             } else {
                 baseTypography

@@ -19,6 +19,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.ui.haptics.YumaHaptics
 import moe.rukamori.archivetune.ui.screens.Screens
+import moe.rukamori.archivetune.ui.theme.YumaMotion
 
 @Stable
 internal class NavigationTabSelectorState(
@@ -28,6 +29,9 @@ internal class NavigationTabSelectorState(
     private val hapticsProvider: () -> YumaHaptics,
     private val animationsDisabledProvider: () -> Boolean,
     private val coroutineScope: CoroutineScope,
+    private val snappySpecProvider: () -> AnimationSpec<Float> = {
+        if (animationsDisabledProvider()) snap() else YumaMotion.NavBarSpring
+    },
 ) {
     var isDragging by mutableStateOf(false)
         internal set
@@ -43,11 +47,11 @@ internal class NavigationTabSelectorState(
     val tabWidthPx: Float
         get() = if (items.isNotEmpty()) rowWidthPx / items.size else 0f
 
-    private fun <T> settleSpring(): AnimationSpec<T> =
+    private fun settleSpring(): AnimationSpec<Float> =
         if (animationsDisabledProvider()) {
             snap()
         } else {
-            spring(dampingRatio = 0.36f, stiffness = 320f)
+            snappySpecProvider()
         }
 
     fun syncToTab(index: Int, animate: Boolean = true) {
@@ -79,7 +83,7 @@ internal class NavigationTabSelectorState(
             val distance = kotlin.math.abs(targetCenter - selectorXAnimatable.value)
 
             coroutineScope.launch {
-                if (distance > 10f) {
+                if (distance > 10f && !animationsDisabledProvider()) {
                     launch {
                         val stretchWidth = tabWidthPx * 1.25f
                         selectorWidthAnimatable.animateTo(stretchWidth, spring(dampingRatio = 0.6f, stiffness = 600f))

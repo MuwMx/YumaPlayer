@@ -21,6 +21,9 @@ object YumaMotion {
     private const val MORPH_DAMPING = 0.76f
     private const val MORPH_STIFFNESS = 260f
 
+    private const val NAV_BAR_DAMPING = 0.80f
+    private const val NAV_BAR_STIFFNESS = 320f
+
     val SnappySpring: SpringSpec<Float> = spring(
         dampingRatio = SNAPPY_DAMPING,
         stiffness = SNAPPY_STIFFNESS,
@@ -41,6 +44,11 @@ object YumaMotion {
         stiffness = MORPH_STIFFNESS,
     )
 
+    val NavBarSpring: SpringSpec<Float> = spring(
+        dampingRatio = NAV_BAR_DAMPING,
+        stiffness = NAV_BAR_STIFFNESS,
+    )
+
     @Composable
     fun <T> snappySpec(): FiniteAnimationSpec<T> =
         if (LocalDisableAnimations.current) snap() else spring(SNAPPY_DAMPING, SNAPPY_STIFFNESS)
@@ -56,4 +64,8 @@ object YumaMotion {
     @Composable
     fun <T> morphSpec(): FiniteAnimationSpec<T> =
         if (LocalDisableAnimations.current) snap() else spring(MORPH_DAMPING, MORPH_STIFFNESS)
+
+    @Composable
+    fun <T> navBarSpec(): FiniteAnimationSpec<T> =
+        if (LocalDisableAnimations.current) snap() else spring(NAV_BAR_DAMPING, NAV_BAR_STIFFNESS)
 }

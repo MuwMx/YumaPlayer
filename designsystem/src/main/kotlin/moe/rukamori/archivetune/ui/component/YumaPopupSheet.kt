@@ -58,6 +58,8 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 
@@ -212,7 +214,14 @@ fun YumaPopupSheet(
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+        ),
+    ) {
+        Box(modifier = modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -313,6 +322,7 @@ fun YumaPopupSheet(
                     )
                 }
             }
+        }
         }
     }
 }

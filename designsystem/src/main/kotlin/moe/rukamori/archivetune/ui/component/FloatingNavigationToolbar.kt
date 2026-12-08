@@ -43,6 +43,7 @@ import moe.rukamori.archivetune.constants.NavigationBarHideOffsetY
 import moe.rukamori.archivetune.constants.NavigationBarInnerPaddingHorizontal
 import moe.rukamori.archivetune.constants.NavigationBarOverflowPaddingHorizontal
 import moe.rukamori.archivetune.constants.NavigationBarVisibilityDurationMs
+import moe.rukamori.archivetune.ui.haptics.LocalYumaHaptics
 import moe.rukamori.archivetune.ui.screens.Screens
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.glassStroke
@@ -109,6 +110,9 @@ fun FloatingNavigationToolbar(
     )
 
     if (animatedVisibilityFactor <= 0.01f) return
+
+    val haptics = LocalYumaHaptics.current
+    val accentColor = NavBarColors.iconActive(pureBlack)
 
     val gestureState = rememberNavigationBarGestureState(
         items = items,
@@ -182,7 +186,10 @@ fun FloatingNavigationToolbar(
                 .padding(horizontal = NavigationBarInnerPaddingHorizontal),
             contentAlignment = Alignment.CenterStart,
         ) {
-            NavigationDragSelectorOverlay(gestureState.selectorState)
+            NavigationDragSelectorOverlay(
+                selectorState = gestureState.selectorState,
+                accentColor = accentColor,
+            )
 
             Row(
                 modifier = Modifier
@@ -198,6 +205,9 @@ fun FloatingNavigationToolbar(
                         pureBlack = pureBlack,
                         drawSelector = false,
                         onClick = {
+                            if (!selected) {
+                                haptics.segmentTick()
+                            }
                             gestureState.selectorState.onTabTap(screen, selected)
                         },
                         onDoubleClick = remember(screen, onSearchItemDoubleClick) {

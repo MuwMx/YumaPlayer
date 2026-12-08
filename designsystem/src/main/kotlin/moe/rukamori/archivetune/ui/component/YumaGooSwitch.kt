@@ -3,7 +3,10 @@
 package moe.rukamori.archivetune.ui.component
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -19,8 +22,11 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -29,7 +35,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import moe.rukamori.archivetune.ui.haptics.LocalYumaHaptics
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import moe.rukamori.archivetune.ui.theme.LocalDisableAnimations
 import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
 import moe.rukamori.archivetune.ui.theme.ThemePreviews
 import moe.rukamori.archivetune.ui.theme.YumaMotion
@@ -37,8 +43,12 @@ import moe.rukamori.archivetune.ui.theme.YumaMotion
 private val SwitchWidth = 50.dp
 private val SwitchHeight = 28.dp
 private val ThumbInset = 4.dp
-private val FallbackBorderWidth = 0.5.dp
+private val BorderWidth = 0.5.dp
+private val LedDotDiameter = 5.dp
 private const val DisabledAlpha = 0.38f
+private const val PressScale = 0.93f
+private const val TrailDamping = 0.48f
+private const val TrailStiffness = 175f
 
 @Composable
 fun YumaGooSwitch(
@@ -46,8 +56,11 @@ fun YumaGooSwitch(
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    checkedTrackColor: Color = MaterialTheme.colorScheme.primary,
+    checkedThumbColor: Color = MaterialTheme.colorScheme.onPrimary,
 ) {
     val haptics = LocalYumaHaptics.current
+    val disableAnimations = LocalDisableAnimations.current
     val targetFraction = if (checked) 1f else 0f
 
     val leadFraction by animateFloatAsState(
@@ -57,17 +70,31 @@ fun YumaGooSwitch(
     )
     val trailFraction by animateFloatAsState(
         targetValue = targetFraction,
-        animationSpec = YumaMotion.gooSpec(),
+        animationSpec = if (disableAnimations) {
+            snap()
+        } else {
+            spring(dampingRatio = TrailDamping, stiffness = TrailStiffness)
+        },
         label = "GooSwitchTrail",
     )
 
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest
-    val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (enabled && onCheckedChange != null && isPressed) PressScale else 1f,
+        animationSpec = YumaMotion.snappySpec(),
+        label = "GooSwitchPressScale",
+    )
+
+    val uncheckedTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)
+    val checkedTintedTrackColor = checkedTrackColor.copy(alpha = 0.24f)
     val outlineVariantColor = MaterialTheme.colorScheme.outlineVariant
+    val checkedBorderColor = checkedTrackColor.copy(alpha = 0.50f)
+    val uncheckedDotColor = Color.Black.copy(alpha = 0.38f)
+    @Suppress("UNUSED_VARIABLE")
+    val unusedThumbColor = checkedThumbColor
 
     val interactiveModifier = if (onCheckedChange != null) {
-        val interactionSource = remember { MutableInteractionSource() }
         Modifier.toggleable(
             value = checked,
             enabled = enabled,
@@ -86,15 +113,18 @@ fun YumaGooSwitch(
     Box(
         modifier = modifier
             .then(interactiveModifier)
+            .graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            }
             .size(width = SwitchWidth, height = SwitchHeight)
             .drawWithCache {
                 val cornerRadiusPx = size.height / 2f
                 val cornerRadius = CornerRadius(cornerRadiusPx, cornerRadiusPx)
-                val borderDp = SettingsDimensions.GlassBorderThickness.takeIf { it > 0.dp }
-                    ?: FallbackBorderWidth
-                val borderWidthPx = borderDp.toPx()
+                val borderWidthPx = BorderWidth.toPx()
                 val thumbInsetPx = ThumbInset.toPx()
                 val thumbRadius = (size.height - thumbInsetPx * 2f) / 2f
+                val ledDotRadius = LedDotDiameter.toPx() / 2f
                 val minX = size.height / 2f
                 val maxX = size.width - size.height / 2f
                 val centerY = size.height / 2f
@@ -102,37 +132,27 @@ fun YumaGooSwitch(
 
                 val gooPath = Path()
                 val borderStroke = Stroke(width = borderWidthPx)
-                val glowRadius = size.width * 0.65f
-                val glowBrush = Brush.radialGradient(
+                val thumbGlowBrush = Brush.radialGradient(
                     colors = listOf(
-                        primaryColor.copy(alpha = 0.32f),
-                        primaryColor.copy(alpha = 0f),
+                        Color.White.copy(alpha = 0.35f),
+                        Color.Transparent,
                     ),
-                    center = Offset(maxX, centerY),
-                    radius = glowRadius,
+                    center = Offset.Zero,
+                    radius = thumbRadius,
                 )
 
                 onDrawBehind {
                     val alphaMultiplier = if (enabled) 1f else DisabledAlpha
                     val colorProgress = leadFraction.coerceIn(0f, 1f)
 
-                    if (colorProgress > 0.01f) {
-                        drawCircle(
-                            brush = glowBrush,
-                            radius = glowRadius,
-                            center = Offset(maxX, centerY),
-                            alpha = colorProgress * alphaMultiplier,
-                        )
-                    }
-
-                    val trackColor = lerp(uncheckedTrackColor, primaryColor, colorProgress)
+                    val trackColor = lerp(uncheckedTrackColor, checkedTintedTrackColor, colorProgress)
                         .let { it.copy(alpha = it.alpha * alphaMultiplier) }
                     drawRoundRect(
                         color = trackColor,
                         cornerRadius = cornerRadius,
                     )
 
-                    val borderColor = lerp(outlineVariantColor, primaryColor, colorProgress)
+                    val borderColor = lerp(outlineVariantColor, checkedBorderColor, colorProgress)
                         .let { it.copy(alpha = it.alpha * alphaMultiplier) }
                     drawRoundRect(
                         color = borderColor,
@@ -146,8 +166,8 @@ fun YumaGooSwitch(
                     val stretchRatio = (distance / travelDistance).coerceIn(0f, 1f)
 
                     val leadRadius = thumbRadius
-                    val trailRadius = thumbRadius * (1f - 0.16f * stretchRatio)
-                    val thumbColor = lerp(outlineVariantColor, onPrimaryColor, colorProgress)
+                    val trailRadius = thumbRadius * (1f - 0.12f * stretchRatio)
+                    val thumbColor = lerp(Color.White, checkedTrackColor, colorProgress)
                         .let { it.copy(alpha = it.alpha * alphaMultiplier) }
 
                     if (distance >= 0.5f) {
@@ -156,7 +176,7 @@ fun YumaGooSwitch(
                         val leftRadius = if (leadX <= trailX) leadRadius else trailRadius
                         val rightRadius = if (leadX <= trailX) trailRadius else leadRadius
                         val midX = (leftX + rightX) / 2f
-                        val pinch = thumbRadius * 0.55f * (distance / (thumbRadius * 2.4f)).coerceIn(0f, 1f)
+                        val pinch = thumbRadius * 0.30f * (distance / (thumbRadius * 2.4f)).coerceIn(0f, 1f)
 
                         gooPath.reset()
                         gooPath.moveTo(leftX, centerY - leftRadius)
@@ -185,6 +205,25 @@ fun YumaGooSwitch(
                     drawCircle(
                         color = thumbColor,
                         radius = leadRadius,
+                        center = Offset(leadX, centerY),
+                    )
+
+                    if (colorProgress > 0.01f) {
+                        translate(left = leadX, top = centerY) {
+                            drawCircle(
+                                brush = thumbGlowBrush,
+                                radius = thumbRadius,
+                                center = Offset.Zero,
+                                alpha = colorProgress * alphaMultiplier,
+                            )
+                        }
+                    }
+
+                    val dotColor = lerp(uncheckedDotColor, Color.White, colorProgress)
+                        .let { it.copy(alpha = it.alpha * alphaMultiplier) }
+                    drawCircle(
+                        color = dotColor,
+                        radius = ledDotRadius,
                         center = Offset(leadX, centerY),
                     )
                 }
