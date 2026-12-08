@@ -222,6 +222,14 @@ object SettingsDimensions {
     val SliderThumbInnerRadius = 4.dp
     val SliderMaxStretch = 12.dp
     const val SliderDisabledAlpha = 0.38f
+
+    // -- Dialog (YDS) ------------------------------------------------------
+    val DialogCornerRadius = 28.dp
+    val DialogMaxWidth = 320.dp
+    val DialogHorizontalMargin = 24.dp
+    val DialogContentPadding = 24.dp
+    val DialogBorderWidth = 0.5.dp
+    const val DialogBorderAlpha = 0.45f
 }
 
 object SettingsAnimations {
