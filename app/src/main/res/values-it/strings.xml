@@ -279,7 +279,7 @@
     <string name="player">Lettore</string>
     <string name="player_slider_style">Stile dello slider del lettore</string>
     <string name="misc">Varie</string>
-    <string name="default_open_tab">Scheda predefinita aperta</string>
+    <string name="default_open_tab">Scheda predefinita</string>
     <string name="lyrics_line_spacing">Interlinea del testo</string>
     <string name="content">Contenuto</string>
     <string name="action_logout">Esci</string>
@@ -518,7 +518,7 @@
     <string name="error_malformed_stream">Errore sorgente</string>
     <string name="random_theme_on_startup">Tema casuale all\'avvio</string>
     <string name="random_theme_on_startup_desc">Applica colori casuali ad ogni avvio dell\'app</string>
-    <string name="archivetune_canvas">Canvas Yuma</string>
+    <string name="archivetune_canvas">Copertine animate</string>
     <string name="archivetune_canvas_desc">Anima la copertina dell\'album durante la riproduzione (Fornito da BetterLyrics)</string>
     <string name="disable_animations">Disabilita animazioni</string>
     <string name="disable_animations_desc">Disattiva la maggior parte delle animazioni: consigliato per dispositivi datati</string>
@@ -536,7 +536,7 @@
     <string name="internet">Internet</string>
     <string name="internet_warning_title">Sicurezza e Avvertenze</string>
     <string name="internet_warning_doh">Il DNS tramite HTTPS funziona solo se la tua nazione blocca YouTube. Se YouTube blocca attivamente il tuo paese, considera l\'utilizzo di un Proxy o VPN.</string>
-    <string name="internet_warning_proxy">I Proxy gratuiti non sempre sono affidabili, quindi usa solo Proxy sicuri. Non siamo responsabili della tua sicurezza. SCONSIGLIAMO di modificare queste impostazioni se non sai cosa stai facendo.</string>
+    <string name="internet_warning_proxy">I Proxy gratuiti non sono sempre affidabili, quindi usa solo Proxy sicuri. Non siamo responsabili della tua sicurezza. SCONSIGLIAMO di modificare queste impostazioni se non sai cosa stai facendo.</string>
     <string name="dns_over_https">DNS tramite HTTPS</string>
     <string name="dns_over_https_desc">Usa DNS tramite HTTPS (DoH) per risolvere gli hostnames</string>
     <string name="dns_provider">Provider DNS</string>
@@ -1117,8 +1117,8 @@
     <string name="qobuz_user_auth_token">Qobuz User Auth Token</string>
     <string name="memory_cache_toggle">Memoria cache</string>
     <string name="select_flac_download_folder">Seleziona cartella per i download FLAC</string>
-    <string name="splash_overlay_enabled">Animazione Splash screen</string>
-    <string name="splash_overlay_enabled_desc">Mostra Splash screen animato all\'avvio dell\'app</string>
+    <string name="splash_overlay_enabled">Animazione logo all\'avvio</string>
+    <string name="splash_overlay_enabled_desc">Mostra logo animato all\'avvio dell\'app</string>
     <string name="check_again">Verifica di nuovo</string>
     <string name="download_apk">Scarica APK</string>
     <string name="all_releases_github">Tutte le versioni su GitHub</string>
@@ -1218,11 +1218,11 @@
     <string name="automix_duration_4s">4s</string>
     <string name="automix_duration_8s">8s</string>
     <string name="automix_duration_12s">12s</string>
-    <string name="splash_shape_preference">Forma della schermata Splash</string>
-    <string name="splash_shape_preference_desc">Seleziona la forma della costellazione da mostrare all\'avvio</string>
-    <string name="splash_shape_logo">Logo</string>
+    <string name="splash_shape_preference">Forma dell\'animazione</string>
+    <string name="splash_shape_preference_desc">Seleziona la forma del logo da mostrare all\'avvio</string>
+    <string name="splash_shape_logo">Nota musicale</string>
     <string name="splash_shape_bolt">Fulmine</string>
-    <string name="splash_shape_random">Alterna</string>
+    <string name="splash_shape_random">Alternate</string>
     <string name="random_home_background_on_startup">Sfondo casuale all\'avvio</string>
     <string name="random_home_background_on_startup_desc">Scegli uno sfondo diverso ad ogni avvio dell\'app</string>
     <string name="sponsor_block_group">SponsorBlock</string>
@@ -1475,7 +1475,7 @@
     <string name="more_content">Più contenuti</string>
     <string name="general">Generale</string>
     <string name="proxy">Proxy</string>
-    <string name="default_lib_chips">Modifica il chip della libreria predefinito</string>
+    <string name="default_lib_chips">Modifica la sottoscheda predefinita della libreria</string>
     <string name="set_quick_picks">Imposta scelte rapide</string>
     <string name="last_song_listened">In base all\'ultimo brano ascoltato</string>
     <string name="app_language">Lingua dell\'app</string>
@@ -1777,7 +1777,7 @@
     <string name="mini_player_background_style">Stile sfondo del mini player</string>
     <string name="player_design_v8">Esteso Immersivo</string>
     <string name="player_design_v9">Materiale Esteso</string>
-    <string name="quick_picks_display_mode">Visualizzazione Scelte Rapide</string>
+    <string name="quick_picks_display_mode">Visualizzazione delle Scelte Rapide</string>
     <string name="quick_picks_display_mode_hero">Carosello</string>
     <string name="quick_picks_display_mode_card">Card</string>
     <string name="quick_picks_display_mode_list">Lista</string>
