@@ -202,6 +202,26 @@ object SettingsDimensions {
     val YumaChipSelectedCornerRadius = 12.dp
     val YumaChipPaddingH = 14.dp
     val YumaChipIconSpacing = 6.dp
+
+    // -- Tactile Switch & Slider (YDS) -------------------------------------
+    val SwitchWidth = 50.dp
+    val SwitchHeight = 28.dp
+    val SwitchThumbInset = 4.dp
+    val SwitchBorderWidth = 0.5.dp
+    val SwitchLedDotDiameter = 5.dp
+    const val SwitchDisabledAlpha = 0.38f
+    const val SwitchPressScale = 0.93f
+    const val SwitchUncheckedTrackAlpha = 0.14f
+    const val SwitchCheckedTrackAlpha = 0.24f
+    const val SwitchCheckedBorderAlpha = 0.50f
+    const val SwitchUncheckedDotAlpha = 0.38f
+
+    val SliderHeight = 40.dp
+    val SliderTrackHeight = 8.dp
+    val SliderThumbRadius = 11.dp
+    val SliderThumbInnerRadius = 4.dp
+    val SliderMaxStretch = 12.dp
+    const val SliderDisabledAlpha = 0.38f
 }
 
 object SettingsAnimations {

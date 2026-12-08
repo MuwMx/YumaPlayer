@@ -35,18 +35,12 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import moe.rukamori.archivetune.ui.haptics.LocalYumaHaptics
+import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalDisableAnimations
 import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
 import moe.rukamori.archivetune.ui.theme.ThemePreviews
 import moe.rukamori.archivetune.ui.theme.YumaMotion
 
-private val SwitchWidth = 50.dp
-private val SwitchHeight = 28.dp
-private val ThumbInset = 4.dp
-private val BorderWidth = 0.5.dp
-private val LedDotDiameter = 5.dp
-private const val DisabledAlpha = 0.38f
-private const val PressScale = 0.93f
 private const val TrailDamping = 0.48f
 private const val TrailStiffness = 175f
 
@@ -81,16 +75,16 @@ fun YumaGooSwitch(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
-        targetValue = if (enabled && onCheckedChange != null && isPressed) PressScale else 1f,
+        targetValue = if (enabled && onCheckedChange != null && isPressed) SettingsDimensions.SwitchPressScale else 1f,
         animationSpec = YumaMotion.snappySpec(),
         label = "GooSwitchPressScale",
     )
 
-    val uncheckedTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)
-    val checkedTintedTrackColor = checkedTrackColor.copy(alpha = 0.24f)
+    val uncheckedTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = SettingsDimensions.SwitchUncheckedTrackAlpha)
+    val checkedTintedTrackColor = checkedTrackColor.copy(alpha = SettingsDimensions.SwitchCheckedTrackAlpha)
     val outlineVariantColor = MaterialTheme.colorScheme.outlineVariant
-    val checkedBorderColor = checkedTrackColor.copy(alpha = 0.50f)
-    val uncheckedDotColor = Color.Black.copy(alpha = 0.38f)
+    val checkedBorderColor = checkedTrackColor.copy(alpha = SettingsDimensions.SwitchCheckedBorderAlpha)
+    val uncheckedDotColor = Color.Black.copy(alpha = SettingsDimensions.SwitchUncheckedDotAlpha)
     @Suppress("UNUSED_VARIABLE")
     val unusedThumbColor = checkedThumbColor
 
@@ -117,14 +111,14 @@ fun YumaGooSwitch(
                 scaleX = pressScale
                 scaleY = pressScale
             }
-            .size(width = SwitchWidth, height = SwitchHeight)
+            .size(width = SettingsDimensions.SwitchWidth, height = SettingsDimensions.SwitchHeight)
             .drawWithCache {
                 val cornerRadiusPx = size.height / 2f
                 val cornerRadius = CornerRadius(cornerRadiusPx, cornerRadiusPx)
-                val borderWidthPx = BorderWidth.toPx()
-                val thumbInsetPx = ThumbInset.toPx()
+                val borderWidthPx = SettingsDimensions.SwitchBorderWidth.toPx()
+                val thumbInsetPx = SettingsDimensions.SwitchThumbInset.toPx()
                 val thumbRadius = (size.height - thumbInsetPx * 2f) / 2f
-                val ledDotRadius = LedDotDiameter.toPx() / 2f
+                val ledDotRadius = SettingsDimensions.SwitchLedDotDiameter.toPx() / 2f
                 val minX = size.height / 2f
                 val maxX = size.width - size.height / 2f
                 val centerY = size.height / 2f
@@ -142,7 +136,7 @@ fun YumaGooSwitch(
                 )
 
                 onDrawBehind {
-                    val alphaMultiplier = if (enabled) 1f else DisabledAlpha
+                    val alphaMultiplier = if (enabled) 1f else SettingsDimensions.SwitchDisabledAlpha
                     val colorProgress = leadFraction.coerceIn(0f, 1f)
 
                     val trackColor = lerp(uncheckedTrackColor, checkedTintedTrackColor, colorProgress)
