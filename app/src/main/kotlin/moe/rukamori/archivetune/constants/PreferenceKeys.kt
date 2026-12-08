@@ -697,6 +697,10 @@ enum class HomeBackgroundStyle {
     SNOW,
     SPACE,
     LAVA,
+    AURORA_FIELD,
+    PIXEL_SNOW,
+    AURORA_SNOW,
+    DOT_GRID,
 }
 
 // Keys for customized background

@@ -138,7 +138,9 @@ internal fun CanvasSettingsScreen(
                                 YumaCanvasPreset.None -> stringResource(R.string.ambient_canvas_none)
                                 YumaCanvasPreset.AuroraField -> stringResource(R.string.ambient_canvas_aurora)
                                 YumaCanvasPreset.PixelSnow -> stringResource(R.string.ambient_canvas_pixel_snow)
+                                YumaCanvasPreset.AuroraSnow -> stringResource(R.string.ambient_canvas_aurora_snow)
                                 YumaCanvasPreset.SignalFlow -> stringResource(R.string.ambient_canvas_signal_flow)
+                                YumaCanvasPreset.DotGrid -> stringResource(R.string.ambient_canvas_dot_grid)
                             }
                         },
                         onValueSelected = onAmbientPresetSelected,

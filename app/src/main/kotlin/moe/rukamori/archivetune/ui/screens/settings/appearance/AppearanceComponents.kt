@@ -78,6 +78,10 @@ fun HomeBackgroundSelector(
                 HomeBackgroundStyle.SNOW -> stringResource(R.string.home_background_snow)
                 HomeBackgroundStyle.SPACE -> stringResource(R.string.home_background_space)
                 HomeBackgroundStyle.LAVA -> stringResource(R.string.home_background_lava)
+                HomeBackgroundStyle.AURORA_FIELD -> stringResource(R.string.ambient_canvas_aurora)
+                HomeBackgroundStyle.PIXEL_SNOW -> stringResource(R.string.ambient_canvas_pixel_snow)
+                HomeBackgroundStyle.AURORA_SNOW -> stringResource(R.string.ambient_canvas_aurora_snow)
+                HomeBackgroundStyle.DOT_GRID -> stringResource(R.string.ambient_canvas_dot_grid)
             }
         },
     )

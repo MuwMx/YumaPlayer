@@ -273,9 +273,11 @@ internal fun calculateGpuLoad(state: GraphicsSettingsUiState): Float {
     }
 
     val bgScore = when (state.homeBackgroundStyle) {
-        HomeBackgroundStyle.OFF, HomeBackgroundStyle.TONAL -> 0f
-        HomeBackgroundStyle.CIRCLES, HomeBackgroundStyle.RINGS, HomeBackgroundStyle.GRID -> 15f
-        HomeBackgroundStyle.MESH, HomeBackgroundStyle.PARTICLES, HomeBackgroundStyle.SNOW, HomeBackgroundStyle.SPACE -> 25f
+        HomeBackgroundStyle.OFF, HomeBackgroundStyle.TONAL, HomeBackgroundStyle.DOT_GRID -> 0f
+        HomeBackgroundStyle.CIRCLES, HomeBackgroundStyle.RINGS, HomeBackgroundStyle.GRID,
+        HomeBackgroundStyle.AURORA_FIELD, HomeBackgroundStyle.PIXEL_SNOW -> 15f
+        HomeBackgroundStyle.MESH, HomeBackgroundStyle.PARTICLES, HomeBackgroundStyle.SNOW,
+        HomeBackgroundStyle.SPACE, HomeBackgroundStyle.AURORA_SNOW -> 25f
         HomeBackgroundStyle.LAVA -> 35f
     }
     if (bgScore > 0f) {

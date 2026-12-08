@@ -2479,5 +2479,7 @@
     <string name="ambient_canvas_none">None</string>
     <string name="ambient_canvas_aurora">Aurora Field</string>
     <string name="ambient_canvas_pixel_snow">Pixel Snow</string>
+    <string name="ambient_canvas_aurora_snow">Aurora + Snow</string>
     <string name="ambient_canvas_signal_flow">Signal Flow</string>
+    <string name="ambient_canvas_dot_grid">Dot Grid</string>
 </resources>

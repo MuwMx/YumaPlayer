@@ -35,7 +35,7 @@ import moe.rukamori.archivetune.ui.theme.LocalDisableAnimations
 import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
 import moe.rukamori.archivetune.ui.theme.ThemePreviews
 
-enum class YumaCanvasPreset { None, AuroraField, PixelSnow, SignalFlow }
+enum class YumaCanvasPreset { None, AuroraField, PixelSnow, AuroraSnow, SignalFlow, DotGrid }
 
 @Immutable
 private data class SnowParticle(
@@ -89,7 +89,10 @@ fun YumaAmbientCanvas(
     val playBlendState = remember { mutableFloatStateOf(if (isPlaying) 1f else 0f) }
     val snowPool = remember { createSnowPool() }
 
-    val shouldAnimate = preset != YumaCanvasPreset.None && !isObscured && !disableAnimations
+    val shouldAnimate = preset != YumaCanvasPreset.None &&
+        preset != YumaCanvasPreset.DotGrid &&
+        !isObscured &&
+        !disableAnimations
 
     LaunchedEffect(lifecycleOwner, shouldAnimate, preset) {
         if (!shouldAnimate) return@LaunchedEffect
@@ -114,6 +117,7 @@ fun YumaAmbientCanvas(
     val containerColor = colorScheme.primaryContainer
     val snowColor = colorScheme.onBackground
     val signalColor = colorScheme.primary
+    val dotGridColor = colorScheme.onSurface.copy(alpha = 0.06f)
 
     Box(
         modifier = modifier
@@ -141,47 +145,59 @@ fun YumaAmbientCanvas(
                 val baseAmpPx = 6.dp.toPx()
                 val activeAmpPx = 16.dp.toPx()
 
+                val dotGridStepPx = 18.dp.toPx().coerceAtLeast(4f)
+                val dotGridRadiusPx = 1.dp.toPx()
+                val dotGridCols = (size.width / dotGridStepPx).toInt()
+                val dotGridRows = (size.height / dotGridStepPx).toInt()
+
                 onDrawBehind {
                     drawRect(color = backgroundColor)
                     if (preset == YumaCanvasPreset.None) return@onDrawBehind
 
-                    val t = timeState.floatValue
-                    val playBlend = playBlendState.floatValue
-
-                    when (preset) {
-                        YumaCanvasPreset.None -> Unit
-                        YumaCanvasPreset.AuroraField -> {
-                            for (i in 0 until 4) {
-                                val phase = i * 1.57f
-                                val cx = size.width * (0.5f + 0.30f * cos(t * (0.28f + i * 0.06f) + phase))
-                                val cy = size.height * (0.5f + 0.28f * sin(t * (0.22f + i * 0.05f) + phase * 1.3f))
-                                withTransform({ translate(cx, cy) }) {
-                                    drawCircle(
-                                        brush = auroraBrushes[i],
-                                        radius = blobRadius,
-                                        center = Offset.Zero,
-                                    )
-                                }
-                            }
-                        }
-
-                        YumaCanvasPreset.PixelSnow -> {
-                            for (i in 0 until SNOW_PARTICLE_COUNT) {
-                                val p = snowPool[i]
-                                val yFrac = (p.startY + t * p.speedY) % 1f
-                                val xPx = p.baseX * size.width +
-                                    sin(t * p.swayFreq + p.swayPhase) * p.swayAmpDp * density
-                                val yPx = yFrac * size.height
-                                val pxSize = p.sizeDp * density
-                                drawRect(
-                                    color = snowColor.copy(alpha = p.alpha),
-                                    topLeft = Offset(xPx, yPx),
-                                    size = Size(pxSize, pxSize),
+                    fun drawAurora(t: Float) {
+                        for (i in 0 until 4) {
+                            val phase = i * 1.57f
+                            val cx = size.width * (0.5f + 0.30f * cos(t * (0.28f + i * 0.06f) + phase))
+                            val cy = size.height * (0.5f + 0.28f * sin(t * (0.22f + i * 0.05f) + phase * 1.3f))
+                            withTransform({ translate(cx, cy) }) {
+                                drawCircle(
+                                    brush = auroraBrushes[i],
+                                    radius = blobRadius,
+                                    center = Offset.Zero,
                                 )
                             }
                         }
+                    }
+
+                    fun drawSnow(t: Float) {
+                        for (i in 0 until SNOW_PARTICLE_COUNT) {
+                            val p = snowPool[i]
+                            val yFrac = (p.startY + t * p.speedY) % 1f
+                            val xPx = p.baseX * size.width +
+                                sin(t * p.swayFreq + p.swayPhase) * p.swayAmpDp * density
+                            val yPx = yFrac * size.height
+                            val pxSize = p.sizeDp * density
+                            drawRect(
+                                color = snowColor.copy(alpha = p.alpha),
+                                topLeft = Offset(xPx, yPx),
+                                size = Size(pxSize, pxSize),
+                            )
+                        }
+                    }
+
+                    when (preset) {
+                        YumaCanvasPreset.None -> Unit
+                        YumaCanvasPreset.AuroraField -> drawAurora(timeState.floatValue)
+                        YumaCanvasPreset.PixelSnow -> drawSnow(timeState.floatValue)
+                        YumaCanvasPreset.AuroraSnow -> {
+                            val t = timeState.floatValue
+                            drawAurora(t)
+                            drawSnow(t)
+                        }
 
                         YumaCanvasPreset.SignalFlow -> {
+                            val t = timeState.floatValue
+                            val playBlend = playBlendState.floatValue
                             val speed = 1.2f + playBlend * 2.4f
                             val amplitude = baseAmpPx + playBlend * activeAmpPx
                             for (row in 0 until SIGNAL_ROW_COUNT) {
@@ -194,6 +210,21 @@ fun YumaAmbientCanvas(
                                     drawCircle(
                                         color = signalColor.copy(alpha = alpha.coerceIn(0f, 1f)),
                                         radius = dotRadiusPx,
+                                        center = Offset(x, y),
+                                    )
+                                }
+                            }
+                        }
+
+                        YumaCanvasPreset.DotGrid -> {
+                            val halfStep = dotGridStepPx * 0.5f
+                            for (row in 0..dotGridRows) {
+                                val y = row * dotGridStepPx + halfStep
+                                for (col in 0..dotGridCols) {
+                                    val x = col * dotGridStepPx + halfStep
+                                    drawCircle(
+                                        color = dotGridColor,
+                                        radius = dotGridRadiusPx,
                                         center = Offset(x, y),
                                     )
                                 }
