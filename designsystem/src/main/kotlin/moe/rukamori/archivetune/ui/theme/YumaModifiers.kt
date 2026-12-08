@@ -134,28 +134,14 @@ fun Modifier.coverBorder(
 fun Modifier.pseudoGlass(
     shape: Shape = RoundedCornerShape(SettingsDimensions.GlassCornerRadius),
     pseudoBlur: PseudoBlur = PseudoBlur.default(),
-): Modifier {
-    val specularBrush = remember {
-        Brush.verticalGradient(
-            0.0f to Color.White.copy(alpha = 0.06f),
-            0.4f to Color.Transparent,
-            1.0f to Color.Black.copy(alpha = 0.04f)
-        )
-    }
-
-    return this
-        .clip(shape)
-        .background(pseudoBlur.backgroundColor, shape)
-        .background(specularBrush, shape)
-        .glassStroke(
-            shape = shape,
-            strokeWidth = pseudoBlur.strokeWidth,
-            topAlpha = pseudoBlur.topAlpha,
-            bottomAlpha = pseudoBlur.bottomAlpha,
-            topColor = pseudoBlur.borderColor,
-            bottomColor = pseudoBlur.shadowColor
-        )
-}
+): Modifier = this
+    .clip(shape)
+    .background(pseudoBlur.backgroundColor, shape)
+    .border(
+        width = pseudoBlur.strokeWidth,
+        color = pseudoBlur.borderColor,
+        shape = shape
+    )
 
 @Composable
 fun Modifier.pseudoGlass(

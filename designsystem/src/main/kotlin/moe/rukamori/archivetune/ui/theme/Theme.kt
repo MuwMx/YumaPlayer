@@ -29,6 +29,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -178,7 +179,15 @@ fun ArchiveTuneTheme(
 
     val colorScheme =
         remember(baseColorScheme, pureBlack, darkTheme) {
-            if (darkTheme && pureBlack) baseColorScheme.pureBlack(true) else baseColorScheme
+            if (darkTheme) {
+                if (pureBlack) baseColorScheme.pureBlack(true) else baseColorScheme
+            } else {
+                val matteSurface = lerp(Color(0xFFF1F1EF), baseColorScheme.primary, 0.09f)
+                baseColorScheme.copy(
+                    surface = matteSurface,
+                    background = matteSurface,
+                )
+            }
         }
 
     val expressiveShapes =
