@@ -25,6 +25,7 @@
       <img src="https://img.shields.io/badge/License-GPLv3-6366f1?style=for-the-badge&logo=gnu&logoColor=white&labelColor=1e1e2e" alt="License: GPLv3" />
       <img src="https://img.shields.io/badge/Platform-Android%208.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white&labelColor=1e1e2e" alt="Android 8.0+" />
       <a href="https://t.me/yumaplayer"><img src="https://img.shields.io/badge/Telegram-Community-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=1e1e2e" alt="Telegram" /></a>
+	  <a href="https://muwmx.github.io/yuma-web/"><img src="https://img.shields.io/badge/Website-Live_Showcase-6366f1?style=for-the-badge&logo=googlechrome&logoColor=white&labelColor=1e1e2e" alt="Live Showcase" /></a>
     </div>
   
   </div>
@@ -52,6 +53,10 @@ No subscriptions. No advertisements. Zero telemetry, crash reporters, or third-p
 <div align="center">
   <img src="assets/yuma_readme.png" alt="Yuma" width="380" />
 </div>
+
+---
+
+> 🌐 **Interactive Web Showcase:** Try the Dual-Deck crossfade engine, synced TTML lyrics, and adaptive UI directly in your browser at **[muwmx.github.io/yuma-web](https://muwmx.github.io/yuma-web/)** — no installation required.
 
 ---
 
@@ -185,6 +190,7 @@ https://github.com/user-attachments/assets/d363db0c-522b-4694-bd19-0dd9155ca240
         </td>
       </tr>
     </tbody>
+- **Storage & Security:** Room ORM, hardware-backed secure preferences (AES-256-GCM via Google Tink).
   </table>
 </div>
 
@@ -206,7 +212,6 @@ YumaPlayer is organized as a 20-module Clean Architecture project following Unid
 - **UI & Presentation:** Jetpack Compose, YDS 2.1 design tokens, GPU-accelerated Haze overlays, fluid gesture physics.
 - **Audio Engine:** Media3 (ExoPlayer), `:core:audio-dsp` (Smart Automix, dual-deck continuous crossfader, DJ filter cascade).
 - **Network & Ingestion:** `:core:innertube` (YouTube Music engine), Ktor/Retrofit, SOCKS5 proxy support with JVM Authenticator.
-- **Storage & Security:** Room ORM, hardware-backed secure preferences (AES-256-GCM via Google Tink).
 
 📖 **Detailed Developer Documentation:**
 - [Architecture Overview & Module Graph](docs/architecture/ARCHITECTURE.md)
