@@ -6,11 +6,39 @@
 package moe.rukamori.archivetune.ui.component.lyrics
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class YumaLyricsMathTest {
+
+    @Test
+    fun isJoiningScriptCoversIndicAndSeAsianScripts() {
+        val joiningSamples = listOf(
+            "नमस्ते", // Devanagari
+            "বাংলা", // Bengali
+            "ਗੁਰਮੁਖੀ", // Gurmukhi
+            "ગુજરાતી", // Gujarati
+            "ଓଡ଼ିଆ", // Oriya
+            "தமிழ்", // Tamil
+            "తెలుగు", // Telugu
+            "ಕನ್ನಡ", // Kannada
+            "മലയാളം", // Malayalam
+            "සිංහල", // Sinhala
+            "สวัสดี", // Thai
+            "ສະບາຍດີ", // Lao
+            "བོད་སྐད", // Tibetan
+            "မင်္ဂလာပါ", // Myanmar
+            "សួស្តី", // Khmer
+            "مرحبا", // Arabic
+        )
+        for (sample in joiningSamples) {
+            assertTrue("Expected joining script for $sample", isJoiningScript(sample))
+        }
+        assertFalse(isJoiningScript("hello world"))
+        assertFalse(isJoiningScript("こんにちは"))
+    }
 
     @Test
     fun bezierMatchesCssEase() {
