@@ -35,7 +35,28 @@ import moe.rukamori.archivetune.ui.theme.getCachedSeedColor
 data class DynamicThemeColorState(
     val themeColor: Color,
     val seedPalette: ThemeSeedPalette?,
+    val useSystemDynamicColor: Boolean,
 )
+
+internal fun resolveStaticThemeColorState(
+    enableDynamicTheme: Boolean,
+    customThemeColorValue: String,
+    customThemeColor: Color,
+    customThemeSeedPalette: ThemeSeedPalette? = null,
+): DynamicThemeColorState =
+    if (!enableDynamicTheme) {
+        DynamicThemeColorState(
+            themeColor = customThemeColor,
+            seedPalette = customThemeSeedPalette,
+            useSystemDynamicColor = customThemeColorValue == "default",
+        )
+    } else {
+        DynamicThemeColorState(
+            themeColor = DefaultThemeColor,
+            seedPalette = customThemeSeedPalette,
+            useSystemDynamicColor = true,
+        )
+    }
 
 @Composable
 fun rememberDynamicThemeColor(
@@ -71,11 +92,22 @@ fun rememberDynamicThemeColor(
     var themeColor by rememberSaveable(stateSaver = ColorSaver) {
         mutableStateOf(DefaultThemeColor)
     }
+    var useSystemDynamicColor by rememberSaveable(customThemeColorValue) {
+        mutableStateOf(customThemeColorValue == "default")
+    }
 
-    LaunchedEffect(playerConnection, enableDynamicTheme, isSystemInDarkTheme, customThemeColor) {
+    LaunchedEffect(playerConnection, enableDynamicTheme, isSystemInDarkTheme, customThemeColor, customThemeColorValue) {
         val playerConnection = playerConnection
         if (!enableDynamicTheme || playerConnection == null) {
-            themeColor = if (!enableDynamicTheme) customThemeColor else DefaultThemeColor
+            val resolved =
+                resolveStaticThemeColorState(
+                    enableDynamicTheme = enableDynamicTheme,
+                    customThemeColorValue = customThemeColorValue,
+                    customThemeColor = customThemeColor,
+                    customThemeSeedPalette = customThemeSeedPalette,
+                )
+            themeColor = resolved.themeColor
+            useSystemDynamicColor = resolved.useSystemDynamicColor
             return@LaunchedEffect
         }
         playerConnection.service.currentMediaMetadata.collectLatest { song ->
@@ -84,7 +116,7 @@ fun rememberDynamicThemeColor(
                 val resolvedColor =
                     withContext(Dispatchers.Default) {
                         if (thumbnailUrl == null) {
-                            DefaultThemeColor
+                            null
                         } else {
                             getCachedSeedColor(thumbnailUrl) ?: try {
                                 val result =
@@ -102,26 +134,34 @@ fun rememberDynamicThemeColor(
                                 if (bitmap != null) {
                                     extractSeedColor(bitmap, cacheKey = thumbnailUrl)
                                 } else {
-                                    DefaultThemeColor
+                                    null
                                 }
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: Exception) {
-                                DefaultThemeColor
+                                null
                             }
                         }
                     }
                 withFrameNanos { }
-                themeColor = resolvedColor
+                if (resolvedColor != null) {
+                    themeColor = resolvedColor
+                    useSystemDynamicColor = false
+                } else {
+                    themeColor = DefaultThemeColor
+                    useSystemDynamicColor = true
+                }
             } else {
+                val useSystemFallback = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
                 val fallback =
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    if (useSystemFallback) {
                         DefaultThemeColor
                     } else {
                         customThemeColor
                     }
                 withFrameNanos { }
                 themeColor = fallback
+                useSystemDynamicColor = useSystemFallback || customThemeColorValue == "default"
             }
         }
     }
@@ -129,5 +169,6 @@ fun rememberDynamicThemeColor(
     return DynamicThemeColorState(
         themeColor = themeColor,
         seedPalette = customThemeSeedPalette,
+        useSystemDynamicColor = useSystemDynamicColor,
     )
 }
