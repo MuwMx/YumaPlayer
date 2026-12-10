@@ -107,11 +107,15 @@ body:
   - type: textarea
     id: logs
     attributes:
-      label: Logs / Crash trace
-      description: >
-        Paste relevant adb logcat output or crash stack trace.
-        Make sure to remove any private tokens or account identifiers.
-      placeholder: "Paste logcat output here..."
+      label: Logs / Crash trace (recommended, optional)
+      description: |
+        Strongly recommended for playback, network, crash, and sync bugs (skip if logs are not available for your issue).
+        How to capture useful logs:
+        1. Reproduce the bug first.
+        2. Immediately open the in-app Logs screen (Settings -> About / Logs) and export the log file.
+        3. Attach the exported `.txt`/`.log` file here (drag & drop or upload) so the issue stays readable.
+        If you cannot attach a file, paste the relevant log text or `adb logcat` output below. Remove any private tokens or account identifiers.
+      placeholder: "Drag & drop exported log file here, or paste relevant log output..."
 
   - type: textarea
     id: visual-evidence
