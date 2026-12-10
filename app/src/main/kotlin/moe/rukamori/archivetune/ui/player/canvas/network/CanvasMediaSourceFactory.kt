@@ -25,6 +25,7 @@ import moe.rukamori.archivetune.ui.player.isYouTubeMediaHost
 import moe.rukamori.archivetune.utils.StreamClientUtils
 import okhttp3.Credentials
 import okhttp3.OkHttpClient
+import timber.log.Timber
 import java.io.IOException
 import java.net.Proxy
 import java.net.ProxySelector
@@ -40,6 +41,8 @@ private const val CanvasPlaybackUserAgent =
 internal interface CanvasArtworkPlayerEntryPoint {
     @CanvasCache
     fun canvasCache(): Cache
+
+    fun okHttpClient(): OkHttpClient
 }
 
 internal fun resolveCanvasCache(context: Context): Cache? =
@@ -50,9 +53,19 @@ internal fun resolveCanvasCache(context: Context): Cache? =
         ).canvasCache()
     }.getOrNull()
 
-internal fun createOkHttpClient(): OkHttpClient =
-    OkHttpClient
-        .Builder()
+private fun resolveSharedOkHttpClient(context: Context): Pair<OkHttpClient, Boolean> =
+    runCatching {
+        EntryPointAccessors.fromApplication(
+            context.applicationContext,
+            CanvasArtworkPlayerEntryPoint::class.java,
+        ).okHttpClient() to true
+    }.getOrElse { OkHttpClient() to false }
+
+internal fun createOkHttpClient(context: Context): OkHttpClient {
+    val (baseClient, isShared) = resolveSharedOkHttpClient(context)
+    val client =
+        baseClient
+            .newBuilder()
         .dns(YouTube.dns)
         .proxy(null)
         .proxySelector(
@@ -106,6 +119,11 @@ internal fun createOkHttpClient(): OkHttpClient =
                     ).build(),
             )
         }.build()
+    Timber.tag("CanvasPlayback").d(
+        "OkHttpClient created shared=$isShared poolHash=${System.identityHashCode(client.connectionPool)} dispatcherHash=${System.identityHashCode(client.dispatcher)}",
+    )
+    return client
+}
 
 internal fun createCanvasMediaSourceFactory(
     context: Context,

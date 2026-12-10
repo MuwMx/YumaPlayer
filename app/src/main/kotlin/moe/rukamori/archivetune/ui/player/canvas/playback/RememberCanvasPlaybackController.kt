@@ -26,6 +26,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import moe.rukamori.archivetune.ui.player.canvas.network.createCanvasMediaSourceFactory
 import moe.rukamori.archivetune.ui.player.canvas.network.createOkHttpClient
 import moe.rukamori.archivetune.ui.player.canvas.network.resolveCanvasCache
+import timber.log.Timber
 
 private const val CanvasMaxVideoWidth = 4_096
 private const val CanvasMaxVideoHeight = 4_096
@@ -61,8 +62,8 @@ internal fun rememberCanvasPlaybackController(
             resolveCanvasCache(context)
         }
     val okHttpClient =
-        remember {
-            createOkHttpClient()
+        remember(context) {
+            createOkHttpClient(context)
         }
     val mediaSourceFactory =
         remember(context, okHttpClient, canvasCache) {
@@ -159,7 +160,13 @@ internal fun rememberCanvasPlaybackController(
     }
 
     DisposableEffect(exoPlayer) {
+        Timber.tag("CanvasPlayback").d(
+            "Controller start controllerHash=${System.identityHashCode(controller)} hasFallback=${fallback != null}",
+        )
         onDispose {
+            Timber.tag("CanvasPlayback").d(
+                "Controller dispose controllerHash=${System.identityHashCode(controller)}",
+            )
             controller.release()
         }
     }
