@@ -907,6 +907,7 @@ class YtmSync
                     .orEmpty()
                     .filter { song -> song.setVideoId?.isNotBlank() == true }
                     .map(SongItem::toMediaMetadata)
+                    .filter { it.id.isNotBlank() }
             Timber.d("syncPlaylist: Fetched ${songs.size} songs from remote")
 
             if (songs.isEmpty()) {
@@ -922,7 +923,7 @@ class YtmSync
                 return@coroutineScope
             }
 
-            val remoteIds = songs.mapNotNull { it.id }
+            val remoteIds = songs.map { it.id }
             if (remoteIds.isEmpty()) {
                 Timber.w("syncPlaylist: No valid song IDs found, skipping sync")
                 return@coroutineScope
@@ -950,10 +951,14 @@ class YtmSync
 
             try {
                 onProgress(0, remoteIds.size)
-                val existingSongIds = state.database.getSongsByIds(remoteIds).map { it.id }.toHashSet()
                 state.dbWriteSemaphore.withPermit {
                     state.database.withTransaction {
                         if (!state.isSyncStillEnabled(gen)) return@withTransaction
+                        if (state.database.getPlaylistByIdBlocking(playlistId) == null) {
+                            Timber.w("syncPlaylist: Playlist $playlistId no longer exists, skipping update")
+                            return@withTransaction
+                        }
+                        val existingSongIds = state.database.getSongsByIds(remoteIds).map { it.id }.toHashSet()
                         state.database.clearPlaylist(playlistId)
                         var completedSongs = 0
                         songs.forEachIndexed { idx, song ->
