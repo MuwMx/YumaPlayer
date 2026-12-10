@@ -2390,7 +2390,7 @@
     <string name="playlist_target_spotify">Spotify</string>
     <string name="playlist_target_youtube">YouTube</string>
     <string name="playlist_target_local">Lokal</string>
-    <string name="search_spotify">Cari di Spotify</string>
+    <string name="search_spotify">Telusuri Spotify</string>
     <string name="add_count">Tambah (%1$d)</string>
     <string name="create">Buat</string>
     <string name="sort_date_updated">Tanggal diperbarui</string>
