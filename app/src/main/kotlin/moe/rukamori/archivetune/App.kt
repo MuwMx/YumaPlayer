@@ -104,6 +104,9 @@ class App :
             Timber.plant(moe.rukamori.archivetune.utils.GlobalLogTree())
         } catch (_: Exception) {
         }
+        moe.rukamori.archivetune.innertube.InnerTube.DiagnosticHook.onLog = { tag, message, isError ->
+            if (isError) Timber.tag(tag).w(message) else Timber.tag(tag).d(message)
+        }
 
         initializeCriticalSync()
         initializeDeferredAsync()

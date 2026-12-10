@@ -35,6 +35,14 @@ import java.net.Proxy
 
 object AuthSessionStore {
     internal val innerTube = InnerTube()
+
+    init {
+        innerTube.onVisitorDataResolved = { resolved ->
+            if (authState.visitorData.isNullOrBlank()) {
+                visitorData = resolved
+            }
+        }
+    }
     private val accountSwitcherClient = WEB.copy(loginSupported = true)
     private val mutableAuthState = MutableStateFlow(PlaybackAuthState.EMPTY)
 

@@ -43,7 +43,7 @@ internal class InnerTubeBrowse(private val http: InnerTubeHttp) {
                     client = client,
                     setLogin = useAccountContext && useLoginForBrowse,
                     authState = authState,
-                    includeVisitorData = useAccountContext,
+                    includeVisitorData = true,
                 )
             }
             setBody(
@@ -51,7 +51,7 @@ internal class InnerTubeBrowse(private val http: InnerTubeHttp) {
                     context =
                         client.toContext(
                             locale,
-                            if (useAccountContext) authState.visitorData else null,
+                            authState.visitorData,
                             if (useAccountContext && useLoginForBrowse) authState.dataSyncId else null,
                         ),
                     query = query,

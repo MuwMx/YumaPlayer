@@ -35,10 +35,13 @@ import moe.rukamori.archivetune.innertube.utils.sha1
 import moe.rukamori.archivetune.innertube.utils.youtubeLoginCookieValue
 import okhttp3.Dispatcher
 import okhttp3.Dns
+import okhttp3.Interceptor
 import java.io.IOException
 import java.net.Proxy
 
-internal class InnerTubeHttp {
+internal class InnerTubeHttp(
+    private val testInterceptor: Interceptor? = null,
+) {
     private companion object {
         const val HTTP_HEADER_ACCEPT_LANGUAGE = "Accept-Language"
         const val HTTP_HEADER_CACHE_CONTROL = "Cache-Control"
@@ -119,6 +122,7 @@ internal class InnerTubeHttp {
 
             engine {
                 config {
+                    testInterceptor?.let(::addInterceptor)
                     dns(this@InnerTubeHttp.dns)
                     dispatcher(
                         Dispatcher().apply {
