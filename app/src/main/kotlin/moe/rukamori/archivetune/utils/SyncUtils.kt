@@ -29,6 +29,10 @@ class SyncUtils
             syncLikes.likeSong(s, source, explicitSpotifyId)
         }
 
+        fun dislikeSong(songId: String, disliked: Boolean) {
+            syncLikes.dislikeSong(songId, disliked)
+        }
+
         fun likeSongs(songs: List<SongEntity>, source: LikeSource? = null) {
             syncLikes.likeSongs(songs, source)
         }

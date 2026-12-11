@@ -42,6 +42,7 @@ import moe.rukamori.archivetune.together.TogetherRole
 import moe.rukamori.archivetune.together.TogetherSessionState
 import moe.rukamori.archivetune.utils.get
 import moe.rukamori.archivetune.playback.queue.buildAppendShuffleOrder
+import moe.rukamori.archivetune.playback.queue.findNextNonDislikedIndex
 import moe.rukamori.archivetune.playback.queue.songsLeftInPlayOrder
 import timber.log.Timber
 
@@ -178,6 +179,28 @@ internal class PlayerTransitionHandler(
         mediaItem: MediaItem?,
         reason: Int,
     ) {
+        val transitionedMediaId = mediaItem?.mediaId
+        if (transitionedMediaId != null && queueDelegate.isDisliked(transitionedMediaId)) {
+            val nextIndex =
+                findNextNonDislikedIndex(
+                    timeline = player.currentTimeline,
+                    startIndex = player.currentMediaItemIndex,
+                    mediaItemCount = player.mediaItemCount,
+                    repeatMode = player.repeatMode,
+                    shuffleModeEnabled = player.shuffleModeEnabled,
+                    getMediaIdAt = { idx -> runCatching { player.getMediaItemAt(idx).mediaId }.getOrNull() },
+                    isDisliked = queueDelegate::isDisliked,
+                )
+            if (nextIndex != null) {
+                Timber.i("PlayerTransitionHandler: auto-skipping disliked track songId=%s targetIndex=%d", transitionedMediaId, nextIndex)
+                player.seekToDefaultPosition(nextIndex)
+            } else {
+                Timber.i("PlayerTransitionHandler: pausing playback, all tracks in queue are disliked (songId=%s)", transitionedMediaId)
+                player.playWhenReady = false
+            }
+            return
+        }
+
         crossfadeHooks.secondaryPreparationFailedMediaId = null
         crossfadeHooks.hasPreparedSecondaryPlayer = false
 

@@ -12,13 +12,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -60,6 +65,7 @@ import moe.rukamori.archivetune.ui.haptics.LocalYumaHaptics
 import moe.rukamori.archivetune.ui.main.LocalDatabase
 import moe.rukamori.archivetune.ui.main.LocalDownloadUtil
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
+import moe.rukamori.archivetune.ui.main.LocalSnackbarHostState
 import moe.rukamori.archivetune.ui.main.LocalSyncUtils
 import moe.rukamori.archivetune.ui.player.host.PlayerOverlayHost
 import moe.rukamori.archivetune.ui.system.SystemBarController
@@ -143,6 +149,8 @@ fun ScaffoldShell(
             )
         }
 
+        val snackbarHostState = remember { SnackbarHostState() }
+
         CompositionLocalProvider(
             LocalYumaHaptics provides appState.yumaHaptics,
             LocalHapticFeedback provides appState.customHaptic,
@@ -158,6 +166,7 @@ fun ScaffoldShell(
             LocalDownloadUtil provides downloadUtil,
             LocalShimmerTheme provides ShimmerTheme,
             LocalSyncUtils provides syncUtils,
+            LocalSnackbarHostState provides snackbarHostState,
             LocalBottomSheetPageState provides bottomSheetPageState,
             LocalMenuState provides menuState,
             LocalGlobalVisibility provides isHomeScreenVisible,
@@ -205,7 +214,9 @@ fun ScaffoldShell(
                             splashDone = splashDone,
                             disableAnimations = disableAnimations,
                         ) {
-                            CompositionLocalProvider(LocalGlassState provides scaffoldGlassState.effectiveGlassState) {
+                            val snackbarHostState = remember { SnackbarHostState() }
+
+        CompositionLocalProvider(LocalGlassState provides scaffoldGlassState.effectiveGlassState) {
                                 ScaffoldBody(
                                     navController = navController,
                                     appState = appState,
@@ -259,6 +270,14 @@ fun ScaffoldShell(
                             topInset = appState.topInset,
                             updateChannel = updateChannel,
                             coroutineScope = appState.coroutineScope,
+                        )
+
+                        SnackbarHost(
+                            hostState = snackbarHostState,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .navigationBarsPadding()
+                                .padding(bottom = 16.dp),
                         )
                     }
                 }

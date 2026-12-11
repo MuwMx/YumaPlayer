@@ -73,6 +73,7 @@ internal class MusicServicePlayerListeners(
         fun setPreviousQueueLoading(isLoading: Boolean)
         suspend fun saveQueueToDisk()
         fun applyCurrentFirstShuffleOrder()
+        fun isDisliked(songId: String): Boolean = false
 
         val togetherSessionState: StateFlow<TogetherSessionState>
         val togetherSuppressEchoUntilElapsedMs: Long

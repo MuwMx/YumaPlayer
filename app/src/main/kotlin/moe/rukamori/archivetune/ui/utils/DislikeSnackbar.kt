@@ -1,0 +1,33 @@
+/*
+ * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
+ */
+
+package moe.rukamori.archivetune.ui.utils
+
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+internal fun showDislikeUndoSnackbar(
+    scope: CoroutineScope,
+    snackbarHostState: SnackbarHostState?,
+    message: String,
+    undoLabel: String,
+    onUndo: () -> Unit,
+) {
+    if (snackbarHostState == null) return
+    scope.launch {
+        snackbarHostState.currentSnackbarData?.dismiss()
+        val result =
+            snackbarHostState.showSnackbar(
+                message = message,
+                actionLabel = undoLabel,
+                duration = SnackbarDuration.Short,
+            )
+        if (result == SnackbarResult.ActionPerformed) {
+            onUndo()
+        }
+    }
+}

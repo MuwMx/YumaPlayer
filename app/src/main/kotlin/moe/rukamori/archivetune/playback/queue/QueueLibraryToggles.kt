@@ -10,6 +10,7 @@ import androidx.annotation.OptIn
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
 import androidx.room.withTransaction
 import kotlinx.coroutines.CoroutineDispatcher
@@ -27,6 +28,7 @@ import moe.rukamori.archivetune.extensions.SilentHandler
 import moe.rukamori.archivetune.models.MediaMetadata
 import moe.rukamori.archivetune.playback.queues.ListQueue
 import moe.rukamori.archivetune.playback.queues.Queue
+import moe.rukamori.archivetune.utils.DislikeStore
 import moe.rukamori.archivetune.utils.LikeSourceResolver
 import moe.rukamori.archivetune.utils.SyncUtils
 import moe.rukamori.archivetune.utils.get
@@ -40,6 +42,7 @@ internal class QueueLibraryToggles(
     private val ioScope: CoroutineScope,
     private val database: MusicDatabase,
     private val syncUtils: SyncUtils,
+    private val dislikeStore: DislikeStore,
     private val dataStore: DataStore<Preferences>,
     private val delegate: Delegate,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -48,6 +51,7 @@ internal class QueueLibraryToggles(
         scope: CoroutineScope,
         database: MusicDatabase,
         syncUtils: SyncUtils,
+        dislikeStore: DislikeStore,
         dataStore: DataStore<Preferences>,
         delegate: Delegate,
         ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -56,6 +60,7 @@ internal class QueueLibraryToggles(
         ioScope = scope,
         database = database,
         syncUtils = syncUtils,
+        dislikeStore = dislikeStore,
         dataStore = dataStore,
         delegate = delegate,
         ioDispatcher = ioDispatcher,
@@ -70,6 +75,14 @@ internal class QueueLibraryToggles(
         fun getCurrentMetadata(): MediaMetadata?
         fun getActiveQueue(): Queue
         fun downloadSong(song: SongEntity)
+        fun getCurrentTimeline(): Timeline
+        fun getMediaItemCount(): Int
+        fun getCurrentMediaItemIndex(): Int
+        fun getMediaItemAt(index: Int): MediaItem
+        fun getRepeatMode(): Int
+        fun isShuffleModeEnabled(): Boolean
+        fun seekToDefaultPosition(index: Int)
+        fun setPlayWhenReady(playWhenReady: Boolean)
     }
 
     private val toggleLikeMutex = Mutex()
@@ -92,6 +105,36 @@ internal class QueueLibraryToggles(
         database.query {
             delegate.getCurrentSong()?.let {
                 update(it.song.toggleLibrary())
+            }
+        }
+    }
+
+    fun toggleDislike(songId: String) {
+        setDislike(songId, !dislikeStore.isDisliked(songId))
+    }
+
+    fun setDislike(songId: String, disliked: Boolean) {
+        if (songId.isBlank()) return
+        syncUtils.dislikeSong(songId, disliked)
+        if (!disliked) return
+        val currentMediaId = delegate.getCurrentMediaMetadata()?.id ?: delegate.getCurrentMetadata()?.id
+        if (currentMediaId == songId) {
+            val nextIndex =
+                findNextNonDislikedIndex(
+                    timeline = delegate.getCurrentTimeline(),
+                    startIndex = delegate.getCurrentMediaItemIndex(),
+                    mediaItemCount = delegate.getMediaItemCount(),
+                    repeatMode = delegate.getRepeatMode(),
+                    shuffleModeEnabled = delegate.isShuffleModeEnabled(),
+                    getMediaIdAt = { idx -> runCatching { delegate.getMediaItemAt(idx).mediaId }.getOrNull() },
+                    isDisliked = { id -> id == songId || dislikeStore.isDisliked(id) },
+                )
+            if (nextIndex != null) {
+                Timber.i("QueueLibraryToggles: auto-skipping disliked track songId=%s targetIndex=%d", songId, nextIndex)
+                delegate.seekToDefaultPosition(nextIndex)
+            } else {
+                Timber.i("QueueLibraryToggles: pausing playback, all tracks in queue are disliked (songId=%s)", songId)
+                delegate.setPlayWhenReady(false)
             }
         }
     }

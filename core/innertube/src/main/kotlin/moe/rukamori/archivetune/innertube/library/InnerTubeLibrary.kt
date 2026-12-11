@@ -30,6 +30,13 @@ internal class InnerTubeLibrary(http: InnerTubeHttp) {
         locale: YouTubeLocale,
     ): HttpResponse = ratings.unlikeVideo(client, videoId, authState, locale)
 
+    suspend fun dislikeVideo(
+        client: YouTubeClient,
+        videoId: String,
+        authState: PlaybackAuthState,
+        locale: YouTubeLocale,
+    ): HttpResponse = ratings.dislikeVideo(client, videoId, authState, locale)
+
     suspend fun subscribeChannel(
         client: YouTubeClient,
         channelId: String,

@@ -152,6 +152,7 @@ object YouTube : YouTubeSearchFacade by SearchClient, YouTubePlayerFacade by Pla
 
     // Playlist & Library mutation operations
     suspend fun likeVideo(videoId: String, like: Boolean) = PlaylistClient.likeVideo(videoId, like)
+    suspend fun dislikeVideo(videoId: String) = PlaylistClient.dislikeVideo(videoId)
     suspend fun likePlaylist(playlistId: String, like: Boolean) = PlaylistClient.likePlaylist(playlistId, like)
     suspend fun subscribeChannel(channelId: String, subscribe: Boolean) =
         PlaylistClient.subscribeChannel(channelId, subscribe)

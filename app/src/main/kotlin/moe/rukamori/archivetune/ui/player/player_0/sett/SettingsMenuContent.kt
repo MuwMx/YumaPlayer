@@ -6,12 +6,16 @@ package moe.rukamori.archivetune.ui.player.player_0.sett
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ThumbDown
+import androidx.compose.material.icons.rounded.ThumbDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,15 +25,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.MutableStateFlow
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.SpeedDialSongIdsKey
+import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
+import moe.rukamori.archivetune.ui.main.LocalSnackbarHostState
 import moe.rukamori.archivetune.ui.menu.rememberCastPlayerMenuAction
 import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.state.PlayerUiState
 import moe.rukamori.archivetune.ui.state.UpdateState
+import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.ui.theme.yumaCombinedClickable
 import moe.rukamori.archivetune.ui.theme.yumaGlassCard
+import moe.rukamori.archivetune.ui.utils.showDislikeUndoSnackbar
 import moe.rukamori.archivetune.utils.SpeedDialPin
 import moe.rukamori.archivetune.utils.SpeedDialPinType
 import moe.rukamori.archivetune.utils.parseSpeedDialPins
@@ -63,6 +73,15 @@ fun SettingsMenuContent(
     val isPinned = remember(speedDialPins, songPin) {
         speedDialPins.any { it.type == songPin.type && it.id == songPin.id }
     }
+    val playerConnection = LocalPlayerConnection.current
+    val snackbarHostState = LocalSnackbarHostState.current
+    val fallbackScope = rememberCoroutineScope()
+    val snackbarScope = playerConnection?.scope ?: fallbackScope
+    val dislikedIds by (playerConnection?.dislikedIds ?: remember { MutableStateFlow<Set<String>>(emptySet()) }).collectAsStateWithLifecycle()
+    val isDisliked = songId.isNotEmpty() && songId in dislikedIds
+    val hasDislikeRow = songId.isNotEmpty() && playerConnection != null
+    val dislikedTrackText = stringResource(R.string.disliked_track)
+    val undoText = stringResource(R.string.undo)
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -96,6 +115,45 @@ fun SettingsMenuContent(
                 onClick = onNavigateToSleepTimer,
                 modifier = Modifier.weight(1f)
             )
+
+            if (hasDislikeRow) {
+                val colors = LocalYumaColors.current
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .yumaCombinedClickable(
+                            onClick = {
+                                val targetDisliked = !isDisliked
+                                playerConnection.setDislike(songId, targetDisliked)
+                                onDismissRequest()
+                                if (targetDisliked) {
+                                    showDislikeUndoSnackbar(
+                                        scope = snackbarScope,
+                                        snackbarHostState = snackbarHostState,
+                                        message = dislikedTrackText,
+                                        undoLabel = undoText,
+                                        onUndo = { playerConnection.setDislike(songId, false) },
+                                    )
+                                }
+                            },
+                        )
+                        .yumaGlassCard(
+                            shape = RoundedCornerShape(SettingsDimensions.RadiusL),
+                            backgroundColor = colors.glassBackground,
+                            borderColor = colors.glassBorder,
+                            strokeWidth = SettingsDimensions.GlassBorderThickness,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = if (isDisliked) Icons.Rounded.ThumbDown else Icons.Outlined.ThumbDown,
+                        contentDescription = stringResource(if (isDisliked) R.string.remove_dislike else R.string.dislike),
+                        tint = if (isDisliked) Color(state.vibrantColor) else Color.White.copy(alpha = SettingsDimensions.YumaRowIconAlpha),
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+            }
         }
 
         if (updateState is UpdateState.SoftUpdate) {

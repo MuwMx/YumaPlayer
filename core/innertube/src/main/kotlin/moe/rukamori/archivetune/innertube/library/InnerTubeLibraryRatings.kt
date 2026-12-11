@@ -63,6 +63,29 @@ internal class InnerTubeLibraryRatings(private val http: InnerTubeHttp) {
         }
     }
 
+    suspend fun dislikeVideo(
+        client: YouTubeClient,
+        videoId: String,
+        authState: PlaybackAuthState,
+        locale: YouTubeLocale,
+    ): HttpResponse = http.withRetry {
+        val response =
+            http.client.post("like/dislike") {
+                with(http) {
+                    ytClient(client, setLogin = true, authState = authState)
+                }
+                setBody(
+                    LikeBody(
+                        context = client.toContext(locale, authState.visitorData, authState.dataSyncId),
+                        target = LikeBody.Target.VideoTarget(videoId),
+                    ),
+                )
+            }
+        with(http) {
+            response.ensureNoInnertubeError("dislikeVideo($videoId)")
+        }
+    }
+
     suspend fun subscribeChannel(
         client: YouTubeClient,
         channelId: String,

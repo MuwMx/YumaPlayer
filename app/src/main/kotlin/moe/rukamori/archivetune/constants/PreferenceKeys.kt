@@ -966,3 +966,5 @@ val SponsorBlockApiUrlKey = stringPreferencesKey("sponsorBlockApiUrl")
 val AddonRepositoriesKey = stringPreferencesKey("addonRepositories")
 
 val AmbientCanvasPresetKey = stringPreferencesKey("ambientCanvasPreset")
+
+val DislikedSongIdsKey = stringSetPreferencesKey("dislikedSongIds")

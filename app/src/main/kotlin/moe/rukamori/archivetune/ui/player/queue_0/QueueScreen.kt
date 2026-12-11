@@ -31,6 +31,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -47,12 +50,16 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Timeline
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
+import moe.rukamori.archivetune.ui.main.LocalSnackbarHostState
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.CropThumbnailToSquareKey
 import moe.rukamori.archivetune.constants.EnableHapticFeedbackKey
@@ -61,6 +68,7 @@ import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
 import moe.rukamori.archivetune.ui.state.QueueUiState
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.ui.theme.darkYumaColorScheme
+import moe.rukamori.archivetune.ui.utils.showDislikeUndoSnackbar
 import moe.rukamori.archivetune.utils.rememberPreference
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -90,6 +98,12 @@ fun QueueScreen(
     val haptics = rememberYumaHaptics()
     val hapticView = LocalView.current
     val playerConnection = LocalPlayerConnection.current
+    val snackbarHostState = LocalSnackbarHostState.current
+    val fallbackScope = rememberCoroutineScope()
+    val snackbarScope = playerConnection?.scope ?: fallbackScope
+    val dislikedIds by (playerConnection?.dislikedIds ?: remember { MutableStateFlow<Set<String>>(emptySet()) }).collectAsStateWithLifecycle()
+    val dislikedTrackText = stringResource(R.string.disliked_track)
+    val undoText = stringResource(R.string.undo)
     val configuration = LocalConfiguration.current
     val density = LocalDensity.current
     val itemWidthPx = remember(configuration.screenWidthDp, density) {
@@ -246,9 +260,13 @@ fun QueueScreen(
                     label = "queueItemScale",
                 )
 
+                val songId = window.mediaItem.mediaId
+                val isDisliked = songId in dislikedIds
+
                 QueueItem(
                     window = window,
                     isActive = currentPlayingUid != null && window.uid == currentPlayingUid,
+                    isDisliked = isDisliked,
                     isDragging = isDragging,
                     cropToSquare = cropToSquare,
                     shouldLoadImage = isSheetActive,
@@ -266,6 +284,21 @@ fun QueueScreen(
                         {
                             mutableQueueWindows.removeAll { it.uid == window.uid }
                             onAction(PlayerAction.RemoveQueueItem(window.uid))
+                        }
+                    },
+                    onToggleDislike = remember(songId, isDisliked, playerConnection) {
+                        {
+                            val targetDisliked = !isDisliked
+                            playerConnection?.setDislike(songId, targetDisliked)
+                            if (targetDisliked) {
+                                showDislikeUndoSnackbar(
+                                    scope = snackbarScope,
+                                    snackbarHostState = snackbarHostState,
+                                    message = dislikedTrackText,
+                                    undoLabel = undoText,
+                                    onUndo = { playerConnection?.setDislike(songId, false) },
+                                )
+                            }
                         }
                     },
                     dragHandle = {

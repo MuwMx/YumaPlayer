@@ -305,6 +305,9 @@ class InnerTube internal constructor(
     suspend fun unlikeVideo(client: YouTubeClient, videoId: String) =
         library.unlikeVideo(client, videoId, currentAuthState(), locale)
 
+    suspend fun dislikeVideo(client: YouTubeClient, videoId: String) =
+        library.dislikeVideo(client, videoId, currentAuthState(), locale)
+
     suspend fun subscribeChannel(client: YouTubeClient, channelId: String) =
         library.subscribeChannel(client, channelId, currentAuthState(), locale)
 

@@ -1944,4 +1944,7 @@
     <string name="spotify_transfer_complete_title">Плейлист создан</string>
     <string name="spotify_transfer_open_playlist">Открыть плейлист</string>
     <string name="spotify_transfer_another">Перенести ещё</string>
+    <string name="dislike">Не нравится</string>
+    <string name="remove_dislike">Убрать дизлайк</string>
+    <string name="disliked_track">Трек добавлен в дизлайки</string>
 </resources>

@@ -6,6 +6,7 @@
 
 package moe.rukamori.archivetune.utils
 
+import androidx.room.withTransaction
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -30,6 +31,7 @@ class SyncLikes
 @Inject
 constructor(
     private val state: SyncState,
+    private val dislikeStore: DislikeStore,
 ) {
     private val ytmSongMutexes = ConcurrentHashMap<String, Mutex>()
     private val latestYtmLikeVersions = ConcurrentHashMap<String, AtomicInteger>()
@@ -40,7 +42,13 @@ constructor(
             explicitSpotifyId: String? = null,
         ) {
             if (s.isLocal) return
+            if (s.liked) {
+                dislikeStore.setDislikedOptimistic(s.id, false)
+            }
             state.syncScope.launch {
+                if (s.liked) {
+                    dislikeStore.setDisliked(s.id, false)
+                }
                 when (source) {
                     LikeSource.SPOTIFY -> {
                         val isSpotifyLikesSyncEnabled =
@@ -84,6 +92,68 @@ constructor(
                                 }
                         }
                     }
+                }
+            }
+        }
+
+        fun dislikeSong(
+            songId: String,
+            disliked: Boolean,
+        ) {
+            if (songId.isBlank()) return
+            Timber.i("SyncLikes: dislikeSong start songId=%s disliked=%s", songId, disliked)
+            dislikeStore.setDislikedOptimistic(songId, disliked)
+            state.syncScope.launch {
+                dislikeStore.setDisliked(songId, disliked)
+                val isLocal = songId.isLocalMediaId()
+                val isSpotify = LikeSourceResolver.isSpotifyId(songId, isLocal)
+                if (disliked) {
+                    state.database.withTransaction {
+                        val entity = getSongById(songId)?.song
+                        if (entity != null && (entity.liked || entity.likedYtm || entity.likedSpotify)) {
+                            update(
+                                entity.copy(
+                                    liked = false,
+                                    likedYtm = false,
+                                    likedSpotify = false,
+                                    likedDate = null,
+                                ),
+                            )
+                            Timber.i("SyncLikes: cleared local like for songId=%s", songId)
+                        }
+                    }
+                }
+                if (isLocal || isSpotify) return@launch
+                if (!state.isLoggedIn() || !state.isYtmSyncEnabled()) {
+                    Timber.w("Skipping dislikeSong - user not logged in or YTM sync disabled")
+                    return@launch
+                }
+                val gen = state.syncGeneration.get()
+                if (!state.isSyncStillEnabled(gen)) return@launch
+
+                state.markYtmLikeMutated(songId)
+                val version = latestYtmLikeVersions
+                    .computeIfAbsent(songId) { AtomicInteger(0) }
+                    .incrementAndGet()
+                val mutex = ytmSongMutexes.computeIfAbsent(songId) { Mutex() }
+
+                mutex.withLock {
+                    if (!state.isSyncStillEnabled(gen)) return@withLock
+                    val currentVersion = latestYtmLikeVersions[songId]?.get() ?: version
+                    if (version != currentVersion) return@withLock
+                    state.markYtmLikeMutated(songId)
+                    val result = if (disliked) {
+                        YouTube.dislikeVideo(songId)
+                    } else {
+                        YouTube.likeVideo(songId, like = false)
+                    }
+                    result
+                        .onSuccess {
+                            Timber.i("SyncLikes: synced YTM dislike songId=%s disliked=%s", songId, disliked)
+                        }
+                        .onFailure { e ->
+                            Timber.w(e, "Failed to sync YTM dislike for %s (disliked=%s)", songId, disliked)
+                        }
                 }
             }
         }

@@ -10,14 +10,22 @@ package moe.rukamori.archivetune.ui.menu.youtube.song
 
 import android.content.Context
 import android.widget.Toast
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ThumbDown
+import androidx.compose.material.icons.rounded.ThumbDown
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import moe.rukamori.archivetune.R
@@ -30,7 +38,11 @@ import moe.rukamori.archivetune.ui.component.BottomSheetPageState
 import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
 import moe.rukamori.archivetune.ui.component.NewMenuItem
+import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
+import moe.rukamori.archivetune.ui.main.LocalSnackbarHostState
+import moe.rukamori.archivetune.ui.main.LocalSyncUtils
 import moe.rukamori.archivetune.ui.utils.ShowMediaInfoContent
+import moe.rukamori.archivetune.ui.utils.showDislikeUndoSnackbar
 import java.time.LocalDateTime
 
 @Composable
@@ -43,7 +55,18 @@ internal fun YouTubeSongLibraryAndSpeedDialSection(
     context: Context,
     onToggleSpeedDial: () -> Unit,
 ) {
-    val sectionCount = 2
+    val menuState = LocalMenuState.current
+    val playerConnection = LocalPlayerConnection.current
+    val syncUtils = LocalSyncUtils.current
+    val snackbarHostState = LocalSnackbarHostState.current
+    val fallbackScope = rememberCoroutineScope()
+    val snackbarScope = playerConnection?.scope ?: fallbackScope
+    val dislikedIds by (playerConnection?.dislikedIds ?: remember { MutableStateFlow<Set<String>>(emptySet()) }).collectAsStateWithLifecycle()
+    val isDisliked = song.id in dislikedIds
+    val dislikedTrackText = stringResource(R.string.disliked_track)
+    val undoText = stringResource(R.string.undo)
+
+    val sectionCount = 3
     MenuSurfaceSection {
         NewMenuItem(
             headlineContent = {
@@ -124,6 +147,49 @@ internal fun YouTubeSongLibraryAndSpeedDialSection(
             },
             onClick = onToggleSpeedDial,
             index = 1,
+            count = sectionCount,
+        )
+
+        NewMenuItem(
+            headlineContent = {
+                Text(
+                    text =
+                        stringResource(
+                            if (isDisliked) R.string.remove_dislike else R.string.dislike,
+                        ),
+                )
+            },
+            leadingContent = {
+                Icon(
+                    imageVector = if (isDisliked) Icons.Rounded.ThumbDown else Icons.Outlined.ThumbDown,
+                    contentDescription = null,
+                )
+            },
+            onClick = {
+                val targetDisliked = !isDisliked
+                if (playerConnection != null) {
+                    playerConnection.setDislike(song.id, targetDisliked)
+                } else {
+                    syncUtils.dislikeSong(song.id, targetDisliked)
+                }
+                menuState.dismiss()
+                if (targetDisliked) {
+                    showDislikeUndoSnackbar(
+                        scope = snackbarScope,
+                        snackbarHostState = snackbarHostState,
+                        message = dislikedTrackText,
+                        undoLabel = undoText,
+                        onUndo = {
+                            if (playerConnection != null) {
+                                playerConnection.setDislike(song.id, false)
+                            } else {
+                                syncUtils.dislikeSong(song.id, false)
+                            }
+                        },
+                    )
+                }
+            },
+            index = 2,
             count = sectionCount,
         )
     }

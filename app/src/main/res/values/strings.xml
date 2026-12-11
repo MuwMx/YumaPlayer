@@ -2482,4 +2482,7 @@
     <string name="ambient_canvas_aurora_snow">Aurora + Snow</string>
     <string name="ambient_canvas_signal_flow">Signal Flow</string>
     <string name="ambient_canvas_dot_grid">Dot Grid</string>
+    <string name="dislike">Dislike</string>
+    <string name="remove_dislike">Remove dislike</string>
+    <string name="disliked_track">Track disliked</string>
 </resources>

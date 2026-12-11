@@ -28,6 +28,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.firstOrNull
@@ -83,6 +84,7 @@ class PlayerConnection(
             player.playWhenReady && player.playbackState != STATE_ENDED,
         )
     val mediaMetadata = service.currentMediaMetadata
+    val dislikedIds: StateFlow<Set<String>> = service.dislikeStore.dislikedIds
     val currentSong =
         mediaMetadata.flatMapLatest { metadata ->
             if (metadata == null) {
@@ -245,6 +247,14 @@ class PlayerConnection(
 
     fun toggleLike() {
         service.toggleLike()
+    }
+
+    fun toggleDislike(songId: String) {
+        service.toggleDislike(songId)
+    }
+
+    fun setDislike(songId: String, disliked: Boolean) {
+        service.setDislike(songId, disliked)
     }
 
     fun seekToNext() {
