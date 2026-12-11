@@ -49,6 +49,7 @@ internal fun PlayerImmersiveCoverCarousel(
     immersiveTransitionAlpha: Float,
     queueArtworkFade: Float,
     isCanvasActive: Boolean,
+    expansionFractionProvider: () -> Float = { 1f },
     lyricsFractionProvider: () -> Float,
     queueFractionProvider: () -> Float,
     modifier: Modifier = Modifier,
@@ -135,8 +136,9 @@ internal fun PlayerImmersiveCoverCarousel(
                     .fillMaxSize()
                     .graphicsLayer {
                         val o = carousel.playingOffset
-                        val hideForMorph = state.isImmersiveEnabled && (coverMorphState?.isMorphActive() == true)
-                        alpha = if (abs(o) >= 1f || hideForMorph) 0f else (1f - abs(o)).coerceIn(0f, 1f)
+                        val f = expansionFractionProvider().coerceIn(0f, 1f)
+                        val canvasFade = ((f - 0.65f) / 0.35f).coerceIn(0f, 1f)
+                        alpha = if (abs(o) >= 1f) 0f else (1f - abs(o)).coerceIn(0f, 1f) * canvasFade
                         translationX = o * size.width
                         clip = true
                     }

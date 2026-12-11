@@ -7,12 +7,12 @@ package moe.rukamori.archivetune.ui.player.player_0.sett
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.sp
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaCombinedClickable
+import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.ui.theme.yumaGlassCard
 import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
 
@@ -53,11 +53,11 @@ fun SettingsMenuRow(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .yumaCombinedClickable(onClick = onClick)
+            .yumaClickable(pressedScale = 0.96f, onClick = onClick)
             .yumaGlassCard(
                 shape = shape,
-                backgroundColor = colors.glassBackground,
-                borderColor = colors.glassBorder,
+                backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                borderColor = colors.glassBorder.copy(alpha = 0.35f),
                 strokeWidth = SettingsDimensions.GlassBorderThickness,
                 position = position,
             )
@@ -70,7 +70,7 @@ fun SettingsMenuRow(
             Icon(
                 painter = painterResource(id = iconResId),
                 contentDescription = title,
-                tint = Color.White.copy(alpha = SettingsDimensions.YumaRowIconAlpha),
+                tint = colors.textPrimary.copy(alpha = SettingsDimensions.YumaRowIconAlpha),
                 modifier = Modifier.size(24.dp)
             )
 
@@ -79,14 +79,14 @@ fun SettingsMenuRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    color = Color.White,
+                    color = colors.textPrimary,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subtitle,
-                    color = Color.White.copy(alpha = SettingsDimensions.YumaRowSubtitleAlpha),
+                    color = colors.textSecondary,
                     fontSize = 11.sp,
                     lineHeight = 14.sp
                 )
@@ -99,7 +99,7 @@ fun SettingsMenuRow(
                 Icon(
                     painter = painterResource(id = R.drawable.ic_arrow_right),
                     contentDescription = stringResource(R.string.action_go),
-                    tint = Color.White.copy(alpha = SettingsDimensions.YumaRowArrowAlpha),
+                    tint = colors.textPrimary.copy(alpha = SettingsDimensions.YumaRowArrowAlpha),
                     modifier = Modifier.size(24.dp)
                 )
             }

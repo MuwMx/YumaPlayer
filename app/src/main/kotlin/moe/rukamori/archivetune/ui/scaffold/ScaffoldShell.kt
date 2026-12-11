@@ -70,6 +70,11 @@ import moe.rukamori.archivetune.ui.main.LocalSyncUtils
 import moe.rukamori.archivetune.ui.player.host.PlayerOverlayHost
 import moe.rukamori.archivetune.ui.system.SystemBarController
 import moe.rukamori.archivetune.ui.system.rememberBarScrollVisibility
+import moe.rukamori.archivetune.ui.theme.LocalScrollCurveSpec
+import moe.rukamori.archivetune.ui.theme.LocalScrollCurveViewport
+import moe.rukamori.archivetune.ui.theme.ScrollCurveSpec
+import moe.rukamori.archivetune.ui.theme.rememberScrollCurveViewport
+import moe.rukamori.archivetune.ui.theme.scrollCurveViewport
 import moe.rukamori.archivetune.ui.utils.LocalAppContentObscured
 import moe.rukamori.archivetune.ui.utils.LocalGlobalVisibility
 import moe.rukamori.archivetune.ui.utils.LocalPlayerIsExpanded
@@ -93,6 +98,7 @@ fun ScaffoldShell(
     onExpansionFraction: (() -> Float) -> Unit,
     disableAnimations: Boolean,
     marqueeEnabled: Boolean = true,
+    scrollCurveEnabled: Boolean = true,
     splashEnabled: Boolean,
     useDarkTheme: Boolean,
     pureBlack: Boolean,
@@ -136,7 +142,7 @@ fun ScaffoldShell(
         )
 
         val isAppContentObscuredState = remember(playerExpansionFraction) {
-            derivedStateOf { playerExpansionFraction() > 0.001f }
+            derivedStateOf { playerExpansionFraction() >= 0.90f }
         }
 
         val scaffoldGlassState = rememberScaffoldGlassState(blurNavBar = appState.blurNavBar)
@@ -150,6 +156,8 @@ fun ScaffoldShell(
         }
 
         val snackbarHostState = remember { SnackbarHostState() }
+        val scrollCurveSpec = remember(scrollCurveEnabled) { ScrollCurveSpec(enabled = scrollCurveEnabled) }
+        val scrollCurveViewport = rememberScrollCurveViewport()
 
         CompositionLocalProvider(
             LocalYumaHaptics provides appState.yumaHaptics,
@@ -158,6 +166,8 @@ fun ScaffoldShell(
             LocalBlurDisabled provides (scaffoldGlassState.effectiveGlassState == null),
             LocalGlassConfig provides glassConfig,
             LocalMarqueeEnabled provides marqueeEnabled,
+            LocalScrollCurveSpec provides scrollCurveSpec,
+            LocalScrollCurveViewport provides scrollCurveViewport,
             LocalHomeBackgroundStyle provides HomeBackgroundSettings(homeBackgroundStyle, homeBackgroundParallaxEnabled, homeBackgroundParallaxStrength, homeBackgroundBrightness),
             LocalDatabase provides database,
             LocalContentColor provides if (pureBlack) Color.White else contentColorFor(MaterialTheme.colorScheme.surface),
@@ -217,13 +227,19 @@ fun ScaffoldShell(
                             val snackbarHostState = remember { SnackbarHostState() }
 
         CompositionLocalProvider(LocalGlassState provides scaffoldGlassState.effectiveGlassState) {
-                                ScaffoldBody(
-                                    navController = navController,
-                                    appState = appState,
-                                    scaffoldGlassState = scaffoldGlassState,
-                                    updateChannel = updateChannel,
-                                    playerExpansionFraction = playerExpansionFraction,
-                                )
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .scrollCurveViewport(scrollCurveViewport),
+                                ) {
+                                    ScaffoldBody(
+                                        navController = navController,
+                                        appState = appState,
+                                        scaffoldGlassState = scaffoldGlassState,
+                                        updateChannel = updateChannel,
+                                        playerExpansionFraction = playerExpansionFraction,
+                                    )
+                                }
                             }
                         }
 

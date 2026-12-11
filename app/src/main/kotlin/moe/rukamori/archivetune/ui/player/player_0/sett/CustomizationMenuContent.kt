@@ -17,6 +17,7 @@ import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.ShowInlineLyricsKey
 import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
 import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
+import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.state.PlayerUiState
 import moe.rukamori.archivetune.utils.rememberPreference
@@ -30,11 +31,12 @@ fun CustomizationMenuContent(
 ) {
     val count = 6
     val (showInlineLyrics, setShowInlineLyrics) = rememberPreference(ShowInlineLyricsKey, defaultValue = true)
+    val colors = LocalYumaColors.current
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = stringResource(R.string.customization),
-            color = Color.White,
+            color = colors.textPrimary,
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = LocalAccentFontFamily.current,
@@ -121,7 +123,7 @@ fun CustomizationMenuContent(
 
         Text(
             text = stringResource(R.string.more_visual_effects_coming_soon),
-            color = Color.White.copy(alpha = SettingsDimensions.YumaRowSubtitleAlpha),
+            color = colors.textSecondary,
             fontSize = 11.sp,
             lineHeight = 14.sp,
             modifier = Modifier.padding(start = 8.dp, top = 8.dp)

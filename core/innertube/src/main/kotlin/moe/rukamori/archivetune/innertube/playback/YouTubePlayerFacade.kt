@@ -9,6 +9,7 @@ package moe.rukamori.archivetune.innertube.playback
 import io.ktor.client.statement.HttpResponse
 import moe.rukamori.archivetune.innertube.models.BrowseEndpoint
 import moe.rukamori.archivetune.innertube.models.MediaInfo
+import moe.rukamori.archivetune.innertube.models.ServerQueue
 import moe.rukamori.archivetune.innertube.models.SongItem
 import moe.rukamori.archivetune.innertube.models.WatchEndpoint
 import moe.rukamori.archivetune.innertube.models.YouTubeClient
@@ -55,6 +56,8 @@ interface YouTubePlayerFacade {
         continuation: String? = null,
         followAutomixPreview: Boolean = true,
     ): Result<NextResult>
+
+    suspend fun serverQueue(): Result<ServerQueue?>
 
     suspend fun lyrics(endpoint: BrowseEndpoint): Result<String?>
 

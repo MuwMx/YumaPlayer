@@ -114,6 +114,8 @@ internal fun AccountSettingsContent(
                         onUseLoginForBrowseChange = actions.onUseLoginForBrowseChange,
                         ytmSync = state.ytmSync,
                         onYtmSyncChange = actions.onYtmSyncChange,
+                        serverQueueSync = state.serverQueueSync,
+                        onServerQueueSyncChange = actions.onServerQueueSyncChange,
                         forceSyncOnAccountSwitch = state.forceSyncOnAccountSwitch,
                         onForceSyncOnAccountSwitchChange = actions.onForceSyncOnAccountSwitchChange,
                     )

@@ -250,6 +250,7 @@ internal fun CoverMorphLayer(
     state: PlayerUiState,
     morphState: CoverMorphState,
     modifier: Modifier = Modifier,
+    canvasState: PlayerCanvasState = rememberPlayerCanvasState(state.trackUrl, state.title, state.artist),
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -345,9 +346,13 @@ internal fun CoverMorphLayer(
                         compositingStrategy = CompositingStrategy.Auto
                         return@graphicsLayer
                     }
-                    alpha = 1f
                     val p = morphState.expansionFraction().coerceIn(0f, 1f)
                     val immersive = morphState.isImmersive()
+                    val isImmersiveCanvasActive = immersive &&
+                        canvasState.isCanvasEnabled &&
+                        canvasState.artwork != null
+                    val canvasFade = ((p - 0.65f) / 0.35f).coerceIn(0f, 1f)
+                    alpha = if (isImmersiveCanvasActive) 1f - canvasFade else 1f
                     val t = p
 
                     val start = morphState.miniRect()

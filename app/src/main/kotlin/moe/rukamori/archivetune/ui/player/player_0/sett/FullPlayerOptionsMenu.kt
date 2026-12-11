@@ -17,25 +17,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import moe.rukamori.archivetune.ui.component.YumaPopupSheet
 import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.state.PlayerUiState
 import moe.rukamori.archivetune.ui.state.UpdateState
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.darkYumaColorScheme
 import moe.rukamori.archivetune.ui.utils.ShowMediaInfoContent
 
 enum class PlayerMenuScreen { SETTINGS, CUSTOMIZATION, SLEEP_TIMER, ABOUT, DETAILS, DOWNLOAD }
@@ -69,8 +63,7 @@ fun FullPlayerOptionsMenu(
         visible = expanded,
         onDismiss = onDismissRequest,
         modifier = modifier,
-        containerColor = Color(state.darkMutedColor).copy(alpha = 1f),
-        contentColor = Color.White,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         onDismissFinished = {
             currentScreen = initialScreen
         },
@@ -79,115 +72,107 @@ fun FullPlayerOptionsMenu(
             currentScreen = PlayerMenuScreen.SETTINGS
         }
 
-        val darkScheme = darkColorScheme()
-        MaterialTheme(colorScheme = darkScheme) {
-            CompositionLocalProvider(
-                LocalContentColor provides Color.White,
-                LocalYumaColors provides darkYumaColorScheme(darkScheme),
-            ) {
-                AnimatedContent(
-                    targetState = currentScreen,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f, fill = false),
-                    transitionSpec = {
-                        if (targetState != PlayerMenuScreen.SETTINGS) {
-                            (slideInHorizontally { it } + fadeIn()) togetherWith (slideOutHorizontally { -it } + fadeOut())
-                        } else {
-                            (slideInHorizontally { -it } + fadeIn()) togetherWith (slideOutHorizontally { it } + fadeOut())
-                        }.using(SizeTransform(clip = true))
-                    },
-                    label = "MenuScreenTransition"
-                ) { screen ->
-                    when (screen) {
-                        PlayerMenuScreen.SETTINGS -> {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .verticalScroll(rememberScrollState())
-                            ) {
-                                SettingsMenuContent(
-                                    state = state,
-                                    updateState = updateState,
-                                    onNavigateToAbout = { currentScreen = PlayerMenuScreen.ABOUT },
-                                    onNavigateToCustomization = { currentScreen = PlayerMenuScreen.CUSTOMIZATION },
-                                    onNavigateToSleepTimer = { currentScreen = PlayerMenuScreen.SLEEP_TIMER },
-                                    onNavigateToDetails = { currentScreen = PlayerMenuScreen.DETAILS },
-                                    onNavigateToDownload = { currentScreen = PlayerMenuScreen.DOWNLOAD },
-                                    onOpenEqualizer = onOpenEqualizer,
-                                    onOpenPlaybackSpeed = onOpenPlaybackSpeed,
-                                    onOpenAddToPlaylist = onOpenAddToPlaylist,
-                                    onDismissRequest = onDismissRequest,
-                                    hasArtistId = hasArtistId,
-                                    hasAlbumId = hasAlbumId,
-                                    onAction = onAction
-                                )
-                            }
-                        }
+        AnimatedContent(
+            targetState = currentScreen,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false),
+            transitionSpec = {
+                if (targetState != PlayerMenuScreen.SETTINGS) {
+                    (slideInHorizontally { it } + fadeIn()) togetherWith (slideOutHorizontally { -it } + fadeOut())
+                } else {
+                    (slideInHorizontally { -it } + fadeIn()) togetherWith (slideOutHorizontally { it } + fadeOut())
+                }.using(SizeTransform(clip = true))
+            },
+            label = "MenuScreenTransition"
+        ) { screen ->
+            when (screen) {
+                PlayerMenuScreen.SETTINGS -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        SettingsMenuContent(
+                            state = state,
+                            updateState = updateState,
+                            onNavigateToAbout = { currentScreen = PlayerMenuScreen.ABOUT },
+                            onNavigateToCustomization = { currentScreen = PlayerMenuScreen.CUSTOMIZATION },
+                            onNavigateToSleepTimer = { currentScreen = PlayerMenuScreen.SLEEP_TIMER },
+                            onNavigateToDetails = { currentScreen = PlayerMenuScreen.DETAILS },
+                            onNavigateToDownload = { currentScreen = PlayerMenuScreen.DOWNLOAD },
+                            onOpenEqualizer = onOpenEqualizer,
+                            onOpenPlaybackSpeed = onOpenPlaybackSpeed,
+                            onOpenAddToPlaylist = onOpenAddToPlaylist,
+                            onDismissRequest = onDismissRequest,
+                            hasArtistId = hasArtistId,
+                            hasAlbumId = hasAlbumId,
+                            onAction = onAction
+                        )
+                    }
+                }
 
-                        PlayerMenuScreen.CUSTOMIZATION -> {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .verticalScroll(rememberScrollState())
-                            ) {
-                                CustomizationMenuContent(
-                                    state = state,
-                                    onBackgroundStyleChanged = onBackgroundStyleChanged,
-                                    onImmersiveChanged = onImmersiveChanged,
-                                    onAction = onAction
-                                )
-                            }
-                        }
-                        PlayerMenuScreen.SLEEP_TIMER -> {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .verticalScroll(rememberScrollState())
-                            ) {
-                                SleepTimerMenuContent(
-                                    state = state,
-                                    onAction = onAction,
-                                    onBackClick = { currentScreen = PlayerMenuScreen.SETTINGS }
-                                )
-                            }
-                        }
-                        PlayerMenuScreen.ABOUT -> {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .verticalScroll(rememberScrollState())
-                                    .padding(vertical = SettingsDimensions.SectionSpacing)
-                            ) {
-                                AboutMenuSection(
-                                    state = state,
-                                    updateState = updateState,
-                                    onAction = onAction,
-                                    onDismissRequest = onDismissRequest
-                                )
-                            }
-                        }
-                        PlayerMenuScreen.DOWNLOAD -> {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .verticalScroll(rememberScrollState())
-                            ) {
-                                DownloadMenuContent(
-                                    state = state,
-                                    onDismissRequest = onDismissRequest
-                                )
-                            }
-                        }
-                        PlayerMenuScreen.DETAILS -> {
-                            val songId = state.trackUrl
-                            if (songId.isNotBlank()) {
-                                ShowMediaInfoContent(
-                                    videoId = songId,
-                                    onDismiss = onDismissRequest,
-                                )
-                            }
-                        }
+                PlayerMenuScreen.CUSTOMIZATION -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        CustomizationMenuContent(
+                            state = state,
+                            onBackgroundStyleChanged = onBackgroundStyleChanged,
+                            onImmersiveChanged = onImmersiveChanged,
+                            onAction = onAction
+                        )
+                    }
+                }
+                PlayerMenuScreen.SLEEP_TIMER -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        SleepTimerMenuContent(
+                            state = state,
+                            onAction = onAction,
+                            onBackClick = { currentScreen = PlayerMenuScreen.SETTINGS }
+                        )
+                    }
+                }
+                PlayerMenuScreen.ABOUT -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .padding(vertical = SettingsDimensions.SectionSpacing)
+                    ) {
+                        AboutMenuSection(
+                            state = state,
+                            updateState = updateState,
+                            onAction = onAction,
+                            onDismissRequest = onDismissRequest
+                        )
+                    }
+                }
+                PlayerMenuScreen.DOWNLOAD -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        DownloadMenuContent(
+                            state = state,
+                            onDismissRequest = onDismissRequest
+                        )
+                    }
+                }
+                PlayerMenuScreen.DETAILS -> {
+                    val songId = state.trackUrl
+                    if (songId.isNotBlank()) {
+                        ShowMediaInfoContent(
+                            videoId = songId,
+                            onDismiss = onDismissRequest,
+                        )
                     }
                 }
             }

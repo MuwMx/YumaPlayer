@@ -12,10 +12,14 @@ import moe.rukamori.archivetune.innertube.models.Context
 @Serializable
 data class NextBody(
     val context: Context,
-    val videoId: String?,
-    val playlistId: String?,
-    val playlistSetVideoId: String?,
-    val index: Int?,
-    val params: String?,
-    val continuation: String?,
+    val videoId: String? = null,
+    val playlistId: String? = null,
+    val playlistSetVideoId: String? = null,
+    val index: Int? = null,
+    val params: String? = null,
+    val continuation: String? = null,
+    val watchNextType: String? = null,
+    val enablePersistentPlaylistPanel: Boolean? = null,
+    val isAudioOnly: Boolean? = null,
+    val queueContextParams: String? = null,
 )

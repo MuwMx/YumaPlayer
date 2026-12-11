@@ -34,6 +34,7 @@ import coil3.compose.AsyncImage
 import moe.rukamori.archivetune.ui.navigation.containerTransformSource
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.glassBorder
+import moe.rukamori.archivetune.ui.theme.scrollCurveItem
 import moe.rukamori.archivetune.ui.theme.yumaClickable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -107,6 +108,7 @@ internal fun SpotifyQuickGridCell(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .scrollCurveItem()
             .containerTransformSource(
                 key = transformKey,
                 cornerRadius = SettingsDimensions.BadgeCornerRadius,

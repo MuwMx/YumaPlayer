@@ -61,6 +61,7 @@ data class AppearanceSettingsUiState(
     val showTagsInLibrary: Boolean = true,
     val swipeToSong: Boolean = false,
     val marqueeEnabled: Boolean = true,
+    val scrollCurveEnabled: Boolean = true,
     val screenOrientation: ScreenOrientation = ScreenOrientation.AUTO,
 )
 
@@ -90,6 +91,7 @@ data class AppearanceSettingsUiActions(
     val onShowTagsInLibraryChange: (Boolean) -> Unit = {},
     val onSwipeToSongChange: (Boolean) -> Unit = {},
     val onMarqueeEnabledChange: (Boolean) -> Unit = {},
+    val onScrollCurveEnabledChange: (Boolean) -> Unit = {},
     val onScreenOrientationChange: (ScreenOrientation) -> Unit = {},
 )
 

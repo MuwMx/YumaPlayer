@@ -29,6 +29,7 @@ import moe.rukamori.archivetune.download.FlacDownloader
 import moe.rukamori.archivetune.playback.ExoDownloadService
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.state.PlayerUiState
+import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.utils.rememberCanDownloadFlac
 
 @Composable
@@ -53,11 +54,12 @@ fun DownloadMenuContent(
     val hasFlac = rememberCanDownloadFlac()
     val totalRows = 1 + (if (hasFlac) 1 else 0) + (if (externalDownloaderEnabled) 1 else 0)
     var currentRow = 0
+    val colors = LocalYumaColors.current
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = stringResource(R.string.download),
-            color = Color.White,
+            color = colors.textPrimary,
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = 4.dp, bottom = 16.dp)
@@ -90,7 +92,7 @@ fun DownloadMenuContent(
                     leadingContent = {
                         CircularWavyProgressIndicator(
                             modifier = Modifier.size(20.dp),
-                            color = Color.White
+                            color = colors.textPrimary
                         )
                     },
                     onClick = {
@@ -144,7 +146,7 @@ fun DownloadMenuContent(
                         leadingContent = {
                             CircularWavyProgressIndicator(
                                 modifier = Modifier.size(20.dp),
-                                color = Color.White
+                                color = colors.textPrimary
                             )
                         },
                         onClick = {

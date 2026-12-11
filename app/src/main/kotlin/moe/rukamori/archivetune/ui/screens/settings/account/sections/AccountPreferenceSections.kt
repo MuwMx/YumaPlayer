@@ -39,6 +39,8 @@ internal fun AccountGeneralSection(
     onUseLoginForBrowseChange: (Boolean) -> Unit,
     ytmSync: Boolean,
     onYtmSyncChange: (Boolean) -> Unit,
+    serverQueueSync: Boolean,
+    onServerQueueSyncChange: (Boolean) -> Unit,
     forceSyncOnAccountSwitch: Boolean,
     onForceSyncOnAccountSwitchChange: (Boolean) -> Unit,
 ) {
@@ -68,6 +70,16 @@ internal fun AccountGeneralSection(
                     title = { Text(stringResource(R.string.yt_sync)) },
                     checked = ytmSync,
                     onCheckedChange = onYtmSyncChange,
+                )
+            }
+
+            item {
+                SwitchPreference(
+                    icon = { Icon(painterResource(R.drawable.sync), null) },
+                    title = { Text(stringResource(R.string.server_queue_sync)) },
+                    description = stringResource(R.string.server_queue_sync_desc),
+                    checked = serverQueueSync,
+                    onCheckedChange = onServerQueueSyncChange,
                 )
             }
 

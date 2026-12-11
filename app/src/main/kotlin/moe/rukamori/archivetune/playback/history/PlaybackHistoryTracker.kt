@@ -113,6 +113,7 @@ internal class PlaybackHistoryTracker(
         }
 
         if (service.player.isPlaying) {
+            service.serverQueueSyncCoordinator.markLocalPlaybackActive()
             if (service.historyCoordinator.currentHistoryStartedAtElapsedMs == null) {
                 service.historyCoordinator.currentHistoryStartedAtElapsedMs = SystemClock.elapsedRealtime()
             }

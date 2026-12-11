@@ -6,6 +6,7 @@ package moe.rukamori.archivetune.ui.player.player_0.sett
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,7 +16,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -26,7 +26,7 @@ import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.state.PlayerUiState
 import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaCombinedClickable
+import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.ui.theme.yumaGlassCard
 
 @Composable
@@ -44,11 +44,12 @@ fun SleepTimerMenuContent(
     } else {
         selectedMinutes
     }
+    val colors = LocalYumaColors.current
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = stringResource(R.string.sleep_timer_title),
-            color = Color.White,
+            color = colors.textPrimary,
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = SettingsDimensions.SpaceXS, bottom = SettingsDimensions.SpaceXL)
@@ -64,7 +65,7 @@ fun SleepTimerMenuContent(
             Box(
                 modifier = Modifier
                     .size(48.dp)
-                    .yumaCombinedClickable {
+                    .yumaClickable(pressedScale = 0.96f) {
                         if (isTimerActive) {
                             onAction(PlayerAction.AdjustSleepTimer(-5))
                         } else {
@@ -73,13 +74,13 @@ fun SleepTimerMenuContent(
                     }
                     .yumaGlassCard(
                         shape = RoundedCornerShape(50),
-                        backgroundColor = LocalYumaColors.current.glassBackground,
-                        borderColor = LocalYumaColors.current.glassBorder,
+                        backgroundColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        borderColor = colors.glassBorder.copy(alpha = 0.35f),
                         strokeWidth = SettingsDimensions.GlassBorderThickness,
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Text("-5", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("-5", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
 
             Column(
@@ -88,14 +89,14 @@ fun SleepTimerMenuContent(
             ) {
                 Text(
                     text = "$displayMinutes",
-                    color = Color.White,
+                    color = colors.textPrimary,
                     fontSize = 36.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = LocalAccentFontFamily.current
                 )
                 Text(
                     text = stringResource(R.string.minutes_unit),
-                    color = Color.White.copy(alpha = SettingsDimensions.YumaRowSubtitleAlpha),
+                    color = colors.textSecondary,
                     fontSize = 12.sp
                 )
             }
@@ -103,7 +104,7 @@ fun SleepTimerMenuContent(
             Box(
                 modifier = Modifier
                     .size(48.dp)
-                    .yumaCombinedClickable {
+                    .yumaClickable(pressedScale = 0.96f) {
                         if (isTimerActive) {
                             onAction(PlayerAction.AdjustSleepTimer(5))
                         } else {
@@ -112,25 +113,26 @@ fun SleepTimerMenuContent(
                     }
                     .yumaGlassCard(
                         shape = RoundedCornerShape(50),
-                        backgroundColor = LocalYumaColors.current.glassBackground,
-                        borderColor = LocalYumaColors.current.glassBorder,
+                        backgroundColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        borderColor = colors.glassBorder.copy(alpha = 0.35f),
                         strokeWidth = SettingsDimensions.GlassBorderThickness,
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Text("+5", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("+5", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
         }
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        val actionColor = if (isTimerActive) Color(0xFFB33A3A).copy(alpha = 0.8f) else Color(state.vibrantColor)
+        val actionColor = if (isTimerActive) Color(0xFFB33A3A).copy(alpha = 0.8f) else MaterialTheme.colorScheme.surfaceContainerHighest
+        val actionBorderColor = if (isTimerActive) Color.Transparent else colors.glassBorder.copy(alpha = 0.35f)
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
-                .yumaCombinedClickable {
+                .yumaClickable(pressedScale = 0.96f) {
                     if (isTimerActive) {
                         onAction(PlayerAction.StopSleepTimer)
                     } else {
@@ -141,14 +143,14 @@ fun SleepTimerMenuContent(
                 .yumaGlassCard(
                     shape = RoundedCornerShape(SettingsDimensions.RadiusL),
                     backgroundColor = actionColor,
-                    borderColor = Color.Transparent,
+                    borderColor = actionBorderColor,
                     strokeWidth = SettingsDimensions.GlassBorderThickness,
                 ),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = if (isTimerActive) stringResource(R.string.stop_timer) else stringResource(R.string.start_timer),
-                color = if (isTimerActive) Color.White else (if (Color(state.vibrantColor).luminance() > 0.5f) Color.Black else Color.White),
+                color = if (isTimerActive) Color.White else colors.textPrimary,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
             )

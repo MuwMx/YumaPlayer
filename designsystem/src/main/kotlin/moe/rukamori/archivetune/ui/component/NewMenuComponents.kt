@@ -54,7 +54,7 @@ fun NewActionButton(
     contentColor: Color = Color.Unspecified,
 ) {
     val colors = LocalYumaColors.current
-    val containerColor = if (backgroundColor.isSpecified) backgroundColor else colors.glassBorder.copy(alpha = 0.10f)
+    val containerColor = if (backgroundColor.isSpecified) backgroundColor else MaterialTheme.colorScheme.surfaceContainerHighest
     val actionContentColor = if (contentColor.isSpecified) contentColor else colors.textPrimary
 
     Box(
@@ -130,8 +130,8 @@ fun NewMenuItem(
             .yumaClickable(enabled = enabled && onClick != null, pressedScale = 0.96f, onClick = onClick ?: {})
             .yumaGlassCard(
                 shape = shape,
-                backgroundColor = colors.glassBackground,
-                borderColor = colors.glassBorder,
+                backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                borderColor = colors.glassBorder.copy(alpha = 0.35f),
                 strokeWidth = SettingsDimensions.GlassBorderThickness,
                 position = position,
             )

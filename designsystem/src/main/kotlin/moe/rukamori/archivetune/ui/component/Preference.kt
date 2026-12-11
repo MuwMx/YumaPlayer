@@ -104,6 +104,7 @@ import moe.rukamori.archivetune.constants.HISTORY_DURATION_RANGE
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.ui.theme.YumaSegmentPosition
+import moe.rukamori.archivetune.ui.theme.scrollCurveItem
 import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.ui.theme.yumaGlassCard
 import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
@@ -215,6 +216,7 @@ fun PreferenceEntry(
 
     val boxModifier = modifier
         .fillMaxWidth()
+        .scrollCurveItem()
         .graphicsLayer {
             scaleX = scale
             scaleY = scale

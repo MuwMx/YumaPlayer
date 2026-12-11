@@ -6,6 +6,7 @@ package moe.rukamori.archivetune.ui.player.player_0.sett
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -18,7 +19,7 @@ import androidx.compose.ui.unit.sp
 import moe.rukamori.archivetune.ui.component.YumaGooSwitch
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaCombinedClickable
+import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.ui.theme.yumaGlassCard
 import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
 
@@ -49,11 +50,11 @@ fun SettingsSwitchRow(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .yumaCombinedClickable(onClick = { onCheckedChange(!checked) })
+            .yumaClickable(pressedScale = 0.96f, onClick = { onCheckedChange(!checked) })
             .yumaGlassCard(
                 shape = shape,
-                backgroundColor = colors.glassBackground,
-                borderColor = colors.glassBorder,
+                backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                borderColor = colors.glassBorder.copy(alpha = 0.35f),
                 strokeWidth = SettingsDimensions.GlassBorderThickness,
                 position = position,
             )
@@ -61,11 +62,11 @@ fun SettingsSwitchRow(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Text(text = title, color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subtitle,
-                    color = Color.White.copy(alpha = SettingsDimensions.YumaRowSubtitleAlpha),
+                    color = colors.textSecondary,
                     fontSize = 11.sp,
                     lineHeight = 14.sp
                 )

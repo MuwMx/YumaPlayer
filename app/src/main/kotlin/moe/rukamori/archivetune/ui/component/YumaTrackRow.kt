@@ -44,6 +44,7 @@ import moe.rukamori.archivetune.extensions.toMediaItem
 import moe.rukamori.archivetune.ui.screens.settings.components.segmentedSettingsItemShape
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.ui.theme.YumaSegmentPosition
+import moe.rukamori.archivetune.ui.theme.scrollCurveItem
 import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.ui.theme.yumaGlassCard
 import moe.rukamori.archivetune.ui.utils.resize
@@ -260,7 +261,7 @@ fun YumaTrackRow(
         }
 
     Box(
-        modifier = modifier.fillMaxWidth().heightIn(min = TrackRowMinHeight),
+        modifier = modifier.fillMaxWidth().heightIn(min = TrackRowMinHeight).scrollCurveItem(),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

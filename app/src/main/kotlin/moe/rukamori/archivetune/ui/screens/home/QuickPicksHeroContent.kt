@@ -45,6 +45,7 @@ import moe.rukamori.archivetune.ui.component.carousel.HeroRollPhase
 import moe.rukamori.archivetune.ui.component.carousel.rememberHeroRollController
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.menu.SongMenu
+import moe.rukamori.archivetune.ui.theme.scrollCurveItem
 import moe.rukamori.archivetune.ui.utils.LocalAppContentObscured
 import moe.rukamori.archivetune.ui.utils.LocalPlayerIsExpanded
 
@@ -176,6 +177,7 @@ internal fun QuickPicksHeroContent(
             onTrackLongClick = ::showTrackMenu,
             onRoll = { rollController.roll(isCarouselActive, animationsDisabled) },
             modifier = Modifier
+                .scrollCurveItem()
                 .fillMaxWidth()
                 .height(heroHeight),
         )

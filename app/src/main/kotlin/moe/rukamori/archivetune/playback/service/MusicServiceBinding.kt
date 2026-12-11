@@ -47,6 +47,7 @@ class MusicServiceBinding(
                     activity.playerConnectionHolder.connection.value = conn
 
                     intentRouter?.onServiceConnected(conn)
+                    conn.service.onAppForegrounded()
                 }
             }
 
@@ -67,6 +68,7 @@ class MusicServiceBinding(
                 Context.BIND_AUTO_CREATE,
             )
         intentRouter?.onStart()
+        playerConnection?.service?.onAppForegrounded()
     }
 
     fun safeUnbindMusicService() {

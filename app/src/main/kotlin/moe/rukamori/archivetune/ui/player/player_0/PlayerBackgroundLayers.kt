@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -211,6 +212,7 @@ fun PlayerBackgroundLayers(
                 immersiveTransitionAlpha = immersiveTransitionAlpha,
                 queueArtworkFade = queueArtworkFade,
                 isCanvasActive = isCanvasActive,
+                expansionFractionProvider = expansionFractionProvider,
                 lyricsFractionProvider = lyricsFractionProvider,
                 queueFractionProvider = queueFractionProvider,
                 backgroundRootCoordinates = backgroundRootCoordinates,
@@ -252,6 +254,10 @@ fun PlayerBackgroundLayers(
                         .fillMaxWidth()
                         .aspectRatio(0.75f)
                         .align(Alignment.TopCenter)
+                        .graphicsLayer {
+                            val f = currentExpansionProvider().coerceIn(0f, 1f)
+                            alpha = ((f - 0.60f) / 0.35f).coerceIn(0f, 1f)
+                        }
                         .artworkBottomFade(immersiveTransitionAlpha * queueArtworkFade)
                 )
             }

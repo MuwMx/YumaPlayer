@@ -51,6 +51,7 @@ import moe.rukamori.archivetune.ui.screens.settings.SettingsItem
 import moe.rukamori.archivetune.ui.settings.SettingsAnimations
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
+import moe.rukamori.archivetune.ui.theme.scrollCurveItem
 import moe.rukamori.archivetune.ui.theme.yumaGlassCard
 import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
 
@@ -197,6 +198,7 @@ fun SettingsSegmentedItem(
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .scrollCurveItem()
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .yumaGlassCard(shape = shape, backgroundColor = colors.glassBackground, borderColor = colors.glassBorder, position = position)
             .clip(shape)

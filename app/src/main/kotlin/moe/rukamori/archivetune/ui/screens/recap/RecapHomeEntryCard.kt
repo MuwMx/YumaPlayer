@@ -55,6 +55,7 @@ import coil3.compose.AsyncImage
 import kotlin.math.hypot
 import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.ui.theme.scrollCurveItem
 import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.ui.utils.LocalAppContentObscured
 
@@ -107,6 +108,7 @@ internal fun RecapHomeEntryCard(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
+                .scrollCurveItem()
                 .onGloballyPositioned { coords ->
                     val bounds = coords.boundsInRoot()
                     cardBounds = bounds

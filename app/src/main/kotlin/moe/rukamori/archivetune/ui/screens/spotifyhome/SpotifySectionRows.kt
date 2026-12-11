@@ -53,6 +53,7 @@ import moe.rukamori.archivetune.ui.component.YouTubeGridItem
 import moe.rukamori.archivetune.ui.component.YumaTrackRow
 import moe.rukamori.archivetune.ui.navigation.containerTransformSource
 import moe.rukamori.archivetune.ui.theme.coverBorder
+import moe.rukamori.archivetune.ui.theme.scrollCurveItem
 import moe.rukamori.archivetune.ui.theme.yumaClickable
 
 @Composable
@@ -149,6 +150,7 @@ internal fun SpotifyArtistSectionRow(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .width(140.dp)
+                    .scrollCurveItem()
                     .containerTransformSource(
                         key = "artist-${artist.id}",
                         coverUrl = thumbnail,

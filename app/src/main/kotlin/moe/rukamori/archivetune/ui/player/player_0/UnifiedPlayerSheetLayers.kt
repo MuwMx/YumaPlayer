@@ -6,6 +6,7 @@
 
 package moe.rukamori.archivetune.ui.player.player_0
 
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -68,7 +69,9 @@ internal fun UnifiedPlayerSheetLayers(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    alpha = expansionFractionProvider().coerceIn(0f, 1f)
+                    val f = expansionFractionProvider().coerceIn(0f, 1f)
+                    val bgProgress = FastOutSlowInEasing.transform(((f - 0.08f) / 0.42f).coerceIn(0f, 1f))
+                    alpha = bgProgress
                 }
         ) {
             PlayerBackgroundLayers(
@@ -99,7 +102,7 @@ internal fun UnifiedPlayerSheetLayers(
                     .fillMaxSize()
                     .graphicsLayer {
                         val fraction = expansionFractionProvider()
-                        alpha = (1f - (fraction / 0.3f)).coerceIn(0f, 1f)
+                        alpha = (1f - (fraction / 0.35f)).coerceIn(0f, 1f)
                     }
                     .padding(horizontal = miniHorizontalInset)
             ) {
@@ -133,16 +136,18 @@ internal fun UnifiedPlayerSheetLayers(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
-                            val lyricsFraction = lyricsFractionProvider()
-                            val expansionFraction = expansionFractionProvider()
+                            val lyricsFraction = lyricsFractionProvider().coerceIn(0f, 1f)
+                            val expansionFraction = expansionFractionProvider().coerceIn(0f, 1f)
+                            val controlsProgress = FastOutSlowInEasing.transform(
+                                ((expansionFraction - 0.25f) / 0.55f).coerceIn(0f, 1f)
+                            )
 
-                            alpha = expansionFraction.coerceIn(0f, 1f) *
-                                    (1f - lyricsFraction.coerceIn(0f, 1f))
+                            alpha = controlsProgress * (1f - lyricsFraction)
 
                             translationY = if (expansionFraction <= 0.005f) {
                                 10000f
                             } else {
-                                (1f - expansionFraction) * (150f * density) -
+                                (1f - controlsProgress) * (32f * density) -
                                         (200f * density * lyricsFraction)
                             }
                         }

@@ -161,6 +161,10 @@ internal fun MiniPlayerContentInternal(
         Column(
             modifier = Modifier
                 .weight(1f)
+                .graphicsLayer {
+                    val t = (expansionFractionProvider() / 0.35f).coerceIn(0f, 1f)
+                    translationX = -24.dp.toPx() * t
+                }
                 .padding(start = 16.dp, end = 12.dp),
             verticalArrangement = Arrangement.Center
         ) {
@@ -190,7 +194,11 @@ internal fun MiniPlayerContentInternal(
 
         MiniPlayerButtons(
             state = state,
-            onAction = onAction
+            onAction = onAction,
+            modifier = Modifier.graphicsLayer {
+                val t = (expansionFractionProvider() / 0.35f).coerceIn(0f, 1f)
+                translationX = 24.dp.toPx() * t
+            }
         )
     }
 }

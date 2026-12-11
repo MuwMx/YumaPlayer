@@ -19,6 +19,7 @@ import moe.rukamori.archivetune.constants.HideYtmLikedSongsKey
 import moe.rukamori.archivetune.constants.InnerTubeCookieKey
 import moe.rukamori.archivetune.constants.SavedAccountsKey
 import moe.rukamori.archivetune.constants.SelectedYtmPlaylistsKey
+import moe.rukamori.archivetune.constants.ServerQueueSyncKey
 import moe.rukamori.archivetune.constants.ShowSpotifyPlaylistsKey
 import moe.rukamori.archivetune.constants.SpotifySyncLikesKey
 import moe.rukamori.archivetune.constants.UseLoginForBrowse
@@ -51,6 +52,8 @@ internal class AccountSessionData(
     val onUseLoginForBrowseChange: (Boolean) -> Unit,
     val ytmSync: Boolean,
     val onYtmSyncChange: (Boolean) -> Unit,
+    val serverQueueSync: Boolean,
+    val onServerQueueSyncChange: (Boolean) -> Unit,
     val forceSyncOnAccountSwitch: Boolean,
     val onForceSyncOnAccountSwitchChange: (Boolean) -> Unit,
     val selectedYtmPlaylists: String,
@@ -79,6 +82,7 @@ internal fun rememberAccountSessionBinding(context: Context): AccountSessionData
     val (dataSyncId, onDataSyncIdChange) = rememberPreference(DataSyncIdKey, "")
     val (useLoginForBrowse, onUseLoginForBrowseChange) = rememberPreference(UseLoginForBrowse, true)
     val (ytmSync, onYtmSyncChange) = rememberPreference(YtmSyncKey, true)
+    val (serverQueueSync, onServerQueueSyncChange) = rememberPreference(ServerQueueSyncKey, true)
     val (forceSyncOnAccountSwitch, onForceSyncOnAccountSwitchChange) =
         rememberPreference(ForceSyncOnAccountSwitchKey, false)
     val (selectedYtmPlaylists, _) = rememberPreference(SelectedYtmPlaylistsKey, "")
@@ -120,6 +124,8 @@ internal fun rememberAccountSessionBinding(context: Context): AccountSessionData
         onUseLoginForBrowseChange = onUseLoginForBrowseChange,
         ytmSync = ytmSync,
         onYtmSyncChange = onYtmSyncChange,
+        serverQueueSync = serverQueueSync,
+        onServerQueueSyncChange = onServerQueueSyncChange,
         forceSyncOnAccountSwitch = forceSyncOnAccountSwitch,
         onForceSyncOnAccountSwitchChange = onForceSyncOnAccountSwitchChange,
         selectedYtmPlaylists = selectedYtmPlaylists,

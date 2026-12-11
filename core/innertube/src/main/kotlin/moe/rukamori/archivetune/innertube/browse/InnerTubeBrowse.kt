@@ -99,12 +99,16 @@ internal class InnerTubeBrowse(private val http: InnerTubeHttp) {
 
     suspend fun next(
         client: YouTubeClient,
-        videoId: String?,
-        playlistId: String?,
-        playlistSetVideoId: String?,
-        index: Int?,
-        params: String?,
+        videoId: String? = null,
+        playlistId: String? = null,
+        playlistSetVideoId: String? = null,
+        index: Int? = null,
+        params: String? = null,
         continuation: String? = null,
+        watchNextType: String? = null,
+        enablePersistentPlaylistPanel: Boolean? = null,
+        isAudioOnly: Boolean? = null,
+        queueContextParams: String? = null,
         authState: PlaybackAuthState,
         queueLocale: YouTubeLocale,
     ): HttpResponse = http.withRetry {
@@ -121,6 +125,10 @@ internal class InnerTubeBrowse(private val http: InnerTubeHttp) {
                     index = index,
                     params = params,
                     continuation = continuation,
+                    watchNextType = watchNextType,
+                    enablePersistentPlaylistPanel = enablePersistentPlaylistPanel,
+                    isAudioOnly = isAudioOnly,
+                    queueContextParams = queueContextParams,
                 ),
             )
         }

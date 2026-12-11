@@ -66,8 +66,11 @@ import moe.rukamori.archivetune.constants.EnableHapticFeedbackKey
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
 import moe.rukamori.archivetune.ui.state.QueueUiState
+import moe.rukamori.archivetune.ui.theme.LocalScrollCurveViewport
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.ui.theme.darkYumaColorScheme
+import moe.rukamori.archivetune.ui.theme.rememberScrollCurveViewport
+import moe.rukamori.archivetune.ui.theme.scrollCurveViewport
 import moe.rukamori.archivetune.ui.utils.showDislikeUndoSnackbar
 import moe.rukamori.archivetune.utils.rememberPreference
 import sh.calvin.reorderable.ReorderableItem
@@ -225,15 +228,17 @@ fun QueueScreen(
     val fadeHeight = 24.dp
     val darkScheme = remember { darkColorScheme() }
     val yumaColors = remember(darkScheme) { darkYumaColorScheme(darkScheme) }
+    val queueScrollCurveViewport = rememberScrollCurveViewport()
     MaterialTheme(colorScheme = darkScheme) {
         CompositionLocalProvider(
             LocalContentColor provides Color.White,
             LocalYumaColors provides yumaColors,
+            LocalScrollCurveViewport provides queueScrollCurveViewport,
         ) {
             val surfaceColor = MaterialTheme.colorScheme.surface
 
 
-            Box(modifier = modifier.fillMaxSize()) {
+            Box(modifier = modifier.fillMaxSize().scrollCurveViewport(queueScrollCurveViewport)) {
                 LazyColumn(
                     state = lazyListState,
                     userScrollEnabled = !(reorderableState.isAnyItemDragging || reorderHandleInUse),

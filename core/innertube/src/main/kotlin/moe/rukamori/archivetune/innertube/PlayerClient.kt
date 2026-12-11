@@ -11,6 +11,7 @@ import io.ktor.client.statement.HttpResponse
 import moe.rukamori.archivetune.innertube.client.MediaInfoResolver
 import moe.rukamori.archivetune.innertube.models.BrowseEndpoint
 import moe.rukamori.archivetune.innertube.models.MediaInfo
+import moe.rukamori.archivetune.innertube.models.ServerQueue
 import moe.rukamori.archivetune.innertube.models.SongItem
 import moe.rukamori.archivetune.innertube.models.WatchEndpoint
 import moe.rukamori.archivetune.innertube.models.YouTubeClient
@@ -127,6 +128,9 @@ object PlayerClient : YouTubePlayerFacade {
         continuation = continuation,
         followAutomixPreview = followAutomixPreview,
     )
+
+    override suspend fun serverQueue(): Result<ServerQueue?> =
+        PlayerWatchNextOps.serverQueue(innerTube)
 
     override suspend fun lyrics(endpoint: BrowseEndpoint): Result<String?> =
         PlayerMetadataOps.lyrics(innerTube, endpoint)

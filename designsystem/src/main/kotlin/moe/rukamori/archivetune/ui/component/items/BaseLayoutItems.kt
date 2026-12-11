@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.constants.GridThumbnailHeight
 import moe.rukamori.archivetune.constants.ListItemHeight
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
+import moe.rukamori.archivetune.ui.theme.scrollCurveItem
 
 // --- Layout Parameters ---
 const val ActiveBoxAlpha = 0.6f
@@ -71,6 +72,7 @@ inline fun ListItem(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
             modifier
+                .scrollCurveItem()
                 .focusable()
                 .height(ListItemHeight)
                 .padding(horizontal = ListItemHorizontalPadding)
@@ -171,11 +173,13 @@ fun GridItem(
         modifier =
             if (fillMaxWidth) {
                 modifier
+                    .scrollCurveItem()
                     .focusable()
                     .padding(horizontal = GridItemHorizontalPadding, vertical = GridItemVerticalPadding)
                     .fillMaxWidth()
             } else {
                 modifier
+                    .scrollCurveItem()
                     .focusable()
                     .padding(horizontal = GridItemHorizontalPadding, vertical = GridItemVerticalPadding)
                     .width(thumbnailHeight * thumbnailRatio)

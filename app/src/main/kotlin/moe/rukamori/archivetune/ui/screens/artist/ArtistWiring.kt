@@ -40,10 +40,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -243,18 +246,19 @@ fun ArtistGradientBackground(
                     .fillMaxWidth()
                     .fillMaxSize(0.65f)
                     .zIndex(-1f)
-                    .drawBehind {
+                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                    .drawWithCache {
                         val width = size.width
                         val height = size.height
 
-                        if (gradientColors.size >= 3) {
-                            val c0 = gradientColors[0]
-                            val c1 = gradientColors[1]
-                            val c2 = gradientColors[2]
-                            val c3 = gradientColors.getOrElse(3) { c0 }
-                            val c4 = gradientColors.getOrElse(4) { c1 }
-                            drawRect(
-                                brush =
+                        val brushes =
+                            if (gradientColors.size >= 3) {
+                                val c0 = gradientColors[0]
+                                val c1 = gradientColors[1]
+                                val c2 = gradientColors[2]
+                                val c3 = gradientColors.getOrElse(3) { c0 }
+                                val c4 = gradientColors.getOrElse(4) { c1 }
+                                listOf(
                                     Brush.radialGradient(
                                         colors =
                                             listOf(
@@ -265,9 +269,6 @@ fun ArtistGradientBackground(
                                         center = Offset(width * 0.5f, height * 0.2f),
                                         radius = width * 0.7f,
                                     ),
-                            )
-                            drawRect(
-                                brush =
                                     Brush.radialGradient(
                                         colors =
                                             listOf(
@@ -278,9 +279,6 @@ fun ArtistGradientBackground(
                                         center = Offset(width * 0.15f, height * 0.35f),
                                         radius = width * 0.6f,
                                     ),
-                            )
-                            drawRect(
-                                brush =
                                     Brush.radialGradient(
                                         colors =
                                             listOf(
@@ -291,9 +289,6 @@ fun ArtistGradientBackground(
                                         center = Offset(width * 0.85f, height * 0.45f),
                                         radius = width * 0.65f,
                                     ),
-                            )
-                            drawRect(
-                                brush =
                                     Brush.radialGradient(
                                         colors =
                                             listOf(
@@ -304,9 +299,6 @@ fun ArtistGradientBackground(
                                         center = Offset(width * 0.35f, height * 0.6f),
                                         radius = width * 0.8f,
                                     ),
-                            )
-                            drawRect(
-                                brush =
                                     Brush.radialGradient(
                                         colors =
                                             listOf(
@@ -317,10 +309,9 @@ fun ArtistGradientBackground(
                                         center = Offset(width * 0.55f, height * 0.85f),
                                         radius = width * 0.95f,
                                     ),
-                            )
-                        } else if (gradientColors.isNotEmpty()) {
-                            drawRect(
-                                brush =
+                                )
+                            } else if (gradientColors.isNotEmpty()) {
+                                listOf(
                                     Brush.radialGradient(
                                         colors =
                                             listOf(
@@ -331,6 +322,25 @@ fun ArtistGradientBackground(
                                         center = Offset(width * 0.5f, height * 0.3f),
                                         radius = width * 0.8f,
                                     ),
+                                )
+                            } else {
+                                emptyList()
+                            }
+
+                        val fadeMaskBrush =
+                            Brush.verticalGradient(
+                                0.0f to Color.White,
+                                0.70f to Color.White,
+                                1.0f to Color.Transparent,
+                            )
+
+                        onDrawBehind {
+                            brushes.forEach { brush ->
+                                drawRect(brush = brush)
+                            }
+                            drawRect(
+                                brush = fadeMaskBrush,
+                                blendMode = BlendMode.DstIn,
                             )
                         }
                     },

@@ -37,6 +37,7 @@ import moe.rukamori.archivetune.constants.QuickPicksDisplayModeKey
 import moe.rukamori.archivetune.constants.RandomThemeOnStartupKey
 import moe.rukamori.archivetune.constants.ScreenOrientation
 import moe.rukamori.archivetune.constants.ScreenOrientationKey
+import moe.rukamori.archivetune.constants.ScrollCurveEnabledKey
 import moe.rukamori.archivetune.constants.ShowHomeCategoryChipsKey
 import moe.rukamori.archivetune.constants.ShowTagsInLibraryKey
 import moe.rukamori.archivetune.constants.SliderStyle
@@ -131,6 +132,11 @@ fun AppearanceSettings(navController: NavController) {
             MarqueeEnabledKey,
             defaultValue = true,
         )
+    val (scrollCurveEnabled, onScrollCurveEnabledChange) =
+        rememberPreference(
+            ScrollCurveEnabledKey,
+            defaultValue = true,
+        )
     val (screenOrientation, onScreenOrientationChange) =
         rememberEnumPreference(
             ScreenOrientationKey,
@@ -199,6 +205,7 @@ fun AppearanceSettings(navController: NavController) {
             showTagsInLibrary = showTagsInLibrary,
             swipeToSong = swipeToSong,
             marqueeEnabled = marqueeEnabled,
+            scrollCurveEnabled = scrollCurveEnabled,
             screenOrientation = screenOrientation,
         )
 
@@ -227,6 +234,7 @@ fun AppearanceSettings(navController: NavController) {
                 onShowTagsInLibraryChange = onShowTagsInLibraryChange,
                 onSwipeToSongChange = onSwipeToSongChange,
                 onMarqueeEnabledChange = onMarqueeEnabledChange,
+                onScrollCurveEnabledChange = onScrollCurveEnabledChange,
                 onScreenOrientationChange = onScreenOrientationChange,
             )
         }

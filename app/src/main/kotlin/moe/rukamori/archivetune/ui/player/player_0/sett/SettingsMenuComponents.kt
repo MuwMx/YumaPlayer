@@ -7,6 +7,7 @@ package moe.rukamori.archivetune.ui.player.player_0.sett
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -21,7 +22,7 @@ import androidx.compose.ui.unit.sp
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaCombinedClickable
+import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.ui.theme.yumaGlassCard
 import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
 
@@ -35,7 +36,7 @@ fun CompactMenuRow(
     modifier: Modifier = Modifier,
     showArrow: Boolean = false,
     isActive: Boolean = false,
-    activeIconTint: Color = Color.White,
+    activeIconTint: Color = LocalYumaColors.current.textPrimary,
     index: Int = 0,
     count: Int = 1,
 ) {
@@ -51,17 +52,17 @@ fun CompactMenuRow(
     }
     val position = remember(index, count) { yumaSegmentPosition(index, count) }
     val colors = LocalYumaColors.current
-    val containerBg = if (isActive) activeIconTint.copy(alpha = 0.15f) else colors.glassBackground
+    val containerBg = if (isActive) activeIconTint.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceContainerHigh
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 44.dp)
-            .yumaCombinedClickable(onClick = onClick)
+            .yumaClickable(pressedScale = 0.96f, onClick = onClick)
             .yumaGlassCard(
                 shape = shape,
                 backgroundColor = containerBg,
-                borderColor = if (isActive) activeIconTint.copy(alpha = 0.3f) else colors.glassBorder,
+                borderColor = if (isActive) activeIconTint.copy(alpha = 0.3f) else colors.glassBorder.copy(alpha = 0.35f),
                 strokeWidth = SettingsDimensions.GlassBorderThickness,
                 position = position,
             )
@@ -82,7 +83,7 @@ fun CompactMenuRow(
                 Icon(
                     painter = painterResource(id = iconResId),
                     contentDescription = title,
-                    tint = if (isActive) activeIconTint else Color.White.copy(alpha = SettingsDimensions.YumaRowIconAlpha),
+                    tint = if (isActive) activeIconTint else colors.textPrimary.copy(alpha = SettingsDimensions.YumaRowIconAlpha),
                     modifier = Modifier.size(SettingsDimensions.RowIconInnerSize)
                 )
             }
@@ -92,14 +93,14 @@ fun CompactMenuRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    color = if (isActive) activeIconTint else Color.White,
+                    color = if (isActive) activeIconTint else colors.textPrimary,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(modifier = Modifier.height(1.dp))
                 Text(
                     text = subtitle,
-                    color = Color.White.copy(alpha = SettingsDimensions.YumaRowSubtitleAlpha),
+                    color = colors.textSecondary,
                     fontSize = 11.sp,
                     lineHeight = 13.sp
                 )
@@ -109,7 +110,7 @@ fun CompactMenuRow(
                 Icon(
                     painter = painterResource(id = R.drawable.ic_arrow_right),
                     contentDescription = null,
-                    tint = Color.White.copy(alpha = SettingsDimensions.YumaRowArrowAlpha),
+                    tint = colors.textPrimary.copy(alpha = SettingsDimensions.YumaRowArrowAlpha),
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -126,15 +127,19 @@ internal fun MenuRowButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val contentColor = if (isActive && vibrantColor.luminance() > 0.5f) Color.Black else Color.White
     val colors = LocalYumaColors.current
-    val backgroundColor = if (isActive) vibrantColor else colors.glassBackground
-    val borderColor = if (isActive) Color.Transparent else colors.glassBorder
+    val contentColor = if (isActive) {
+        if (vibrantColor.luminance() > 0.5f) Color.Black else Color.White
+    } else {
+        colors.textPrimary
+    }
+    val backgroundColor = if (isActive) vibrantColor else MaterialTheme.colorScheme.surfaceContainerHighest
+    val borderColor = if (isActive) Color.Transparent else colors.glassBorder.copy(alpha = 0.35f)
 
     Box(
         modifier = modifier
             .height(48.dp)
-            .yumaCombinedClickable(onClick = onClick)
+            .yumaClickable(pressedScale = 0.96f, onClick = onClick)
             .yumaGlassCard(
                 shape = RoundedCornerShape(SettingsDimensions.RadiusL),
                 backgroundColor = backgroundColor,
@@ -154,7 +159,7 @@ internal fun MenuRowButton(
             Icon(
                 painter = painterResource(id = iconRes),
                 contentDescription = null,
-                tint = if (isActive) contentColor else Color.White.copy(alpha = SettingsDimensions.YumaRowIconAlpha),
+                tint = if (isActive) contentColor else colors.textPrimary.copy(alpha = SettingsDimensions.YumaRowIconAlpha),
                 modifier = Modifier.size(24.dp)
             )
         }

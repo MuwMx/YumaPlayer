@@ -9,6 +9,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import moe.rukamori.archivetune.ui.component.glass.GlassPillBackground
 import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.LocalGlassConfig
 import moe.rukamori.archivetune.ui.component.glass.glassRoot
 import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 
@@ -89,13 +91,19 @@ internal fun PlayerBlurBackdrop(
             }
         }
 
-        GlassPillBackground(
-            state = playerGlassState,
-            blurRadius = { 56f },
-            tint = Color.Black.copy(alpha = 0.35f),
-            tileMode = Shader.TileMode.CLAMP,
-            bleed = true,
-            modifier = Modifier.fillMaxSize(),
-        )
+        val currentConfig = LocalGlassConfig.current
+        val fixedConfig = remember(currentConfig) {
+            currentConfig.copy(blurStrengthPx = 55f)
+        }
+        CompositionLocalProvider(LocalGlassConfig provides fixedConfig) {
+            GlassPillBackground(
+                state = playerGlassState,
+                blurRadius = { 54f },
+                tint = Color.Black.copy(alpha = 0.35f),
+                tileMode = Shader.TileMode.CLAMP,
+                bleed = true,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
     }
 }

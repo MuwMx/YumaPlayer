@@ -49,6 +49,7 @@ import moe.rukamori.archivetune.constants.HomeBackgroundStyleKey
 import moe.rukamori.archivetune.constants.MarqueeEnabledKey
 import moe.rukamori.archivetune.constants.PureBlackKey
 import moe.rukamori.archivetune.constants.RandomHomeBackgroundOnStartupKey
+import moe.rukamori.archivetune.constants.ScrollCurveEnabledKey
 import moe.rukamori.archivetune.constants.UpdateChannelKey
 import moe.rukamori.archivetune.constants.UseSystemFontKey
 import moe.rukamori.archivetune.db.MusicDatabase
@@ -121,6 +122,10 @@ fun YumaApp(
     )
     val marqueeEnabled by rememberPreference(
         MarqueeEnabledKey,
+        defaultValue = true,
+    )
+    val scrollCurveEnabled by rememberPreference(
+        ScrollCurveEnabledKey,
         defaultValue = true,
     )
     val splashState =
@@ -254,7 +259,7 @@ fun YumaApp(
 
         Box(modifier = Modifier.fillMaxSize()) {
             if (ambientCanvasPreset != YumaCanvasPreset.None) {
-                val isObscured = LocalAppContentObscured.current.value || playerExpansionFractionProvider() > 0.001f
+                val isObscured = LocalAppContentObscured.current.value || playerExpansionFractionProvider() >= 0.90f
                 YumaAmbientCanvas(
                     preset = ambientCanvasPreset,
                     isPlaying = isPlaying,
@@ -281,6 +286,7 @@ fun YumaApp(
                 onExpansionFraction = { playerExpansionFractionProvider = it },
                 disableAnimations = disableAnimations,
                 marqueeEnabled = marqueeEnabled,
+                scrollCurveEnabled = scrollCurveEnabled,
                 splashEnabled = splashState.splashEnabled,
                 useDarkTheme = useDarkTheme,
                 pureBlack = pureBlack,

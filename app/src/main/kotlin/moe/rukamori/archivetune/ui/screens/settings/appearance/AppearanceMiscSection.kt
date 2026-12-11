@@ -9,6 +9,7 @@ package moe.rukamori.archivetune.ui.screens.settings
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ScreenRotation
+import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +47,8 @@ fun AppearanceMiscSection(
         onSwipeToSongChange = actions.onSwipeToSongChange,
         marqueeEnabled = state.marqueeEnabled,
         onMarqueeEnabledChange = actions.onMarqueeEnabledChange,
+        scrollCurveEnabled = state.scrollCurveEnabled,
+        onScrollCurveEnabledChange = actions.onScrollCurveEnabledChange,
         screenOrientation = state.screenOrientation,
         onScreenOrientationChange = actions.onScreenOrientationChange,
         modifier = modifier,
@@ -68,6 +71,8 @@ fun AppearanceMiscSection(
     onSwipeToSongChange: (Boolean) -> Unit,
     marqueeEnabled: Boolean,
     onMarqueeEnabledChange: (Boolean) -> Unit,
+    scrollCurveEnabled: Boolean = true,
+    onScrollCurveEnabledChange: (Boolean) -> Unit = {},
     screenOrientation: ScreenOrientation = ScreenOrientation.AUTO,
     onScreenOrientationChange: (ScreenOrientation) -> Unit = {},
     modifier: Modifier = Modifier,
@@ -171,6 +176,16 @@ fun AppearanceMiscSection(
                 icon = { Icon(painterResource(R.drawable.text_fields), null, modifier = Modifier.size(24.dp)) },
                 checked = marqueeEnabled,
                 onCheckedChange = onMarqueeEnabledChange,
+            )
+        }
+
+        item {
+            SwitchPreference(
+                title = { Text(stringResource(R.string.scroll_curve)) },
+                description = stringResource(R.string.scroll_curve_desc),
+                icon = { Icon(Icons.Rounded.ViewCarousel, null, modifier = Modifier.size(24.dp)) },
+                checked = scrollCurveEnabled,
+                onCheckedChange = onScrollCurveEnabledChange,
             )
         }
 

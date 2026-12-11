@@ -19,6 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -29,6 +30,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.MutableStateFlow
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.SpeedDialSongIdsKey
+import moe.rukamori.archivetune.ui.component.NewAction
+import moe.rukamori.archivetune.ui.component.NewActionGrid
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.ui.main.LocalSnackbarHostState
 import moe.rukamori.archivetune.ui.menu.rememberCastPlayerMenuAction
@@ -37,7 +40,7 @@ import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.state.PlayerUiState
 import moe.rukamori.archivetune.ui.state.UpdateState
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaCombinedClickable
+import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.ui.theme.yumaGlassCard
 import moe.rukamori.archivetune.ui.utils.showDislikeUndoSnackbar
 import moe.rukamori.archivetune.utils.SpeedDialPin
@@ -84,84 +87,100 @@ fun SettingsMenuContent(
     val undoText = stringResource(R.string.undo)
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = SettingsDimensions.SpaceL),
-            horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceM)
-        ) {
-            MenuRowButton(
-                iconRes = R.drawable.ic_share,
-                onClick = { onAction(PlayerAction.Share) },
-                modifier = Modifier.weight(1f)
-            )
-
-            val sleepTimerText by remember(state.sleepTimerRemainingSeconds) {
-                derivedStateOf {
-                    val totalSecs = state.sleepTimerRemainingSeconds
-                    if (totalSecs != null && totalSecs > 0) {
-                        val m = totalSecs / 60
-                        val s = totalSecs % 60
-                        "%02d:%02d".format(m, s)
-                    } else null
-                }
-            }
-
-            MenuRowButton(
-                iconRes = R.drawable.ic_sleep_timer,
-                timerText = sleepTimerText,
-                isActive = sleepTimerText != null,
-                vibrantColor = Color(state.vibrantColor),
-                onClick = onNavigateToSleepTimer,
-                modifier = Modifier.weight(1f)
-            )
-
-            if (hasDislikeRow) {
-                val colors = LocalYumaColors.current
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
-                        .yumaCombinedClickable(
-                            onClick = {
-                                val targetDisliked = !isDisliked
-                                playerConnection.setDislike(songId, targetDisliked)
-                                onDismissRequest()
-                                if (targetDisliked) {
-                                    showDislikeUndoSnackbar(
-                                        scope = snackbarScope,
-                                        snackbarHostState = snackbarHostState,
-                                        message = dislikedTrackText,
-                                        undoLabel = undoText,
-                                        onUndo = { playerConnection.setDislike(songId, false) },
-                                    )
-                                }
-                            },
-                        )
-                        .yumaGlassCard(
-                            shape = RoundedCornerShape(SettingsDimensions.RadiusL),
-                            backgroundColor = colors.glassBackground,
-                            borderColor = colors.glassBorder,
-                            strokeWidth = SettingsDimensions.GlassBorderThickness,
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = if (isDisliked) Icons.Rounded.ThumbDown else Icons.Outlined.ThumbDown,
-                        contentDescription = stringResource(if (isDisliked) R.string.remove_dislike else R.string.dislike),
-                        tint = if (isDisliked) Color(state.vibrantColor) else Color.White.copy(alpha = SettingsDimensions.YumaRowIconAlpha),
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
+        val colors = LocalYumaColors.current
+        val sleepTimerText by remember(state.sleepTimerRemainingSeconds) {
+            derivedStateOf {
+                val totalSecs = state.sleepTimerRemainingSeconds
+                if (totalSecs != null && totalSecs > 0) {
+                    val m = totalSecs / 60
+                    val s = totalSecs % 60
+                    "%02d:%02d".format(m, s)
+                } else null
             }
         }
+        val vibrantColor = Color(state.vibrantColor)
+        val isSleepTimerActive = sleepTimerText != null
+        val sleepTimerContentColor = if (isSleepTimerActive) {
+            if (vibrantColor.luminance() > 0.5f) Color.Black else Color.White
+        } else {
+            colors.textPrimary
+        }
+
+        val quickActions = buildList {
+            add(
+                NewAction(
+                    icon = {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_share),
+                            contentDescription = stringResource(R.string.share),
+                            tint = colors.textPrimary.copy(alpha = SettingsDimensions.YumaRowIconAlpha),
+                            modifier = Modifier.size(24.dp),
+                        )
+                    },
+                    text = stringResource(R.string.share),
+                    onClick = { onAction(PlayerAction.Share) },
+                )
+            )
+            add(
+                NewAction(
+                    icon = {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_sleep_timer),
+                            contentDescription = stringResource(R.string.sleep_timer_title),
+                            tint = if (isSleepTimerActive) sleepTimerContentColor else colors.textPrimary.copy(alpha = SettingsDimensions.YumaRowIconAlpha),
+                            modifier = Modifier.size(24.dp),
+                        )
+                    },
+                    text = sleepTimerText ?: stringResource(R.string.sleep_timer_title),
+                    onClick = onNavigateToSleepTimer,
+                    backgroundColor = if (isSleepTimerActive) vibrantColor else Color.Unspecified,
+                    contentColor = if (isSleepTimerActive) sleepTimerContentColor else Color.Unspecified,
+                )
+            )
+            if (hasDislikeRow) {
+                add(
+                    NewAction(
+                        icon = {
+                            Icon(
+                                imageVector = if (isDisliked) Icons.Rounded.ThumbDown else Icons.Outlined.ThumbDown,
+                                contentDescription = stringResource(if (isDisliked) R.string.remove_dislike else R.string.dislike),
+                                tint = if (isDisliked) vibrantColor else colors.textPrimary.copy(alpha = SettingsDimensions.YumaRowIconAlpha),
+                                modifier = Modifier.size(24.dp),
+                            )
+                        },
+                        text = stringResource(if (isDisliked) R.string.remove_dislike else R.string.dislike),
+                        onClick = {
+                            val targetDisliked = !isDisliked
+                            playerConnection.setDislike(songId, targetDisliked)
+                            onDismissRequest()
+                            if (targetDisliked) {
+                                showDislikeUndoSnackbar(
+                                    scope = snackbarScope,
+                                    snackbarHostState = snackbarHostState,
+                                    message = dislikedTrackText,
+                                    undoLabel = undoText,
+                                    onUndo = { playerConnection.setDislike(songId, false) },
+                                )
+                            }
+                        },
+                        contentColor = if (isDisliked) vibrantColor else Color.Unspecified,
+                    )
+                )
+            }
+        }
+
+        NewActionGrid(
+            actions = quickActions,
+            columns = quickActions.size.coerceAtLeast(1),
+            modifier = Modifier.padding(bottom = SettingsDimensions.SpaceL),
+        )
 
         if (updateState is UpdateState.SoftUpdate) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 10.dp)
-                    .yumaCombinedClickable {
+                    .yumaClickable(pressedScale = 0.96f) {
                         uriHandler.openUri(updateState.updateUrl)
                     }
                     .yumaGlassCard(

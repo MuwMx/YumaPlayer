@@ -204,6 +204,10 @@ class InnerTube internal constructor(
         index: Int?,
         params: String?,
         continuation: String? = null,
+        watchNextType: String? = null,
+        enablePersistentPlaylistPanel: Boolean? = null,
+        isAudioOnly: Boolean? = null,
+        queueContextParams: String? = null,
     ) = browseDelegate.next(
         client = client,
         videoId = videoId,
@@ -212,6 +216,10 @@ class InnerTube internal constructor(
         index = index,
         params = params,
         continuation = continuation,
+        watchNextType = watchNextType,
+        enablePersistentPlaylistPanel = enablePersistentPlaylistPanel,
+        isAudioOnly = isAudioOnly,
+        queueContextParams = queueContextParams,
         authState = currentAuthState(),
         queueLocale = queueLocale,
     )

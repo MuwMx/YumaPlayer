@@ -107,6 +107,7 @@ fun AccountSettings(
             extractedColorHex = accountUiState.extractedColorHex,
             useLoginForBrowse = session.useLoginForBrowse,
             ytmSync = session.ytmSync,
+            serverQueueSync = session.serverQueueSync,
             forceSyncOnAccountSwitch = session.forceSyncOnAccountSwitch,
             spotifyState = spotifyState,
             useSpotifyHome = session.useSpotifyHome,
@@ -150,6 +151,7 @@ fun AccountSettings(
             },
             onUseLoginForBrowseChange = session.onUseLoginForBrowseChange,
             onYtmSyncChange = session.onYtmSyncChange,
+            onServerQueueSyncChange = session.onServerQueueSyncChange,
             onForceSyncOnAccountSwitchChange = session.onForceSyncOnAccountSwitchChange,
             onSpotifyClick = {
                 if (spotifyState.isAuthenticated) modals.openSpotifyOptions() else modals.openSpotifyLogin()

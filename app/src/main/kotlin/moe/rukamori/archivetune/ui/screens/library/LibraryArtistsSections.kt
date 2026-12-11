@@ -58,6 +58,7 @@ import moe.rukamori.archivetune.ui.settings.SettingsAnimations
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.ui.theme.YumaSegmentPosition
+import moe.rukamori.archivetune.ui.theme.scrollCurveItem
 import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.ui.theme.yumaCombinedClickable
 import moe.rukamori.archivetune.ui.theme.yumaGlassCard
@@ -433,6 +434,7 @@ fun ArtistGridCard(
         modifier =
             modifier
                 .fillMaxWidth()
+                .scrollCurveItem()
                 .containerTransformSource(
                     key = "artist-${artist.id}",
                     cornerRadius = SettingsDimensions.LibraryCardRadius,
@@ -517,6 +519,7 @@ fun RecentArtistsRow(
                 modifier =
                     Modifier
                         .width(72.dp)
+                        .scrollCurveItem()
                         .containerTransformSource(
                             key = "artist-${artist.id}",
                             coverUrl = artist.thumbnailUrl,

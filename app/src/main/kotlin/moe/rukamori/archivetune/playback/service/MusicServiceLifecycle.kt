@@ -178,6 +178,7 @@ class MusicServiceLifecycle(
         suspend fun restorePersistentState()
         fun cancelRestoredQueueHydration()
         fun clearQueuePersistenceFiles()
+        fun triggerServerQueueSyncOnStartup()
         suspend fun saveQueueToStorage()
 
         fun startForegroundPlaybackService(): Boolean
@@ -686,6 +687,7 @@ class MusicServiceLifecycle(
             }
             withContext(Dispatchers.Main) {
                 delegate.queueRestoreCompleted.value = true
+                delegate.triggerServerQueueSyncOnStartup()
             }
         }
 

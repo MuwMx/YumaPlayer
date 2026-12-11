@@ -578,6 +578,8 @@
     <string name="misc">Misc</string>
     <string name="marquee_enabled">Scrolling text</string>
     <string name="marquee_enabled_desc">Enable automatic scrolling for long titles</string>
+    <string name="scroll_curve">Scroll drum effect</string>
+    <string name="scroll_curve_desc">Subtle 3D tilt for list items near screen edges</string>
     <string name="haptics">Vibration</string>
     <string name="haptics_desc">Enable haptic feedback on interactive elements</string>
     <string name="default_open_tab">Default open tab</string>
@@ -1706,6 +1708,8 @@
     <string name="token_shown">Tap again to copy or edit</string>
     <string name="token_adv_login_description">This is an ADVANCED login method. As an alternative to the web portal, you may directly enter or update your login token here. For example, this can speed up logging in on multiple devices. Please note that any invalid token formats the app fails to parse will not be accepted</string>
     <string name="yt_sync">Auto sync with account</string>
+    <string name="server_queue_sync">Sync last played from YouTube</string>
+    <string name="server_queue_sync_desc">Pick up the last track played on other devices when idle</string>
     <string name="force_sync_on_switch_account">Force Sync on Switch Account</string>
     <string name="force_sync_on_switch_account_desc">Re-sync playlists, liked songs, artists, and albums from the selected account after switching</string>
     <string name="more_content">More content</string>

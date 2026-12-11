@@ -421,6 +421,7 @@ class MusicService :
         createQueuePersistenceStore()
     }
     internal val historyCoordinator = moe.rukamori.archivetune.playback.history.ServicePlaybackHistoryCoordinator()
+    internal val serverQueueSyncCoordinator = moe.rukamori.archivetune.playback.history.ServerQueueSyncCoordinator(this)
 
     override val currentMediaMetadata: MutableStateFlow<moe.rukamori.archivetune.models.MediaMetadata?> get() = configCollector.currentMediaMetadata
     override val queueRestoreCompleted = MutableStateFlow(false)
@@ -1465,6 +1466,8 @@ class MusicService :
     }
 
     override fun clearQueuePersistenceFiles() = this.clearPersistedQueueFiles()
+    override fun triggerServerQueueSyncOnStartup() = serverQueueSyncCoordinator.scheduleSyncIfIdle(reason = "startup", forceCheck = true)
+    fun onAppForegrounded() = serverQueueSyncCoordinator.scheduleSyncIfIdle(reason = "foreground")
     override suspend fun saveQueueToStorage() = this.saveQueueToDisk(immediate = true)
     override fun startForegroundPlaybackService(): Boolean = serviceSessionHolder.startForegroundPlaybackService(this)
     override fun stopForegroundService() = serviceSessionHolder.stopForegroundService(this)

@@ -37,10 +37,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import moe.rukamori.archivetune.ui.theme.LocalScrollCurveSpec
+import moe.rukamori.archivetune.ui.theme.scrollCurveItem
 import moe.rukamori.archivetune.ui.theme.yumaClickable
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -197,58 +200,63 @@ internal fun CommunityPlaylistCard(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.58f)),
         modifier =
-            modifier.containerTransformSource(
-                key = "playlist-${card.id}",
-                cornerRadius = 28.dp,
-                coverUrl = card.thumbnail,
-            ),
+            modifier
+                .scrollCurveItem()
+                .containerTransformSource(
+                    key = "playlist-${card.id}",
+                    cornerRadius = 28.dp,
+                    coverUrl = card.thumbnail,
+                ),
     ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceM),
-            modifier = Modifier.padding(SettingsDimensions.SpaceL),
-        ) {
-            CommunityPlaylistCardHeader(
-                card = card,
-                songs = songs,
-                onOpen = onOpen,
-                onLongClick = onMore,
-            )
+        val disabledCurveSpec = LocalScrollCurveSpec.current.copy(enabled = false)
+        CompositionLocalProvider(LocalScrollCurveSpec provides disabledCurveSpec) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceM),
+                modifier = Modifier.padding(SettingsDimensions.SpaceL),
+            ) {
+                CommunityPlaylistCardHeader(
+                    card = card,
+                    songs = songs,
+                    onOpen = onOpen,
+                    onLongClick = onMore,
+                )
 
-            if (songs.isNotEmpty()) {
-                songs.forEachIndexed { index, song ->
-                    YouTubeListItem(
-                        item = song,
-                        isActive = song.id == activeSongId,
-                        isPlaying = isPlaying,
-                        isSwipeable = false,
-                        trailingContent = {
-                            androidx.compose.material3.IconButton(onClick = { onSongMenu(song) }) {
-                                Icon(
-                                    painter = painterResource(R.drawable.more_vert),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .yumaClickable(
-                                pressedScale = 0.96f,
-                                onLongClick = { onSongMenu(song) },
-                                onClick = { onPlaySong(song, index) },
-                            ),
-                    )
+                if (songs.isNotEmpty()) {
+                    songs.forEachIndexed { index, song ->
+                        YouTubeListItem(
+                            item = song,
+                            isActive = song.id == activeSongId,
+                            isPlaying = isPlaying,
+                            isSwipeable = false,
+                            trailingContent = {
+                                androidx.compose.material3.IconButton(onClick = { onSongMenu(song) }) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.more_vert),
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .yumaClickable(
+                                    pressedScale = 0.96f,
+                                    onLongClick = { onSongMenu(song) },
+                                    onClick = { onPlaySong(song, index) },
+                                ),
+                        )
+                    }
+                } else if (card.itemIds.isEmpty()) {
+                    CommunityPlaylistCardPlaceholderRows()
                 }
-            } else if (card.itemIds.isEmpty()) {
-                CommunityPlaylistCardPlaceholderRows()
-            }
 
-            CommunityPlaylistCardActionsRow(
-                onPlay = onPlay,
-                onSecondaryPlay = onSecondaryPlay,
-                isSecondaryRadio = isSecondaryRadio,
-                onMore = onMore,
-            )
+                CommunityPlaylistCardActionsRow(
+                    onPlay = onPlay,
+                    onSecondaryPlay = onSecondaryPlay,
+                    isSecondaryRadio = isSecondaryRadio,
+                    onMore = onMore,
+                )
+            }
         }
     }
 }

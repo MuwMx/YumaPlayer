@@ -58,6 +58,7 @@ import moe.rukamori.archivetune.playback.queues.YouTubeQueue
 import moe.rukamori.archivetune.ui.component.MenuState
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.menu.SongMenu
+import moe.rukamori.archivetune.ui.theme.scrollCurveItem
 import moe.rukamori.archivetune.ui.theme.yumaClickable
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -108,6 +109,7 @@ internal fun QuickPicksCardContent(
             Box(
                 modifier =
                     Modifier
+                        .scrollCurveItem()
                         .fillMaxSize()
                         .maskClip(MaterialTheme.shapes.extraLarge)
                         .maskBorder(

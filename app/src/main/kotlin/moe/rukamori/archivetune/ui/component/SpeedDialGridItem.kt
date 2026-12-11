@@ -44,6 +44,7 @@ import coil3.request.ImageRequest
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.innertube.models.SongItem
 import moe.rukamori.archivetune.innertube.models.YTItem
+import moe.rukamori.archivetune.ui.theme.scrollCurveItem
 import moe.rukamori.archivetune.ui.utils.resize
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -101,6 +102,7 @@ fun SpeedDialGridItem(
             modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
+                .scrollCurveItem()
                 .scale(playingScale),
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
