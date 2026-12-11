@@ -158,14 +158,6 @@ internal fun buildHeroCarouselItems(
     val result = mutableListOf<HeroDisplayItem>()
     val usedIds = mutableSetOf<String>()
 
-    if (activeRecapSummary != null) {
-        result += HeroDisplayItem.YearlyRewrap(
-            year = activeRecapSummary.year,
-            totalMs = activeRecapSummary.totalMs,
-            thumbnailUrl = activeRecapSummary.topSongThumbnailUrl,
-        )
-    }
-
     keepListening.firstOrNull()?.let { firstKeep ->
         if (usedIds.add(firstKeep.id)) {
             result += HeroDisplayItem.Continue(

@@ -213,7 +213,7 @@ internal fun HomeContent(
                         )
                     }
 
-                    if (isHeroPresent && !uiState.heroCarouselRichCards && activeRecapSummary != null) {
+                    if (isHeroPresent && activeRecapSummary != null) {
                         sectionSpacer("recap_entry")
                         item(
                             key = "home_recap_entry",
