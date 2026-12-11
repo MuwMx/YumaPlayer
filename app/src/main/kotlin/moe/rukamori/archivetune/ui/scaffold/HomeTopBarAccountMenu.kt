@@ -14,7 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import dev.chrisbanes.haze.HazeState
+import moe.rukamori.archivetune.ui.component.glass.GlassState
 import moe.rukamori.archivetune.ui.scaffold.accountmenu.TopBarAccountAnchor
 import moe.rukamori.archivetune.ui.scaffold.accountmenu.TopBarAccountDropdownMenu
 import moe.rukamori.archivetune.ui.scaffold.accountmenu.TopBarAccountMenuContent
@@ -33,7 +33,7 @@ fun HomeTopBarAccountMenu(
     onNavigateSettings: () -> Unit,
     modifier: Modifier = Modifier,
     accentColor: Color? = null,
-    hazeState: HazeState? = null,
+    glassState: GlassState? = null,
     blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
     blurNavBar: Boolean = true,
     pureBlack: Boolean = false,
@@ -50,7 +50,7 @@ fun HomeTopBarAccountMenu(
         TopBarAccountDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            hazeState = hazeState,
+            glassState = glassState,
             blurRadius = blurRadius,
             blurNavBar = blurNavBar,
             pureBlack = pureBlack,

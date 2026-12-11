@@ -29,8 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
@@ -82,7 +80,6 @@ import moe.rukamori.archivetune.ui.screens.spotifyhome.SpotifyPlaylistSectionRow
 import moe.rukamori.archivetune.ui.screens.spotifyhome.SpotifyRecentPanel
 import moe.rukamori.archivetune.ui.screens.spotifyhome.SpotifyTrackSectionRow
 import moe.rukamori.archivetune.ui.screens.spotifyhome.resolveSpotifySectionTitle
-import moe.rukamori.archivetune.ui.scaffold.LocalScaffoldHazeState
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
@@ -104,7 +101,6 @@ fun SpotifyHomeScreen(
     val haptics = rememberYumaHaptics()
     val screenState by viewModel.screenState.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
-    val hazeState = LocalScaffoldHazeState.current
     val lazyListState = rememberLazyListState()
     val (spotifyAccountName) = rememberPreference(SpotifyAccountNameKey, "")
     val (spotifyAvatarUrl) = rememberPreference(SpotifyAccountAvatarUrlKey, "")
@@ -238,9 +234,7 @@ fun SpotifyHomeScreen(
                     LazyColumn(
                         state = lazyListState,
                         contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .then(if (hazeState != null) Modifier.hazeSource(hazeState) else Modifier),
+                        modifier = Modifier.fillMaxSize(),
                     ) {
                         item(key = "spotify_recent_panel", contentType = "recent_panel") {
                             SpotifyRecentPanel(

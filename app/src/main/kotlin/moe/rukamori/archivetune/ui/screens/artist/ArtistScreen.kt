@@ -49,8 +49,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -71,7 +72,7 @@ import moe.rukamori.archivetune.ui.component.asScrollContract
 import moe.rukamori.archivetune.ui.component.rememberArtistCollapseFraction
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.navigation.containerTransformCover
-import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
+import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
 import moe.rukamori.archivetune.utils.rememberPreference
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -150,7 +151,7 @@ fun ArtistScreen(
     val collapseFraction by rememberArtistCollapseFraction(
         lazyListState = lazyListState,
     )
-    val fabHazeState = remember { HazeState() }
+    val fabGlassState = rememberGlassState()
 
     Box(
         modifier =
@@ -177,7 +178,7 @@ fun ArtistScreen(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .hazeSource(fabHazeState),
+                    .glassRoot(fabGlassState),
         ) {
             if (uiState.artistPage == null && !uiState.showLocal && viewModel.loadFailed) {
                 item(key = "artist_error") {
@@ -242,10 +243,10 @@ fun ArtistScreen(
             }
         }
 
-        HeaderHazeBackdrop(
+        HeaderGlassBackdrop(
             progress = { collapseFraction },
             hasCollapsibleHeader = true,
-            hazeState = fabHazeState,
+            glassState = fabGlassState,
             alwaysShowFallback = true,
             modifier = Modifier.align(Alignment.TopCenter),
         )
@@ -291,7 +292,7 @@ fun ArtistScreen(
             scrollContract = lazyListState.asScrollContract(),
             icon = if (showLocal) R.drawable.language else R.drawable.library_music,
             label = if (showLocal) stringResource(R.string.together_online) else stringResource(R.string.filter_library),
-            hazeState = fabHazeState,
+            glassState = fabGlassState,
             onClick = {
                 showLocal = showLocal.not()
                 if (!showLocal && uiState.artistPage == null) viewModel.fetchArtistsFromYTM()

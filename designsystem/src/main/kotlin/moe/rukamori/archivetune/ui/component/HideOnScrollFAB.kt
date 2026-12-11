@@ -4,10 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-@file:OptIn(dev.chrisbanes.haze.ExperimentalHazeApi::class)
-
 package moe.rukamori.archivetune.ui.component
 
+import android.graphics.Shader
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -51,16 +50,12 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazePerformanceMode
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.HazeColorEffect
-import dev.chrisbanes.haze.blur.hazeBlur
 import kotlinx.coroutines.flow.distinctUntilChanged
 import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.LocalBlurDisabled
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
+import moe.rukamori.archivetune.ui.component.glass.GlassPillBackground
+import moe.rukamori.archivetune.ui.component.glass.GlassState
 import moe.rukamori.archivetune.ui.haptics.LocalYumaHaptics
 import moe.rukamori.archivetune.ui.settings.SettingsAnimations
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
@@ -137,7 +132,7 @@ fun HideOnScrollFAB(
     label: String,
     modifier: Modifier = Modifier,
     visible: Boolean = true,
-    hazeState: HazeState? = null,
+    glassState: GlassState? = null,
     pureBlack: Boolean = false,
     blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
     onClick: () -> Unit,
@@ -148,7 +143,7 @@ fun HideOnScrollFAB(
         label = label,
         modifier = modifier,
         visible = visible,
-        hazeState = hazeState,
+        glassState = glassState,
         pureBlack = pureBlack,
         blurRadius = blurRadius,
         onClick = onClick,
@@ -163,7 +158,7 @@ fun BoxScope.HideOnScrollFAB(
     label: String,
     modifier: Modifier = Modifier,
     visible: Boolean = true,
-    hazeState: HazeState? = null,
+    glassState: GlassState? = null,
     pureBlack: Boolean = false,
     blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
     onClick: () -> Unit,
@@ -174,7 +169,7 @@ fun BoxScope.HideOnScrollFAB(
         label = label,
         modifier = modifier.align(Alignment.BottomEnd),
         visible = visible,
-        hazeState = hazeState,
+        glassState = glassState,
         pureBlack = pureBlack,
         blurRadius = blurRadius,
         onClick = onClick,
@@ -188,7 +183,7 @@ private fun HideOnScrollFabImpl(
     label: String,
     modifier: Modifier = Modifier,
     visible: Boolean = true,
-    hazeState: HazeState? = null,
+    glassState: GlassState? = null,
     pureBlack: Boolean = false,
     blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
     onClick: () -> Unit,
@@ -207,7 +202,7 @@ private fun HideOnScrollFabImpl(
         HideOnScrollFabButton(
             icon = icon,
             label = label,
-            hazeState = hazeState,
+            glassState = glassState,
             pureBlack = pureBlack,
             blurRadius = blurRadius,
             onClick = onClick,
@@ -219,28 +214,17 @@ private fun HideOnScrollFabImpl(
 private fun HideOnScrollFabButton(
     @DrawableRes icon: Int,
     label: String,
-    hazeState: HazeState? = null,
+    glassState: GlassState? = null,
     pureBlack: Boolean = false,
-    blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
+    @Suppress("UNUSED_PARAMETER") blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
     onClick: () -> Unit,
 ) {
     val haptics = LocalYumaHaptics.current
-    val effectiveHazeState = if (LocalBlurDisabled.current) null else hazeState
+    val effectiveGlassState = if (LocalBlurDisabled.current) null else glassState
     val fabShape = CircleShape
     val containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer
     val contentColor = if (pureBlack) Color.White else MaterialTheme.colorScheme.onSurface
     val fixedTintAlpha = if (pureBlack) SettingsDimensions.HazePureBlackTintAlpha else SettingsDimensions.HazeDefaultTintAlpha
-    val hazeStyle =
-        remember(containerColor, blurRadius, pureBlack) {
-            val tintEffect = HazeColorEffect.tint(containerColor.copy(alpha = fixedTintAlpha))
-            HazeBlurStyle {
-                backgroundColor(containerColor)
-                colorEffects(listOf(tintEffect))
-                fallbackColorEffect(tintEffect)
-                blurRadius(blurRadius.dp)
-                noiseFactor(SettingsDimensions.HazeNoiseFactor)
-            }
-        }
 
     Box(
         modifier =
@@ -255,12 +239,8 @@ private fun HideOnScrollFabButton(
                 )
                 .clip(fabShape)
                 .then(
-                    if (effectiveHazeState != null) {
-                        Modifier.hazeBlur(
-                            input = HazeInput.Sources(effectiveHazeState),
-                            style = hazeStyle,
-                            performanceMode = HazePerformanceMode.Fixed(SettingsDimensions.HazeQualityFraction),
-                        )
+                    if (effectiveGlassState != null) {
+                        Modifier
                     } else {
                         Modifier.background(containerColor)
                     },
@@ -276,11 +256,23 @@ private fun HideOnScrollFabButton(
                 .semantics(mergeDescendants = true) {
                     contentDescription = label
                     role = Role.Button
-                }
-                .padding(horizontal = 20.dp, vertical = 14.dp),
+                },
         contentAlignment = Alignment.Center,
     ) {
+        if (effectiveGlassState != null) {
+            GlassPillBackground(
+                state = effectiveGlassState,
+                blurRadius = { SettingsDimensions.BlurRadiusDefault },
+                tint = containerColor.copy(alpha = fixedTintAlpha),
+                foundationColor = containerColor,
+                shape = fabShape,
+                tileMode = Shader.TileMode.CLAMP,
+                bleed = true,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
         Row(
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {

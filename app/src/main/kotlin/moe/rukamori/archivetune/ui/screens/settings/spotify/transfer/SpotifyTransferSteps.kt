@@ -50,8 +50,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.spotify.transfer.SpotifyTransferUiState
 import moe.rukamori.archivetune.spotify.transfer.SpotifyTransferViewModel
@@ -74,7 +74,7 @@ import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
 internal fun SelectSourceContent(
     uiState: SpotifyTransferUiState,
     listState: LazyListState,
-    hazeState: HazeState,
+    glassState: GlassState,
     contentPadding: PaddingValues,
     onUrlChange: (String) -> Unit,
     onStartFromUrl: () -> Unit,
@@ -87,7 +87,7 @@ internal fun SelectSourceContent(
         modifier =
             Modifier
                 .fillMaxSize()
-                .hazeSource(hazeState),
+                .glassRoot(glassState),
         contentPadding = contentPadding,
     ) {
         item(key = "link_card", contentType = "link_card") {
@@ -277,7 +277,7 @@ private fun PlaylistSourceRow(
 internal fun MatchingContent(
     uiState: SpotifyTransferUiState,
     listState: LazyListState,
-    hazeState: HazeState,
+    glassState: GlassState,
     contentPadding: PaddingValues,
     onCancel: () -> Unit,
 ) {
@@ -286,7 +286,7 @@ internal fun MatchingContent(
         modifier =
             Modifier
                 .fillMaxSize()
-                .hazeSource(hazeState),
+                .glassRoot(glassState),
         contentPadding = contentPadding,
     ) {
         item(key = "matching_card", contentType = "matching_card") {
@@ -360,7 +360,7 @@ internal fun MatchingContent(
 internal fun ReviewContent(
     uiState: SpotifyTransferUiState,
     listState: LazyListState,
-    hazeState: HazeState,
+    glassState: GlassState,
     contentPadding: PaddingValues,
     onFilterChange: (TransferReviewFilter) -> Unit,
     onTrackClick: (TransferTrackItem) -> Unit,
@@ -383,7 +383,7 @@ internal fun ReviewContent(
         modifier =
             Modifier
                 .fillMaxSize()
-                .hazeSource(hazeState),
+                .glassRoot(glassState),
         contentPadding = contentPadding,
     ) {
         item(key = "review_header_card", contentType = "review_header") {
@@ -576,7 +576,7 @@ internal fun SavingContent(
 internal fun CompleteContent(
     summary: TransferSummary,
     listState: LazyListState,
-    hazeState: HazeState,
+    glassState: GlassState,
     contentPadding: PaddingValues,
     onOpenPlaylist: () -> Unit,
     onTransferAnother: () -> Unit,
@@ -586,7 +586,7 @@ internal fun CompleteContent(
         modifier =
             Modifier
                 .fillMaxSize()
-                .hazeSource(hazeState),
+                .glassRoot(glassState),
         contentPadding = contentPadding,
     ) {
         item(key = "complete_card", contentType = "complete_card") {

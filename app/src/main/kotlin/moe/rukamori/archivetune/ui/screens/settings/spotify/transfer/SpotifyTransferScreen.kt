@@ -21,7 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import dev.chrisbanes.haze.HazeState
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.spotify.transfer.SpotifyTransferViewModel
 import moe.rukamori.archivetune.spotify.transfer.TransferPhase
@@ -37,7 +38,7 @@ fun SpotifyTransferScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val likedSongsTitle = stringResource(R.string.spotify_liked_songs)
-    val hazeState = remember { HazeState() }
+    val glassState = rememberGlassState()
     val listState = key(uiState.phase) { rememberLazyListState() }
     val density = LocalDensity.current
     val thresholdPx = remember(density) { with(density) { 48.dp.toPx() } }
@@ -53,7 +54,7 @@ fun SpotifyTransferScreen(
         },
         onBackLongClick = navController::backToMain,
         scrollable = false,
-        hazeState = hazeState,
+        glassState = glassState,
         scrollProgress = {
             if (listState.firstVisibleItemIndex > 0) {
                 1f
@@ -75,7 +76,7 @@ fun SpotifyTransferScreen(
                 SelectSourceContent(
                     uiState = uiState,
                     listState = listState,
-                    hazeState = hazeState,
+                    glassState = glassState,
                     contentPadding = contentPadding,
                     onUrlChange = viewModel::onUrlInputChange,
                     onStartFromUrl = viewModel::startFromUrl,
@@ -89,7 +90,7 @@ fun SpotifyTransferScreen(
                 MatchingContent(
                     uiState = uiState,
                     listState = listState,
-                    hazeState = hazeState,
+                    glassState = glassState,
                     contentPadding = contentPadding,
                     onCancel = viewModel::cancelTransfer,
                 )
@@ -99,7 +100,7 @@ fun SpotifyTransferScreen(
                 ReviewContent(
                     uiState = uiState,
                     listState = listState,
-                    hazeState = hazeState,
+                    glassState = glassState,
                     contentPadding = contentPadding,
                     onFilterChange = viewModel::setReviewFilter,
                     onTrackClick = { item -> viewModel.openReviewItem(item.index) },
@@ -121,7 +122,7 @@ fun SpotifyTransferScreen(
                     CompleteContent(
                         summary = summary,
                         listState = listState,
-                        hazeState = hazeState,
+                        glassState = glassState,
                         contentPadding = contentPadding,
                         onOpenPlaylist = {
                             navController.navigate("local_playlist/${summary.createdPlaylistId}")

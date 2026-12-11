@@ -2,10 +2,9 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-@file:OptIn(dev.chrisbanes.haze.ExperimentalHazeApi::class)
-
 package moe.rukamori.archivetune.ui.component
 
+import android.graphics.Shader
 import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -30,12 +29,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazePerformanceMode
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.HazeColorEffect
-import dev.chrisbanes.haze.blur.hazeBlur
 import moe.rukamori.archivetune.constants.NavigationBarCornerRadius
 import moe.rukamori.archivetune.constants.NavigationBarHeight
 import moe.rukamori.archivetune.constants.NavigationBarHideMinScale
@@ -43,6 +36,8 @@ import moe.rukamori.archivetune.constants.NavigationBarHideOffsetY
 import moe.rukamori.archivetune.constants.NavigationBarInnerPaddingHorizontal
 import moe.rukamori.archivetune.constants.NavigationBarOverflowPaddingHorizontal
 import moe.rukamori.archivetune.constants.NavigationBarVisibilityDurationMs
+import moe.rukamori.archivetune.ui.component.glass.GlassPillBackground
+import moe.rukamori.archivetune.ui.component.glass.GlassState
 import moe.rukamori.archivetune.ui.haptics.LocalYumaHaptics
 import moe.rukamori.archivetune.ui.screens.Screens
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
@@ -65,8 +60,8 @@ fun FloatingNavigationToolbar(
     pureBlack: Boolean,
     modifier: Modifier = Modifier,
     capsuleShape: Shape = RoundedCornerShape(NavigationBarCornerRadius),
-    hazeState: HazeState? = null,
-    blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
+    glassState: GlassState? = null,
+    @Suppress("UNUSED_PARAMETER") blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
     showBorder: Boolean = true,
     blurEnabled: Boolean = true,
     blurNavBar: Boolean = true,
@@ -86,17 +81,7 @@ fun FloatingNavigationToolbar(
     val fallbackContainerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh
 
     val fixedTintAlpha = if (pureBlack) SettingsDimensions.HazePureBlackTintAlpha else SettingsDimensions.HazeDefaultTintAlpha
-    val hazeStyle = remember(containerColor, blurRadius, pureBlack, blurEnabled) {
-        val tintEffect = HazeColorEffect.tint(containerColor.copy(alpha = fixedTintAlpha))
-        HazeBlurStyle {
-            blurEnabled(blurEnabled)
-            backgroundColor(containerColor)
-            colorEffects(listOf(tintEffect))
-            fallbackColorEffect(tintEffect)
-            blurRadius(blurRadius.dp)
-            noiseFactor(SettingsDimensions.HazeNoiseFactor)
-        }
-    }
+    val isGlassActive = glassState != null && blurNavBar && blurEnabled
 
     val shadowPaint = rememberNavigationShadowPaint()
 
@@ -154,12 +139,8 @@ fun FloatingNavigationToolbar(
             .navigationShapeShadow(capsuleShape, shadowPaint)
             .clip(capsuleShape)
             .then(
-                if (hazeState != null && blurNavBar && blurEnabled) {
-                    Modifier.hazeBlur(
-                        input = HazeInput.Sources(hazeState),
-                        style = hazeStyle,
-                        performanceMode = HazePerformanceMode.Fixed(SettingsDimensions.HazeQualityFraction),
-                    )
+                if (isGlassActive) {
+                    Modifier
                 } else {
                     Modifier.background(fallbackContainerColor)
                 },
@@ -180,6 +161,18 @@ fun FloatingNavigationToolbar(
             ),
         contentAlignment = Alignment.Center,
     ) {
+        if (isGlassActive) {
+            GlassPillBackground(
+                state = glassState,
+                blurRadius = { SettingsDimensions.BlurRadiusDefault },
+                tint = containerColor.copy(alpha = fixedTintAlpha),
+                foundationColor = containerColor,
+                shape = capsuleShape,
+                tileMode = Shader.TileMode.CLAMP,
+                bleed = true,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
         Box(
             modifier = Modifier
                 .fillMaxSize()

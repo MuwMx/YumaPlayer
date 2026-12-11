@@ -33,6 +33,7 @@ import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.LocalBlurDisabled
 import moe.rukamori.archivetune.LocalMarqueeEnabled
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
+import moe.rukamori.archivetune.constants.DisableBlurKey
 import moe.rukamori.archivetune.constants.HomeBackgroundStyle
 import moe.rukamori.archivetune.constants.SearchSource
 import moe.rukamori.archivetune.constants.UpdateChannel
@@ -47,6 +48,11 @@ import moe.rukamori.archivetune.ui.component.BottomSheetPageState
 import moe.rukamori.archivetune.ui.component.LocalBottomSheetPageState
 import moe.rukamori.archivetune.ui.component.LocalMenuState
 import moe.rukamori.archivetune.ui.component.MenuState
+import moe.rukamori.archivetune.ui.component.glass.GlassConfig
+import moe.rukamori.archivetune.ui.component.glass.LocalGlassConfig
+import moe.rukamori.archivetune.ui.component.glass.LocalGlassState
+import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import moe.rukamori.archivetune.utils.rememberPreference
 import moe.rukamori.archivetune.ui.component.shimmer.ShimmerTheme
 import moe.rukamori.archivetune.ui.component.splash.SplashConfig
 import moe.rukamori.archivetune.ui.component.splash.SplashOverlay
@@ -127,13 +133,22 @@ fun ScaffoldShell(
             derivedStateOf { playerExpansionFraction() > 0.001f }
         }
 
-        val scaffoldHazeState = rememberScaffoldHazeState(blurNavBar = appState.blurNavBar)
+        val scaffoldGlassState = rememberScaffoldGlassState(blurNavBar = appState.blurNavBar)
+        val (disableBlur) = rememberPreference(DisableBlurKey, false)
+        val glassConfig = remember(disableBlur, appState.blurRadius, disableAnimations) {
+            GlassConfig(
+                disableBlur = disableBlur,
+                blurStrengthPx = (appState.blurRadius / SettingsDimensions.BlurRadiusDefault) * 25f,
+                enableProgressiveBlur = !disableAnimations,
+            )
+        }
 
         CompositionLocalProvider(
             LocalYumaHaptics provides appState.yumaHaptics,
             LocalHapticFeedback provides appState.customHaptic,
             LocalAnimationsDisabled provides disableAnimations,
-            LocalBlurDisabled provides (scaffoldHazeState.effectiveHazeState == null),
+            LocalBlurDisabled provides (scaffoldGlassState.effectiveGlassState == null),
+            LocalGlassConfig provides glassConfig,
             LocalMarqueeEnabled provides marqueeEnabled,
             LocalHomeBackgroundStyle provides HomeBackgroundSettings(homeBackgroundStyle, homeBackgroundParallaxEnabled, homeBackgroundParallaxStrength, homeBackgroundBrightness),
             LocalDatabase provides database,
@@ -174,7 +189,7 @@ fun ScaffoldShell(
 
                     ScaffoldNavigationRailChrome(
                         appState = appState,
-                        hazeState = scaffoldHazeState.effectiveHazeState,
+                        glassState = scaffoldGlassState.effectiveGlassState,
                         disableAnimations = disableAnimations,
                         pureBlack = pureBlack,
                     )
@@ -185,16 +200,16 @@ fun ScaffoldShell(
                         ScaffoldChrome(
                             appState = appState,
                             navController = navController,
-                            scaffoldHazeState = scaffoldHazeState,
+                            scaffoldGlassState = scaffoldGlassState,
                             pureBlack = pureBlack,
                             splashDone = splashDone,
                             disableAnimations = disableAnimations,
                         ) {
-                            CompositionLocalProvider(LocalScaffoldHazeState provides scaffoldHazeState.effectiveHazeState) {
+                            CompositionLocalProvider(LocalGlassState provides scaffoldGlassState.effectiveGlassState) {
                                 ScaffoldBody(
                                     navController = navController,
                                     appState = appState,
-                                    scaffoldHazeState = scaffoldHazeState,
+                                    scaffoldGlassState = scaffoldGlassState,
                                     updateChannel = updateChannel,
                                     playerExpansionFraction = playerExpansionFraction,
                                 )
@@ -208,7 +223,7 @@ fun ScaffoldShell(
                             shouldShowNav = appState.shouldShowNavigationBar,
                             isYearInMusic = appState.isYearInMusicScreen,
                             useRail = appState.useRail,
-                            hazeState = scaffoldHazeState.effectiveHazeState,
+                            glassState = scaffoldGlassState.effectiveGlassState,
                             blurRadius = appState.blurRadius,
                             pureBlack = pureBlack,
                             playerViewModel = playerViewModel,

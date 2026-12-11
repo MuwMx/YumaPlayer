@@ -50,11 +50,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.AppBarHeight
-import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
+import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
@@ -106,7 +107,7 @@ internal fun AboutFullScreenDialog(
     onDismiss: () -> Unit,
     content: @Composable (Modifier) -> Unit,
 ) {
-    val hazeState = remember { HazeState() }
+    val glassState = rememberGlassState()
     val statusBarTop = WindowInsets.systemBars.asPaddingValues().calculateTopPadding()
     val headerHeight = AppBarHeight + statusBarTop
 
@@ -124,9 +125,9 @@ internal fun AboutFullScreenDialog(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
                 Box {
-                    HeaderHazeBackdrop(
+                    HeaderGlassBackdrop(
                         progress = { 1f },
-                        hazeState = hazeState,
+                        glassState = glassState,
                         height = headerHeight,
                         alwaysShowFallback = true,
                         modifier = Modifier.align(Alignment.TopCenter),
@@ -167,7 +168,7 @@ internal fun AboutFullScreenDialog(
                             WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
                         ),
                     )
-                    .hazeSource(hazeState),
+                    .glassRoot(glassState),
             )
         }
     }

@@ -43,11 +43,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
-import dev.chrisbanes.haze.HazeState
 import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.constants.AppBarHeight
 import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffoldInternal
+import moe.rukamori.archivetune.ui.component.glass.GlassState
 import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
@@ -94,7 +94,7 @@ fun YumaSettingsScaffold(
     scrollBehavior: TopAppBarScrollBehavior? = null,
     scrollProgress: (() -> Float)? = null,
     isScrolled: Boolean? = null,
-    hazeState: HazeState? = null,
+    glassState: GlassState? = null,
     content: @Composable ColumnScope.(PaddingValues) -> Unit,
 ) {
     val internalScrollState = rememberScrollState()
@@ -150,7 +150,7 @@ fun YumaSettingsScaffold(
             progressProvider = effectiveProgress,
             actions = actions,
             snackbarHost = snackbarHost,
-            externalHazeState = hazeState,
+            externalGlassState = glassState,
         ) { headerPadding ->
             val baseModifier = Modifier
                 .fillMaxSize()

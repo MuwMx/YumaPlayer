@@ -57,8 +57,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -96,7 +97,7 @@ import moe.rukamori.archivetune.ui.component.rememberArtworkBackground
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.menu.AddToPlaylistDialog
 import moe.rukamori.archivetune.ui.menu.SpotifyTrackMenu
-import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
+import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
 import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
 import moe.rukamori.archivetune.ui.menu.PlaylistCopyDialog
 import moe.rukamori.archivetune.ui.screens.playlist.spotify.SpotifyPlaylistHeader
@@ -132,7 +133,7 @@ fun SpotifyPlaylistScreen(
     val playlist = state.playlist
     val tracks = state.tracks
     val lazyListState = rememberLazyListState()
-    val hazeState = remember { HazeState() }
+    val glassState = rememberGlassState()
     val systemBarsTopPadding = WindowInsets.systemBars.asPaddingValues().calculateTopPadding()
 
     val showTopBarTitle by remember {
@@ -277,7 +278,7 @@ fun SpotifyPlaylistScreen(
             LazyColumn(
             state = lazyListState,
             contentPadding = contentPadding,
-            modifier = Modifier.fillMaxSize().hazeSource(hazeState),
+            modifier = Modifier.fillMaxSize().glassRoot(glassState),
         ) {
             if (!isSearching) {
                 playlist?.let { currentPlaylist ->
@@ -448,10 +449,10 @@ fun SpotifyPlaylistScreen(
             headerItems = if (!isSearching) (if (tracks.isNotEmpty()) 2 else 1) else 0,
         )
 
-        HeaderHazeBackdrop(
+        HeaderGlassBackdrop(
             progress = headerProgress,
             hasCollapsibleHeader = hasArtworkBackdrop,
-            hazeState = hazeState,
+            glassState = glassState,
             alwaysShowFallback = true,
             modifier = Modifier.align(Alignment.TopCenter),
         )

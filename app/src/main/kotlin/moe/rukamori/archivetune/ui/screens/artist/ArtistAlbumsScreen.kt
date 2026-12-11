@@ -34,8 +34,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
@@ -46,7 +47,7 @@ import moe.rukamori.archivetune.constants.CONTENT_TYPE_HEADER
 import moe.rukamori.archivetune.constants.GridThumbnailHeight
 import moe.rukamori.archivetune.ui.component.LibraryAlbumGridItem
 import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
+import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
 import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
 import moe.rukamori.archivetune.ui.screens.artist.ArtistAlbumsViewModel
 
@@ -67,7 +68,7 @@ fun ArtistAlbumsScreen(
 
     val coroutineScope = rememberCoroutineScope()
     val lazyGridState = rememberLazyGridState()
-    val hazeState = remember { HazeState() }
+    val glassState = rememberGlassState()
     val headerProgress = rememberHeaderScrollProgress(
         lazyGridState = lazyGridState,
         hasCollapsibleHeader = false,
@@ -81,7 +82,7 @@ fun ArtistAlbumsScreen(
             state = lazyGridState,
             columns = GridCells.Adaptive(minSize = GridThumbnailHeight + 24.dp),
             contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
-            modifier = Modifier.hazeSource(hazeState),
+            modifier = Modifier.glassRoot(glassState),
         ) {
             item(
                 key = "header",
@@ -119,10 +120,10 @@ fun ArtistAlbumsScreen(
             }
         }
 
-        HeaderHazeBackdrop(
+        HeaderGlassBackdrop(
             progress = headerProgress,
             hasCollapsibleHeader = false,
-            hazeState = hazeState,
+            glassState = glassState,
             modifier = Modifier.align(Alignment.TopCenter),
         )
 

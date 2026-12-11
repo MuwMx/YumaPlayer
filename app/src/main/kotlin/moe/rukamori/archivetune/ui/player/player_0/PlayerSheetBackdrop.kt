@@ -6,12 +6,18 @@
 
 package moe.rukamori.archivetune.ui.player.player_0
 
+import android.graphics.Shader
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -26,47 +32,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.composed
-import dev.chrisbanes.haze.ExperimentalHazeApi
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazePerformanceMode
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.HazeColorEffect
-import dev.chrisbanes.haze.blur.hazeBlur
 import moe.rukamori.archivetune.constants.BlurNavBarKey
 import moe.rukamori.archivetune.constants.DisableBlurKey
+import moe.rukamori.archivetune.ui.component.glass.GlassPillBackground
+import moe.rukamori.archivetune.ui.component.glass.GlassState
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.utils.rememberPreference
-
-@Composable
-internal fun rememberMiniHazeStyle(
-    pureBlack: Boolean,
-    blurRadius: Float,
-    gradientColor: Int = 0,
-): HazeBlurStyle {
-    val defaultContainer = MaterialTheme.colorScheme.surfaceContainer
-    val tintColor = remember(pureBlack, gradientColor, defaultContainer) {
-        if (pureBlack) Color.Black
-        else if (gradientColor != 0) Color(gradientColor)
-        else defaultContainer
-    }
-    val fixedTintAlpha = if (pureBlack) SettingsDimensions.HazePureBlackTintAlpha else SettingsDimensions.HazeDefaultTintAlpha
-
-    return remember(tintColor, blurRadius, pureBlack, defaultContainer) {
-        val tintEffect = HazeColorEffect.tint(tintColor.copy(alpha = fixedTintAlpha))
-        HazeBlurStyle {
-            backgroundColor(if (pureBlack) Color.Black else defaultContainer)
-            colorEffects(listOf(tintEffect))
-            fallbackColorEffect(tintEffect)
-            blurRadius(blurRadius.dp)
-            noiseFactor(SettingsDimensions.HazeNoiseFactor)
-        }
-    }
-}
 
 @Composable
 internal fun rememberBackgroundGradient(gradientColor: Int): Brush {
@@ -77,15 +48,54 @@ internal fun rememberBackgroundGradient(gradientColor: Int): Brush {
 
     return remember(color) {
         Brush.verticalGradient(
-            colors = listOf(color, color)
+            colors = listOf(color, color),
         )
     }
 }
 
-@OptIn(ExperimentalHazeApi::class)
+@Composable
+internal fun PlayerSheetGlassUnderlay(
+    glassState: GlassState?,
+    pureBlack: Boolean = false,
+    gradientColor: Int = 0,
+    blurNavBar: Boolean? = null,
+    expansionFractionProvider: () -> Float = { 0f },
+    modifier: Modifier = Modifier,
+) {
+    val (blurNavBarPref) = rememberPreference(BlurNavBarKey, defaultValue = true)
+    val (disableBlur) = rememberPreference(DisableBlurKey, defaultValue = false)
+    val effectiveBlurNavBar = blurNavBar ?: blurNavBarPref
+
+    if (glassState == null || !effectiveBlurNavBar || disableBlur) return
+
+    val currentProvider by rememberUpdatedState(expansionFractionProvider)
+    val isBlurEnabled by remember {
+        derivedStateOf { currentProvider() < 0.99f }
+    }
+    if (!isBlurEnabled) return
+
+    val defaultContainer = MaterialTheme.colorScheme.surfaceContainer
+    val tintColor = remember(pureBlack, gradientColor, defaultContainer) {
+        if (pureBlack) Color.Black
+        else if (gradientColor != 0) Color(gradientColor)
+        else defaultContainer
+    }
+    val fixedTintAlpha = if (pureBlack) SettingsDimensions.HazePureBlackTintAlpha else SettingsDimensions.HazeDefaultTintAlpha
+    val foundationColor = if (pureBlack) Color.Black else defaultContainer
+
+    GlassPillBackground(
+        state = glassState,
+        blurRadius = { SettingsDimensions.BlurRadiusDefault },
+        tint = tintColor.copy(alpha = fixedTintAlpha),
+        foundationColor = foundationColor,
+        tileMode = Shader.TileMode.CLAMP,
+        bleed = true,
+        modifier = modifier,
+    )
+}
+
 internal fun Modifier.playerSheetBackdrop(
-    hazeState: HazeState?,
-    hazeStyle: HazeBlurStyle,
+    glassState: GlassState?,
     backgroundBrush: Brush,
     pureBlack: Boolean = false,
     blurNavBar: Boolean? = null,
@@ -101,30 +111,13 @@ internal fun Modifier.playerSheetBackdrop(
         Modifier.background(backgroundBrush)
     }
 
-    if (hazeState != null && effectiveBlurNavBar && !disableBlur) {
+    if (glassState != null && effectiveBlurNavBar && !disableBlur) {
         val currentProvider by rememberUpdatedState(expansionFractionProvider)
         val isBlurEnabled by remember {
             derivedStateOf { currentProvider() < 0.99f }
         }
-        val dynamicStyle = remember(hazeStyle, isBlurEnabled, pureBlack) {
-            hazeStyle.then {
-                blurEnabled(isBlurEnabled)
-                if (pureBlack) {
-                    val pureBlackTint = HazeColorEffect.tint(
-                        Color.Black.copy(alpha = SettingsDimensions.HazePureBlackTintAlpha),
-                    )
-                    backgroundColor(Color.Black)
-                    colorEffects(listOf(pureBlackTint))
-                    fallbackColorEffect(pureBlackTint)
-                }
-            }
-        }
         if (isBlurEnabled) {
-            Modifier.hazeBlur(
-                input = HazeInput.Sources(hazeState),
-                style = dynamicStyle,
-                performanceMode = HazePerformanceMode.Fixed(SettingsDimensions.HazeQualityFraction),
-            )
+            Modifier
         } else {
             baseBackground
         }

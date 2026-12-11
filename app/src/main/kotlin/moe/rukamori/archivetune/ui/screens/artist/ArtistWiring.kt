@@ -233,7 +233,7 @@ fun rememberArtistGradientState(
 fun ArtistGradientBackground(
     gradientColors: List<Color>,
     gradientAlpha: Float,
-    surfaceColor: Color,
+    @Suppress("UNUSED_PARAMETER") surfaceColor: Color,
     modifier: Modifier = Modifier,
 ) {
     if (gradientColors.isNotEmpty() && gradientAlpha > 0f) {
@@ -333,22 +333,6 @@ fun ArtistGradientBackground(
                                     ),
                             )
                         }
-
-                        drawRect(
-                            brush =
-                                Brush.verticalGradient(
-                                    colors =
-                                        listOf(
-                                            Color.Transparent,
-                                            Color.Transparent,
-                                            surfaceColor.copy(alpha = gradientAlpha * 0.22f),
-                                            surfaceColor.copy(alpha = gradientAlpha * 0.55f),
-                                            surfaceColor,
-                                        ),
-                                    startY = height * 0.4f,
-                                    endY = height,
-                                ),
-                        )
                     },
         )
     }

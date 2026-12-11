@@ -21,11 +21,11 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
-import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import moe.rukamori.archivetune.constants.FloatingToolbarHeight
 import moe.rukamori.archivetune.ui.PlayerViewModel
+import moe.rukamori.archivetune.ui.component.glass.GlassState
 import moe.rukamori.archivetune.ui.screens.Screens
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.YdsInsets
@@ -39,7 +39,7 @@ internal fun BoxScope.PlayerDockHost(
     useRail: Boolean,
     modifier: Modifier = Modifier,
     pureBlack: Boolean = false,
-    hazeState: HazeState? = null,
+    glassState: GlassState? = null,
     blurNavBar: Boolean = true,
     blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
     navVisibleHeight: Dp = FloatingToolbarHeight,
@@ -97,7 +97,7 @@ internal fun BoxScope.PlayerDockHost(
                     barShape = barShape,
                     navigationItems = navigationItems,
                     pureBlack = pureBlack,
-                    hazeState = hazeState,
+                    glassState = glassState,
                     blurNavBar = blurNavBar,
                     blurRadius = blurRadius,
                     isMiniPlayerActive = isMiniPlayerActive,

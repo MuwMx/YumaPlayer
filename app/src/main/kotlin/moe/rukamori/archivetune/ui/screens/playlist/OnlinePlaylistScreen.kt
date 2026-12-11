@@ -36,8 +36,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -55,7 +56,7 @@ import moe.rukamori.archivetune.ui.component.artworkBackground
 import moe.rukamori.archivetune.ui.component.rememberArtworkBackground
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.navigation.containerTransformCover
-import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
+import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
 import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
 import moe.rukamori.archivetune.utils.rememberPreference
 import moe.rukamori.archivetune.ui.screens.playlist.OnlinePlaylistViewModel
@@ -89,7 +90,7 @@ fun OnlinePlaylistScreen(
 
     val systemBarsTopPadding = WindowInsets.systemBars.asPaddingValues().calculateTopPadding()
     val lazyListState = rememberLazyListState()
-    val hazeState = remember { HazeState() }
+    val glassState = rememberGlassState()
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -177,7 +178,7 @@ fun OnlinePlaylistScreen(
             contentPadding = contentPadding,
             modifier = Modifier
                 .fillMaxSize()
-                .hazeSource(hazeState),
+                .glassRoot(glassState),
         ) {
             if (uiState.isLoading) {
                 onlinePlaylistShimmerItem()
@@ -228,10 +229,10 @@ fun OnlinePlaylistScreen(
                     .align(Alignment.CenterEnd),
         )
 
-        HeaderHazeBackdrop(
+        HeaderGlassBackdrop(
             progress = headerProgress,
             hasCollapsibleHeader = hasArtworkBackdrop,
-            hazeState = hazeState,
+            glassState = glassState,
             alwaysShowFallback = true,
             modifier = Modifier.align(Alignment.TopCenter),
         )

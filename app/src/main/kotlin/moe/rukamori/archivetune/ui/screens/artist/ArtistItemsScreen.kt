@@ -36,8 +36,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -63,7 +64,7 @@ import moe.rukamori.archivetune.ui.component.shimmer.ShimmerHost
 import moe.rukamori.archivetune.ui.navigation.containerTransformSource
 import moe.rukamori.archivetune.ui.screens.album.AlbumErrorContent
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
+import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
 import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
 import moe.rukamori.archivetune.ui.screens.artist.ArtistItemsViewModel
 import moe.rukamori.archivetune.ui.theme.yumaClickable
@@ -83,7 +84,7 @@ fun ArtistItemsScreen(
 
     val lazyListState = rememberLazyListState()
     val lazyGridState = rememberLazyGridState()
-    val hazeState = remember { HazeState() }
+    val glassState = rememberGlassState()
     val listProgress = rememberHeaderScrollProgress(
         lazyListState = lazyListState,
         hasCollapsibleHeader = false,
@@ -143,7 +144,7 @@ fun ArtistItemsScreen(
             LazyColumn(
                 state = lazyListState,
                 contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
-                modifier = Modifier.fillMaxSize().hazeSource(hazeState),
+                modifier = Modifier.fillMaxSize().glassRoot(glassState),
             ) {
                 items(
                     items = itemsPage?.items.orEmpty().distinctBy { it.id },
@@ -228,7 +229,7 @@ fun ArtistItemsScreen(
                 state = lazyGridState,
                 columns = GridCells.Adaptive(minSize = GridThumbnailHeight + 24.dp),
                 contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
-                modifier = Modifier.fillMaxSize().hazeSource(hazeState),
+                modifier = Modifier.fillMaxSize().glassRoot(glassState),
             ) {
                 items(
                     items = itemsPage?.items.orEmpty().distinctBy { it.id },
@@ -285,10 +286,10 @@ fun ArtistItemsScreen(
             }
         }
 
-        HeaderHazeBackdrop(
+        HeaderGlassBackdrop(
             progress = headerProgress,
             hasCollapsibleHeader = false,
-            hazeState = hazeState,
+            glassState = glassState,
             modifier = Modifier.align(Alignment.TopCenter),
         )
 

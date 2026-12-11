@@ -32,11 +32,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.ui.component.YumaBackButton
-import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
+import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
 import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
 import moe.rukamori.archivetune.ui.screens.settings.AccountSettingsUiActions
 import moe.rukamori.archivetune.ui.screens.settings.AccountSettingsUiState
@@ -57,7 +58,7 @@ internal fun AccountSettingsContent(
 ) {
     SettingsScreenBackground(modifier = modifier) {
         Box(modifier = Modifier.fillMaxSize()) {
-            val hazeState = remember { HazeState() }
+            val glassState = rememberGlassState()
             val lazyListState = rememberLazyListState()
             val headerProgress = rememberHeaderScrollProgress(
                 lazyListState = lazyListState,
@@ -74,7 +75,7 @@ internal fun AccountSettingsContent(
                 state = lazyListState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .hazeSource(hazeState)
+                    .glassRoot(glassState)
                     .windowInsetsPadding(
                         LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal)
                     ),
@@ -152,10 +153,10 @@ internal fun AccountSettingsContent(
             }
 
             Box(modifier = Modifier.align(Alignment.TopCenter)) {
-                HeaderHazeBackdrop(
+                HeaderGlassBackdrop(
                     progress = headerProgress,
                     hasCollapsibleHeader = true,
-                    hazeState = hazeState,
+                    glassState = glassState,
                     alwaysShowFallback = true,
                     modifier = Modifier.align(Alignment.TopCenter),
                 )

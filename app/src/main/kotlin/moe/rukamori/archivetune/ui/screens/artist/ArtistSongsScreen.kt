@@ -34,8 +34,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
@@ -56,7 +57,7 @@ import moe.rukamori.archivetune.ui.component.YumaSortHeader
 import moe.rukamori.archivetune.ui.component.asScrollContract
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.menu.SongMenu
-import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
+import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
 import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
 import moe.rukamori.archivetune.utils.rememberEnumPreference
 import moe.rukamori.archivetune.utils.rememberPreference
@@ -95,7 +96,7 @@ fun ArtistSongsScreen(
         hasCollapsibleHeader = false,
         standardThreshold = 48.dp,
     )
-    val fabHazeState = remember { HazeState() }
+    val fabGlassState = rememberGlassState()
 
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -103,7 +104,7 @@ fun ArtistSongsScreen(
         LazyColumn(
             state = lazyListState,
             contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
-            modifier = Modifier.hazeSource(fabHazeState),
+            modifier = Modifier.glassRoot(fabGlassState),
         ) {
             item(
                 key = "header",
@@ -186,10 +187,10 @@ fun ArtistSongsScreen(
             }
         }
 
-        HeaderHazeBackdrop(
+        HeaderGlassBackdrop(
             progress = headerProgress,
             hasCollapsibleHeader = false,
-            hazeState = fabHazeState,
+            glassState = fabGlassState,
             modifier = Modifier.align(Alignment.TopCenter),
         )
 
@@ -209,7 +210,7 @@ fun ArtistSongsScreen(
             scrollContract = lazyListState.asScrollContract(),
             icon = R.drawable.shuffle,
             label = context.getString(R.string.shuffle),
-            hazeState = fabHazeState,
+            glassState = fabGlassState,
             onClick = {
                 playerConnection.playQueue(
                     ListQueue(

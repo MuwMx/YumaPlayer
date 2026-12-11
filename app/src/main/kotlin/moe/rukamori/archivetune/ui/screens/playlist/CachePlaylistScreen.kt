@@ -86,8 +86,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.R
@@ -118,7 +119,7 @@ import moe.rukamori.archivetune.ui.component.rememberArtworkPlayButtonColors
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.menu.SelectionSongMenu
 import moe.rukamori.archivetune.ui.menu.SongMenu
-import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
+import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
 import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
 import moe.rukamori.archivetune.ui.screens.playlist.MetadataChip
 import moe.rukamori.archivetune.ui.utils.ItemWrapper
@@ -231,7 +232,7 @@ fun CachePlaylistScreen(
     val hasHeader = headerItems > 0
     val firstSongThumbnail = filteredSongs.firstOrNull()?.item?.thumbnailUrl
     val hasArtworkBackdrop = hasHeader && !firstSongThumbnail.isNullOrBlank()
-    val hazeState = remember { HazeState() }
+    val glassState = rememberGlassState()
     val systemBarsTopPadding = WindowInsets.systemBars.asPaddingValues().calculateTopPadding()
     val showTopBarTitle by remember {
         derivedStateOf {
@@ -265,7 +266,7 @@ fun CachePlaylistScreen(
             LazyColumn(
                 state = lazyListState,
                 contentPadding = contentPadding,
-                modifier = Modifier.fillMaxSize().hazeSource(hazeState),
+                modifier = Modifier.fillMaxSize().glassRoot(glassState),
             ) {
             if (filteredSongs.isEmpty() && !isSearching) {
                 item(key = "empty") {
@@ -421,10 +422,10 @@ fun CachePlaylistScreen(
                 headerItems = headerItems,
             )
 
-            HeaderHazeBackdrop(
+            HeaderGlassBackdrop(
                 progress = headerProgress,
                 hasCollapsibleHeader = hasArtworkBackdrop,
-                hazeState = hazeState,
+                glassState = glassState,
                 alwaysShowFallback = true,
                 modifier = Modifier.align(Alignment.TopCenter),
             )

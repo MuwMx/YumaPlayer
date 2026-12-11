@@ -4,6 +4,7 @@
 
 package moe.rukamori.archivetune.ui.player.player_0
 
+import android.graphics.Shader
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,18 +17,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.ExperimentalHazeApi
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazePerformanceMode
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.HazeColorEffect
-import dev.chrisbanes.haze.blur.hazeBlur
-import dev.chrisbanes.haze.hazeSource
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import moe.rukamori.archivetune.ui.component.glass.GlassPillBackground
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 
-@OptIn(ExperimentalHazeApi::class)
 @Composable
 internal fun PlayerBlurBackdrop(
     carousel: SongCarousel?,
@@ -35,7 +29,7 @@ internal fun PlayerBlurBackdrop(
     needsBlur: Boolean,
     blurOverlayAlpha: Float,
     modifier: Modifier = Modifier,
-    playerHazeState: HazeState = remember { HazeState() },
+    playerGlassState: GlassState = rememberGlassState(),
 ) {
     if (!needsBlur) return
 
@@ -54,7 +48,7 @@ internal fun PlayerBlurBackdrop(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .hazeSource(playerHazeState)
+                .glassRoot(playerGlassState)
         ) {
             if (carousel != null && carousel.slots.isNotEmpty()) {
                 for (slot in carousel.slots) {
@@ -95,21 +89,13 @@ internal fun PlayerBlurBackdrop(
             }
         }
 
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .hazeBlur(
-                    input = HazeInput.Sources(playerHazeState),
-                    style = HazeBlurStyle {
-                        val tintEffect = HazeColorEffect.tint(Color.Black.copy(alpha = 0.35f))
-                        backgroundColor(Color.Transparent)
-                        colorEffects(listOf(tintEffect))
-                        fallbackColorEffect(tintEffect)
-                        blurRadius(56.dp)
-                        noiseFactor(SettingsDimensions.HazeNoiseFactor)
-                    },
-                    performanceMode = HazePerformanceMode.Fixed(SettingsDimensions.HazeQualityFraction),
-                )
+        GlassPillBackground(
+            state = playerGlassState,
+            blurRadius = { 56f },
+            tint = Color.Black.copy(alpha = 0.35f),
+            tileMode = Shader.TileMode.CLAMP,
+            bleed = true,
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }

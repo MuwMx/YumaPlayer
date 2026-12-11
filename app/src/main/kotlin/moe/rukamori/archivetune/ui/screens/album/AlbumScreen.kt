@@ -33,8 +33,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 import moe.rukamori.archivetune.ui.main.LocalDatabase
 import moe.rukamori.archivetune.ui.main.LocalDownloadUtil
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
@@ -50,7 +51,7 @@ import moe.rukamori.archivetune.ui.component.rememberArtworkBackground
 import moe.rukamori.archivetune.ui.menu.SongMenu
 import moe.rukamori.archivetune.ui.menu.YouTubeAlbumMenu
 import moe.rukamori.archivetune.ui.navigation.containerTransformCover
-import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
+import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
 import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
 import moe.rukamori.archivetune.ui.screens.album.AlbumEffects
 import moe.rukamori.archivetune.ui.screens.album.AlbumSelectionTopBarActions
@@ -96,7 +97,7 @@ fun AlbumScreen(
     val screenUiState = rememberAlbumUiState(albumWithSongs, uiState, otherVersions)
     val selectionState = rememberAlbumSelectionState(screenUiState.albumWithSongs, hideExplicit)
     val downloadUiState = rememberAlbumDownloadUiState()
-    val hazeState = remember { HazeState() }
+    val glassState = rememberGlassState()
 
     AlbumEffects(
         albumWithSongs = screenUiState.albumWithSongs,
@@ -148,7 +149,7 @@ fun AlbumScreen(
             LazyColumn(
                 state = lazyListState,
                 contentPadding = contentPadding,
-                modifier = Modifier.fillMaxSize().hazeSource(hazeState),
+                modifier = Modifier.fillMaxSize().glassRoot(glassState),
             ) {
                 if (currentAlbumWithSongs != null && currentAlbumWithSongs.songs.isNotEmpty()) {
                     albumHeaderSection(
@@ -206,10 +207,10 @@ fun AlbumScreen(
                 }
             }
 
-            HeaderHazeBackdrop(
+            HeaderGlassBackdrop(
                 progress = headerProgress,
                 hasCollapsibleHeader = hasArtworkBackdrop,
-                hazeState = hazeState,
+                glassState = glassState,
                 alwaysShowFallback = true,
                 modifier = Modifier.align(Alignment.TopCenter),
             )

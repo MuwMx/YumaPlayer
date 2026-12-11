@@ -35,8 +35,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import kotlin.math.PI
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -46,7 +44,10 @@ import moe.rukamori.archivetune.constants.AppBarHeight
 import moe.rukamori.archivetune.constants.BlurNavBarKey
 import moe.rukamori.archivetune.constants.DisableBlurKey
 import moe.rukamori.archivetune.constants.PureBlackKey
-import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
+import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.utils.rememberPreference
 
@@ -82,7 +83,7 @@ fun YumaCollapsingScaffold(
         searchBar = searchBar,
         subHeader = subHeader,
         snackbarHost = snackbarHost,
-        externalHazeState = null,
+        externalGlassState = null,
         content = content,
     )
 }
@@ -98,12 +99,12 @@ internal fun YumaCollapsingScaffoldInternal(
     searchBar: (@Composable () -> Unit)? = null,
     subHeader: (@Composable () -> Unit)? = null,
     snackbarHost: @Composable () -> Unit = {},
-    externalHazeState: HazeState? = null,
+    externalGlassState: GlassState? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val internalHazeState = remember { HazeState() }
-    val hazeState = externalHazeState ?: internalHazeState
-    val applyContentHazeSource = externalHazeState == null
+    val internalGlassState = rememberGlassState()
+    val glassState = externalGlassState ?: internalGlassState
+    val applyContentGlassRoot = externalGlassState == null
     val (disableBlur) = rememberPreference(DisableBlurKey, false)
     val (blurNavBar) = rememberPreference(BlurNavBarKey, true)
     val (pureBlackPref) = rememberPreference(PureBlackKey, false)
@@ -230,16 +231,16 @@ internal fun YumaCollapsingScaffoldInternal(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .let { if (applyContentHazeSource) it.hazeSource(hazeState) else it },
+                    .let { if (applyContentGlassRoot) it.glassRoot(glassState) else it },
             ) {
                 content(contentPadding)
             }
         }.map { it.measure(constraints) }
 
         val backdropPlaceables = subcompose("backdrop") {
-            HeaderHazeBackdrop(
+            HeaderGlassBackdrop(
                 progress = progressProvider,
-                hazeState = hazeState,
+                glassState = glassState,
                 hasCollapsibleHeader = false,
                 pureBlack = pureBlack,
                 height = collapsedBackdropHeightDp,

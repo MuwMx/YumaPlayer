@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAny
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
-import dev.chrisbanes.haze.HazeState
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.OnlineSearchEngine
 import moe.rukamori.archivetune.constants.OnlineSearchEngineKey
@@ -52,6 +51,7 @@ import moe.rukamori.archivetune.constants.SpotifyConnectedKey
 import moe.rukamori.archivetune.spotify.Spotify
 import moe.rukamori.archivetune.ui.component.IconButton
 import moe.rukamori.archivetune.ui.component.TopSearch
+import moe.rukamori.archivetune.ui.component.glass.GlassState
 import moe.rukamori.archivetune.ui.screens.Screens
 import moe.rukamori.archivetune.ui.screens.search.OnlineSearchResultRoutePrefix
 import moe.rukamori.archivetune.ui.screens.search.OnlineSearchSortMenu
@@ -66,7 +66,7 @@ fun ScaffoldSearchBarHost(
     navController: NavHostController,
     navBackStackEntry: NavBackStackEntry?,
     navigationItems: List<Screens>,
-    searchHazeState: HazeState?,
+    searchGlassState: GlassState?,
     isMiniPlayerVisible: Boolean,
     disableAnimations: Boolean,
     pureBlack: Boolean,
@@ -251,7 +251,7 @@ fun ScaffoldSearchBarHost(
             } else {
                 SearchBarDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
             },
-            hazeState = searchHazeState,
+            glassState = searchGlassState,
             pureBlack = pureBlack,
             blurRadius = blurRadius,
         ) {

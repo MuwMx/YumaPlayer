@@ -62,23 +62,19 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import android.graphics.Shader
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.chrisbanes.haze.ExperimentalHazeApi
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazePerformanceMode
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.HazeColorEffect
-import dev.chrisbanes.haze.blur.hazeBlur
 import java.util.Locale
 import kotlin.math.abs
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.AudioPassMode
 import moe.rukamori.archivetune.playback.audio.AudioSignalPathState
 import moe.rukamori.archivetune.playback.audio.pass.AudioPass
+import moe.rukamori.archivetune.ui.component.glass.GlassPillBackground
+import moe.rukamori.archivetune.ui.component.glass.GlassState
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -87,7 +83,7 @@ fun AudioSignalPathOverlay(
     visible: Boolean,
     signalPath: AudioSignalPathState,
     accentColor: Color = MaterialTheme.colorScheme.primary,
-    hazeState: HazeState? = null,
+    glassState: GlassState? = null,
     blurEnabled: Boolean = false,
     blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
     onDismiss: () -> Unit,
@@ -124,7 +120,7 @@ fun AudioSignalPathOverlay(
             SignalPathSheetCard(
                 signalPath = signalPath,
                 accentColor = accentColor,
-                hazeState = hazeState,
+                glassState = glassState,
                 blurEnabled = blurEnabled,
                 blurRadius = blurRadius,
                 onDismiss = onDismiss,
@@ -133,14 +129,14 @@ fun AudioSignalPathOverlay(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class, ExperimentalHazeApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SignalPathSheetCard(
     signalPath: AudioSignalPathState,
     accentColor: Color,
-    hazeState: HazeState?,
+    glassState: GlassState?,
     blurEnabled: Boolean,
-    blurRadius: Float,
+    @Suppress("UNUSED_PARAMETER") blurRadius: Float,
     onDismiss: () -> Unit,
 ) {
     val isBitPerfect = signalPath.output.isBitPerfect
@@ -152,26 +148,7 @@ private fun SignalPathSheetCard(
     val tintedSurface = remember(resolvedAccent) {
         lerp(Color(0xFF101014), resolvedAccent, 0.14f)
     }
-    val isHazeActive = blurEnabled && hazeState != null
-    val hazeModifier = if (isHazeActive) {
-        val blurStyle = remember(tintedSurface, blurRadius) {
-            val tintEffect = HazeColorEffect.tint(tintedSurface.copy(alpha = 0.78f))
-            HazeBlurStyle {
-                backgroundColor(tintedSurface.copy(alpha = 0.88f))
-                colorEffects(listOf(tintEffect))
-                fallbackColorEffect(tintEffect)
-                blurRadius(blurRadius.dp)
-                noiseFactor(SettingsDimensions.HazeNoiseFactor)
-            }
-        }
-        Modifier.hazeBlur(
-            input = HazeInput.Sources(hazeState),
-            style = blurStyle,
-            performanceMode = HazePerformanceMode.Fixed(SettingsDimensions.HazeQualityFraction),
-        )
-    } else {
-        Modifier
-    }
+    val isGlassActive = blurEnabled && glassState != null
     val borderColor = if (isBitPerfect) {
         resolvedAccent.copy(alpha = 0.6f)
     } else {
@@ -191,15 +168,14 @@ private fun SignalPathSheetCard(
         label = "SignalFlowProgress",
     )
 
-    Column(
+    Box(
         modifier = Modifier
             .windowInsetsPadding(WindowInsets.statusBars)
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .widthIn(max = 440.dp)
             .fillMaxWidth()
             .clip(cardShape)
-            .then(hazeModifier)
-            .background(if (isHazeActive) Color.Transparent else tintedSurface)
+            .then(if (isGlassActive) Modifier else Modifier.background(tintedSurface))
             .border(
                 width = SettingsDimensions.GlassBorderThickness,
                 color = borderColor,
@@ -222,9 +198,25 @@ private fun SignalPathSheetCard(
                         cumulativeDrag += dragAmount
                     },
                 )
-            }
-            .padding(horizontal = 18.dp, vertical = 14.dp),
+            },
     ) {
+        if (isGlassActive) {
+            GlassPillBackground(
+                state = glassState,
+                blurRadius = { SettingsDimensions.BlurRadiusDefault },
+                tint = tintedSurface.copy(alpha = 0.78f),
+                foundationColor = tintedSurface.copy(alpha = 0.88f),
+                shape = cardShape,
+                tileMode = Shader.TileMode.CLAMP,
+                bleed = true,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+        ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -402,6 +394,7 @@ private fun SignalPathSheetCard(
             flowProgress = flowProgress,
             accentColor = resolvedAccent,
         )
+        }
     }
 }
 

@@ -39,6 +39,7 @@ internal fun PlayerSheetScaffold(
     pillShape: Shape,
     modifier: Modifier = Modifier,
     backdropModifier: Modifier = Modifier,
+    backdropContent: @Composable () -> Unit = {},
     dropState: MiniPlayerDropState = MiniPlayerDropState.Default,
     content: @Composable () -> Unit,
 ) {
@@ -83,7 +84,10 @@ internal fun PlayerSheetScaffold(
                     enabled = true,
                     handler = dragHandler
                 )
-                .layout { measurable, constraints ->
+        ) {
+            backdropContent()
+            Box(
+                modifier = Modifier.layout { measurable, constraints ->
                     val targetContentHeightPx = screenHeightPx.roundToInt()
                     val startPaddingPx = sheetVisualState.currentHorizontalPaddingStartPxProvider().toInt()
                     val stableScreenWidthPx = screenWidthPx.roundToInt()
@@ -96,8 +100,9 @@ internal fun PlayerSheetScaffold(
                     )
                     layout(constraints.maxWidth, constraints.maxHeight) { placeable.placeRelative(-startPaddingPx, 0) }
                 }
-        ) {
-            content()
+            ) {
+                content()
+            }
         }
     }
 }

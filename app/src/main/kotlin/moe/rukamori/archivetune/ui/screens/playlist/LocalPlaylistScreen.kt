@@ -43,8 +43,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastSumBy
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -65,7 +66,7 @@ import moe.rukamori.archivetune.ui.component.artworkBackground
 import moe.rukamori.archivetune.ui.component.rememberArtworkBackground
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.navigation.containerTransformCover
-import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
+import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
 import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
 import moe.rukamori.archivetune.utils.rememberPreference
 import moe.rukamori.archivetune.ui.screens.playlist.LocalPlaylistViewModel
@@ -120,7 +121,7 @@ fun LocalPlaylistScreen(
         }
     }
     val lazyListState = rememberLazyListState()
-    val hazeState = remember { HazeState() }
+    val glassState = rememberGlassState()
     val hasHeader = headerItems > 0
     val hasArtworkBackdrop = hasHeader && (playlist?.thumbnails?.isNotEmpty() == true)
     val headerProgress = rememberHeaderScrollProgress(
@@ -201,7 +202,7 @@ fun LocalPlaylistScreen(
             LazyColumn(
             state = lazyListState,
             contentPadding = contentPadding,
-            modifier = Modifier.fillMaxSize().hazeSource(hazeState),
+            modifier = Modifier.fillMaxSize().glassRoot(glassState),
         ) {
             uiState.playlist?.let { currentPlaylist ->
                 if (currentPlaylist.songCount == 0 && currentPlaylist.playlist.remoteSongCount == 0) {
@@ -271,10 +272,10 @@ fun LocalPlaylistScreen(
             headerItems = headerItems,
         )
 
-        HeaderHazeBackdrop(
+        HeaderGlassBackdrop(
             progress = headerProgress,
             hasCollapsibleHeader = hasArtworkBackdrop,
-            hazeState = hazeState,
+            glassState = glassState,
             alwaysShowFallback = true,
             modifier = Modifier.align(Alignment.TopCenter),
         )

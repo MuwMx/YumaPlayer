@@ -34,8 +34,9 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastSumBy
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -58,7 +59,7 @@ import moe.rukamori.archivetune.ui.component.rememberArtworkBackground
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.menu.SelectionSongMenu
 import moe.rukamori.archivetune.ui.navigation.containerTransformCover
-import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
+import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
 import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
 import moe.rukamori.archivetune.ui.screens.playlist.auto.AutoPlaylistHeader
 import moe.rukamori.archivetune.ui.screens.playlist.auto.AutoPlaylistRemoveDownloadDialog
@@ -166,7 +167,7 @@ fun AutoPlaylistScreen(
         }
 
     val lazyListState = rememberLazyListState()
-    val hazeState = remember { HazeState() }
+    val glassState = rememberGlassState()
     val systemBarsTopPadding = WindowInsets.systemBars.asPaddingValues().calculateTopPadding()
 
     val showTopBarTitle by remember {
@@ -209,7 +210,7 @@ fun AutoPlaylistScreen(
             LazyColumn(
             state = lazyListState,
             contentPadding = contentPadding,
-            modifier = Modifier.fillMaxSize().hazeSource(hazeState),
+            modifier = Modifier.fillMaxSize().glassRoot(glassState),
         ) {
             if (!searchState.isSearching) {
                 item(
@@ -298,10 +299,10 @@ fun AutoPlaylistScreen(
             headerItems = headerItems,
         )
 
-        HeaderHazeBackdrop(
+        HeaderGlassBackdrop(
             progress = headerProgress,
             hasCollapsibleHeader = hasArtworkBackdrop,
-            hazeState = hazeState,
+            glassState = glassState,
             alwaysShowFallback = true,
             modifier = Modifier.align(Alignment.TopCenter),
         )

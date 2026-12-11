@@ -48,8 +48,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.delay
 import moe.rukamori.archivetune.LocalAnimationsDisabled
@@ -121,7 +122,7 @@ fun HistoryScreen(
     val focusRequester = remember { FocusRequester() }
     val localListState = rememberLazyListState()
     val remoteListState = rememberLazyListState()
-    val fabHazeState = remember { HazeState() }
+    val fabGlassState = rememberGlassState()
 
     val searchQuery = query.text.trim()
     val showSearchBar = isSearching || searchQuery.isNotBlank()
@@ -450,7 +451,7 @@ fun HistoryScreen(
                 }
             },
         ) { headerPadding ->
-            Box(modifier = Modifier.fillMaxSize().hazeSource(fabHazeState)) {
+            Box(modifier = Modifier.fillMaxSize().glassRoot(fabGlassState)) {
                 if (!showSearchBar) {
                     historyContent(headerPadding.calculateTopPadding())
                 }
@@ -488,7 +489,7 @@ fun HistoryScreen(
             scrollContract = activeListState.asScrollContract(),
             icon = R.drawable.shuffle,
             label = stringResource(R.string.shuffle),
-            hazeState = fabHazeState,
+            glassState = fabGlassState,
             onClick = {
                 if (historySource == HistorySource.REMOTE) {
                     if (remoteVisibleSongs.isNotEmpty()) {

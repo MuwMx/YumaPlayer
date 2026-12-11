@@ -50,8 +50,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.map
@@ -81,7 +82,7 @@ import moe.rukamori.archivetune.ui.component.rememberArtworkBackground
 import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.menu.SpotifyTrackMenu
 import moe.rukamori.archivetune.ui.menu.enqueueSpotifyTrack
-import moe.rukamori.archivetune.ui.scaffold.HeaderHazeBackdrop
+import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
 import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
 import moe.rukamori.archivetune.ui.screens.playlist.isResolvedAs
 import moe.rukamori.archivetune.ui.utils.backToMain
@@ -110,7 +111,7 @@ fun SpotifyAlbumScreen(
     val menuState = LocalMenuState.current
     val haptics = rememberYumaHaptics()
     val lazyListState = rememberLazyListState()
-    val hazeState = remember { HazeState() }
+    val glassState = rememberGlassState()
     val systemBarsTopPadding = WindowInsets.systemBars.asPaddingValues().calculateTopPadding()
     val successState = uiState as? SpotifyAlbumUiState.Success
     val hasHeader = successState != null
@@ -183,7 +184,7 @@ fun SpotifyAlbumScreen(
             LazyColumn(
                 state = lazyListState,
                 contentPadding = contentPadding,
-                modifier = Modifier.fillMaxSize().hazeSource(hazeState),
+                modifier = Modifier.fillMaxSize().glassRoot(glassState),
             ) {
                 when (val state = uiState) {
                     SpotifyAlbumUiState.Loading -> {
@@ -305,10 +306,10 @@ fun SpotifyAlbumScreen(
             }
         }
 
-        HeaderHazeBackdrop(
+        HeaderGlassBackdrop(
             progress = headerProgress,
             hasCollapsibleHeader = hasArtworkBackdrop,
-            hazeState = hazeState,
+            glassState = glassState,
             alwaysShowFallback = true,
             modifier = Modifier.align(Alignment.TopCenter),
         )

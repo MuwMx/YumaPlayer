@@ -20,10 +20,10 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
-import dev.chrisbanes.haze.HazeState
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.musicrecognition.MusicRecognitionRoute
 import moe.rukamori.archivetune.ui.component.FloatingNavigationToolbar
+import moe.rukamori.archivetune.ui.component.glass.GlassState
 import moe.rukamori.archivetune.ui.screens.Screens
 import moe.rukamori.archivetune.ui.navigation.findTabForRoute
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
@@ -33,7 +33,7 @@ internal fun BoxScope.NavigationToolbarBridge(
     barShape: Shape,
     navigationItems: List<Screens>,
     pureBlack: Boolean,
-    hazeState: HazeState?,
+    glassState: GlassState?,
     blurNavBar: Boolean,
     blurRadius: Float,
     isMiniPlayerActive: Boolean,
@@ -54,7 +54,7 @@ internal fun BoxScope.NavigationToolbarBridge(
         items = navigationItems,
         pureBlack = pureBlack,
         capsuleShape = barShape,
-        hazeState = hazeState,
+        glassState = glassState,
         blurNavBar = blurNavBar,
         blurRadius = blurRadius,
         showBorder = !isMiniPlayerActive || playerExpansionAnimatable.value >= SettingsDimensions.FullyExpandedThreshold,

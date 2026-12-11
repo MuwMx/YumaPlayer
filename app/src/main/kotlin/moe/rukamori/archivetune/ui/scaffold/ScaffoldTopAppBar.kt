@@ -51,12 +51,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
-import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.delay
 import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.AppBarHeight
 import moe.rukamori.archivetune.constants.DisableBlurKey
+import moe.rukamori.archivetune.ui.component.glass.GlassState
 import moe.rukamori.archivetune.ui.screens.Screens
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.state.UpdateState
@@ -79,7 +79,7 @@ fun ScaffoldTopAppBar(
     avatarUrl: String? = null,
     accountName: String = "",
     accentColor: Color? = null,
-    hazeState: HazeState? = null,
+    glassState: GlassState? = null,
     blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
     blurNavBar: Boolean = true,
 ) {
@@ -102,7 +102,7 @@ fun ScaffoldTopAppBar(
             !disableBlur &&
             !animationsDisabled &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            hazeState != null
+            glassState != null
 
     val currentScrollBehavior = scrollController.currentScrollBehavior(currentRoute)
 
@@ -136,10 +136,10 @@ fun ScaffoldTopAppBar(
                 }
             }
 
-            HeaderHazeBackdrop(
+            HeaderGlassBackdrop(
                 progress = progressProvider,
                 hasCollapsibleHeader = headerScrollConnection?.hasCollapsibleHeader == true,
-                hazeState = if (isTopBlurActive) hazeState else null,
+                glassState = if (isTopBlurActive) glassState else null,
                 pureBlack = pureBlack,
                 blurRadius = blurRadius,
                 alwaysShowFallback = true,
@@ -215,7 +215,7 @@ fun ScaffoldTopAppBar(
                     onNavigateNews = { navController.navigate("news") },
                     onNavigateNewRelease = { navController.navigate("new_release") },
                     onNavigateSettings = { navController.navigate("settings") },
-                    hazeState = hazeState,
+                    glassState = glassState,
                     blurRadius = blurRadius,
                     blurNavBar = blurNavBar,
                     pureBlack = pureBlack,

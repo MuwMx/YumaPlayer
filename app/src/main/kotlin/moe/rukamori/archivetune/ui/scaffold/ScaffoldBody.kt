@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.navigation.NavHostController
-import dev.chrisbanes.haze.hazeSource
 import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.constants.UpdateChannel
 import moe.rukamori.archivetune.ui.component.LocalMenuState
@@ -21,7 +20,7 @@ import moe.rukamori.archivetune.ui.screens.recap.RecapTransitionState
 internal fun ScaffoldBody(
     navController: NavHostController,
     appState: ScaffoldAppState,
-    scaffoldHazeState: ScaffoldHazeState,
+    scaffoldGlassState: ScaffoldGlassState,
     updateChannel: UpdateChannel,
     playerExpansionFraction: () -> Float = { 0f },
     modifier: Modifier = Modifier,
@@ -32,17 +31,13 @@ internal fun ScaffoldBody(
     NavigationHost(
         navController = navController,
         topAppBarScrollBehavior = appState.scrollController.topAppBarScrollBehavior,
-        hazeState = scaffoldHazeState.effectiveHazeState,
+        glassState = scaffoldGlassState.effectiveGlassState,
+        isGlassActive = {
+            if (disableAnimations) true else playerExpansionFraction() < 0.99f
+        },
         updateState = appState.updateState,
         modifier = modifier
             .fillMaxSize()
-            .then(
-                if (scaffoldHazeState.effectiveSearchHazeState != null) {
-                    Modifier.hazeSource(scaffoldHazeState.effectiveSearchHazeState)
-                } else {
-                    Modifier
-                },
-            )
             .yumaSheetBackdropRecession(
                 progressProvider = {
                     val playerProgress = if (disableAnimations) 0f else playerExpansionFraction().coerceIn(0f, 1f)

@@ -44,8 +44,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.R
@@ -90,7 +91,7 @@ fun StatsScreen(
 
     val coroutineScope = rememberCoroutineScope()
     val lazyListState = rememberLazyListState()
-    val fabHazeState = remember { HazeState() }
+    val fabGlassState = rememberGlassState()
     val currentDate = remember { LocalDateTime.now() }
     var isYearPickerOpen by remember { mutableStateOf(false) }
 
@@ -157,7 +158,7 @@ fun StatsScreen(
                             .windowInsetsPadding(
                                 LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal),
                             )
-                            .hazeSource(fabHazeState),
+                            .glassRoot(fabGlassState),
                 ) {
             item(contentType = "chips") {
                 StatsPeriodSelector(
@@ -247,7 +248,7 @@ fun StatsScreen(
                 scrollContract = lazyListState.asScrollContract(),
                 icon = R.drawable.shuffle,
                 label = stringResource(R.string.shuffle),
-                hazeState = fabHazeState,
+                glassState = fabGlassState,
                 onClick = {
                     playerConnection.playQueue(
                         ListQueue(

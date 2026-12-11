@@ -65,7 +65,7 @@ private fun createSnowPool(): Array<SnowParticle> = Array(SNOW_PARTICLE_COUNT) {
         baseX = h1,
         startY = h2,
         sizeDp = 2f + h3 * 2f,
-        speedY = 0.045f + h1 * 0.055f,
+        speedY = 0.07f + h1 * 0.08f,
         swayFreq = 0.8f + h2 * 0.9f,
         swayAmpDp = 6f + h3 * 10f,
         swayPhase = h1 * 6.28318f,
@@ -157,8 +157,8 @@ fun YumaAmbientCanvas(
                     fun drawAurora(t: Float) {
                         for (i in 0 until 4) {
                             val phase = i * 1.57f
-                            val cx = size.width * (0.5f + 0.30f * cos(t * (0.28f + i * 0.06f) + phase))
-                            val cy = size.height * (0.5f + 0.28f * sin(t * (0.22f + i * 0.05f) + phase * 1.3f))
+                            val cx = size.width * (0.5f + 0.30f * cos(t * (0.42f + i * 0.09f) + phase))
+                            val cy = size.height * (0.5f + 0.28f * sin(t * (0.34f + i * 0.08f) + phase * 1.3f))
                             withTransform({ translate(cx, cy) }) {
                                 drawCircle(
                                     brush = auroraBrushes[i],

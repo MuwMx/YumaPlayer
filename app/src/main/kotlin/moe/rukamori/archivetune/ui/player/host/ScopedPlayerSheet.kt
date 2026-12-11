@@ -17,10 +17,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.playback.PlayerConnection
+import moe.rukamori.archivetune.ui.component.glass.GlassState
 import moe.rukamori.archivetune.playback.audio.AudioSignalPathState
 import moe.rukamori.archivetune.spotify.SpotifyPageTargets
 import moe.rukamori.archivetune.ui.PlayerViewModel
@@ -35,7 +35,7 @@ internal fun ScopedPlayerSheet(
     playerConnection: PlayerConnection?,
     navController: NavController,
     bottomNavigationBarHeight: Dp,
-    hazeState: HazeState?,
+    glassState: GlassState?,
     pureBlack: Boolean,
     blurRadius: Float,
     useRail: Boolean = false,
@@ -144,7 +144,7 @@ internal fun ScopedPlayerSheet(
 
         bottomBarHeight = bottomNavigationBarHeight,
         useRail = useRail,
-        hazeState = hazeState,
+        glassState = glassState,
         pureBlack = pureBlack,
         blurRadius = blurRadius,
         dropState = dropState,

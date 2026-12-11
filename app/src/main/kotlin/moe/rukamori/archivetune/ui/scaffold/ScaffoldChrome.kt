@@ -15,14 +15,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import dev.chrisbanes.haze.HazeState
 import moe.rukamori.archivetune.LocalAnimationsDisabled
+import moe.rukamori.archivetune.ui.component.glass.GlassState
 
 @Composable
 internal fun ScaffoldNavigationRailChrome(
     appState: ScaffoldAppState,
     modifier: Modifier = Modifier,
-    hazeState: HazeState? = null,
+    glassState: GlassState? = null,
     disableAnimations: Boolean = LocalAnimationsDisabled.current,
     pureBlack: Boolean = false,
 ) {
@@ -42,7 +42,7 @@ internal fun ScaffoldNavigationRailChrome(
         searchBarFocusRequester = appState.searchState.searchBarFocusRequester,
         contentAreaFocusRequester = appState.searchState.contentAreaFocusRequester,
         onPrimaryNavigationClick = appState.handlePrimaryNavigationClick,
-        hazeState = hazeState,
+        glassState = glassState,
         modifier = modifier,
     )
 }
@@ -51,7 +51,7 @@ internal fun ScaffoldNavigationRailChrome(
 internal fun ScaffoldTopBarChrome(
     appState: ScaffoldAppState,
     navController: NavHostController,
-    scaffoldHazeState: ScaffoldHazeState,
+    scaffoldGlassState: ScaffoldGlassState,
     modifier: Modifier = Modifier,
     pureBlack: Boolean = false,
     splashDone: Boolean = true,
@@ -74,7 +74,7 @@ internal fun ScaffoldTopBarChrome(
             avatarUrl = accountImageUrl,
             accountName = accountName,
             accentColor = accountAccentColor,
-            hazeState = scaffoldHazeState.effectiveHazeState,
+            glassState = scaffoldGlassState.effectiveGlassState,
             blurRadius = appState.blurRadius,
             blurNavBar = appState.blurNavBar,
         )
@@ -83,7 +83,7 @@ internal fun ScaffoldTopBarChrome(
             navController = navController,
             navBackStackEntry = appState.navBackStackEntry,
             navigationItems = appState.navigationItems,
-            searchHazeState = scaffoldHazeState.effectiveSearchHazeState,
+            searchGlassState = scaffoldGlassState.effectiveGlassState,
             isMiniPlayerVisible = appState.isMiniPlayerVisible,
             disableAnimations = disableAnimations,
             pureBlack = pureBlack,
@@ -97,7 +97,7 @@ internal fun ScaffoldTopBarChrome(
 internal fun ScaffoldChrome(
     appState: ScaffoldAppState,
     navController: NavHostController,
-    scaffoldHazeState: ScaffoldHazeState,
+    scaffoldGlassState: ScaffoldGlassState,
     modifier: Modifier = Modifier,
     pureBlack: Boolean = false,
     splashDone: Boolean = true,
@@ -110,7 +110,7 @@ internal fun ScaffoldChrome(
             ScaffoldTopBarChrome(
                 appState = appState,
                 navController = navController,
-                scaffoldHazeState = scaffoldHazeState,
+                scaffoldGlassState = scaffoldGlassState,
                 pureBlack = pureBlack,
                 splashDone = splashDone,
                 disableAnimations = disableAnimations,

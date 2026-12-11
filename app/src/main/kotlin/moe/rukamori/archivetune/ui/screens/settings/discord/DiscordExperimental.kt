@@ -20,8 +20,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.*
 import moe.rukamori.archivetune.ui.component.EditTextPreference
@@ -98,7 +99,7 @@ fun DiscordExperimental(navController: NavController) {
             defaultValue = "https://github.com/MuwMx/YumaPlayer",
         )
 
-    val hazeState = remember { HazeState() }
+    val glassState = rememberGlassState()
     val listState = rememberLazyListState()
     val density = LocalDensity.current
     val thresholdPx = remember(density) { with(density) { 48.dp.toPx() } }
@@ -108,7 +109,7 @@ fun DiscordExperimental(navController: NavController) {
         onBackClick = navController::navigateUp,
         onBackLongClick = navController::backToMain,
         scrollable = false,
-        hazeState = hazeState,
+        glassState = glassState,
         scrollProgress = {
             if (listState.firstVisibleItemIndex > 0) 1f else (listState.firstVisibleItemScrollOffset / thresholdPx).coerceIn(0f, 1f)
         },
@@ -118,7 +119,7 @@ fun DiscordExperimental(navController: NavController) {
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .hazeSource(hazeState),
+                    .glassRoot(glassState),
             contentPadding =
                 PaddingValues(
                     top = headerPadding.calculateTopPadding() + 8.dp,

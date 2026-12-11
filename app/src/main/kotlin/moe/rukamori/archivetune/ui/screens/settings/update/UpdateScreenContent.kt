@@ -32,8 +32,9 @@ import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
 import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
 import moe.rukamori.archivetune.ui.screens.settings.components.playerAwareBottomInset
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 import moe.rukamori.archivetune.ui.utils.backToMain
 import moe.rukamori.archivetune.utils.GitCommit
 import moe.rukamori.archivetune.utils.Updater
@@ -61,7 +62,7 @@ internal fun UpdateScreenContent(
     }
 
     val listState = rememberLazyListState()
-    val hazeState = remember { HazeState() }
+    val glassState = rememberGlassState()
     val collapseProgressState = rememberCollapseProgress(listState)
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -75,7 +76,7 @@ internal fun UpdateScreenContent(
             onBackClick = navController::navigateUp,
             onBackLongClick = navController::backToMain,
             scrollable = false,
-            hazeState = hazeState,
+            glassState = glassState,
             scrollProgress = { collapseProgressState.value },
         ) { headerPadding ->
             LazyColumn(
@@ -87,7 +88,7 @@ internal fun UpdateScreenContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
-                    .hazeSource(hazeState),
+                    .glassRoot(glassState),
                 verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SectionSpacing),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {

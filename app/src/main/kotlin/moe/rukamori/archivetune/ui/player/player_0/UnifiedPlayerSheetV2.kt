@@ -29,8 +29,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.flow.StateFlow
 import moe.rukamori.archivetune.constants.BlurNavBarKey
 import moe.rukamori.archivetune.constants.DisableBlurKey
@@ -38,6 +36,9 @@ import moe.rukamori.archivetune.constants.EnableHapticFeedbackKey
 import moe.rukamori.archivetune.playback.audio.AudioSignalPathState
 import moe.rukamori.archivetune.ui.component.LikeBurstOverlay
 import moe.rukamori.archivetune.ui.component.LikeBurstState
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
+import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
 import moe.rukamori.archivetune.ui.player.host.MiniPlayerDropState
 import moe.rukamori.archivetune.ui.player.host.PlayerDockGeometry
 import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
@@ -49,7 +50,6 @@ import moe.rukamori.archivetune.ui.state.QueueUiState
 import moe.rukamori.archivetune.ui.state.UpdateState
 import moe.rukamori.archivetune.utils.rememberPreference
 
-@OptIn(dev.chrisbanes.haze.ExperimentalHazeApi::class)
 @SuppressLint("LocalContextGetResourceValueCall")
 @Composable
 fun UnifiedPlayerSheetV2(
@@ -67,7 +67,7 @@ fun UnifiedPlayerSheetV2(
     playbackProgress: StateFlow<Long>,
     bottomBarHeight: Dp = 0.dp,
     useRail: Boolean = false,
-    hazeState: HazeState? = null,
+    glassState: GlassState? = null,
     pureBlack: Boolean = false,
     blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
     onExpansionFractionChanged: (Float) -> Unit = {},
@@ -82,7 +82,7 @@ fun UnifiedPlayerSheetV2(
     val (hapticFeedbackEnabled) = rememberPreference(EnableHapticFeedbackKey, true)
     val (blurNavBar) = rememberPreference(BlurNavBarKey, defaultValue = true)
     val (disableBlur) = rememberPreference(DisableBlurKey, defaultValue = false)
-    val overlayHazeState = remember { HazeState() }
+    val overlayGlassState = rememberGlassState()
 
     var isLyricsMenuVisible by remember { mutableStateOf(false) }
     var isQueueMenuVisible by remember { mutableStateOf(false) }
@@ -144,10 +144,6 @@ fun UnifiedPlayerSheetV2(
             expansionFraction = motionScope.expansionFraction,
             isDocked = dropState.isDocked,
         )
-        val miniHazeStyle = rememberMiniHazeStyle(
-            pureBlack = pureBlack,
-            blurRadius = blurRadius
-        )
         val containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer
 
         val backgroundGradient = rememberBackgroundGradient(state.gradientColor)
@@ -180,8 +176,7 @@ fun UnifiedPlayerSheetV2(
             pillShape = pillShape,
             backdropModifier = Modifier
                 .playerSheetBackdrop(
-                    hazeState = hazeState,
-                    hazeStyle = miniHazeStyle,
+                    glassState = glassState,
                     backgroundBrush = backgroundGradient,
                     pureBlack = pureBlack,
                     expansionFractionProvider = { motionScope.expansionFraction.value },
@@ -190,10 +185,19 @@ fun UnifiedPlayerSheetV2(
                     expansionFractionProvider = { motionScope.expansionFraction.value },
                     density = density
                 ),
+            backdropContent = {
+                PlayerSheetGlassUnderlay(
+                    glassState = glassState,
+                    pureBlack = pureBlack,
+                    gradientColor = state.gradientColor,
+                    expansionFractionProvider = { motionScope.expansionFraction.value },
+                    modifier = Modifier.matchParentSize(),
+                )
+            },
             dropState = dropState,
             content = {
                 Box(
-                    modifier = Modifier.hazeSource(overlayHazeState)
+                    modifier = Modifier.glassRoot(overlayGlassState, isActive = { showSignalPathOverlay })
                 ) {
                     CompositionLocalProvider(
                         LocalSongCarousel provides carousel,
@@ -264,7 +268,7 @@ fun UnifiedPlayerSheetV2(
             visible = showSignalPathOverlay,
             signalPath = audioSignalPath,
             accentColor = Color(state.vibrantColor),
-            hazeState = overlayHazeState,
+            glassState = overlayGlassState,
             blurEnabled = blurNavBar && !disableBlur,
             blurRadius = blurRadius,
             onDismiss = { showSignalPathOverlay = false },

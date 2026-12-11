@@ -29,12 +29,12 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import moe.rukamori.archivetune.BuildConfig
 import moe.rukamori.archivetune.constants.UpdateChannel
 import moe.rukamori.archivetune.defaultUpdateChannel
 import moe.rukamori.archivetune.musicrecognition.MusicRecognitionRoute
+import moe.rukamori.archivetune.ui.component.glass.GlassState
+import moe.rukamori.archivetune.ui.component.glass.glassRoot
 import moe.rukamori.archivetune.ui.navigation.navigationEnterTransition
 import moe.rukamori.archivetune.ui.navigation.navigationExitTransition
 import moe.rukamori.archivetune.ui.navigation.navigationPopEnterTransition
@@ -50,7 +50,8 @@ import moe.rukamori.archivetune.ui.state.UpdateState
 fun NavigationHost(
     navController: NavHostController,
     topAppBarScrollBehavior: TopAppBarScrollBehavior,
-    hazeState: HazeState? = null,
+    glassState: GlassState? = null,
+    isGlassActive: () -> Boolean = { true },
     updateState: UpdateState,
     modifier: Modifier = Modifier,
     homeScrollConnection: NestedScrollConnection? = null,
@@ -140,7 +141,7 @@ fun NavigationHost(
                 },
                 modifier =
                     modifier
-                        .then(if (hazeState != null) Modifier.hazeSource(hazeState) else Modifier)
+                        .then(if (glassState != null) Modifier.glassRoot(glassState, isGlassActive) else Modifier)
                         .then(
                             if (isTvDevice) {
                                 Modifier

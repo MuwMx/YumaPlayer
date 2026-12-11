@@ -6,6 +6,7 @@
 
 package moe.rukamori.archivetune.ui.component
 
+import android.graphics.Shader
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -83,19 +84,13 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.util.lerp
-import dev.chrisbanes.haze.ExperimentalHazeApi
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazePerformanceMode
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.HazeColorEffect
-import dev.chrisbanes.haze.blur.hazeBlur
+import moe.rukamori.archivetune.ui.component.glass.GlassPillBackground
+import moe.rukamori.archivetune.ui.component.glass.GlassState
 import moe.rukamori.archivetune.constants.AppBarHeight
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.theme.glassStroke
 import kotlin.math.max
 
-@OptIn(ExperimentalHazeApi::class)
 @ExperimentalMaterial3Api
 @Composable
 fun TopSearch(
@@ -121,9 +116,9 @@ fun TopSearch(
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     focusRequester: FocusRequester = remember { FocusRequester() },
     leftFocusRequester: FocusRequester? = null,
-    hazeState: HazeState? = null,
+    glassState: GlassState? = null,
     pureBlack: Boolean = false,
-    blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
+    @Suppress("UNUSED_PARAMETER") blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
     showBorder: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -173,17 +168,6 @@ fun TopSearch(
 
     val containerColor = if (pureBlack) Color.Black else colors.containerColor
     val fixedTintAlpha = if (pureBlack) SettingsDimensions.HazePureBlackTintAlpha else SettingsDimensions.HazeDefaultTintAlpha
-    val hazeStyle =
-        remember(containerColor, blurRadius, pureBlack) {
-            val tintEffect = HazeColorEffect.tint(containerColor.copy(alpha = fixedTintAlpha))
-            HazeBlurStyle {
-                backgroundColor(containerColor)
-                colorEffects(listOf(tintEffect))
-                fallbackColorEffect(tintEffect)
-                blurRadius(blurRadius.dp)
-                noiseFactor(SettingsDimensions.HazeNoiseFactor)
-            }
-        }
 
     BoxWithConstraints(
         modifier = modifier.offset { IntOffset(x = 0, y = 0) },
@@ -224,7 +208,7 @@ fun TopSearch(
             shape = animatedShape,
             color = Color.Transparent,
             contentColor = contentColorFor(containerColor),
-            tonalElevation = if (hazeState != null) 0.dp else tonalElevation,
+            tonalElevation = if (glassState != null) 0.dp else tonalElevation,
             modifier =
                 Modifier
                     .padding(
@@ -235,18 +219,14 @@ fun TopSearch(
                     .size(width = width, height = height)
                     .clip(animatedShape)
                     .then(
-                        if (hazeState != null) {
-                            Modifier.hazeBlur(
-                                input = HazeInput.Sources(hazeState),
-                                style = hazeStyle,
-                                performanceMode = HazePerformanceMode.Fixed(SettingsDimensions.HazeQualityFraction),
-                            )
+                        if (glassState != null) {
+                            Modifier
                         } else {
                             Modifier.background(containerColor)
                         },
                     )
                     .then(
-                        if (showBorder && hazeState != null && borderFade > 0f) {
+                        if (showBorder && glassState != null && borderFade > 0f) {
                             Modifier.glassStroke(
                                 shape = animatedShape,
                                 strokeWidth = SettingsDimensions.GlassBorderThickness,
@@ -260,9 +240,22 @@ fun TopSearch(
                         },
                     ),
         ) {
-            Column {
-                SearchBarInputField(
-                    query = query,
+            Box {
+                if (glassState != null) {
+                    GlassPillBackground(
+                        state = glassState,
+                        blurRadius = { SettingsDimensions.BlurRadiusDefault },
+                        tint = containerColor.copy(alpha = fixedTintAlpha),
+                        foundationColor = containerColor,
+                        shape = animatedShape,
+                        tileMode = Shader.TileMode.CLAMP,
+                        bleed = true,
+                        modifier = Modifier.matchParentSize(),
+                    )
+                }
+                Column {
+                    SearchBarInputField(
+                        query = query,
                     onQueryChange = onQueryChange,
                     onSearch = onSearch,
                     active = active,
@@ -295,6 +288,7 @@ fun TopSearch(
                         content()
                     }
                 }
+            }
             }
         }
     }

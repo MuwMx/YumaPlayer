@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,12 +39,10 @@ import moe.rukamori.archivetune.LocalAnimationsDisabled
 import moe.rukamori.archivetune.constants.BlurNavBarKey
 import moe.rukamori.archivetune.constants.BlurRadiusKey
 import moe.rukamori.archivetune.constants.DisableBlurKey
-import moe.rukamori.archivetune.constants.PureBlackKey
 import moe.rukamori.archivetune.models.MediaMetadata
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.utils.LocalAppContentObscured
 import moe.rukamori.archivetune.utils.rememberPreference
-import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
@@ -82,9 +79,6 @@ internal fun HeroCarousel(
     val (disableBlur) = rememberPreference(DisableBlurKey, false)
     val (blurNavBar) = rememberPreference(BlurNavBarKey, true)
     val (blurRadius) = rememberPreference(BlurRadiusKey, SettingsDimensions.BlurRadiusDefault)
-    val (pureBlack) = rememberPreference(PureBlackKey, false)
-    val surfaceColor = MaterialTheme.colorScheme.surface
-    val effectiveSurfaceColor = if (pureBlack) Color.Black else surfaceColor
     val animationsDisabled = LocalAnimationsDisabled.current
     val isAppObscured by LocalAppContentObscured.current
     val effectiveCarouselActive = isCarouselActive && !isAppObscured
@@ -146,13 +140,7 @@ internal fun HeroCarousel(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    val isTransitioning = pagerState.isScrollInProgress ||
-                        abs(pagerState.currentPageOffsetFraction) > HeroCarouselTokens.PageWipeSettled
-                    compositingStrategy = if (isTransitioning) {
-                        CompositingStrategy.Offscreen
-                    } else {
-                        CompositingStrategy.Auto
-                    }
+                    compositingStrategy = CompositingStrategy.Offscreen
                 }
                 .drawWithCache {
                     val fadeStart = HeroCarouselTokens.BottomShadeStart
@@ -167,28 +155,12 @@ internal fun HeroCarousel(
                         startY = 0f,
                         endY = size.height,
                     )
-                    val restFadeOverlay = Brush.verticalGradient(
-                        colorStops = arrayOf(
-                            0f to Color.Transparent,
-                            fadeStart to Color.Transparent,
-                            fadeMid to effectiveSurfaceColor.copy(alpha = 0.55f),
-                            1f to effectiveSurfaceColor,
-                        ),
-                        startY = 0f,
-                        endY = size.height,
-                    )
                     onDrawWithContent {
-                        val isTransitioning = pagerState.isScrollInProgress ||
-                            abs(pagerState.currentPageOffsetFraction) > HeroCarouselTokens.PageWipeSettled
                         drawContent()
-                        if (isTransitioning) {
-                            drawRect(
-                                brush = dstInMask,
-                                blendMode = BlendMode.DstIn,
-                            )
-                        } else {
-                            drawRect(brush = restFadeOverlay)
-                        }
+                        drawRect(
+                            brush = dstInMask,
+                            blendMode = BlendMode.DstIn,
+                        )
                     }
                 },
         ) { page ->
