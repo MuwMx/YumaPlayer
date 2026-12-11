@@ -26,6 +26,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import moe.rukamori.archivetune.ui.player.player_0.FullPlayerMotionState
+import moe.rukamori.archivetune.ui.player.player_0.LocalCanvasPlaybackController
 import moe.rukamori.archivetune.ui.player.player_0.LocalCoverMorphState
 import moe.rukamori.archivetune.ui.player.player_0.PlayerCanvasState
 import moe.rukamori.archivetune.ui.player.player_0.PlayerCoverCard
@@ -64,6 +65,7 @@ internal fun FullPlayerCoverSlot(
         disabled = disableCoverAnimations,
     )
     val coverMorphState = LocalCoverMorphState.current
+    val isSharedCanvasMounted = LocalCanvasPlaybackController.current != null
 
     val isCoverGlowEnabled by remember(
         state.isAlbumCoverGlowEnabled,
@@ -132,7 +134,17 @@ internal fun FullPlayerCoverSlot(
                     scaleX = kinematics.scale
                     scaleY = kinematics.scale
                     translationY = kinematics.translationY
-                    alpha = if (hideForMorph) 0f else kinematics.alpha
+                    alpha = if (hideForMorph) {
+                        if (isSharedCanvasMounted) {
+                            val p = coverMorphState.expansionFraction().coerceIn(0f, 1f)
+                            val canvasFade = ((p - 0.65f) / 0.35f).coerceIn(0f, 1f)
+                            kinematics.alpha * canvasFade
+                        } else {
+                            0f
+                        }
+                    } else {
+                        kinematics.alpha
+                    }
                 }
         ) {
             Box(
@@ -146,10 +158,6 @@ internal fun FullPlayerCoverSlot(
                     modifier = Modifier.fillMaxSize(),
                 )
 
-                val isMorphActive by remember(coverMorphState, state.isImmersiveEnabled) {
-                    derivedStateOf { !state.isImmersiveEnabled && (coverMorphState?.isMorphActive() == true) }
-                }
-
                 PlayerCoverCard(
                     coverUrl = state.coverUrl,
                     placeholderResId = state.placeholderResId,
@@ -158,7 +166,7 @@ internal fun FullPlayerCoverSlot(
                     songTitle = state.title,
                     artistName = state.artist,
                     isPlaying = state.isPlaying,
-                    canvasHostEnabled = !state.isImmersiveEnabled && !isMorphActive,
+                    canvasHostEnabled = !state.isImmersiveEnabled && isSharedCanvasMounted,
                     canvasState = canvasState,
                     onNext = { onAction(PlayerAction.Next) },
                     onPrevious = { onAction(PlayerAction.SkipPrevious) },

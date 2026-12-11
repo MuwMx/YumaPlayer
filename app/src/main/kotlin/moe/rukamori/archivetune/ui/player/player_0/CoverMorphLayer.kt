@@ -250,9 +250,6 @@ internal fun CoverMorphLayer(
     state: PlayerUiState,
     morphState: CoverMorphState,
     modifier: Modifier = Modifier,
-    canvasState: PlayerCanvasState = rememberPlayerCanvasState(state.trackUrl, state.title, state.artist),
-    lyricsFractionProvider: () -> Float = { 0f },
-    queueFractionProvider: () -> Float = { 0f },
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -339,6 +336,7 @@ internal fun CoverMorphLayer(
                 }
             }
     ) {
+        val hasMountedCanvas = LocalCanvasPlaybackController.current != null
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -350,7 +348,12 @@ internal fun CoverMorphLayer(
                     }
                     val p = morphState.expansionFraction().coerceIn(0f, 1f)
                     val immersive = morphState.isImmersive()
-                    alpha = 1f
+                    alpha = if (hasMountedCanvas) {
+                        val canvasFade = ((p - 0.65f) / 0.35f).coerceIn(0f, 1f)
+                        1f - canvasFade
+                    } else {
+                        1f
+                    }
                     val t = p
 
                     val start = morphState.miniRect()
@@ -423,30 +426,6 @@ internal fun CoverMorphLayer(
                 contentScale = ContentScale.Crop,
                 alignment = if (state.isImmersiveEnabled) Alignment.TopCenter else Alignment.Center,
             )
-
-            val isMorphActive by remember(morphState) {
-                derivedStateOf { morphState.isMorphActive() }
-            }
-            if (isMorphActive && canvasState.isCanvasEnabled && canvasState.artwork != null) {
-                PlayerCanvasArtworkHost(
-                    state = state,
-                    canvasState = canvasState,
-                    immersiveTransitionAlpha = 1f,
-                    lyricsFractionProvider = lyricsFractionProvider,
-                    queueFractionProvider = queueFractionProvider,
-                    requireImmersive = false,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            val p = morphState.expansionFraction().coerceIn(0f, 1f)
-                            alpha = if (morphState.isImmersive()) {
-                                ((p - 0.25f) / 0.55f).coerceIn(0f, 1f)
-                            } else {
-                                ((p - 0.05f) / 0.25f).coerceIn(0f, 1f)
-                            }
-                        },
-                )
-            }
         }
     }
 }

@@ -24,6 +24,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -166,11 +167,24 @@ fun UnifiedPlayerSheetV2(
         )
 
         val canvasState = rememberPlayerCanvasState(state.trackUrl, state.title, state.artist)
+        var isCanvasMountedBySheet by remember {
+            mutableStateOf(motionScope.expansionFraction.value >= 0.995f)
+        }
+        LaunchedEffect(motionScope) {
+            snapshotFlow { motionScope.expansionFraction.value }
+                .collect { fraction ->
+                    if (fraction >= 0.995f && !isCanvasMountedBySheet) {
+                        isCanvasMountedBySheet = true
+                    } else if (fraction <= 0.005f && isCanvasMountedBySheet) {
+                        isCanvasMountedBySheet = false
+                    }
+                }
+        }
         val isCanvasHostActive by remember(canvasState.isCanvasEnabled, canvasState.artwork) {
             derivedStateOf {
                 canvasState.isCanvasEnabled &&
                     canvasState.artwork != null &&
-                    motionScope.expansionFraction.value > 0.005f
+                    isCanvasMountedBySheet
             }
         }
         val canPlaySharedCanvas by remember(state.isPlaying, canvasState.isCanvasEnabled, canvasState.artwork) {
@@ -281,9 +295,6 @@ fun UnifiedPlayerSheetV2(
             CoverMorphLayer(
                 state = state,
                 morphState = coverMorphState,
-                canvasState = canvasState,
-                lyricsFractionProvider = motionScope.lyricsFractionProvider,
-                queueFractionProvider = motionScope.queueFractionProvider,
             )
         }
 

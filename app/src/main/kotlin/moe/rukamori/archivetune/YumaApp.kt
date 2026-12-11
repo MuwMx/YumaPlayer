@@ -259,7 +259,7 @@ fun YumaApp(
 
         Box(modifier = Modifier.fillMaxSize()) {
             if (ambientCanvasPreset != YumaCanvasPreset.None) {
-                val isObscured = LocalAppContentObscured.current.value || playerExpansionFractionProvider() >= 0.90f
+                val isObscured = LocalAppContentObscured.current.value || playerExpansionFractionProvider() >= 0.98f
                 YumaAmbientCanvas(
                     preset = ambientCanvasPreset,
                     isPlaying = isPlaying,

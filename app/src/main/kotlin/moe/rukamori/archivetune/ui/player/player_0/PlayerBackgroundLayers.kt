@@ -191,11 +191,13 @@ fun PlayerBackgroundLayers(
             blurOverlayAlpha = blurOverlayAlpha
         )
 
-        val isCanvasActive by remember {
+        val hasSharedCanvasController = LocalCanvasPlaybackController.current != null
+        val isCanvasActive by remember(hasSharedCanvasController) {
             derivedStateOf {
-                currentCanvasState.isCanvasEnabled &&
-                        currentCanvasState.artwork != null &&
-                        currentExpansionProvider() > 0.05f
+                hasSharedCanvasController &&
+                    currentCanvasState.isCanvasEnabled &&
+                    currentCanvasState.artwork != null &&
+                    currentExpansionProvider() > 0.05f
             }
         }
 
@@ -247,11 +249,7 @@ fun PlayerBackgroundLayers(
                 )
             }
 
-            val isMorphActive by remember(coverMorphState, state.isImmersiveEnabled) {
-                derivedStateOf { state.isImmersiveEnabled && (coverMorphState?.isMorphActive() == true) }
-            }
-
-            if (isCanvasActive && !isMorphActive) {
+            if (isCanvasActive) {
                 PlayerCanvasArtworkHost(
                     state = state,
                     canvasState = canvasState,
@@ -265,8 +263,7 @@ fun PlayerBackgroundLayers(
                         .align(Alignment.TopCenter)
                         .graphicsLayer {
                             val f = currentExpansionProvider().coerceIn(0f, 1f)
-                            val hideForMorph = currentState.isImmersiveEnabled && (coverMorphState?.isMorphActive() == true)
-                            alpha = if (hideForMorph) 0f else ((f - 0.60f) / 0.35f).coerceIn(0f, 1f)
+                            alpha = ((f - 0.60f) / 0.35f).coerceIn(0f, 1f)
                         }
                         .artworkBottomFade(immersiveTransitionAlpha * queueArtworkFade)
                 )
