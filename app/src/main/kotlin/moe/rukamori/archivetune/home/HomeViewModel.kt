@@ -250,11 +250,16 @@ constructor(
             networkResult
                 .onSuccess { page ->
                     val prepared = feedCoordinator.prepareInitialHome(page)
+                    var shouldPrefetchCommunity = false
                     synchronized(stateLock) {
                         if (currentAccountGen == activeAccountGeneration.get()) {
                             feedCoordinator.publishPreparedInitialHome(prepared)
                             updateAllYtItems()
+                            shouldPrefetchCommunity = true
                         }
+                    }
+                    if (shouldPrefetchCommunity) {
+                        feedCoordinator.prefetchCommunitySectionIfNeeded()
                     }
                     accountMutex.withLock {
                         if (currentAccountGen == activeAccountGeneration.get()) {

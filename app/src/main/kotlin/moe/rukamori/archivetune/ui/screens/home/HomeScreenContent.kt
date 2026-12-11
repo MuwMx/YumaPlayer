@@ -150,7 +150,7 @@ internal fun HomeContent(
                         .fillMaxWidth()
                         .align(Alignment.TopCenter),
                 ) {
-                    if (uiState.quickPicksDisplayMode != moe.rukamori.archivetune.constants.QuickPicksDisplayMode.HERO) {
+                    if (!isHeroPresent) {
                         homeCategoryChipsSection(
                             uiState = uiState,
                             onAction = onAction,
@@ -195,6 +195,13 @@ internal fun HomeContent(
                         }
                     }
 
+                    if (isHeroPresent) {
+                        homeCategoryChipsSection(
+                            uiState = uiState,
+                            onAction = onAction,
+                        )
+                    }
+
                     if (isHeroPresent && activeRecapSummary != null) {
                         sectionSpacer("recap_entry")
                         item(
@@ -212,11 +219,6 @@ internal fun HomeContent(
                             )
                         }
                     }
-
-                    homeCommunitySection(
-                        uiState = uiState,
-                        mediaContext = mediaContext,
-                    )
 
                     if (!isFilterActive) {
                         if (uiState.speedDialItems.isNotEmpty()) {
@@ -274,6 +276,11 @@ internal fun HomeContent(
                                 )
                             }
                         }
+
+                        homeCommunitySection(
+                            uiState = uiState,
+                            mediaContext = mediaContext,
+                        )
 
                         if (uiState.accountPlaylists.isNotEmpty()) {
                             sectionSpacer("account_playlists")

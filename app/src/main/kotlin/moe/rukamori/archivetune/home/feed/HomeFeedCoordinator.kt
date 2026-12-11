@@ -213,15 +213,22 @@ class HomeFeedCoordinator
                 }
         }
 
+        fun prefetchCommunitySectionIfNeeded() {
+            if (_communitySection.value != null || _isLoadingMore.value) return
+            val continuation = _homePage.value?.continuation ?: return
+            loadMoreItems(continuation)
+        }
+
         fun loadMoreItems(continuation: String?) {
-            if (continuation == null || _isLoadingMore.value) return
+            if (continuation == null) return
 
             val scope = boundScope ?: return
+            if (!_isLoadingMore.compareAndSet(expect = false, update = true)) return
+
             val paginationGeneration = feedDataGeneration.get()
             paginationJob?.cancel()
             paginationJob =
                 scope.launch(Dispatchers.IO) {
-                    _isLoadingMore.value = true
                     try {
                         val nextSections = loadMore(continuation).getOrNull() ?: return@launch
                         if (paginationGeneration != feedDataGeneration.get()) return@launch
@@ -240,6 +247,10 @@ class HomeFeedCoordinator
                                 sections = homePage.value?.sections.orEmpty() + prepared.homePage.sections,
                             )
                         onItemsUpdatedCallback?.invoke()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Timber.tag("HomeDebug").w(e, "loadMoreItems failed")
                     } finally {
                         if (paginationGeneration == feedDataGeneration.get()) {
                             _isLoadingMore.value = false

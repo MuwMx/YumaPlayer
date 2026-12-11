@@ -335,4 +335,92 @@ class HomeFeedCoordinatorTest {
             scope.coroutineContext[Job]?.cancelAndJoin()
         }
     }
+
+    @Test
+    fun prefetchCommunitySectionIfNeeded_loadsOneContinuation_whenCommunityMissing() = runBlocking {
+        val scope = CoroutineScope(Dispatchers.Default + Job())
+
+        try {
+            val communityUpdated = CompletableDeferred<Unit>()
+            coordinator.bind(scope) {
+                if (coordinator.communitySection.value != null) {
+                    communityUpdated.complete(Unit)
+                }
+            }
+
+            val initialSection = HomePage.Section(
+                title = "Initial Section",
+                label = null,
+                thumbnail = null,
+                endpoint = null,
+                items = emptyList(),
+            )
+            val initialPage = HomePage(chips = null, sections = listOf(initialSection), continuation = "cont_1")
+            every { prepareCommunityUseCase(initialPage, allowStructuralFallback = true) } returns
+                PreparedCommunityHomePage(homePage = initialPage, communitySection = null)
+
+            val communitySection = HomePage.Section(
+                title = "From the community",
+                label = null,
+                thumbnail = null,
+                endpoint = null,
+                items = emptyList(),
+            )
+            val pagedPage = HomePage(chips = null, sections = listOf(communitySection), continuation = "cont_2")
+            coEvery { YouTube.home(continuation = "cont_1") } returns Result.success(pagedPage)
+            every { prepareCommunityUseCase(pagedPage, allowStructuralFallback = true) } returns
+                PreparedCommunityHomePage(
+                    homePage = pagedPage.copy(sections = emptyList()),
+                    communitySection = communitySection,
+                )
+
+            coordinator.applyInitialHome(initialPage)
+            coordinator.prefetchCommunitySectionIfNeeded()
+
+            communityUpdated.await()
+            assertEquals(communitySection, coordinator.communitySection.value)
+            assertEquals("cont_2", coordinator.homePage.value?.continuation)
+            assertFalse(coordinator.isLoadingMore.value)
+        } finally {
+            scope.coroutineContext[Job]?.cancelAndJoin()
+        }
+    }
+
+    @Test
+    fun prefetchCommunitySectionIfNeeded_failsOpenSilently_onContinuationError() = runBlocking {
+        val scope = CoroutineScope(Dispatchers.Default + Job())
+
+        try {
+            coordinator.bind(scope)
+
+            val initialSection = HomePage.Section(
+                title = "Initial Section",
+                label = null,
+                thumbnail = null,
+                endpoint = null,
+                items = emptyList(),
+            )
+            val initialPage = HomePage(chips = null, sections = listOf(initialSection), continuation = "cont_err")
+            every { prepareCommunityUseCase(initialPage, allowStructuralFallback = true) } returns
+                PreparedCommunityHomePage(homePage = initialPage, communitySection = null)
+
+            val requestStarted = CompletableDeferred<Unit>()
+            coEvery { YouTube.home(continuation = "cont_err") } coAnswers {
+                requestStarted.complete(Unit)
+                Result.failure(RuntimeException("network error"))
+            }
+
+            coordinator.applyInitialHome(initialPage)
+            coordinator.prefetchCommunitySectionIfNeeded()
+
+            requestStarted.await()
+            kotlinx.coroutines.delay(50)
+
+            assertNull(coordinator.communitySection.value)
+            assertEquals(initialPage, coordinator.homePage.value)
+            assertFalse(coordinator.isLoadingMore.value)
+        } finally {
+            scope.coroutineContext[Job]?.cancelAndJoin()
+        }
+    }
 }
