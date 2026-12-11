@@ -27,6 +27,8 @@ interface Queue {
     val hasPendingContextItems: Boolean get() = false
     val isFullyLoaded: Boolean get() = !hasNextPage()
     val isLoadFailed: Boolean get() = false
+    val isAutomaticStream: Boolean get() = false
+    val isNextPageAutomatic: Boolean get() = isAutomaticStream
 
     data class Status(
         val title: String?,
@@ -58,6 +60,9 @@ interface Queue {
             } else {
                 filterItems { !it.hasBlockedArtist(blockedArtistIds, blockedArtistNames) }
             }
+
+        fun filterAiContent(predicate: (MediaMetadata) -> Boolean): Status =
+            filterItems { item -> item.metadata?.let { !predicate(it) } ?: true }
 
         private inline fun filterItems(keep: (MediaItem) -> Boolean): Status {
             if (items.isEmpty()) return this
@@ -130,6 +135,9 @@ fun List<MediaItem>.filterBlockedArtists(
     } else {
         filterNot { it.hasBlockedArtist(blockedArtistIds, blockedArtistNames) }
     }
+
+fun List<MediaItem>.filterAiContent(predicate: (MediaMetadata) -> Boolean): List<MediaItem> =
+    filterNot { item -> item.metadata?.let(predicate) == true }
 
 fun MediaItem.hasBlockedArtist(
     blockedArtistIds: Set<String>,

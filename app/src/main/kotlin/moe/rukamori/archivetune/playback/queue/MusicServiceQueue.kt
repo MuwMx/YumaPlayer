@@ -76,6 +76,9 @@ private fun MusicService.createPlaybackQueueManager(): PlaybackQueueManager {
         database = service.database,
         syncUtils = service.syncUtils,
         dislikeStore = service.dislikeStore,
+        aiMarkedArtistsStore = service.aiMarkedArtistsStore,
+        loadAiContentFilterPolicy = service.loadAiContentFilterPolicyUseCase,
+        filterAiContent = service.filterAiContentUseCase,
         delegate = object : PlaybackQueueManager.Delegate {
             override fun getMediaItemCount(): Int = service.player.mediaItemCount
             override fun getCurrentMediaItemIndex(): Int = service.player.currentMediaItemIndex
@@ -290,6 +293,12 @@ internal fun MusicService.toggleDislikeInternal(songId: String) =
 
 internal fun MusicService.setDislikeInternal(songId: String, disliked: Boolean) =
     queueManager.setDislike(songId, disliked)
+
+internal fun MusicService.markArtistAsAiInternal(artistId: String?, artistName: String) =
+    queueManager.markArtistAsAi(artistId, artistName)
+
+internal fun MusicService.unmarkArtistAsAiInternal(artistId: String?, artistName: String) =
+    queueManager.unmarkArtistAsAi(artistId, artistName)
 
 internal fun MusicService.toggleStartRadioInternal() =
     queueManager.toggleStartRadio()

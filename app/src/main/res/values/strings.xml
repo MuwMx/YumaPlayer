@@ -762,6 +762,15 @@
     <string name="ai_content_filter_source_summary">Community-maintained channel data from AiSlopList.com</string>
     <string name="ai_content_filter_updated">AI channel lists updated</string>
     <string name="ai_content_filter_update_failed">Couldn’t update AI channel lists. The previous lists will remain active.</string>
+    <string name="ai_content_filter_mark_artist">Mark artist as AI</string>
+    <string name="ai_content_filter_unmark_artist">Unmark AI artist</string>
+    <string name="ai_content_filter_artist_marked">%1$s marked as AI</string>
+    <string name="ai_content_filter_marked_artists">Manually marked AI artists</string>
+    <string name="ai_content_filter_marked_artists_count">%1$d marked</string>
+    <string name="ai_content_filter_marked_artists_empty">No manually marked AI artists</string>
+    <string name="ai_content_filter_remove_mark">Remove AI mark</string>
+    <string name="ai_content_filter_not_downloaded">Lists not downloaded yet</string>
+    <string name="ai_content_filter_last_updated">Updated: %1$s</string>
     <string name="backup_restore">Backup and restore</string>
     <string name="action_backup">Backup</string>
     <string name="action_restore">Restore</string>

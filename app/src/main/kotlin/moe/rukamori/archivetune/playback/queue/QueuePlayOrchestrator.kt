@@ -22,6 +22,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import moe.rukamori.archivetune.aicontentfilter.FilterAiContentUseCase
+import moe.rukamori.archivetune.aicontentfilter.LoadAiContentFilterPolicyUseCase
 import moe.rukamori.archivetune.constants.AutoLoadMoreKey
 import moe.rukamori.archivetune.constants.HideExplicitKey
 import moe.rukamori.archivetune.constants.HideVideoKey
@@ -45,6 +47,8 @@ internal class QueuePlayOrchestrator(
     private val delegate: Delegate,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val database: MusicDatabase? = null,
+    private val loadAiContentFilterPolicy: LoadAiContentFilterPolicyUseCase? = null,
+    private val filterAiContent: FilterAiContentUseCase? = null,
 ) {
     interface Delegate : ReadOnlyTimelineDelegate {
         fun gatePlayQueue(queue: Queue, playWhenReady: Boolean): Boolean
@@ -197,12 +201,25 @@ internal class QueuePlayOrchestrator(
                 if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
                     PlaybackTiming.log("QUEUE_IO_START", attemptId = attemptId)
                 }
+                val aiPolicy =
+                    if (queue.isAutomaticStream && loadAiContentFilterPolicy != null && filterAiContent != null) {
+                        loadAiContentFilterPolicy()
+                    } else {
+                        null
+                    }
                 val initialStatus = withContext(ioDispatcher) {
                     queue
                         .getInitialStatus()
                         .filterExplicit(hideExplicit)
                         .filterVideo(hideVideo)
                         .filterBlockedArtists(blockedIds, blockedNames)
+                        .let { status ->
+                            if (aiPolicy != null && filterAiContent != null) {
+                                status.filterAiContent { metadata -> filterAiContent.matchesMediaMetadata(metadata, aiPolicy) }
+                            } else {
+                                status
+                            }
+                        }
                 }
                 if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
                     PlaybackTiming.log(

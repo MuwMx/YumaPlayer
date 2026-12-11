@@ -42,6 +42,7 @@ import moe.rukamori.archivetune.ui.state.UpdateState
 import moe.rukamori.archivetune.ui.theme.LocalYumaColors
 import moe.rukamori.archivetune.ui.theme.yumaClickable
 import moe.rukamori.archivetune.ui.theme.yumaGlassCard
+import moe.rukamori.archivetune.ui.utils.isArtistInMarkedList
 import moe.rukamori.archivetune.ui.utils.showDislikeUndoSnackbar
 import moe.rukamori.archivetune.utils.SpeedDialPin
 import moe.rukamori.archivetune.utils.SpeedDialPinType
@@ -85,6 +86,24 @@ fun SettingsMenuContent(
     val hasDislikeRow = songId.isNotEmpty() && playerConnection != null
     val dislikedTrackText = stringResource(R.string.disliked_track)
     val undoText = stringResource(R.string.undo)
+    val mediaMetadata by (playerConnection?.mediaMetadata ?: remember { MutableStateFlow(null) }).collectAsStateWithLifecycle()
+    val markedAiArtists by (playerConnection?.markedAiArtists ?: remember { MutableStateFlow(emptyList()) }).collectAsStateWithLifecycle()
+    val primaryArtist = remember(mediaMetadata, state.artist, songId) {
+        val fromMeta = mediaMetadata?.artists?.firstOrNull { it.name.isNotBlank() }
+        if (fromMeta != null) {
+            fromMeta.id to fromMeta.name
+        } else {
+            val fallback = state.artist.trim()
+            if (songId.isNotEmpty() && fallback.isNotEmpty() && fallback != "Playback...") {
+                null to fallback
+            } else {
+                null
+            }
+        }
+    }
+    val hasMarkAiAction = playerConnection != null && primaryArtist != null
+    val isMarkedAi = primaryArtist != null && isArtistInMarkedList(markedAiArtists, primaryArtist.first, primaryArtist.second)
+    val markedArtistText = primaryArtist?.let { stringResource(R.string.ai_content_filter_artist_marked, it.second) }.orEmpty()
 
     Column(modifier = Modifier.fillMaxWidth()) {
         val colors = LocalYumaColors.current
@@ -214,7 +233,8 @@ fun SettingsMenuContent(
         val totalRowCount = 8 +
             (if (hasCast) 1 else 0) +
             (if (hasArtistId) 1 else 0) +
-            (if (hasAlbumId) 1 else 0)
+            (if (hasAlbumId) 1 else 0) +
+            (if (hasMarkAiAction) 1 else 0)
         var currentRow = 0
 
         Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
@@ -363,5 +383,39 @@ fun SettingsMenuContent(
             index = currentRow++,
             count = totalRowCount,
         )
+
+        if (playerConnection != null && primaryArtist != null) {
+            Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
+
+            CompactMenuRow(
+                title = stringResource(if (isMarkedAi) R.string.ai_content_filter_unmark_artist else R.string.ai_content_filter_mark_artist),
+                subtitle = primaryArtist.second,
+                iconResId = if (isMarkedAi) R.drawable.block else R.drawable.auto_awesome,
+                isActive = isMarkedAi,
+                activeIconTint = Color(state.vibrantColor),
+                onClick = {
+                    val targetMarked = !isMarkedAi
+                    if (targetMarked) {
+                        playerConnection.markArtistAsAi(primaryArtist.first, primaryArtist.second)
+                    } else {
+                        playerConnection.unmarkArtistAsAi(primaryArtist.first, primaryArtist.second)
+                    }
+                    onDismissRequest()
+                    if (targetMarked) {
+                        showDislikeUndoSnackbar(
+                            scope = snackbarScope,
+                            snackbarHostState = snackbarHostState,
+                            message = markedArtistText,
+                            undoLabel = undoText,
+                            onUndo = {
+                                playerConnection.unmarkArtistAsAi(primaryArtist.first, primaryArtist.second)
+                            },
+                        )
+                    }
+                },
+                index = currentRow++,
+                count = totalRowCount,
+            )
+        }
     }
 }

@@ -20,7 +20,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import moe.rukamori.archivetune.aicontentfilter.AiMarkedArtistsStore
+import moe.rukamori.archivetune.aicontentfilter.normalizeChannelKey
 import moe.rukamori.archivetune.constants.AutoDownloadOnLikeKey
+import moe.rukamori.archivetune.extensions.metadata
 import moe.rukamori.archivetune.db.MusicDatabase
 import moe.rukamori.archivetune.db.entities.Song
 import moe.rukamori.archivetune.db.entities.SongEntity
@@ -46,6 +49,7 @@ internal class QueueLibraryToggles(
     private val dataStore: DataStore<Preferences>,
     private val delegate: Delegate,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val aiMarkedArtistsStore: AiMarkedArtistsStore? = null,
 ) {
     constructor(
         scope: CoroutineScope,
@@ -128,6 +132,7 @@ internal class QueueLibraryToggles(
                     shuffleModeEnabled = delegate.isShuffleModeEnabled(),
                     getMediaIdAt = { idx -> runCatching { delegate.getMediaItemAt(idx).mediaId }.getOrNull() },
                     isDisliked = { id -> id == songId || dislikeStore.isDisliked(id) },
+                    isSkippedAt = { idx -> isMediaItemMarkedAsAi(idx) },
                 )
             if (nextIndex != null) {
                 Timber.i("QueueLibraryToggles: auto-skipping disliked track songId=%s targetIndex=%d", songId, nextIndex)
@@ -137,6 +142,75 @@ internal class QueueLibraryToggles(
                 delegate.setPlayWhenReady(false)
             }
         }
+    }
+
+    fun markArtistAsAi(
+        artistId: String?,
+        artistName: String,
+    ) {
+        val store = aiMarkedArtistsStore ?: return
+        val cleanId = artistId?.trim()?.takeIf { it.isNotEmpty() }
+        val cleanName = artistName.trim()
+        if (cleanId == null && cleanName.isEmpty()) return
+
+        store.markArtistAsync(cleanId, cleanName)
+        val currentMeta = delegate.getCurrentMediaMetadata() ?: delegate.getCurrentMetadata() ?: return
+        val currentMatches =
+            currentMeta.artists.any { artist ->
+                artistMatches(artist.id, artist.name, cleanId, cleanName) ||
+                    store.isArtistMarked(artist.id, artist.name)
+            }
+        if (!currentMatches) return
+
+        val nextIndex =
+            findNextNonDislikedIndex(
+                timeline = delegate.getCurrentTimeline(),
+                startIndex = delegate.getCurrentMediaItemIndex(),
+                mediaItemCount = delegate.getMediaItemCount(),
+                repeatMode = delegate.getRepeatMode(),
+                shuffleModeEnabled = delegate.isShuffleModeEnabled(),
+                getMediaIdAt = { idx -> runCatching { delegate.getMediaItemAt(idx).mediaId }.getOrNull() },
+                isDisliked = dislikeStore::isDisliked,
+                isSkippedAt = { idx -> isMediaItemMarkedAsAi(idx) },
+            )
+        if (nextIndex != null) {
+            Timber.i("QueueLibraryToggles: auto-skipping AI-marked artist=%s targetIndex=%d", cleanName, nextIndex)
+            delegate.seekToDefaultPosition(nextIndex)
+        } else {
+            Timber.i("QueueLibraryToggles: pausing playback, all tracks in queue are disliked or marked AI (artist=%s)", cleanName)
+            delegate.setPlayWhenReady(false)
+        }
+    }
+
+    fun unmarkArtistAsAi(
+        artistId: String?,
+        artistName: String,
+    ) {
+        aiMarkedArtistsStore?.unmarkArtistAsync(artistId, artistName)
+    }
+
+    private fun isMediaItemMarkedAsAi(index: Int): Boolean {
+        val store = aiMarkedArtistsStore ?: return false
+        val item = runCatching { delegate.getMediaItemAt(index) }.getOrNull() ?: return false
+        val meta = item.metadata
+        if (meta != null) {
+            return meta.artists.any { artist -> store.isArtistMarked(artist.id, artist.name) }
+        }
+        val fallbackArtist = item.mediaMetadata.artist?.toString()?.trim().orEmpty()
+        return fallbackArtist.isNotEmpty() && store.isArtistMarked(null, fallbackArtist)
+    }
+
+    private fun artistMatches(
+        candidateId: String?,
+        candidateName: String,
+        targetId: String?,
+        targetName: String,
+    ): Boolean {
+        val cleanCandidateId = candidateId?.trim()?.takeIf { it.isNotEmpty() }
+        if (targetId != null && cleanCandidateId == targetId) return true
+        val normCandidate = normalizeChannelKey(candidateName) ?: candidateName.trim().lowercase()
+        val normTarget = normalizeChannelKey(targetName) ?: targetName.trim().lowercase()
+        return normTarget.isNotEmpty() && normCandidate == normTarget
     }
 
     fun toggleLike() {

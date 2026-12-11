@@ -18,6 +18,8 @@ class YouTubeAlbumRadio(
     internal val playlistId: String,
 ) : Queue {
     override val preloadItem: MediaMetadata? = null
+    override val isAutomaticStream: Boolean = false
+    override val isNextPageAutomatic: Boolean = true
 
     private val endpoint: WatchEndpoint
         get() =

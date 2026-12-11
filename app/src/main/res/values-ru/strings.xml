@@ -430,6 +430,15 @@
     <string name="ai_content_filter_source_summary">Данные каналов, поддерживаемые сообществом AiSlopList.com</string>
     <string name="ai_content_filter_updated">Списки ИИ-каналов обновлены</string>
     <string name="ai_content_filter_update_failed">Не удалось обновить списки ИИ-каналов. Предыдущие списки останутся активными.</string>
+    <string name="ai_content_filter_mark_artist">Пометить исполнителя как ИИ</string>
+    <string name="ai_content_filter_unmark_artist">Снять метку ИИ с исполнителя</string>
+    <string name="ai_content_filter_artist_marked">%1$s помечен как ИИ</string>
+    <string name="ai_content_filter_marked_artists">Исполнители, помеченные вручную</string>
+    <string name="ai_content_filter_marked_artists_count">Отмечено: %1$d</string>
+    <string name="ai_content_filter_marked_artists_empty">Нет отмеченных вручную ИИ-исполнителей</string>
+    <string name="ai_content_filter_remove_mark">Убрать метку ИИ</string>
+    <string name="ai_content_filter_not_downloaded">Списки еще не загружены</string>
+    <string name="ai_content_filter_last_updated">Обновлено: %1$s</string>
     <string name="backup_restore">Резервное копирование и восстановление</string>
     <string name="action_backup">Создать резервную копию</string>
     <string name="action_restore">Восстановить</string>

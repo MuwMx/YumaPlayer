@@ -23,9 +23,12 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
+import moe.rukamori.archivetune.aicontentfilter.AiContentFilterPolicy
 import moe.rukamori.archivetune.audiodsp.CrossfadeTarget
 import moe.rukamori.archivetune.db.MusicDatabase
+import moe.rukamori.archivetune.extensions.metadata
 import moe.rukamori.archivetune.models.MediaMetadata
+import moe.rukamori.archivetune.playback.queues.filterAiContent
 import moe.rukamori.archivetune.playback.crossfade.kickOffTrackAnalysis
 import moe.rukamori.archivetune.playback.crossfade.kickOffUpcomingTrackAnalysis
 import moe.rukamori.archivetune.playback.crossfade.recheckCacheReadinessForCurrentAndNext
@@ -60,6 +63,26 @@ internal fun MusicService.createMusicServicePlayerListeners(): MusicServicePlaye
             override suspend fun saveQueueToDisk() = service.saveQueueToDisk()
             override fun applyCurrentFirstShuffleOrder() = service.applyCurrentFirstShuffleOrder()
             override fun isDisliked(songId: String): Boolean = service.dislikeStore.isDisliked(songId)
+            override fun isArtistMarkedAsAi(mediaItem: MediaItem?): Boolean {
+                if (mediaItem == null) return false
+                val meta = mediaItem.metadata
+                if (meta != null) {
+                    return meta.artists.any { artist ->
+                        service.aiMarkedArtistsStore.isArtistMarked(artist.id, artist.name)
+                    }
+                }
+                val fallbackArtist = mediaItem.mediaMetadata.artist?.toString()?.trim().orEmpty()
+                return fallbackArtist.isNotEmpty() && service.aiMarkedArtistsStore.isArtistMarked(null, fallbackArtist)
+            }
+            override suspend fun loadAiContentFilterPolicy(): AiContentFilterPolicy =
+                service.loadAiContentFilterPolicyUseCase()
+            override fun filterAiMediaItems(
+                items: List<MediaItem>,
+                policy: AiContentFilterPolicy,
+            ): List<MediaItem> =
+                items.filterAiContent { metadata ->
+                    service.filterAiContentUseCase.matchesMediaMetadata(metadata, policy)
+                }
 
             override val togetherSessionState: StateFlow<moe.rukamori.archivetune.together.TogetherSessionState>
                 get() = service.togetherSessionState

@@ -23,6 +23,7 @@ class LocalMixQueue(
     private val queueTitle: String,
 ) : Queue {
     override val preloadItem: MediaMetadata? = null
+    override val isAutomaticStream: Boolean = true
 
     override suspend fun getInitialStatus(): Queue.Status =
         withContext(Dispatchers.IO) {

@@ -211,6 +211,15 @@ class MusicService :
     lateinit var dislikeStore: moe.rukamori.archivetune.utils.DislikeStore
 
     @Inject
+    lateinit var aiMarkedArtistsStore: moe.rukamori.archivetune.aicontentfilter.AiMarkedArtistsStore
+
+    @Inject
+    lateinit var loadAiContentFilterPolicyUseCase: moe.rukamori.archivetune.aicontentfilter.LoadAiContentFilterPolicyUseCase
+
+    @Inject
+    lateinit var filterAiContentUseCase: moe.rukamori.archivetune.aicontentfilter.FilterAiContentUseCase
+
+    @Inject
     lateinit var mediaLibrarySessionCallback: MediaLibrarySessionCallback
 
     @Inject
@@ -1272,6 +1281,8 @@ class MusicService :
     fun toggleLike() = toggleLikeInternal()
     fun toggleDislike(songId: String) = toggleDislikeInternal(songId)
     fun setDislike(songId: String, disliked: Boolean) = setDislikeInternal(songId, disliked)
+    fun markArtistAsAi(artistId: String?, artistName: String) = markArtistAsAiInternal(artistId, artistName)
+    fun unmarkArtistAsAi(artistId: String?, artistName: String) = unmarkArtistAsAiInternal(artistId, artistName)
     fun toggleStartRadio() = toggleStartRadioInternal()
 
     internal fun decodeBandLevelsMb(raw: String?): List<Int> = audioPolicyHolder.decodeBandLevelsMb(raw)

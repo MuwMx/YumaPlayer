@@ -22,6 +22,9 @@ class YouTubeQueue(
 ) : Queue {
     private var continuation: String? = null
 
+    override val isAutomaticStream: Boolean
+        get() = followAutomixPreview || (endpoint.playlistId?.startsWith("RD") == true)
+
     override suspend fun getInitialStatus(): Queue.Status {
         val nextResult =
             withContext(IO) {

@@ -115,6 +115,12 @@ internal class PlayerTransitionHandler(
                     while (targetQueue.hasNextPage() && loadedItems.isEmpty()) {
                         val blockedIds = queueDelegate.database.getBlockedArtistIds().toSet()
                         val blockedNames = queueDelegate.database.getBlockedArtistNames().map { it.trim().lowercase() }.filter { it.isNotBlank() }.toSet()
+                        val aiPolicy =
+                            if (targetQueue.isNextPageAutomatic) {
+                                queueDelegate.loadAiContentFilterPolicy()
+                            } else {
+                                null
+                            }
                         val batch =
                             withContext(Dispatchers.IO) {
                                 targetQueue
@@ -122,6 +128,13 @@ internal class PlayerTransitionHandler(
                                     .filterExplicit(dataStore.get(HideExplicitKey, false))
                                     .filterVideo(dataStore.get(HideVideoKey, false))
                                     .filterBlockedArtists(blockedIds, blockedNames)
+                                    .let { items ->
+                                        if (aiPolicy != null) {
+                                            queueDelegate.filterAiMediaItems(items, aiPolicy)
+                                        } else {
+                                            items
+                                        }
+                                    }
                             }
                         if (!isActive || queueDelegate.currentQueue !== targetQueue) return@launch
                         loadedItems = batch
@@ -180,7 +193,9 @@ internal class PlayerTransitionHandler(
         reason: Int,
     ) {
         val transitionedMediaId = mediaItem?.mediaId
-        if (transitionedMediaId != null && queueDelegate.isDisliked(transitionedMediaId)) {
+        val isDisliked = transitionedMediaId != null && queueDelegate.isDisliked(transitionedMediaId)
+        val isMarkedAi = queueDelegate.isArtistMarkedAsAi(mediaItem)
+        if (isDisliked || isMarkedAi) {
             val nextIndex =
                 findNextNonDislikedIndex(
                     timeline = player.currentTimeline,
@@ -190,12 +205,24 @@ internal class PlayerTransitionHandler(
                     shuffleModeEnabled = player.shuffleModeEnabled,
                     getMediaIdAt = { idx -> runCatching { player.getMediaItemAt(idx).mediaId }.getOrNull() },
                     isDisliked = queueDelegate::isDisliked,
+                    isSkippedAt = { idx ->
+                        queueDelegate.isArtistMarkedAsAi(runCatching { player.getMediaItemAt(idx) }.getOrNull())
+                    },
                 )
             if (nextIndex != null) {
-                Timber.i("PlayerTransitionHandler: auto-skipping disliked track songId=%s targetIndex=%d", transitionedMediaId, nextIndex)
+                Timber.i(
+                    "PlayerTransitionHandler: auto-skipping track songId=%s disliked=%s markedAi=%s targetIndex=%d",
+                    transitionedMediaId,
+                    isDisliked,
+                    isMarkedAi,
+                    nextIndex,
+                )
                 player.seekToDefaultPosition(nextIndex)
             } else {
-                Timber.i("PlayerTransitionHandler: pausing playback, all tracks in queue are disliked (songId=%s)", transitionedMediaId)
+                Timber.i(
+                    "PlayerTransitionHandler: pausing playback, all tracks in queue are disliked or marked AI (songId=%s)",
+                    transitionedMediaId,
+                )
                 player.playWhenReady = false
             }
             return

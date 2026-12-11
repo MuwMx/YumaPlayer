@@ -24,6 +24,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.aicontentfilter.FilterAiContentUseCase
+import moe.rukamori.archivetune.aicontentfilter.LoadAiContentFilterPolicyUseCase
 import moe.rukamori.archivetune.constants.AutoLoadMoreKey
 import moe.rukamori.archivetune.constants.HideExplicitKey
 import moe.rukamori.archivetune.constants.HideVideoKey
@@ -49,6 +51,8 @@ internal class QueueAutomixController(
     private val dataStore: DataStore<Preferences>? = null,
     private val database: MusicDatabase? = null,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val loadAiContentFilterPolicy: LoadAiContentFilterPolicyUseCase? = null,
+    private val filterAiContent: FilterAiContentUseCase? = null,
 ) {
     constructor(
         scope: CoroutineScope,
@@ -56,7 +60,9 @@ internal class QueueAutomixController(
         delegate: Delegate,
         database: MusicDatabase? = null,
         ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    ) : this(scope, delegate, dataStore, database, ioDispatcher)
+        loadAiContentFilterPolicy: LoadAiContentFilterPolicyUseCase? = null,
+        filterAiContent: FilterAiContentUseCase? = null,
+    ) : this(scope, delegate, dataStore, database, ioDispatcher, loadAiContentFilterPolicy, filterAiContent)
 
     interface Delegate : ReadOnlyTimelineDelegate {
         var currentQueue: Queue
@@ -148,6 +154,12 @@ internal class QueueAutomixController(
             val hideVideo = ds?.get(HideVideoKey, false) ?: false
             val blockedIds = database?.getBlockedArtistIds()?.toSet().orEmpty()
             val blockedNames = database?.getBlockedArtistNames()?.map { it.trim().lowercase() }?.filter { it.isNotBlank() }?.toSet().orEmpty()
+            val aiPolicy =
+                if (loadAiContentFilterPolicy != null && filterAiContent != null) {
+                    loadAiContentFilterPolicy()
+                } else {
+                    null
+                }
             val initialStatus =
                 withContext(ioDispatcher) {
                     radioQueue
@@ -155,6 +167,13 @@ internal class QueueAutomixController(
                         .filterExplicit(hideExplicit)
                         .filterVideo(hideVideo)
                         .filterBlockedArtists(blockedIds, blockedNames)
+                        .let { status ->
+                            if (aiPolicy != null && filterAiContent != null) {
+                                status.filterAiContent { metadata -> filterAiContent.matchesMediaMetadata(metadata, aiPolicy) }
+                            } else {
+                                status
+                            }
+                        }
                 }
             if (!isActive) return@launch
             if (delegate.getActiveQueue() !== targetQueue) return@launch
@@ -249,6 +268,12 @@ internal class QueueAutomixController(
                     val hideVideo = ds?.get(HideVideoKey, false) ?: false
                     val blockedIds = database?.getBlockedArtistIds()?.toSet().orEmpty()
                     val blockedNames = database?.getBlockedArtistNames()?.map { it.trim().lowercase() }?.filter { it.isNotBlank() }?.toSet().orEmpty()
+                    val aiPolicy =
+                        if (loadAiContentFilterPolicy != null && filterAiContent != null) {
+                            loadAiContentFilterPolicy()
+                        } else {
+                            null
+                        }
                     val status =
                         withContext(ioDispatcher) {
                             radioQueue
@@ -256,6 +281,15 @@ internal class QueueAutomixController(
                                 .filterExplicit(hideExplicit)
                                 .filterVideo(hideVideo)
                                 .filterBlockedArtists(blockedIds, blockedNames)
+                                .let { loadedStatus ->
+                                    if (aiPolicy != null && filterAiContent != null) {
+                                        loadedStatus.filterAiContent { metadata ->
+                                            filterAiContent.matchesMediaMetadata(metadata, aiPolicy)
+                                        }
+                                    } else {
+                                        loadedStatus
+                                    }
+                                }
                         }
                     if (!isActive) return@launch
                     val currentActive = delegate.getActiveQueue()

@@ -43,6 +43,7 @@ import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
 import moe.rukamori.archivetune.ui.main.LocalSnackbarHostState
 import moe.rukamori.archivetune.ui.main.LocalSyncUtils
 import moe.rukamori.archivetune.ui.utils.ShowMediaInfoContent
+import moe.rukamori.archivetune.ui.utils.isArtistInMarkedList
 import moe.rukamori.archivetune.ui.utils.showDislikeUndoSnackbar
 import moe.rukamori.archivetune.utils.SpeedDialPin
 import moe.rukamori.archivetune.utils.serializeSpeedDialPins
@@ -68,8 +69,13 @@ internal fun SongMenuLibraryAndSpeedDialSection(
     val isDisliked = song.id in dislikedIds
     val dislikedTrackText = stringResource(R.string.disliked_track)
     val undoText = stringResource(R.string.undo)
+    val primaryArtist = remember(song.artists) { song.artists.firstOrNull { it.name.isNotBlank() } }
+    val markedAiArtists by (playerConnection?.markedAiArtists ?: remember { MutableStateFlow(emptyList()) }).collectAsStateWithLifecycle()
+    val hasMarkAiAction = playerConnection != null && primaryArtist != null
+    val isMarkedAi = primaryArtist != null && isArtistInMarkedList(markedAiArtists, primaryArtist.id, primaryArtist.name)
+    val markedArtistText = primaryArtist?.let { stringResource(R.string.ai_content_filter_artist_marked, it.name) }.orEmpty()
 
-    val sectionCount = if (!isLocalSong) 3 else 2
+    val sectionCount = (if (!isLocalSong) 3 else 2) + (if (hasMarkAiAction) 1 else 0)
     MenuSurfaceSection {
         if (!isLocalSong) {
             NewMenuItem(
@@ -179,6 +185,51 @@ internal fun SongMenuLibraryAndSpeedDialSection(
             index = if (!isLocalSong) 2 else 1,
             count = sectionCount,
         )
+
+        if (playerConnection != null && primaryArtist != null) {
+            NewMenuItem(
+                headlineContent = {
+                    Text(
+                        text =
+                            stringResource(
+                                if (isMarkedAi) {
+                                    R.string.ai_content_filter_unmark_artist
+                                } else {
+                                    R.string.ai_content_filter_mark_artist
+                                },
+                            ),
+                    )
+                },
+                leadingContent = {
+                    Icon(
+                        painter = painterResource(if (isMarkedAi) R.drawable.block else R.drawable.auto_awesome),
+                        contentDescription = null,
+                    )
+                },
+                onClick = {
+                    val targetMarked = !isMarkedAi
+                    if (targetMarked) {
+                        playerConnection.markArtistAsAi(primaryArtist.id, primaryArtist.name)
+                    } else {
+                        playerConnection.unmarkArtistAsAi(primaryArtist.id, primaryArtist.name)
+                    }
+                    onDismiss()
+                    if (targetMarked) {
+                        showDislikeUndoSnackbar(
+                            scope = snackbarScope,
+                            snackbarHostState = snackbarHostState,
+                            message = markedArtistText,
+                            undoLabel = undoText,
+                            onUndo = {
+                                playerConnection.unmarkArtistAsAi(primaryArtist.id, primaryArtist.name)
+                            },
+                        )
+                    }
+                },
+                index = if (!isLocalSong) 3 else 2,
+                count = sectionCount,
+            )
+        }
     }
 }
 

@@ -16,6 +16,7 @@ internal fun findNextNonDislikedIndex(
     shuffleModeEnabled: Boolean,
     getMediaIdAt: (Int) -> String?,
     isDisliked: (String) -> Boolean,
+    isSkippedAt: (Int) -> Boolean = { false },
 ): Int? {
     if (timeline.isEmpty || mediaItemCount <= 0) return null
     val effectiveRepeatMode = if (repeatMode == Player.REPEAT_MODE_ONE) Player.REPEAT_MODE_OFF else repeatMode
@@ -36,7 +37,7 @@ internal fun findNextNonDislikedIndex(
         visited.add(candidateIndex)
     ) {
         val candidateId = getMediaIdAt(candidateIndex)
-        if (candidateId != null && !isDisliked(candidateId)) {
+        if (candidateId != null && !isDisliked(candidateId) && !isSkippedAt(candidateIndex)) {
             return candidateIndex
         }
         candidateIndex = timeline.getNextWindowIndex(candidateIndex, effectiveRepeatMode, shuffleModeEnabled)
