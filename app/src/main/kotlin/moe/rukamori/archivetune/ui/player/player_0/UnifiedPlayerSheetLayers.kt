@@ -60,9 +60,9 @@ internal fun UnifiedPlayerSheetLayers(
     onSeekStarted: () -> Unit,
     dragHandler: SheetVerticalDragGestureHandler? = null,
     onBadgeClick: () -> Unit = {},
+    canvasState: PlayerCanvasState = rememberPlayerCanvasState(state.trackUrl, state.title, state.artist),
 ) {
     val density = LocalDensity.current.density
-    val canvasState = rememberPlayerCanvasState(state.trackUrl, state.title, state.artist)
 
     Box(modifier = modifier.fillMaxSize()) {
         Box(

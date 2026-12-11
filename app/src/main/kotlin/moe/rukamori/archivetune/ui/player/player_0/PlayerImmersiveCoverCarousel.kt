@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -130,7 +131,11 @@ internal fun PlayerImmersiveCoverCarousel(
             }
         }
 
-        if (isCanvasActive) {
+        val isMorphActive by remember(coverMorphState, state.isImmersiveEnabled) {
+            derivedStateOf { state.isImmersiveEnabled && (coverMorphState?.isMorphActive() == true) }
+        }
+
+        if (isCanvasActive && !isMorphActive) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -138,7 +143,8 @@ internal fun PlayerImmersiveCoverCarousel(
                         val o = carousel.playingOffset
                         val f = expansionFractionProvider().coerceIn(0f, 1f)
                         val canvasFade = ((f - 0.65f) / 0.35f).coerceIn(0f, 1f)
-                        alpha = if (abs(o) >= 1f) 0f else (1f - abs(o)).coerceIn(0f, 1f) * canvasFade
+                        val hideForMorph = state.isImmersiveEnabled && (coverMorphState?.isMorphActive() == true)
+                        alpha = if (abs(o) >= 1f || hideForMorph) 0f else (1f - abs(o)).coerceIn(0f, 1f) * canvasFade
                         translationX = o * size.width
                         clip = true
                     }

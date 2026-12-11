@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import moe.rukamori.archivetune.db.entities.codecLabel
 import moe.rukamori.archivetune.db.entities.formattedBitrate
@@ -89,8 +90,8 @@ class PlaybackStateHolder(
         coroutineScope.launch {
             connectionFlow
                 .filterNotNull()
-                .flatMapLatest { connection -> connection.mediaMetadata }
-                .collect { metadata ->
+                .flatMapLatest { connection -> connection.mediaMetadata.map { connection to it } }
+                .collect { (connection, metadata) ->
                     if (metadata == null) {
                         val oldId = uiStateProvider().trackUrl
                         if (oldId.isNotEmpty()) {
@@ -103,7 +104,7 @@ class PlaybackStateHolder(
                                 artist = "",
                                 album = null,
                                 coverUrl = "",
-                                isPlaying = false,
+                                isPlaying = connection.isPlaying.value,
                                 trackAnalysis = null,
                             )
                         }
@@ -138,6 +139,7 @@ class PlaybackStateHolder(
                             trackUrl = metadata.id,
                             durationMs = resolvedDuration,
                             coverUrl = resolvedCoverUrl,
+                            isPlaying = connection.isPlaying.value,
                             trackAnalysis = TrackAnalyzer.getCached(metadata.id),
                         )
                     }

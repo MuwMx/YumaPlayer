@@ -90,6 +90,7 @@ fun PlayerBackgroundLayers(
     )
 
     val carousel = LocalSongCarousel.current
+    val coverMorphState = LocalCoverMorphState.current
     val currentCoverUrl by rememberUpdatedState(state.coverUrl)
     val targetUrl by remember(carousel) {
         derivedStateOf {
@@ -236,13 +237,21 @@ fun PlayerBackgroundLayers(
                         .fillMaxWidth()
                         .aspectRatio(0.75f)
                         .align(Alignment.TopCenter)
+                        .graphicsLayer {
+                            val hideForMorph = currentState.isImmersiveEnabled && (coverMorphState?.isMorphActive() == true)
+                            alpha = if (hideForMorph) 0f else 1f
+                        }
                         .artworkBottomFade(immersiveTransitionAlpha * queueArtworkFade),
                     contentScale = ContentScale.Crop,
                     alignment = Alignment.TopCenter
                 )
             }
 
-            if (isCanvasActive) {
+            val isMorphActive by remember(coverMorphState, state.isImmersiveEnabled) {
+                derivedStateOf { state.isImmersiveEnabled && (coverMorphState?.isMorphActive() == true) }
+            }
+
+            if (isCanvasActive && !isMorphActive) {
                 PlayerCanvasArtworkHost(
                     state = state,
                     canvasState = canvasState,
@@ -256,7 +265,8 @@ fun PlayerBackgroundLayers(
                         .align(Alignment.TopCenter)
                         .graphicsLayer {
                             val f = currentExpansionProvider().coerceIn(0f, 1f)
-                            alpha = ((f - 0.60f) / 0.35f).coerceIn(0f, 1f)
+                            val hideForMorph = currentState.isImmersiveEnabled && (coverMorphState?.isMorphActive() == true)
+                            alpha = if (hideForMorph) 0f else ((f - 0.60f) / 0.35f).coerceIn(0f, 1f)
                         }
                         .artworkBottomFade(immersiveTransitionAlpha * queueArtworkFade)
                 )

@@ -146,6 +146,10 @@ internal fun FullPlayerCoverSlot(
                     modifier = Modifier.fillMaxSize(),
                 )
 
+                val isMorphActive by remember(coverMorphState, state.isImmersiveEnabled) {
+                    derivedStateOf { !state.isImmersiveEnabled && (coverMorphState?.isMorphActive() == true) }
+                }
+
                 PlayerCoverCard(
                     coverUrl = state.coverUrl,
                     placeholderResId = state.placeholderResId,
@@ -154,7 +158,7 @@ internal fun FullPlayerCoverSlot(
                     songTitle = state.title,
                     artistName = state.artist,
                     isPlaying = state.isPlaying,
-                    canvasHostEnabled = !state.isImmersiveEnabled,
+                    canvasHostEnabled = !state.isImmersiveEnabled && !isMorphActive,
                     canvasState = canvasState,
                     onNext = { onAction(PlayerAction.Next) },
                     onPrevious = { onAction(PlayerAction.SkipPrevious) },

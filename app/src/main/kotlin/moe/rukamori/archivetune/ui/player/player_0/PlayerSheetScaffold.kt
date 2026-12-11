@@ -37,8 +37,8 @@ import moe.rukamori.archivetune.ui.player.player_0.scoped.playerSheetVerticalDra
 import moe.rukamori.archivetune.ui.state.PlayerSheetState
 import kotlin.math.roundToInt
 
-private const val PillPressedScale = 0.97f
-private const val PillMaxTilt = 6f
+private const val PillPressedScale = 0.965f
+private const val PillMaxTilt = 8f
 
 @Composable
 internal fun PlayerSheetScaffold(
@@ -109,7 +109,7 @@ internal fun PlayerSheetScaffold(
                         scaleY = s
                         rotationX = -normY * PillMaxTilt * t
                         rotationY = normX * PillMaxTilt * t
-                        cameraDistance = (size.width * 3f).coerceAtLeast(12f)
+                        cameraDistance = 12f
                     } else {
                         scaleX = 1f
                         scaleY = 1f

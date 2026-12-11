@@ -168,6 +168,7 @@ fun PlayerCoverCard(
 
     val shape24 = remember { RoundedCornerShape(24.dp) }
     val carousel = LocalSongCarousel.current
+    val sharedCanvasController = LocalCanvasPlaybackController.current
     val cardGapPx = 0f
 
     Box(
@@ -316,6 +317,7 @@ fun PlayerCoverCard(
                                 isPlaying = isPlaying,
                                 resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
                                 modifier = Modifier.fillMaxSize(),
+                                externalController = sharedCanvasController,
                             )
                         }
                     }
@@ -351,6 +353,7 @@ fun PlayerCoverCard(
                     isPlaying = isPlaying,
                     resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
                     modifier = Modifier.fillMaxSize(),
+                    externalController = sharedCanvasController,
                 )
             }
         }

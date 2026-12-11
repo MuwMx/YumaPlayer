@@ -47,8 +47,8 @@ import moe.rukamori.archivetune.ui.state.PlayerUiState
 import moe.rukamori.archivetune.ui.theme.YdsInsets
 
 private val TapSheetAnimationSpec: AnimationSpec<Float> = spring(
-    dampingRatio = 0.78f,
-    stiffness = Spring.StiffnessMediumLow,
+    dampingRatio = 0.94f,
+    stiffness = 120f,
 )
 
 @Stable
@@ -333,7 +333,7 @@ internal fun rememberPlayerSheetMotionScope(
             translationY = translationY,
             expansionFraction = expansionFraction,
             mutex = mutatorMutex,
-            defaultAnimationSpec = spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
+            defaultAnimationSpec = spring(dampingRatio = 0.94f, stiffness = 120f),
             expandedY = expandedY
         )
     }
