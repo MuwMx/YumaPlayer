@@ -268,7 +268,7 @@ internal fun PlayerProgressSlider(
                         colorStops = arrayOf(
                             0f to lerp(Color.Black, accentColor, 0.45f),
                             0.60f to accentColor,
-                            1f to lerp(accentColor, Color.White, 0.28f),
+                            1f to lerp(accentColor, Color.White, 0.08f),
                         ),
                         startX = 0f,
                         endX = activeWidth,
