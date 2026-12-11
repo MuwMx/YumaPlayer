@@ -10,6 +10,7 @@ import android.graphics.Shader
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -18,11 +19,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -68,6 +71,10 @@ internal fun HeroMediaCard(
     onPrimaryClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
+    label: HeroCardLabel? = null,
+    actionLabel: String? = null,
+    actionIconRes: Int? = null,
+    trailingIconRes: Int? = null,
 ) {
     val context = LocalContext.current
     val imageRequest = remember(item.thumbnailUrl, context) {
@@ -152,16 +159,46 @@ internal fun HeroMediaCard(
                     .fillMaxWidth()
                     .padding(start = 20.dp, end = 20.dp, bottom = 20.dp)
             ) {
-                Text(
-                    text = if (isThisPlaying) {
-                        stringResource(R.string.now_playing)
-                    } else {
-                        stringResource(R.string.quick_picks)
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = HeroCarouselTokens.ArtOverlayTextSecondary,
-                )
+                val labelText = if (isThisPlaying) {
+                    stringResource(R.string.now_playing)
+                } else {
+                    label?.text ?: stringResource(R.string.quick_picks)
+                }
+                val seedCoverUrl = if (!isThisPlaying) label?.seedCoverUrl else null
+                val isRoundSeed = label?.isRoundSeed == true
+
+                if (!seedCoverUrl.isNullOrBlank()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        AsyncImage(
+                            model = seedCoverUrl,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(18.dp)
+                                .clip(if (isRoundSeed) CircleShape else RoundedCornerShape(4.dp)),
+                        )
+                        Text(
+                            text = labelText,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = HeroCarouselTokens.ArtOverlayTextSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                } else {
+                    Text(
+                        text = labelText,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = HeroCarouselTokens.ArtOverlayTextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
 
                 Text(
                     text = item.title,
@@ -173,13 +210,26 @@ internal fun HeroMediaCard(
                     modifier = Modifier.padding(top = 2.dp, bottom = 2.dp),
                 )
 
-                Text(
-                    text = item.artist,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = HeroCarouselTokens.ArtOverlayTextSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(bottom = 12.dp),
+                if (item.artist.isNotBlank()) {
+                    Text(
+                        text = item.artist,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = HeroCarouselTokens.ArtOverlayTextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(bottom = 12.dp),
+                    )
+                } else {
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
+
+                val resolvedLeadingIcon = actionIconRes ?: if (trailingIconRes == null) {
+                    if (isThisPlaying) R.drawable.pause else R.drawable.play
+                } else {
+                    null
+                }
+                val resolvedActionLabel = actionLabel ?: stringResource(
+                    if (isThisPlaying) R.string.widget_pause else R.string.play
                 )
 
                 Row(
@@ -191,23 +241,30 @@ internal fun HeroMediaCard(
                         .combinedClickable(onClick = onPrimaryClick, onLongClick = onLongClick)
                         .padding(horizontal = 18.dp, vertical = 10.dp)
                 ) {
-                    Icon(
-                        painter = painterResource(if (isThisPlaying) R.drawable.pause else R.drawable.play),
-                        contentDescription = null,
-                        tint = HeroCarouselTokens.ArtOverlayButtonContent,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    if (resolvedLeadingIcon != null) {
+                        Icon(
+                            painter = painterResource(resolvedLeadingIcon),
+                            contentDescription = null,
+                            tint = HeroCarouselTokens.ArtOverlayButtonContent,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
                     Text(
-                        text = if (isThisPlaying) {
-                            stringResource(R.string.widget_pause)
-                        } else {
-                            stringResource(R.string.play)
-                        },
+                        text = resolvedActionLabel,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = HeroCarouselTokens.ArtOverlayButtonContent,
                     )
+                    if (trailingIconRes != null) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Icon(
+                            painter = painterResource(trailingIconRes),
+                            contentDescription = null,
+                            tint = HeroCarouselTokens.ArtOverlayButtonContent,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
                 }
             }
         }

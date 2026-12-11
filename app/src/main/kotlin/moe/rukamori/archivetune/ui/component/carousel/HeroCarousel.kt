@@ -32,13 +32,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import kotlinx.coroutines.delay
 import moe.rukamori.archivetune.LocalAnimationsDisabled
+import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.BlurNavBarKey
 import moe.rukamori.archivetune.constants.BlurRadiusKey
 import moe.rukamori.archivetune.constants.DisableBlurKey
+import moe.rukamori.archivetune.db.entities.Album
+import moe.rukamori.archivetune.db.entities.LocalItem
+import moe.rukamori.archivetune.db.entities.Song
+import moe.rukamori.archivetune.innertube.models.PlaylistItem
+import moe.rukamori.archivetune.innertube.models.SongItem
+import moe.rukamori.archivetune.innertube.models.YTItem
 import moe.rukamori.archivetune.models.MediaMetadata
 import moe.rukamori.archivetune.ui.settings.SettingsDimensions
 import moe.rukamori.archivetune.ui.utils.LocalAppContentObscured
@@ -47,26 +55,23 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 internal fun HeroCarousel(
-    items: List<HeroItem>,
-    rollCandidates: List<HeroItem>,
+    displayItems: List<HeroDisplayItem>,
     rollState: HeroRollState,
     mediaMetadata: () -> MediaMetadata?,
     isPlaying: () -> Boolean,
     isCarouselActive: Boolean,
     onTrackClick: (String) -> Unit,
     onTrackLongClick: (String) -> Unit,
+    onLocalItemClick: (LocalItem) -> Unit,
+    onLocalItemLongClick: (LocalItem) -> Unit,
+    onYtItemClick: (YTItem) -> Unit,
+    onYtItemLongClick: (YTItem) -> Unit,
+    onPlaylistClick: (PlaylistItem) -> Unit,
+    onPlaylistLongClick: (PlaylistItem) -> Unit,
+    onOpenRecap: (Int) -> Unit,
     onRoll: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val displayItems = remember(items, rollCandidates.size) {
-        buildList {
-            addAll(items.map { HeroDisplayItem.Track(it) })
-            if (rollCandidates.size >= HeroCarouselTokens.GachaMinPool) {
-                add(HeroDisplayItem.RollCard)
-            }
-        }
-    }
-
     if (displayItems.isEmpty()) return
 
     val isSingleItem = displayItems.size == 1
@@ -121,10 +126,8 @@ internal fun HeroCarousel(
 
         LaunchedEffect(pagerState.currentPage, displayItems) {
             val nextItem = displayItems[(pagerState.currentPage + 1).mod(displayItems.size)]
-            if (nextItem is HeroDisplayItem.Track) {
-                nextItem.item.thumbnailUrl?.let { url ->
-                    context.imageLoader.enqueue(ImageRequest.Builder(context).data(url).build())
-                }
+            nextItem.preloadImageUrls().forEach { url ->
+                context.imageLoader.enqueue(ImageRequest.Builder(context).data(url).build())
             }
         }
     }
@@ -164,13 +167,15 @@ internal fun HeroCarousel(
                     }
                 },
         ) { page ->
+            val currentMetadata = mediaMetadata()
+            val playingNow = isPlaying()
             when (val displayItem = displayItems[page.mod(displayItems.size)]) {
                 is HeroDisplayItem.RollCard -> {
                     HeroRollCard(
                         state = rollState,
                         pageOffset = { pagerState.offsetOf(page) },
                         wipeCurve = wipeCurveProvider,
-                        isResultPlaying = isPlaying() && rollState.result != null && mediaMetadata()?.id == rollState.result?.id,
+                        isResultPlaying = playingNow && rollState.result != null && currentMetadata?.id == rollState.result?.id,
                         edgeBlur = edgeBlur,
                         blurFactor = blurFactor,
                         isCarouselActive = effectiveCarouselActive,
@@ -186,11 +191,181 @@ internal fun HeroCarousel(
                         item = displayItem.item,
                         pageOffset = { pagerState.offsetOf(page) },
                         wipeCurve = wipeCurveProvider,
-                        isThisPlaying = isPlaying() && mediaMetadata()?.id == displayItem.item.id,
+                        isThisPlaying = playingNow && currentMetadata?.id == displayItem.item.id,
                         edgeBlur = edgeBlur,
                         blurFactor = blurFactor,
                         onPrimaryClick = { onTrackClick(displayItem.item.id) },
                         onLongClick = { onTrackLongClick(displayItem.item.id) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+
+                is HeroDisplayItem.Continue -> {
+                    val opensPage = displayItem.localItem != null && displayItem.localItem !is Song
+                    HeroMediaCard(
+                        item = displayItem.item,
+                        label = displayItem.label.copy(text = stringResource(R.string.hero_label_continue)),
+                        actionLabel = if (opensPage) stringResource(R.string.hero_action_view) else null,
+                        trailingIconRes = if (opensPage) R.drawable.arrow_forward else null,
+                        pageOffset = { pagerState.offsetOf(page) },
+                        wipeCurve = wipeCurveProvider,
+                        isThisPlaying = !opensPage && playingNow && isLocalItemPlaying(displayItem.localItem, displayItem.item.id, currentMetadata),
+                        edgeBlur = edgeBlur,
+                        blurFactor = blurFactor,
+                        onPrimaryClick = {
+                            displayItem.localItem?.let(onLocalItemClick) ?: onTrackClick(displayItem.item.id)
+                        },
+                        onLongClick = {
+                            displayItem.localItem?.let(onLocalItemLongClick) ?: onTrackLongClick(displayItem.item.id)
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+
+                is HeroDisplayItem.OnRepeat -> {
+                    val opensPage = displayItem.localItem != null && displayItem.localItem !is Song
+                    HeroMediaCard(
+                        item = displayItem.item,
+                        label = displayItem.label.copy(text = stringResource(R.string.hero_label_on_repeat)),
+                        actionLabel = if (opensPage) stringResource(R.string.hero_action_view) else null,
+                        trailingIconRes = if (opensPage) R.drawable.arrow_forward else null,
+                        pageOffset = { pagerState.offsetOf(page) },
+                        wipeCurve = wipeCurveProvider,
+                        isThisPlaying = !opensPage && playingNow && isLocalItemPlaying(displayItem.localItem, displayItem.item.id, currentMetadata),
+                        edgeBlur = edgeBlur,
+                        blurFactor = blurFactor,
+                        onPrimaryClick = {
+                            displayItem.localItem?.let(onLocalItemClick) ?: onTrackClick(displayItem.item.id)
+                        },
+                        onLongClick = {
+                            displayItem.localItem?.let(onLocalItemLongClick) ?: onTrackLongClick(displayItem.item.id)
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+
+                is HeroDisplayItem.BackInRotation -> {
+                    HeroMediaCard(
+                        item = displayItem.item,
+                        label = displayItem.label.copy(text = stringResource(R.string.hero_label_back_in_rotation)),
+                        pageOffset = { pagerState.offsetOf(page) },
+                        wipeCurve = wipeCurveProvider,
+                        isThisPlaying = playingNow && currentMetadata?.id == displayItem.item.id,
+                        edgeBlur = edgeBlur,
+                        blurFactor = blurFactor,
+                        onPrimaryClick = {
+                            displayItem.song?.let(onLocalItemClick) ?: onTrackClick(displayItem.item.id)
+                        },
+                        onLongClick = {
+                            displayItem.song?.let(onLocalItemLongClick) ?: onTrackLongClick(displayItem.item.id)
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+
+                is HeroDisplayItem.Discover -> {
+                    HeroMediaCard(
+                        item = displayItem.item,
+                        label = displayItem.label.copy(text = stringResource(R.string.hero_label_discover)),
+                        pageOffset = { pagerState.offsetOf(page) },
+                        wipeCurve = wipeCurveProvider,
+                        isThisPlaying = playingNow && currentMetadata?.id == displayItem.item.id,
+                        edgeBlur = edgeBlur,
+                        blurFactor = blurFactor,
+                        onPrimaryClick = {
+                            displayItem.song?.let(onLocalItemClick) ?: onTrackClick(displayItem.item.id)
+                        },
+                        onLongClick = {
+                            displayItem.song?.let(onLocalItemLongClick) ?: onTrackLongClick(displayItem.item.id)
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+
+                is HeroDisplayItem.BecauseYouListenToArtist -> {
+                    val opensPage = displayItem.ytItem != null && displayItem.ytItem !is SongItem
+                    HeroMediaCard(
+                        item = displayItem.item,
+                        label = displayItem.label.copy(
+                            text = stringResource(R.string.hero_label_because_artist, displayItem.label.text),
+                        ),
+                        actionLabel = if (opensPage) stringResource(R.string.hero_action_view) else null,
+                        trailingIconRes = if (opensPage) R.drawable.arrow_forward else null,
+                        pageOffset = { pagerState.offsetOf(page) },
+                        wipeCurve = wipeCurveProvider,
+                        isThisPlaying = playingNow && displayItem.ytItem is SongItem && currentMetadata?.id == displayItem.item.id,
+                        edgeBlur = edgeBlur,
+                        blurFactor = blurFactor,
+                        onPrimaryClick = {
+                            displayItem.ytItem?.let(onYtItemClick) ?: onTrackClick(displayItem.item.id)
+                        },
+                        onLongClick = {
+                            displayItem.ytItem?.let(onYtItemLongClick) ?: onTrackLongClick(displayItem.item.id)
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+
+                is HeroDisplayItem.BecauseYouPlayedAlbum -> {
+                    val opensPage = displayItem.ytItem != null && displayItem.ytItem !is SongItem
+                    HeroMediaCard(
+                        item = displayItem.item,
+                        label = displayItem.label.copy(
+                            text = stringResource(R.string.hero_label_because_album, displayItem.label.text),
+                        ),
+                        actionLabel = if (opensPage) stringResource(R.string.hero_action_view) else null,
+                        trailingIconRes = if (opensPage) R.drawable.arrow_forward else null,
+                        pageOffset = { pagerState.offsetOf(page) },
+                        wipeCurve = wipeCurveProvider,
+                        isThisPlaying = playingNow && displayItem.ytItem is SongItem && currentMetadata?.id == displayItem.item.id,
+                        edgeBlur = edgeBlur,
+                        blurFactor = blurFactor,
+                        onPrimaryClick = {
+                            displayItem.ytItem?.let(onYtItemClick) ?: onTrackClick(displayItem.item.id)
+                        },
+                        onLongClick = {
+                            displayItem.ytItem?.let(onYtItemLongClick) ?: onTrackLongClick(displayItem.item.id)
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+
+                is HeroDisplayItem.FromYourPlaylists -> {
+                    val opensPage = displayItem.playlist.playEndpoint == null
+                    HeroMediaCard(
+                        item = displayItem.item,
+                        label = displayItem.label.copy(text = stringResource(R.string.hero_label_from_playlists)),
+                        actionLabel = if (opensPage) stringResource(R.string.hero_action_view) else null,
+                        trailingIconRes = if (opensPage) R.drawable.arrow_forward else null,
+                        pageOffset = { pagerState.offsetOf(page) },
+                        wipeCurve = wipeCurveProvider,
+                        isThisPlaying = false,
+                        edgeBlur = edgeBlur,
+                        blurFactor = blurFactor,
+                        onPrimaryClick = { onPlaylistClick(displayItem.playlist) },
+                        onLongClick = { onPlaylistLongClick(displayItem.playlist) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+
+                is HeroDisplayItem.YearlyRewrap -> {
+                    HeroMediaCard(
+                        item = HeroItem(
+                            id = displayItem.key,
+                            title = stringResource(R.string.rc_home_entry_title, displayItem.year),
+                            artist = stringResource(R.string.rc_home_entry_subtitle, formatHeroRecapDuration(displayItem.totalMs)),
+                            thumbnailUrl = displayItem.thumbnailUrl,
+                        ),
+                        label = displayItem.label.copy(text = stringResource(R.string.hero_label_yearly_rewrap)),
+                        actionLabel = stringResource(R.string.hero_action_view),
+                        trailingIconRes = R.drawable.arrow_forward,
+                        pageOffset = { pagerState.offsetOf(page) },
+                        wipeCurve = wipeCurveProvider,
+                        isThisPlaying = false,
+                        edgeBlur = edgeBlur,
+                        blurFactor = blurFactor,
+                        onPrimaryClick = { onOpenRecap(displayItem.year) },
+                        onLongClick = { onOpenRecap(displayItem.year) },
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -199,7 +374,41 @@ internal fun HeroCarousel(
     }
 }
 
+private fun isLocalItemPlaying(
+    localItem: LocalItem?,
+    fallbackId: String,
+    currentMetadata: MediaMetadata?,
+): Boolean =
+    when (localItem) {
+        is Song, null -> currentMetadata?.id == fallbackId
+        is Album -> currentMetadata?.album?.id == localItem.id
+        else -> false
+    }
 
+private fun HeroDisplayItem.preloadImageUrls(): List<String> =
+    when (this) {
+        is HeroDisplayItem.Track -> listOfNotNull(item.thumbnailUrl)
+        is HeroDisplayItem.Continue -> listOfNotNull(item.thumbnailUrl, label.seedCoverUrl)
+        is HeroDisplayItem.OnRepeat -> listOfNotNull(item.thumbnailUrl, label.seedCoverUrl)
+        is HeroDisplayItem.BackInRotation -> listOfNotNull(item.thumbnailUrl, label.seedCoverUrl)
+        is HeroDisplayItem.BecauseYouListenToArtist -> listOfNotNull(item.thumbnailUrl, label.seedCoverUrl)
+        is HeroDisplayItem.BecauseYouPlayedAlbum -> listOfNotNull(item.thumbnailUrl, label.seedCoverUrl)
+        is HeroDisplayItem.FromYourPlaylists -> listOfNotNull(item.thumbnailUrl, label.seedCoverUrl)
+        is HeroDisplayItem.Discover -> listOfNotNull(item.thumbnailUrl, label.seedCoverUrl)
+        is HeroDisplayItem.YearlyRewrap -> listOfNotNull(thumbnailUrl, label.seedCoverUrl)
+        is HeroDisplayItem.RollCard -> emptyList()
+    }
+
+private fun formatHeroRecapDuration(totalMs: Long): String {
+    val totalMinutes = (totalMs / 60_000L).coerceAtLeast(1L)
+    val hours = totalMinutes / 60L
+    val minutes = totalMinutes % 60L
+    return when {
+        hours > 0L && minutes > 0L -> "${hours}h ${minutes}m"
+        hours > 0L -> "${hours}h"
+        else -> "${minutes}m"
+    }
+}
 
 private fun PagerState.offsetOf(page: Int): Float =
     (page - currentPage) - currentPageOffsetFraction

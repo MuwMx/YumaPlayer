@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -30,19 +31,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import kotlinx.coroutines.CoroutineScope
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.QuickPicksDisplayMode
+import moe.rukamori.archivetune.db.entities.LocalItem
 import moe.rukamori.archivetune.db.entities.Song
 import moe.rukamori.archivetune.extensions.toMediaItem
+import moe.rukamori.archivetune.innertube.models.PlaylistItem
 import moe.rukamori.archivetune.models.MediaMetadata
+import moe.rukamori.archivetune.models.SimilarRecommendation
 import moe.rukamori.archivetune.playback.PlayerConnection
 import moe.rukamori.archivetune.playback.queues.ListQueue
 import moe.rukamori.archivetune.ui.component.MenuState
+import moe.rukamori.archivetune.ui.screens.recap.RecapHomeEntrySummary
 import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun QuickPicksSection(
+internal fun QuickPicksSection(
     quickPicks: List<Song>,
     mediaMetadata: () -> MediaMetadata?,
     isPlaying: () -> Boolean,
@@ -51,6 +57,14 @@ fun QuickPicksSection(
     playerConnection: PlayerConnection,
     menuState: MenuState,
     modifier: Modifier = Modifier,
+    heroCarouselRichCards: Boolean = true,
+    keepListening: List<LocalItem> = emptyList(),
+    forgottenFavorites: List<Song> = emptyList(),
+    similarRecommendations: List<SimilarRecommendation> = emptyList(),
+    accountPlaylists: List<PlaylistItem> = emptyList(),
+    activeRecapSummary: RecapHomeEntrySummary? = null,
+    onOpenRecap: (Int) -> Unit = {},
+    scope: CoroutineScope = rememberCoroutineScope(),
 ) {
     val distinctQuickPicks = remember(quickPicks) { quickPicks.distinctBy { it.id } }
     val context = LocalContext.current
@@ -107,6 +121,14 @@ fun QuickPicksSection(
                     navController = navController,
                     playerConnection = playerConnection,
                     menuState = menuState,
+                    heroCarouselRichCards = heroCarouselRichCards,
+                    keepListening = keepListening,
+                    forgottenFavorites = forgottenFavorites,
+                    similarRecommendations = similarRecommendations,
+                    accountPlaylists = accountPlaylists,
+                    activeRecapSummary = activeRecapSummary,
+                    onOpenRecap = onOpenRecap,
+                    scope = scope,
                 )
             }
 

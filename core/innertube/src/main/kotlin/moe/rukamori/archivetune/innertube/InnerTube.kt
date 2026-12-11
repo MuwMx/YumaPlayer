@@ -208,21 +208,24 @@ class InnerTube internal constructor(
         enablePersistentPlaylistPanel: Boolean? = null,
         isAudioOnly: Boolean? = null,
         queueContextParams: String? = null,
-    ) = browseDelegate.next(
-        client = client,
-        videoId = videoId,
-        playlistId = playlistId,
-        playlistSetVideoId = playlistSetVideoId,
-        index = index,
-        params = params,
-        continuation = continuation,
-        watchNextType = watchNextType,
-        enablePersistentPlaylistPanel = enablePersistentPlaylistPanel,
-        isAudioOnly = isAudioOnly,
-        queueContextParams = queueContextParams,
-        authState = currentAuthState(),
-        queueLocale = queueLocale,
-    )
+    ): HttpResponse {
+        ensureVisitorData()
+        return browseDelegate.next(
+            client = client,
+            videoId = videoId,
+            playlistId = playlistId,
+            playlistSetVideoId = playlistSetVideoId,
+            index = index,
+            params = params,
+            continuation = continuation,
+            watchNextType = watchNextType,
+            enablePersistentPlaylistPanel = enablePersistentPlaylistPanel,
+            isAudioOnly = isAudioOnly,
+            queueContextParams = queueContextParams,
+            authState = currentAuthState(),
+            queueLocale = queueLocale,
+        )
+    }
 
     suspend fun getSearchSuggestions(client: YouTubeClient, input: String) =
         browseDelegate.getSearchSuggestions(client, input, currentAuthState(), locale)

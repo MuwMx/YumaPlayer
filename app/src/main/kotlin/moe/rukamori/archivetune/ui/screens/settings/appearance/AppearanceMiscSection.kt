@@ -35,6 +35,8 @@ fun AppearanceMiscSection(
     AppearanceMiscSection(
         quickPicksDisplayMode = state.quickPicksDisplayMode,
         onQuickPicksDisplayModeChange = actions.onQuickPicksDisplayModeChange,
+        heroCarouselRichCards = state.heroCarouselRichCards,
+        onHeroCarouselRichCardsChange = actions.onHeroCarouselRichCardsChange,
         defaultOpenTab = state.defaultOpenTab,
         onDefaultOpenTabChange = actions.onDefaultOpenTabChange,
         defaultChip = state.defaultChip,
@@ -59,6 +61,8 @@ fun AppearanceMiscSection(
 fun AppearanceMiscSection(
     quickPicksDisplayMode: QuickPicksDisplayMode,
     onQuickPicksDisplayModeChange: (QuickPicksDisplayMode) -> Unit,
+    heroCarouselRichCards: Boolean = true,
+    onHeroCarouselRichCardsChange: (Boolean) -> Unit = {},
     defaultOpenTab: NavigationTab,
     onDefaultOpenTabChange: (NavigationTab) -> Unit,
     defaultChip: LibraryFilter,
@@ -94,6 +98,17 @@ fun AppearanceMiscSection(
                         QuickPicksDisplayMode.LIST -> stringResource(R.string.quick_picks_display_mode_list)
                     }
                 },
+            )
+        }
+
+        item {
+            SwitchPreference(
+                title = { Text(stringResource(R.string.hero_carousel_rich_cards)) },
+                description = stringResource(R.string.hero_carousel_rich_cards_desc),
+                icon = { Icon(Icons.Rounded.ViewCarousel, null, modifier = Modifier.size(24.dp)) },
+                checked = heroCarouselRichCards,
+                onCheckedChange = onHeroCarouselRichCardsChange,
+                isEnabled = quickPicksDisplayMode == QuickPicksDisplayMode.HERO,
             )
         }
 

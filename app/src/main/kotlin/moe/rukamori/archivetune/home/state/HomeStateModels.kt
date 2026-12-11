@@ -115,6 +115,7 @@ data class HomeStateInputs(
                 quickPicksDisplayMode = preferences.quickPicksDisplayMode,
                 showCategoryChips = preferences.showCategoryChips,
                 showTonalBackdrop = preferences.showTonalBackdrop,
+                heroCarouselRichCards = preferences.heroCarouselRichCards,
                 isRefreshing = isRefreshing,
                 isLoadingMore = isLoadingMore,
                 communitySection = content.remote.communitySection,

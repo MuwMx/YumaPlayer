@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -190,6 +191,16 @@ internal fun HomeContent(
                                     playerConnection = playerConnection,
                                     menuState = menuState,
                                     modifier = Modifier.animateItem(),
+                                    heroCarouselRichCards = uiState.heroCarouselRichCards,
+                                    keepListening = uiState.keepListening,
+                                    forgottenFavorites = uiState.forgottenFavorites,
+                                    similarRecommendations = uiState.similarRecommendations,
+                                    accountPlaylists = uiState.accountPlaylists,
+                                    activeRecapSummary = activeRecapSummary,
+                                    onOpenRecap = { year ->
+                                        RecapTransitionState.open(year, Rect.Zero, Rect.Zero)
+                                    },
+                                    scope = scope,
                                 )
                             }
                         }

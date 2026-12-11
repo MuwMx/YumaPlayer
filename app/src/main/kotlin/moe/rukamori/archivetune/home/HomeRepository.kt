@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import moe.rukamori.archivetune.constants.DisableBlurKey
+import moe.rukamori.archivetune.constants.HeroCarouselRichCardsKey
 import moe.rukamori.archivetune.constants.QuickPicksDisplayMode
 import moe.rukamori.archivetune.constants.QuickPicksDisplayModeKey
 import moe.rukamori.archivetune.constants.ShowHomeCategoryChipsKey
@@ -41,6 +42,11 @@ class HomeRepository
         val showTonalBackdrop: Flow<Boolean> =
             context.dataStore.data
                 .map { preferences -> preferences[DisableBlurKey] != true }
+                .distinctUntilChanged()
+
+        val heroCarouselRichCards: Flow<Boolean> =
+            context.dataStore.data
+                .map { preferences -> preferences[HeroCarouselRichCardsKey] ?: true }
                 .distinctUntilChanged()
 
         suspend fun loadPlaylistPreview(

@@ -47,6 +47,7 @@ data class HomeUiState(
     val quickPicksDisplayMode: QuickPicksDisplayMode,
     val showCategoryChips: Boolean,
     val showTonalBackdrop: Boolean,
+    val heroCarouselRichCards: Boolean = true,
     val isRefreshing: Boolean,
     val isLoadingMore: Boolean,
     val communitySection: HomePage.Section? = null,

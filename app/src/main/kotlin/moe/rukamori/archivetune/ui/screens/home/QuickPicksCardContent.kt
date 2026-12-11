@@ -8,6 +8,7 @@ package moe.rukamori.archivetune.ui.screens.home
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,19 +20,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PageSize
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.PagerSnapDistance
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.carousel.HorizontalCenteredHeroCarousel
-import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -60,7 +64,7 @@ import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
 import moe.rukamori.archivetune.ui.menu.SongMenu
 import moe.rukamori.archivetune.ui.theme.yumaClickable
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun QuickPicksCardContent(
     distinctQuickPicks: List<Song>,
@@ -74,19 +78,27 @@ internal fun QuickPicksCardContent(
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val heroHeight = HomeLayoutConfig.quickPicksHeroHeight(maxWidth)
-        val heroMaxWidth =
+        val cardWidth =
             (maxWidth - 48.dp)
                 .coerceAtLeast(232.dp)
                 .coerceAtMost(440.dp)
+        val horizontalPadding = ((maxWidth - cardWidth) / 2f).coerceAtLeast(0.dp)
+        val pagerState = rememberPagerState(pageCount = { distinctQuickPicks.size })
         val density = LocalDensity.current
-        val requestWidthPx = with(density) { heroMaxWidth.roundToPx().coerceAtLeast(1) }
+        val requestWidthPx = with(density) { cardWidth.roundToPx().coerceAtLeast(1) }
         val requestHeightPx = with(density) { heroHeight.roundToPx().coerceAtLeast(1) }
 
-        HorizontalCenteredHeroCarousel(
-            state = rememberCarouselState { distinctQuickPicks.size },
-            maxItemWidth = heroMaxWidth,
-            itemSpacing = 10.dp,
-            contentPadding = PaddingValues(horizontal = 16.dp),
+        HorizontalPager(
+            state = pagerState,
+            pageSize = PageSize.Fixed(cardWidth),
+            pageSpacing = 12.dp,
+            contentPadding = PaddingValues(horizontal = horizontalPadding),
+            flingBehavior =
+                PagerDefaults.flingBehavior(
+                    state = pagerState,
+                    pagerSnapDistance = PagerSnapDistance.atMost(1),
+                ),
+            key = { index -> distinctQuickPicks[index].id },
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -109,14 +121,7 @@ internal fun QuickPicksCardContent(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .maskClip(MaterialTheme.shapes.extraLarge)
-                        .maskBorder(
-                            BorderStroke(
-                                1.dp,
-                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f),
-                            ),
-                            MaterialTheme.shapes.extraLarge,
-                        ).focusable()
+                        .focusable()
                         .yumaClickable(
                             pressedScale = 0.96f,
                             onLongClick = {
@@ -142,6 +147,14 @@ internal fun QuickPicksCardContent(
                                     )
                                 }
                             },
+                        )
+                        .clip(MaterialTheme.shapes.extraLarge)
+                        .border(
+                            BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f),
+                            ),
+                            MaterialTheme.shapes.extraLarge,
                         ),
             ) {
                 AsyncImage(

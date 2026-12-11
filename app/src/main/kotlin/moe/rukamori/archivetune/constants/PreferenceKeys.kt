@@ -519,6 +519,7 @@ enum class QuickPicksDisplayMode {
 }
 
 val QuickPicksDisplayModeKey = stringPreferencesKey("quickPicksDisplayMode")
+val HeroCarouselRichCardsKey = booleanPreferencesKey("heroCarouselRichCards")
 
 enum class SongFilter {
     LIBRARY,

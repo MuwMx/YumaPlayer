@@ -204,30 +204,33 @@ internal fun CommunityPlaylistSection(
                     }
                 }
 
-                CommunityPlaylistCard(
-                    card = card,
-                    songs = songs,
-                    isPlaying = mediaContext.isPlaying(),
-                    activeSongId = mediaContext.mediaMetadata()?.id,
-                    isFront = page == pagerState.currentPage,
-                    onOpen = openPlaylist,
-                    onPlay = playPlaylist,
-                    onSecondaryPlay = playSecondary,
-                    isSecondaryRadio = card.radioEndpoint != null,
-                    onMore = showPlaylistMenu,
-                    onPlaySong = onPlaySong,
-                    onSongMenu = onSongMenu,
+                Box(
                     modifier = Modifier.graphicsLayer {
                         val pageOffset = (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
                         val absOffset = abs(pageOffset).coerceIn(0f, 1f)
                         cameraDistance = 14f * density
-                        rotationY = (pageOffset * -22f).coerceIn(-28f, 28f)
+                        rotationY = if (absOffset < 0.01f) 0f else (pageOffset * -22f).coerceIn(-28f, 28f)
                         val scale = lerp(0.88f, 1f, 1f - absOffset)
                         scaleX = scale
                         scaleY = scale
                         alpha = lerp(0.62f, 1f, 1f - absOffset)
                     },
-                )
+                ) {
+                    CommunityPlaylistCard(
+                        card = card,
+                        songs = songs,
+                        isPlaying = mediaContext.isPlaying(),
+                        activeSongId = mediaContext.mediaMetadata()?.id,
+                        isFront = page == pagerState.currentPage,
+                        onOpen = openPlaylist,
+                        onPlay = playPlaylist,
+                        onSecondaryPlay = playSecondary,
+                        isSecondaryRadio = card.radioEndpoint != null,
+                        onMore = showPlaylistMenu,
+                        onPlaySong = onPlaySong,
+                        onSongMenu = onSongMenu,
+                    )
+                }
             }
         }
 

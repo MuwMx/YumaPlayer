@@ -2498,4 +2498,16 @@
     <string name="dislike">Dislike</string>
     <string name="remove_dislike">Remove dislike</string>
     <string name="disliked_track">Track disliked</string>
+    <string name="hero_carousel_rich_cards">Rich carousel cards</string>
+    <string name="hero_carousel_rich_cards_desc">Show recommendations, playlists, and yearly recap in the home carousel</string>
+    <string name="hero_label_continue">Continue</string>
+    <string name="hero_label_on_repeat">On repeat</string>
+    <string name="hero_label_back_in_rotation">Back in rotation</string>
+    <string name="hero_label_because_artist">Because you listen to %1$s</string>
+    <string name="hero_label_because_album">Because you played %1$s</string>
+    <string name="hero_label_from_playlists">From your playlists</string>
+    <string name="hero_label_discover">Discover</string>
+    <string name="hero_label_yearly_rewrap">Yearly recap</string>
+    <string name="hero_action_open_recap">Open recap</string>
+    <string name="hero_action_view">View</string>
 </resources>

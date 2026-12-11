@@ -29,6 +29,7 @@ import moe.rukamori.archivetune.constants.DefaultOpenTabKey
 import moe.rukamori.archivetune.constants.DotMatrixAccentsKey
 import moe.rukamori.archivetune.constants.DynamicThemeKey
 import moe.rukamori.archivetune.constants.FontPreferenceKey
+import moe.rukamori.archivetune.constants.HeroCarouselRichCardsKey
 import moe.rukamori.archivetune.constants.LibraryFilter
 import moe.rukamori.archivetune.constants.MarqueeEnabledKey
 import moe.rukamori.archivetune.constants.PureBlackKey
@@ -127,6 +128,11 @@ fun AppearanceSettings(navController: NavController) {
             QuickPicksDisplayModeKey,
             defaultValue = QuickPicksDisplayMode.HERO,
         )
+    val (heroCarouselRichCards, onHeroCarouselRichCardsChange) =
+        rememberPreference(
+            HeroCarouselRichCardsKey,
+            defaultValue = true,
+        )
     val (marqueeEnabled, onMarqueeEnabledChange) =
         rememberPreference(
             MarqueeEnabledKey,
@@ -199,6 +205,7 @@ fun AppearanceSettings(navController: NavController) {
             dotMatrixAccents = dotMatrixAccents,
             sliderStyle = sliderStyle,
             quickPicksDisplayMode = quickPicksDisplayMode,
+            heroCarouselRichCards = heroCarouselRichCards,
             defaultOpenTab = defaultOpenTab,
             defaultChip = defaultChip,
             showHomeCategoryChips = showHomeCategoryChips,
@@ -228,6 +235,7 @@ fun AppearanceSettings(navController: NavController) {
                 onDotMatrixAccentsChange = onDotMatrixAccentsChange,
                 onSliderStyleChange = onSliderStyleChange,
                 onQuickPicksDisplayModeChange = onQuickPicksDisplayModeChange,
+                onHeroCarouselRichCardsChange = onHeroCarouselRichCardsChange,
                 onDefaultOpenTabChange = onDefaultOpenTabChange,
                 onDefaultChipChange = onDefaultChipChange,
                 onShowHomeCategoryChipsChange = onShowHomeCategoryChipsChange,

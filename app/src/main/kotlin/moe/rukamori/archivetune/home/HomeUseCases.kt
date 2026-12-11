@@ -46,11 +46,13 @@ class ObserveHomePresentationPreferencesUseCase
                 repository.showCategoryChips,
                 repository.quickPicksDisplayMode,
                 repository.showTonalBackdrop,
-            ) { showCategoryChips, quickPicksDisplayMode, showTonalBackdrop ->
+                repository.heroCarouselRichCards,
+            ) { showCategoryChips, quickPicksDisplayMode, showTonalBackdrop, heroCarouselRichCards ->
                 HomePresentationPreferences(
                     showCategoryChips = showCategoryChips,
                     quickPicksDisplayMode = quickPicksDisplayMode,
                     showTonalBackdrop = showTonalBackdrop,
+                    heroCarouselRichCards = heroCarouselRichCards,
                 )
             }
     }
@@ -240,4 +242,5 @@ data class HomePresentationPreferences(
     val showCategoryChips: Boolean,
     val quickPicksDisplayMode: QuickPicksDisplayMode,
     val showTonalBackdrop: Boolean,
+    val heroCarouselRichCards: Boolean = true,
 )

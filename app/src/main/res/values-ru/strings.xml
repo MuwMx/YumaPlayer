@@ -1960,4 +1960,16 @@
     <string name="dislike">Не нравится</string>
     <string name="remove_dislike">Убрать дизлайк</string>
     <string name="disliked_track">Трек добавлен в дизлайки</string>
+    <string name="hero_carousel_rich_cards">Расширенные карточки карусели</string>
+    <string name="hero_carousel_rich_cards_desc">Показывать рекомендации, плейлисты и итоги года в главной карусели</string>
+    <string name="hero_label_continue">Продолжить</string>
+    <string name="hero_label_on_repeat">На повторе</string>
+    <string name="hero_label_back_in_rotation">Снова в ротации</string>
+    <string name="hero_label_because_artist">Потому что вы слушаете %1$s</string>
+    <string name="hero_label_because_album">Потому что вы слушали %1$s</string>
+    <string name="hero_label_from_playlists">Из ваших плейлистов</string>
+    <string name="hero_label_discover">Открытия</string>
+    <string name="hero_label_yearly_rewrap">Итоги года</string>
+    <string name="hero_action_open_recap">Открыть итоги</string>
+    <string name="hero_action_view">Открыть</string>
 </resources>

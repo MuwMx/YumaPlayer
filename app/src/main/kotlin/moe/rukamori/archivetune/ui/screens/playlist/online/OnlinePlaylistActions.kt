@@ -19,12 +19,14 @@ import moe.rukamori.archivetune.db.MusicDatabase
 import moe.rukamori.archivetune.db.entities.Playlist
 import moe.rukamori.archivetune.db.entities.PlaylistEntity
 import moe.rukamori.archivetune.db.entities.PlaylistSongMap
+import moe.rukamori.archivetune.extensions.toMediaItem
 import moe.rukamori.archivetune.extensions.togglePlayPause
 import moe.rukamori.archivetune.innertube.models.PlaylistItem
 import moe.rukamori.archivetune.innertube.models.SongItem
 import moe.rukamori.archivetune.innertube.models.WatchEndpoint
 import moe.rukamori.archivetune.models.toMediaMetadata
 import moe.rukamori.archivetune.playback.PlayerConnection
+import moe.rukamori.archivetune.playback.queues.ListQueue
 import moe.rukamori.archivetune.playback.queues.YouTubeQueue
 import moe.rukamori.archivetune.ui.component.MenuState
 import moe.rukamori.archivetune.ui.haptics.YumaHaptics
@@ -184,20 +186,32 @@ fun rememberOnlinePlaylistActions(
                     if (song.item.second.id == mediaMetadataId) {
                         playerConnection.player.togglePlayPause()
                     } else {
-                        val currentPlaylist = playlist ?: return@OnlinePlaylistActions
-                        playerConnection.playQueue(
-                            YouTubeQueue.playlist(
-                                endpoint =
-                                    song.item.second
-                                        .toPlaylistPlaybackEndpoint(
-                                            playlistId = currentPlaylist.id,
-                                            playlistPlayParams =
-                                                currentPlaylist.playEndpoint
-                                                    ?.params,
-                                        ),
-                                preloadItem = song.item.second.toMediaMetadata(),
-                            ),
-                        )
+                        val clickedSong = song.item.second
+                        val index = songs.indexOfFirst { it.id == clickedSong.id }
+                        if (songs.isNotEmpty() && index >= 0) {
+                            playerConnection.playQueue(
+                                ListQueue(
+                                    title = playlist?.title,
+                                    items = songs.map { it.toMediaItem() },
+                                    startIndex = index,
+                                ),
+                            )
+                        } else {
+                            val currentPlaylist = playlist ?: return@OnlinePlaylistActions
+                            playerConnection.playQueue(
+                                YouTubeQueue.playlist(
+                                    endpoint =
+                                        clickedSong
+                                            .toPlaylistPlaybackEndpoint(
+                                                playlistId = currentPlaylist.id,
+                                                playlistPlayParams =
+                                                    currentPlaylist.playEndpoint
+                                                        ?.params,
+                                            ),
+                                    preloadItem = clickedSong.toMediaMetadata(),
+                                ),
+                            )
+                        }
                     }
                 } else {
                     song.isSelected = !song.isSelected
