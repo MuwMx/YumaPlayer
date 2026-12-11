@@ -348,7 +348,7 @@ internal fun CoverMorphLayer(
                     }
                     val p = morphState.expansionFraction().coerceIn(0f, 1f)
                     val immersive = morphState.isImmersive()
-                    alpha = if (hasMountedCanvas) {
+                    alpha = if (hasMountedCanvas && immersive) {
                         val canvasFade = ((p - 0.65f) / 0.35f).coerceIn(0f, 1f)
                         1f - canvasFade
                     } else {

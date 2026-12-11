@@ -134,17 +134,7 @@ internal fun FullPlayerCoverSlot(
                     scaleX = kinematics.scale
                     scaleY = kinematics.scale
                     translationY = kinematics.translationY
-                    alpha = if (hideForMorph) {
-                        if (isSharedCanvasMounted) {
-                            val p = coverMorphState.expansionFraction().coerceIn(0f, 1f)
-                            val canvasFade = ((p - 0.65f) / 0.35f).coerceIn(0f, 1f)
-                            kinematics.alpha * canvasFade
-                        } else {
-                            0f
-                        }
-                    } else {
-                        kinematics.alpha
-                    }
+                    alpha = if (hideForMorph) 0f else kinematics.alpha
                 }
         ) {
             Box(
