@@ -55,7 +55,7 @@ fun YumaPopupMenu(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     glassState: GlassState? = null,
-    blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
+    @Suppress("UNUSED_PARAMETER") blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
     blurNavBar: Boolean = true,
     pureBlack: Boolean = false,
     paneTitle: String? = null,
@@ -152,7 +152,7 @@ fun YumaPopupMenu(
             if (isGlassActive) {
                 GlassPillBackground(
                     state = glassState,
-                    blurRadius = { blurRadius },
+                    blurRadius = { SettingsDimensions.BlurRadiusDefault },
                     tint = surfaceColor.copy(alpha = fixedTintAlpha),
                     foundationColor = surfaceColor,
                     shape = shape,
