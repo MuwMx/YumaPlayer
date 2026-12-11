@@ -196,6 +196,7 @@ internal fun HomeContent(
                     }
 
                     if (isHeroPresent && activeRecapSummary != null) {
+                        sectionSpacer("recap_entry")
                         item(
                             key = "home_recap_entry",
                             contentType = "recap_entry",

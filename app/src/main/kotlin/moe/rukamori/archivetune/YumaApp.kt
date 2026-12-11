@@ -104,7 +104,7 @@ fun YumaApp(
 
     var playerExpansionFractionProvider by remember { mutableStateOf<() -> Float>({ 0f }) }
     val isHomeScreenVisible by remember {
-        derivedStateOf { playerExpansionFractionProvider() < 0.7f }
+        derivedStateOf { playerExpansionFractionProvider() < 0.99f }
     }
 
     val updateChannel by rememberEnumPreference(UpdateChannelKey, defaultValue = defaultUpdateChannel)
@@ -259,7 +259,7 @@ fun YumaApp(
 
         Box(modifier = Modifier.fillMaxSize()) {
             if (ambientCanvasPreset != YumaCanvasPreset.None) {
-                val isObscured = LocalAppContentObscured.current.value || playerExpansionFractionProvider() >= 0.98f
+                val isObscured = LocalAppContentObscured.current.value || playerExpansionFractionProvider() >= 0.99f
                 YumaAmbientCanvas(
                     preset = ambientCanvasPreset,
                     isPlaying = isPlaying,
