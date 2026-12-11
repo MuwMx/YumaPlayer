@@ -287,7 +287,7 @@ internal fun HeroCarousel(
                     HeroMediaCard(
                         item = displayItem.item,
                         label = displayItem.label.copy(
-                            text = stringResource(R.string.hero_label_because_artist, displayItem.label.text),
+                            prefix = stringResource(R.string.hero_label_because_artist, "").trim(),
                         ),
                         actionLabel = if (opensPage) stringResource(R.string.hero_action_view) else null,
                         trailingIconRes = if (opensPage) R.drawable.arrow_forward else null,
@@ -311,7 +311,7 @@ internal fun HeroCarousel(
                     HeroMediaCard(
                         item = displayItem.item,
                         label = displayItem.label.copy(
-                            text = stringResource(R.string.hero_label_because_album, displayItem.label.text),
+                            prefix = stringResource(R.string.hero_label_because_album, "").trim(),
                         ),
                         actionLabel = if (opensPage) stringResource(R.string.hero_action_view) else null,
                         trailingIconRes = if (opensPage) R.drawable.arrow_forward else null,

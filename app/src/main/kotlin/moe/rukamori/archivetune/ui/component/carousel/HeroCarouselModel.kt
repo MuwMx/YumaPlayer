@@ -39,6 +39,7 @@ data class HeroItem(
 @Immutable
 data class HeroCardLabel(
     val text: String,
+    val prefix: String? = null,
     val seedCoverUrl: String? = null,
     val isRoundSeed: Boolean = false,
 )

@@ -10,7 +10,6 @@ import android.graphics.Shader
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -164,29 +162,44 @@ internal fun HeroMediaCard(
                 } else {
                     label?.text ?: stringResource(R.string.quick_picks)
                 }
+                val labelPrefix = if (!isThisPlaying) label?.prefix else null
                 val seedCoverUrl = if (!isThisPlaying) label?.seedCoverUrl else null
                 val isRoundSeed = label?.isRoundSeed == true
 
-                if (!seedCoverUrl.isNullOrBlank()) {
+                if (!seedCoverUrl.isNullOrBlank() || !labelPrefix.isNullOrBlank()) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        AsyncImage(
-                            model = seedCoverUrl,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(18.dp)
-                                .clip(if (isRoundSeed) CircleShape else RoundedCornerShape(4.dp)),
-                        )
+                        if (!labelPrefix.isNullOrBlank()) {
+                            Text(
+                                text = labelPrefix,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Normal,
+                                color = Color.White.copy(alpha = 0.78f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                        }
+                        if (!seedCoverUrl.isNullOrBlank()) {
+                            AsyncImage(
+                                model = seedCoverUrl,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(18.dp)
+                                    .clip(if (isRoundSeed) CircleShape else RoundedCornerShape(4.dp)),
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                        }
                         Text(
                             text = labelText,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Medium,
-                            color = HeroCarouselTokens.ArtOverlayTextSecondary,
+                            color = if (!labelPrefix.isNullOrBlank()) Color.White else HeroCarouselTokens.ArtOverlayTextSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                     }
                 } else {
@@ -207,7 +220,7 @@ internal fun HeroMediaCard(
                     color = HeroCarouselTokens.ArtOverlayTextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 2.dp, bottom = 2.dp),
+                    modifier = Modifier.padding(top = 1.dp, bottom = 1.dp),
                 )
 
                 if (item.artist.isNotBlank()) {
@@ -217,10 +230,10 @@ internal fun HeroMediaCard(
                         color = HeroCarouselTokens.ArtOverlayTextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(bottom = 12.dp),
+                        modifier = Modifier.padding(bottom = 8.dp),
                     )
                 } else {
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                 }
 
                 val resolvedLeadingIcon = actionIconRes ?: if (trailingIconRes == null) {
@@ -235,20 +248,20 @@ internal fun HeroMediaCard(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
-                        .heightIn(min = HeroCarouselTokens.MinTouchTarget)
+                        .height(36.dp)
                         .clip(CircleShape)
                         .background(HeroCarouselTokens.ArtOverlayButtonSurface)
                         .combinedClickable(onClick = onPrimaryClick, onLongClick = onLongClick)
-                        .padding(horizontal = 18.dp, vertical = 10.dp)
+                        .padding(horizontal = 16.dp)
                 ) {
                     if (resolvedLeadingIcon != null) {
                         Icon(
                             painter = painterResource(resolvedLeadingIcon),
                             contentDescription = null,
                             tint = HeroCarouselTokens.ArtOverlayButtonContent,
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(16.dp),
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
                     }
                     Text(
                         text = resolvedActionLabel,
@@ -257,12 +270,12 @@ internal fun HeroMediaCard(
                         color = HeroCarouselTokens.ArtOverlayButtonContent,
                     )
                     if (trailingIconRes != null) {
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
                         Icon(
                             painter = painterResource(trailingIconRes),
                             contentDescription = null,
                             tint = HeroCarouselTokens.ArtOverlayButtonContent,
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(16.dp),
                         )
                     }
                 }

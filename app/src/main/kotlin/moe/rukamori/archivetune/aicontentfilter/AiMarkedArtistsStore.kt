@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import moe.rukamori.archivetune.constants.AiMarkedArtistEntriesKey
@@ -31,6 +33,7 @@ class AiMarkedArtistsStore
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         private val json = Json { ignoreUnknownKeys = true }
+        private val persistMutex = Mutex()
 
         private val _markedArtists = MutableStateFlow<List<MarkedAiArtist>>(emptyList())
         val markedArtists: StateFlow<List<MarkedAiArtist>> = _markedArtists.asStateFlow()
@@ -99,9 +102,11 @@ class AiMarkedArtistsStore
             if (cleanKey.isEmpty()) return
             val updated = _markedArtists.value.filterNot { it.key == cleanKey }
             updateInMemory(updated)
-            dataStore.edit { prefs ->
-                val current = decodeEntries(prefs[AiMarkedArtistEntriesKey].orEmpty())
-                prefs[AiMarkedArtistEntriesKey] = encodeEntries(current.filterNot { it.key == cleanKey })
+            persistMutex.withLock {
+                dataStore.edit { prefs ->
+                    val current = decodeEntries(prefs[AiMarkedArtistEntriesKey].orEmpty())
+                    prefs[AiMarkedArtistEntriesKey] = encodeEntries(current.filterNot { it.key == cleanKey })
+                }
             }
         }
 
@@ -114,10 +119,12 @@ class AiMarkedArtistsStore
         }
 
         private suspend fun persistAdd(entry: MarkedAiArtist) {
-            dataStore.edit { prefs ->
-                val current = decodeEntries(prefs[AiMarkedArtistEntriesKey].orEmpty())
-                val filtered = current.filterNot { it.key == entry.key }
-                prefs[AiMarkedArtistEntriesKey] = encodeEntries(filtered + entry)
+            persistMutex.withLock {
+                dataStore.edit { prefs ->
+                    val current = decodeEntries(prefs[AiMarkedArtistEntriesKey].orEmpty())
+                    val filtered = current.filterNot { it.key == entry.key }
+                    prefs[AiMarkedArtistEntriesKey] = encodeEntries(filtered + entry)
+                }
             }
         }
 
@@ -125,9 +132,11 @@ class AiMarkedArtistsStore
             artistId: String?,
             artistName: String,
         ) {
-            dataStore.edit { prefs ->
-                val current = decodeEntries(prefs[AiMarkedArtistEntriesKey].orEmpty())
-                prefs[AiMarkedArtistEntriesKey] = encodeEntries(filterOutArtist(current, artistId, artistName))
+            persistMutex.withLock {
+                dataStore.edit { prefs ->
+                    val current = decodeEntries(prefs[AiMarkedArtistEntriesKey].orEmpty())
+                    prefs[AiMarkedArtistEntriesKey] = encodeEntries(filterOutArtist(current, artistId, artistName))
+                }
             }
         }
 

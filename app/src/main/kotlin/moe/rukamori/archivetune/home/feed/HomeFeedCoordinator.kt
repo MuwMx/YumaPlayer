@@ -10,6 +10,7 @@ import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -161,6 +162,10 @@ class HomeFeedCoordinator
             chipLoadJob?.cancel()
             if (chip == null || chip == selectedChip.value && previousHomePage.value != null) {
                 Timber.tag("HomeDebug").d("toggleChip deselected, restoring previous homePage")
+                feedDataGeneration.incrementAndGet()
+                paginationJob?.cancel()
+                paginationJob = null
+                _isLoadingMore.value = false
                 _homePage.value = previousHomePage.value
                 updateCommunitySection(previousCommunitySection.value)
                 previousHomePage.value = null
@@ -177,6 +182,9 @@ class HomeFeedCoordinator
 
             val scope = boundScope ?: return
             val chipGeneration = feedDataGeneration.incrementAndGet()
+            paginationJob?.cancel()
+            paginationJob = null
+            _isLoadingMore.value = false
             chipLoadJob =
                 scope.launch(Dispatchers.IO) {
                     loadHome(chipParams = chip.endpoint?.params)
@@ -227,8 +235,9 @@ class HomeFeedCoordinator
 
             val paginationGeneration = feedDataGeneration.get()
             paginationJob?.cancel()
-            paginationJob =
-                scope.launch(Dispatchers.IO) {
+            lateinit var currentJob: Job
+            currentJob =
+                scope.launch(Dispatchers.IO, start = CoroutineStart.LAZY) {
                     try {
                         val nextSections = loadMore(continuation).getOrNull() ?: return@launch
                         if (paginationGeneration != feedDataGeneration.get()) return@launch
@@ -252,11 +261,13 @@ class HomeFeedCoordinator
                     } catch (e: Exception) {
                         Timber.tag("HomeDebug").w(e, "loadMoreItems failed")
                     } finally {
-                        if (paginationGeneration == feedDataGeneration.get()) {
+                        if (paginationJob === currentJob && paginationGeneration == feedDataGeneration.get()) {
                             _isLoadingMore.value = false
                         }
                     }
                 }
+            paginationJob = currentJob
+            currentJob.start()
         }
 
         suspend fun loadHome(chipParams: String? = null): Result<HomePage> =

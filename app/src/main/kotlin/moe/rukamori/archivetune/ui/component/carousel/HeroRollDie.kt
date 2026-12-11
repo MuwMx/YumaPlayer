@@ -50,11 +50,11 @@ internal fun HeroRollDie(
 
     Canvas(
         modifier = modifier
-            .size(20.dp)
+            .size(16.dp)
             .graphicsLayer { rotationZ = rotation.value }
     ) {
-        drawRoundRect(color = Color.White, cornerRadius = CornerRadius(4.5.dp.toPx()))
-        val pip = 2.dp.toPx()
+        drawRoundRect(color = Color.White, cornerRadius = CornerRadius(size.width * 0.225f))
+        val pip = size.width * 0.10f
         val near = size.width * 0.28f
         val far = size.width * 0.72f
         val mid = size.width / 2f

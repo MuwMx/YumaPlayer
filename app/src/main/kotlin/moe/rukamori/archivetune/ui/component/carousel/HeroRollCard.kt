@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -189,7 +189,7 @@ internal fun HeroRollCard(
             ) {
                 Text(
                     text = when {
-                        result == null || rolling -> stringResource(R.string.quick_picks_hero_roll_title)
+                        result == null || rolling -> stringResource(R.string.quick_picks)
                         isResultPlaying -> stringResource(R.string.now_playing)
                         else -> stringResource(R.string.quick_picks_hero_roll_result)
                     },
@@ -209,21 +209,21 @@ internal fun HeroRollCard(
                     color = HeroCarouselTokens.ArtOverlayTextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 2.dp, bottom = 2.dp),
+                    modifier = Modifier.padding(top = 1.dp, bottom = 1.dp),
                 )
 
-                Text(
-                    text = if (result != null && !rolling) {
-                        result.artist
-                    } else {
-                        stringResource(R.string.quick_picks)
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = HeroCarouselTokens.ArtOverlayTextSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(bottom = 12.dp),
-                )
+                if (result != null && !rolling && result.artist.isNotBlank()) {
+                    Text(
+                        text = result.artist,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = HeroCarouselTokens.ArtOverlayTextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                } else {
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -231,7 +231,7 @@ internal fun HeroRollCard(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .heightIn(min = HeroCarouselTokens.MinTouchTarget)
+                            .height(36.dp)
                             .clip(CircleShape)
                             .background(HeroCarouselTokens.ArtOverlayButtonSurface)
                             .clickable(
@@ -244,19 +244,19 @@ internal fun HeroRollCard(
                                     }
                                 }
                             )
-                            .padding(horizontal = 18.dp, vertical = 10.dp)
+                            .padding(horizontal = 16.dp)
                     ) {
                         if (rolling || result == null || isResultPlaying) {
                             HeroRollDie(spinning = rolling && !animationsDisabled, animationsDisabled = animationsDisabled)
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
                         } else {
                             Icon(
                                 painter = painterResource(R.drawable.play),
                                 contentDescription = null,
                                 tint = HeroCarouselTokens.ArtOverlayButtonContent,
-                                modifier = Modifier.size(20.dp),
+                                modifier = Modifier.size(16.dp),
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
                         }
 
                         Text(
@@ -277,14 +277,14 @@ internal fun HeroRollCard(
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
-                                .heightIn(min = HeroCarouselTokens.MinTouchTarget)
+                                .height(36.dp)
                                 .clip(CircleShape)
                                 .background(HeroCarouselTokens.ArtOverlayButtonSecondarySurface)
                                 .clickable(onClick = onRoll)
-                                .padding(horizontal = 16.dp, vertical = 10.dp)
+                                .padding(horizontal = 16.dp)
                         ) {
                             HeroRollDie(spinning = false, animationsDisabled = animationsDisabled)
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = stringResource(R.string.quick_picks_hero_roll_again),
                                 style = MaterialTheme.typography.labelLarge,
