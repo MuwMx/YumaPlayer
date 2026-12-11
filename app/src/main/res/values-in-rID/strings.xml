@@ -311,7 +311,7 @@
     <string name="content">Konten</string>
     <string name="action_logout">Keluar</string>
     <string name="action_login">Masuk</string>
-    <string name="login">Masuk</string>
+    <string name="login">Login</string>
     <string name="not_logged_in">Belum masuk</string>
     <string name="playback_confirmation_required">Konfirmasi pemutaran diperlukan</string>
     <string name="playback_requires_youtube_music_confirmation">Konfirmasikan pemutaran di YouTube Music, lalu kembali ke Yuma.</string>
@@ -1044,7 +1044,7 @@
     <string name="onboarding_customization_subtitle">Pilih tema, latar belakang, dan sumber musik utama Anda.</string>
     <string name="unsaved_account_dialog_title">Akun belum disimpan</string>
     <string name="unsaved_account_dialog_text">Akun Anda saat ini belum disimpan. Apakah Anda ingin menyimpannya sebelum menambahkan akun lain?</string>
-    <string name="unsaved_account_dialog_cancel">Batalkan masuk</string>
+    <string name="unsaved_account_dialog_cancel">Batalkan login</string>
     <string name="unsaved_account_dialog_no_thanks">Tidak, terima kasih</string>
     <string name="unsaved_account_dialog_save_yes">Ya, simpan akun saat ini</string>
     <string name="pin_to_speed_dial_title">Sematkan ke pintasan cepat</string>
@@ -1173,7 +1173,7 @@
     <string name="home_background_tonal">Kilau tonal</string>
     <string name="playback_error_cause">Penyebab</string>
     <string name="spotify_discover">Temukan</string>
-    <string name="spotify_login_via_token">Masuk menggunakan token</string>
+    <string name="spotify_login_via_token">Login melalui token</string>
     <string name="spotify_sp_dc">sp_dc</string>
     <string name="spotify_sync_likes_desc">Sinkronkan lagu yang disukai ke koleksi Spotify Anda</string>
     <string name="hide_ytm_liked_songs">Sembunyikan lagu yang disukai dari YouTube Music</string>
@@ -1202,7 +1202,7 @@
     <string name="lastfm_login_authentication_error">Autentikasi gagal. Coba lagi.</string>
     <string name="lastfm_login_api_key_suspended">Kunci API ditangguhkan.</string>
     <string name="lastfm_login_network_error">Kesalahan jaringan. Periksa koneksi Anda.</string>
-    <string name="lastfm_login_failed">Gagal masuk. Coba lagi.</string>
+    <string name="lastfm_login_failed">Gagal login. Coba lagi.</string>
     <string name="sponsor_block_group">SponsorBlock</string>
     <string name="sponsor_block_use">Gunakan SponsorBlock</string>
     <string name="sponsor_block_categories">Kategori</string>
@@ -1614,7 +1614,7 @@
     <string name="quick_picks_hero_roll_again">Acak lagi</string>
     <string name="quick_picks_hero_roll_result">Pilihan Anda</string>
     <string name="discord">Discord</string>
-    <string name="advanced_login">Masuk dengan token</string>
+    <string name="advanced_login">Login dengan token</string>
     <string name="token_hidden">Ketuk untuk menampilkan token</string>
     <string name="token_shown">Ketuk lagi untuk menyalin atau mengedit</string>
     <string name="token_adv_login_description">Ini adalah metode login LANJUTAN. Sebagai alternatif portal web, Anda dapat langsung memasukkan atau memperbarui token login di sini. Misalnya, ini dapat mempercepat proses login di beberapa perangkat. Perlu diketahui bahwa format token tidak valid yang gagal diurai oleh aplikasi tidak akan diterima</string>
@@ -1942,7 +1942,7 @@
     <string name="import_preparing">Menyiapkan impor…</string>
     <string name="import_progress_status">Mengimpor: %1$d/%2$d\nGagal: %3$d</string>
     <string name="media_info_itag">Itag</string>
-    <string name="crash_report_title">Laporan Kerusakan</string>
+    <string name="crash_report_title">Laporan Crash</string>
     <string name="crash_report_stack_trace">Stack trace</string>
     <string name="discord_button_default_listen_youtube_music">Dengarkan di YouTube Music</string>
     <string name="crash_report_app_crashed">Aplikasi mengalami crash</string>
@@ -2285,7 +2285,7 @@
     <string name="audiopass_title_first">DAC &amp;</string>
     <string name="audiopass_title_second">lainnya</string>
     <string name="written_by">Ditulis oleh %1$s</string>
-    <string name="enable_portato_lyrics">Aktifkan lirik Better Portato</string>
+    <string name="enable_portato_lyrics">Aktifkan Better Lyrics Portato</string>
     <string name="lyrics_show_romanization">Romanisasi</string>
     <string name="lyrics_show_translation">Terjemahan</string>
     <string name="lyrics_show_translation_desc">Tampilkan baris terjemahan di bawah lirik.</string>
@@ -2378,7 +2378,7 @@
     <string name="spotify_transfer_needs_look">Perlu diperiksa</string>
     <string name="spotify_transfer_review_title">Periksa lagu</string>
     <string name="spotify_transfer_review_subtitle">Ketuk lagu untuk memilih yang cocok atau melewatinya</string>
-    <string name="spotify_transfer_filter_needs_look">Perlu di periksa (%1$d)</string>
+    <string name="spotify_transfer_filter_needs_look">Perlu diperiksa (%1$d)</string>
     <string name="spotify_transfer_filter_skipped">Dilewati (%1$d)</string>
     <string name="spotify_transfer_search_ytm">Telusuri di YouTube Music</string>
     <string name="spotify_transfer_candidates">Kandidat</string>
@@ -2407,8 +2407,8 @@
     <string name="spotify_login_password_label">Kata sandi</string>
     <string name="spotify_login_send_code">Kirim kode masuk</string>
     <string name="spotify_login_with_password">Masuk dengan kata sandi</string>
-    <string name="spotify_login_use_password">Gunakan kata sandi saja</string>
-    <string name="spotify_login_use_code">Gunakan kode email saja</string>
+    <string name="spotify_login_use_password">Atau gunakan kata sandi</string>
+    <string name="spotify_login_use_code">Atau gunakan kode email</string>
     <string name="spotify_login_connecting">Sedang masuk…</string>
     <string name="spotify_login_code_prompt">Masukkan kode %1$d digit yang dikirim ke email Anda.</string>
     <string name="spotify_login_code_label">Kode verifikasi</string>
