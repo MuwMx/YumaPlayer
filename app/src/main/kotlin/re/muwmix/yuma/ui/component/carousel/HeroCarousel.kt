@@ -79,6 +79,12 @@ internal fun HeroCarousel(
         initialPage = if (isSingleItem) 0 else (Int.MAX_VALUE / 2) - ((Int.MAX_VALUE / 2) % displayItems.size),
         pageCount = { if (isSingleItem) 1 else Int.MAX_VALUE },
     )
+    LaunchedEffect(isSingleItem) {
+        if (!isSingleItem && pagerState.currentPage == 0 && displayItems.isNotEmpty()) {
+            val centeredPage = (Int.MAX_VALUE / 2) - ((Int.MAX_VALUE / 2) % displayItems.size)
+            pagerState.scrollToPage(centeredPage)
+        }
+    }
 
     val context = LocalContext.current
     val (disableBlur) = rememberPreference(DisableBlurKey, false)

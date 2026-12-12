@@ -222,9 +222,46 @@ class HomeFeedCoordinator
         }
 
         fun prefetchCommunitySectionIfNeeded() {
-            if (_communitySection.value != null || _isLoadingMore.value) return
-            val continuation = _homePage.value?.continuation ?: return
-            loadMoreItems(continuation)
+            if (_communitySection.value != null || _selectedChip.value != null) return
+            val initialContinuation = _homePage.value?.continuation ?: return
+
+            val scope = boundScope ?: return
+            if (!_isLoadingMore.compareAndSet(expect = false, update = true)) return
+
+            val paginationGeneration = feedDataGeneration.get()
+            paginationJob?.cancel()
+            lateinit var currentJob: Job
+            currentJob =
+                scope.launch(Dispatchers.IO, start = CoroutineStart.LAZY) {
+                    try {
+                        var nextContinuation: String? = initialContinuation
+                        var remainingPages = MAX_COMMUNITY_PREFETCH_PAGES
+                        while (
+                            nextContinuation != null &&
+                            remainingPages > 0 &&
+                            _communitySection.value == null &&
+                            _selectedChip.value == null
+                        ) {
+                            if (paginationGeneration != feedDataGeneration.get()) return@launch
+                            nextContinuation =
+                                fetchAndAppendContinuation(
+                                    continuation = nextContinuation,
+                                    paginationGeneration = paginationGeneration,
+                                )
+                            remainingPages--
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Timber.tag("HomeDebug").w(e, "prefetchCommunitySectionIfNeeded failed")
+                    } finally {
+                        if (paginationJob === currentJob && paginationGeneration == feedDataGeneration.get()) {
+                            _isLoadingMore.value = false
+                        }
+                    }
+                }
+            paginationJob = currentJob
+            currentJob.start()
         }
 
         fun loadMoreItems(continuation: String?) {
@@ -239,23 +276,10 @@ class HomeFeedCoordinator
             currentJob =
                 scope.launch(Dispatchers.IO, start = CoroutineStart.LAZY) {
                     try {
-                        val nextSections = loadMore(continuation).getOrNull() ?: return@launch
-                        if (paginationGeneration != feedDataGeneration.get()) return@launch
-                        val prepared =
-                            prepareCommunityHomePage(
-                                homePage = nextSections,
-                                allowStructuralFallback = _communitySection.value == null,
-                            )
-                        if (paginationGeneration != feedDataGeneration.get()) return@launch
-                        if (_communitySection.value == null && prepared.communitySection != null) {
-                            updateCommunitySection(prepared.communitySection)
-                        }
-                        _homePage.value =
-                            nextSections.copy(
-                                chips = homePage.value?.chips,
-                                sections = homePage.value?.sections.orEmpty() + prepared.homePage.sections,
-                            )
-                        onItemsUpdatedCallback?.invoke()
+                        fetchAndAppendContinuation(
+                            continuation = continuation,
+                            paginationGeneration = paginationGeneration,
+                        )
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -268,6 +292,34 @@ class HomeFeedCoordinator
                 }
             paginationJob = currentJob
             currentJob.start()
+        }
+
+        private suspend fun fetchAndAppendContinuation(
+            continuation: String,
+            paginationGeneration: Long,
+        ): String? {
+            val nextSections = loadMore(continuation).getOrNull() ?: return null
+            if (paginationGeneration != feedDataGeneration.get()) return null
+            val prepared =
+                prepareCommunityHomePage(
+                    homePage = nextSections,
+                    allowStructuralFallback = _communitySection.value == null,
+                )
+            if (paginationGeneration != feedDataGeneration.get()) return null
+            if (_communitySection.value == null && prepared.communitySection != null) {
+                updateCommunitySection(prepared.communitySection)
+            }
+            _homePage.value =
+                nextSections.copy(
+                    chips = homePage.value?.chips,
+                    sections = homePage.value?.sections.orEmpty() + prepared.homePage.sections,
+                )
+            onItemsUpdatedCallback?.invoke()
+            return nextSections.continuation
+        }
+
+        private companion object {
+            const val MAX_COMMUNITY_PREFETCH_PAGES = 4
         }
 
         suspend fun loadHome(chipParams: String? = null): Result<HomePage> =

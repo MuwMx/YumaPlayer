@@ -387,6 +387,69 @@ class HomeFeedCoordinatorTest {
     }
 
     @Test
+    fun prefetchCommunitySectionIfNeeded_scansMultipleContinuations_untilCommunityFound() = runBlocking {
+        val scope = CoroutineScope(Dispatchers.Default + Job())
+
+        try {
+            val communityUpdated = CompletableDeferred<Unit>()
+            coordinator.bind(scope) {
+                if (coordinator.communitySection.value != null) {
+                    communityUpdated.complete(Unit)
+                }
+            }
+
+            val initialSection = HomePage.Section(
+                title = "Initial Section",
+                label = null,
+                thumbnail = null,
+                endpoint = null,
+                items = emptyList(),
+            )
+            val initialPage = HomePage(chips = null, sections = listOf(initialSection), continuation = "cont_1")
+            every { prepareCommunityUseCase(initialPage, allowStructuralFallback = true) } returns
+                PreparedCommunityHomePage(homePage = initialPage, communitySection = null)
+
+            val middleSection = HomePage.Section(
+                title = "Middle Section",
+                label = null,
+                thumbnail = null,
+                endpoint = null,
+                items = emptyList(),
+            )
+            val page1 = HomePage(chips = null, sections = listOf(middleSection), continuation = "cont_2")
+            coEvery { YouTube.home(continuation = "cont_1") } returns Result.success(page1)
+            every { prepareCommunityUseCase(page1, allowStructuralFallback = true) } returns
+                PreparedCommunityHomePage(homePage = page1, communitySection = null)
+
+            val communitySection = HomePage.Section(
+                title = "From the community",
+                label = null,
+                thumbnail = null,
+                endpoint = null,
+                items = emptyList(),
+            )
+            val page2 = HomePage(chips = null, sections = listOf(communitySection), continuation = "cont_3")
+            coEvery { YouTube.home(continuation = "cont_2") } returns Result.success(page2)
+            every { prepareCommunityUseCase(page2, allowStructuralFallback = true) } returns
+                PreparedCommunityHomePage(
+                    homePage = page2.copy(sections = emptyList()),
+                    communitySection = communitySection,
+                )
+
+            coordinator.applyInitialHome(initialPage)
+            coordinator.prefetchCommunitySectionIfNeeded()
+
+            communityUpdated.await()
+            assertEquals(communitySection, coordinator.communitySection.value)
+            assertEquals("cont_3", coordinator.homePage.value?.continuation)
+            assertEquals(listOf(initialSection, middleSection), coordinator.homePage.value?.sections)
+            assertFalse(coordinator.isLoadingMore.value)
+        } finally {
+            scope.coroutineContext[Job]?.cancelAndJoin()
+        }
+    }
+
+    @Test
     fun prefetchCommunitySectionIfNeeded_failsOpenSilently_onContinuationError() = runBlocking {
         val scope = CoroutineScope(Dispatchers.Default + Job())
 
