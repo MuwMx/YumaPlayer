@@ -43,6 +43,7 @@ import re.muwmix.yuma.together.TogetherSessionState
 import re.muwmix.yuma.utils.get
 import re.muwmix.yuma.playback.queue.buildAppendShuffleOrder
 import re.muwmix.yuma.playback.queue.findNextNonDislikedIndex
+import re.muwmix.yuma.playback.queue.findPreviousNonDislikedIndex
 import re.muwmix.yuma.playback.queue.songsLeftInPlayOrder
 import timber.log.Timber
 
@@ -93,6 +94,7 @@ internal class PlayerTransitionHandler(
 
     private var pagingJob: Job? = null
     private var pagingQueue: Queue? = null
+    private var previousTransitionIndex: Int = C.INDEX_UNSET
 
     fun triggerPagination(isPlaybackEnded: Boolean = false) {
         val targetQueue = queueDelegate.currentQueue
@@ -192,36 +194,56 @@ internal class PlayerTransitionHandler(
         mediaItem: MediaItem?,
         reason: Int,
     ) {
+        val prevIndex = previousTransitionIndex
+        previousTransitionIndex = player.currentMediaItemIndex
+
         val transitionedMediaId = mediaItem?.mediaId
         val isDisliked = transitionedMediaId != null && queueDelegate.isDisliked(transitionedMediaId)
         val isMarkedAi = queueDelegate.isArtistMarkedAsAi(mediaItem)
         if (isDisliked || isMarkedAi) {
-            val nextIndex =
-                findNextNonDislikedIndex(
-                    timeline = player.currentTimeline,
-                    startIndex = player.currentMediaItemIndex,
-                    mediaItemCount = player.mediaItemCount,
-                    repeatMode = player.repeatMode,
-                    shuffleModeEnabled = player.shuffleModeEnabled,
-                    getMediaIdAt = { idx -> runCatching { player.getMediaItemAt(idx).mediaId }.getOrNull() },
-                    isDisliked = queueDelegate::isDisliked,
-                    isSkippedAt = { idx ->
+            val timeline = player.currentTimeline
+            val effectiveRepeatMode =
+                if (player.repeatMode == Player.REPEAT_MODE_ONE) REPEAT_MODE_OFF else player.repeatMode
+            val isBackwardSeek =
+                reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK &&
+                    prevIndex != C.INDEX_UNSET &&
+                    !timeline.isEmpty &&
+                    prevIndex in 0 until timeline.windowCount &&
+                    timeline.getPreviousWindowIndex(
+                        prevIndex,
+                        effectiveRepeatMode,
+                        player.shuffleModeEnabled,
+                    ) == player.currentMediaItemIndex
+            val findTargetIndex =
+                if (isBackwardSeek) ::findPreviousNonDislikedIndex else ::findNextNonDislikedIndex
+            val targetIndex =
+                findTargetIndex(
+                    timeline,
+                    player.currentMediaItemIndex,
+                    player.mediaItemCount,
+                    player.repeatMode,
+                    player.shuffleModeEnabled,
+                    { idx -> runCatching { player.getMediaItemAt(idx).mediaId }.getOrNull() },
+                    queueDelegate::isDisliked,
+                    { idx ->
                         queueDelegate.isArtistMarkedAsAi(runCatching { player.getMediaItemAt(idx) }.getOrNull())
                     },
                 )
-            if (nextIndex != null) {
+            if (targetIndex != null) {
                 Timber.i(
-                    "PlayerTransitionHandler: auto-skipping track songId=%s disliked=%s markedAi=%s targetIndex=%d",
+                    "PlayerTransitionHandler: auto-skipping track songId=%s disliked=%s markedAi=%s backward=%s targetIndex=%d",
                     transitionedMediaId,
                     isDisliked,
                     isMarkedAi,
-                    nextIndex,
+                    isBackwardSeek,
+                    targetIndex,
                 )
-                player.seekToDefaultPosition(nextIndex)
+                player.seekToDefaultPosition(targetIndex)
             } else {
                 Timber.i(
-                    "PlayerTransitionHandler: pausing playback, all tracks in queue are disliked or marked AI (songId=%s)",
+                    "PlayerTransitionHandler: pausing playback, no valid track found (songId=%s backward=%s)",
                     transitionedMediaId,
+                    isBackwardSeek,
                 )
                 player.playWhenReady = false
             }
