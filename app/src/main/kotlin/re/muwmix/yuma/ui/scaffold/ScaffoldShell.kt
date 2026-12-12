@@ -38,9 +38,11 @@ import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.LocalBlurDisabled
 import re.muwmix.yuma.LocalMarqueeEnabled
 import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.constants.CropThumbnailToSquareKey
 import re.muwmix.yuma.constants.DisableBlurKey
 import re.muwmix.yuma.constants.HomeBackgroundStyle
 import re.muwmix.yuma.constants.SearchSource
+import re.muwmix.yuma.constants.SwipeToSongKey
 import re.muwmix.yuma.constants.UpdateChannel
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.download.DownloadUtil
@@ -62,10 +64,13 @@ import re.muwmix.yuma.ui.component.shimmer.ShimmerTheme
 import re.muwmix.yuma.ui.component.splash.SplashConfig
 import re.muwmix.yuma.ui.component.splash.SplashOverlay
 import re.muwmix.yuma.ui.haptics.LocalYumaHaptics
+import re.muwmix.yuma.ui.main.LocalCropThumbnailToSquare
 import re.muwmix.yuma.ui.main.LocalDatabase
 import re.muwmix.yuma.ui.main.LocalDownloadUtil
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.main.LocalPureBlack
 import re.muwmix.yuma.ui.main.LocalSnackbarHostState
+import re.muwmix.yuma.ui.main.LocalSwipeToSong
 import re.muwmix.yuma.ui.main.LocalSyncUtils
 import re.muwmix.yuma.ui.player.host.PlayerOverlayHost
 import re.muwmix.yuma.ui.system.SystemBarController
@@ -147,6 +152,8 @@ fun ScaffoldShell(
 
         val scaffoldGlassState = rememberScaffoldGlassState(blurNavBar = appState.blurNavBar)
         val (disableBlur) = rememberPreference(DisableBlurKey, false)
+        val (swipeToSongEnabled) = rememberPreference(SwipeToSongKey, false)
+        val (cropThumbnailToSquare) = rememberPreference(CropThumbnailToSquareKey, false)
         val glassConfig = remember(disableBlur, appState.blurRadius, disableAnimations) {
             GlassConfig(
                 disableBlur = disableBlur,
@@ -163,6 +170,9 @@ fun ScaffoldShell(
             LocalYumaHaptics provides appState.yumaHaptics,
             LocalHapticFeedback provides appState.customHaptic,
             LocalAnimationsDisabled provides disableAnimations,
+            LocalPureBlack provides pureBlack,
+            LocalSwipeToSong provides swipeToSongEnabled,
+            LocalCropThumbnailToSquare provides cropThumbnailToSquare,
             LocalBlurDisabled provides (scaffoldGlassState.effectiveGlassState == null),
             LocalGlassConfig provides glassConfig,
             LocalMarqueeEnabled provides marqueeEnabled,

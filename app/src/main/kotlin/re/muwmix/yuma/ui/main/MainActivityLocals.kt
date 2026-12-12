@@ -5,6 +5,7 @@
 package re.muwmix.yuma.ui.main
 
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.download.DownloadUtil
@@ -20,3 +21,6 @@ val LocalPlayerConnection =
 val LocalDownloadUtil = staticCompositionLocalOf<DownloadUtil> { error("No DownloadUtil provided") }
 val LocalSyncUtils = staticCompositionLocalOf<SyncUtils> { error("No SyncUtils provided") }
 val LocalSnackbarHostState = staticCompositionLocalOf<SnackbarHostState?> { null }
+val LocalPureBlack = compositionLocalOf { false }
+val LocalSwipeToSong = compositionLocalOf { false }
+val LocalCropThumbnailToSquare = compositionLocalOf { false }

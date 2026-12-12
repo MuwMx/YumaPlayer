@@ -98,7 +98,10 @@ class AutoPlaylistViewModel
                     when (playlist) {
                         "liked" -> {
                             val source = if (hideYtmLikedSongs) LikeSource.SPOTIFY else LikeSource.YTM
-                            database.likedSongs(songSortType, descending, hideVideo, source).map { it.filterExplicit(hideExplicit) }
+                            database
+                                .likedSongs(songSortType, descending, hideVideo, source)
+                                .map { it.filterExplicit(hideExplicit) }
+                                .flowOn(Dispatchers.Default)
                         }
 
                         "downloaded" -> {

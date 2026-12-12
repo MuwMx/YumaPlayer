@@ -46,10 +46,9 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import re.muwmix.yuma.R
-import re.muwmix.yuma.constants.CropThumbnailToSquareKey
 import re.muwmix.yuma.constants.ListThumbnailSize
+import re.muwmix.yuma.ui.main.LocalCropThumbnailToSquare
 import re.muwmix.yuma.ui.utils.resize
-import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 fun ItemThumbnail(
@@ -64,14 +63,23 @@ fun ItemThumbnail(
     @DrawableRes placeholderIconRes: Int? = null,
     thumbnailRatio: Float = 1f,
     cropToSquare: Boolean? = null,
+    thumbnailSize: Dp? = null,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val targetDim = if (cropToSquare != null) 200 else 544
+    val cropThumbnailToSquare = cropToSquare ?: LocalCropThumbnailToSquare.current
+    val isSmallThumbnail = (thumbnailSize != null && thumbnailSize <= 80.dp) || cropToSquare != null
+    val targetDim = if (isSmallThumbnail) 200 else 544
     val targetSizePx = with(density) {
-        if (cropToSquare != null) ListThumbnailSize.roundToPx() else 544.dp.roundToPx()
+        when {
+            thumbnailSize != null && thumbnailSize <= 80.dp ->
+                (thumbnailSize * 1.5f).roundToPx().coerceAtMost(256)
+            cropToSquare != null ->
+                ListThumbnailSize.roundToPx().coerceAtMost(256)
+            else ->
+                544.dp.roundToPx()
+        }
     }
-    val cropThumbnailToSquare = cropToSquare ?: rememberPreference(CropThumbnailToSquareKey, false).value
     val isYouTubeThumb = thumbnailUrl?.contains("ytimg.com", ignoreCase = true) == true
     val shouldApplySquareCrop = cropThumbnailToSquare && isYouTubeThumb && kotlin.math.abs(thumbnailRatio - 1f) < 0.001f
 
@@ -210,7 +218,7 @@ fun LocalThumbnail(
                 .aspectRatio(thumbnailRatio)
                 .clip(shape),
     ) {
-        val (cropThumbnailToSquare, _) = rememberPreference(CropThumbnailToSquareKey, false)
+        val cropThumbnailToSquare = LocalCropThumbnailToSquare.current
         val isYouTubeThumb = thumbnailUrl?.contains("ytimg.com", ignoreCase = true) == true
         val shouldApplySquareCrop = cropThumbnailToSquare && isYouTubeThumb && kotlin.math.abs(thumbnailRatio - 1f) < 0.001f
         val widthPx = if (maxWidth == Dp.Infinity) null else with(density) { maxWidth.roundToPx().coerceAtLeast(1) }

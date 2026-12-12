@@ -22,7 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,12 +35,12 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.exoplayer.offline.Download
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.R
-import re.muwmix.yuma.constants.PureBlackKey
-import re.muwmix.yuma.constants.SwipeToSongKey
 import re.muwmix.yuma.constants.YumaThumbnailCornerRadius
 import re.muwmix.yuma.constants.YumaTrackFlatCornerRadius
 import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.ui.main.LocalPureBlack
+import re.muwmix.yuma.ui.main.LocalSwipeToSong
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
@@ -50,7 +50,6 @@ import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.makeTimeString
-import re.muwmix.yuma.utils.rememberPreference
 
 enum class YumaTrackRowStyle {
     Flat,
@@ -96,13 +95,15 @@ fun YumaTrackRow(
     swipeContentBackgroundColor: Color = Color.Transparent,
     trailingContent: (@Composable RowScope.() -> Unit)? = null,
 ) {
-    val swipeEnabled by rememberPreference(SwipeToSongKey, defaultValue = false)
+    val swipeEnabled = LocalSwipeToSong.current
 
     val subtitle =
-        joinByBullet(
-            song.artists.joinToString { it.name },
-            viewCountText,
-        )
+        remember(song.artists, viewCountText) {
+            joinByBullet(
+                song.artists.joinToString { it.name },
+                viewCountText,
+            )
+        }
     val durationMs = if (song.song.duration > 0) song.song.duration * 1000L else 0L
     val resolvedDownloadState = downloadState ?: if (isDownloaded) Download.STATE_COMPLETED else null
 
@@ -186,19 +187,23 @@ fun YumaTrackRow(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val pureBlack by rememberPreference(PureBlackKey, defaultValue = false)
+    val pureBlack = LocalPureBlack.current
     val animationsDisabled = LocalAnimationsDisabled.current
     val yumaColors = LocalYumaColors.current
     val context = LocalContext.current
 
     val durationText =
-        if (durationMs > 0L) {
-            makeTimeString(durationMs, context)
-        } else {
-            ""
+        remember(durationMs, context) {
+            if (durationMs > 0L) {
+                makeTimeString(durationMs, context)
+            } else {
+                ""
+            }
         }
 
-    val flatShape = RoundedCornerShape(YumaTrackFlatCornerRadius)
+    val flatShape = remember { RoundedCornerShape(YumaTrackFlatCornerRadius) }
+    val thumbnailShape = remember { RoundedCornerShape(YumaThumbnailCornerRadius) }
+    val resizedThumbnailUrl = remember(thumbnailUrl) { thumbnailUrl?.resize(200, 200) }
     val segmentedShape = segmentedSettingsItemShape(segmentIndex, segmentCount)
 
     val activeBgColor =
@@ -272,13 +277,14 @@ fun YumaTrackRow(
                     .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = endPadding),
         ) {
             ItemThumbnail(
-                thumbnailUrl = thumbnailUrl?.resize(200, 200),
+                thumbnailUrl = resizedThumbnailUrl,
                 albumIndex = albumIndex,
                 isSelected = isSelected,
                 isActive = isActive,
                 isPlaying = isPlaying,
-                shape = RoundedCornerShape(YumaThumbnailCornerRadius),
+                shape = thumbnailShape,
                 placeholderIconRes = if (showSongIconPlaceholder) R.drawable.music_note else null,
+                thumbnailSize = TrackThumbnailSize,
                 modifier = Modifier.size(TrackThumbnailSize),
             )
 

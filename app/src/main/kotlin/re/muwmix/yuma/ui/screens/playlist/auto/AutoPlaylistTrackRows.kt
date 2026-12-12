@@ -40,9 +40,6 @@ import re.muwmix.yuma.ui.component.YumaTrackRow
 import re.muwmix.yuma.ui.haptics.YumaHaptics
 import re.muwmix.yuma.ui.menu.SongMenu
 import re.muwmix.yuma.ui.screens.playlist.CONTENT_TYPE_EMPTY
-import re.muwmix.yuma.ui.screens.playlist.CONTENT_TYPE_SONG
-import re.muwmix.yuma.ui.screens.playlist.CONTENT_TYPE_SONG_ACTIVE
-import re.muwmix.yuma.ui.screens.playlist.CONTENT_TYPE_SONG_SELECTED
 import re.muwmix.yuma.ui.utils.ItemWrapper
 
 @Composable
@@ -107,15 +104,7 @@ internal fun LazyListScope.autoPlaylistTrackRows(
     items(
         items = filteredSongs,
         key = { songWrapper -> songWrapper.item.id },
-        contentType = { songWrapper ->
-            val isActive = songWrapper.item.song.id == mediaMetadata?.id
-            val isSelected = songWrapper.isSelected && selection
-            when {
-                isActive -> CONTENT_TYPE_SONG_ACTIVE
-                isSelected -> CONTENT_TYPE_SONG_SELECTED
-                else -> CONTENT_TYPE_SONG
-            }
-        },
+        contentType = { "track" },
     ) { songWrapper ->
         val download = downloads[songWrapper.item.id]
 
