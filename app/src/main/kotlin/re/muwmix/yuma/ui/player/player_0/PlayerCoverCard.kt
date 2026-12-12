@@ -54,6 +54,7 @@ import coil3.request.error
 import coil3.request.placeholder
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.glass.glassRoot
 import re.muwmix.yuma.ui.haptics.LocalYumaHaptics
 import re.muwmix.yuma.ui.player.canvas.ui.CanvasArtworkPlayer
 import kotlin.math.abs
@@ -169,6 +170,7 @@ fun PlayerCoverCard(
     val shape24 = remember { RoundedCornerShape(24.dp) }
     val carousel = LocalSongCarousel.current
     val sharedCanvasController = LocalCanvasPlaybackController.current
+    val canvasGlassState = LocalCanvasGlassState.current
     val cardGapPx = 0f
 
     Box(
@@ -311,12 +313,29 @@ fun PlayerCoverCard(
                         )
 
                         if (isCanvasActive) {
+                            var isSlotCanvasReady by remember(mediaId, slot.uid) { mutableStateOf(false) }
                             CanvasArtworkPlayer(
                                 primaryUrl = canvasState.primaryUrl,
                                 fallbackUrl = canvasState.fallbackUrl,
                                 isPlaying = isPlaying,
                                 resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .then(
+                                        if (canvasGlassState != null) {
+                                            Modifier.glassRoot(
+                                                state = canvasGlassState,
+                                                isActive = {
+                                                    isPlaying &&
+                                                        slot.step == carousel.step &&
+                                                        (sharedCanvasController?.isVideoReady ?: isSlotCanvasReady)
+                                                },
+                                            )
+                                        } else {
+                                            Modifier
+                                        }
+                                    ),
+                                onReadyChange = { isSlotCanvasReady = it },
                                 externalController = sharedCanvasController,
                             )
                         }
@@ -347,12 +366,28 @@ fun PlayerCoverCard(
             }
 
             if (isCanvasActive) {
+                var isLocalCanvasReady by remember(mediaId) { mutableStateOf(false) }
                 CanvasArtworkPlayer(
                     primaryUrl = canvasState.primaryUrl,
                     fallbackUrl = canvasState.fallbackUrl,
                     isPlaying = isPlaying,
                     resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .then(
+                            if (canvasGlassState != null) {
+                                Modifier.glassRoot(
+                                    state = canvasGlassState,
+                                    isActive = {
+                                        isPlaying &&
+                                            (sharedCanvasController?.isVideoReady ?: isLocalCanvasReady)
+                                    },
+                                )
+                            } else {
+                                Modifier
+                            }
+                        ),
+                    onReadyChange = { isLocalCanvasReady = it },
                     externalController = sharedCanvasController,
                 )
             }

@@ -6,6 +6,7 @@
 
 package re.muwmix.yuma.ui.player.player_0
 
+import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -36,6 +37,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import kotlin.math.abs
 import re.muwmix.yuma.ui.component.LikeBurstState
+import re.muwmix.yuma.ui.component.glass.LocalGlassConfig
 import re.muwmix.yuma.ui.player.ambient.AmbientBackdrop
 import re.muwmix.yuma.ui.player.ambient.FollowPicture
 import re.muwmix.yuma.ui.player.ambient.rememberAmbientColors
@@ -191,7 +193,8 @@ fun PlayerBackgroundLayers(
             blurOverlayAlpha = blurOverlayAlpha
         )
 
-        val hasSharedCanvasController = LocalCanvasPlaybackController.current != null
+        val sharedCanvasController = LocalCanvasPlaybackController.current
+        val hasSharedCanvasController = sharedCanvasController != null
         val isCanvasActive by remember(hasSharedCanvasController) {
             derivedStateOf {
                 hasSharedCanvasController &&
@@ -199,6 +202,27 @@ fun PlayerBackgroundLayers(
                     currentCanvasState.artwork != null &&
                     currentExpansionProvider() > 0.05f
             }
+        }
+
+        val canvasGlassState = LocalCanvasGlassState.current
+        val glassConfig = LocalGlassConfig.current
+        val isCanvasBlurMode = state.isBlurBackgroundEnabled &&
+            !state.isLiveBackgroundEnabled &&
+            !glassConfig.disableBlur &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+        if (isCanvasBlurMode) {
+            CanvasLiveBlurLayer(
+                canvasGlassState = canvasGlassState,
+                wanted = isCanvasActive,
+                isVideoReady = sharedCanvasController?.isVideoReady == true,
+                expansionFractionProvider = expansionFractionProvider,
+                lyricsFractionProvider = lyricsFractionProvider,
+                upright = state.isImmersiveEnabled || coverMorphState != null,
+                coverRectProvider = { coverMorphState?.targetRect() },
+                magnifyProvider = { 1f },
+                modifier = Modifier.fillMaxSize(),
+            )
         }
 
         val queueArtworkFade by remember {

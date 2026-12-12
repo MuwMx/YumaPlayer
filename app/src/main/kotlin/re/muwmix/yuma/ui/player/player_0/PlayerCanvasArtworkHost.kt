@@ -10,10 +10,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.media3.ui.AspectRatioFrameLayout
+import re.muwmix.yuma.ui.component.glass.glassRoot
 import re.muwmix.yuma.ui.player.canvas.playback.CanvasPlaybackController
 import re.muwmix.yuma.ui.player.canvas.ui.CanvasArtworkPlayer
 import re.muwmix.yuma.ui.state.PlayerUiState
@@ -32,6 +35,7 @@ internal fun PlayerCanvasArtworkHost(
     onReadyChange: (Boolean) -> Unit = {},
 ) {
     val sharedController = LocalCanvasPlaybackController.current
+    val canvasGlassState = LocalCanvasGlassState.current
     val canPlayCanvas by remember(state.isPlaying, state.isImmersiveEnabled, immersiveTransitionAlpha, requireImmersive) {
         derivedStateOf {
             state.isPlaying &&
@@ -43,13 +47,28 @@ internal fun PlayerCanvasArtworkHost(
 
     if ((!requireImmersive || state.isImmersiveEnabled) && canvasState.isCanvasEnabled && canvasState.artwork != null) {
         key(state.trackUrl) {
+            var isLocalVideoReady by remember { mutableStateOf(false) }
             CanvasArtworkPlayer(
                 primaryUrl = canvasState.primaryUrl,
                 fallbackUrl = canvasState.fallbackUrl,
                 isPlaying = canPlayCanvas,
-                modifier = modifier,
+                modifier = modifier.then(
+                    if (canvasGlassState != null) {
+                        Modifier.glassRoot(
+                            state = canvasGlassState,
+                            isActive = {
+                                canPlayCanvas && (sharedController?.isVideoReady ?: isLocalVideoReady)
+                            },
+                        )
+                    } else {
+                        Modifier
+                    }
+                ),
                 resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
-                onReadyChange = onReadyChange,
+                onReadyChange = { ready ->
+                    isLocalVideoReady = ready
+                    onReadyChange(ready)
+                },
                 externalController = sharedController,
             )
         }

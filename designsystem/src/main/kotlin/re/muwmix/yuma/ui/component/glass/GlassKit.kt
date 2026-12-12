@@ -109,7 +109,15 @@ internal fun glassNodeFor(existing: Any?, width: Int, height: Int): Any =
     (existing as? RenderNode ?: RenderNode("GlassRoot")).apply { setPosition(0, 0, width, height) }
 
 @RequiresApi(Build.VERSION_CODES.Q)
-internal fun glassNodeHasContent(node: Any): Boolean = (node as RenderNode).hasDisplayList()
+fun glassNodeHasContent(node: Any): Boolean = (node as? RenderNode)?.hasDisplayList() == true
+
+@RequiresApi(Build.VERSION_CODES.Q)
+fun glassNodeWidth(node: Any): Int =
+    (node as? RenderNode)?.takeIf { it.hasDisplayList() }?.width ?: 0
+
+@RequiresApi(Build.VERSION_CODES.Q)
+fun glassNodeHeight(node: Any): Int =
+    (node as? RenderNode)?.takeIf { it.hasDisplayList() }?.height ?: 0
 
 @RequiresApi(Build.VERSION_CODES.Q)
 internal fun glassNodeBeginRecording(node: Any): android.graphics.Canvas = (node as RenderNode).beginRecording()
@@ -120,8 +128,8 @@ internal fun glassNodeEndRecording(node: Any) {
 }
 
 @RequiresApi(Build.VERSION_CODES.Q)
-internal fun android.graphics.Canvas.drawGlassNode(node: Any) {
-    drawRenderNode(node as RenderNode)
+fun android.graphics.Canvas.drawGlassNode(node: Any) {
+    (node as? RenderNode)?.let { drawRenderNode(it) }
 }
 
 fun Modifier.glassRoot(state: GlassState, isActive: () -> Boolean = { true }): Modifier = this
@@ -220,10 +228,10 @@ private fun maskedBlurEffect(radius: Float, tileMode: Shader.TileMode, mask: Sha
 }
 
 @Composable
-internal fun DownscaledBlur(
+fun DownscaledBlur(
     radius: () -> Float,
-    tileMode: Shader.TileMode?,
-    mask: Brush?,
+    tileMode: Shader.TileMode? = null,
+    mask: Brush? = null,
     modifier: Modifier = Modifier,
     offscreen: (() -> Boolean)? = null,
     growDown: Boolean? = null,

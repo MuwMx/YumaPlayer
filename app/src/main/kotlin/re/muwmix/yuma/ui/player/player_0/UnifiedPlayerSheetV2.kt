@@ -7,6 +7,7 @@
 package re.muwmix.yuma.ui.player.player_0
 
 import android.annotation.SuppressLint
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -209,7 +210,12 @@ fun UnifiedPlayerSheetV2(
             null
         }
 
-        CompositionLocalProvider(LocalCanvasPlaybackController provides sharedCanvasController) {
+        val canvasGlassState = rememberGlassState()
+
+        CompositionLocalProvider(
+            LocalCanvasPlaybackController provides sharedCanvasController,
+            LocalCanvasGlassState provides if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) canvasGlassState else null,
+        ) {
             PlayerSheetScaffold(
                 sheetVisualState = motionScope.sheetVisualState,
                 currentSheetState = motionScope.currentSheetState,
