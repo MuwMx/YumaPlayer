@@ -40,7 +40,7 @@ internal val LocalCanvasGlassState = staticCompositionLocalOf<GlassState?> { nul
 
 private const val CanvasBlurRadiusPx = 120f
 
-private fun canvasSheetFade(expansionFraction: Float): Float =
+internal fun canvasSheetFade(expansionFraction: Float): Float =
     ((expansionFraction - 0.6f) / 0.35f).coerceIn(0f, 1f)
 
 @Composable
@@ -49,10 +49,11 @@ internal fun CanvasLiveBlurLayer(
     wanted: Boolean,
     isVideoReady: Boolean,
     expansionFractionProvider: () -> Float,
-    lyricsFractionProvider: () -> Float,
+    overlayFractionProvider: () -> Float,
     upright: Boolean,
     coverRectProvider: () -> Rect?,
     magnifyProvider: () -> Float = { 1f },
+    videoAlphaProvider: (() -> Float)? = null,
     modifier: Modifier = Modifier,
 ) {
     val glassConfig = LocalGlassConfig.current
@@ -63,12 +64,21 @@ internal fun CanvasLiveBlurLayer(
     if (!canRender) return
 
     val currentExpansionProvider by rememberUpdatedState(expansionFractionProvider)
-    val currentLyricsProvider by rememberUpdatedState(lyricsFractionProvider)
+    val currentOverlayProvider by rememberUpdatedState(overlayFractionProvider)
+    val currentWanted by rememberUpdatedState(wanted)
+    val currentVideoReady by rememberUpdatedState(isVideoReady)
 
-    val videoAlpha by animateFloatAsState(
-        targetValue = if (wanted && isVideoReady) 1f else 0f,
-        animationSpec = tween(durationMillis = 650),
-        label = "CanvasLiveBlurAlpha",
+    val fallbackVideoAlphaState = if (videoAlphaProvider == null) {
+        animateFloatAsState(
+            targetValue = if (wanted && isVideoReady) 1f else 0f,
+            animationSpec = tween(durationMillis = 650),
+            label = "CanvasLiveBlurAlpha",
+        )
+    } else {
+        null
+    }
+    val currentVideoAlphaProvider by rememberUpdatedState(
+        videoAlphaProvider ?: { fallbackVideoAlphaState?.value ?: 0f },
     )
 
     val isSheetVisible by remember {
@@ -78,8 +88,13 @@ internal fun CanvasLiveBlurLayer(
         }
     }
 
-    if (!isSheetVisible) return
-    if (!(wanted && isVideoReady) && videoAlpha <= 0.005f) return
+    val hasVisibleVideoAlpha by remember {
+        derivedStateOf {
+            (currentWanted && currentVideoReady) || currentVideoAlphaProvider() > 0.005f
+        }
+    }
+
+    if (!isSheetVisible || !hasVisibleVideoAlpha) return
 
     var backdropPosOnScreen by remember { mutableStateOf(Offset.Zero) }
 
@@ -89,8 +104,8 @@ internal fun CanvasLiveBlurLayer(
             .onGloballyPositioned { backdropPosOnScreen = it.positionOnScreen() }
             .graphicsLayer {
                 val sheetFade = canvasSheetFade(currentExpansionProvider())
-                val lyricsFade = (1f - currentLyricsProvider()).coerceIn(0f, 1f)
-                alpha = videoAlpha * sheetFade * lyricsFade
+                val overlayFade = (1f - currentOverlayProvider()).coerceIn(0f, 1f)
+                alpha = currentVideoAlphaProvider() * sheetFade * overlayFade
             },
     ) {
         DownscaledBlur(

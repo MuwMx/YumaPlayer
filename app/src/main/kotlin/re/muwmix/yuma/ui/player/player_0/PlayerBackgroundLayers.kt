@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -29,17 +30,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import re.muwmix.yuma.ui.component.LikeBurstState
 import re.muwmix.yuma.ui.component.glass.LocalGlassConfig
 import re.muwmix.yuma.ui.player.ambient.AmbientBackdrop
 import re.muwmix.yuma.ui.player.ambient.FollowPicture
+import re.muwmix.yuma.ui.player.ambient.LocalAmbientColors
 import re.muwmix.yuma.ui.player.ambient.rememberAmbientColors
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.state.PlayerUiState
@@ -63,8 +68,23 @@ fun PlayerBackgroundLayers(
     val currentLyricsProvider by rememberUpdatedState(lyricsFractionProvider)
     val currentQueueProvider by rememberUpdatedState(queueFractionProvider)
 
+    val sharedCanvasController = LocalCanvasPlaybackController.current
+    val hasSharedCanvasController = sharedCanvasController != null
+    val isCanvasActive by remember(hasSharedCanvasController) {
+        derivedStateOf {
+            hasSharedCanvasController &&
+                currentCanvasState.isCanvasEnabled &&
+                currentCanvasState.artwork != null &&
+                currentExpansionProvider() > 0.05f
+        }
+    }
+    val isCanvasVideoReady = sharedCanvasController?.isVideoReady == true
+    val isLiveCanvasReady = isCanvasActive && isCanvasVideoReady
+    val effectiveLiveBackground = state.isLiveBackgroundEnabled || isLiveCanvasReady
+    val currentEffectiveLiveBackground by rememberUpdatedState(effectiveLiveBackground)
+
     val blurOverlayAlpha by animateFloatAsState(
-        targetValue = if (state.isBlurBackgroundEnabled) 1f else 0f,
+        targetValue = if (state.isBlurBackgroundEnabled && !effectiveLiveBackground) 1f else 0f,
         animationSpec = tween(500),
         label = "BlurOverlayTransition"
     )
@@ -81,7 +101,9 @@ fun PlayerBackgroundLayers(
 
     val needsBlur by remember {
         derivedStateOf {
-            (currentState.isBlurBackgroundEnabled || blurOverlayAlpha > 0.005f) && isLayerOnScreen
+            !currentEffectiveLiveBackground &&
+                (currentState.isBlurBackgroundEnabled || blurOverlayAlpha > 0.005f) &&
+                isLayerOnScreen
         }
     }
 
@@ -132,10 +154,33 @@ fun PlayerBackgroundLayers(
         label = "GlowInvertedBackgroundTransition"
     )
 
-    val ambientColors = rememberAmbientColors()
-    FollowPicture(colors = ambientColors, url = targetUrl.takeIf { state.isLiveBackgroundEnabled })
+    val ambientColors = LocalAmbientColors.current ?: rememberAmbientColors()
+    FollowPicture(colors = ambientColors, url = targetUrl.takeIf { effectiveLiveBackground })
 
     var backgroundRootCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+
+    val canvasGlassState = LocalCanvasGlassState.current
+    val glassConfig = LocalGlassConfig.current
+    val isCanvasBlurMode = (state.isBlurBackgroundEnabled || effectiveLiveBackground) &&
+        !glassConfig.disableBlur &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        canvasGlassState != null
+
+    val canvasMirrorVideoAlpha by animateFloatAsState(
+        targetValue = if (isCanvasBlurMode && isCanvasActive && isCanvasVideoReady) 1f else 0f,
+        animationSpec = tween(durationMillis = 650),
+        label = "CanvasLiveBlurAlpha",
+    )
+    val currentCanvasMirrorVideoAlpha by rememberUpdatedState(canvasMirrorVideoAlpha)
+    val effectiveCanvasMirrorAlpha: () -> Float = {
+        if (!isCanvasBlurMode) {
+            0f
+        } else {
+            val sheetFade = canvasSheetFade(currentExpansionProvider())
+            val overlayFade = (1f - maxOf(currentLyricsProvider(), currentQueueProvider())).coerceIn(0f, 1f)
+            (currentCanvasMirrorVideoAlpha * sheetFade * overlayFade).coerceIn(0f, 1f)
+        }
+    }
 
     Box(
         modifier = modifier
@@ -143,7 +188,7 @@ fun PlayerBackgroundLayers(
             .background(Color(0xFF080808))
             .onGloballyPositioned { backgroundRootCoordinates = it }
     ) {
-        if (!state.isLiveBackgroundEnabled) {
+        if (!effectiveLiveBackground) {
             PlayerGradientBackdrop(
                 carousel = carousel,
                 animatedBgColor = animatedBgColor,
@@ -151,11 +196,24 @@ fun PlayerBackgroundLayers(
             )
         }
 
-        if (state.isLiveBackgroundEnabled) {
+        if (effectiveLiveBackground) {
             AmbientBackdrop(
                 colors = ambientColors,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = (1f - effectiveCanvasMirrorAlpha()).coerceIn(0f, 1f)
+                    },
                 running = isLayerOnScreen,
+                speedMultiplier = if (isLiveCanvasReady) 2.2f else 1f,
+            )
+            Spacer(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = (1f - effectiveCanvasMirrorAlpha()).coerceIn(0f, 1f)
+                    }
+                    .background(Color.Black.copy(alpha = 0.30f))
             )
             if (glowTransition > 0.01f) {
                 Spacer(
@@ -186,41 +244,35 @@ fun PlayerBackgroundLayers(
             return@Box
         }
 
-        PlayerBlurBackdrop(
-            carousel = carousel,
-            targetUrl = targetUrl,
-            needsBlur = needsBlur,
-            blurOverlayAlpha = blurOverlayAlpha
-        )
-
-        val sharedCanvasController = LocalCanvasPlaybackController.current
-        val hasSharedCanvasController = sharedCanvasController != null
-        val isCanvasActive by remember(hasSharedCanvasController) {
-            derivedStateOf {
-                hasSharedCanvasController &&
-                    currentCanvasState.isCanvasEnabled &&
-                    currentCanvasState.artwork != null &&
-                    currentExpansionProvider() > 0.05f
-            }
+        if (!effectiveLiveBackground) {
+            PlayerBlurBackdrop(
+                carousel = carousel,
+                targetUrl = targetUrl,
+                needsBlur = needsBlur,
+                blurOverlayAlpha = blurOverlayAlpha,
+                modifier = Modifier.graphicsLayer {
+                    alpha = (1f - effectiveCanvasMirrorAlpha()).coerceIn(0f, 1f)
+                },
+            )
         }
 
-        val canvasGlassState = LocalCanvasGlassState.current
-        val glassConfig = LocalGlassConfig.current
-        val isCanvasBlurMode = state.isBlurBackgroundEnabled &&
-            !state.isLiveBackgroundEnabled &&
-            !glassConfig.disableBlur &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        LaunchedEffect(isCanvasActive, isCanvasVideoReady) {
+            if (!isCanvasActive || !isCanvasVideoReady) {
+                ambientColors.endLive()
+            }
+        }
 
         if (isCanvasBlurMode) {
             CanvasLiveBlurLayer(
                 canvasGlassState = canvasGlassState,
                 wanted = isCanvasActive,
-                isVideoReady = sharedCanvasController?.isVideoReady == true,
+                isVideoReady = isCanvasVideoReady,
                 expansionFractionProvider = expansionFractionProvider,
-                lyricsFractionProvider = lyricsFractionProvider,
+                overlayFractionProvider = { maxOf(currentLyricsProvider(), currentQueueProvider()) },
                 upright = state.isImmersiveEnabled || coverMorphState != null,
                 coverRectProvider = { coverMorphState?.targetRect() },
                 magnifyProvider = { 1f },
+                videoAlphaProvider = { currentCanvasMirrorVideoAlpha },
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -292,6 +344,44 @@ fun PlayerBackgroundLayers(
                         .artworkBottomFade(immersiveTransitionAlpha * queueArtworkFade)
                 )
             }
+        }
+
+        if (state.isImmersiveEnabled && shouldRenderHeavyBackground) {
+            Spacer(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = immersiveTransitionAlpha * queueArtworkFade
+                    }
+                    .drawWithCache {
+                        val topHeightPx = 116.dp.toPx().coerceAtMost(size.height)
+                        val bottomHeightPx = 240.dp.toPx().coerceAtMost(size.height)
+                        val bottomStartY = (size.height - bottomHeightPx).coerceAtLeast(0f)
+                        val topScrim = Brush.verticalGradient(
+                            0f to Color.Black.copy(alpha = 0.42f),
+                            1f to Color.Transparent,
+                            startY = 0f,
+                            endY = topHeightPx,
+                        )
+                        val bottomScrim = Brush.verticalGradient(
+                            0f to Color.Transparent,
+                            1f to Color.Black.copy(alpha = 0.55f),
+                            startY = bottomStartY,
+                            endY = size.height,
+                        )
+                        onDrawBehind {
+                            drawRect(
+                                brush = topScrim,
+                                size = Size(size.width, topHeightPx),
+                            )
+                            drawRect(
+                                brush = bottomScrim,
+                                topLeft = Offset(0f, bottomStartY),
+                                size = Size(size.width, bottomHeightPx),
+                            )
+                        }
+                    }
+            )
         }
     }
 }

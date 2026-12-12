@@ -17,6 +17,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.media3.ui.AspectRatioFrameLayout
 import re.muwmix.yuma.ui.component.glass.glassRoot
+import re.muwmix.yuma.ui.player.ambient.LocalAmbientColors
 import re.muwmix.yuma.ui.player.canvas.playback.CanvasPlaybackController
 import re.muwmix.yuma.ui.player.canvas.ui.CanvasArtworkPlayer
 import re.muwmix.yuma.ui.state.PlayerUiState
@@ -36,6 +37,7 @@ internal fun PlayerCanvasArtworkHost(
 ) {
     val sharedController = LocalCanvasPlaybackController.current
     val canvasGlassState = LocalCanvasGlassState.current
+    val ambientColors = LocalAmbientColors.current
     val canPlayCanvas by remember(state.isPlaying, state.isImmersiveEnabled, immersiveTransitionAlpha, requireImmersive) {
         derivedStateOf {
             state.isPlaying &&
@@ -70,6 +72,11 @@ internal fun PlayerCanvasArtworkHost(
                     onReadyChange(ready)
                 },
                 externalController = sharedController,
+                onFrameColors = if (state.isPlaying) {
+                    ambientColors?.let { it::live }
+                } else {
+                    null
+                },
             )
         }
     }

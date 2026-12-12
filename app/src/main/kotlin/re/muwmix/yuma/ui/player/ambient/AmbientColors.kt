@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -33,7 +34,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
-private const val FadeMs = 1_200
+private const val FadeMs = 1_400
 private const val MinChange = 0.035f
 private const val PublishMs = 33L
 private const val PicturePx = 32
@@ -144,6 +145,8 @@ class AmbientColors internal constructor(private val scope: CoroutineScope) {
     private fun distance(a: Color, b: Color): Float =
         maxOf(abs(a.red - b.red), abs(a.green - b.green), abs(a.blue - b.blue))
 }
+
+internal val LocalAmbientColors = staticCompositionLocalOf<AmbientColors?> { null }
 
 @Composable
 fun rememberAmbientColors(): AmbientColors {

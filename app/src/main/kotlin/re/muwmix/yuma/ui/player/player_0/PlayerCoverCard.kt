@@ -56,6 +56,7 @@ import kotlinx.coroutines.launch
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.glass.glassRoot
 import re.muwmix.yuma.ui.haptics.LocalYumaHaptics
+import re.muwmix.yuma.ui.player.ambient.LocalAmbientColors
 import re.muwmix.yuma.ui.player.canvas.ui.CanvasArtworkPlayer
 import kotlin.math.abs
 
@@ -171,6 +172,7 @@ fun PlayerCoverCard(
     val carousel = LocalSongCarousel.current
     val sharedCanvasController = LocalCanvasPlaybackController.current
     val canvasGlassState = LocalCanvasGlassState.current
+    val ambientColors = LocalAmbientColors.current
     val cardGapPx = 0f
 
     Box(
@@ -337,6 +339,11 @@ fun PlayerCoverCard(
                                     ),
                                 onReadyChange = { isSlotCanvasReady = it },
                                 externalController = sharedCanvasController,
+                                onFrameColors = if (isPlaying && slot.step == carousel.step) {
+                                    ambientColors?.let { it::live }
+                                } else {
+                                    null
+                                },
                             )
                         }
                     }
@@ -389,6 +396,11 @@ fun PlayerCoverCard(
                         ),
                     onReadyChange = { isLocalCanvasReady = it },
                     externalController = sharedCanvasController,
+                    onFrameColors = if (isPlaying) {
+                        ambientColors?.let { it::live }
+                    } else {
+                        null
+                    },
                 )
             }
         }

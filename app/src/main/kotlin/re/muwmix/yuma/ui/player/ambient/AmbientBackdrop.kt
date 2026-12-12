@@ -41,16 +41,26 @@ private const val Downscale = 4
 private const val StepsPerSecond = 30f
 
 @Composable
-fun rememberAmbientClock(running: Boolean = true): () -> Float {
+fun rememberAmbientClock(
+    running: Boolean = true,
+    speedMultiplier: Float = 1f,
+): () -> Float {
     val time = remember { mutableFloatStateOf(0f) }
+    val currentSpeed by rememberUpdatedState(speedMultiplier)
     LaunchedEffect(running) {
         if (!running) return@LaunchedEffect
-        var startNanos = -1L
+        var lastNanos = -1L
+        var accumulated = time.floatValue
         while (isActive) {
             withInfiniteAnimationFrameNanos { nanos ->
-                if (startNanos < 0L) startNanos = nanos
-                val elapsedSec = (nanos - startNanos) / 1_000_000_000f
-                time.floatValue = elapsedSec % LoopSeconds
+                if (lastNanos < 0L) {
+                    lastNanos = nanos
+                    return@withInfiniteAnimationFrameNanos
+                }
+                val deltaSec = ((nanos - lastNanos) / 1_000_000_000f).coerceAtLeast(0f)
+                lastNanos = nanos
+                accumulated = (accumulated + deltaSec * currentSpeed) % LoopSeconds
+                time.floatValue = accumulated
             }
         }
     }
@@ -62,7 +72,8 @@ fun AmbientBackdrop(
     colors: AmbientColors,
     modifier: Modifier = Modifier,
     running: Boolean = true,
-    time: () -> Float = rememberAmbientClock(running),
+    speedMultiplier: Float = 1f,
+    time: () -> Float = rememberAmbientClock(running, speedMultiplier),
 ) {
     val currentTime by rememberUpdatedState(time)
     val step by remember { derivedStateOf { floor(currentTime() * StepsPerSecond) } }

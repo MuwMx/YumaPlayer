@@ -8,21 +8,39 @@
 
 package re.muwmix.yuma.ui.player.canvas.ui
 
+import android.graphics.SurfaceTexture
+import android.view.Gravity
+import android.view.Surface
+import android.view.TextureView
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.Player
+import androidx.media3.common.VideoSize
 import androidx.media3.ui.AspectRatioFrameLayout
-import androidx.media3.ui.compose.ContentFrame
-import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
+import re.muwmix.yuma.ui.player.ambient.extractAmbientTones
 import re.muwmix.yuma.ui.player.canvas.playback.CanvasPlaybackController
 import re.muwmix.yuma.ui.player.canvas.playback.rememberCanvasPlaybackController
+
+private const val SampleSize = 32
+private const val SampleIntervalMs = 1_500L
 
 @Composable
 internal fun CanvasArtworkPlayer(
@@ -33,6 +51,7 @@ internal fun CanvasArtworkPlayer(
     resizeMode: Int = AspectRatioFrameLayout.RESIZE_MODE_FIT,
     onReadyChange: (Boolean) -> Unit = {},
     externalController: CanvasPlaybackController? = null,
+    onFrameColors: ((List<Color>) -> Unit)? = null,
 ) {
     val controller = externalController
         ?: rememberCanvasPlaybackController(
@@ -55,6 +74,49 @@ internal fun CanvasArtworkPlayer(
     }
 
     val player = controller.player ?: return
+    val currentPlayer by rememberUpdatedState(player)
+    val currentOnFrameColors by rememberUpdatedState(onFrameColors)
+
+    var activeSurface by remember { mutableStateOf<Surface?>(null) }
+    var textureView by remember { mutableStateOf<TextureView?>(null) }
+    var aspectLayout by remember { mutableStateOf<AspectRatioFrameLayout?>(null) }
+
+    DisposableEffect(player, aspectLayout) {
+        val layout = aspectLayout
+        val listener = object : Player.Listener {
+            override fun onVideoSizeChanged(videoSize: VideoSize) {
+                layout?.let { applyVideoSize(it, videoSize) }
+            }
+        }
+        layout?.let { applyVideoSize(it, player.videoSize) }
+        activeSurface?.takeIf { it.isValid }?.let { player.setVideoSurface(it) }
+        player.addListener(listener)
+        onDispose {
+            player.removeListener(listener)
+            activeSurface?.let { player.clearVideoSurface(it) }
+        }
+    }
+
+    LaunchedEffect(controller.isVideoReady, onFrameColors != null, isPlaying) {
+        if (!controller.isVideoReady || onFrameColors == null) return@LaunchedEffect
+        val sampler = VideoFrameSampler(SampleSize)
+        val pixels = IntArray(SampleSize * SampleSize)
+        try {
+            do {
+                if (sampler.sample(activeSurface, textureView)) {
+                    val tones = withContext(Dispatchers.Default) {
+                        sampler.bitmap.getPixels(pixels, 0, SampleSize, 0, 0, SampleSize, SampleSize)
+                        extractAmbientTones(pixels, SampleSize, SampleSize)
+                    }
+                    currentOnFrameColors?.invoke(tones)
+                }
+                if (!isPlaying) break
+                delay(SampleIntervalMs)
+            } while (isPlaying && isActive)
+        } finally {
+            sampler.recycle()
+        }
+    }
 
     val alpha by animateFloatAsState(
         targetValue = if (controller.isVideoReady) 1f else 0f,
@@ -62,26 +124,79 @@ internal fun CanvasArtworkPlayer(
         label = "canvasAlpha",
     )
 
-    ContentFrame(
-        player = player,
-        surfaceType = SURFACE_TYPE_TEXTURE_VIEW,
-        contentScale = resizeMode.toContentScale(),
-        keepContentOnReset = false,
-        shutter = {},
+    AndroidView(
+        factory = { context ->
+            val container = FrameLayout(context).apply {
+                clipChildren = true
+                clipToPadding = true
+            }
+            val aspect = AspectRatioFrameLayout(context).apply {
+                this.resizeMode = resizeMode
+            }
+            val texture = TextureView(context).apply {
+                isOpaque = false
+                surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+                    override fun onSurfaceTextureAvailable(
+                        surfaceTexture: SurfaceTexture,
+                        width: Int,
+                        height: Int,
+                    ) {
+                        activeSurface?.let { old ->
+                            currentPlayer.clearVideoSurface(old)
+                            old.release()
+                        }
+                        val surface = Surface(surfaceTexture)
+                        activeSurface = surface
+                        currentPlayer.setVideoSurface(surface)
+                    }
+
+                    override fun onSurfaceTextureSizeChanged(
+                        surfaceTexture: SurfaceTexture,
+                        width: Int,
+                        height: Int,
+                    ) = Unit
+
+                    override fun onSurfaceTextureDestroyed(surfaceTexture: SurfaceTexture): Boolean {
+                        val surface = activeSurface
+                        activeSurface = null
+                        if (surface != null) {
+                            currentPlayer.clearVideoSurface(surface)
+                            surface.release()
+                        }
+                        return true
+                    }
+
+                    override fun onSurfaceTextureUpdated(surfaceTexture: SurfaceTexture) = Unit
+                }
+            }
+            aspect.addView(
+                texture,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                ),
+            )
+            container.addView(
+                aspect,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    Gravity.CENTER,
+                ),
+            )
+            aspectLayout = aspect
+            textureView = texture
+            container
+        },
+        update = {
+            aspectLayout?.resizeMode = resizeMode
+        },
         modifier = modifier.alpha(alpha),
     )
 }
 
-private fun Int.toContentScale(): ContentScale =
-    when (this) {
-        AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> ContentScale.Crop
-
-        AspectRatioFrameLayout.RESIZE_MODE_FILL -> ContentScale.FillBounds
-
-        AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH,
-        AspectRatioFrameLayout.RESIZE_MODE_FIXED_HEIGHT,
-        AspectRatioFrameLayout.RESIZE_MODE_FIT,
-        -> ContentScale.Fit
-
-        else -> ContentScale.Fit
+private fun applyVideoSize(layout: AspectRatioFrameLayout, videoSize: VideoSize) {
+    if (videoSize.width > 0 && videoSize.height > 0) {
+        layout.setAspectRatio((videoSize.width * videoSize.pixelWidthHeightRatio) / videoSize.height.toFloat())
     }
+}

@@ -43,6 +43,8 @@ import re.muwmix.yuma.ui.component.LikeBurstState
 import re.muwmix.yuma.ui.component.glass.GlassState
 import re.muwmix.yuma.ui.component.glass.glassRoot
 import re.muwmix.yuma.ui.component.glass.rememberGlassState
+import re.muwmix.yuma.ui.player.ambient.LocalAmbientColors
+import re.muwmix.yuma.ui.player.ambient.rememberAmbientColors
 import re.muwmix.yuma.ui.player.canvas.playback.rememberCanvasPlaybackController
 import re.muwmix.yuma.ui.player.host.MiniPlayerDropState
 import re.muwmix.yuma.ui.player.host.PlayerDockGeometry
@@ -188,14 +190,16 @@ fun UnifiedPlayerSheetV2(
                     isCanvasMountedBySheet
             }
         }
-        val canPlaySharedCanvas by remember(state.isPlaying, canvasState.isCanvasEnabled, canvasState.artwork) {
+        val canPlaySharedCanvas by remember(
+            state.isPlaying,
+            canvasState.isCanvasEnabled,
+            canvasState.artwork,
+        ) {
             derivedStateOf {
                 state.isPlaying &&
                     canvasState.isCanvasEnabled &&
                     canvasState.artwork != null &&
-                    motionScope.expansionFraction.value > 0.05f &&
-                    motionScope.lyricsFractionProvider() < 0.05f &&
-                    motionScope.queueFractionProvider() <= 0.80f
+                    motionScope.expansionFraction.value > 0.05f
             }
         }
         val sharedCanvasController = if (isCanvasHostActive) {
@@ -211,10 +215,12 @@ fun UnifiedPlayerSheetV2(
         }
 
         val canvasGlassState = rememberGlassState()
+        val ambientColors = rememberAmbientColors()
 
         CompositionLocalProvider(
             LocalCanvasPlaybackController provides sharedCanvasController,
             LocalCanvasGlassState provides if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) canvasGlassState else null,
+            LocalAmbientColors provides ambientColors,
         ) {
             PlayerSheetScaffold(
                 sheetVisualState = motionScope.sheetVisualState,

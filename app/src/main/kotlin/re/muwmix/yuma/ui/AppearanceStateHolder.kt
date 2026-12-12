@@ -69,12 +69,7 @@ class AppearanceStateHolder(
 
     fun setBlurBackgroundEnabled(enabled: Boolean) {
         settingsRepository.setBlurBackgroundEnabled(enabled)
-        if (enabled && uiStateProvider().isLiveBackgroundEnabled) {
-            settingsRepository.setLiveBackgroundEnabled(false)
-            updateUiState { it.copy(isBlurBackgroundEnabled = true, isLiveBackgroundEnabled = false) }
-        } else {
-            updateUiState { it.copy(isBlurBackgroundEnabled = enabled) }
-        }
+        updateUiState { it.copy(isBlurBackgroundEnabled = enabled) }
     }
 
     fun setImmersiveEnabled(enabled: Boolean) {
@@ -102,12 +97,7 @@ class AppearanceStateHolder(
     fun toggleLiveBackground() {
         val newValue = !uiStateProvider().isLiveBackgroundEnabled
         settingsRepository.setLiveBackgroundEnabled(newValue)
-        if (newValue && uiStateProvider().isBlurBackgroundEnabled) {
-            settingsRepository.setBlurBackgroundEnabled(false)
-            updateUiState { it.copy(isLiveBackgroundEnabled = true, isBlurBackgroundEnabled = false) }
-        } else {
-            updateUiState { it.copy(isLiveBackgroundEnabled = newValue) }
-        }
+        updateUiState { it.copy(isLiveBackgroundEnabled = newValue) }
     }
 
     fun updateColors(vibrant: Int, darkMuted: Int, gradient: Int) {
