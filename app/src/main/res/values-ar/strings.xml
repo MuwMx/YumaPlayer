@@ -757,4 +757,6 @@
     <string name="music_recognition_permission_desc">السماح بالوصول إلى الميكروفون للتعرف على الموسيقى القريبة.</string>
     <string name="music_recognition_permission_action">سماح</string>
     <string name="music_recognition_error">حدث شيء خاطئ</string>
+    <string name="playback_source">المصدر</string>
+    <string name="source_yt_music">YT الموسيقى</string>
 </resources>
