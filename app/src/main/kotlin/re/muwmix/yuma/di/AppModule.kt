@@ -52,6 +52,10 @@ annotation class DownloadCache
 @Retention(AnnotationRetention.BINARY)
 annotation class CanvasCache
 
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class QobuzHttpClient
+
 private class LazyCache(
     private val create: () -> SimpleCache,
 ) : Cache {
@@ -250,14 +254,64 @@ object AppModule {
 
     @Singleton
     @Provides
+    @QobuzHttpClient
+    fun provideQobuzHttpClient(): okhttp3.OkHttpClient {
+        return okhttp3.OkHttpClient.Builder()
+            .connectTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
+    }
+
+    @Singleton
+    @Provides
+    fun provideQobuzWebCredentialsClient(
+        @QobuzHttpClient sharedClient: okhttp3.OkHttpClient,
+    ): re.muwmix.yuma.flaccore.qbdlx.QobuzWebCredentialsClient {
+        return re.muwmix.yuma.flaccore.qbdlx.QobuzWebCredentialsClient(sharedClient = sharedClient)
+    }
+
+    @Singleton
+    @Provides
+    fun provideQobuzWebCredentials(
+        impl: re.muwmix.yuma.flaccore.qbdlx.QobuzWebCredentialsClient,
+    ): re.muwmix.yuma.flaccore.qbdlx.QobuzWebCredentials = impl
+
+    @Singleton
+    @Provides
+    fun provideQobuzLoginClient(
+        @QobuzHttpClient sharedClient: okhttp3.OkHttpClient,
+        webCredentials: re.muwmix.yuma.flaccore.qbdlx.QobuzWebCredentials,
+    ): re.muwmix.yuma.flaccore.qbdlx.QobuzLoginClient {
+        return re.muwmix.yuma.flaccore.qbdlx.QobuzLoginClient(
+            sharedClient = sharedClient,
+            webCredentials = webCredentials,
+        )
+    }
+
+    @Singleton
+    @Provides
     fun provideQbdlxCredentialStore(
         config: re.muwmix.yuma.flaccore.FlacConfig,
-        kvStore: re.muwmix.yuma.flaccore.FlacKvStore
+        kvStore: re.muwmix.yuma.flaccore.FlacKvStore,
+        webCreds: re.muwmix.yuma.flaccore.qbdlx.QobuzWebCredentials,
     ): re.muwmix.yuma.flaccore.qbdlx.QbdlxCredentialStore {
         return re.muwmix.yuma.flaccore.qbdlx.QbdlxCredentialStore(
             config = config,
             kvStore = kvStore,
-            poolProvider = re.muwmix.yuma.flaccore.qbdlx.QbdlxPoolProvider { config.qbdlxTokenPool() }
+            poolProvider = re.muwmix.yuma.flaccore.qbdlx.QbdlxPoolProvider { config.qbdlxTokenPool() },
+            webCreds = webCreds,
+        )
+    }
+
+    @Singleton
+    @Provides
+    fun provideQobuzAccountConnector(
+        loginClient: re.muwmix.yuma.flaccore.qbdlx.QobuzLoginClient,
+        credentialStore: re.muwmix.yuma.flaccore.qbdlx.QbdlxCredentialStore,
+    ): re.muwmix.yuma.flaccore.qbdlx.QobuzAccountConnector {
+        return re.muwmix.yuma.flaccore.qbdlx.QobuzAccountConnector(
+            loginClient = loginClient,
+            credentialStore = credentialStore,
         )
     }
 
@@ -265,13 +319,10 @@ object AppModule {
     @Provides
     fun provideQbdlxApiClient(
         config: re.muwmix.yuma.flaccore.FlacConfig,
+        @QobuzHttpClient sharedClient: okhttp3.OkHttpClient,
         signer: re.muwmix.yuma.flaccore.qbdlx.QbdlxSigner,
         credentialStore: re.muwmix.yuma.flaccore.qbdlx.QbdlxCredentialStore
     ): re.muwmix.yuma.flaccore.qbdlx.QbdlxApiClient {
-        val sharedClient = okhttp3.OkHttpClient.Builder()
-            .connectTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
-            .readTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
-            .build()
         return re.muwmix.yuma.flaccore.qbdlx.QbdlxApiClient(
             config = config,
             sharedClient = sharedClient,

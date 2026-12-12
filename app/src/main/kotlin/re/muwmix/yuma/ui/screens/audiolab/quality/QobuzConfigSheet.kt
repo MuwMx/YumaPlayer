@@ -18,12 +18,20 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.PreferenceGroup
 import re.muwmix.yuma.ui.component.SwitchPreference
 import re.muwmix.yuma.ui.screens.settings.player.FlacTokenInputs
+import re.muwmix.yuma.ui.screens.settings.player.QobuzAccountInputs
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.viewmodels.QobuzLoginError
 
 @Composable
 internal fun QobuzConfigSheet(
     enabled: Boolean,
     onEnabledChange: (Boolean) -> Unit,
+    connectedEmail: String,
+    isLoading: Boolean,
+    error: QobuzLoginError?,
+    onConnect: (String, String) -> Unit,
+    onDisconnect: () -> Unit,
+    onClearError: () -> Unit,
     appId: String,
     onAppIdChange: (String) -> Unit,
     appSecret: String,
@@ -46,6 +54,14 @@ internal fun QobuzConfigSheet(
                     onCheckedChange = onEnabledChange,
                 )
             }
+            QobuzAccountInputs(
+                connectedEmail = connectedEmail,
+                isLoading = isLoading,
+                error = error,
+                onConnect = onConnect,
+                onDisconnect = onDisconnect,
+                onClearError = onClearError,
+            )
             FlacTokenInputs(
                 qobuzAppId = appId,
                 onQobuzAppIdChange = onAppIdChange,

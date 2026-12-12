@@ -2203,6 +2203,14 @@
     <string name="qobuz_config_title">Qobuz</string>
     <string name="qobuz_config_subtitle">Configure Qobuz API credentials and user auth token pool.</string>
     <string name="qobuz_enable">Enable Qobuz</string>
+    <string name="qobuz_email">Email</string>
+    <string name="qobuz_password">Password</string>
+    <string name="qobuz_connect">Connect</string>
+    <string name="qobuz_disconnect">Disconnect</string>
+    <string name="qobuz_connected_as">Connected as %1$s</string>
+    <string name="qobuz_login_invalid">Invalid email or password</string>
+    <string name="qobuz_login_free">A paid Qobuz subscription is required</string>
+    <string name="qobuz_login_error">Could not sign in to Qobuz</string>
     <string name="audio_quality_lossless_summary">FLAC · %1$s</string>
     <string name="addon_type_js">JS Addon</string>
     <string name="addon_add_title">Add Addon</string>

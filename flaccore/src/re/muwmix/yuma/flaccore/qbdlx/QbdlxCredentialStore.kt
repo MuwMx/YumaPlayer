@@ -5,9 +5,17 @@
 package re.muwmix.yuma.flaccore.qbdlx
 
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import re.muwmix.yuma.flaccore.FlacConfig
 import re.muwmix.yuma.flaccore.FlacKvStore
 import re.muwmix.yuma.flaccore.FlacLogger
+
+data class QbdlxLoginCredential(
+    val token: String,
+    val appId: String,
+    val appSecret: String,
+)
 
 /** A parsed pool member: token, ISO-2 country, and the app_id it must be signed under. */
 private data class PoolEntry(val token: String, val country: String, val appId: String)
@@ -40,9 +48,18 @@ class QbdlxCredentialStore(
     private val config: FlacConfig,
     private val kvStore: FlacKvStore,
     private val poolProvider: QbdlxPoolProvider,
+    private val webCreds: QobuzWebCredentials = QobuzWebCredentials { null },
 ) : QbdlxSigningResolver {
     private val pastedTokenKey = "pasted_token"
     private val pinnedTokenKey = "pinned_token"
+    private val loginTokenKey = "login_token"
+    private val loginAppIdKey = "login_app_id"
+    private val loginAppSecretKey = "login_app_secret"
+    private val loginEmailKey = "login_email"
+
+    private val migrationMutex = Mutex()
+    @Volatile
+    private var migrationAttempted = false
 
     // ── Signing credentials (app_id → app_secret) ───────────────────────────
     internal var primaryAppId: String = ""
@@ -84,6 +101,9 @@ class QbdlxCredentialStore(
      *  2. anything unknown falls back to the primary pair.
      */
     override suspend fun signingFor(token: String): QbdlxSigning {
+        loginCredential()?.let { cred ->
+            if (cred.token == token) return QbdlxSigning(cred.appId, cred.appSecret)
+        }
         ensureConfigLoaded()
         val appId = poolAppId(token) ?: primaryAppId
         // Use the tag's app_id only if we actually have its secret; otherwise fall
@@ -180,6 +200,78 @@ class QbdlxCredentialStore(
         return false
     }
 
+    private suspend fun maybeMigratePastedToken() {
+        if (migrationAttempted) return
+        migrationMutex.withLock {
+            if (migrationAttempted) return
+            val existingLogin = kvStore.get(loginTokenKey)?.takeIf { it.isNotBlank() }
+            val pasted = kvStore.get(pastedTokenKey)?.takeIf { it.isNotBlank() }
+            if (existingLogin != null || pasted == null) {
+                migrationAttempted = true
+                return
+            }
+            val creds = runCatching { webCreds.fetch() }.getOrNull()
+            migrationAttempted = true
+            if (creds != null) {
+                setUserCredential(
+                    token = pasted,
+                    appId = creds.appId,
+                    appSecret = creds.appSecret,
+                    email = null,
+                )
+                kvStore.put(pastedTokenKey, null)
+            }
+        }
+    }
+
+    suspend fun loginCredential(): QbdlxLoginCredential? {
+        maybeMigratePastedToken()
+        val token = kvStore.get(loginTokenKey)?.takeIf { it.isNotBlank() } ?: return null
+        val appId = kvStore.get(loginAppIdKey)?.takeIf { it.isNotBlank() } ?: return null
+        val appSecret = kvStore.get(loginAppSecretKey)?.takeIf { it.isNotBlank() } ?: return null
+        return QbdlxLoginCredential(token = token, appId = appId, appSecret = appSecret)
+    }
+
+    suspend fun hasLogin(): Boolean = loginCredential() != null
+
+    suspend fun loginLive(): Boolean {
+        val cred = loginCredential() ?: return false
+        return !isDead(cred.token)
+    }
+
+    suspend fun connectedEmail(): String? =
+        kvStore.get(loginEmailKey)?.takeIf { it.isNotBlank() }
+
+    suspend fun setUserCredential(
+        token: String,
+        appId: String,
+        appSecret: String,
+        email: String? = null,
+    ) {
+        val t = token.trim()
+        val id = appId.trim()
+        val sec = appSecret.trim()
+        if (t.isEmpty() || id.isEmpty() || sec.isEmpty()) return
+        recordAlive(t)
+        kvStore.put(loginTokenKey, t)
+        kvStore.put(loginAppIdKey, id)
+        kvStore.put(loginAppSecretKey, sec)
+        kvStore.put(loginEmailKey, email?.trim()?.takeIf { it.isNotEmpty() })
+    }
+
+    suspend fun clearUserCredential() {
+        val oldToken = kvStore.get(loginTokenKey)?.takeIf { it.isNotBlank() }
+        if (oldToken != null) {
+            deadUntil.remove(oldToken)
+            lastFailedAt.remove(oldToken)
+            if (activePrimary == oldToken) activePrimary = null
+        }
+        kvStore.put(loginTokenKey, null)
+        kvStore.put(loginAppIdKey, null)
+        kvStore.put(loginAppSecretKey, null)
+        kvStore.put(loginEmailKey, null)
+    }
+
     private suspend fun pastedToken(): String? =
         kvStore.get(pastedTokenKey)?.takeIf { it.isNotBlank() }
 
@@ -195,14 +287,17 @@ class QbdlxCredentialStore(
 
     /**
      * The token to use now (sticky, not round-robin):
-     *   1. pasted token if live (the user's own / monthly-refresh path — wins);
-     *   2. pinned pool token if live AND still a member of the current pool
+     *   1. connected user login token if live;
+     *   2. pasted token if live (the user's own / monthly-refresh path);
+     *   3. pinned pool token if live AND still a member of the current pool
      *      (a pin to a since-removed token is ignored → falls through to auto);
-     *   3. the sticky [activePrimary] if still live;
-     *   4. else the first live token in canonical order → pinned as the new primary.
+     *   4. the sticky [activePrimary] if still live;
+     *   5. else the first live token in canonical order → pinned as the new primary.
      * Null when nothing is live.
      */
     suspend fun activeToken(): String? {
+        maybeMigratePastedToken()
+        loginCredential()?.let { if (!isDead(it.token)) return it.token }
         pastedToken()?.let { if (!isDead(it)) return it }
         pinnedToken()?.let { p ->
             if (!isDead(p) && pool().any { it.token == p }) return p
@@ -267,18 +362,28 @@ class QbdlxCredentialStore(
      * prompt and drop out of the chain.
      */
     suspend fun allDead(): Boolean {
+        maybeMigratePastedToken()
+        val login = loginCredential()
+        if (login != null && !isDead(login.token)) return false
         val pasted = pastedToken()
         val poolTokens = pool().map { it.token }
-        if (poolTokens.isEmpty() && pasted == null) return true // no credentials at all
+        if (poolTokens.isEmpty() && pasted == null && login == null) return true // no credentials at all
         pasted?.let { if (!isDead(it)) return false }
         return poolTokens.all { isDead(it) }
     }
 
-    /** Test-only: wipe persisted pasted state + in-memory dead flags. */
+    /** Test-only: wipe persisted pasted/login state + in-memory dead flags. */
     internal suspend fun clearPersistedForTest() {
         deadUntil.clear()
+        lastFailedAt.clear()
+        activePrimary = null
+        migrationAttempted = false
         kvStore.put(pastedTokenKey, null)
         kvStore.put(pinnedTokenKey, null)
+        kvStore.put(loginTokenKey, null)
+        kvStore.put(loginAppIdKey, null)
+        kvStore.put(loginAppSecretKey, null)
+        kvStore.put(loginEmailKey, null)
     }
 
     companion object {

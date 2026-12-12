@@ -60,14 +60,17 @@ import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.utils.rememberEnumPreference
 import re.muwmix.yuma.utils.rememberPreference
 import re.muwmix.yuma.viewmodels.AudioAddonsViewModel
+import re.muwmix.yuma.viewmodels.QobuzAccountViewModel
 
 @Composable
 fun AudioQualitySourcesScreen(
     navController: NavController,
     addonsViewModel: AudioAddonsViewModel = hiltViewModel(),
+    qobuzAccountViewModel: QobuzAccountViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val addonsState by addonsViewModel.uiState.collectAsStateWithLifecycle()
+    val qobuzAccountState by qobuzAccountViewModel.uiState.collectAsStateWithLifecycle()
     val (enableLossless, onEnableLosslessChange) = rememberPreference(EnableLosslessKey, false)
     val (playbackSource, onPlaybackSourceChange) = rememberEnumPreference(PlaybackSourceKey, PlaybackSource.YT_MUSIC)
     val (enableMonochrome, onEnableMonochromeChange) = rememberPreference(EnableMonochromeKey, true)
@@ -104,7 +107,8 @@ fun AudioQualitySourcesScreen(
     val providerOrder = remember(providerOrderRaw, addonIds) { normalizeProviderOrder(providerOrderRaw, addonIds) }
     val addonItems = rememberAddonProviderItems(addonsState.addons, addonsState.probeStates, losslessEnabled)
     val customRelayCount = remember(monochromeServers) { parseRelayServers(monochromeServers).size }
-    val qobuzReady = qobuzAppId.isNotBlank() && qobuzAppSecret.isNotBlank() && qobuzUserAuthToken.isNotBlank()
+    val qobuzReady = (qobuzAppId.isNotBlank() && qobuzAppSecret.isNotBlank() && qobuzUserAuthToken.isNotBlank()) ||
+        qobuzAccountState.connectedEmail.isNotBlank()
     val flacFolderPath = remember(downloadLocationUri, context) { resolveFolderPath(context, downloadLocationUri) }
 
     val monochromeUi = ProviderItemUi(
@@ -233,7 +237,22 @@ fun AudioQualitySourcesScreen(
 
         when (activeSheet) {
             "monochrome" -> MonochromeConfigSheet(enableMonochrome, onEnableMonochromeChange, monochromeServers, onMonochromeServersChange) { activeSheet = null }
-            "qbdlx" -> QobuzConfigSheet(enableQobuz, onEnableQobuzChange, qobuzAppId, onQobuzAppIdChange, qobuzAppSecret, onQobuzAppSecretChange, qobuzUserAuthToken, onQobuzUserAuthTokenChange) { activeSheet = null }
+            "qbdlx" -> QobuzConfigSheet(
+                enabled = enableQobuz,
+                onEnabledChange = onEnableQobuzChange,
+                connectedEmail = qobuzAccountState.connectedEmail,
+                isLoading = qobuzAccountState.isLoading,
+                error = qobuzAccountState.error,
+                onConnect = qobuzAccountViewModel::connect,
+                onDisconnect = qobuzAccountViewModel::disconnect,
+                onClearError = qobuzAccountViewModel::clearError,
+                appId = qobuzAppId,
+                onAppIdChange = onQobuzAppIdChange,
+                appSecret = qobuzAppSecret,
+                onAppSecretChange = onQobuzAppSecretChange,
+                userAuthToken = qobuzUserAuthToken,
+                onUserAuthTokenChange = onQobuzUserAuthTokenChange,
+            ) { activeSheet = null }
             else -> AddonSheetHost(
                 activeSheet = activeSheet,
                 addonsState = addonsState,

@@ -825,6 +825,7 @@ val DownloadLocationUriKey = stringPreferencesKey("download_location_uri")
 val QobuzAppIdKey = stringPreferencesKey("qobuz_app_id")
 val QobuzAppSecretKey = stringPreferencesKey("qobuz_app_secret")
 val QobuzUserAuthTokenKey = stringPreferencesKey("qobuz_user_auth_token")
+val QobuzConnectedEmailKey = stringPreferencesKey("qobuz_connected_email")
 
 val WebClientPoTokenEnabledKey = booleanPreferencesKey("webClientPoTokenEnabled")
 val PoTokenGvsKey = stringPreferencesKey("poTokenGvs")

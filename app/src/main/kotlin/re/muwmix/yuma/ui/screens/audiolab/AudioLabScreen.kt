@@ -50,6 +50,7 @@ import re.muwmix.yuma.constants.PlaybackSource
 import re.muwmix.yuma.constants.PlaybackSourceKey
 import re.muwmix.yuma.constants.QobuzAppIdKey
 import re.muwmix.yuma.constants.QobuzAppSecretKey
+import re.muwmix.yuma.constants.QobuzConnectedEmailKey
 import re.muwmix.yuma.constants.QobuzUserAuthTokenKey
 import re.muwmix.yuma.constants.TransitionMode
 import re.muwmix.yuma.constants.TransitionModeKey
@@ -82,6 +83,7 @@ fun AudioLabScreen(
     val (qobuzAppId) = rememberPreference(QobuzAppIdKey, defaultValue = "")
     val (qobuzAppSecret) = rememberPreference(QobuzAppSecretKey, defaultValue = "")
     val (qobuzUserAuthToken) = rememberPreference(QobuzUserAuthTokenKey, defaultValue = "")
+    val (qobuzConnectedEmail) = rememberPreference(QobuzConnectedEmailKey, defaultValue = "")
     val (crossfadeEnabled) = rememberPreference(CrossfadeEnabledKey, defaultValue = false)
     val (crossfadeDurationSeconds) = rememberPreference(CrossfadeDurationKey, defaultValue = 5f)
     val (automixEnabled) = rememberPreference(AutomixEnabledKey, defaultValue = false)
@@ -223,7 +225,8 @@ fun AudioLabScreen(
         Spacer(Modifier.height(SettingsDimensions.SectionSpacing))
 
         val losslessEnabled = enableLossless || playbackSource == PlaybackSource.FLAC
-        val qobuzReady = qobuzAppId.isNotBlank() && qobuzAppSecret.isNotBlank() && qobuzUserAuthToken.isNotBlank()
+        val qobuzReady = (qobuzAppId.isNotBlank() && qobuzAppSecret.isNotBlank() && qobuzUserAuthToken.isNotBlank()) ||
+            qobuzConnectedEmail.isNotBlank()
         val monochromeLabel = stringResource(R.string.provider_monochrome)
         val qobuzLabel = stringResource(R.string.provider_qobuz)
         val ytMusicLabel = stringResource(R.string.provider_yt_music)

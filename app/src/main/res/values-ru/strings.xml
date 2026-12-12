@@ -796,6 +796,14 @@
     <string name="qobuz_app_id">Qobuz App ID</string>
     <string name="qobuz_app_secret">Qobuz App Secret</string>
     <string name="qobuz_user_auth_token">Qobuz User Auth Token</string>
+    <string name="qobuz_email">Email</string>
+    <string name="qobuz_password">Пароль</string>
+    <string name="qobuz_connect">Войти</string>
+    <string name="qobuz_disconnect">Отключить</string>
+    <string name="qobuz_connected_as">Подключено: %1$s</string>
+    <string name="qobuz_login_invalid">Неверный email или пароль</string>
+    <string name="qobuz_login_free">Требуется платная подписка Qobuz</string>
+    <string name="qobuz_login_error">Не удалось войти в Qobuz</string>
     <string name="onboarding_customization_title">Сделай плеер своим</string>
     <string name="onboarding_customization_subtitle">Выбери тему, фон и основной источник музыки.</string>
     <string name="spotify_recently_played">Недавно прослушано</string>

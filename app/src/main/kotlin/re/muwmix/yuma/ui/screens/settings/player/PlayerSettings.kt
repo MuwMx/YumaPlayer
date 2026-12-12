@@ -82,6 +82,7 @@ import re.muwmix.yuma.utils.rememberPreference
 import re.muwmix.yuma.sponsorblock.SponsorBlockCategoryUiModel
 import re.muwmix.yuma.sponsorblock.SponsorBlockSettingsScreenState
 import re.muwmix.yuma.sponsorblock.SponsorBlockSettingsViewModel
+import re.muwmix.yuma.viewmodels.QobuzAccountViewModel
 
 @Composable
 fun PlayerSettings(navController: NavController) {
@@ -171,6 +172,8 @@ fun PlayerSettings(navController: NavController) {
     val (qobuzAppId, onQobuzAppIdChange) = rememberPreference(QobuzAppIdKey, "")
     val (qobuzAppSecret, onQobuzAppSecretChange) = rememberPreference(QobuzAppSecretKey, "")
     val (qobuzUserAuthToken, onQobuzUserAuthTokenChange) = rememberPreference(QobuzUserAuthTokenKey, "")
+    val qobuzAccountViewModel: QobuzAccountViewModel = hiltViewModel()
+    val qobuzAccountState by qobuzAccountViewModel.uiState.collectAsStateWithLifecycle()
 
     val folderPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree(),
@@ -229,6 +232,9 @@ fun PlayerSettings(navController: NavController) {
         qobuzAppId = qobuzAppId,
         qobuzAppSecret = qobuzAppSecret,
         qobuzUserAuthToken = qobuzUserAuthToken,
+        qobuzConnectedEmail = qobuzAccountState.connectedEmail,
+        qobuzLoginLoading = qobuzAccountState.isLoading,
+        qobuzLoginError = qobuzAccountState.error,
     )
 
     val actions = remember(
@@ -236,6 +242,7 @@ fun PlayerSettings(navController: NavController) {
         folderPickerLauncher,
         onEqualizerClick,
         onAutomixTransitionDurationChangeStr,
+        qobuzAccountViewModel,
     ) {
         PlayerSettingsUiActions(
             onNavigateUp = navController::navigateUp,
@@ -265,6 +272,9 @@ fun PlayerSettings(navController: NavController) {
             onQobuzAppIdChange = onQobuzAppIdChange,
             onQobuzAppSecretChange = onQobuzAppSecretChange,
             onQobuzUserAuthTokenChange = onQobuzUserAuthTokenChange,
+            onQobuzConnect = qobuzAccountViewModel::connect,
+            onQobuzDisconnect = qobuzAccountViewModel::disconnect,
+            onQobuzLoginErrorClear = qobuzAccountViewModel::clearError,
             onEqualizerClick = onEqualizerClick,
             onAudioQualitySourcesClick = { navController.navigate("settings/audio_lab/quality") },
             onTransitionsClick = { navController.navigate("settings/audio_lab/transitions") },

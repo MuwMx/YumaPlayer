@@ -30,11 +30,13 @@ import re.muwmix.yuma.constants.PlaybackSource
 import re.muwmix.yuma.constants.PlaybackSourceKey
 import re.muwmix.yuma.constants.QobuzAppIdKey
 import re.muwmix.yuma.constants.QobuzAppSecretKey
+import re.muwmix.yuma.constants.QobuzConnectedEmailKey
 import re.muwmix.yuma.constants.QobuzUserAuthTokenKey
 import re.muwmix.yuma.constants.SkipSilenceKey
 import re.muwmix.yuma.constants.StopMusicOnTaskClearKey
 import re.muwmix.yuma.constants.TransitionMode
 import re.muwmix.yuma.constants.WakelockKey
+import re.muwmix.yuma.viewmodels.QobuzLoginError
 
 internal object PlayerContract {
     val PlaybackSource = PlaybackSourceKey
@@ -60,6 +62,7 @@ internal object PlayerContract {
     val QobuzAppId = QobuzAppIdKey
     val QobuzAppSecret = QobuzAppSecretKey
     val QobuzUserAuthToken = QobuzUserAuthTokenKey
+    val QobuzConnectedEmail = QobuzConnectedEmailKey
 }
 
 @Immutable
@@ -88,6 +91,9 @@ data class PlayerSettingsUiState(
     val qobuzAppId: String = "",
     val qobuzAppSecret: String = "",
     val qobuzUserAuthToken: String = "",
+    val qobuzConnectedEmail: String = "",
+    val qobuzLoginLoading: Boolean = false,
+    val qobuzLoginError: QobuzLoginError? = null,
 )
 
 @Immutable
@@ -117,6 +123,9 @@ data class PlayerSettingsUiActions(
     val onQobuzAppIdChange: (String) -> Unit = {},
     val onQobuzAppSecretChange: (String) -> Unit = {},
     val onQobuzUserAuthTokenChange: (String) -> Unit = {},
+    val onQobuzConnect: (String, String) -> Unit = { _, _ -> },
+    val onQobuzDisconnect: () -> Unit = {},
+    val onQobuzLoginErrorClear: () -> Unit = {},
     val onEqualizerClick: () -> Unit = {},
     val onAudioQualitySourcesClick: () -> Unit = {},
     val onTransitionsClick: () -> Unit = {},
