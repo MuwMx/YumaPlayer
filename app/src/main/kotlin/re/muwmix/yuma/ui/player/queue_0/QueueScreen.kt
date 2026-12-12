@@ -37,7 +37,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
@@ -232,6 +235,7 @@ fun QueueScreen(
     val darkScheme = remember { darkColorScheme() }
     val yumaColors = remember(darkScheme) { darkYumaColorScheme(darkScheme) }
     val queueScrollCurveViewport = rememberScrollCurveViewport()
+    val currentQueueFractionProvider by rememberUpdatedState(queueFractionProvider)
     MaterialTheme(colorScheme = darkScheme) {
         CompositionLocalProvider(
             LocalContentColor provides Color.White,
@@ -242,7 +246,45 @@ fun QueueScreen(
                 LazyColumn(
                     state = lazyListState,
                     userScrollEnabled = !(reorderableState.isAnyItemDragging || reorderHandleInUse),
-                    modifier = Modifier.fillMaxSize().nestedScroll(previousPageNestedScroll),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            compositingStrategy =
+                                if (currentQueueFractionProvider() >= 0.99f) {
+                                    CompositingStrategy.Offscreen
+                                } else {
+                                    CompositingStrategy.Auto
+                                }
+                        }
+                        .drawWithCache {
+                            val topFadePx = 18.dp.toPx()
+                            val bottomFadePx = 96.dp.toPx()
+                            val height = size.height
+                            val fadeBrush = if (height > 0f) {
+                                val topStop = (topFadePx / height).coerceIn(0f, 0.45f)
+                                val bottomStop = (1f - bottomFadePx / height).coerceIn(topStop, 1f)
+                                Brush.verticalGradient(
+                                    0f to Color.Transparent,
+                                    topStop to Color.Black,
+                                    bottomStop to Color.Black,
+                                    1f to Color.Transparent,
+                                    startY = 0f,
+                                    endY = height,
+                                )
+                            } else {
+                                null
+                            }
+                            onDrawWithContent {
+                                drawContent()
+                                if (fadeBrush != null && currentQueueFractionProvider() >= 0.99f) {
+                                    drawRect(
+                                        brush = fadeBrush,
+                                        blendMode = BlendMode.DstIn,
+                                    )
+                                }
+                            }
+                        }
+                        .nestedScroll(previousPageNestedScroll),
                     contentPadding = contentPadding,
                 ) {
                     itemsIndexed(

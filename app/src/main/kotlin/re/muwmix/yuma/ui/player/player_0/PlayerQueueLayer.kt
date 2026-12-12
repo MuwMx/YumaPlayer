@@ -7,7 +7,6 @@
 package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -111,7 +110,7 @@ internal fun PlayerQueueLayer(
             }
         },
     ) {
-        BoxWithConstraints(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .then(
@@ -123,13 +122,11 @@ internal fun PlayerQueueLayer(
                 )
         ) {
             val navBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-
-            val dynamicBottomPadding = remember(maxHeight, navBottomPadding) {
-                derivedStateOf {
-                    val q = queueFractionProvider().coerceIn(0f, 1f)
-                    val hiddenPortion = maxHeight * (1f - q)
-                    navBottomPadding + 24.dp + hiddenPortion
-                }
+            val contentPadding = remember(navBottomPadding) {
+                PaddingValues(
+                    top = 28.dp,
+                    bottom = navBottomPadding + 24.dp,
+                )
             }
 
             QueueScreen(
@@ -139,10 +136,7 @@ internal fun PlayerQueueLayer(
                 isSheetActive = isQueueVisible,
                 onCloseClick = onCloseQueueClick,
                 lazyListState = queueListState,
-                contentPadding = PaddingValues(
-                    top = 28.dp,
-                    bottom = dynamicBottomPadding.value
-                ),
+                contentPadding = contentPadding,
                 onReorderStateChange = { isQueueReordering = it },
                 modifier = Modifier.fillMaxSize(),
             )
