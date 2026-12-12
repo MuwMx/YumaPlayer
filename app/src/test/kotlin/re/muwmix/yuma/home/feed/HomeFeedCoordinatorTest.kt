@@ -341,10 +341,10 @@ class HomeFeedCoordinatorTest {
         val scope = CoroutineScope(Dispatchers.Default + Job())
 
         try {
-            val communityUpdated = CompletableDeferred<Unit>()
+            val bufferUpdated = CompletableDeferred<Unit>()
             coordinator.bind(scope) {
-                if (coordinator.communitySection.value != null) {
-                    communityUpdated.complete(Unit)
+                if (coordinator.homePage.value?.continuation == "cont_3") {
+                    bufferUpdated.complete(Unit)
                 }
             }
 
@@ -374,12 +374,26 @@ class HomeFeedCoordinatorTest {
                     communitySection = communitySection,
                 )
 
+            val bufferSection = HomePage.Section(
+                title = "Buffer Section",
+                label = null,
+                thumbnail = null,
+                endpoint = null,
+                items = emptyList(),
+            )
+            val bufferPage = HomePage(chips = null, sections = listOf(bufferSection), continuation = "cont_3")
+            coEvery { YouTube.home(continuation = "cont_2") } returns Result.success(bufferPage)
+            every { prepareCommunityUseCase(bufferPage, allowStructuralFallback = false) } returns
+                PreparedCommunityHomePage(homePage = bufferPage, communitySection = null)
+
             coordinator.applyInitialHome(initialPage)
             coordinator.prefetchCommunitySectionIfNeeded()
 
-            communityUpdated.await()
+            bufferUpdated.await()
+            kotlinx.coroutines.delay(50)
             assertEquals(communitySection, coordinator.communitySection.value)
-            assertEquals("cont_2", coordinator.homePage.value?.continuation)
+            assertEquals("cont_3", coordinator.homePage.value?.continuation)
+            assertEquals(listOf(initialSection, bufferSection), coordinator.homePage.value?.sections)
             assertFalse(coordinator.isLoadingMore.value)
         } finally {
             scope.coroutineContext[Job]?.cancelAndJoin()

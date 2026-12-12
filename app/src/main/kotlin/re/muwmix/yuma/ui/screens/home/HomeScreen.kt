@@ -17,7 +17,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -74,15 +76,16 @@ fun HomeScreen(
     val successState = screenState as? HomeScreenState.Success
     val uiState = successState?.uiState
     val selectedChip = uiState?.selectedChip
+    val currentContinuation by rememberUpdatedState(uiState?.homePage?.continuation)
 
-    LaunchedEffect(uiState?.homePage?.continuation) {
-        val continuation = uiState?.homePage?.continuation ?: return@LaunchedEffect
+    LaunchedEffect(Unit) {
         snapshotFlow {
             val layoutInfo = lazyListState.layoutInfo
-            val lastVisibleIndex = layoutInfo.visibleItemsInfo.lastOrNull()?.index
-            lastVisibleIndex != null && lastVisibleIndex >= layoutInfo.totalItemsCount - 3
-        }.collect { shouldLoadMore ->
-            if (shouldLoadMore) {
+            val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: return@snapshotFlow null
+            val total = layoutInfo.totalItemsCount
+            currentContinuation?.takeIf { total > 0 && lastVisible >= total - 6 }
+        }.distinctUntilChanged().collect { continuation ->
+            if (continuation != null) {
                 viewModel.onAction(HomeAction.LoadMore(continuation))
             }
         }

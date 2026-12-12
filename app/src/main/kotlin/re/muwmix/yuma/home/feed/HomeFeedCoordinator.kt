@@ -49,6 +49,7 @@ class HomeFeedCoordinator
         private val prepareCommunityHomePage: PrepareCommunityHomePageUseCase,
         private val loadCommunityPlaylistPreviews: LoadCommunityPlaylistPreviewsUseCase,
         private val filterCommunityPreviews: FilterCommunityPreviewsUseCase,
+        private val feedCache: HomeFeedCache = HomeFeedCache(context),
     ) {
         private val _homePage = MutableStateFlow<HomePage?>(null)
         val homePage: StateFlow<HomePage?> = _homePage.asStateFlow()
@@ -222,7 +223,6 @@ class HomeFeedCoordinator
         }
 
         fun prefetchCommunitySectionIfNeeded() {
-            if (_communitySection.value != null || _selectedChip.value != null) return
             val initialContinuation = _homePage.value?.continuation ?: return
 
             val scope = boundScope ?: return
@@ -234,22 +234,11 @@ class HomeFeedCoordinator
             currentJob =
                 scope.launch(Dispatchers.IO, start = CoroutineStart.LAZY) {
                     try {
-                        var nextContinuation: String? = initialContinuation
-                        var remainingPages = MAX_COMMUNITY_PREFETCH_PAGES
-                        while (
-                            nextContinuation != null &&
-                            remainingPages > 0 &&
-                            _communitySection.value == null &&
-                            _selectedChip.value == null
-                        ) {
-                            if (paginationGeneration != feedDataGeneration.get()) return@launch
-                            nextContinuation =
-                                fetchAndAppendContinuation(
-                                    continuation = nextContinuation,
-                                    paginationGeneration = paginationGeneration,
-                                )
-                            remainingPages--
-                        }
+                        prefetchPages(
+                            initialContinuation = initialContinuation,
+                            paginationGeneration = paginationGeneration,
+                            bufferPages = DEFAULT_BUFFER_PAGES,
+                        )
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -271,15 +260,22 @@ class HomeFeedCoordinator
             if (!_isLoadingMore.compareAndSet(expect = false, update = true)) return
 
             val paginationGeneration = feedDataGeneration.get()
-            paginationJob?.cancel()
             lateinit var currentJob: Job
             currentJob =
                 scope.launch(Dispatchers.IO, start = CoroutineStart.LAZY) {
                     try {
-                        fetchAndAppendContinuation(
-                            continuation = continuation,
-                            paginationGeneration = paginationGeneration,
-                        )
+                        val nextContinuation =
+                            fetchAndAppendContinuation(
+                                continuation = continuation,
+                                paginationGeneration = paginationGeneration,
+                            )
+                        if (nextContinuation != null) {
+                            prefetchPages(
+                                initialContinuation = nextContinuation,
+                                paginationGeneration = paginationGeneration,
+                                bufferPages = DEFAULT_BUFFER_PAGES,
+                            )
+                        }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -292,6 +288,30 @@ class HomeFeedCoordinator
                 }
             paginationJob = currentJob
             currentJob.start()
+        }
+
+        private suspend fun prefetchPages(
+            initialContinuation: String,
+            paginationGeneration: Long,
+            bufferPages: Int,
+        ) {
+            var nextContinuation: String? = initialContinuation
+            var fetchedPages = 0
+            while (nextContinuation != null) {
+                val needsBuffer = fetchedPages < bufferPages
+                val needsCommunityScan =
+                    _communitySection.value == null &&
+                        _selectedChip.value == null &&
+                        fetchedPages < MAX_COMMUNITY_PREFETCH_PAGES
+                if (!needsBuffer && !needsCommunityScan) break
+                if (paginationGeneration != feedDataGeneration.get()) return
+                nextContinuation =
+                    fetchAndAppendContinuation(
+                        continuation = nextContinuation,
+                        paginationGeneration = paginationGeneration,
+                    )
+                fetchedPages++
+            }
         }
 
         private suspend fun fetchAndAppendContinuation(
@@ -309,16 +329,21 @@ class HomeFeedCoordinator
             if (_communitySection.value == null && prepared.communitySection != null) {
                 updateCommunitySection(prepared.communitySection)
             }
-            _homePage.value =
+            val updatedHomePage =
                 nextSections.copy(
                     chips = homePage.value?.chips,
                     sections = homePage.value?.sections.orEmpty() + prepared.homePage.sections,
                 )
+            _homePage.value = updatedHomePage
+            if (_selectedChip.value == null) {
+                feedCache.saveHomePage(updatedHomePage)
+            }
             onItemsUpdatedCallback?.invoke()
             return nextSections.continuation
         }
 
         private companion object {
+            const val DEFAULT_BUFFER_PAGES = 2
             const val MAX_COMMUNITY_PREFETCH_PAGES = 4
         }
 
