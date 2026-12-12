@@ -6,7 +6,9 @@
 
 package re.muwmix.yuma.utils
 
+import android.widget.Toast
 import androidx.room.withTransaction
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -15,13 +17,18 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.constants.SpotifyConnectedKey
 import re.muwmix.yuma.constants.SpotifySyncLikesKey
+import re.muwmix.yuma.constants.UseSpotifyHomeKey
 import re.muwmix.yuma.db.entities.SongEntity
 import re.muwmix.yuma.innertube.YouTube
 import re.muwmix.yuma.spotify.SpotifySync
 import timber.log.Timber
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -36,6 +43,7 @@ constructor(
     private val ytmSongMutexes = ConcurrentHashMap<String, Mutex>()
     private val latestYtmLikeVersions = ConcurrentHashMap<String, AtomicInteger>()
     private val latestYtmLikeStates = ConcurrentHashMap<String, Boolean>()
+    private val shownSpotifySyncHint = AtomicBoolean(false)
         fun likeSong(
             s: SongEntity,
             source: LikeSource,
@@ -51,10 +59,8 @@ constructor(
                 }
                 when (source) {
                     LikeSource.SPOTIFY -> {
-                        val isSpotifyLikesSyncEnabled =
-                            state.context.dataStore.data
-                                .map { it[SpotifySyncLikesKey] ?: false }
-                                .first()
+                        val prefs = state.context.dataStore.data.first()
+                        val isSpotifyLikesSyncEnabled = prefs[SpotifySyncLikesKey] ?: false
                         if (isSpotifyLikesSyncEnabled) {
                             SpotifySync.syncLikeForSong(
                                 state.context,
@@ -63,6 +69,17 @@ constructor(
                                 s.likedSpotify,
                                 explicitSpotifyId,
                             )
+                        } else if (s.likedSpotify && (prefs[UseSpotifyHomeKey] == true || prefs[SpotifyConnectedKey] == true)) {
+                            Timber.w("Skipping Spotify like sync for %s - Sync Spotify Likes is disabled", s.id)
+                            if (shownSpotifySyncHint.compareAndSet(false, true)) {
+                                withContext(Dispatchers.Main) {
+                                    Toast.makeText(
+                                        state.context,
+                                        R.string.spotify_sync_likes_disabled_hint,
+                                        Toast.LENGTH_LONG,
+                                    ).show()
+                                }
+                            }
                         }
                     }
                     LikeSource.YTM -> {

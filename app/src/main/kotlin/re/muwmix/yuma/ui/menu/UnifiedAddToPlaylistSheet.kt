@@ -8,6 +8,7 @@ package re.muwmix.yuma.ui.menu
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import android.content.Context
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -160,7 +161,12 @@ private suspend fun resolveSpotifyTrackIds(
     val unresolved = mutableListOf<String>()
 
     songIds.forEach { songId ->
-        val clean = LikeSourceResolver.extractCleanSpotifyId(songId)
+        val clean =
+            if (LikeSourceResolver.isSpotifyId(songId)) {
+                LikeSourceResolver.extractCleanSpotifyId(songId)
+            } else {
+                null
+            }
         if (!clean.isNullOrBlank()) {
             resolved[songId] = clean
         } else {
@@ -705,6 +711,7 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                             }
 
                                                         val addedSpotifyNames = mutableListOf<String>()
+                                                        var spotifyAddFailed = false
                                                         if (selectedSpotifyIds.isNotEmpty()) {
                                                             val spotifyNameById =
                                                                 spotifyPlaylists
@@ -720,6 +727,7 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                                         "add_to_playlist outcome=skipped reason=no_spotify_track_ids count=%d",
                                                                         resolvedSongIds.size,
                                                                     )
+                                                                    spotifyAddFailed = true
                                                                 } else {
                                                                     selectedSpotifyIds.forEach { spId ->
                                                                         val res =
@@ -734,9 +742,18 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                                         )
                                                                         if (res.isSuccess) {
                                                                             addedSpotifyNames += spotifyNameById[spId] ?: spId
+                                                                        } else {
+                                                                            spotifyAddFailed = true
                                                                         }
                                                                     }
                                                                 }
+                                                            }
+                                                            if (spotifyAddFailed) {
+                                                                Toast.makeText(
+                                                                    context,
+                                                                    R.string.spotify_playlist_action_failed,
+                                                                    Toast.LENGTH_SHORT,
+                                                                ).show()
                                                             }
                                                         }
 

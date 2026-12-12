@@ -79,10 +79,14 @@ class SpotifyPlaylist4ProtoTest {
     }
 
     @Test
-    fun normalizeEntryUriAcceptsTracksLocalAndBareIds() {
-        assertEquals("spotify:track:123", SpotifyPlaylist4Api.normalizeEntryUri("123"))
+    fun normalizeEntryUriAcceptsTracksLocalAndValidBareIds() {
+        val validSpotifyId = "4iV5W9uYEdYUVa79Axb7Rh"
+        assertEquals("spotify:track:$validSpotifyId", SpotifyPlaylist4Api.normalizeEntryUri(validSpotifyId))
         assertEquals("spotify:track:123", SpotifyPlaylist4Api.normalizeEntryUri("spotify:track:123"))
         assertEquals("spotify:local:a:b:c:10", SpotifyPlaylist4Api.normalizeEntryUri("spotify:local:a:b:c:10"))
         assertNull(SpotifyPlaylist4Api.normalizeEntryUri("spotify:episode:123"))
+        assertNull(SpotifyPlaylist4Api.normalizeEntryUri("123"))
+        assertNull(SpotifyPlaylist4Api.normalizeEntryUri("dQw4w9WgXcQ"))
+        assertNull(SpotifyPlaylist4Api.normalizeEntryUri("local-abc123"))
     }
 }

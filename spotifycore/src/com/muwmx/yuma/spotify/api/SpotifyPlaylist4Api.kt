@@ -306,13 +306,15 @@ internal object SpotifyPlaylist4Api {
 
     private fun playlistUri(idOrUri: String): String = "spotify:playlist:${normalizePlaylistId(idOrUri)}"
 
+    private val BARE_TRACK_ID_REGEX = Regex("^[A-Za-z0-9]{22}$")
+
     internal fun normalizeEntryUri(idOrUri: String): String? {
         val trimmed = idOrUri.trim()
         if (trimmed.isEmpty()) return null
         return when {
             trimmed.startsWith("spotify:track:") -> trimmed
             trimmed.startsWith("spotify:local:") -> trimmed
-            ':' !in trimmed -> "spotify:track:$trimmed"
+            BARE_TRACK_ID_REGEX.matches(trimmed) -> "spotify:track:$trimmed"
             else -> null
         }
     }

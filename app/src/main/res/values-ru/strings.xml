@@ -802,6 +802,7 @@
     <string name="spotify_frequently_listened">Часто слушаете</string>
     <string name="spotify_sync_likes">Синхронизация лайков Spotify</string>
     <string name="spotify_sync_likes_desc">Сохранять лайки в медиатеку Spotify</string>
+    <string name="spotify_sync_likes_disabled_hint">Включите «Синхронизация лайков Spotify» в настройках, чтобы сохранять лайки в Spotify</string>
     <string name="spotify_sp_dc">sp_dc</string>
     <string name="spotify_login_via_token">Войти по токену</string>
     <string name="check_again">Проверить снова</string>
