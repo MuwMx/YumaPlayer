@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -37,7 +38,6 @@ import re.muwmix.yuma.innertube.models.AlbumItem
 import re.muwmix.yuma.innertube.models.SongItem
 import re.muwmix.yuma.innertube.pages.ArtistPage
 import re.muwmix.yuma.ui.settings.SettingsDimensions
-import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.utils.formatCompactCount
 import java.util.Locale
@@ -64,7 +64,9 @@ fun ArtistStatsButtonGroup(
                         .weight(1f, fill = false)
                         .yumaGlassCard(
                             shape = chipShape,
-                            backgroundColor = LocalYumaColors.current.glassBackground,
+                            backgroundColor = Color.White.copy(alpha = 0.08f),
+                            borderColor = Color.White.copy(alpha = 0.12f),
+                            strokeWidth = 1.dp,
                         )
                         .clip(chipShape)
                         .padding(horizontal = 8.dp, vertical = 6.dp)

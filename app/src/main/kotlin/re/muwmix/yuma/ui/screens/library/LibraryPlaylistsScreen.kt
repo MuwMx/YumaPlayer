@@ -19,7 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -58,6 +58,8 @@ import re.muwmix.yuma.playback.queues.ListQueue
 import re.muwmix.yuma.spotify.Spotify
 import re.muwmix.yuma.spotify.SpotifyAccountViewModel
 import re.muwmix.yuma.spotify.SpotifyLibraryViewModel
+import re.muwmix.yuma.ui.component.rememberRevealSeenState
+import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.spotify.SpotifyLikedSongsQueue
 import re.muwmix.yuma.spotify.SpotifyPlaybackResolver
 import re.muwmix.yuma.spotify.models.SpotifyPlaylist
@@ -254,6 +256,7 @@ fun LibraryPlaylistsScreen(
 
             // Main Content
             if (isGridView) {
+                val revealSeenState = rememberRevealSeenState()
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
                     contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom).asPaddingValues(),
@@ -291,11 +294,11 @@ fun LibraryPlaylistsScreen(
                             }
                         }
                     } else {
-                        items(
+                        itemsIndexed(
                             items = visiblePlaylists,
-                            key = { playlist -> playlist.id },
-                            contentType = { CONTENT_TYPE_PLAYLIST_GRID },
-                        ) { playlist ->
+                            key = { _, playlist -> playlist.id },
+                            contentType = { _, _ -> CONTENT_TYPE_PLAYLIST_GRID },
+                        ) { index, playlist ->
                             PlaylistGridCard(
                                 playlist = playlist,
                                 onClick = {
@@ -318,13 +321,19 @@ fun LibraryPlaylistsScreen(
                                         triggerPlaylistMenu(playlist, coroutineScope, menuState)
                                     }
                                 },
+                                modifier =
+                                    Modifier.revealOnAppear(
+                                        key = "library_playlist_${playlist.id}_$index",
+                                        seenState = revealSeenState,
+                                        delayMillis = minOf(index, 4) * 60,
+                                    ),
                             )
                         }
-                        items(
+                        itemsIndexed(
                             items = displayedSpotifyPlaylists,
-                            key = { playlist -> "spotify_${playlist.id}" },
-                            contentType = { "spotify_playlist_grid" },
-                        ) { playlist ->
+                            key = { _, playlist -> "spotify_${playlist.id}" },
+                            contentType = { _, _ -> "spotify_playlist_grid" },
+                        ) { index, playlist ->
                             SpotifyLibraryPlaylistGridCard(
                                 playlist = playlist,
                                 onClick = { navController.navigate("spotify_playlist/${playlist.id}") },
@@ -333,6 +342,12 @@ fun LibraryPlaylistsScreen(
                                     showSpotifyPlaylistMenu(playlist)
                                 },
                                 onPlay = { playSpotifyPlaylist(playlist) },
+                                modifier =
+                                    Modifier.revealOnAppear(
+                                        key = "library_spotify_playlist_${playlist.id}_$index",
+                                        seenState = revealSeenState,
+                                        delayMillis = minOf(index, 4) * 60,
+                                    ),
                             )
                         }
                     }

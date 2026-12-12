@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +40,8 @@ import kotlinx.coroutines.CoroutineScope
 import re.muwmix.yuma.R
 import re.muwmix.yuma.innertube.models.AlbumItem
 import re.muwmix.yuma.ui.component.NavigationTitle
+import re.muwmix.yuma.ui.component.RevealSeenState
+import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.screens.album.AlbumUiState
 import re.muwmix.yuma.ui.component.YouTubeGridItem
 import re.muwmix.yuma.ui.component.shimmer.ButtonPlaceholder
@@ -58,6 +60,7 @@ fun LazyListScope.albumOtherVersionsSection(
     coroutineScope: CoroutineScope,
     onAlbumClick: (String) -> Unit,
     onAlbumLongClick: (AlbumItem) -> Unit,
+    revealSeenState: RevealSeenState,
 ) {
     if (otherVersions.isNotEmpty()) {
         item(key = ALBUM_KEY_OTHER_VERSIONS_HEADER, contentType = CONTENT_TYPE_ALBUM_OTHER_VERSIONS_HEADER) {
@@ -73,10 +76,10 @@ fun LazyListScope.albumOtherVersionsSection(
                     contentPadding = PaddingValues(horizontal = HomeLayoutConfig.shelfHorizontalPadding),
                     horizontalArrangement = Arrangement.spacedBy(HomeLayoutConfig.shelfSpacing),
                 ) {
-                    items(
+                    itemsIndexed(
                         items = otherVersions.distinctBy { it.id },
-                        key = { it.id },
-                    ) { item ->
+                        key = { _, it -> it.id },
+                    ) { index, item ->
                         val haptic = LocalHapticFeedback.current
                         YouTubeGridItem(
                             item = item,
@@ -88,6 +91,11 @@ fun LazyListScope.albumOtherVersionsSection(
                             coroutineScope = coroutineScope,
                             modifier =
                                 Modifier
+                                    .revealOnAppear(
+                                        key = "album_other_version_${item.id}_$index",
+                                        seenState = revealSeenState,
+                                        delayMillis = minOf(index, 4) * 60,
+                                    )
                                     .containerTransformSource(
                                         key = "album-${item.id}",
                                         coverUrl = item.thumbnail,

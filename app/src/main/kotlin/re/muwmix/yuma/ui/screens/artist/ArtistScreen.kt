@@ -70,6 +70,7 @@ import re.muwmix.yuma.ui.component.IconButton
 import re.muwmix.yuma.ui.component.LocalMenuState
 import re.muwmix.yuma.ui.component.asScrollContract
 import re.muwmix.yuma.ui.component.rememberArtistCollapseFraction
+import re.muwmix.yuma.ui.component.rememberRevealSeenState
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.navigation.containerTransformCover
 import re.muwmix.yuma.ui.scaffold.HeaderGlassBackdrop
@@ -152,6 +153,7 @@ fun ArtistScreen(
         lazyListState = lazyListState,
     )
     val fabGlassState = rememberGlassState()
+    val revealSeenState = rememberRevealSeenState()
 
     Box(
         modifier =
@@ -222,6 +224,7 @@ fun ArtistScreen(
                         menuState = menuState,
                         haptics = haptics,
                         coroutineScope = coroutineScope,
+                        revealSeenState = revealSeenState,
                     )
                 } else {
                     artistOnlineSections(
@@ -234,6 +237,7 @@ fun ArtistScreen(
                         menuState = menuState,
                         haptics = haptics,
                         coroutineScope = coroutineScope,
+                        revealSeenState = revealSeenState,
                     )
                 }
 

@@ -39,7 +39,9 @@ import re.muwmix.yuma.playback.queues.ListQueue
 import re.muwmix.yuma.ui.component.LibraryAlbumGridItem
 import re.muwmix.yuma.ui.component.MenuState
 import re.muwmix.yuma.ui.component.NavigationTitle
+import re.muwmix.yuma.ui.component.RevealSeenState
 import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.haptics.YumaHaptics
 import re.muwmix.yuma.ui.menu.SongMenu
 
@@ -57,6 +59,7 @@ fun LazyListScope.artistLibrarySections(
     menuState: MenuState,
     haptics: YumaHaptics,
     coroutineScope: CoroutineScope,
+    revealSeenState: RevealSeenState,
 ) {
     if (librarySongs.isNotEmpty()) {
         item {
@@ -188,7 +191,14 @@ fun LazyListScope.artistLibrarySections(
                         album = album,
                         isActive = mediaMetadata?.album?.id == album.id,
                         isPlaying = isPlaying,
-                        modifier = Modifier.animateItem(),
+                        modifier =
+                            Modifier
+                                .revealOnAppear(
+                                    key = "artist_local_${artistId}_${album.id}_$index",
+                                    seenState = revealSeenState,
+                                    delayMillis = minOf(index, 4) * 60,
+                                )
+                                .animateItem(),
                     )
                 }
             }

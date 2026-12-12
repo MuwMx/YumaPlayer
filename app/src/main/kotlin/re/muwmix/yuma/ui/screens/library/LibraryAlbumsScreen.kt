@@ -19,7 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +44,8 @@ import re.muwmix.yuma.constants.AlbumSortTypeKey
 import re.muwmix.yuma.constants.HideExplicitKey
 import re.muwmix.yuma.constants.YtmSyncKey
 import re.muwmix.yuma.ui.component.ExpressivePullToRefreshBox
+import re.muwmix.yuma.ui.component.rememberRevealSeenState
+import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.utils.rememberEnumPreference
 import re.muwmix.yuma.utils.rememberPreference
@@ -109,6 +111,7 @@ fun LibraryAlbumsScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             if (isGridView) {
+                val revealSeenState = rememberRevealSeenState()
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(4),
                     contentPadding = LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom).asPaddingValues(),
@@ -133,14 +136,20 @@ fun LibraryAlbumsScreen(
                             AlbumsEmptySection()
                         }
                     } else {
-                        items(
+                        itemsIndexed(
                             items = filteredAlbums,
-                            key = { it.id },
-                            contentType = { CONTENT_TYPE_ALBUM_GRID_ITEM },
-                        ) { album ->
+                            key = { _, it -> it.id },
+                            contentType = { _, _ -> CONTENT_TYPE_ALBUM_GRID_ITEM },
+                        ) { index, album ->
                             AlbumGridItem(
                                 album = album,
                                 navController = navController,
+                                modifier =
+                                    Modifier.revealOnAppear(
+                                        key = "library_album_${album.id}_$index",
+                                        seenState = revealSeenState,
+                                        delayMillis = minOf(index, 4) * 60,
+                                    ),
                             )
                         }
                     }

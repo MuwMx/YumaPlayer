@@ -51,6 +51,8 @@ import re.muwmix.yuma.playback.queues.ListQueue
 import re.muwmix.yuma.ui.component.ExpressivePullToRefreshBox
 import re.muwmix.yuma.ui.component.LibraryEmptyState
 import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.rememberRevealSeenState
+import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.ArtistMenu
 import re.muwmix.yuma.ui.settings.SettingsDimensions
@@ -159,6 +161,8 @@ fun LibraryArtistsScreen(
             )
         }
 
+    val revealSeenState = rememberRevealSeenState()
+
     ExpressivePullToRefreshBox(
         isRefreshing = uiState.isRefreshing,
         onRefresh = events.onRefresh,
@@ -212,7 +216,7 @@ fun LibraryArtistsScreen(
                     items = uiState.list,
                     key = { _, it -> it.id },
                     contentType = { _, _ -> CONTENT_TYPE_ARTIST_ITEM },
-                ) { _, artistWrapper ->
+                ) { index, artistWrapper ->
                     ArtistGridCard(
                         artistWrapper = artistWrapper,
                         onClick = { events.onOpen(artistWrapper) },
@@ -221,6 +225,12 @@ fun LibraryArtistsScreen(
                             events.onMenu(artistWrapper)
                         },
                         onPlayClick = { events.onPlay(artistWrapper) },
+                        modifier =
+                            Modifier.revealOnAppear(
+                                key = "library_artist_${artistWrapper.id}_$index",
+                                seenState = revealSeenState,
+                                delayMillis = minOf(index, 4) * 60,
+                            ),
                     )
                 }
             }

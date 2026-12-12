@@ -48,6 +48,7 @@ import re.muwmix.yuma.ui.component.LocalMenuState
 import re.muwmix.yuma.ui.component.ProvideArtworkSurface
 import re.muwmix.yuma.ui.component.artworkBackground
 import re.muwmix.yuma.ui.component.rememberArtworkBackground
+import re.muwmix.yuma.ui.component.rememberRevealSeenState
 import re.muwmix.yuma.ui.menu.SongMenu
 import re.muwmix.yuma.ui.menu.YouTubeAlbumMenu
 import re.muwmix.yuma.ui.navigation.containerTransformCover
@@ -98,6 +99,7 @@ fun AlbumScreen(
     val selectionState = rememberAlbumSelectionState(screenUiState.albumWithSongs, hideExplicit)
     val downloadUiState = rememberAlbumDownloadUiState()
     val glassState = rememberGlassState()
+    val revealSeenState = rememberRevealSeenState()
 
     AlbumEffects(
         albumWithSongs = screenUiState.albumWithSongs,
@@ -197,6 +199,7 @@ fun AlbumScreen(
                                 )
                             }
                         },
+                        revealSeenState = revealSeenState,
                     )
                 } else {
                     albumStatePlaceholders(

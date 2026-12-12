@@ -33,6 +33,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import re.muwmix.yuma.LocalPlayerAwareWindowInsets
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.NavigationTitle
+import re.muwmix.yuma.ui.component.rememberRevealSeenState
 import re.muwmix.yuma.ui.scaffold.BindHeaderScroll
 import re.muwmix.yuma.ui.screens.search.SearchDiscoveryScreenState
 import re.muwmix.yuma.ui.screens.search.SearchDiscoveryTab
@@ -49,6 +50,7 @@ fun SearchScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val lazyListState = rememberLazyListState()
+    val revealSeenState = rememberRevealSeenState()
 
     BindHeaderScroll(
         connection = headerScrollConnection,
@@ -177,6 +179,7 @@ fun SearchScreen(
                                     SearchMoodAndGenresGrid(
                                         data = currentState.data,
                                         navController = navController,
+                                        revealSeenState = revealSeenState,
                                         modifier = Modifier.animateItem(),
                                     )
                                 }
@@ -202,6 +205,7 @@ fun SearchScreen(
                                 SuggestedArtistsSection(
                                     artists = currentState.data.suggestedArtists,
                                     navController = navController,
+                                    revealSeenState = revealSeenState,
                                     modifier = Modifier.animateItem(),
                                 )
                             }
@@ -213,6 +217,7 @@ fun SearchScreen(
                                 TrendingAlbumsSection(
                                     albums = currentState.data.trendingAlbums,
                                     navController = navController,
+                                    revealSeenState = revealSeenState,
                                     modifier = Modifier.animateItem(),
                                 )
                             }

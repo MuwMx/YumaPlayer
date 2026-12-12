@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -71,7 +72,6 @@ import re.muwmix.yuma.ui.component.HeaderType
 import re.muwmix.yuma.ui.component.YumaMorphingHeader
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
-import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 
@@ -214,7 +214,7 @@ fun ArtistHeroContent(
             if (isSubscribed) {
                 MaterialTheme.colorScheme.primaryContainer
             } else {
-                LocalYumaColors.current.glassBackground
+                Color.White.copy(alpha = 0.08f)
             }
         val subscribeFg =
             if (isSubscribed) {
@@ -262,7 +262,9 @@ fun ArtistHeroContent(
                         )
                         .yumaGlassCard(
                             shape = CircleShape,
-                            backgroundColor = LocalYumaColors.current.glassBackground,
+                            backgroundColor = Color.White.copy(alpha = 0.08f),
+                            borderColor = Color.White.copy(alpha = 0.12f),
+                            strokeWidth = 1.dp,
                         )
                         .clip(CircleShape)
                         .semantics(mergeDescendants = true) {
@@ -389,6 +391,8 @@ fun ArtistHeroContent(
                             .yumaGlassCard(
                                 shape = CircleShape,
                                 backgroundColor = subscribeBg,
+                                borderColor = Color.White.copy(alpha = 0.12f),
+                                strokeWidth = 1.dp,
                             )
                             .clip(CircleShape)
                             .semantics(mergeDescendants = true) {
@@ -429,7 +433,9 @@ fun ArtistHeroContent(
                             )
                             .yumaGlassCard(
                                 shape = CircleShape,
-                                backgroundColor = LocalYumaColors.current.glassBackground,
+                                backgroundColor = Color.White.copy(alpha = 0.08f),
+                                borderColor = Color.White.copy(alpha = 0.12f),
+                                strokeWidth = 1.dp,
                             )
                             .clip(CircleShape)
                             .semantics(mergeDescendants = true) {

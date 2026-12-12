@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,9 +38,11 @@ import re.muwmix.yuma.innertube.pages.ArtistSectionLayout
 import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.ui.component.MenuState
 import re.muwmix.yuma.ui.component.NavigationTitle
+import re.muwmix.yuma.ui.component.RevealSeenState
 import re.muwmix.yuma.ui.component.SwipeToSongBox
 import re.muwmix.yuma.ui.component.YouTubeGridItem
 import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.haptics.YumaHaptics
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.screens.home.HomeLayoutConfig
@@ -60,6 +61,7 @@ fun LazyListScope.artistOnlineSections(
     menuState: MenuState,
     haptics: YumaHaptics,
     coroutineScope: CoroutineScope,
+    revealSeenState: RevealSeenState,
 ) {
     artistPage?.sections?.fastForEach { section ->
         if (section.items.isNotEmpty()) {
@@ -159,11 +161,11 @@ fun LazyListScope.artistOnlineSections(
                         contentPadding = PaddingValues(horizontal = HomeLayoutConfig.shelfHorizontalPadding),
                         horizontalArrangement = Arrangement.spacedBy(HomeLayoutConfig.shelfSpacing),
                     ) {
-                        items(
+                        itemsIndexed(
                             items = section.items.distinctBy { it.id },
-                            key = { "youtube_${it.contentKey}" },
-                            contentType = { it.contentType },
-                        ) { item ->
+                            key = { _, it -> "youtube_${it.contentKey}" },
+                            contentType = { _, it -> it.contentType },
+                        ) { index, item ->
                             val itemHeight = if (item is ArtistItem) artistSize else cardWidth
 
                             YouTubeGridItem(
@@ -176,6 +178,11 @@ fun LazyListScope.artistOnlineSections(
                                 coroutineScope = coroutineScope,
                                 modifier =
                                     Modifier
+                                        .revealOnAppear(
+                                            key = "artist_${artistId}_${section.title}_${item.id}_$index",
+                                            seenState = revealSeenState,
+                                            delayMillis = minOf(index, 4) * 60,
+                                        )
                                         .containerTransformSource(
                                             key =
                                                 when (item) {

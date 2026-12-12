@@ -19,8 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -44,8 +43,11 @@ import re.muwmix.yuma.models.toMediaMetadata
 import re.muwmix.yuma.playback.queues.YouTubeQueue
 import re.muwmix.yuma.ui.component.LocalMenuState
 import re.muwmix.yuma.ui.component.NavigationTitle
+import re.muwmix.yuma.ui.component.RevealSeenState
 import re.muwmix.yuma.ui.component.YouTubeGridItem
 import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.component.rememberRevealSeenState
+import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.YouTubeAlbumMenu
 import re.muwmix.yuma.ui.menu.YouTubeArtistMenu
@@ -139,6 +141,7 @@ internal fun TrendingAlbumsSection(
     albums: List<AlbumItem>,
     navController: NavController,
     modifier: Modifier = Modifier,
+    revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
     if (albums.isEmpty()) return
 
@@ -160,11 +163,11 @@ internal fun TrendingAlbumsSection(
             contentPadding = PaddingValues(horizontal = HomeLayoutConfig.shelfHorizontalPadding),
             horizontalArrangement = Arrangement.spacedBy(HomeLayoutConfig.shelfSpacing),
         ) {
-            items(
+            itemsIndexed(
                 items = albums,
-                key = { album -> album.id },
-                contentType = { "trending_album" },
-            ) { album ->
+                key = { _, album -> album.id },
+                contentType = { _, _ -> "trending_album" },
+            ) { index, album ->
                 YouTubeGridItem(
                     item = album,
                     isActive = mediaMetadata?.album?.id == album.id,
@@ -175,6 +178,11 @@ internal fun TrendingAlbumsSection(
                     coroutineScope = coroutineScope,
                     modifier =
                         Modifier
+                            .revealOnAppear(
+                                key = "search_trending_album_${album.id}_$index",
+                                seenState = revealSeenState,
+                                delayMillis = minOf(index, 4) * 60,
+                            )
                             .containerTransformSource(
                                 key = "album-${album.id}",
                                 coverUrl = album.thumbnail,
@@ -206,6 +214,7 @@ internal fun SuggestedArtistsSection(
     artists: List<ArtistItem>,
     navController: NavController,
     modifier: Modifier = Modifier,
+    revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
     if (artists.isEmpty()) return
 
@@ -223,11 +232,11 @@ internal fun SuggestedArtistsSection(
             contentPadding = PaddingValues(horizontal = HomeLayoutConfig.shelfHorizontalPadding),
             horizontalArrangement = Arrangement.spacedBy(HomeLayoutConfig.shelfSpacing),
         ) {
-            items(
+            itemsIndexed(
                 items = artists,
-                key = { artist -> artist.id },
-                contentType = { "trending_artist" },
-            ) { artist ->
+                key = { _, artist -> artist.id },
+                contentType = { _, _ -> "trending_artist" },
+            ) { index, artist ->
                 YouTubeGridItem(
                     item = artist,
                     fillMaxWidth = false,
@@ -235,6 +244,11 @@ internal fun SuggestedArtistsSection(
                     thumbnailHeight = artistSize,
                     modifier =
                         Modifier
+                            .revealOnAppear(
+                                key = "search_suggested_artist_${artist.id}_$index",
+                                seenState = revealSeenState,
+                                delayMillis = minOf(index, 4) * 60,
+                            )
                             .combinedClickable(
                                 onClick = {
                                     navController.navigate("artist/${artist.id}")

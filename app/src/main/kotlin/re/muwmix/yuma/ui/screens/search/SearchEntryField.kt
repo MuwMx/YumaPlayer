@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -38,6 +38,9 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import re.muwmix.yuma.R
 import re.muwmix.yuma.search.SearchDiscoveryUiModel
+import re.muwmix.yuma.ui.component.RevealSeenState
+import re.muwmix.yuma.ui.component.rememberRevealSeenState
+import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.screens.moodandgenres.MoodAndGenresButton
 import re.muwmix.yuma.ui.screens.moodandgenres.MoodAndGenresButtonHeight
 import re.muwmix.yuma.ui.navigation.buildYouTubeBrowseRoute
@@ -127,6 +130,7 @@ internal fun SearchMoodAndGenresGrid(
     data: SearchDiscoveryUiModel,
     navController: NavController,
     modifier: Modifier = Modifier,
+    revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
     if (data.moodAndGenres.isEmpty()) return
 
@@ -148,11 +152,11 @@ internal fun SearchMoodAndGenresGrid(
                     .fillMaxWidth()
                     .height((MoodAndGenresButtonHeight + 12.dp) * rowCount + 12.dp),
         ) {
-            items(
+            itemsIndexed(
                 items = data.moodAndGenres,
-                key = { item -> "${item.title}:${item.endpoint.browseId}:${item.endpoint.params}" },
-                contentType = { "mood_genres_item" },
-            ) { item ->
+                key = { _, item -> "${item.title}:${item.endpoint.browseId}:${item.endpoint.params}" },
+                contentType = { _, _ -> "mood_genres_item" },
+            ) { index, item ->
                 MoodAndGenresButton(
                     title = item.title,
                     stripeColor = item.stripeColor,
@@ -165,6 +169,11 @@ internal fun SearchMoodAndGenresGrid(
                     modifier =
                         Modifier
                             .fillMaxWidth()
+                            .revealOnAppear(
+                                key = "search_mood_${item.title}_$index",
+                                seenState = revealSeenState,
+                                delayMillis = minOf(index, 4) * 60,
+                            )
                             .padding(6.dp),
                 )
             }
