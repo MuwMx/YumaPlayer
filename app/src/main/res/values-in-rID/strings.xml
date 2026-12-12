@@ -2460,4 +2460,13 @@
     <string name="hero_label_yearly_rewrap">Kilas balik tahunan</string>
     <string name="scroll_curve">Efek gulir drum</string>
     <string name="scroll_curve_desc">Kemiringan 3D halus untuk item daftar di dekat tepi layar</string>
+    <string name="qobuz_email">Email</string>
+    <string name="qobuz_password">Kata sandi</string>
+    <string name="qobuz_connect">Hubungkan</string>
+    <string name="qobuz_disconnect">Putuskan</string>
+    <string name="qobuz_connected_as">Terhubung sebagai %1$s</string>
+    <string name="qobuz_login_invalid">Email atau kata sandi tidak valid</string>
+    <string name="qobuz_login_free">Diperlukan langganan Qobuz berbayar</string>
+    <string name="qobuz_login_error">Tidak dapat login ke Qobuz</string>
+    <string name="spotify_sync_likes_disabled_hint">Aktifkan \"Sinkronkan lagu yang disukai dari Spotify\" di Setelan untuk menyimpan suka ke Spotify</string>
 </resources>
