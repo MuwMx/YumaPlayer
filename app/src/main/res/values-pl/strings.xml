@@ -775,4 +775,10 @@
     <string name="clear_search_history">Wyczyść historię wyszukiwania</string>
     <string name="clear_search_history_confirm">Czy na pewno chcesz wyczyścić całą historię wyszukiwania?</string>
     <string name="use_login_for_browse_desc">Może to wpływać na wyświetlane treści i na przykład pokazywać albumy dostępne tylko w wersji Premium, jeśli zalogujesz się na konto Premium</string>
+    <string name="disable_screenshot">Wyłącz zrzuty ekranu</string>
+    <string name="disable_screenshot_desc">Gdy ta opcja jest włączona, zrzuty ekranu oraz podgląd aplikacji na ekranie ostatnich aplikacji są wyłączone.</string>
+    <string name="enable_lrclib">Włącz dostawcę tekstu LrcLib</string>
+    <string name="enable_kugou">Włącz dostawcę tekstu KuGou</string>
+    <string name="preload_queue_lyrics">Wstępnie ładuj teksty z kolejki</string>
+    <string name="queue_lyrics_preload_count">Liczba piosenek to wstępnego załadowania</string>
 </resources>
