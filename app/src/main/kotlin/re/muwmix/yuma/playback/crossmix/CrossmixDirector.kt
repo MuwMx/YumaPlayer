@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.crossmix
+package re.muwmix.yuma.playback.crossmix
 
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -23,8 +23,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import moe.rukamori.archivetune.playback.TransitionMarker
-import moe.rukamori.archivetune.playback.smart.TrackAnalyzer
+import re.muwmix.yuma.playback.TransitionMarker
+import re.muwmix.yuma.playback.smart.TrackAnalyzer
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.max

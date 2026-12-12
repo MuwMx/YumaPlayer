@@ -1,6 +1,6 @@
-package moe.rukamori.archivetune.models
+package re.muwmix.yuma.models
 
-import moe.rukamori.archivetune.db.entities.PlaylistEntity
+import re.muwmix.yuma.db.entities.PlaylistEntity
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

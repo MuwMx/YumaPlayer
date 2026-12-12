@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.data.repository
+package re.muwmix.yuma.data.repository
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -10,18 +10,18 @@ import androidx.datastore.preferences.core.Preferences
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import moe.rukamori.archivetune.constants.AccountChannelHandleKey
-import moe.rukamori.archivetune.constants.AccountEmailKey
-import moe.rukamori.archivetune.constants.AccountNameKey
-import moe.rukamori.archivetune.constants.DataSyncIdKey
-import moe.rukamori.archivetune.constants.InnerTubeCookieKey
-import moe.rukamori.archivetune.constants.SavedAccountsKey
-import moe.rukamori.archivetune.innertube.utils.hasYouTubeLoginCookie
-import moe.rukamori.archivetune.utils.PreferenceStore
-import moe.rukamori.archivetune.utils.SavedAccountCollection
-import moe.rukamori.archivetune.utils.clearPlaybackAuthSession
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.decodeSavedAccounts
+import re.muwmix.yuma.constants.AccountChannelHandleKey
+import re.muwmix.yuma.constants.AccountEmailKey
+import re.muwmix.yuma.constants.AccountNameKey
+import re.muwmix.yuma.constants.DataSyncIdKey
+import re.muwmix.yuma.constants.InnerTubeCookieKey
+import re.muwmix.yuma.constants.SavedAccountsKey
+import re.muwmix.yuma.innertube.utils.hasYouTubeLoginCookie
+import re.muwmix.yuma.utils.PreferenceStore
+import re.muwmix.yuma.utils.SavedAccountCollection
+import re.muwmix.yuma.utils.clearPlaybackAuthSession
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.decodeSavedAccounts
 import javax.inject.Inject
 import javax.inject.Singleton
 

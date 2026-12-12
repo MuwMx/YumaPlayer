@@ -1,8 +1,8 @@
-package moe.rukamori.archivetune.playback.history
+package re.muwmix.yuma.playback.history
 
 import io.mockk.every
 import io.mockk.mockk
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.playback.MusicService
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.lyrics_0.menu
+package re.muwmix.yuma.ui.player.lyrics_0.menu
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -19,18 +19,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.ShowLyricsPlayerControlsKey
-import moe.rukamori.archivetune.constants.ShowLyricsRomanizationKey
-import moe.rukamori.archivetune.constants.ShowLyricsTranslationKey
-import moe.rukamori.archivetune.ui.player.player_0.buttons.LyricsMenuScreen
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.player.player_0.sett.SettingsMenuRow
-import moe.rukamori.archivetune.ui.player.player_0.sett.SettingsSwitchRow
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.ShowLyricsPlayerControlsKey
+import re.muwmix.yuma.constants.ShowLyricsRomanizationKey
+import re.muwmix.yuma.constants.ShowLyricsTranslationKey
+import re.muwmix.yuma.ui.player.player_0.buttons.LyricsMenuScreen
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.player.player_0.sett.SettingsMenuRow
+import re.muwmix.yuma.ui.player.player_0.sett.SettingsSwitchRow
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 internal fun LyricsMenuMain(

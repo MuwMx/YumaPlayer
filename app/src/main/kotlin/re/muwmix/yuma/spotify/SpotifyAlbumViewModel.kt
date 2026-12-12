@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
@@ -15,11 +15,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.R
+import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.models.SpotifyAlbum
+import re.muwmix.yuma.spotify.models.SpotifyTrack
+import re.muwmix.yuma.utils.reportException
 import javax.inject.Inject
 
 @Immutable

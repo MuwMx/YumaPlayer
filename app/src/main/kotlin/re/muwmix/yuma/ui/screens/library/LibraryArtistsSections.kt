@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.library
+package re.muwmix.yuma.ui.screens.library
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -46,22 +46,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
-import moe.rukamori.archivetune.ui.component.YumaDropdownMenuItem
+import re.muwmix.yuma.ui.component.YumaDropdownMenu
+import re.muwmix.yuma.ui.component.YumaDropdownMenuItem
 import coil3.compose.AsyncImage
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.ArtistFilter
-import moe.rukamori.archivetune.constants.ArtistSortType
-import moe.rukamori.archivetune.db.entities.Artist
-import moe.rukamori.archivetune.ui.navigation.containerTransformSource
-import moe.rukamori.archivetune.ui.settings.SettingsAnimations
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.YumaSegmentPosition
-import moe.rukamori.archivetune.ui.theme.scrollCurveItem
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaCombinedClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.ArtistFilter
+import re.muwmix.yuma.constants.ArtistSortType
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.ui.navigation.containerTransformSource
+import re.muwmix.yuma.ui.settings.SettingsAnimations
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.scrollCurveItem
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCombinedClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 @Composable
 fun SpotlightSection(

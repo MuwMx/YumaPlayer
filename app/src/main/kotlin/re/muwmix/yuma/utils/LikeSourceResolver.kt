@@ -4,14 +4,14 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
-import moe.rukamori.archivetune.constants.LikeSource
-import moe.rukamori.archivetune.playback.queues.Queue
-import moe.rukamori.archivetune.spotify.SpotifyLikedSongsQueue
-import moe.rukamori.archivetune.spotify.SpotifyPlaylistQueue
-import moe.rukamori.archivetune.spotify.SpotifyTracksQueue
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.spotify.SpotifyLikedSongsQueue
+import re.muwmix.yuma.spotify.SpotifyPlaylistQueue
+import re.muwmix.yuma.spotify.SpotifyTracksQueue
+import re.muwmix.yuma.spotify.models.SpotifyTrack
 
 object LikeSourceResolver {
 

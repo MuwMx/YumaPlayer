@@ -7,18 +7,18 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback.automix
+package re.muwmix.yuma.playback.automix
 
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import moe.rukamori.archivetune.audiodsp.DIVE_HOLD_UNTIL_P
-import moe.rukamori.archivetune.audiodsp.INCOMING_START_P
-import moe.rukamori.archivetune.audiodsp.SOLO_OUTGOING_PROGRESS
-import moe.rukamori.archivetune.audiodsp.incomingStageGain
-import moe.rukamori.archivetune.audiodsp.outgoingLowPassHz
-import moe.rukamori.archivetune.audiodsp.outgoingStageGain
+import re.muwmix.yuma.audiodsp.DIVE_HOLD_UNTIL_P
+import re.muwmix.yuma.audiodsp.INCOMING_START_P
+import re.muwmix.yuma.audiodsp.SOLO_OUTGOING_PROGRESS
+import re.muwmix.yuma.audiodsp.incomingStageGain
+import re.muwmix.yuma.audiodsp.outgoingLowPassHz
+import re.muwmix.yuma.audiodsp.outgoingStageGain
 
 class StagedCrossfadeCurveTest {
 

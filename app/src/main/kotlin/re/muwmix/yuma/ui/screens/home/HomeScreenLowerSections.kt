@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.home
+package re.muwmix.yuma.ui.screens.home
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
@@ -33,14 +33,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.home.HomeAction
-import moe.rukamori.archivetune.home.HomeUiState
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.ui.component.ExpressivePullToRefreshBox
-import moe.rukamori.archivetune.ui.component.MenuState
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.R
+import re.muwmix.yuma.home.HomeAction
+import re.muwmix.yuma.home.HomeUiState
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.component.ExpressivePullToRefreshBox
+import re.muwmix.yuma.ui.component.MenuState
 import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
 
 internal val HomeFeedMaxWidth = 1_200.dp

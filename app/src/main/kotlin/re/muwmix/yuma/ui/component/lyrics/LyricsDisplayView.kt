@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component.lyrics
+package re.muwmix.yuma.ui.component.lyrics
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,10 +21,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
-import moe.rukamori.archivetune.ui.component.shimmer.ShimmerHost
-import moe.rukamori.archivetune.ui.component.shimmer.TextPlaceholder
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
+import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
+import re.muwmix.yuma.ui.component.shimmer.TextPlaceholder
 
 @Composable
 internal fun LyricsDisplayView(

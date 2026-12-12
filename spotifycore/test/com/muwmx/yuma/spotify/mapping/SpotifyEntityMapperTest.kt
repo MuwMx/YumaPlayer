@@ -1,9 +1,9 @@
-package moe.rukamori.archivetune.spotify.mapping
+package re.muwmix.yuma.spotify.mapping
 
-import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
-import moe.rukamori.archivetune.spotify.models.SpotifyImage
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import re.muwmix.yuma.spotify.models.SpotifyAlbum
+import re.muwmix.yuma.spotify.models.SpotifyImage
+import re.muwmix.yuma.spotify.models.SpotifyPlaylist
+import re.muwmix.yuma.spotify.models.SpotifyTrack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -69,7 +69,7 @@ class SpotifyEntityMapperTest {
             name = "Test Playlist",
             images = listOf(small, large),
         )
-        val artist = moe.rukamori.archivetune.spotify.models.SpotifyArtist(
+        val artist = re.muwmix.yuma.spotify.models.SpotifyArtist(
             id = "art1",
             name = "Test Artist",
             images = listOf(small, large),

@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +16,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.constants.NavigationTabSlotPaddingVertical
+import re.muwmix.yuma.constants.NavigationTabSlotPaddingVertical
 
 private const val PillFillAlpha = 0.15f
 private const val PillBorderAlpha = 0.55f

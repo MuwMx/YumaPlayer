@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.network
+package re.muwmix.yuma.innertube.network
 
 import io.ktor.client.call.body
 import io.ktor.client.statement.bodyAsText
@@ -17,16 +17,16 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.innertube.InnerTube
-import moe.rukamori.archivetune.innertube.PlayerClient
-import moe.rukamori.archivetune.innertube.models.AccountChannel
-import moe.rukamori.archivetune.innertube.models.AccountInfo
-import moe.rukamori.archivetune.innertube.models.YouTubeClient
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.WEB
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.WEB_REMIX
-import moe.rukamori.archivetune.innertube.models.YouTubeLocale
-import moe.rukamori.archivetune.innertube.models.response.AccountMenuResponse
-import moe.rukamori.archivetune.innertube.proxy.RotatingProxyClient
+import re.muwmix.yuma.innertube.InnerTube
+import re.muwmix.yuma.innertube.PlayerClient
+import re.muwmix.yuma.innertube.models.AccountChannel
+import re.muwmix.yuma.innertube.models.AccountInfo
+import re.muwmix.yuma.innertube.models.YouTubeClient
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.WEB
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.WEB_REMIX
+import re.muwmix.yuma.innertube.models.YouTubeLocale
+import re.muwmix.yuma.innertube.models.response.AccountMenuResponse
+import re.muwmix.yuma.innertube.proxy.RotatingProxyClient
 import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient

@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
-import moe.rukamori.archivetune.innertube.YouTube
+import re.muwmix.yuma.innertube.YouTube
 import java.net.InetSocketAddress
 import java.net.Proxy
 

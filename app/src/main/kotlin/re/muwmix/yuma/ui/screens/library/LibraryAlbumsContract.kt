@@ -4,17 +4,17 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.library
+package re.muwmix.yuma.ui.screens.library
 
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.constants.AlbumFilter
-import moe.rukamori.archivetune.constants.AlbumFilterKey
-import moe.rukamori.archivetune.constants.AlbumSortDescendingKey
-import moe.rukamori.archivetune.constants.AlbumSortType
-import moe.rukamori.archivetune.constants.AlbumSortTypeKey
-import moe.rukamori.archivetune.constants.HideExplicitKey
-import moe.rukamori.archivetune.constants.YtmSyncKey
-import moe.rukamori.archivetune.db.entities.Album
+import re.muwmix.yuma.constants.AlbumFilter
+import re.muwmix.yuma.constants.AlbumFilterKey
+import re.muwmix.yuma.constants.AlbumSortDescendingKey
+import re.muwmix.yuma.constants.AlbumSortType
+import re.muwmix.yuma.constants.AlbumSortTypeKey
+import re.muwmix.yuma.constants.HideExplicitKey
+import re.muwmix.yuma.constants.YtmSyncKey
+import re.muwmix.yuma.db.entities.Album
 
 internal const val KEY_FEATURED_ALBUM_CARD = "featured_album_card"
 internal const val KEY_EMPTY_ALBUMS_GRID = "empty_albums_grid"

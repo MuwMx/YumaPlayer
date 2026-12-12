@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu
+package re.muwmix.yuma.ui.menu
 
-import moe.rukamori.archivetune.db.entities.PlaylistSongMap
-import moe.rukamori.archivetune.innertube.YouTube
+import re.muwmix.yuma.db.entities.PlaylistSongMap
+import re.muwmix.yuma.innertube.YouTube
 
 suspend fun removeSongFromRemotePlaylist(
     playlistBrowseId: String,

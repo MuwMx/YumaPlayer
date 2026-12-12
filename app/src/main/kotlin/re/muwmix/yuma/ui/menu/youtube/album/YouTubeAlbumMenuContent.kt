@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.youtube.album
+package re.muwmix.yuma.ui.menu.youtube.album
 
 import android.content.Context
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,12 +18,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.media3.exoplayer.offline.DownloadService
-import moe.rukamori.archivetune.db.entities.AlbumWithSongs
-import moe.rukamori.archivetune.innertube.models.AlbumItem
-import moe.rukamori.archivetune.playback.ExoDownloadService
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.ui.utils.HeaderDownloadItem
-import moe.rukamori.archivetune.ui.utils.sendAddMissingDownloads
+import re.muwmix.yuma.db.entities.AlbumWithSongs
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.playback.ExoDownloadService
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.utils.HeaderDownloadItem
+import re.muwmix.yuma.ui.utils.sendAddMissingDownloads
 
 @Composable
 internal fun YouTubeAlbumMenuContent(

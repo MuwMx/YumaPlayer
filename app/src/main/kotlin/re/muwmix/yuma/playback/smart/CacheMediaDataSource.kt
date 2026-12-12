@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.playback.smart
+package re.muwmix.yuma.playback.smart
 
 import android.media.MediaDataSource
 import androidx.media3.datasource.cache.Cache

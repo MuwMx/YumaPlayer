@@ -2,9 +2,9 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.navigation
+package re.muwmix.yuma.ui.navigation
 
-import moe.rukamori.archivetune.playback.together.*
+import re.muwmix.yuma.playback.together.*
 
 import android.content.Intent
 import android.net.Uri
@@ -23,19 +23,19 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.MainActivity
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.models.ParsedIntentAction
-import moe.rukamori.archivetune.musicrecognition.openMusicRecognition
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.playback.together.joinTogether
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.playback.queues.Queue
-import moe.rukamori.archivetune.playback.service.MusicServiceBinding
-import moe.rukamori.archivetune.utils.IntentParser
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.MainActivity
+import re.muwmix.yuma.R
+import re.muwmix.yuma.models.ParsedIntentAction
+import re.muwmix.yuma.musicrecognition.openMusicRecognition
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.playback.together.joinTogether
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.playback.service.MusicServiceBinding
+import re.muwmix.yuma.utils.IntentParser
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.reportException
 
 class MainIntentRouter(
     private val activity: MainActivity,
@@ -60,7 +60,7 @@ class MainIntentRouter(
     fun toExternalAudioMediaItem(uri: Uri): MediaItem {
         val mediaId = uri.toString()
         val title = IntentParser.resolveExternalAudioTitle(activity, uri)
-        val metadata = moe.rukamori.archivetune.models.MediaMetadata(
+        val metadata = re.muwmix.yuma.models.MediaMetadata(
             id = mediaId,
             title = title,
             artists = emptyList(),
@@ -119,7 +119,7 @@ class MainIntentRouter(
         pendingTogetherJoinLink = null
         activity.lifecycleScope.launch(Dispatchers.IO) {
             val displayName =
-                runCatching { activity.dataStore.data.first()[moe.rukamori.archivetune.constants.TogetherDisplayNameKey] }
+                runCatching { activity.dataStore.data.first()[re.muwmix.yuma.constants.TogetherDisplayNameKey] }
                     .getOrNull()
                     ?.trim()
                     .orEmpty()

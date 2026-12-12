@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.constants.LastSpotifySyncKey
-import moe.rukamori.archivetune.spotify.sync.SpotifyLikedSync
-import moe.rukamori.archivetune.spotify.sync.SpotifyPlaylistSync
+import re.muwmix.yuma.constants.LastSpotifySyncKey
+import re.muwmix.yuma.spotify.sync.SpotifyLikedSync
+import re.muwmix.yuma.spotify.sync.SpotifyPlaylistSync
 import timber.log.Timber
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject

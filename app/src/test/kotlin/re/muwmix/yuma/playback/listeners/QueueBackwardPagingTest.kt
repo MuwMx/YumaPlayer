@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.listeners
+package re.muwmix.yuma.playback.listeners
 
 import android.net.Uri
 import android.os.Bundle
@@ -29,14 +29,14 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import moe.rukamori.archivetune.constants.HideExplicitKey
-import moe.rukamori.archivetune.constants.HideVideoKey
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.listeners.MusicServicePlayerListeners
-import moe.rukamori.archivetune.playback.queues.Queue
-import moe.rukamori.archivetune.playback.queues.SpotifyQueue
-import moe.rukamori.archivetune.utils.PreferenceStore
+import re.muwmix.yuma.constants.HideExplicitKey
+import re.muwmix.yuma.constants.HideVideoKey
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.listeners.MusicServicePlayerListeners
+import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.playback.queues.SpotifyQueue
+import re.muwmix.yuma.utils.PreferenceStore
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

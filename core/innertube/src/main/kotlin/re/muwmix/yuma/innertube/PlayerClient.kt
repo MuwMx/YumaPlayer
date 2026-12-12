@@ -4,25 +4,25 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube
+package re.muwmix.yuma.innertube
 
 import io.ktor.client.call.body
 import io.ktor.client.statement.HttpResponse
-import moe.rukamori.archivetune.innertube.client.MediaInfoResolver
-import moe.rukamori.archivetune.innertube.models.BrowseEndpoint
-import moe.rukamori.archivetune.innertube.models.MediaInfo
-import moe.rukamori.archivetune.innertube.models.ServerQueue
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.WatchEndpoint
-import moe.rukamori.archivetune.innertube.models.YouTubeClient
-import moe.rukamori.archivetune.innertube.models.response.PlayerResponse
-import moe.rukamori.archivetune.innertube.network.PlaybackAuthState
-import moe.rukamori.archivetune.innertube.pages.NextResult
-import moe.rukamori.archivetune.innertube.pages.RelatedPage
-import moe.rukamori.archivetune.innertube.playback.PlayerMetadataOps
-import moe.rukamori.archivetune.innertube.playback.PlayerTrackingOps
-import moe.rukamori.archivetune.innertube.playback.PlayerWatchNextOps
-import moe.rukamori.archivetune.innertube.playback.YouTubePlayerFacade
+import re.muwmix.yuma.innertube.client.MediaInfoResolver
+import re.muwmix.yuma.innertube.models.BrowseEndpoint
+import re.muwmix.yuma.innertube.models.MediaInfo
+import re.muwmix.yuma.innertube.models.ServerQueue
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.WatchEndpoint
+import re.muwmix.yuma.innertube.models.YouTubeClient
+import re.muwmix.yuma.innertube.models.response.PlayerResponse
+import re.muwmix.yuma.innertube.network.PlaybackAuthState
+import re.muwmix.yuma.innertube.pages.NextResult
+import re.muwmix.yuma.innertube.pages.RelatedPage
+import re.muwmix.yuma.innertube.playback.PlayerMetadataOps
+import re.muwmix.yuma.innertube.playback.PlayerTrackingOps
+import re.muwmix.yuma.innertube.playback.PlayerWatchNextOps
+import re.muwmix.yuma.innertube.playback.YouTubePlayerFacade
 
 object PlayerClient : YouTubePlayerFacade {
     const val MAX_GET_QUEUE_SIZE = PlayerWatchNextOps.MAX_GET_QUEUE_SIZE

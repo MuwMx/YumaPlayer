@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.canvas.models
+package re.muwmix.yuma.canvas.models
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import moe.rukamori.archivetune.canvas.CanvasSource
+import re.muwmix.yuma.canvas.CanvasSource
 
 @Serializable
 data class CanvasArtwork(

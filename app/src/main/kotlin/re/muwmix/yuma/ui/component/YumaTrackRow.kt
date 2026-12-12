@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -33,24 +33,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.exoplayer.offline.Download
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.PureBlackKey
-import moe.rukamori.archivetune.constants.SwipeToSongKey
-import moe.rukamori.archivetune.constants.YumaThumbnailCornerRadius
-import moe.rukamori.archivetune.constants.YumaTrackFlatCornerRadius
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.ui.screens.settings.components.segmentedSettingsItemShape
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.YumaSegmentPosition
-import moe.rukamori.archivetune.ui.theme.scrollCurveItem
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
-import moe.rukamori.archivetune.ui.utils.resize
-import moe.rukamori.archivetune.utils.joinByBullet
-import moe.rukamori.archivetune.utils.makeTimeString
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.PureBlackKey
+import re.muwmix.yuma.constants.SwipeToSongKey
+import re.muwmix.yuma.constants.YumaThumbnailCornerRadius
+import re.muwmix.yuma.constants.YumaTrackFlatCornerRadius
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.scrollCurveItem
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.utils.resize
+import re.muwmix.yuma.utils.joinByBullet
+import re.muwmix.yuma.utils.makeTimeString
+import re.muwmix.yuma.utils.rememberPreference
 
 enum class YumaTrackRowStyle {
     Flat,

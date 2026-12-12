@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
@@ -35,7 +35,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.WindowInsets
-import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
+import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -52,26 +52,26 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.LastFmProvider
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.component.YumaAlertDialog
-import moe.rukamori.archivetune.ui.component.YumaChip
-import moe.rukamori.archivetune.ui.component.InfoLabel
-import moe.rukamori.archivetune.ui.component.PreferenceEntry
-import moe.rukamori.archivetune.ui.component.PreferenceGroup
-import moe.rukamori.archivetune.ui.component.SwitchPreference
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.scrobbling.LastFmLoginDialogUiModel
-import moe.rukamori.archivetune.scrobbling.LastFmServiceEditorUiModel
-import moe.rukamori.archivetune.scrobbling.LastFmSettingsScreenState
-import moe.rukamori.archivetune.scrobbling.LastFmSettingsUiModel
-import moe.rukamori.archivetune.scrobbling.LastFmSettingsViewModel
-import moe.rukamori.archivetune.scrobbling.LastFmTimingEditorUiModel
-import moe.rukamori.archivetune.scrobbling.LastFmTimingSetting
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.LastFmProvider
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.component.YumaAlertDialog
+import re.muwmix.yuma.ui.component.YumaChip
+import re.muwmix.yuma.ui.component.InfoLabel
+import re.muwmix.yuma.ui.component.PreferenceEntry
+import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.scrobbling.LastFmLoginDialogUiModel
+import re.muwmix.yuma.scrobbling.LastFmServiceEditorUiModel
+import re.muwmix.yuma.scrobbling.LastFmSettingsScreenState
+import re.muwmix.yuma.scrobbling.LastFmSettingsUiModel
+import re.muwmix.yuma.scrobbling.LastFmSettingsViewModel
+import re.muwmix.yuma.scrobbling.LastFmTimingEditorUiModel
+import re.muwmix.yuma.scrobbling.LastFmTimingSetting
 import kotlin.math.roundToInt
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

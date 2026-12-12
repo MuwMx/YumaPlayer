@@ -4,14 +4,14 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playlisttags
+package re.muwmix.yuma.playlisttags
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.google.common.collect.ImmutableList
 import com.google.common.collect.ImmutableSet
-import moe.rukamori.archivetune.playlisttags.PlaylistTagModel
-import moe.rukamori.archivetune.playlisttags.PlaylistTagPlaylistModel
+import re.muwmix.yuma.playlisttags.PlaylistTagModel
+import re.muwmix.yuma.playlisttags.PlaylistTagPlaylistModel
 
 sealed interface PlaylistTagsScreenState {
     data object Loading : PlaylistTagsScreenState

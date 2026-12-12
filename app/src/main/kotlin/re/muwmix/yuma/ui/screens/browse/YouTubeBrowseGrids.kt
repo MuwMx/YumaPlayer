@@ -6,7 +6,7 @@
 
 @file:Suppress("UNUSED_EXPRESSION")
 
-package moe.rukamori.archivetune.ui.screens.browse
+package re.muwmix.yuma.ui.screens.browse
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
@@ -31,18 +31,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.ListItemHeight
-import moe.rukamori.archivetune.extensions.togglePlayPause
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.YTItem
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.playback.queues.YouTubeQueue
-import moe.rukamori.archivetune.ui.component.MenuState
-import moe.rukamori.archivetune.ui.component.YouTubeListItem
-import moe.rukamori.archivetune.ui.menu.YouTubeSongMenu
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.ListItemHeight
+import re.muwmix.yuma.extensions.togglePlayPause
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.YTItem
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.playback.queues.YouTubeQueue
+import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.YouTubeListItem
+import re.muwmix.yuma.ui.menu.YouTubeSongMenu
 
 internal fun LazyListScope.youtubeBrowseSongGridItem(
     sectionItems: List<YTItem>,

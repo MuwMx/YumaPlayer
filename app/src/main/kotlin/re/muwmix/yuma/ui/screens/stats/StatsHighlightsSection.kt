@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.stats
+package re.muwmix.yuma.ui.screens.stats
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,15 +30,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.entities.Artist
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.db.entities.SongWithStats
-import moe.rukamori.archivetune.ui.navigation.containerTransformSource
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
-import moe.rukamori.archivetune.utils.makeTimeString
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongWithStats
+import re.muwmix.yuma.ui.navigation.containerTransformSource
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.utils.makeTimeString
 
 @Composable
 internal fun StatsHighlightsSection(

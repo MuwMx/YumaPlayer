@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 
-package moe.rukamori.archivetune.ui.screens.playlist
+package re.muwmix.yuma.ui.screens.playlist
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -30,15 +30,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.LikeSource
-import moe.rukamori.archivetune.extensions.metadata
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.component.MenuState
-import moe.rukamori.archivetune.ui.menu.SelectionMediaMetadataMenu
-import moe.rukamori.archivetune.ui.utils.backToMain
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.menu.SelectionMediaMetadataMenu
+import re.muwmix.yuma.ui.utils.backToMain
 
 @Composable
 fun OnlinePlaylistTopBar(
@@ -89,7 +89,7 @@ fun OnlinePlaylistTopBar(
                             .focusRequester(searchState.focusRequester),
                 )
             } else {
-                moe.rukamori.archivetune.ui.component.YumaTopBarTitle(
+                re.muwmix.yuma.ui.component.YumaTopBarTitle(
                     visible = showTopBarTitle,
                     text = playlist?.title.orEmpty(),
                 )
@@ -107,7 +107,7 @@ fun OnlinePlaylistTopBar(
                     )
                 }
             } else {
-                moe.rukamori.archivetune.ui.component.YumaBackButton(
+                re.muwmix.yuma.ui.component.YumaBackButton(
                     onClick = {
                         if (searchState.isSearching) {
                             searchState.closeSearch()

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.account
+package re.muwmix.yuma.ui.screens.settings.account
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -15,9 +15,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.data.repository.AccountRepository
-import moe.rukamori.archivetune.utils.ColorExtractor
-import moe.rukamori.archivetune.utils.SavedAccountCollection
+import re.muwmix.yuma.data.repository.AccountRepository
+import re.muwmix.yuma.utils.ColorExtractor
+import re.muwmix.yuma.utils.SavedAccountCollection
 import javax.inject.Inject
 
 @HiltViewModel

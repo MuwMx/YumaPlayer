@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import android.widget.Toast
 import androidx.compose.animation.core.animate
@@ -51,8 +51,8 @@ import androidx.media3.exoplayer.offline.Download.STATE_DOWNLOADING
 import androidx.media3.exoplayer.offline.Download.STATE_QUEUED
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
 import kotlin.math.abs
 import kotlin.math.roundToInt
 

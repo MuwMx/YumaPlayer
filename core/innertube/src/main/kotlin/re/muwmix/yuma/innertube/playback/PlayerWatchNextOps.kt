@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.playback
+package re.muwmix.yuma.innertube.playback
 
 import io.ktor.client.call.body
 import io.ktor.client.statement.bodyAsText
@@ -18,17 +18,17 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
-import moe.rukamori.archivetune.innertube.InnerTube
-import moe.rukamori.archivetune.innertube.models.PlaylistPanelVideoRenderer
-import moe.rukamori.archivetune.innertube.models.ServerQueue
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.WatchEndpoint
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.WEB_REMIX
-import moe.rukamori.archivetune.innertube.models.getContinuation
-import moe.rukamori.archivetune.innertube.models.response.GetQueueResponse
-import moe.rukamori.archivetune.innertube.models.response.NextResponse
-import moe.rukamori.archivetune.innertube.pages.NextPage
-import moe.rukamori.archivetune.innertube.pages.NextResult
+import re.muwmix.yuma.innertube.InnerTube
+import re.muwmix.yuma.innertube.models.PlaylistPanelVideoRenderer
+import re.muwmix.yuma.innertube.models.ServerQueue
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.WatchEndpoint
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.WEB_REMIX
+import re.muwmix.yuma.innertube.models.getContinuation
+import re.muwmix.yuma.innertube.models.response.GetQueueResponse
+import re.muwmix.yuma.innertube.models.response.NextResponse
+import re.muwmix.yuma.innertube.pages.NextPage
+import re.muwmix.yuma.innertube.pages.NextResult
 
 internal object PlayerWatchNextOps {
     const val MAX_GET_QUEUE_SIZE = 1000

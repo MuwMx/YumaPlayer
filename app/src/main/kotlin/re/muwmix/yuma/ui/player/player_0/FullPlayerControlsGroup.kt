@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Box
@@ -35,12 +35,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.StateFlow
-import moe.rukamori.archivetune.ui.component.LikeBurstState
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerBottomBar
-import moe.rukamori.archivetune.ui.player.player_0.sett.PlayerMenuScreen
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.component.LikeBurstState
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerBottomBar
+import re.muwmix.yuma.ui.player.player_0.sett.PlayerMenuScreen
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.state.PlayerUiState
 import timber.log.Timber
 
 internal object FullPlayerControlsDefaults {

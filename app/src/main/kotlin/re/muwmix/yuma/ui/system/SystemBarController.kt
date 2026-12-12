@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.system
+package re.muwmix.yuma.ui.system
 
 import android.annotation.SuppressLint
 import android.app.Activity

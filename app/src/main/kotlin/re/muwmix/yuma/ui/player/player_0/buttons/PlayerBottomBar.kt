@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.player_0.buttons
+package re.muwmix.yuma.ui.player.player_0.buttons
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -26,8 +26,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.state.PlayerUiState
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.state.PlayerUiState
 
 private val ButtonClickAreaSize = 48.dp
 private val BottomBarIconSize = 28.dp

@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -22,8 +22,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import moe.rukamori.archivetune.ui.component.GlassDefaults
-import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
+import re.muwmix.yuma.ui.component.GlassDefaults
+import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,21 +35,21 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.DisableScreenshotKey
-import moe.rukamori.archivetune.constants.EnableHapticFeedbackKey
-import moe.rukamori.archivetune.constants.PauseListenHistoryKey
-import moe.rukamori.archivetune.constants.PauseSearchHistoryKey
-import moe.rukamori.archivetune.ui.component.DefaultDialog
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.component.PreferenceEntry
-import moe.rukamori.archivetune.ui.component.PreferenceGroup
-import moe.rukamori.archivetune.ui.component.SwitchPreference
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.utils.rememberPreference
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.DisableScreenshotKey
+import re.muwmix.yuma.constants.EnableHapticFeedbackKey
+import re.muwmix.yuma.constants.PauseListenHistoryKey
+import re.muwmix.yuma.constants.PauseSearchHistoryKey
+import re.muwmix.yuma.ui.component.DefaultDialog
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.component.PreferenceEntry
+import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

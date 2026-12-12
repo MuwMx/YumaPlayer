@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playlistcopy
+package re.muwmix.yuma.playlistcopy
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -13,8 +13,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.spotify.models.SpotifyTrack
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
 

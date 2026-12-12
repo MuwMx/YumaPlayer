@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.home
+package re.muwmix.yuma.ui.screens.home
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
@@ -34,27 +34,27 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.RecapDismissedYearKey
-import moe.rukamori.archivetune.constants.SpotifyAccountAvatarUrlKey
-import moe.rukamori.archivetune.constants.SpotifyAccountNameKey
-import moe.rukamori.archivetune.home.HomeAction
-import moe.rukamori.archivetune.home.HomeUiState
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.ui.component.ExpressivePullToRefreshBox
-import moe.rukamori.archivetune.ui.component.MenuState
-import moe.rukamori.archivetune.ui.component.carousel.LocalHeroScrollProgress
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.scaffold.BindHeaderScroll
-import moe.rukamori.archivetune.ui.screens.recap.RecapHomeEntryCard
-import moe.rukamori.archivetune.ui.screens.recap.RecapHomeEntrySummary
-import moe.rukamori.archivetune.ui.screens.recap.RecapRepository
-import moe.rukamori.archivetune.ui.screens.recap.RecapStoryOverlay
-import moe.rukamori.archivetune.ui.screens.recap.RecapTransitionState
-import moe.rukamori.archivetune.ui.utils.SnapLayoutInfoProvider
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.RecapDismissedYearKey
+import re.muwmix.yuma.constants.SpotifyAccountAvatarUrlKey
+import re.muwmix.yuma.constants.SpotifyAccountNameKey
+import re.muwmix.yuma.home.HomeAction
+import re.muwmix.yuma.home.HomeUiState
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.component.ExpressivePullToRefreshBox
+import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.carousel.LocalHeroScrollProgress
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.scaffold.BindHeaderScroll
+import re.muwmix.yuma.ui.screens.recap.RecapHomeEntryCard
+import re.muwmix.yuma.ui.screens.recap.RecapHomeEntrySummary
+import re.muwmix.yuma.ui.screens.recap.RecapRepository
+import re.muwmix.yuma.ui.screens.recap.RecapStoryOverlay
+import re.muwmix.yuma.ui.screens.recap.RecapTransitionState
+import re.muwmix.yuma.ui.utils.SnapLayoutInfoProvider
+import re.muwmix.yuma.utils.rememberPreference
 import java.time.LocalDate
 
 @OptIn(
@@ -127,7 +127,7 @@ internal fun HomeContent(
 
                 val isFilterActive = uiState.selectedChip != null
                 val insetsPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues()
-                val isHeroMode = uiState.quickPicksDisplayMode == moe.rukamori.archivetune.constants.QuickPicksDisplayMode.HERO
+                val isHeroMode = uiState.quickPicksDisplayMode == re.muwmix.yuma.constants.QuickPicksDisplayMode.HERO
                 val isHeroPresent = isHeroMode && !isFilterActive && uiState.quickPicks.isNotEmpty()
 
                 val headerScrollProgress = BindHeaderScroll(

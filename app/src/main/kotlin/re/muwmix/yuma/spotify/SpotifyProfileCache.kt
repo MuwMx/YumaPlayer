@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
@@ -10,14 +10,14 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.constants.SpotifyProfileArtistsKey
-import moe.rukamori.archivetune.constants.SpotifyProfileCacheTsKey
-import moe.rukamori.archivetune.constants.SpotifyProfileRecentItemsKey
-import moe.rukamori.archivetune.constants.SpotifyProfileTopTracksKey
-import moe.rukamori.archivetune.models.SpotifyRecentItem
-import moe.rukamori.archivetune.spotify.models.SpotifyArtist
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.constants.SpotifyProfileArtistsKey
+import re.muwmix.yuma.constants.SpotifyProfileCacheTsKey
+import re.muwmix.yuma.constants.SpotifyProfileRecentItemsKey
+import re.muwmix.yuma.constants.SpotifyProfileTopTracksKey
+import re.muwmix.yuma.models.SpotifyRecentItem
+import re.muwmix.yuma.spotify.models.SpotifyArtist
+import re.muwmix.yuma.spotify.models.SpotifyTrack
+import re.muwmix.yuma.utils.dataStore
 import javax.inject.Inject
 import javax.inject.Singleton
 

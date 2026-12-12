@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import android.content.Intent
 import android.net.Uri
@@ -32,44 +32,44 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.ui.component.YumaAlertDialog
-import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
-import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
-import moe.rukamori.archivetune.ui.component.YumaDropdownMenuItem
-import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
-import moe.rukamori.archivetune.ui.screens.settings.components.SettingsScreenBackground
-import moe.rukamori.archivetune.ui.screens.settings.components.playerAwareBottomInset
+import re.muwmix.yuma.ui.component.YumaAlertDialog
+import re.muwmix.yuma.ui.component.YumaCollapsingScaffold
+import re.muwmix.yuma.ui.component.YumaDropdownMenu
+import re.muwmix.yuma.ui.component.YumaDropdownMenuItem
+import re.muwmix.yuma.ui.component.rememberCollapseProgress
+import re.muwmix.yuma.ui.screens.settings.components.SettingsScreenBackground
+import re.muwmix.yuma.ui.screens.settings.components.playerAwareBottomInset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collectLatest
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.*
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.discord.DiscordAuthCoordinator
-import moe.rukamori.archivetune.discord.DiscordOAuthRepository
-import moe.rukamori.archivetune.ui.component.EditTextPreference
-import moe.rukamori.archivetune.ui.component.EnumListPreference
-import moe.rukamori.archivetune.playback.host.refreshDiscordNow
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.component.ListPreference
-import moe.rukamori.archivetune.ui.component.PreferenceEntry
-import moe.rukamori.archivetune.ui.component.PreferenceGroup
-import moe.rukamori.archivetune.ui.component.PreferenceGroupScope
-import moe.rukamori.archivetune.ui.component.SwitchPreference
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.utils.ArtworkStorage
-import moe.rukamori.archivetune.utils.discordAlbumMusicUrl
-import moe.rukamori.archivetune.utils.makeTimeString
-import moe.rukamori.archivetune.utils.rememberEnumPreference
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.*
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.discord.DiscordAuthCoordinator
+import re.muwmix.yuma.discord.DiscordOAuthRepository
+import re.muwmix.yuma.ui.component.EditTextPreference
+import re.muwmix.yuma.ui.component.EnumListPreference
+import re.muwmix.yuma.playback.host.refreshDiscordNow
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.component.ListPreference
+import re.muwmix.yuma.ui.component.PreferenceEntry
+import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.PreferenceGroupScope
+import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.utils.ArtworkStorage
+import re.muwmix.yuma.utils.discordAlbumMusicUrl
+import re.muwmix.yuma.utils.makeTimeString
+import re.muwmix.yuma.utils.rememberEnumPreference
+import re.muwmix.yuma.utils.rememberPreference
 import timber.log.Timber
 
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 enum class ActivitySource { ARTIST, ALBUM, SONG, APP }
 

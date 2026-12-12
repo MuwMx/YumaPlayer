@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.menu
+package re.muwmix.yuma.ui.menu
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,17 +30,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.media3.common.PlaybackParameters
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.menu.tempo.PitchControls
-import moe.rukamori.archivetune.ui.menu.tempo.PitchMax
-import moe.rukamori.archivetune.ui.menu.tempo.PitchMin
-import moe.rukamori.archivetune.ui.menu.tempo.PitchMode
-import moe.rukamori.archivetune.ui.menu.tempo.TempoControls
-import moe.rukamori.archivetune.ui.menu.tempo.TempoMax
-import moe.rukamori.archivetune.ui.menu.tempo.TempoMin
-import moe.rukamori.archivetune.ui.menu.tempo.isPitchSemitoneAligned
-import moe.rukamori.archivetune.ui.menu.tempo.safeCoerceIn
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.menu.tempo.PitchControls
+import re.muwmix.yuma.ui.menu.tempo.PitchMax
+import re.muwmix.yuma.ui.menu.tempo.PitchMin
+import re.muwmix.yuma.ui.menu.tempo.PitchMode
+import re.muwmix.yuma.ui.menu.tempo.TempoControls
+import re.muwmix.yuma.ui.menu.tempo.TempoMax
+import re.muwmix.yuma.ui.menu.tempo.TempoMin
+import re.muwmix.yuma.ui.menu.tempo.isPitchSemitoneAligned
+import re.muwmix.yuma.ui.menu.tempo.safeCoerceIn
 
 @Composable
 fun TempoPitchDialog(onDismiss: () -> Unit) {

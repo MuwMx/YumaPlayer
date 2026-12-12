@@ -4,23 +4,23 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
-import moe.rukamori.archivetune.spotify.parser.SpotifyHomeParser
-import moe.rukamori.archivetune.spotify.parser.SpotifyPlaylistParser
-import moe.rukamori.archivetune.spotify.parser.SpotifyTrackParser
-import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
-import moe.rukamori.archivetune.spotify.models.SpotifyArtist
-import moe.rukamori.archivetune.spotify.models.SpotifyHomeFeedItem
-import moe.rukamori.archivetune.spotify.models.SpotifyHomeFeedSection
-import moe.rukamori.archivetune.spotify.models.SpotifyImage
-import moe.rukamori.archivetune.spotify.models.SpotifyLibraryFolder
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
-import moe.rukamori.archivetune.spotify.models.SpotifySimpleAlbum
-import moe.rukamori.archivetune.spotify.models.SpotifySimpleArtist
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import re.muwmix.yuma.spotify.parser.SpotifyHomeParser
+import re.muwmix.yuma.spotify.parser.SpotifyPlaylistParser
+import re.muwmix.yuma.spotify.parser.SpotifyTrackParser
+import re.muwmix.yuma.spotify.models.SpotifyAlbum
+import re.muwmix.yuma.spotify.models.SpotifyArtist
+import re.muwmix.yuma.spotify.models.SpotifyHomeFeedItem
+import re.muwmix.yuma.spotify.models.SpotifyHomeFeedSection
+import re.muwmix.yuma.spotify.models.SpotifyImage
+import re.muwmix.yuma.spotify.models.SpotifyLibraryFolder
+import re.muwmix.yuma.spotify.models.SpotifyPlaylist
+import re.muwmix.yuma.spotify.models.SpotifySimpleAlbum
+import re.muwmix.yuma.spotify.models.SpotifySimpleArtist
+import re.muwmix.yuma.spotify.models.SpotifyTrack
 
 internal object SpotifyParsers {
     fun parseGqlImage(source: JsonObject): SpotifyImage? = SpotifyTrackParser.parseGqlImage(source)

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.selection
+package re.muwmix.yuma.ui.menu.selection
 
 import android.content.Context
 import android.widget.Toast
@@ -18,11 +18,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.PlaylistSongMap
-import moe.rukamori.archivetune.ui.component.NewMenuItem
-import moe.rukamori.archivetune.ui.menu.removeSongFromRemotePlaylist
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.PlaylistSongMap
+import re.muwmix.yuma.ui.component.NewMenuItem
+import re.muwmix.yuma.ui.menu.removeSongFromRemotePlaylist
 
 @Composable
 internal fun SelectionSongPlaylistDeleteMenuItem(

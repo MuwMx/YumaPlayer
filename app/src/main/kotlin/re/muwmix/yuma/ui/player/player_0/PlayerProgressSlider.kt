@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -40,10 +40,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import moe.rukamori.archivetune.constants.SliderStyle
-import moe.rukamori.archivetune.constants.SliderStyleKey
-import moe.rukamori.archivetune.ui.theme.LocalDisableAnimations
-import moe.rukamori.archivetune.utils.rememberEnumPreference
+import re.muwmix.yuma.constants.SliderStyle
+import re.muwmix.yuma.constants.SliderStyleKey
+import re.muwmix.yuma.ui.theme.LocalDisableAnimations
+import re.muwmix.yuma.utils.rememberEnumPreference
 import kotlin.random.Random
 
 private const val StardustParticleCount = 32

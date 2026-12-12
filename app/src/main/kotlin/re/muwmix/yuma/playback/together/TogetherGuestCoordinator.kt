@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.together
+package re.muwmix.yuma.playback.together
 
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.playback.MusicService
 
 import androidx.annotation.OptIn
 import androidx.datastore.core.DataStore
@@ -18,24 +18,24 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.HideExplicitKey
-import moe.rukamori.archivetune.constants.HideVideoKey
-import moe.rukamori.archivetune.extensions.SilentHandler
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.playback.queue.GuestAddTracksGateDecision
-import moe.rukamori.archivetune.playback.queue.GuestPlayQueuePlan
-import moe.rukamori.archivetune.playback.queue.PlayQueueGateDecision
-import moe.rukamori.archivetune.playback.queue.gateAddTracks
-import moe.rukamori.archivetune.playback.queue.gatePlayQueue
-import moe.rukamori.archivetune.playback.queue.planGuestPlayQueue
-import moe.rukamori.archivetune.playback.queues.Queue
-import moe.rukamori.archivetune.together.AddTrackMode
-import moe.rukamori.archivetune.together.ControlAction
-import moe.rukamori.archivetune.together.TogetherGuestOp
-import moe.rukamori.archivetune.together.TogetherSessionState
-import moe.rukamori.archivetune.together.TogetherTrack
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.HideExplicitKey
+import re.muwmix.yuma.constants.HideVideoKey
+import re.muwmix.yuma.extensions.SilentHandler
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.playback.queue.GuestAddTracksGateDecision
+import re.muwmix.yuma.playback.queue.GuestPlayQueuePlan
+import re.muwmix.yuma.playback.queue.PlayQueueGateDecision
+import re.muwmix.yuma.playback.queue.gateAddTracks
+import re.muwmix.yuma.playback.queue.gatePlayQueue
+import re.muwmix.yuma.playback.queue.planGuestPlayQueue
+import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.together.AddTrackMode
+import re.muwmix.yuma.together.ControlAction
+import re.muwmix.yuma.together.TogetherGuestOp
+import re.muwmix.yuma.together.TogetherSessionState
+import re.muwmix.yuma.together.TogetherTrack
+import re.muwmix.yuma.utils.get
 
 @OptIn(UnstableApi::class)
 internal class TogetherGuestCoordinator(

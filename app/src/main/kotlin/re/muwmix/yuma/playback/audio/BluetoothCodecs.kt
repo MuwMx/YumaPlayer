@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.audio
+package re.muwmix.yuma.playback.audio
 
 import android.Manifest
 import android.annotation.SuppressLint

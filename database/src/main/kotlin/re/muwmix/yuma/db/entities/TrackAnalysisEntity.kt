@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.db.entities
+package re.muwmix.yuma.db.entities
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

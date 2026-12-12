@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "moe.rukamori.archivetune.obfuscator.quickjs"
+    namespace = "re.muwmix.yuma.obfuscator.quickjs"
     compileSdk = 37
 
     defaultConfig {

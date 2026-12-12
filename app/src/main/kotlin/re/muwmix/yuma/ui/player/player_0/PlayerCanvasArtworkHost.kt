@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -14,9 +14,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.media3.ui.AspectRatioFrameLayout
-import moe.rukamori.archivetune.ui.player.canvas.playback.CanvasPlaybackController
-import moe.rukamori.archivetune.ui.player.canvas.ui.CanvasArtworkPlayer
-import moe.rukamori.archivetune.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.player.canvas.playback.CanvasPlaybackController
+import re.muwmix.yuma.ui.player.canvas.ui.CanvasArtworkPlayer
+import re.muwmix.yuma.ui.state.PlayerUiState
 
 internal val LocalCanvasPlaybackController = staticCompositionLocalOf<CanvasPlaybackController?> { null }
 

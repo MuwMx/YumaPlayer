@@ -7,16 +7,16 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import moe.rukamori.archivetune.audiodsp.CrossfadeConstants
-import moe.rukamori.archivetune.audiodsp.TrackAnalysisResult
-import moe.rukamori.archivetune.audiodsp.TransitionPlanner
-import moe.rukamori.archivetune.playback.TransitionMarker
-import moe.rukamori.archivetune.playback.crossfade.resolveCrossfadeTriggerAt
+import re.muwmix.yuma.audiodsp.CrossfadeConstants
+import re.muwmix.yuma.audiodsp.TrackAnalysisResult
+import re.muwmix.yuma.audiodsp.TransitionPlanner
+import re.muwmix.yuma.playback.TransitionMarker
+import re.muwmix.yuma.playback.crossfade.resolveCrossfadeTriggerAt
 
 class TransitionMarkerTest {
 

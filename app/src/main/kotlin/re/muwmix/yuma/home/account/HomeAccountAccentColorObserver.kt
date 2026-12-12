@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.home.account
+package re.muwmix.yuma.home.account
 
 import android.content.Context
 import androidx.compose.ui.graphics.Color
@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.utils.ColorExtractor
+import re.muwmix.yuma.utils.ColorExtractor
 import timber.log.Timber
 
 internal class HomeAccountAccentColorObserver(

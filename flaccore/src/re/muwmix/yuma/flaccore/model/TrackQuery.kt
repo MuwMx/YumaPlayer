@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.flaccore.model
+package re.muwmix.yuma.flaccore.model
 
 /*
  * Ported from Stash (GPL-3.0)

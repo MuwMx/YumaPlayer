@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package moe.rukamori.archivetune.ui.component.lyrics
+package re.muwmix.yuma.ui.component.lyrics
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,10 +33,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.ui.component.LyricsShareImageDialog
-import moe.rukamori.archivetune.ui.component.LyricsSharePayload
+import re.muwmix.yuma.R
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.ui.component.LyricsShareImageDialog
+import re.muwmix.yuma.ui.component.LyricsSharePayload
 
 @Composable
 internal fun LyricsShareChoiceDialog(

@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.flaccore.qbdlx
+package re.muwmix.yuma.flaccore.qbdlx
 
 /*
  * Ported from Stash (GPL-3.0)

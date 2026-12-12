@@ -4,13 +4,13 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.repository
+package re.muwmix.yuma.repository
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.pages.PlaylistPage
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.pages.PlaylistPage
 import javax.inject.Inject
 import javax.inject.Singleton
 

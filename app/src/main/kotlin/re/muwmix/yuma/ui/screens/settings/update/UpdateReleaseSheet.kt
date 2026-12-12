@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -35,13 +35,13 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.component.MarkdownText
-import moe.rukamori.archivetune.ui.component.SineWaveLine
-import moe.rukamori.archivetune.ui.component.YumaMascot
-import moe.rukamori.archivetune.ui.component.YumaMood
-import moe.rukamori.archivetune.ui.component.YumaPopupSheet
-import moe.rukamori.archivetune.ui.theme.yumaClickable
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.MarkdownText
+import re.muwmix.yuma.ui.component.SineWaveLine
+import re.muwmix.yuma.ui.component.YumaMascot
+import re.muwmix.yuma.ui.component.YumaMood
+import re.muwmix.yuma.ui.component.YumaPopupSheet
+import re.muwmix.yuma.ui.theme.yumaClickable
 
 @Composable
 fun UpdateReleaseSheet(

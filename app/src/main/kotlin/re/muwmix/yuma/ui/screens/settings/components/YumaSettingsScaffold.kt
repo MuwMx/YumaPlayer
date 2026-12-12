@@ -9,7 +9,7 @@
     ExperimentalMaterial3ExpressiveApi::class,
 )
 
-package moe.rukamori.archivetune.ui.screens.settings.components
+package re.muwmix.yuma.ui.screens.settings.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -43,14 +43,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.constants.AppBarHeight
-import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffoldInternal
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.constants.AppBarHeight
+import re.muwmix.yuma.ui.component.YumaCollapsingScaffoldInternal
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.rememberCollapseProgress
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 
 @Composable
 fun SettingsScreenBackground(

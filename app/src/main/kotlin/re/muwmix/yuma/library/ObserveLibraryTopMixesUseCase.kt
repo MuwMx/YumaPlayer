@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.library
+package re.muwmix.yuma.library
 
 import kotlinx.coroutines.flow.Flow
-import moe.rukamori.archivetune.repository.LibraryTopMixRepository
+import re.muwmix.yuma.repository.LibraryTopMixRepository
 import javax.inject.Inject
 
 class ObserveLibraryTopMixesUseCase

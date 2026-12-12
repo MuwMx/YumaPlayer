@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -24,7 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.state.PlayerUiState
 
 @Stable
 internal class FullPlayerMotionState(

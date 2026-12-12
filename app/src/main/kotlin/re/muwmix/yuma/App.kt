@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune
+package re.muwmix.yuma
 
 import android.app.ActivityManager
 import android.app.Application
@@ -15,8 +15,8 @@ import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import dagger.hilt.android.HiltAndroidApp
-import moe.rukamori.archivetune.app.init.createAppImageLoader
-import moe.rukamori.archivetune.app.init.initializeDeferredAsync
+import re.muwmix.yuma.app.init.createAppImageLoader
+import re.muwmix.yuma.app.init.initializeDeferredAsync
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
@@ -27,29 +27,29 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.canvas.ArchiveTuneCanvas
-import moe.rukamori.archivetune.canvas.SpotifyCanvasProvider
-import moe.rukamori.archivetune.cipher.CipherBootstrap
-import moe.rukamori.archivetune.cipher.CipherEngineType
-import moe.rukamori.archivetune.constants.*
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.YouTubeLocale
-import moe.rukamori.archivetune.kugou.KuGou
-import moe.rukamori.archivetune.lastfm.LastFM
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
-import moe.rukamori.archivetune.spotify.SpotifyHashDiscovery
-import moe.rukamori.archivetune.spotify.SpotifyHashRefresher
-import moe.rukamori.archivetune.spotify.sync.SpotifyTokenManager
-import moe.rukamori.archivetune.ui.player.CanvasArtworkPlaybackCache
-import moe.rukamori.archivetune.ui.screens.settings.graphics.DeviceGraphicsClassifier
-import moe.rukamori.archivetune.utils.PreferenceStore
-import moe.rukamori.archivetune.utils.ProxyAuth
-import moe.rukamori.archivetune.utils.SyncUtils
-import moe.rukamori.archivetune.utils.clearPlaybackAuthSession
-import moe.rukamori.archivetune.utils.clearPlaybackWebAuthSession
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.potoken.BotGuardTokenGenerator
+import re.muwmix.yuma.canvas.ArchiveTuneCanvas
+import re.muwmix.yuma.canvas.SpotifyCanvasProvider
+import re.muwmix.yuma.cipher.CipherBootstrap
+import re.muwmix.yuma.cipher.CipherEngineType
+import re.muwmix.yuma.constants.*
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.YouTubeLocale
+import re.muwmix.yuma.kugou.KuGou
+import re.muwmix.yuma.lastfm.LastFM
+import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.SpotifyGraphqlClient
+import re.muwmix.yuma.spotify.SpotifyHashDiscovery
+import re.muwmix.yuma.spotify.SpotifyHashRefresher
+import re.muwmix.yuma.spotify.sync.SpotifyTokenManager
+import re.muwmix.yuma.ui.player.CanvasArtworkPlaybackCache
+import re.muwmix.yuma.ui.screens.settings.graphics.DeviceGraphicsClassifier
+import re.muwmix.yuma.utils.PreferenceStore
+import re.muwmix.yuma.utils.ProxyAuth
+import re.muwmix.yuma.utils.SyncUtils
+import re.muwmix.yuma.utils.clearPlaybackAuthSession
+import re.muwmix.yuma.utils.clearPlaybackWebAuthSession
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.potoken.BotGuardTokenGenerator
 import timber.log.Timber
 import java.io.File
 import java.util.*
@@ -79,11 +79,11 @@ class App :
     @OptIn(DelicateCoroutinesApi::class)
     override fun onCreate() {
         super.onCreate()
-        val t0 = if (BuildConfig.DEBUG) moe.rukamori.archivetune.playback.PlaybackTiming.markProcessStart() else 0L
+        val t0 = if (BuildConfig.DEBUG) re.muwmix.yuma.playback.PlaybackTiming.markProcessStart() else 0L
         if (BuildConfig.DEBUG) {
-            moe.rukamori.archivetune.innertube.InnerTube.TimingHook.onRetry = { attempt, delayMs ->
-                Timber.tag(moe.rukamori.archivetune.playback.PlaybackTiming.TAG).d(
-                    "HTTP_RETRY attempt=$attempt delayMs=$delayMs tNs=${moe.rukamori.archivetune.playback.PlaybackTiming.nowNanos()}"
+            re.muwmix.yuma.innertube.InnerTube.TimingHook.onRetry = { attempt, delayMs ->
+                Timber.tag(re.muwmix.yuma.playback.PlaybackTiming.TAG).d(
+                    "HTTP_RETRY attempt=$attempt delayMs=$delayMs tNs=${re.muwmix.yuma.playback.PlaybackTiming.nowNanos()}"
                 )
             }
         }
@@ -98,13 +98,13 @@ class App :
         PreferenceStore.start(this)
         if (BuildConfig.DEBUG) {
             Timber.plant(Timber.DebugTree())
-            Timber.tag(moe.rukamori.archivetune.playback.PlaybackTiming.TAG).d("PROCESS_START tNs=$t0")
+            Timber.tag(re.muwmix.yuma.playback.PlaybackTiming.TAG).d("PROCESS_START tNs=$t0")
         }
         try {
-            Timber.plant(moe.rukamori.archivetune.utils.GlobalLogTree())
+            Timber.plant(re.muwmix.yuma.utils.GlobalLogTree())
         } catch (_: Exception) {
         }
-        moe.rukamori.archivetune.innertube.InnerTube.DiagnosticHook.onLog = { tag, message, isError ->
+        re.muwmix.yuma.innertube.InnerTube.DiagnosticHook.onLog = { tag, message, isError ->
             if (isError) Timber.tag(tag).w(message) else Timber.tag(tag).d(message)
         }
 

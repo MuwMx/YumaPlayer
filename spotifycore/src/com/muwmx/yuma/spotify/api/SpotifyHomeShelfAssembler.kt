@@ -3,14 +3,14 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.api
+package re.muwmix.yuma.spotify.api
 
-import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
-import moe.rukamori.archivetune.spotify.models.SpotifyArtist
-import moe.rukamori.archivetune.spotify.models.SpotifyHomeFeed
-import moe.rukamori.archivetune.spotify.models.SpotifyHomeFeedItem
-import moe.rukamori.archivetune.spotify.models.SpotifyHomeFeedSection
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
+import re.muwmix.yuma.spotify.models.SpotifyAlbum
+import re.muwmix.yuma.spotify.models.SpotifyArtist
+import re.muwmix.yuma.spotify.models.SpotifyHomeFeed
+import re.muwmix.yuma.spotify.models.SpotifyHomeFeedItem
+import re.muwmix.yuma.spotify.models.SpotifyHomeFeedSection
+import re.muwmix.yuma.spotify.models.SpotifyPlaylist
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime

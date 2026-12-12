@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.playlist.spotify
+package re.muwmix.yuma.ui.screens.playlist.spotify
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,11 +33,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.text.HtmlCompat
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
-import moe.rukamori.archivetune.ui.component.YumaHeroHeaderContainer
-import moe.rukamori.archivetune.ui.screens.playlist.MetadataChip
-import moe.rukamori.archivetune.utils.makeTimeString
+import re.muwmix.yuma.R
+import re.muwmix.yuma.spotify.models.SpotifyPlaylist
+import re.muwmix.yuma.ui.component.YumaHeroHeaderContainer
+import re.muwmix.yuma.ui.screens.playlist.MetadataChip
+import re.muwmix.yuma.utils.makeTimeString
 
 @Composable
 internal fun SpotifyPlaylistHeader(

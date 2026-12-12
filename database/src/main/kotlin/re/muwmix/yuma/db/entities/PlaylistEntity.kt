@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.db.entities
+package re.muwmix.yuma.db.entities
 
 import androidx.compose.runtime.Immutable
 import androidx.room.ColumnInfo
@@ -15,7 +15,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.innertube.YouTube
+import re.muwmix.yuma.innertube.YouTube
 import org.apache.commons.lang3.RandomStringUtils
 import java.time.LocalDateTime
 

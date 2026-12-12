@@ -5,11 +5,11 @@
 // Everything the monthly recap and the Stats page show, worked out from the play history alone
 // (the `event` table: one row per play of 30 s or more). Nothing here leaves the device.
 
-package moe.rukamori.archivetune.ui.screens.recap
+package re.muwmix.yuma.ui.screens.recap
 
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.RecapEventRow
-import moe.rukamori.archivetune.db.entities.Song
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.RecapEventRow
+import re.muwmix.yuma.db.entities.Song
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.DayOfWeek

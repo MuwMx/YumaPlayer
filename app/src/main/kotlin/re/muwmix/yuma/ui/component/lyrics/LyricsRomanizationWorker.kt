@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component.lyrics
+package re.muwmix.yuma.ui.component.lyrics
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -18,14 +18,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.lyrics.model.LyricsEntry
-import moe.rukamori.archivetune.lyrics.language.LyricsRomanizationPreferences
-import moe.rukamori.archivetune.lyrics.language.Romanizer.providedRomanizedTextForEntry
-import moe.rukamori.archivetune.lyrics.language.Romanizer.providedRomanizedWordsForEntry
-import moe.rukamori.archivetune.lyrics.language.Romanizer.romanizeLyricsLine
-import moe.rukamori.archivetune.lyrics.language.Romanizer.romanizeLyricsWordWithLineContext
-import moe.rukamori.archivetune.lyrics.language.Romanizer.shouldRomanizeLyricsLine
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.lyrics.model.LyricsEntry
+import re.muwmix.yuma.lyrics.language.LyricsRomanizationPreferences
+import re.muwmix.yuma.lyrics.language.Romanizer.providedRomanizedTextForEntry
+import re.muwmix.yuma.lyrics.language.Romanizer.providedRomanizedWordsForEntry
+import re.muwmix.yuma.lyrics.language.Romanizer.romanizeLyricsLine
+import re.muwmix.yuma.lyrics.language.Romanizer.romanizeLyricsWordWithLineContext
+import re.muwmix.yuma.lyrics.language.Romanizer.shouldRomanizeLyricsLine
+import re.muwmix.yuma.utils.reportException
 
 @Composable
 internal fun LyricsRomanizationEffect(

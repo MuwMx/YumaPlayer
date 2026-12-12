@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.utils.reportException
 import javax.inject.Inject
 
 @HiltViewModel

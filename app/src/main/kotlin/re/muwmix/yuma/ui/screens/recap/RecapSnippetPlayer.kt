@@ -6,7 +6,7 @@
 // player, so the real queue is never touched: the recap pauses the main player when it opens and
 // hands back to it when it closes.
 
-package moe.rukamori.archivetune.ui.screens.recap
+package re.muwmix.yuma.ui.screens.recap
 
 import android.content.Context
 import android.net.ConnectivityManager
@@ -28,8 +28,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import moe.rukamori.archivetune.constants.AudioQuality
-import moe.rukamori.archivetune.utils.YTPlayerUtils
+import re.muwmix.yuma.constants.AudioQuality
+import re.muwmix.yuma.utils.YTPlayerUtils
 import java.util.concurrent.ConcurrentHashMap
 
 internal class RecapSnippetPlayer(private val context: Context, private val scope: CoroutineScope) {

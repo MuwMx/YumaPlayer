@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.player_0.sett
+package re.muwmix.yuma.ui.player.player_0.sett
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -25,12 +25,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import moe.rukamori.archivetune.ui.component.YumaPopupSheet
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.state.UpdateState
-import moe.rukamori.archivetune.ui.utils.ShowMediaInfoContent
+import re.muwmix.yuma.ui.component.YumaPopupSheet
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.state.UpdateState
+import re.muwmix.yuma.ui.utils.ShowMediaInfoContent
 
 enum class PlayerMenuScreen { SETTINGS, CUSTOMIZATION, SLEEP_TIMER, ABOUT, DETAILS, DOWNLOAD }
 

@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.viewmodels
+package re.muwmix.yuma.viewmodels
 
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -12,16 +12,16 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import moe.rukamori.archivetune.sponsorblock.DEFAULT_SPONSOR_BLOCK_API_URL
-import moe.rukamori.archivetune.sponsorblock.ObserveSponsorBlockSettingsUseCase
-import moe.rukamori.archivetune.sponsorblock.SetSponsorBlockApiUrlUseCase
-import moe.rukamori.archivetune.sponsorblock.SetSponsorBlockCategoriesUseCase
-import moe.rukamori.archivetune.sponsorblock.SetSponsorBlockEnabledUseCase
-import moe.rukamori.archivetune.sponsorblock.SponsorBlockCategory
-import moe.rukamori.archivetune.sponsorblock.SponsorBlockSettings
-import moe.rukamori.archivetune.sponsorblock.SponsorBlockSettingsScreenState
-import moe.rukamori.archivetune.sponsorblock.SponsorBlockSettingsViewModel
-import moe.rukamori.archivetune.sponsorblock.ValidateSponsorBlockApiUrlUseCase
+import re.muwmix.yuma.sponsorblock.DEFAULT_SPONSOR_BLOCK_API_URL
+import re.muwmix.yuma.sponsorblock.ObserveSponsorBlockSettingsUseCase
+import re.muwmix.yuma.sponsorblock.SetSponsorBlockApiUrlUseCase
+import re.muwmix.yuma.sponsorblock.SetSponsorBlockCategoriesUseCase
+import re.muwmix.yuma.sponsorblock.SetSponsorBlockEnabledUseCase
+import re.muwmix.yuma.sponsorblock.SponsorBlockCategory
+import re.muwmix.yuma.sponsorblock.SponsorBlockSettings
+import re.muwmix.yuma.sponsorblock.SponsorBlockSettingsScreenState
+import re.muwmix.yuma.sponsorblock.SponsorBlockSettingsViewModel
+import re.muwmix.yuma.sponsorblock.ValidateSponsorBlockApiUrlUseCase
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

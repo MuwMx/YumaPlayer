@@ -4,13 +4,13 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.playlist
+package re.muwmix.yuma.ui.screens.playlist
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.innertube.models.SongItem
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.models.SongItem
 
 @Composable
 fun rememberOnlinePlaylistUiState(

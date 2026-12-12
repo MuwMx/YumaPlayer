@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.scaffold
+package re.muwmix.yuma.ui.scaffold
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.snap
@@ -30,11 +30,11 @@ import androidx.compose.ui.util.fastForEach
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hierarchy
 import kotlinx.coroutines.delay
-import moe.rukamori.archivetune.ui.component.BottomSheetState
-import moe.rukamori.archivetune.ui.component.TvNavigationRail
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.screens.Screens
-import moe.rukamori.archivetune.ui.screens.search.OnlineSearchResultRoutePrefix
+import re.muwmix.yuma.ui.component.BottomSheetState
+import re.muwmix.yuma.ui.component.TvNavigationRail
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.screens.Screens
+import re.muwmix.yuma.ui.screens.search.OnlineSearchResultRoutePrefix
 
 @Composable
 fun ScaffoldNavigationRail(

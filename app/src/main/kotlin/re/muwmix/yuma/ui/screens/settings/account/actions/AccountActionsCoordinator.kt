@@ -4,16 +4,16 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.account.actions
+package re.muwmix.yuma.ui.screens.settings.account.actions
 
 import android.content.Context
-import moe.rukamori.archivetune.App.Companion.forgetAccount
-import moe.rukamori.archivetune.home.state.AccountChannelUiModel
-import moe.rukamori.archivetune.ui.screens.settings.account.session.AccountSessionData
-import moe.rukamori.archivetune.utils.SavedAccount
-import moe.rukamori.archivetune.utils.decodeSavedAccounts
-import moe.rukamori.archivetune.utils.encodeSavedAccounts
-import moe.rukamori.archivetune.home.HomeViewModel
+import re.muwmix.yuma.App.Companion.forgetAccount
+import re.muwmix.yuma.home.state.AccountChannelUiModel
+import re.muwmix.yuma.ui.screens.settings.account.session.AccountSessionData
+import re.muwmix.yuma.utils.SavedAccount
+import re.muwmix.yuma.utils.decodeSavedAccounts
+import re.muwmix.yuma.utils.encodeSavedAccounts
+import re.muwmix.yuma.home.HomeViewModel
 import java.util.UUID
 
 internal class AccountActionHandlers(

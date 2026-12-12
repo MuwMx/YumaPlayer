@@ -5,7 +5,7 @@
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.canvas
+package re.muwmix.yuma.ui.screens.settings.canvas
 
 import android.content.Context
 import androidx.datastore.preferences.core.emptyPreferences
@@ -21,17 +21,17 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import moe.rukamori.archivetune.canvas.AppleMusicProvider
-import moe.rukamori.archivetune.canvas.ArchiveTuneCanvas
-import moe.rukamori.archivetune.canvas.CanvasSource
-import moe.rukamori.archivetune.canvas.SpotifyCanvasProvider
-import moe.rukamori.archivetune.canvas.TidalCanvasProvider
-import moe.rukamori.archivetune.constants.ArchiveTuneCanvasKey
-import moe.rukamori.archivetune.constants.CanvasSourceKey
-import moe.rukamori.archivetune.constants.MaxCanvasCacheSizeKey
-import moe.rukamori.archivetune.ui.player.CanvasArtworkPlaybackCache
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.isInternetAvailable
+import re.muwmix.yuma.canvas.AppleMusicProvider
+import re.muwmix.yuma.canvas.ArchiveTuneCanvas
+import re.muwmix.yuma.canvas.CanvasSource
+import re.muwmix.yuma.canvas.SpotifyCanvasProvider
+import re.muwmix.yuma.canvas.TidalCanvasProvider
+import re.muwmix.yuma.constants.ArchiveTuneCanvasKey
+import re.muwmix.yuma.constants.CanvasSourceKey
+import re.muwmix.yuma.constants.MaxCanvasCacheSizeKey
+import re.muwmix.yuma.ui.player.CanvasArtworkPlaybackCache
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.isInternetAvailable
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton

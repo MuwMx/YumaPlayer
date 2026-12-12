@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import android.content.Intent
 import android.os.Build
@@ -35,21 +35,21 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.*
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.ui.component.EditTextPreference
-import moe.rukamori.archivetune.ui.component.ListPreference
-import moe.rukamori.archivetune.ui.component.PreferenceEntry
-import moe.rukamori.archivetune.ui.component.PreferenceGroup
-import moe.rukamori.archivetune.ui.component.SwitchPreference
-import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
-import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
-import moe.rukamori.archivetune.ui.theme.ThemePreviews
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.utils.rememberEnumPreference
-import moe.rukamori.archivetune.utils.rememberPreference
-import moe.rukamori.archivetune.utils.setAppLocale
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.*
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.ui.component.EditTextPreference
+import re.muwmix.yuma.ui.component.ListPreference
+import re.muwmix.yuma.ui.component.PreferenceEntry
+import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
+import re.muwmix.yuma.ui.theme.TestThemeWrapper
+import re.muwmix.yuma.ui.theme.ThemePreviews
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.utils.rememberEnumPreference
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.utils.setAppLocale
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.player
+package re.muwmix.yuma.ui.menu.player
 
 import android.content.Context
 import android.widget.Toast
@@ -18,18 +18,18 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.ui.component.BottomSheetState
-import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
-import moe.rukamori.archivetune.ui.component.NewAction
-import moe.rukamori.archivetune.ui.component.NewActionGrid
-import moe.rukamori.archivetune.utils.SpeedDialPin
-import moe.rukamori.archivetune.utils.serializeSpeedDialPins
-import moe.rukamori.archivetune.utils.shareLocalAudio
-import moe.rukamori.archivetune.utils.toggleSpeedDialPin
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.component.BottomSheetState
+import re.muwmix.yuma.ui.component.MenuSurfaceSection
+import re.muwmix.yuma.ui.component.NewAction
+import re.muwmix.yuma.ui.component.NewActionGrid
+import re.muwmix.yuma.utils.SpeedDialPin
+import re.muwmix.yuma.utils.serializeSpeedDialPins
+import re.muwmix.yuma.utils.shareLocalAudio
+import re.muwmix.yuma.utils.toggleSpeedDialPin
 
 @Composable
 internal fun PlayerMenuActionGrid(

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.lyrics
+package re.muwmix.yuma.lyrics
 
 import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -16,16 +16,16 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.constants.LowDataModeKey
-import moe.rukamori.archivetune.constants.PreloadQueueLyricsEnabledKey
-import moe.rukamori.archivetune.constants.QueueLyricsPreloadCountKey
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.LyricsEntity
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.utils.NetworkConnectivityObserver
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.isLowDataModeActive
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.constants.LowDataModeKey
+import re.muwmix.yuma.constants.PreloadQueueLyricsEnabledKey
+import re.muwmix.yuma.constants.QueueLyricsPreloadCountKey
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.LyricsEntity
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.utils.NetworkConnectivityObserver
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.isLowDataModeActive
+import re.muwmix.yuma.utils.reportException
 import javax.inject.Inject
 
 /**

@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.spotify.transfer
+package re.muwmix.yuma.spotify.transfer
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -13,24 +13,24 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.PlaylistEntity
-import moe.rukamori.archivetune.db.entities.PlaylistSongMap
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.AlbumItem
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.YouTubeLocale
-import moe.rukamori.archivetune.innertube.pages.SearchResult
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.spotify.SpotifyAuth
-import moe.rukamori.archivetune.spotify.SpotifyLibraryRepository
-import moe.rukamori.archivetune.spotify.mapping.SpotifyQueryBuilder
-import moe.rukamori.archivetune.spotify.matching.SpotifySearchScorer
-import moe.rukamori.archivetune.spotify.matching.TrackMatcher
-import moe.rukamori.archivetune.spotify.matching.TrackQuery
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
-import moe.rukamori.archivetune.ui.utils.resize
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.PlaylistEntity
+import re.muwmix.yuma.db.entities.PlaylistSongMap
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.YouTubeLocale
+import re.muwmix.yuma.innertube.pages.SearchResult
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.SpotifyAuth
+import re.muwmix.yuma.spotify.SpotifyLibraryRepository
+import re.muwmix.yuma.spotify.mapping.SpotifyQueryBuilder
+import re.muwmix.yuma.spotify.matching.SpotifySearchScorer
+import re.muwmix.yuma.spotify.matching.TrackMatcher
+import re.muwmix.yuma.spotify.matching.TrackQuery
+import re.muwmix.yuma.spotify.models.SpotifyTrack
+import re.muwmix.yuma.ui.utils.resize
 import java.time.LocalDateTime
 import javax.inject.Inject
 import javax.inject.Singleton

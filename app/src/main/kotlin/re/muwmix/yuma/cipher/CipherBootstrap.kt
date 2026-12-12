@@ -4,19 +4,19 @@
  * GPL-3.0 License | Contributors: see git history
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
  */
-package moe.rukamori.archivetune.cipher
+package re.muwmix.yuma.cipher
 
 import android.content.Context
 import android.util.Log
-import moe.rukamori.archivetune.BuildConfig
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.obfuscator.MoriCipherConfig
-import moe.rukamori.archivetune.obfuscator.MoriCipherRuntime
-import moe.rukamori.archivetune.obfuscator.MoriPlayerScriptProvider
-import moe.rukamori.archivetune.obfuscator.MoriRhinoCipherAdapter
-import moe.rukamori.archivetune.obfuscator.quickjs.QuickJsCipher
-import moe.rukamori.archivetune.obfuscator.quickjs.QuickJsCipherAdapter
-import moe.rukamori.archivetune.obfuscator.quickjs.asQuickJsProvider
+import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.obfuscator.MoriCipherConfig
+import re.muwmix.yuma.obfuscator.MoriCipherRuntime
+import re.muwmix.yuma.obfuscator.MoriPlayerScriptProvider
+import re.muwmix.yuma.obfuscator.MoriRhinoCipherAdapter
+import re.muwmix.yuma.obfuscator.quickjs.QuickJsCipher
+import re.muwmix.yuma.obfuscator.quickjs.QuickJsCipherAdapter
+import re.muwmix.yuma.obfuscator.quickjs.asQuickJsProvider
 import java.io.File
 
 object CipherBootstrap {

@@ -2,14 +2,14 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.spotify.library.CachedPlaylistTracks
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistOwner
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistTracksRef
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import re.muwmix.yuma.spotify.library.CachedPlaylistTracks
+import re.muwmix.yuma.spotify.models.SpotifyPlaylist
+import re.muwmix.yuma.spotify.models.SpotifyPlaylistOwner
+import re.muwmix.yuma.spotify.models.SpotifyPlaylistTracksRef
+import re.muwmix.yuma.spotify.models.SpotifyTrack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

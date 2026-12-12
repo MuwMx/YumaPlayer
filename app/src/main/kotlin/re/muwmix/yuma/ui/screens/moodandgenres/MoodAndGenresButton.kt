@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.screens.moodandgenres
+package re.muwmix.yuma.ui.screens.moodandgenres
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -36,8 +36,8 @@ import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.BrowseEndpoint
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.BrowseEndpoint
 import java.util.concurrent.ConcurrentHashMap
 
 @Composable

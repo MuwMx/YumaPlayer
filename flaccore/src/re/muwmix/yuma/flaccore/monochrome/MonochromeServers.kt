@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.flaccore.monochrome
+package re.muwmix.yuma.flaccore.monochrome
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -14,7 +14,7 @@ import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
-import moe.rukamori.archivetune.flaccore.FlacKvStore
+import re.muwmix.yuma.flaccore.FlacKvStore
 import java.net.URI
 
 class MonochromeServers(

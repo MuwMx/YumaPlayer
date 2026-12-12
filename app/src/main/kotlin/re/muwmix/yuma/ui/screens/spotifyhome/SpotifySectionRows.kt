@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.spotifyhome
+package re.muwmix.yuma.ui.screens.spotifyhome
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
@@ -38,23 +38,23 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.innertube.models.AlbumItem
-import moe.rukamori.archivetune.innertube.models.Artist
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.spotify.SpotifyHomeSection
-import moe.rukamori.archivetune.spotify.SpotifyMapper
-import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
-import moe.rukamori.archivetune.spotify.models.SpotifyArtist
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
-import moe.rukamori.archivetune.utils.isTrackLiked
-import moe.rukamori.archivetune.ui.component.YouTubeGridItem
-import moe.rukamori.archivetune.ui.component.YumaTrackRow
-import moe.rukamori.archivetune.ui.navigation.containerTransformSource
-import moe.rukamori.archivetune.ui.theme.coverBorder
-import moe.rukamori.archivetune.ui.theme.scrollCurveItem
-import moe.rukamori.archivetune.ui.theme.yumaClickable
+import re.muwmix.yuma.R
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.innertube.models.Artist
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.spotify.SpotifyHomeSection
+import re.muwmix.yuma.spotify.SpotifyMapper
+import re.muwmix.yuma.spotify.models.SpotifyAlbum
+import re.muwmix.yuma.spotify.models.SpotifyArtist
+import re.muwmix.yuma.spotify.models.SpotifyPlaylist
+import re.muwmix.yuma.spotify.models.SpotifyTrack
+import re.muwmix.yuma.utils.isTrackLiked
+import re.muwmix.yuma.ui.component.YouTubeGridItem
+import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.navigation.containerTransformSource
+import re.muwmix.yuma.ui.theme.coverBorder
+import re.muwmix.yuma.ui.theme.scrollCurveItem
+import re.muwmix.yuma.ui.theme.yumaClickable
 
 @Composable
 internal fun resolveSpotifySectionTitle(section: SpotifyHomeSection): String {

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.downloads
+package re.muwmix.yuma.ui.screens.downloads
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
@@ -34,19 +34,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.downloads.DownloadSectionUiModel
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.ui.component.EmptyPlaceholder
-import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
-import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.viewmodels.DownloadLibraryEvent
-import moe.rukamori.archivetune.viewmodels.DownloadLibraryScreenState
-import moe.rukamori.archivetune.viewmodels.DownloadLibraryTab
-import moe.rukamori.archivetune.viewmodels.DownloadLibraryViewModel
+import re.muwmix.yuma.R
+import re.muwmix.yuma.downloads.DownloadSectionUiModel
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.ui.component.EmptyPlaceholder
+import re.muwmix.yuma.ui.component.YumaCollapsingScaffold
+import re.muwmix.yuma.ui.component.rememberCollapseProgress
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.viewmodels.DownloadLibraryEvent
+import re.muwmix.yuma.viewmodels.DownloadLibraryScreenState
+import re.muwmix.yuma.viewmodels.DownloadLibraryTab
+import re.muwmix.yuma.viewmodels.DownloadLibraryViewModel
 
 @Composable
 fun DownloadLibraryScreen(

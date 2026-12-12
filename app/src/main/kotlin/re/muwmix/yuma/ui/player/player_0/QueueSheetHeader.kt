@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -51,14 +51,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.extensions.metadata
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.state.QueueUiState
-import moe.rukamori.archivetune.ui.theme.SoftTextShadow
-import moe.rukamori.archivetune.utils.makeTimeString
+import re.muwmix.yuma.R
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.state.QueueUiState
+import re.muwmix.yuma.ui.theme.SoftTextShadow
+import re.muwmix.yuma.utils.makeTimeString
 
 @Composable
 internal fun QueueSheetHeader(

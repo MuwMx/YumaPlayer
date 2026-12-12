@@ -3,7 +3,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu
+package re.muwmix.yuma.ui.menu
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -44,28 +44,28 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.playback.queues.YouTubeQueue
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.spotify.SpotifyMapper
-import moe.rukamori.archivetune.spotify.SpotifyPageTargets
-import moe.rukamori.archivetune.spotify.SpotifyPlaybackResolver
-import moe.rukamori.archivetune.spotify.SpotifyTracksQueue
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
-import moe.rukamori.archivetune.spotify.sync.SpotifyLibraryMutations
-import moe.rukamori.archivetune.spotify.toPlaceholderId
-import moe.rukamori.archivetune.spotify.toPlaceholderMetadata
-import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
-import moe.rukamori.archivetune.ui.component.NewAction
-import moe.rukamori.archivetune.ui.component.NewActionGrid
-import moe.rukamori.archivetune.ui.component.NewMenuItem
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.utils.ShowMediaInfoContent
-import moe.rukamori.archivetune.utils.isTrackLiked
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.playback.queues.YouTubeQueue
+import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.SpotifyMapper
+import re.muwmix.yuma.spotify.SpotifyPageTargets
+import re.muwmix.yuma.spotify.SpotifyPlaybackResolver
+import re.muwmix.yuma.spotify.SpotifyTracksQueue
+import re.muwmix.yuma.spotify.models.SpotifyTrack
+import re.muwmix.yuma.spotify.sync.SpotifyLibraryMutations
+import re.muwmix.yuma.spotify.toPlaceholderId
+import re.muwmix.yuma.spotify.toPlaceholderMetadata
+import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.MenuSurfaceSection
+import re.muwmix.yuma.ui.component.NewAction
+import re.muwmix.yuma.ui.component.NewActionGrid
+import re.muwmix.yuma.ui.component.NewMenuItem
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.utils.ShowMediaInfoContent
+import re.muwmix.yuma.utils.isTrackLiked
 import timber.log.Timber
 
 

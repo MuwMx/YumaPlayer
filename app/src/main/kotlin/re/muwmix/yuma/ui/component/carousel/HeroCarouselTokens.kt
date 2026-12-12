@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component.carousel
+package re.muwmix.yuma.ui.component.carousel
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.runtime.compositionLocalOf

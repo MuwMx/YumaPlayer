@@ -3,7 +3,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.graphics
+package re.muwmix.yuma.ui.screens.settings.graphics
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
@@ -44,36 +44,36 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import java.util.Locale
 import kotlin.math.roundToInt
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.BlurNavBarKey
-import moe.rukamori.archivetune.constants.BlurRadiusKey
-import moe.rukamori.archivetune.constants.DisableAnimationsKey
-import moe.rukamori.archivetune.constants.DisablePlayerCoverAnimationsKey
-import moe.rukamori.archivetune.constants.ForceHighRefreshRateKey
-import moe.rukamori.archivetune.constants.HomeBackgroundBrightnessKey
-import moe.rukamori.archivetune.constants.HomeBackgroundParallaxEnabledKey
-import moe.rukamori.archivetune.constants.HomeBackgroundParallaxStrengthKey
-import moe.rukamori.archivetune.constants.HomeBackgroundStyle
-import moe.rukamori.archivetune.constants.HomeBackgroundStyleKey
-import moe.rukamori.archivetune.constants.RandomHomeBackgroundOnStartupKey
-import moe.rukamori.archivetune.ui.component.PreferenceGroup
-import moe.rukamori.archivetune.ui.component.SwitchPreference
-import moe.rukamori.archivetune.ui.screens.settings.ApplyRefreshRate
-import moe.rukamori.archivetune.ui.screens.settings.BlurRadiusSliderItem
-import moe.rukamori.archivetune.ui.screens.settings.HomeBackgroundSelector
-import moe.rukamori.archivetune.ui.screens.settings.HomeBackgroundSliderItem
-import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
-import moe.rukamori.archivetune.ui.screens.settings.components.playerAwareBottomPadding
-import moe.rukamori.archivetune.ui.screens.settings.rememberSupportedHighestFps
-import moe.rukamori.archivetune.ui.settings.SettingsAnimations
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
-import moe.rukamori.archivetune.ui.theme.ThemePreviews
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.utils.isLowRamDevice
-import moe.rukamori.archivetune.utils.rememberEnumPreference
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.BlurNavBarKey
+import re.muwmix.yuma.constants.BlurRadiusKey
+import re.muwmix.yuma.constants.DisableAnimationsKey
+import re.muwmix.yuma.constants.DisablePlayerCoverAnimationsKey
+import re.muwmix.yuma.constants.ForceHighRefreshRateKey
+import re.muwmix.yuma.constants.HomeBackgroundBrightnessKey
+import re.muwmix.yuma.constants.HomeBackgroundParallaxEnabledKey
+import re.muwmix.yuma.constants.HomeBackgroundParallaxStrengthKey
+import re.muwmix.yuma.constants.HomeBackgroundStyle
+import re.muwmix.yuma.constants.HomeBackgroundStyleKey
+import re.muwmix.yuma.constants.RandomHomeBackgroundOnStartupKey
+import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.screens.settings.ApplyRefreshRate
+import re.muwmix.yuma.ui.screens.settings.BlurRadiusSliderItem
+import re.muwmix.yuma.ui.screens.settings.HomeBackgroundSelector
+import re.muwmix.yuma.ui.screens.settings.HomeBackgroundSliderItem
+import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
+import re.muwmix.yuma.ui.screens.settings.components.playerAwareBottomPadding
+import re.muwmix.yuma.ui.screens.settings.rememberSupportedHighestFps
+import re.muwmix.yuma.ui.settings.SettingsAnimations
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.TestThemeWrapper
+import re.muwmix.yuma.ui.theme.ThemePreviews
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.utils.isLowRamDevice
+import re.muwmix.yuma.utils.rememberEnumPreference
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 fun GraphicsSettings(navController: NavController) {

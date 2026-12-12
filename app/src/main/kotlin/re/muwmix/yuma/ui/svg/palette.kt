@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.svg
+package re.muwmix.yuma.ui.svg
 
 val SVGString.PALETTE: String
     get() = """

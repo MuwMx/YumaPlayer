@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.musicrecognition
+package re.muwmix.yuma.musicrecognition
 
 import android.content.Context
 import android.media.AudioFormat
@@ -25,10 +25,10 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.shazamkit.Shazam
-import moe.rukamori.archivetune.shazamkit.ShazamSignatureGenerator
-import moe.rukamori.archivetune.shazamkit.models.RecognitionResult
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.shazamkit.Shazam
+import re.muwmix.yuma.shazamkit.ShazamSignatureGenerator
+import re.muwmix.yuma.shazamkit.models.RecognitionResult
+import re.muwmix.yuma.utils.dataStore
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton

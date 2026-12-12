@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.menu
+package re.muwmix.yuma.ui.menu
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -34,20 +34,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.main.LocalSyncUtils
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.ListThumbnailSize
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.ui.component.CreatePlaylistDialog
-import moe.rukamori.archivetune.ui.component.ListDialog
-import moe.rukamori.archivetune.ui.component.ListItem
-import moe.rukamori.archivetune.ui.component.PlaylistListItem
-import moe.rukamori.archivetune.ui.menu.addtoplaylist.AddToPlaylistOnlineResultDialog
-import moe.rukamori.archivetune.ui.menu.addtoplaylist.ProcessingSummary
-import moe.rukamori.archivetune.ui.menu.addtoplaylist.launchOnlineImport
-import moe.rukamori.archivetune.ui.menu.addtoplaylist.playlistsForAddToPlaylist
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.main.LocalSyncUtils
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.ListThumbnailSize
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.ui.component.CreatePlaylistDialog
+import re.muwmix.yuma.ui.component.ListDialog
+import re.muwmix.yuma.ui.component.ListItem
+import re.muwmix.yuma.ui.component.PlaylistListItem
+import re.muwmix.yuma.ui.menu.addtoplaylist.AddToPlaylistOnlineResultDialog
+import re.muwmix.yuma.ui.menu.addtoplaylist.ProcessingSummary
+import re.muwmix.yuma.ui.menu.addtoplaylist.launchOnlineImport
+import re.muwmix.yuma.ui.menu.addtoplaylist.playlistsForAddToPlaylist
 
 @Composable
 fun AddToPlaylistDialogOnline(

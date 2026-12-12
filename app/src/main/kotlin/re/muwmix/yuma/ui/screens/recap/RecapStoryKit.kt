@@ -1,6 +1,6 @@
 // Based on Mochy-Music (GPL-3.0) | Modified by MuwMix for Yuma (2026)
 
-package moe.rukamori.archivetune.ui.screens.recap
+package re.muwmix.yuma.ui.screens.recap
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -45,10 +45,10 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.component.BlurEffectCache
-import moe.rukamori.archivetune.ui.theme.AppFontFamily
-import moe.rukamori.archivetune.ui.utils.resize
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.BlurEffectCache
+import re.muwmix.yuma.ui.theme.AppFontFamily
+import re.muwmix.yuma.ui.utils.resize
 import kotlin.math.roundToInt
 
 // ---------------------------------------------------------------------------------------------

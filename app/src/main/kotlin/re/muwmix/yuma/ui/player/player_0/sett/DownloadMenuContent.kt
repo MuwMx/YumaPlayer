@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.player_0.sett
+package re.muwmix.yuma.ui.player.player_0.sett
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.CircularWavyProgressIndicator
@@ -23,14 +23,14 @@ import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
-import moe.rukamori.archivetune.ui.main.LocalDownloadUtil
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.download.FlacDownloader
-import moe.rukamori.archivetune.playback.ExoDownloadService
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.utils.rememberCanDownloadFlac
+import re.muwmix.yuma.ui.main.LocalDownloadUtil
+import re.muwmix.yuma.R
+import re.muwmix.yuma.download.FlacDownloader
+import re.muwmix.yuma.playback.ExoDownloadService
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.utils.rememberCanDownloadFlac
 
 @Composable
 fun DownloadMenuContent(
@@ -42,12 +42,12 @@ fun DownloadMenuContent(
         .getDownload(state.trackUrl)
         .collectAsState(initial = null)
 
-    val (externalDownloaderEnabled) = moe.rukamori.archivetune.utils.rememberPreference(
-        moe.rukamori.archivetune.constants.ExternalDownloaderEnabledKey,
+    val (externalDownloaderEnabled) = re.muwmix.yuma.utils.rememberPreference(
+        re.muwmix.yuma.constants.ExternalDownloaderEnabledKey,
         defaultValue = false
     )
-    val (externalDownloaderPackage) = moe.rukamori.archivetune.utils.rememberPreference(
-        moe.rukamori.archivetune.constants.ExternalDownloaderPackageKey,
+    val (externalDownloaderPackage) = re.muwmix.yuma.utils.rememberPreference(
+        re.muwmix.yuma.constants.ExternalDownloaderPackageKey,
         defaultValue = ""
     )
 

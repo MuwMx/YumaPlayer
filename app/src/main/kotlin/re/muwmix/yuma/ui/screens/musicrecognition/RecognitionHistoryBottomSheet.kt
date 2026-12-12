@@ -9,7 +9,7 @@
     androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
 )
 
-package moe.rukamori.archivetune.ui.screens.musicrecognition
+package re.muwmix.yuma.ui.screens.musicrecognition
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,10 +44,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.musicrecognition.RecognitionHistorySheetUiState
-import moe.rukamori.archivetune.musicrecognition.RecognitionHistoryUiModel
-import moe.rukamori.archivetune.ui.component.YumaPopupSheet
+import re.muwmix.yuma.R
+import re.muwmix.yuma.musicrecognition.RecognitionHistorySheetUiState
+import re.muwmix.yuma.musicrecognition.RecognitionHistoryUiModel
+import re.muwmix.yuma.ui.component.YumaPopupSheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

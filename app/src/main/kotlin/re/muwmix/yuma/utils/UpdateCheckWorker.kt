@@ -4,18 +4,18 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import moe.rukamori.archivetune.BuildConfig
-import moe.rukamori.archivetune.constants.EnableUpdateNotificationKey
-import moe.rukamori.archivetune.constants.UpdateChannel
-import moe.rukamori.archivetune.constants.UpdateChannelKey
-import moe.rukamori.archivetune.defaultUpdateChannel
+import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.constants.EnableUpdateNotificationKey
+import re.muwmix.yuma.constants.UpdateChannel
+import re.muwmix.yuma.constants.UpdateChannelKey
+import re.muwmix.yuma.defaultUpdateChannel
 
 class UpdateCheckWorker(
     context: Context,

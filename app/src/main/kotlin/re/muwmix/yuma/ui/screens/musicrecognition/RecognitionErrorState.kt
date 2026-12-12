@@ -9,7 +9,7 @@
     androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
 )
 
-package moe.rukamori.archivetune.ui.screens.musicrecognition
+package re.muwmix.yuma.ui.screens.musicrecognition
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,9 +39,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.musicrecognition.MusicRecognitionErrorUi
-import moe.rukamori.archivetune.musicrecognition.RecognizedTrackUiModel
+import re.muwmix.yuma.R
+import re.muwmix.yuma.musicrecognition.MusicRecognitionErrorUi
+import re.muwmix.yuma.musicrecognition.RecognizedTrackUiModel
 
 @Composable
 internal fun RecognitionErrorState(

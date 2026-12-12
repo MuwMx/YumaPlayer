@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.recovery
+package re.muwmix.yuma.playback.recovery
 
 internal class PlaybackStreamRecoveryTracker {
     private var attemptedMediaId: String? = null

@@ -2,12 +2,12 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.lyrics.language
+package re.muwmix.yuma.lyrics.language
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.ai.AiLyricsDocumentParser
-import moe.rukamori.archivetune.ai.AiLyricsSegment
+import re.muwmix.yuma.ai.AiLyricsDocumentParser
+import re.muwmix.yuma.ai.AiLyricsSegment
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient

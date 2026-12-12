@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.network
+package re.muwmix.yuma.network
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -12,8 +12,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
-import moe.rukamori.archivetune.network.NetworkBannerUiState
-import moe.rukamori.archivetune.network.ObserveNetworkBannerStateUseCase
+import re.muwmix.yuma.network.NetworkBannerUiState
+import re.muwmix.yuma.network.ObserveNetworkBannerStateUseCase
 import javax.inject.Inject
 
 @HiltViewModel

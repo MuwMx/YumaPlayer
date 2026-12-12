@@ -1,6 +1,6 @@
 // YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
 
-package moe.rukamori.archivetune.ui.screens.recap
+package re.muwmix.yuma.ui.screens.recap
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -39,14 +39,14 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AccountNameKey
-import moe.rukamori.archivetune.constants.SpotifyAccountAvatarUrlKey
-import moe.rukamori.archivetune.constants.SpotifyAccountNameKey
-import moe.rukamori.archivetune.home.HomeViewModel
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.player.resolveCanvasArtworkForPlayback
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AccountNameKey
+import re.muwmix.yuma.constants.SpotifyAccountAvatarUrlKey
+import re.muwmix.yuma.constants.SpotifyAccountNameKey
+import re.muwmix.yuma.home.HomeViewModel
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.player.resolveCanvasArtworkForPlayback
+import re.muwmix.yuma.utils.rememberPreference
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle

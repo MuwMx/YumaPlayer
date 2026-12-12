@@ -5,7 +5,7 @@
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.canvas
+package re.muwmix.yuma.ui.screens.settings.canvas
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,15 +20,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.canvas.CanvasSource
-import moe.rukamori.archivetune.ui.component.ListPreference
-import moe.rukamori.archivetune.ui.component.PreferenceEntry
-import moe.rukamori.archivetune.ui.component.PreferenceGroup
-import moe.rukamori.archivetune.ui.component.PreferenceGroupScope
-import moe.rukamori.archivetune.ui.component.SwitchPreference
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.utils.formatFileSize
+import re.muwmix.yuma.R
+import re.muwmix.yuma.canvas.CanvasSource
+import re.muwmix.yuma.ui.component.ListPreference
+import re.muwmix.yuma.ui.component.PreferenceEntry
+import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.PreferenceGroupScope
+import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.utils.formatFileSize
 
 internal val SupportedCanvasSources = listOf(
     CanvasSource.ALL,

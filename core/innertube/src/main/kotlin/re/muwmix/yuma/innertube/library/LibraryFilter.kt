@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.innertube.library
+package re.muwmix.yuma.innertube.library
 
 @JvmInline
 value class LibraryFilter(

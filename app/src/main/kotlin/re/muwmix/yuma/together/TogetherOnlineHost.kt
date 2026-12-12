@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.together
+package re.muwmix.yuma.together
 
 import androidx.compose.runtime.Immutable
 import io.ktor.client.HttpClient
@@ -27,7 +27,7 @@ import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.utils.reportException
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit

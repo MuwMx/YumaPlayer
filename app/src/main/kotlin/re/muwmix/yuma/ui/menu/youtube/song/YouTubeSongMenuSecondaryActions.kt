@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.menu.youtube.song
+package re.muwmix.yuma.ui.menu.youtube.song
 
 import android.content.Context
 import android.content.Intent
@@ -27,14 +27,14 @@ import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.innertube.models.Album
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.playback.ExoDownloadService
-import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
-import moe.rukamori.archivetune.ui.component.NewMenuItem
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.innertube.models.Album
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.playback.ExoDownloadService
+import re.muwmix.yuma.ui.component.MenuSurfaceSection
+import re.muwmix.yuma.ui.component.NewMenuItem
 
 @Composable
 internal fun YouTubeSongDownloadSection(

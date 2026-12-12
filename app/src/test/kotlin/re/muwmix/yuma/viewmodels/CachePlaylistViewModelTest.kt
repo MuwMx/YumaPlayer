@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.viewmodels
+package re.muwmix.yuma.viewmodels
 
 import android.content.Context
 import android.net.Uri
@@ -21,18 +21,18 @@ import io.mockk.verify
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.download.DownloadUtil
-import moe.rukamori.archivetune.playback.session.MediaLibrarySessionCallback
-import moe.rukamori.archivetune.playback.engine.extractMediaIdFromCacheKey
-import moe.rukamori.archivetune.playback.engine.flacCacheKey
-import moe.rukamori.archivetune.playback.engine.flacStreamCacheKey
-import moe.rukamori.archivetune.playback.resolvers.resolvePreservedFlacContentLength
-import moe.rukamori.archivetune.playback.engine.ytStreamCacheKey
-import moe.rukamori.archivetune.ui.screens.playlist.*
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.download.DownloadUtil
+import re.muwmix.yuma.playback.session.MediaLibrarySessionCallback
+import re.muwmix.yuma.playback.engine.extractMediaIdFromCacheKey
+import re.muwmix.yuma.playback.engine.flacCacheKey
+import re.muwmix.yuma.playback.engine.flacStreamCacheKey
+import re.muwmix.yuma.playback.resolvers.resolvePreservedFlacContentLength
+import re.muwmix.yuma.playback.engine.ytStreamCacheKey
+import re.muwmix.yuma.ui.screens.playlist.*
+import re.muwmix.yuma.utils.get
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

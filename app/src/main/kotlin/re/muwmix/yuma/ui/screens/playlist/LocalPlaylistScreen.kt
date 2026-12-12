@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.playlist
+package re.muwmix.yuma.ui.screens.playlist
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -43,33 +43,33 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastSumBy
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.component.glass.glassRoot
-import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.glassRoot
+import re.muwmix.yuma.ui.component.glass.rememberGlassState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.main.LocalDownloadUtil
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.constants.AppBarHeight
-import moe.rukamori.archivetune.constants.DisableBlurKey
-import moe.rukamori.archivetune.constants.SwipeToSongKey
-import moe.rukamori.archivetune.ui.component.DraggableScrollbar
-import moe.rukamori.archivetune.ui.component.ExpressivePullToRefreshBox
-import moe.rukamori.archivetune.ui.component.ImmersiveArtworkTokens
-import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.component.ProvideArtworkSurface
-import moe.rukamori.archivetune.ui.component.artworkBackground
-import moe.rukamori.archivetune.ui.component.rememberArtworkBackground
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.navigation.containerTransformCover
-import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
-import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
-import moe.rukamori.archivetune.utils.rememberPreference
-import moe.rukamori.archivetune.ui.screens.playlist.LocalPlaylistViewModel
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.main.LocalDownloadUtil
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.constants.AppBarHeight
+import re.muwmix.yuma.constants.DisableBlurKey
+import re.muwmix.yuma.constants.SwipeToSongKey
+import re.muwmix.yuma.ui.component.DraggableScrollbar
+import re.muwmix.yuma.ui.component.ExpressivePullToRefreshBox
+import re.muwmix.yuma.ui.component.ImmersiveArtworkTokens
+import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.ProvideArtworkSurface
+import re.muwmix.yuma.ui.component.artworkBackground
+import re.muwmix.yuma.ui.component.rememberArtworkBackground
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.navigation.containerTransformCover
+import re.muwmix.yuma.ui.scaffold.HeaderGlassBackdrop
+import re.muwmix.yuma.ui.scaffold.rememberHeaderScrollProgress
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.ui.screens.playlist.LocalPlaylistViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.playback.recovery
+package re.muwmix.yuma.playback.recovery
 
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -8,7 +8,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import moe.rukamori.archivetune.spotify.SpotifyPlaceholders
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test

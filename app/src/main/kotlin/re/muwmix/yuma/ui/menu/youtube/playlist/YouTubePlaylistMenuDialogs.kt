@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.youtube.playlist
+package re.muwmix.yuma.ui.menu.youtube.playlist
 
 import android.content.Context
 import android.widget.Toast
@@ -32,22 +32,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.exoplayer.offline.DownloadService
 import coil3.compose.AsyncImage
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.ListThumbnailSize
-import moe.rukamori.archivetune.constants.ThumbnailCornerRadius
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.utils.completed
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.playback.ExoDownloadService
-import moe.rukamori.archivetune.ui.component.DefaultDialog
-import moe.rukamori.archivetune.ui.component.ListDialog
-import moe.rukamori.archivetune.ui.menu.AddToPlaylistDialog
-import moe.rukamori.archivetune.utils.joinByBullet
-import moe.rukamori.archivetune.utils.makeTimeString
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.ListThumbnailSize
+import re.muwmix.yuma.constants.ThumbnailCornerRadius
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.utils.completed
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.playback.ExoDownloadService
+import re.muwmix.yuma.ui.component.DefaultDialog
+import re.muwmix.yuma.ui.component.ListDialog
+import re.muwmix.yuma.ui.menu.AddToPlaylistDialog
+import re.muwmix.yuma.utils.joinByBullet
+import re.muwmix.yuma.utils.makeTimeString
 
 @Composable
 internal fun YouTubePlaylistAddToPlaylistDialog(

@@ -4,18 +4,18 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.browse
+package re.muwmix.yuma.innertube.browse
 
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.innertube.models.AlbumItem
-import moe.rukamori.archivetune.innertube.models.Artist
-import moe.rukamori.archivetune.innertube.models.ArtistItem
-import moe.rukamori.archivetune.innertube.models.MusicTwoRowItemRenderer
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.YTItem
-import moe.rukamori.archivetune.innertube.models.oddElements
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.innertube.models.Artist
+import re.muwmix.yuma.innertube.models.ArtistItem
+import re.muwmix.yuma.innertube.models.MusicTwoRowItemRenderer
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.YTItem
+import re.muwmix.yuma.innertube.models.oddElements
 
 internal object BrowseTwoRowItemConverter {
     fun convertMusicTwoRowItem(renderer: MusicTwoRowItemRenderer): YTItem? {

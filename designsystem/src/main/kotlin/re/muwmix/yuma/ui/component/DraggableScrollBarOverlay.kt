@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring

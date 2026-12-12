@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.extensions
+package re.muwmix.yuma.extensions
 
 import androidx.media3.exoplayer.ExoPlayer
 import timber.log.Timber

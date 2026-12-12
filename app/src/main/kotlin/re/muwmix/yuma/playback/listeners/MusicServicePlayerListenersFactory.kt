@@ -4,16 +4,16 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.listeners
+package re.muwmix.yuma.playback.listeners
 
-import moe.rukamori.archivetune.playback.crossfade.*
-import moe.rukamori.archivetune.playback.crossmix.CrossmixTransitionAudioProcessor
-import moe.rukamori.archivetune.playback.together.*
-import moe.rukamori.archivetune.playback.engine.*
-import moe.rukamori.archivetune.playback.host.*
-import moe.rukamori.archivetune.playback.discord.*
+import re.muwmix.yuma.playback.crossfade.*
+import re.muwmix.yuma.playback.crossmix.CrossmixTransitionAudioProcessor
+import re.muwmix.yuma.playback.together.*
+import re.muwmix.yuma.playback.engine.*
+import re.muwmix.yuma.playback.host.*
+import re.muwmix.yuma.playback.discord.*
 
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.playback.MusicService
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -23,19 +23,19 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
-import moe.rukamori.archivetune.aicontentfilter.AiContentFilterPolicy
-import moe.rukamori.archivetune.audiodsp.CrossfadeTarget
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.extensions.metadata
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.queues.filterAiContent
-import moe.rukamori.archivetune.playback.crossfade.kickOffTrackAnalysis
-import moe.rukamori.archivetune.playback.crossfade.kickOffUpcomingTrackAnalysis
-import moe.rukamori.archivetune.playback.crossfade.recheckCacheReadinessForCurrentAndNext
-import moe.rukamori.archivetune.playback.crossfade.registerCacheListenersForMediaItem
-import moe.rukamori.archivetune.playback.queues.Queue
-import moe.rukamori.archivetune.playback.queue.*
-import moe.rukamori.archivetune.playback.audio.*
+import re.muwmix.yuma.aicontentfilter.AiContentFilterPolicy
+import re.muwmix.yuma.audiodsp.CrossfadeTarget
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.queues.filterAiContent
+import re.muwmix.yuma.playback.crossfade.kickOffTrackAnalysis
+import re.muwmix.yuma.playback.crossfade.kickOffUpcomingTrackAnalysis
+import re.muwmix.yuma.playback.crossfade.recheckCacheReadinessForCurrentAndNext
+import re.muwmix.yuma.playback.crossfade.registerCacheListenersForMediaItem
+import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.playback.queue.*
+import re.muwmix.yuma.playback.audio.*
 
 internal fun MusicService.createMusicServicePlayerListeners(): MusicServicePlayerListeners {
     val service = this
@@ -84,24 +84,24 @@ internal fun MusicService.createMusicServicePlayerListeners(): MusicServicePlaye
                     service.filterAiContentUseCase.matchesMediaMetadata(metadata, policy)
                 }
 
-            override val togetherSessionState: StateFlow<moe.rukamori.archivetune.together.TogetherSessionState>
+            override val togetherSessionState: StateFlow<re.muwmix.yuma.together.TogetherSessionState>
                 get() = service.togetherSessionState
             override val togetherSuppressEchoUntilElapsedMs: Long get() = service.togetherSuppressEchoUntilElapsedMs
             override val togetherLastRemoteAppliedIndex: Int get() = service.togetherLastRemoteAppliedIndex
             override val togetherLastRemoteAppliedPlayWhenReady: Boolean? get() = service.togetherLastRemoteAppliedPlayWhenReady
             override fun isTogetherApplyingRemote(): Boolean = service.isTogetherApplyingRemote()
             override suspend fun applyRemoteRoomState(
-                roomState: moe.rukamori.archivetune.together.TogetherRoomState,
+                roomState: re.muwmix.yuma.together.TogetherRoomState,
                 force: Boolean,
             ) {
                 service.applyRemoteRoomState(roomState, force)
             }
-            override fun requestTogetherControl(action: moe.rukamori.archivetune.together.ControlAction) {
+            override fun requestTogetherControl(action: re.muwmix.yuma.together.ControlAction) {
                 service.requestTogetherControl(action)
             }
         }
     val historyDelegate =
-        moe.rukamori.archivetune.playback.history.PlaybackHistoryTracker.createHistoryDelegate(service)
+        re.muwmix.yuma.playback.history.PlaybackHistoryTracker.createHistoryDelegate(service)
     val widgetDelegate =
         object : MusicServicePlayerListeners.WidgetDelegate {
             override fun update() = service.widgetUpdater.update()

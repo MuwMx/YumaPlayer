@@ -4,12 +4,12 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.together
+package re.muwmix.yuma.together
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import kotlinx.coroutines.flow.first
-import moe.rukamori.archivetune.constants.TogetherOnlineServersKey
+import re.muwmix.yuma.constants.TogetherOnlineServersKey
 import java.net.URI
 
 object TogetherOnlineEndpoint {

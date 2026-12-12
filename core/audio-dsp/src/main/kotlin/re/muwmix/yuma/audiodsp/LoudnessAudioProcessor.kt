@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.audiodsp
+package re.muwmix.yuma.audiodsp
 
 import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor

@@ -4,13 +4,13 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.models.response
+package re.muwmix.yuma.innertube.models.response
 
 import kotlinx.serialization.Serializable
-import moe.rukamori.archivetune.innertube.models.NavigationEndpoint
-import moe.rukamori.archivetune.innertube.models.PlaylistPanelRenderer
-import moe.rukamori.archivetune.innertube.models.Tabs
-import moe.rukamori.archivetune.innertube.models.YouTubeDataPage
+import re.muwmix.yuma.innertube.models.NavigationEndpoint
+import re.muwmix.yuma.innertube.models.PlaylistPanelRenderer
+import re.muwmix.yuma.innertube.models.Tabs
+import re.muwmix.yuma.innertube.models.YouTubeDataPage
 
 @Serializable
 data class NextResponse(

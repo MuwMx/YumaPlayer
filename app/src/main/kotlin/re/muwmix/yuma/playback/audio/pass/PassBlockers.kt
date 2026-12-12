@@ -4,16 +4,16 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.audio.pass
+package re.muwmix.yuma.playback.audio.pass
 
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import kotlinx.serialization.Serializable
-import moe.rukamori.archivetune.audiodsp.AudioLabState
-import moe.rukamori.archivetune.constants.AudioNormalizationKey
-import moe.rukamori.archivetune.constants.CrossfadeEnabledKey
-import moe.rukamori.archivetune.constants.SkipSilenceKey
-import moe.rukamori.archivetune.playback.audio.AudioLabStore
+import re.muwmix.yuma.audiodsp.AudioLabState
+import re.muwmix.yuma.constants.AudioNormalizationKey
+import re.muwmix.yuma.constants.CrossfadeEnabledKey
+import re.muwmix.yuma.constants.SkipSilenceKey
+import re.muwmix.yuma.playback.audio.AudioLabStore
 import kotlin.math.abs
 
 enum class PassBlocker { EQUALIZER, AUDIO_FX, VOLUME, NORMALIZATION, SPEED, TRANSITIONS, SILENCE_OR_HAPTICS }

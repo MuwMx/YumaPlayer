@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import android.os.Build
 import androidx.compose.foundation.Image
@@ -60,8 +60,8 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.theme.rememberArchiveTuneLyricsFontFamily
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.theme.rememberArchiveTuneLyricsFontFamily
 
 @Stable
 private data class LyricsShareColors(

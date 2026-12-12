@@ -3,7 +3,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.audiolab.quality
+package re.muwmix.yuma.ui.screens.audiolab.quality
 
 import android.content.Context
 import android.net.Uri
@@ -19,9 +19,9 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AudioQuality
-import moe.rukamori.archivetune.constants.FlacQuality
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AudioQuality
+import re.muwmix.yuma.constants.FlacQuality
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit

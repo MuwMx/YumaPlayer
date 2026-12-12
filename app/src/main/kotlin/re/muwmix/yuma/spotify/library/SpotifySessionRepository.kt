@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.library
+package re.muwmix.yuma.spotify.library
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
@@ -13,14 +13,14 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.SpotifyAccountAvatarUrlKey
-import moe.rukamori.archivetune.constants.SpotifyAccountNameKey
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.spotify.SpotifyAccountSession
-import moe.rukamori.archivetune.spotify.SpotifyProfileCache
-import moe.rukamori.archivetune.spotify.auth.SpotifyAuthManager
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.SpotifyAccountAvatarUrlKey
+import re.muwmix.yuma.constants.SpotifyAccountNameKey
+import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.SpotifyAccountSession
+import re.muwmix.yuma.spotify.SpotifyProfileCache
+import re.muwmix.yuma.spotify.auth.SpotifyAuthManager
+import re.muwmix.yuma.utils.dataStore
 import javax.inject.Inject
 import javax.inject.Singleton
 

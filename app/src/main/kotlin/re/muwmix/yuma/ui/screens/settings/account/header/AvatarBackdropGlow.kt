@@ -3,7 +3,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.account.header
+package re.muwmix.yuma.ui.screens.settings.account.header
 
 import android.graphics.Bitmap
 import android.graphics.BitmapShader

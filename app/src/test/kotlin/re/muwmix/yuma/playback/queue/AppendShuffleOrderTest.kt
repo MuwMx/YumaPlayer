@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.playback.queue
+package re.muwmix.yuma.playback.queue
 
 import androidx.media3.common.C
 import androidx.media3.common.Player

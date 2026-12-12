@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.together
+package re.muwmix.yuma.together
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp

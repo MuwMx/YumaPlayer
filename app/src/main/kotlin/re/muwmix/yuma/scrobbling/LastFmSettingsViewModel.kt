@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.scrobbling
+package re.muwmix.yuma.scrobbling
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -21,13 +21,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.LastFmProvider
-import moe.rukamori.archivetune.scrobbling.LoginLastFmUseCase
-import moe.rukamori.archivetune.scrobbling.LogoutLastFmUseCase
-import moe.rukamori.archivetune.scrobbling.ObserveLastFmSettingsUseCase
-import moe.rukamori.archivetune.scrobbling.SaveLastFmServiceConfigUseCase
-import moe.rukamori.archivetune.scrobbling.UpdateLastFmScrobblingOptionsUseCase
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.LastFmProvider
+import re.muwmix.yuma.scrobbling.LoginLastFmUseCase
+import re.muwmix.yuma.scrobbling.LogoutLastFmUseCase
+import re.muwmix.yuma.scrobbling.ObserveLastFmSettingsUseCase
+import re.muwmix.yuma.scrobbling.SaveLastFmServiceConfigUseCase
+import re.muwmix.yuma.scrobbling.UpdateLastFmScrobblingOptionsUseCase
 import timber.log.Timber
 import javax.inject.Inject
 

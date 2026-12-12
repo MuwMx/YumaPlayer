@@ -1,6 +1,6 @@
 /* YumaPlayer (2026) | Original work by MuwMix | GPL-3.0 License */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -24,10 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
-import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
-import moe.rukamori.archivetune.ui.theme.ThemePreviews
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.ui.theme.TestThemeWrapper
+import re.muwmix.yuma.ui.theme.ThemePreviews
 
 @Composable
 fun YumaAlertDialog(

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import android.content.Context
 import android.os.Handler
@@ -24,11 +24,11 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.discord.DiscordOAuthRepository
-import moe.rukamori.archivetune.discord.DiscordSocialPresenceClient
-import moe.rukamori.archivetune.utils.DiscordImageResolver
-import moe.rukamori.archivetune.utils.DiscordRPC
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.discord.DiscordOAuthRepository
+import re.muwmix.yuma.discord.DiscordSocialPresenceClient
+import re.muwmix.yuma.utils.DiscordImageResolver
+import re.muwmix.yuma.utils.DiscordRPC
 import timber.log.Timber
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong

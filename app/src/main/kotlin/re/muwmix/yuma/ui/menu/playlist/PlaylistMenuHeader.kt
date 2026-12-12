@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.playlist
+package re.muwmix.yuma.ui.menu.playlist
 
 import android.content.Context
 import android.content.Intent
@@ -23,17 +23,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
-import moe.rukamori.archivetune.ui.component.NewAction
-import moe.rukamori.archivetune.ui.component.NewActionGrid
-import moe.rukamori.archivetune.ui.component.PlaylistListItem
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.ui.component.MenuSurfaceSection
+import re.muwmix.yuma.ui.component.NewAction
+import re.muwmix.yuma.ui.component.NewActionGrid
+import re.muwmix.yuma.ui.component.PlaylistListItem
 
 @Composable
 internal fun PlaylistMenuHeader(

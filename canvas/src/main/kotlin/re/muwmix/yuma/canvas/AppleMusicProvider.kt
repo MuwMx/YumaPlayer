@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.canvas
+package re.muwmix.yuma.canvas
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -29,7 +29,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import moe.rukamori.archivetune.canvas.models.CanvasArtwork
+import re.muwmix.yuma.canvas.models.CanvasArtwork
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 

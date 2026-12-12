@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ai
+package re.muwmix.yuma.ai
 
 class AiLyricsTranslator {
     suspend fun translate(

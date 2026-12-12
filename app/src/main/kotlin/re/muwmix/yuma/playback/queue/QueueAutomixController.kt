@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.queue
+package re.muwmix.yuma.playback.queue
 
 import androidx.annotation.OptIn
 import androidx.datastore.core.DataStore
@@ -23,24 +23,24 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.aicontentfilter.FilterAiContentUseCase
-import moe.rukamori.archivetune.aicontentfilter.LoadAiContentFilterPolicyUseCase
-import moe.rukamori.archivetune.constants.AutoLoadMoreKey
-import moe.rukamori.archivetune.constants.HideExplicitKey
-import moe.rukamori.archivetune.constants.HideVideoKey
-import moe.rukamori.archivetune.extensions.SilentHandler
-import moe.rukamori.archivetune.innertube.models.WatchEndpoint
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.playback.queues.EmptyQueue
-import moe.rukamori.archivetune.playback.queues.Queue
-import moe.rukamori.archivetune.playback.queues.YouTubeQueue
-import moe.rukamori.archivetune.playback.queues.filterBlockedArtists
-import moe.rukamori.archivetune.spotify.SpotifyPlaceholders
-import moe.rukamori.archivetune.together.TogetherSessionState
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.utils.isLocalMediaId
+import re.muwmix.yuma.R
+import re.muwmix.yuma.aicontentfilter.FilterAiContentUseCase
+import re.muwmix.yuma.aicontentfilter.LoadAiContentFilterPolicyUseCase
+import re.muwmix.yuma.constants.AutoLoadMoreKey
+import re.muwmix.yuma.constants.HideExplicitKey
+import re.muwmix.yuma.constants.HideVideoKey
+import re.muwmix.yuma.extensions.SilentHandler
+import re.muwmix.yuma.innertube.models.WatchEndpoint
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.playback.queues.EmptyQueue
+import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.playback.queues.YouTubeQueue
+import re.muwmix.yuma.playback.queues.filterBlockedArtists
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
+import re.muwmix.yuma.together.TogetherSessionState
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.isLocalMediaId
 import timber.log.Timber
 import java.util.Collections
 

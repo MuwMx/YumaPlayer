@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.lyrics_0
+package re.muwmix.yuma.ui.player.lyrics_0
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -40,12 +40,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.component.MarqueeText
-import moe.rukamori.archivetune.ui.player.player_0.CapsuleDefaults
-import moe.rukamori.archivetune.ui.player.player_0.OverlayCapsuleShell
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.theme.SoftTextShadow
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.MarqueeText
+import re.muwmix.yuma.ui.player.player_0.CapsuleDefaults
+import re.muwmix.yuma.ui.player.player_0.OverlayCapsuleShell
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.SoftTextShadow
 
 @Composable
 fun LyricsHeader(

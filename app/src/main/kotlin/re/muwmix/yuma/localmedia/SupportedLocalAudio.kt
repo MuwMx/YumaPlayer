@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.localmedia
+package re.muwmix.yuma.localmedia
 
 import java.util.Locale
 

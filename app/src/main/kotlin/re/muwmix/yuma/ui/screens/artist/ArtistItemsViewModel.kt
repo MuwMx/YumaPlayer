@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.artist
+package re.muwmix.yuma.ui.screens.artist
 
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
@@ -17,18 +17,18 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.artist.ArtistItemsPrefetcher
-import moe.rukamori.archivetune.constants.HideExplicitKey
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.extensions.filterBlockedArtists
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.BrowseEndpoint
-import moe.rukamori.archivetune.innertube.models.filterExplicit
-import moe.rukamori.archivetune.innertube.pages.ArtistItemsPageLayout
-import moe.rukamori.archivetune.models.ItemsPage
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.artist.ArtistItemsPrefetcher
+import re.muwmix.yuma.constants.HideExplicitKey
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.extensions.filterBlockedArtists
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.BrowseEndpoint
+import re.muwmix.yuma.innertube.models.filterExplicit
+import re.muwmix.yuma.innertube.pages.ArtistItemsPageLayout
+import re.muwmix.yuma.models.ItemsPage
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.reportException
 import timber.log.Timber
 import javax.inject.Inject
 

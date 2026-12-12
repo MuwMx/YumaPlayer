@@ -2,13 +2,13 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.flaccore.qbdlx
+package re.muwmix.yuma.flaccore.qbdlx
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.flaccore.FlacConfig
-import moe.rukamori.archivetune.flaccore.FlacLogger
+import re.muwmix.yuma.flaccore.FlacConfig
+import re.muwmix.yuma.flaccore.FlacLogger
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request

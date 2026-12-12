@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.player_0.buttons
+package re.muwmix.yuma.ui.player.player_0.buttons
 
 sealed interface PlayerAction {
     // Воспроизведение

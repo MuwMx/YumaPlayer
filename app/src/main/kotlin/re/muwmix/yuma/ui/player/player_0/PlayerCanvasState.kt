@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,13 +16,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.canvas.CanvasSource
-import moe.rukamori.archivetune.canvas.models.CanvasArtwork
-import moe.rukamori.archivetune.constants.ArchiveTuneCanvasKey
-import moe.rukamori.archivetune.constants.CanvasSourceKey
-import moe.rukamori.archivetune.ui.player.CanvasArtworkPlaybackCache
-import moe.rukamori.archivetune.ui.player.resolveCanvasArtworkForPlayback
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.canvas.CanvasSource
+import re.muwmix.yuma.canvas.models.CanvasArtwork
+import re.muwmix.yuma.constants.ArchiveTuneCanvasKey
+import re.muwmix.yuma.constants.CanvasSourceKey
+import re.muwmix.yuma.ui.player.CanvasArtworkPlaybackCache
+import re.muwmix.yuma.ui.player.resolveCanvasArtworkForPlayback
+import re.muwmix.yuma.utils.rememberPreference
 import timber.log.Timber
 
 @Stable

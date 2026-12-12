@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -26,13 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.player.player_0.scoped.ActiveDragSheet
-import moe.rukamori.archivetune.ui.player.player_0.scoped.SheetVerticalDragGestureHandler
-import moe.rukamori.archivetune.ui.player.queue_0.QueueScreen
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.state.QueueUiState
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.player.player_0.scoped.ActiveDragSheet
+import re.muwmix.yuma.ui.player.player_0.scoped.SheetVerticalDragGestureHandler
+import re.muwmix.yuma.ui.player.queue_0.QueueScreen
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.state.QueueUiState
 
 @Composable
 internal fun PlayerQueueLayer(

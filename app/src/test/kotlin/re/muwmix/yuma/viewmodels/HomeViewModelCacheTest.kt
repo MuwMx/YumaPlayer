@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.viewmodels
+package re.muwmix.yuma.viewmodels
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -27,37 +27,37 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.aicontentfilter.AiContentFilterPolicy
-import moe.rukamori.archivetune.aicontentfilter.FilterAiContentUseCase
-import moe.rukamori.archivetune.aicontentfilter.LoadAiContentFilterPolicyUseCase
-import moe.rukamori.archivetune.auth.SwitchSavedYouTubeAccountUseCase
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.home.HomeViewModel
-import moe.rukamori.archivetune.home.FilterCommunityPreviewsUseCase
-import moe.rukamori.archivetune.home.HomeAction
-import moe.rukamori.archivetune.home.HomePresentationPreferences
-import moe.rukamori.archivetune.home.HomeScreenState
-import moe.rukamori.archivetune.home.LoadCommunityPlaylistPreviewsUseCase
-import moe.rukamori.archivetune.home.ObserveHomePresentationPreferencesUseCase
-import moe.rukamori.archivetune.home.PrepareCommunityHomePageUseCase
-import moe.rukamori.archivetune.home.PreparedCommunityHomePage
-import moe.rukamori.archivetune.constants.QuickPicksDisplayMode
-import moe.rukamori.archivetune.home.account.HomeAccountCoordinator
-import moe.rukamori.archivetune.home.feed.HomeFeedCache
-import moe.rukamori.archivetune.home.feed.HomeFeedCoordinator
-import moe.rukamori.archivetune.home.quickpicks.HomeQuickPicksManager
-import moe.rukamori.archivetune.home.recommendations.HomeLocalRecommendationsUseCase
-import moe.rukamori.archivetune.home.recommendations.HomeSimilarRecommendationsUseCase
-import moe.rukamori.archivetune.home.state.HomeStateComposer
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.Artist
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.pages.HomePage
-import moe.rukamori.archivetune.utils.SavedAccount
-import moe.rukamori.archivetune.utils.SyncUtils
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.R
+import re.muwmix.yuma.aicontentfilter.AiContentFilterPolicy
+import re.muwmix.yuma.aicontentfilter.FilterAiContentUseCase
+import re.muwmix.yuma.aicontentfilter.LoadAiContentFilterPolicyUseCase
+import re.muwmix.yuma.auth.SwitchSavedYouTubeAccountUseCase
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.home.HomeViewModel
+import re.muwmix.yuma.home.FilterCommunityPreviewsUseCase
+import re.muwmix.yuma.home.HomeAction
+import re.muwmix.yuma.home.HomePresentationPreferences
+import re.muwmix.yuma.home.HomeScreenState
+import re.muwmix.yuma.home.LoadCommunityPlaylistPreviewsUseCase
+import re.muwmix.yuma.home.ObserveHomePresentationPreferencesUseCase
+import re.muwmix.yuma.home.PrepareCommunityHomePageUseCase
+import re.muwmix.yuma.home.PreparedCommunityHomePage
+import re.muwmix.yuma.constants.QuickPicksDisplayMode
+import re.muwmix.yuma.home.account.HomeAccountCoordinator
+import re.muwmix.yuma.home.feed.HomeFeedCache
+import re.muwmix.yuma.home.feed.HomeFeedCoordinator
+import re.muwmix.yuma.home.quickpicks.HomeQuickPicksManager
+import re.muwmix.yuma.home.recommendations.HomeLocalRecommendationsUseCase
+import re.muwmix.yuma.home.recommendations.HomeSimilarRecommendationsUseCase
+import re.muwmix.yuma.home.state.HomeStateComposer
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.Artist
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.pages.HomePage
+import re.muwmix.yuma.utils.SavedAccount
+import re.muwmix.yuma.utils.SyncUtils
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -91,7 +91,7 @@ class HomeViewModelCacheTest {
     @Before
     fun setUp() {
         mockkObject(YouTube)
-        mockkStatic("moe.rukamori.archivetune.utils.DataStoreKt")
+        mockkStatic("re.muwmix.yuma.utils.DataStoreKt")
 
         every { context.dataStore.data } returns flowOf(emptyPreferences())
         every { any<DataStore<Preferences>>().get<Any>(any(), any()) } answers { thirdArg() }

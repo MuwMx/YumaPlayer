@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.artist
+package re.muwmix.yuma.ui.menu.artist
 
 import android.content.Intent
 import androidx.compose.foundation.layout.size
@@ -22,20 +22,20 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.ArtistSongSortType
-import moe.rukamori.archivetune.db.entities.Artist
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
-import moe.rukamori.archivetune.ui.component.NewAction
-import moe.rukamori.archivetune.ui.component.NewActionGrid
-import moe.rukamori.archivetune.ui.component.NewMenuItem
-import moe.rukamori.archivetune.utils.SpeedDialPin
-import moe.rukamori.archivetune.utils.serializeSpeedDialPins
-import moe.rukamori.archivetune.utils.toggleSpeedDialPin
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.ArtistSongSortType
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.ui.component.MenuSurfaceSection
+import re.muwmix.yuma.ui.component.NewAction
+import re.muwmix.yuma.ui.component.NewActionGrid
+import re.muwmix.yuma.ui.component.NewMenuItem
+import re.muwmix.yuma.utils.SpeedDialPin
+import re.muwmix.yuma.utils.serializeSpeedDialPins
+import re.muwmix.yuma.utils.toggleSpeedDialPin
 
 @Composable
 internal fun ArtistMenuActionGrid(

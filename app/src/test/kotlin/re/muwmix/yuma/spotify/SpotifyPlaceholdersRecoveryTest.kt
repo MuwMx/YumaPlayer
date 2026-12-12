@@ -2,10 +2,10 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
 import kotlinx.coroutines.runBlocking
-import moe.rukamori.archivetune.models.MediaMetadata
+import re.muwmix.yuma.models.MediaMetadata
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before

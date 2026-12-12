@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import android.annotation.SuppressLint
 import androidx.compose.animation.AnimatedContent
@@ -48,8 +48,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.designsystem.R
-import moe.rukamori.archivetune.ui.screens.OptionStats
+import re.muwmix.yuma.designsystem.R
+import re.muwmix.yuma.ui.screens.OptionStats
 
 @Composable
 fun <E> ChipsRow(

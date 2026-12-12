@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.app.init
+package re.muwmix.yuma.app.init
 
 import android.os.Build
 import coil3.ImageLoader
@@ -18,13 +18,13 @@ import coil3.request.crossfade
 import coil3.size.Precision
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.App
-import moe.rukamori.archivetune.constants.MaxImageCacheSizeKey
-import moe.rukamori.archivetune.constants.SmartTrimmerKey
-import moe.rukamori.archivetune.storage.StorageFolderKind
-import moe.rukamori.archivetune.storage.StorageLocationRepository
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.App
+import re.muwmix.yuma.constants.MaxImageCacheSizeKey
+import re.muwmix.yuma.constants.SmartTrimmerKey
+import re.muwmix.yuma.storage.StorageFolderKind
+import re.muwmix.yuma.storage.StorageLocationRepository
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
 import java.io.File
 
 internal fun App.createAppImageLoader(context: PlatformContext): ImageLoader {

@@ -4,13 +4,13 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.pages
+package re.muwmix.yuma.innertube.pages
 
-import moe.rukamori.archivetune.innertube.models.MusicResponsiveListItemRenderer
-import moe.rukamori.archivetune.innertube.models.MusicShelfRenderer
-import moe.rukamori.archivetune.innertube.models.SectionListRenderer
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.getItems
+import re.muwmix.yuma.innertube.models.MusicResponsiveListItemRenderer
+import re.muwmix.yuma.innertube.models.MusicShelfRenderer
+import re.muwmix.yuma.innertube.models.SectionListRenderer
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.getItems
 
 data class HistoryPage(
     val sections: List<HistorySection>?,

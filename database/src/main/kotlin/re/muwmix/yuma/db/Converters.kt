@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.db
+package re.muwmix.yuma.db
 
 import androidx.room.TypeConverter
 import java.time.Instant

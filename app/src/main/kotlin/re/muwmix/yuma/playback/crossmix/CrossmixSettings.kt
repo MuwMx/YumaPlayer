@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.crossmix
+package re.muwmix.yuma.playback.crossmix
 
-import moe.rukamori.archivetune.constants.CrossmixLength
-import moe.rukamori.archivetune.constants.CrossmixTempoMatch
+import re.muwmix.yuma.constants.CrossmixLength
+import re.muwmix.yuma.constants.CrossmixTempoMatch
 
 /** the listener's choices for how crossmix mixes, read by the planner; the defaults are the planner left to itself */
 data class CrossmixSettings(

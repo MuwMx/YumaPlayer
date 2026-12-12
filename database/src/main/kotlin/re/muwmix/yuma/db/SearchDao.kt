@@ -4,17 +4,17 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.db
+package re.muwmix.yuma.db
 
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.RoomWarnings
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
-import moe.rukamori.archivetune.db.entities.Album
-import moe.rukamori.archivetune.db.entities.Artist
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.db.entities.Song
+import re.muwmix.yuma.db.entities.Album
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.Song
 
 @Dao
 interface SearchDao {

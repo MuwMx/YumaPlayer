@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.playlistcopy
+package re.muwmix.yuma.playlistcopy
 
 import io.mockk.coEvery
 import io.mockk.mockk

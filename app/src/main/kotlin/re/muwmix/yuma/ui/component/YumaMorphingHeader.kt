@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import android.os.Build
 import androidx.compose.foundation.background
@@ -32,9 +32,9 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import moe.rukamori.archivetune.core.common.math.lerp
-import moe.rukamori.archivetune.core.common.math.lerp3
-import moe.rukamori.archivetune.ui.utils.resize
+import re.muwmix.yuma.core.common.math.lerp
+import re.muwmix.yuma.core.common.math.lerp3
+import re.muwmix.yuma.ui.utils.resize
 
 
 /**

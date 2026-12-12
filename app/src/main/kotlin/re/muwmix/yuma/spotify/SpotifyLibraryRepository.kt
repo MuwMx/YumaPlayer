@@ -4,19 +4,19 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.StateFlow
-import moe.rukamori.archivetune.spotify.library.CachedPlaylistTracks
-import moe.rukamori.archivetune.spotify.library.SpotifyCacheStore
-import moe.rukamori.archivetune.spotify.library.SpotifyLikedRepository
-import moe.rukamori.archivetune.spotify.library.SpotifyPlaylistsRepository
-import moe.rukamori.archivetune.spotify.library.SpotifySessionRepository
-import moe.rukamori.archivetune.spotify.models.SpotifyPaging
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import re.muwmix.yuma.spotify.library.CachedPlaylistTracks
+import re.muwmix.yuma.spotify.library.SpotifyCacheStore
+import re.muwmix.yuma.spotify.library.SpotifyLikedRepository
+import re.muwmix.yuma.spotify.library.SpotifyPlaylistsRepository
+import re.muwmix.yuma.spotify.library.SpotifySessionRepository
+import re.muwmix.yuma.spotify.models.SpotifyPaging
+import re.muwmix.yuma.spotify.models.SpotifyPlaylist
+import re.muwmix.yuma.spotify.models.SpotifyTrack
 import javax.inject.Inject
 import javax.inject.Singleton
 

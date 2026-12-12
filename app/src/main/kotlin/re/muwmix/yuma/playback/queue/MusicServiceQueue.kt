@@ -4,18 +4,18 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.queue
+package re.muwmix.yuma.playback.queue
 
-import moe.rukamori.archivetune.playback.ExoDownloadService
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.PlaybackTiming
-import moe.rukamori.archivetune.playback.together.TogetherGuestCoordinator
-import moe.rukamori.archivetune.playback.audio.abandonAudioFocus
-import moe.rukamori.archivetune.playback.audio.closeAudioEffectSession
-import moe.rukamori.archivetune.playback.crossfade.cancelCrossfade
-import moe.rukamori.archivetune.playback.together.requestTogetherAddTrack
-import moe.rukamori.archivetune.playback.together.requestTogetherControl
-import moe.rukamori.archivetune.playback.together.showTogetherNotice
+import re.muwmix.yuma.playback.ExoDownloadService
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.PlaybackTiming
+import re.muwmix.yuma.playback.together.TogetherGuestCoordinator
+import re.muwmix.yuma.playback.audio.abandonAudioFocus
+import re.muwmix.yuma.playback.audio.closeAudioEffectSession
+import re.muwmix.yuma.playback.crossfade.cancelCrossfade
+import re.muwmix.yuma.playback.together.requestTogetherAddTrack
+import re.muwmix.yuma.playback.together.requestTogetherControl
+import re.muwmix.yuma.playback.together.showTogetherNotice
 
 import android.widget.Toast
 import androidx.annotation.OptIn
@@ -27,15 +27,15 @@ import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import androidx.media3.exoplayer.source.ShuffleOrder
 import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.extensions.currentMetadata
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.queues.Queue
-import moe.rukamori.archivetune.together.AddTrackMode
-import moe.rukamori.archivetune.together.ControlAction
-import moe.rukamori.archivetune.together.TogetherTrack
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.extensions.currentMetadata
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.together.AddTrackMode
+import re.muwmix.yuma.together.ControlAction
+import re.muwmix.yuma.together.TogetherTrack
+import re.muwmix.yuma.utils.dataStore
 import java.util.WeakHashMap
 
 private val queueManagers = WeakHashMap<MusicService, PlaybackQueueManager>()
@@ -220,7 +220,7 @@ internal fun MusicService.playQueueInternal(
     queue: Queue,
     playWhenReady: Boolean = true,
 ) {
-    if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+    if (re.muwmix.yuma.BuildConfig.DEBUG) {
         PlaybackTiming.log(
             "COMMAND_RECEIVED", attemptId = PlaybackTiming.lastClickAttemptId,
             extra = "queue=${queue.javaClass.simpleName} playWhenReady=$playWhenReady",

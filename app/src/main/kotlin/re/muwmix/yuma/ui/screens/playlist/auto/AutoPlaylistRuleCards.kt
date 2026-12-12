@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.playlist.auto
+package re.muwmix.yuma.ui.screens.playlist.auto
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -13,10 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AutoPlaylistSongSortType
-import moe.rukamori.archivetune.ui.component.YumaSortHeader
-import moe.rukamori.archivetune.ui.screens.playlist.CONTENT_TYPE_HEADER
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AutoPlaylistSongSortType
+import re.muwmix.yuma.ui.component.YumaSortHeader
+import re.muwmix.yuma.ui.screens.playlist.CONTENT_TYPE_HEADER
 
 @Composable
 internal fun AutoPlaylistSortHeader(

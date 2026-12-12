@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.host
+package re.muwmix.yuma.ui.player.host
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
@@ -20,13 +20,13 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.musicrecognition.MusicRecognitionRoute
-import moe.rukamori.archivetune.ui.component.FloatingNavigationToolbar
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.screens.Screens
-import moe.rukamori.archivetune.ui.navigation.findTabForRoute
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import re.muwmix.yuma.R
+import re.muwmix.yuma.musicrecognition.MusicRecognitionRoute
+import re.muwmix.yuma.ui.component.FloatingNavigationToolbar
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.screens.Screens
+import re.muwmix.yuma.ui.navigation.findTabForRoute
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 @Composable
 internal fun BoxScope.NavigationToolbarBridge(

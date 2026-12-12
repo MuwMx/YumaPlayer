@@ -2,12 +2,12 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.flaccore.qbdlx
+package re.muwmix.yuma.flaccore.qbdlx
 
 import java.util.concurrent.ConcurrentHashMap
-import moe.rukamori.archivetune.flaccore.FlacConfig
-import moe.rukamori.archivetune.flaccore.FlacKvStore
-import moe.rukamori.archivetune.flaccore.FlacLogger
+import re.muwmix.yuma.flaccore.FlacConfig
+import re.muwmix.yuma.flaccore.FlacKvStore
+import re.muwmix.yuma.flaccore.FlacLogger
 
 /** A parsed pool member: token, ISO-2 country, and the app_id it must be signed under. */
 private data class PoolEntry(val token: String, val country: String, val appId: String)

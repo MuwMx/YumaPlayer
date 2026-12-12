@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.engine
+package re.muwmix.yuma.playback.engine
 
 import androidx.media3.common.Timeline
 import androidx.media3.exoplayer.source.MediaSource

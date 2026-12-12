@@ -6,14 +6,14 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.yearinmusic
+package re.muwmix.yuma.ui.screens.yearinmusic
 
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.db.entities.Album
-import moe.rukamori.archivetune.db.entities.Artist
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.db.entities.SongWithStats
+import re.muwmix.yuma.db.entities.Album
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongWithStats
 
 @Immutable
 internal sealed interface YearInMusicRecapCard {

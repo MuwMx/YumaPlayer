@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.playlist.spotify
+package re.muwmix.yuma.ui.screens.playlist.spotify
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -41,14 +41,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.component.LocalArtworkAccentColor
-import moe.rukamori.archivetune.ui.component.rememberArtworkPlayButtonColors
-import moe.rukamori.archivetune.ui.settings.SettingsAnimations
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.LocalArtworkAccentColor
+import re.muwmix.yuma.ui.component.rememberArtworkPlayButtonColors
+import re.muwmix.yuma.ui.settings.SettingsAnimations
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 @Composable
 internal fun SpotifyPlaylistControls(

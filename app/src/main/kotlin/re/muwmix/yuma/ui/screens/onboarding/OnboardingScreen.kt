@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.onboarding
+package re.muwmix.yuma.ui.screens.onboarding
 
 import android.content.Intent
 import android.net.Uri
@@ -40,22 +40,22 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.onboarding.OnboardingCommunityActionUiModel
-import moe.rukamori.archivetune.onboarding.OnboardingEvent
-import moe.rukamori.archivetune.onboarding.OnboardingPageId
-import moe.rukamori.archivetune.onboarding.OnboardingPermissionAction
-import moe.rukamori.archivetune.onboarding.OnboardingScreenState
-import moe.rukamori.archivetune.onboarding.OnboardingUiState
-import moe.rukamori.archivetune.onboarding.OnboardingViewModel
-import moe.rukamori.archivetune.ui.screens.onboarding.components.GlassBottomNavigation
-import moe.rukamori.archivetune.ui.screens.onboarding.components.OnboardingContentMaxWidth
-import moe.rukamori.archivetune.ui.screens.onboarding.pages.CommunityPage
-import moe.rukamori.archivetune.ui.screens.onboarding.pages.CustomizationPage
-import moe.rukamori.archivetune.ui.screens.onboarding.pages.PermissionsPage
-import moe.rukamori.archivetune.ui.screens.onboarding.pages.WelcomePage
-import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
+import re.muwmix.yuma.R
+import re.muwmix.yuma.onboarding.OnboardingCommunityActionUiModel
+import re.muwmix.yuma.onboarding.OnboardingEvent
+import re.muwmix.yuma.onboarding.OnboardingPageId
+import re.muwmix.yuma.onboarding.OnboardingPermissionAction
+import re.muwmix.yuma.onboarding.OnboardingScreenState
+import re.muwmix.yuma.onboarding.OnboardingUiState
+import re.muwmix.yuma.onboarding.OnboardingViewModel
+import re.muwmix.yuma.ui.screens.onboarding.components.GlassBottomNavigation
+import re.muwmix.yuma.ui.screens.onboarding.components.OnboardingContentMaxWidth
+import re.muwmix.yuma.ui.screens.onboarding.pages.CommunityPage
+import re.muwmix.yuma.ui.screens.onboarding.pages.CustomizationPage
+import re.muwmix.yuma.ui.screens.onboarding.pages.PermissionsPage
+import re.muwmix.yuma.ui.screens.onboarding.pages.WelcomePage
+import re.muwmix.yuma.ui.theme.LocalArchiveTuneFontFamily
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 @Composable
 fun OnboardingRoute(

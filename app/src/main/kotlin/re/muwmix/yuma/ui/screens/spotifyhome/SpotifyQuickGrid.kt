@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.spotifyhome
+package re.muwmix.yuma.ui.screens.spotifyhome
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -31,11 +31,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import moe.rukamori.archivetune.ui.navigation.containerTransformSource
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.glassBorder
-import moe.rukamori.archivetune.ui.theme.scrollCurveItem
-import moe.rukamori.archivetune.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.navigation.containerTransformSource
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.glassBorder
+import re.muwmix.yuma.ui.theme.scrollCurveItem
+import re.muwmix.yuma.ui.theme.yumaClickable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import coil3.request.ImageRequest

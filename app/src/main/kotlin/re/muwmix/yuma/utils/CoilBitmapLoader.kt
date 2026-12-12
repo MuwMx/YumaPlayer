@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -22,7 +22,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.guava.future
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.utils.reportException
 
 class CoilBitmapLoader(
     private val context: Context,

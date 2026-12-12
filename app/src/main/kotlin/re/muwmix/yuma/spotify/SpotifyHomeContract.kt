@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
-import moe.rukamori.archivetune.models.SpotifyRecentItem
-import moe.rukamori.archivetune.spotify.models.SpotifyArtist
+import re.muwmix.yuma.models.SpotifyRecentItem
+import re.muwmix.yuma.spotify.models.SpotifyArtist
 
 sealed interface SpotifyHomeScreenState {
     data object Loading : SpotifyHomeScreenState

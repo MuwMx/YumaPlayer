@@ -9,7 +9,7 @@
     ExperimentalMaterial3ExpressiveApi::class,
 )
 
-package moe.rukamori.archivetune.ui.screens.news
+package re.muwmix.yuma.ui.screens.news
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,7 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
+import re.muwmix.yuma.R
 
 @Composable
 internal fun ViewNewsLoadingState(modifier: Modifier = Modifier) {

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune
+package re.muwmix.yuma
 
 import android.net.Uri
 import android.os.Bundle
@@ -48,11 +48,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
-import moe.rukamori.archivetune.ui.component.DefaultDialog
-import moe.rukamori.archivetune.ui.menu.LoadingScreen
-import moe.rukamori.archivetune.ui.theme.ArchiveTuneTheme
-import moe.rukamori.archivetune.storage.BackupCategory
-import moe.rukamori.archivetune.storage.BackupRestoreViewModel
+import re.muwmix.yuma.ui.component.DefaultDialog
+import re.muwmix.yuma.ui.menu.LoadingScreen
+import re.muwmix.yuma.ui.theme.ArchiveTuneTheme
+import re.muwmix.yuma.storage.BackupCategory
+import re.muwmix.yuma.storage.BackupRestoreViewModel
 
 @AndroidEntryPoint
 class RestoreBackupFileActivity : ComponentActivity() {

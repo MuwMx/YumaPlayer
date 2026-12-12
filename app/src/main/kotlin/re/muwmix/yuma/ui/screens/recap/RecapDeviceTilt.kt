@@ -2,7 +2,7 @@
 
 // DeviceTilt.kt
 
-package moe.rukamori.archivetune.ui.screens.recap
+package re.muwmix.yuma.ui.screens.recap
 
 import android.hardware.Sensor
 import android.hardware.SensorEvent

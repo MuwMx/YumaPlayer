@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.player_0.sett
+package re.muwmix.yuma.ui.player.player_0.sett
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,28 +28,28 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.MutableStateFlow
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.SpeedDialSongIdsKey
-import moe.rukamori.archivetune.ui.component.NewAction
-import moe.rukamori.archivetune.ui.component.NewActionGrid
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.main.LocalSnackbarHostState
-import moe.rukamori.archivetune.ui.menu.rememberCastPlayerMenuAction
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.state.UpdateState
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
-import moe.rukamori.archivetune.ui.utils.isArtistInMarkedList
-import moe.rukamori.archivetune.ui.utils.showDislikeUndoSnackbar
-import moe.rukamori.archivetune.utils.SpeedDialPin
-import moe.rukamori.archivetune.utils.SpeedDialPinType
-import moe.rukamori.archivetune.utils.parseSpeedDialPins
-import moe.rukamori.archivetune.utils.rememberPreference
-import moe.rukamori.archivetune.utils.serializeSpeedDialPins
-import moe.rukamori.archivetune.utils.toggleSpeedDialPin
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.SpeedDialSongIdsKey
+import re.muwmix.yuma.ui.component.NewAction
+import re.muwmix.yuma.ui.component.NewActionGrid
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.main.LocalSnackbarHostState
+import re.muwmix.yuma.ui.menu.rememberCastPlayerMenuAction
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.state.UpdateState
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.utils.isArtistInMarkedList
+import re.muwmix.yuma.ui.utils.showDislikeUndoSnackbar
+import re.muwmix.yuma.utils.SpeedDialPin
+import re.muwmix.yuma.utils.SpeedDialPinType
+import re.muwmix.yuma.utils.parseSpeedDialPins
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.utils.serializeSpeedDialPins
+import re.muwmix.yuma.utils.toggleSpeedDialPin
 
 @Composable
 fun SettingsMenuContent(

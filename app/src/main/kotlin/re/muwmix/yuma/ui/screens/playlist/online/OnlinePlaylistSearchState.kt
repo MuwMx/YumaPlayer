@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.playlist
+package re.muwmix.yuma.ui.screens.playlist
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
@@ -20,8 +20,8 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.input.TextFieldValue
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.ui.utils.ItemWrapper
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.ui.utils.ItemWrapper
 
 @Stable
 class OnlinePlaylistSearchState(

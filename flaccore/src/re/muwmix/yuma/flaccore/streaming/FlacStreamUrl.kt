@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.flaccore.streaming
+package re.muwmix.yuma.flaccore.streaming
 
 data class FlacStreamUrl(
     val url: String,

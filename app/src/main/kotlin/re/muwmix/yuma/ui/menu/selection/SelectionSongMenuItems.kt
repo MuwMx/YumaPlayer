@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.selection
+package re.muwmix.yuma.ui.menu.selection
 
 import android.content.Context
 import android.widget.Toast
@@ -18,19 +18,19 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.LikeSource
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.PlaylistSongMap
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.utils.SyncUtils
-import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
-import moe.rukamori.archivetune.ui.component.NewMenuItem
-import moe.rukamori.archivetune.utils.LikeSourceResolver
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.PlaylistSongMap
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.utils.SyncUtils
+import re.muwmix.yuma.ui.component.MenuSurfaceSection
+import re.muwmix.yuma.ui.component.NewMenuItem
+import re.muwmix.yuma.utils.LikeSourceResolver
 import java.time.LocalDateTime
 
 @Composable

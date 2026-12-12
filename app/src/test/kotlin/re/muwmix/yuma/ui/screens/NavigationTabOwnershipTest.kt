@@ -1,6 +1,6 @@
-package moe.rukamori.archivetune.ui.screens
+package re.muwmix.yuma.ui.screens
 
-import moe.rukamori.archivetune.ui.navigation.findTabForRoute
+import re.muwmix.yuma.ui.navigation.findTabForRoute
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

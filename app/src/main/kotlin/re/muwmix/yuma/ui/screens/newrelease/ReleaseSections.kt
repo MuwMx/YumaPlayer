@@ -6,10 +6,10 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.newrelease
+package re.muwmix.yuma.ui.screens.newrelease
 
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import moe.rukamori.archivetune.ui.screens.newrelease.NewReleaseContent
+import re.muwmix.yuma.ui.screens.newrelease.NewReleaseContent
 
 internal fun NewReleaseContent.releaseSections(): List<NewReleaseSection> =
     buildList {

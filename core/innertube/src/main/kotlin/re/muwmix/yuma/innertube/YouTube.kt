@@ -4,36 +4,36 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube
+package re.muwmix.yuma.innertube
 
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import moe.rukamori.archivetune.innertube.models.AccountChannel
-import moe.rukamori.archivetune.innertube.models.AccountInfo
-import moe.rukamori.archivetune.innertube.models.AlbumItem
-import moe.rukamori.archivetune.innertube.models.BrowseEndpoint
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.YouTubeClient
-import moe.rukamori.archivetune.innertube.models.YouTubeLocale
-import moe.rukamori.archivetune.innertube.network.AuthSessionStore
-import moe.rukamori.archivetune.innertube.network.PlaybackAuthState
-import moe.rukamori.archivetune.innertube.pages.AlbumPage
-import moe.rukamori.archivetune.innertube.pages.ArtistItemsContinuationPage
-import moe.rukamori.archivetune.innertube.pages.ArtistItemsPage
-import moe.rukamori.archivetune.innertube.pages.ArtistPage
-import moe.rukamori.archivetune.innertube.pages.BrowseResult
-import moe.rukamori.archivetune.innertube.pages.ChartsPage
-import moe.rukamori.archivetune.innertube.pages.ExplorePage
-import moe.rukamori.archivetune.innertube.pages.HistoryPage
-import moe.rukamori.archivetune.innertube.pages.HomePage
-import moe.rukamori.archivetune.innertube.pages.LibraryContinuationPage
-import moe.rukamori.archivetune.innertube.pages.LibraryPage
-import moe.rukamori.archivetune.innertube.pages.MoodAndGenres
-import moe.rukamori.archivetune.innertube.pages.PlaylistContinuationPage
-import moe.rukamori.archivetune.innertube.pages.PlaylistPage
-import moe.rukamori.archivetune.innertube.playback.YouTubePlayerFacade
-import moe.rukamori.archivetune.innertube.proxy.RotatingProxyClient
-import moe.rukamori.archivetune.innertube.search.YouTubeSearchFacade
+import re.muwmix.yuma.innertube.models.AccountChannel
+import re.muwmix.yuma.innertube.models.AccountInfo
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.innertube.models.BrowseEndpoint
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.YouTubeClient
+import re.muwmix.yuma.innertube.models.YouTubeLocale
+import re.muwmix.yuma.innertube.network.AuthSessionStore
+import re.muwmix.yuma.innertube.network.PlaybackAuthState
+import re.muwmix.yuma.innertube.pages.AlbumPage
+import re.muwmix.yuma.innertube.pages.ArtistItemsContinuationPage
+import re.muwmix.yuma.innertube.pages.ArtistItemsPage
+import re.muwmix.yuma.innertube.pages.ArtistPage
+import re.muwmix.yuma.innertube.pages.BrowseResult
+import re.muwmix.yuma.innertube.pages.ChartsPage
+import re.muwmix.yuma.innertube.pages.ExplorePage
+import re.muwmix.yuma.innertube.pages.HistoryPage
+import re.muwmix.yuma.innertube.pages.HomePage
+import re.muwmix.yuma.innertube.pages.LibraryContinuationPage
+import re.muwmix.yuma.innertube.pages.LibraryPage
+import re.muwmix.yuma.innertube.pages.MoodAndGenres
+import re.muwmix.yuma.innertube.pages.PlaylistContinuationPage
+import re.muwmix.yuma.innertube.pages.PlaylistPage
+import re.muwmix.yuma.innertube.playback.YouTubePlayerFacade
+import re.muwmix.yuma.innertube.proxy.RotatingProxyClient
+import re.muwmix.yuma.innertube.search.YouTubeSearchFacade
 import okhttp3.Dns
 import java.net.Proxy
 
@@ -195,6 +195,6 @@ object YouTube : YouTubeSearchFacade by SearchClient, YouTubePlayerFacade by Pla
     suspend fun accountChannels(): Result<List<AccountChannel>> = AuthSessionStore.accountChannels()
     suspend fun accountDataSyncId(): Result<String> = AuthSessionStore.accountDataSyncId()
 
-    typealias SearchFilter = moe.rukamori.archivetune.innertube.SearchFilter
-    typealias LibraryFilter = moe.rukamori.archivetune.innertube.LibraryFilter
+    typealias SearchFilter = re.muwmix.yuma.innertube.SearchFilter
+    typealias LibraryFilter = re.muwmix.yuma.innertube.LibraryFilter
 }

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.kugou
+package re.muwmix.yuma.kugou
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -18,10 +18,10 @@ import io.ktor.http.encodeURLParameter
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.kugou.models.DownloadLyricsResponse
-import moe.rukamori.archivetune.kugou.models.Keyword
-import moe.rukamori.archivetune.kugou.models.SearchLyricsResponse
-import moe.rukamori.archivetune.kugou.models.SearchSongResponse
+import re.muwmix.yuma.kugou.models.DownloadLyricsResponse
+import re.muwmix.yuma.kugou.models.Keyword
+import re.muwmix.yuma.kugou.models.SearchLyricsResponse
+import re.muwmix.yuma.kugou.models.SearchSongResponse
 import java.lang.Integer.min
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.yearinmusic
+package re.muwmix.yuma.ui.screens.yearinmusic
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -45,9 +45,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.utils.joinByBullet
-import moe.rukamori.archivetune.utils.makeTimeString
+import re.muwmix.yuma.R
+import re.muwmix.yuma.utils.joinByBullet
+import re.muwmix.yuma.utils.makeTimeString
 
 @Composable
 internal fun EmptyRecapCard(

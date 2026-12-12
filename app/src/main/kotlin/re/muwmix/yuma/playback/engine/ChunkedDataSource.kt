@@ -2,9 +2,9 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.playback.engine
+package re.muwmix.yuma.playback.engine
 
-import moe.rukamori.archivetune.playback.PlaybackTiming
+import re.muwmix.yuma.playback.PlaybackTiming
 
 import android.net.Uri
 import androidx.media3.common.C
@@ -41,7 +41,7 @@ class ChunkedDataSource(
         baseSpec = dataSpec
         position = dataSpec.position
         passthrough = false
-        openStartNanos = if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+        openStartNanos = if (re.muwmix.yuma.BuildConfig.DEBUG) {
             PlaybackTiming.nowNanos()
         } else 0L
         firstReadLogged = false
@@ -74,7 +74,7 @@ class ChunkedDataSource(
         if (bytesRemaining > 0L) {
             openChunk()
         }
-        if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+        if (re.muwmix.yuma.BuildConfig.DEBUG) {
             PlaybackTiming.log(
                 "DATASOURCE_OPEN", startNanos = openStartNanos,
                 extra = "router=chunked passthrough=$passthrough host=${dataSpec.uri.host}",
@@ -142,7 +142,7 @@ class ChunkedDataSource(
                 position += read
                 chunkRemaining -= read
                 bytesRemaining -= read
-                if (moe.rukamori.archivetune.BuildConfig.DEBUG && !firstReadLogged && read > 0) {
+                if (re.muwmix.yuma.BuildConfig.DEBUG && !firstReadLogged && read > 0) {
                     firstReadLogged = true
                     PlaybackTiming.log("DATASOURCE_FIRST_READ", startNanos = openStartNanos, extra = "bytes=$read")
                 }

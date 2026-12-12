@@ -1,10 +1,10 @@
-package moe.rukamori.archivetune.playback
+package re.muwmix.yuma.playback
 
 import androidx.media3.common.audio.SonicAudioProcessor
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.SilenceSkippingAudioProcessor
-import moe.rukamori.archivetune.audiodsp.DjFilterAudioProcessor
+import re.muwmix.yuma.audiodsp.DjFilterAudioProcessor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue

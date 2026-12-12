@@ -3,12 +3,12 @@
  * ArchiveTune (2026) | Original work by © Rukamori
  * GPL-3.0 License | Contributors: see git history
  */
-package moe.rukamori.archivetune.playback.engine
+package re.muwmix.yuma.playback.engine
 
-import moe.rukamori.archivetune.playback.PlaybackTiming
-import moe.rukamori.archivetune.playback.history.remotePlaybackTrackingUrl
+import re.muwmix.yuma.playback.PlaybackTiming
+import re.muwmix.yuma.playback.history.remotePlaybackTrackingUrl
 
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.playback.MusicService
 
 import android.content.Context
 import android.net.ConnectivityManager
@@ -24,33 +24,33 @@ import androidx.media3.datasource.cache.*
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.firstOrNull
-import moe.rukamori.archivetune.constants.*
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.*
-import moe.rukamori.archivetune.extensions.metadata
-import moe.rukamori.archivetune.extensions.toEnum
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.moriextractor.StreamingExtractionManager
-import moe.rukamori.archivetune.playback.crossfade.isFullyCached
-import moe.rukamori.archivetune.playback.resolvers.LosslessStreamResolver
-import moe.rukamori.archivetune.playback.resolvers.StreamUrlCache
-import moe.rukamori.archivetune.playback.resolvers.effectiveSource
-import moe.rukamori.archivetune.playback.resolvers.resolveExtractorCookies
-import moe.rukamori.archivetune.playback.resolvers.resolveExtractorGvsToken
-import moe.rukamori.archivetune.playback.resolvers.resolveExtractorPoToken
-import moe.rukamori.archivetune.playback.resolvers.resolveFlacKeyMetadataLength
-import moe.rukamori.archivetune.playback.resolvers.resolvePreservedFlacContentLength
-import moe.rukamori.archivetune.playback.resolvers.shouldBypassFlac
-import moe.rukamori.archivetune.playback.resolvers.toYouTubeWatchUrl
-import moe.rukamori.archivetune.spotify.SpotifyPlaceholders
-import moe.rukamori.archivetune.utils.StreamUrlCache as YouTubeStreamUrlCache
-import moe.rukamori.archivetune.utils.AuthScopedCacheValue
-import moe.rukamori.archivetune.utils.YTPlayerUtils
-import moe.rukamori.archivetune.utils.resolver.PinnedStreamFormat
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.utils.isLocalMediaId
-import moe.rukamori.archivetune.utils.retryWithoutPlaybackLoginContext
+import re.muwmix.yuma.constants.*
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.*
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.extensions.toEnum
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.moriextractor.StreamingExtractionManager
+import re.muwmix.yuma.playback.crossfade.isFullyCached
+import re.muwmix.yuma.playback.resolvers.LosslessStreamResolver
+import re.muwmix.yuma.playback.resolvers.StreamUrlCache
+import re.muwmix.yuma.playback.resolvers.effectiveSource
+import re.muwmix.yuma.playback.resolvers.resolveExtractorCookies
+import re.muwmix.yuma.playback.resolvers.resolveExtractorGvsToken
+import re.muwmix.yuma.playback.resolvers.resolveExtractorPoToken
+import re.muwmix.yuma.playback.resolvers.resolveFlacKeyMetadataLength
+import re.muwmix.yuma.playback.resolvers.resolvePreservedFlacContentLength
+import re.muwmix.yuma.playback.resolvers.shouldBypassFlac
+import re.muwmix.yuma.playback.resolvers.toYouTubeWatchUrl
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
+import re.muwmix.yuma.utils.StreamUrlCache as YouTubeStreamUrlCache
+import re.muwmix.yuma.utils.AuthScopedCacheValue
+import re.muwmix.yuma.utils.YTPlayerUtils
+import re.muwmix.yuma.utils.resolver.PinnedStreamFormat
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.isLocalMediaId
+import re.muwmix.yuma.utils.retryWithoutPlaybackLoginContext
 import okhttp3.OkHttpClient
 import timber.log.Timber
 import java.util.Locale
@@ -99,7 +99,7 @@ internal class StreamPrefetcher(
     fun cancelPrefetch() {
         prefetchTimelineGeneration.incrementAndGet()
         activePrefetchMediaId?.let { id ->
-            if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+            if (re.muwmix.yuma.BuildConfig.DEBUG) {
                 PlaybackTiming.markPrefetchEnd(id)
             }
         }
@@ -146,7 +146,7 @@ internal class StreamPrefetcher(
         cancelPrefetch()
         if (!resolvingPrefetchMediaIds.add(mediaId)) return
         activePrefetchMediaId = mediaId
-        if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+        if (re.muwmix.yuma.BuildConfig.DEBUG) {
             PlaybackTiming.markPrefetchStart(mediaId)
         }
         val targetGeneration = prefetchTimelineGeneration.get()
@@ -292,7 +292,7 @@ internal class StreamPrefetcher(
                 throw e
             } catch (_: Throwable) {
             } finally {
-                if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+                if (re.muwmix.yuma.BuildConfig.DEBUG) {
                     PlaybackTiming.markPrefetchEnd(mediaId)
                 }
                 if (activePrefetchMediaId == mediaId) activePrefetchMediaId = null

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.shazamkit
+package re.muwmix.yuma.shazamkit
 
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer

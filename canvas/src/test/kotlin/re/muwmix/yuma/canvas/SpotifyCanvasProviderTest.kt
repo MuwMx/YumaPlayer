@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.canvas
+package re.muwmix.yuma.canvas
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

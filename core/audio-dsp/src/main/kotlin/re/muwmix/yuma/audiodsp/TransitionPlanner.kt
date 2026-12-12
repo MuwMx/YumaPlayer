@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.audiodsp
+package re.muwmix.yuma.audiodsp
 
 import kotlin.math.abs
 import kotlin.math.ceil

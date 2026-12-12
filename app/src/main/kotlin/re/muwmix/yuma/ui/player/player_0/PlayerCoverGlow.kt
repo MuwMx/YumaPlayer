@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import android.os.Build
 import androidx.compose.foundation.layout.Box
@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
-import moe.rukamori.archivetune.ui.component.BlurEffectCache
+import re.muwmix.yuma.ui.component.BlurEffectCache
 
 private const val GLOW_TEXTURE_SIZE = 80
 private val GlowRadiusDp = 32.dp

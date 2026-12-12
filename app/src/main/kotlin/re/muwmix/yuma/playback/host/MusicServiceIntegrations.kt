@@ -2,12 +2,12 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.playback.host
+package re.muwmix.yuma.playback.host
 
-import moe.rukamori.archivetune.playback.discord.*
-import moe.rukamori.archivetune.playback.history.*
+import re.muwmix.yuma.playback.discord.*
+import re.muwmix.yuma.playback.history.*
 
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.playback.MusicService
 
 import android.os.SystemClock
 import kotlinx.coroutines.CancellationException
@@ -17,22 +17,22 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.DiscordTokenKey
-import moe.rukamori.archivetune.constants.EnableDiscordRPCKey
-import moe.rukamori.archivetune.constants.ListenBrainzEnabledKey
-import moe.rukamori.archivetune.constants.ListenBrainzTokenKey
-import moe.rukamori.archivetune.extensions.currentMetadata
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.discord.DiscordHoldController
-import moe.rukamori.archivetune.playback.discord.DiscordPresenceApplier
-import moe.rukamori.archivetune.playback.discord.DiscordSyncOrchestrator
-import moe.rukamori.archivetune.playback.discord.DiscordSyncRequest
-import moe.rukamori.archivetune.playback.history.PlaybackHistoryStore
-import moe.rukamori.archivetune.playback.history.PlaybackHistoryTracker
-import moe.rukamori.archivetune.playback.history.remotePlaybackTrackingUrl as storeRemotePlaybackTrackingUrl
-import moe.rukamori.archivetune.ui.screens.settings.DiscordPresenceManager
-import moe.rukamori.archivetune.ui.screens.settings.ListenBrainzManager
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.constants.DiscordTokenKey
+import re.muwmix.yuma.constants.EnableDiscordRPCKey
+import re.muwmix.yuma.constants.ListenBrainzEnabledKey
+import re.muwmix.yuma.constants.ListenBrainzTokenKey
+import re.muwmix.yuma.extensions.currentMetadata
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.discord.DiscordHoldController
+import re.muwmix.yuma.playback.discord.DiscordPresenceApplier
+import re.muwmix.yuma.playback.discord.DiscordSyncOrchestrator
+import re.muwmix.yuma.playback.discord.DiscordSyncRequest
+import re.muwmix.yuma.playback.history.PlaybackHistoryStore
+import re.muwmix.yuma.playback.history.PlaybackHistoryTracker
+import re.muwmix.yuma.playback.history.remotePlaybackTrackingUrl as storeRemotePlaybackTrackingUrl
+import re.muwmix.yuma.ui.screens.settings.DiscordPresenceManager
+import re.muwmix.yuma.ui.screens.settings.ListenBrainzManager
+import re.muwmix.yuma.utils.get
 import timber.log.Timber
 
 internal fun MusicService.startDiscordSyncWorker() = discordSyncOrchestrator.startDiscordSyncWorker()
@@ -65,11 +65,11 @@ internal suspend fun MusicService.applyDiscordPresenceDecision(
     request: DiscordSyncRequest,
     resolution: DiscordPresenceResolution,
     token: String,
-    song: moe.rukamori.archivetune.db.entities.Song?,
+    song: re.muwmix.yuma.db.entities.Song?,
 ): Boolean = DiscordPresenceApplier(this).applyDiscordPresenceDecision(request, resolution, token, song)
 
 internal suspend fun MusicService.buildDiscordPresenceSnapshot(
-    song: moe.rukamori.archivetune.db.entities.Song?,
+    song: re.muwmix.yuma.db.entities.Song?,
     isPaused: Boolean,
 ): DiscordPresenceSnapshot? = DiscordPresenceApplier(this).buildDiscordPresenceSnapshot(song, isPaused)
 
@@ -105,7 +105,7 @@ internal suspend fun MusicService.insertPlaybackHistoryEvent(
 internal suspend fun MusicService.registerRemotePlaybackHistory(mediaId: String): Boolean =
     PlaybackHistoryStore(this).registerRemotePlaybackHistory(mediaId)
 
-internal fun moe.rukamori.archivetune.innertube.models.response.PlayerResponse.PlaybackTracking.remotePlaybackTrackingUrl(): String? =
+internal fun re.muwmix.yuma.innertube.models.response.PlayerResponse.PlaybackTracking.remotePlaybackTrackingUrl(): String? =
     storeRemotePlaybackTrackingUrl()
 
 internal fun MusicService.notifyScrobbleManagerOnStart() =
@@ -154,7 +154,7 @@ internal fun MusicService.ensurePresenceManagerInternal() {
                 token = key,
             )
             DiscordPresenceManager.setOnTransportInvalidated { reason ->
-                Timber.tag(moe.rukamori.archivetune.playback.discord.DiscordConstants.DISCORD_SYNC_TAG).w(
+                Timber.tag(re.muwmix.yuma.playback.discord.DiscordConstants.DISCORD_SYNC_TAG).w(
                     "transport invalidated reason=%s; requesting forced sync",
                     reason,
                 )

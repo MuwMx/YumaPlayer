@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.session
+package re.muwmix.yuma.playback.session
 
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.playback.MusicService
 
 import android.app.PendingIntent
 import android.content.Context
@@ -19,7 +19,7 @@ import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaNotification
 import androidx.media3.session.MediaSession
 import com.google.common.collect.ImmutableList
-import moe.rukamori.archivetune.R
+import re.muwmix.yuma.R
 
 @UnstableApi
 class ArchiveTuneMediaNotificationProvider(

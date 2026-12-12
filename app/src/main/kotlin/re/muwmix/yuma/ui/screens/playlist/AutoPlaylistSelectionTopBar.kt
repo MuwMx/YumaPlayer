@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.screens.playlist
+package re.muwmix.yuma.ui.screens.playlist
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -29,8 +29,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.component.IconButton
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.IconButton
 
 @Immutable
 data class SelectionTopBarUiState(
@@ -112,7 +112,7 @@ fun AutoPlaylistSelectionTopBar(
                 }
 
                 else -> {
-                    moe.rukamori.archivetune.ui.component.YumaTopBarTitle(
+                    re.muwmix.yuma.ui.component.YumaTopBarTitle(
                         visible = state.showTopBarTitle,
                         text = state.title,
                     )
@@ -131,7 +131,7 @@ fun AutoPlaylistSelectionTopBar(
                     )
                 }
             } else {
-                moe.rukamori.archivetune.ui.component.YumaBackButton(
+                re.muwmix.yuma.ui.component.YumaBackButton(
                     onClick = {
                         if (state.isSearching) {
                             callbacks.onSearchClose()

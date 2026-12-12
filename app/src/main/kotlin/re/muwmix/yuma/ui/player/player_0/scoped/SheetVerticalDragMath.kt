@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0.scoped
+package re.muwmix.yuma.ui.player.player_0.scoped
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.ui.util.lerp
-import moe.rukamori.archivetune.ui.state.PlayerSheetState
+import re.muwmix.yuma.ui.state.PlayerSheetState
 import kotlin.math.abs
 
 /**

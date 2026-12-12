@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.history
+package re.muwmix.yuma.playback.history
 
-import moe.rukamori.archivetune.playback.host.*
+import re.muwmix.yuma.playback.host.*
 
 import android.os.SystemClock
 import androidx.media3.common.Timeline
@@ -22,26 +22,26 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.innertube.PlayerClient
-import moe.rukamori.archivetune.constants.ListenBrainzEnabledKey
-import moe.rukamori.archivetune.constants.ListenBrainzTokenKey
-import moe.rukamori.archivetune.constants.PauseListenHistoryKey
-import moe.rukamori.archivetune.db.entities.Event
-import moe.rukamori.archivetune.extensions.currentMetadata
-import moe.rukamori.archivetune.extensions.metadata
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.response.PlayerResponse
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.host.currentHistoryPlayedMs
-import moe.rukamori.archivetune.playback.host.historyThresholdMs
-import moe.rukamori.archivetune.playback.host.syncHistoryThresholdJob
-import moe.rukamori.archivetune.ui.screens.settings.ListenBrainzManager
-import moe.rukamori.archivetune.utils.YTPlayerUtils
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.utils.reportException
-import moe.rukamori.archivetune.utils.retryWithoutPlaybackLoginContext
+import re.muwmix.yuma.innertube.PlayerClient
+import re.muwmix.yuma.constants.ListenBrainzEnabledKey
+import re.muwmix.yuma.constants.ListenBrainzTokenKey
+import re.muwmix.yuma.constants.PauseListenHistoryKey
+import re.muwmix.yuma.db.entities.Event
+import re.muwmix.yuma.extensions.currentMetadata
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.response.PlayerResponse
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.host.currentHistoryPlayedMs
+import re.muwmix.yuma.playback.host.historyThresholdMs
+import re.muwmix.yuma.playback.host.syncHistoryThresholdJob
+import re.muwmix.yuma.ui.screens.settings.ListenBrainzManager
+import re.muwmix.yuma.utils.YTPlayerUtils
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.reportException
+import re.muwmix.yuma.utils.retryWithoutPlaybackLoginContext
 import timber.log.Timber
 import java.sql.SQLException
 import java.time.LocalDateTime

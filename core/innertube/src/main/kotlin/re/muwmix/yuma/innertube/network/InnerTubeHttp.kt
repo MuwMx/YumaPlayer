@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.network
+package re.muwmix.yuma.innertube.network
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -29,10 +29,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.innertube.models.YouTubeClient
-import moe.rukamori.archivetune.innertube.proxy.RotatingProxySelector
-import moe.rukamori.archivetune.innertube.utils.sha1
-import moe.rukamori.archivetune.innertube.utils.youtubeLoginCookieValue
+import re.muwmix.yuma.innertube.models.YouTubeClient
+import re.muwmix.yuma.innertube.proxy.RotatingProxySelector
+import re.muwmix.yuma.innertube.utils.sha1
+import re.muwmix.yuma.innertube.utils.youtubeLoginCookieValue
 import okhttp3.Dispatcher
 import okhttp3.Dns
 import okhttp3.Interceptor

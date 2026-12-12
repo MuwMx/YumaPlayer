@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.download
+package re.muwmix.yuma.download
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -21,16 +21,16 @@ import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.DownloadLocationUriKey
-import moe.rukamori.archivetune.constants.FlacQuality
-import moe.rukamori.archivetune.constants.FlacDownloadQualityKey
-import moe.rukamori.archivetune.db.entities.ArtistEntity
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.extensions.toEnum
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.getAsync
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.DownloadLocationUriKey
+import re.muwmix.yuma.constants.FlacQuality
+import re.muwmix.yuma.constants.FlacDownloadQualityKey
+import re.muwmix.yuma.db.entities.ArtistEntity
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.extensions.toEnum
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.getAsync
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream

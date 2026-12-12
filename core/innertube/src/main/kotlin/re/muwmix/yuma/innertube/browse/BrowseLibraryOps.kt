@@ -4,23 +4,23 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.browse
+package re.muwmix.yuma.innertube.browse
 
 import io.ktor.client.call.body
-import moe.rukamori.archivetune.innertube.InnerTube
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.library.LibraryFilter
-import moe.rukamori.archivetune.innertube.models.ArtistItem
-import moe.rukamori.archivetune.innertube.models.GridRenderer
-import moe.rukamori.archivetune.innertube.models.MusicShelfRenderer
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.WEB_REMIX
-import moe.rukamori.archivetune.innertube.models.getContinuation
-import moe.rukamori.archivetune.innertube.models.response.BrowseResponse
-import moe.rukamori.archivetune.innertube.network.libraryContinuation
-import moe.rukamori.archivetune.innertube.network.libraryItems
-import moe.rukamori.archivetune.innertube.pages.HistoryPage
-import moe.rukamori.archivetune.innertube.pages.LibraryContinuationPage
-import moe.rukamori.archivetune.innertube.pages.LibraryPage
+import re.muwmix.yuma.innertube.InnerTube
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.library.LibraryFilter
+import re.muwmix.yuma.innertube.models.ArtistItem
+import re.muwmix.yuma.innertube.models.GridRenderer
+import re.muwmix.yuma.innertube.models.MusicShelfRenderer
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.WEB_REMIX
+import re.muwmix.yuma.innertube.models.getContinuation
+import re.muwmix.yuma.innertube.models.response.BrowseResponse
+import re.muwmix.yuma.innertube.network.libraryContinuation
+import re.muwmix.yuma.innertube.network.libraryItems
+import re.muwmix.yuma.innertube.pages.HistoryPage
+import re.muwmix.yuma.innertube.pages.LibraryContinuationPage
+import re.muwmix.yuma.innertube.pages.LibraryPage
 
 internal object BrowseLibraryOps {
     private inline val innerTube: InnerTube get() = YouTube.innerTube

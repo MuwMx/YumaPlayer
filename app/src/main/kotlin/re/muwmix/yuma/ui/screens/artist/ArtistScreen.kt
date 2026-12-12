@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.artist
+package re.muwmix.yuma.ui.screens.artist
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -49,31 +49,31 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.component.glass.glassRoot
-import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.glassRoot
+import re.muwmix.yuma.ui.component.glass.rememberGlassState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AppBarHeight
-import moe.rukamori.archivetune.constants.DisableBlurKey
-import moe.rukamori.archivetune.constants.HideExplicitKey
-import moe.rukamori.archivetune.ui.component.HeaderType
-import moe.rukamori.archivetune.ui.screens.album.AlbumErrorContent
-import moe.rukamori.archivetune.ui.component.HideOnScrollFAB
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.component.asScrollContract
-import moe.rukamori.archivetune.ui.component.rememberArtistCollapseFraction
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.navigation.containerTransformCover
-import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AppBarHeight
+import re.muwmix.yuma.constants.DisableBlurKey
+import re.muwmix.yuma.constants.HideExplicitKey
+import re.muwmix.yuma.ui.component.HeaderType
+import re.muwmix.yuma.ui.screens.album.AlbumErrorContent
+import re.muwmix.yuma.ui.component.HideOnScrollFAB
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.asScrollContract
+import re.muwmix.yuma.ui.component.rememberArtistCollapseFraction
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.navigation.containerTransformCover
+import re.muwmix.yuma.ui.scaffold.HeaderGlassBackdrop
+import re.muwmix.yuma.utils.rememberPreference
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -260,7 +260,7 @@ fun ArtistScreen(
                 ),
             scrollBehavior = null,
             title = {
-                moe.rukamori.archivetune.ui.component.YumaTopBarTitle(
+                re.muwmix.yuma.ui.component.YumaTopBarTitle(
                     visible = !transparentAppBar,
                     text = uiState.artistPage?.artist?.title ?: uiState.libraryArtist?.artist?.name ?: "",
                 )

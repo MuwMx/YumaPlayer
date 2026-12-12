@@ -4,8 +4,8 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube
+package re.muwmix.yuma.innertube
 
-typealias PlayerFormatResolver = moe.rukamori.archivetune.innertube.playback.PlayerFormatResolver
-typealias YouTubePlayerFacade = moe.rukamori.archivetune.innertube.playback.YouTubePlayerFacade
-typealias YouTubeSearchFacade = moe.rukamori.archivetune.innertube.search.YouTubeSearchFacade
+typealias PlayerFormatResolver = re.muwmix.yuma.innertube.playback.PlayerFormatResolver
+typealias YouTubePlayerFacade = re.muwmix.yuma.innertube.playback.YouTubePlayerFacade
+typealias YouTubeSearchFacade = re.muwmix.yuma.innertube.search.YouTubeSearchFacade

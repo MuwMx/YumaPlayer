@@ -4,22 +4,22 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.equalizer
+package re.muwmix.yuma.ui.menu.equalizer
 
 import androidx.compose.runtime.Composable
-import moe.rukamori.archivetune.constants.EqualizerBandLevelsMbKey
-import moe.rukamori.archivetune.constants.EqualizerBassBoostEnabledKey
-import moe.rukamori.archivetune.constants.EqualizerBassBoostStrengthKey
-import moe.rukamori.archivetune.constants.EqualizerCustomProfilesJsonKey
-import moe.rukamori.archivetune.constants.EqualizerEnabledKey
-import moe.rukamori.archivetune.constants.EqualizerOutputGainEnabledKey
-import moe.rukamori.archivetune.constants.EqualizerOutputGainMbKey
-import moe.rukamori.archivetune.constants.EqualizerSelectedProfileIdKey
-import moe.rukamori.archivetune.constants.EqualizerVirtualizerEnabledKey
-import moe.rukamori.archivetune.constants.EqualizerVirtualizerStrengthKey
-import moe.rukamori.archivetune.playback.EqProfile
-import moe.rukamori.archivetune.playback.EqProfilesPayload
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.constants.EqualizerBandLevelsMbKey
+import re.muwmix.yuma.constants.EqualizerBassBoostEnabledKey
+import re.muwmix.yuma.constants.EqualizerBassBoostStrengthKey
+import re.muwmix.yuma.constants.EqualizerCustomProfilesJsonKey
+import re.muwmix.yuma.constants.EqualizerEnabledKey
+import re.muwmix.yuma.constants.EqualizerOutputGainEnabledKey
+import re.muwmix.yuma.constants.EqualizerOutputGainMbKey
+import re.muwmix.yuma.constants.EqualizerSelectedProfileIdKey
+import re.muwmix.yuma.constants.EqualizerVirtualizerEnabledKey
+import re.muwmix.yuma.constants.EqualizerVirtualizerStrengthKey
+import re.muwmix.yuma.playback.EqProfile
+import re.muwmix.yuma.playback.EqProfilesPayload
+import re.muwmix.yuma.utils.rememberPreference
 
 internal class EqualizerState(
     val eqEnabled: Boolean,

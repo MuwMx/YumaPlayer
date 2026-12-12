@@ -4,12 +4,12 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.flaccore.streaming
+package re.muwmix.yuma.flaccore.streaming
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
-import moe.rukamori.archivetune.flaccore.model.TrackQuery
+import re.muwmix.yuma.flaccore.model.TrackQuery
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

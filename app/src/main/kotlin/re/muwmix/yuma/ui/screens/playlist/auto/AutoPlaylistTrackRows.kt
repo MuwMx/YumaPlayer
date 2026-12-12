@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 
-package moe.rukamori.archivetune.ui.screens.playlist.auto
+package re.muwmix.yuma.ui.screens.playlist.auto
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.BoxScope
@@ -25,25 +25,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.media3.exoplayer.offline.Download
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AutoPlaylistSongSortType
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.extensions.togglePlayPause
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.ui.component.DraggableScrollbar
-import moe.rukamori.archivetune.ui.component.MenuState
-import moe.rukamori.archivetune.ui.component.YumaEmptyState
-import moe.rukamori.archivetune.ui.component.YumaMood
-import moe.rukamori.archivetune.ui.component.YumaTrackRow
-import moe.rukamori.archivetune.ui.haptics.YumaHaptics
-import moe.rukamori.archivetune.ui.menu.SongMenu
-import moe.rukamori.archivetune.ui.screens.playlist.CONTENT_TYPE_EMPTY
-import moe.rukamori.archivetune.ui.screens.playlist.CONTENT_TYPE_SONG
-import moe.rukamori.archivetune.ui.screens.playlist.CONTENT_TYPE_SONG_ACTIVE
-import moe.rukamori.archivetune.ui.screens.playlist.CONTENT_TYPE_SONG_SELECTED
-import moe.rukamori.archivetune.ui.utils.ItemWrapper
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AutoPlaylistSongSortType
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.extensions.togglePlayPause
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.component.DraggableScrollbar
+import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.YumaEmptyState
+import re.muwmix.yuma.ui.component.YumaMood
+import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.haptics.YumaHaptics
+import re.muwmix.yuma.ui.menu.SongMenu
+import re.muwmix.yuma.ui.screens.playlist.CONTENT_TYPE_EMPTY
+import re.muwmix.yuma.ui.screens.playlist.CONTENT_TYPE_SONG
+import re.muwmix.yuma.ui.screens.playlist.CONTENT_TYPE_SONG_ACTIVE
+import re.muwmix.yuma.ui.screens.playlist.CONTENT_TYPE_SONG_SELECTED
+import re.muwmix.yuma.ui.utils.ItemWrapper
 
 @Composable
 internal fun AutoPlaylistTrackRow(

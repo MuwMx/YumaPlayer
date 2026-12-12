@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils.potoken
+package re.muwmix.yuma.utils.potoken
 
 import android.content.Context
 import android.webkit.ConsoleMessage

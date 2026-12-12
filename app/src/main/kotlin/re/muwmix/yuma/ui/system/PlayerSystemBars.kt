@@ -2,18 +2,18 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.system
+package re.muwmix.yuma.ui.system
 
 import android.view.Window
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import moe.rukamori.archivetune.constants.PlayerBackgroundStyle
-import moe.rukamori.archivetune.constants.PlayerBackgroundStyleKey
-import moe.rukamori.archivetune.constants.PlayerDesignStyle
-import moe.rukamori.archivetune.constants.PlayerDesignStyleKey
-import moe.rukamori.archivetune.ui.component.BottomSheetState
-import moe.rukamori.archivetune.utils.rememberEnumPreference
+import re.muwmix.yuma.constants.PlayerBackgroundStyle
+import re.muwmix.yuma.constants.PlayerBackgroundStyleKey
+import re.muwmix.yuma.constants.PlayerDesignStyle
+import re.muwmix.yuma.constants.PlayerDesignStyleKey
+import re.muwmix.yuma.ui.component.BottomSheetState
+import re.muwmix.yuma.utils.rememberEnumPreference
 
 @Composable
 internal fun PlayerSystemBars(

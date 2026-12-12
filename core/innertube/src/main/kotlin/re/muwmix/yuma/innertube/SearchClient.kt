@@ -4,24 +4,24 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube
+package re.muwmix.yuma.innertube
 
 import io.ktor.client.call.body
-import moe.rukamori.archivetune.innertube.models.MusicShelfRenderer
-import moe.rukamori.archivetune.innertube.models.SearchSuggestions
-import moe.rukamori.archivetune.innertube.models.YTItem
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.WEB_REMIX
-import moe.rukamori.archivetune.innertube.models.YouTubeLocale
-import moe.rukamori.archivetune.innertube.models.getContinuation
-import moe.rukamori.archivetune.innertube.models.getItems
-import moe.rukamori.archivetune.innertube.models.response.GetSearchSuggestionsResponse
-import moe.rukamori.archivetune.innertube.models.response.SearchResponse
-import moe.rukamori.archivetune.innertube.pages.SearchPage
-import moe.rukamori.archivetune.innertube.pages.SearchResult
-import moe.rukamori.archivetune.innertube.pages.SearchSuggestionPage
-import moe.rukamori.archivetune.innertube.pages.SearchSummary
-import moe.rukamori.archivetune.innertube.pages.SearchSummaryPage
-import moe.rukamori.archivetune.innertube.search.YouTubeSearchFacade
+import re.muwmix.yuma.innertube.models.MusicShelfRenderer
+import re.muwmix.yuma.innertube.models.SearchSuggestions
+import re.muwmix.yuma.innertube.models.YTItem
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.WEB_REMIX
+import re.muwmix.yuma.innertube.models.YouTubeLocale
+import re.muwmix.yuma.innertube.models.getContinuation
+import re.muwmix.yuma.innertube.models.getItems
+import re.muwmix.yuma.innertube.models.response.GetSearchSuggestionsResponse
+import re.muwmix.yuma.innertube.models.response.SearchResponse
+import re.muwmix.yuma.innertube.pages.SearchPage
+import re.muwmix.yuma.innertube.pages.SearchResult
+import re.muwmix.yuma.innertube.pages.SearchSuggestionPage
+import re.muwmix.yuma.innertube.pages.SearchSummary
+import re.muwmix.yuma.innertube.pages.SearchSummaryPage
+import re.muwmix.yuma.innertube.search.YouTubeSearchFacade
 
 object SearchClient : YouTubeSearchFacade {
     private inline val innerTube: InnerTube get() = YouTube.innerTube

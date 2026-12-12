@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.sponsorblock
+package re.muwmix.yuma.sponsorblock
 
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
@@ -26,11 +26,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.BuildConfig
-import moe.rukamori.archivetune.constants.SponsorBlockApiUrlKey
-import moe.rukamori.archivetune.constants.SponsorBlockCategoriesKey
-import moe.rukamori.archivetune.constants.SponsorBlockEnabledKey
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.constants.SponsorBlockApiUrlKey
+import re.muwmix.yuma.constants.SponsorBlockCategoriesKey
+import re.muwmix.yuma.constants.SponsorBlockEnabledKey
+import re.muwmix.yuma.utils.dataStore
 import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton

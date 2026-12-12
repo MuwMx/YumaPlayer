@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -37,8 +37,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import moe.rukamori.archivetune.designsystem.R
-import moe.rukamori.archivetune.ui.theme.yumaClickable
+import re.muwmix.yuma.designsystem.R
+import re.muwmix.yuma.ui.theme.yumaClickable
 
 @Composable
 fun StarDialog(

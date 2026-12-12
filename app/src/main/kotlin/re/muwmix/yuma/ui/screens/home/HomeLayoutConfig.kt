@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.screens.home
+package re.muwmix.yuma.ui.screens.home
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceIn

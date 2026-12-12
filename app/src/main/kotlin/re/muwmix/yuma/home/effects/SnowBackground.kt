@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.home.effects
+package re.muwmix.yuma.home.effects
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,7 +23,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import moe.rukamori.archivetune.LocalAnimationsDisabled
+import re.muwmix.yuma.LocalAnimationsDisabled
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin

@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.menu.youtube.album
+package re.muwmix.yuma.ui.menu.youtube.album
 
 import android.content.Context
 import android.content.Intent
@@ -22,16 +22,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.exoplayer.offline.Download
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.entities.AlbumWithSongs
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.innertube.models.AlbumItem
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.playback.queues.YouTubeAlbumRadio
-import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
-import moe.rukamori.archivetune.ui.component.NewAction
-import moe.rukamori.archivetune.ui.component.NewActionGrid
-import moe.rukamori.archivetune.ui.component.NewMenuItem
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.entities.AlbumWithSongs
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.playback.queues.YouTubeAlbumRadio
+import re.muwmix.yuma.ui.component.MenuSurfaceSection
+import re.muwmix.yuma.ui.component.NewAction
+import re.muwmix.yuma.ui.component.NewActionGrid
+import re.muwmix.yuma.ui.component.NewMenuItem
 
 @Composable
 internal fun YouTubeAlbumActionGrid(

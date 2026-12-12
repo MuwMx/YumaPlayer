@@ -2,11 +2,11 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.playback.host
+package re.muwmix.yuma.playback.host
 
-import moe.rukamori.archivetune.playback.PlayerConnection
+import re.muwmix.yuma.playback.PlayerConnection
 
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.playback.MusicService
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import javax.inject.Inject

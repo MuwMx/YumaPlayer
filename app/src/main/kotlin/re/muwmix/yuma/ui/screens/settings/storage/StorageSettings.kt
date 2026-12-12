@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
@@ -49,8 +49,8 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import moe.rukamori.archivetune.ui.component.YumaPopupSheet
-import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
+import re.muwmix.yuma.ui.component.YumaPopupSheet
+import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -79,39 +79,39 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.MaxCanvasCacheSizeKey
-import moe.rukamori.archivetune.constants.MaxImageCacheSizeKey
-import moe.rukamori.archivetune.constants.MaxSongCacheSizeKey
-import moe.rukamori.archivetune.constants.SmartTrimmerKey
-import moe.rukamori.archivetune.di.CanvasCache
-import moe.rukamori.archivetune.extensions.directorySizeBytes
-import moe.rukamori.archivetune.extensions.tryOrNull
-import moe.rukamori.archivetune.storage.StorageFolderKind
-import moe.rukamori.archivetune.storage.StorageLocationKind
-import moe.rukamori.archivetune.storage.StorageLocationRepository
-import moe.rukamori.archivetune.ui.component.ActionPromptDialog
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.component.ListPreference
-import moe.rukamori.archivetune.ui.component.PreferenceEntry
-import moe.rukamori.archivetune.ui.component.PreferenceGroup
-import moe.rukamori.archivetune.ui.component.SwitchPreference
-import moe.rukamori.archivetune.ui.player.CanvasArtworkPlaybackCache
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.ui.utils.formatFileSize
-import moe.rukamori.archivetune.utils.rememberPreference
-import moe.rukamori.archivetune.storage.StorageCacheClearUiKind
-import moe.rukamori.archivetune.storage.StorageCacheClearUiModel
-import moe.rukamori.archivetune.storage.StorageFolderUiModel
-import moe.rukamori.archivetune.storage.StorageLocationUiModel
-import moe.rukamori.archivetune.storage.StorageLocationUiOptions
-import moe.rukamori.archivetune.storage.StorageMigrationUiModel
-import moe.rukamori.archivetune.storage.StorageMigrationUiPhase
-import moe.rukamori.archivetune.storage.StorageSettingsScreenState
-import moe.rukamori.archivetune.storage.StorageSettingsViewModel
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.MaxCanvasCacheSizeKey
+import re.muwmix.yuma.constants.MaxImageCacheSizeKey
+import re.muwmix.yuma.constants.MaxSongCacheSizeKey
+import re.muwmix.yuma.constants.SmartTrimmerKey
+import re.muwmix.yuma.di.CanvasCache
+import re.muwmix.yuma.extensions.directorySizeBytes
+import re.muwmix.yuma.extensions.tryOrNull
+import re.muwmix.yuma.storage.StorageFolderKind
+import re.muwmix.yuma.storage.StorageLocationKind
+import re.muwmix.yuma.storage.StorageLocationRepository
+import re.muwmix.yuma.ui.component.ActionPromptDialog
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.component.ListPreference
+import re.muwmix.yuma.ui.component.PreferenceEntry
+import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.player.CanvasArtworkPlaybackCache
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.ui.utils.formatFileSize
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.storage.StorageCacheClearUiKind
+import re.muwmix.yuma.storage.StorageCacheClearUiModel
+import re.muwmix.yuma.storage.StorageFolderUiModel
+import re.muwmix.yuma.storage.StorageLocationUiModel
+import re.muwmix.yuma.storage.StorageLocationUiOptions
+import re.muwmix.yuma.storage.StorageMigrationUiModel
+import re.muwmix.yuma.storage.StorageMigrationUiPhase
+import re.muwmix.yuma.storage.StorageSettingsScreenState
+import re.muwmix.yuma.storage.StorageSettingsViewModel
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.home
+package re.muwmix.yuma.ui.screens.home
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.focusable
@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.width
-import moe.rukamori.archivetune.ui.theme.YdsInsets
+import re.muwmix.yuma.ui.theme.YdsInsets
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
@@ -35,25 +35,25 @@ import androidx.compose.ui.unit.Dp
 import androidx.navigation.NavController
 import kotlin.math.min
 import kotlinx.coroutines.CoroutineScope
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.GridThumbnailHeight
-import moe.rukamori.archivetune.constants.ListItemHeight
-import moe.rukamori.archivetune.db.entities.Album
-import moe.rukamori.archivetune.db.entities.Artist
-import moe.rukamori.archivetune.db.entities.LocalItem
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.extensions.togglePlayPause
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.playback.queues.YouTubeQueue
-import moe.rukamori.archivetune.ui.component.MenuState
-import moe.rukamori.archivetune.ui.component.YumaTrackRow
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.menu.SongMenu
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.GridThumbnailHeight
+import re.muwmix.yuma.constants.ListItemHeight
+import re.muwmix.yuma.db.entities.Album
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.db.entities.LocalItem
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.extensions.togglePlayPause
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.playback.queues.YouTubeQueue
+import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.menu.SongMenu
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

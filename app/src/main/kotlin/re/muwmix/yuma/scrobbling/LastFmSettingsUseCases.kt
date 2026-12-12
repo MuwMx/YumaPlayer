@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.scrobbling
+package re.muwmix.yuma.scrobbling
 
 import kotlinx.coroutines.flow.Flow
-import moe.rukamori.archivetune.constants.LastFmProvider
-import moe.rukamori.archivetune.lastfm.models.Authentication
+import re.muwmix.yuma.constants.LastFmProvider
+import re.muwmix.yuma.lastfm.models.Authentication
 import javax.inject.Inject
 
 class ObserveLastFmSettingsUseCase

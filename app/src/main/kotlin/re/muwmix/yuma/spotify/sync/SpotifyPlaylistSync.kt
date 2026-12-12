@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.sync
+package re.muwmix.yuma.spotify.sync
 
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -14,12 +14,12 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
-import moe.rukamori.archivetune.db.entities.PlaylistEntity
-import moe.rukamori.archivetune.db.entities.PlaylistSongMap
-import moe.rukamori.archivetune.db.entities.SpotifyMatchEntity
-import moe.rukamori.archivetune.spotify.SpotifyMapper
-import moe.rukamori.archivetune.spotify.SpotifyPlaybackResolver
-import moe.rukamori.archivetune.utils.SyncState
+import re.muwmix.yuma.db.entities.PlaylistEntity
+import re.muwmix.yuma.db.entities.PlaylistSongMap
+import re.muwmix.yuma.db.entities.SpotifyMatchEntity
+import re.muwmix.yuma.spotify.SpotifyMapper
+import re.muwmix.yuma.spotify.SpotifyPlaybackResolver
+import re.muwmix.yuma.utils.SyncState
 import timber.log.Timber
 import java.time.LocalDateTime
 import javax.inject.Inject

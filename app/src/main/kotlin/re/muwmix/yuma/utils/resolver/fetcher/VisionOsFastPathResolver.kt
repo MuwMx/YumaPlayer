@@ -4,23 +4,23 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils.resolver.fetcher
+package re.muwmix.yuma.utils.resolver.fetcher
 
 import android.net.ConnectivityManager
-import moe.rukamori.archivetune.cipher.CipherTrace
-import moe.rukamori.archivetune.constants.AudioQuality
-import moe.rukamori.archivetune.innertube.PlaybackAuthState
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.VISIONOS
-import moe.rukamori.archivetune.innertube.models.response.PlayerResponse
-import moe.rukamori.archivetune.utils.PlaybackErrorMapper
-import moe.rukamori.archivetune.utils.StreamUrlCache
-import moe.rukamori.archivetune.utils.YTPlayerUtils.PlaybackData
-import moe.rukamori.archivetune.utils.getPlaybackPlayerResponseOrNull
-import moe.rukamori.archivetune.utils.resolver.PlaybackClientSelector
-import moe.rukamori.archivetune.utils.resolver.PlaybackFormatSelector
-import moe.rukamori.archivetune.utils.resolver.PinnedStreamFormat
-import moe.rukamori.archivetune.utils.resolver.PlaybackStreamUrlDecipher
+import re.muwmix.yuma.cipher.CipherTrace
+import re.muwmix.yuma.constants.AudioQuality
+import re.muwmix.yuma.innertube.PlaybackAuthState
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.VISIONOS
+import re.muwmix.yuma.innertube.models.response.PlayerResponse
+import re.muwmix.yuma.utils.PlaybackErrorMapper
+import re.muwmix.yuma.utils.StreamUrlCache
+import re.muwmix.yuma.utils.YTPlayerUtils.PlaybackData
+import re.muwmix.yuma.utils.getPlaybackPlayerResponseOrNull
+import re.muwmix.yuma.utils.resolver.PlaybackClientSelector
+import re.muwmix.yuma.utils.resolver.PlaybackFormatSelector
+import re.muwmix.yuma.utils.resolver.PinnedStreamFormat
+import re.muwmix.yuma.utils.resolver.PlaybackStreamUrlDecipher
 import timber.log.Timber
 
 internal object VisionOsFastPathResolver {
@@ -39,8 +39,8 @@ internal object VisionOsFastPathResolver {
         fetchAttemptId: Long,
         fetchStartNanos: Long,
     ): PlaybackData? {
-        val fastPathStartNanos = moe.rukamori.archivetune.playback.PlaybackTiming.nowNanos()
-        moe.rukamori.archivetune.playback.PlaybackTiming.log(
+        val fastPathStartNanos = re.muwmix.yuma.playback.PlaybackTiming.nowNanos()
+        re.muwmix.yuma.playback.PlaybackTiming.log(
             "FAST_PATH_START",
             attemptId = fetchAttemptId,
             mediaId = videoId,
@@ -130,21 +130,21 @@ internal object VisionOsFastPathResolver {
                         }
                         CipherTrace.log("VISIONOS_SUCCESS", "itag=${selectedFormat.itag} format=$formatType")
 
-                        moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                        re.muwmix.yuma.playback.PlaybackTiming.log(
                             "FAST_PATH_SUCCESS",
                             attemptId = fetchAttemptId,
                             mediaId = videoId,
                             startNanos = fastPathStartNanos,
                             extra = "status=OK itag=${selectedFormat.itag}",
                         )
-                        moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                        re.muwmix.yuma.playback.PlaybackTiming.log(
                             "FAST_PATH_TOTAL",
                             attemptId = fetchAttemptId,
                             mediaId = videoId,
                             startNanos = fastPathStartNanos,
                             extra = "status=SUCCESS",
                         )
-                        moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                        re.muwmix.yuma.playback.PlaybackTiming.log(
                             "FINAL_CLIENT_USED",
                             attemptId = fetchAttemptId,
                             mediaId = videoId,
@@ -171,14 +171,14 @@ internal object VisionOsFastPathResolver {
             fallbackReason = "exception_${e.javaClass.simpleName}"
         }
 
-        moe.rukamori.archivetune.playback.PlaybackTiming.log(
+        re.muwmix.yuma.playback.PlaybackTiming.log(
             "FAST_PATH_FALLBACK",
             attemptId = fetchAttemptId,
             mediaId = videoId,
             startNanos = fastPathStartNanos,
             extra = "status=FALLBACK reason=$fallbackReason",
         )
-        moe.rukamori.archivetune.playback.PlaybackTiming.log(
+        re.muwmix.yuma.playback.PlaybackTiming.log(
             "FAST_PATH_TOTAL",
             attemptId = fetchAttemptId,
             mediaId = videoId,

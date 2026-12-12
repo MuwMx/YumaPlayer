@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback
+package re.muwmix.yuma.playback
 
-import moe.rukamori.archivetune.download.DownloadUtil
+import re.muwmix.yuma.download.DownloadUtil
 
 import android.app.Notification
 import android.app.PendingIntent
@@ -23,7 +23,7 @@ import androidx.media3.exoplayer.offline.DownloadService
 import androidx.media3.exoplayer.scheduler.PlatformScheduler
 import androidx.media3.exoplayer.scheduler.Scheduler
 import dagger.hilt.android.AndroidEntryPoint
-import moe.rukamori.archivetune.R
+import re.muwmix.yuma.R
 import javax.inject.Inject
 
 @AndroidEntryPoint

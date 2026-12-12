@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.simpmusic.models
+package re.muwmix.yuma.simpmusic.models
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune
+package re.muwmix.yuma
 
 import androidx.compose.runtime.compositionLocalOf
 

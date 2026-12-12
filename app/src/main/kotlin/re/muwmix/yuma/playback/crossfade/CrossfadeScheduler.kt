@@ -11,9 +11,9 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback.crossfade
+package re.muwmix.yuma.playback.crossfade
 
-import moe.rukamori.archivetune.playback.PlaybackConstants
+import re.muwmix.yuma.playback.PlaybackConstants
 
 import androidx.media3.common.C
 import androidx.media3.common.Player
@@ -22,16 +22,16 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import moe.rukamori.archivetune.audiodsp.CrossfadeConstants
-import moe.rukamori.archivetune.audiodsp.TransitionPlanner
-import moe.rukamori.archivetune.constants.TransitionMode
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.TransitionMarker
-import moe.rukamori.archivetune.playback.bumpCrossfadePlanGeneration
-import moe.rukamori.archivetune.playback.crossfadePlanGeneration
-import moe.rukamori.archivetune.playback.crossfade.effectiveCrossfadeDuration
-import moe.rukamori.archivetune.playback.audio.isPlayerInitialized
-import moe.rukamori.archivetune.playback.smart.TrackAnalyzer
+import re.muwmix.yuma.audiodsp.CrossfadeConstants
+import re.muwmix.yuma.audiodsp.TransitionPlanner
+import re.muwmix.yuma.constants.TransitionMode
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.TransitionMarker
+import re.muwmix.yuma.playback.bumpCrossfadePlanGeneration
+import re.muwmix.yuma.playback.crossfadePlanGeneration
+import re.muwmix.yuma.playback.crossfade.effectiveCrossfadeDuration
+import re.muwmix.yuma.playback.audio.isPlayerInitialized
+import re.muwmix.yuma.playback.smart.TrackAnalyzer
 import timber.log.Timber
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -84,7 +84,7 @@ internal fun MusicService.scheduleCrossfade() {
 
     val target = resolveCrossfadeTarget()
     val duration = player.duration
-    val effectiveDuration = moe.rukamori.archivetune.audiodsp.effectiveCrossfadeDuration(
+    val effectiveDuration = re.muwmix.yuma.audiodsp.effectiveCrossfadeDuration(
         duration,
         crossfadeDurationMs,
     )

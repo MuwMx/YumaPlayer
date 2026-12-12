@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player
+package re.muwmix.yuma.ui.player
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -16,9 +16,9 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.canvas.models.CanvasArtwork
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.utils.StreamClientUtils
+import re.muwmix.yuma.canvas.models.CanvasArtwork
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.utils.StreamClientUtils
 import okhttp3.Authenticator
 import okhttp3.Credentials
 import okhttp3.HttpUrl
@@ -58,7 +58,7 @@ internal class CanvasVideoDownloader(
     }
 
     private val cacheJobs = LinkedHashMap<String, Job>()
-    private val jobSources = LinkedHashMap<String, moe.rukamori.archivetune.canvas.CanvasSource?>()
+    private val jobSources = LinkedHashMap<String, re.muwmix.yuma.canvas.CanvasSource?>()
     private val downloadScope = CoroutineScope(SupervisorJob() + ioDispatcher)
 
     private val directClient: OkHttpClient by lazy {
@@ -147,7 +147,7 @@ internal class CanvasVideoDownloader(
     @Synchronized
     fun cancelIfDifferentSource(
         mediaId: String,
-        newSource: moe.rukamori.archivetune.canvas.CanvasSource?,
+        newSource: re.muwmix.yuma.canvas.CanvasSource?,
     ) {
         val inFlightSource = jobSources[mediaId]
         if (inFlightSource != newSource) {
@@ -159,14 +159,14 @@ internal class CanvasVideoDownloader(
     internal fun isJobCurrent(
         mediaId: String,
         job: Job,
-        expectedSource: moe.rukamori.archivetune.canvas.CanvasSource?,
+        expectedSource: re.muwmix.yuma.canvas.CanvasSource?,
     ): Boolean = cacheJobs[mediaId] === job && jobSources[mediaId] == expectedSource
 
     @Synchronized
     internal fun getJob(mediaId: String): Job? = cacheJobs[mediaId]
 
     @Synchronized
-    internal fun getSource(mediaId: String): moe.rukamori.archivetune.canvas.CanvasSource? = jobSources[mediaId]
+    internal fun getSource(mediaId: String): re.muwmix.yuma.canvas.CanvasSource? = jobSources[mediaId]
 
     fun downloadArtworkInBackground(
         directory: File,
@@ -227,7 +227,7 @@ internal class CanvasVideoDownloader(
         target: File,
         fileName: String,
         job: Job,
-        expectedSource: moe.rukamori.archivetune.canvas.CanvasSource?,
+        expectedSource: re.muwmix.yuma.canvas.CanvasSource?,
     ): String? =
         synchronized(this) {
             if (!job.isActive || cacheJobs[mediaId] !== job || jobSources[mediaId] != expectedSource) {
@@ -249,7 +249,7 @@ internal class CanvasVideoDownloader(
         mediaId: String,
         entry: CanvasCacheEntry,
         job: Job,
-        expectedSource: moe.rukamori.archivetune.canvas.CanvasSource?,
+        expectedSource: re.muwmix.yuma.canvas.CanvasSource?,
         directory: File,
     ): Boolean =
         synchronized(this) {
@@ -329,7 +329,7 @@ internal class CanvasVideoDownloader(
         url: String?,
         currentFileName: String?,
         job: Job,
-        expectedSource: moe.rukamori.archivetune.canvas.CanvasSource?,
+        expectedSource: re.muwmix.yuma.canvas.CanvasSource?,
     ): String? {
         currentFileName
             ?.takeIf { fileName ->

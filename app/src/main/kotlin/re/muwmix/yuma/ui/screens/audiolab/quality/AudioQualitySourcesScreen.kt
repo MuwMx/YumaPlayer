@@ -5,7 +5,7 @@
 
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package moe.rukamori.archivetune.ui.screens.audiolab.quality
+package re.muwmix.yuma.ui.screens.audiolab.quality
 
 import android.content.Intent
 import android.widget.Toast
@@ -32,34 +32,34 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AudioQuality
-import moe.rukamori.archivetune.constants.AudioQualityKey
-import moe.rukamori.archivetune.constants.DownloadLocationUriKey
-import moe.rukamori.archivetune.constants.EnableLosslessKey
-import moe.rukamori.archivetune.constants.EnableMonochromeKey
-import moe.rukamori.archivetune.constants.EnableQobuzKey
-import moe.rukamori.archivetune.constants.FlacDownloadQualityKey
-import moe.rukamori.archivetune.constants.FlacQuality
-import moe.rukamori.archivetune.constants.FlacStreamingQualityKey
-import moe.rukamori.archivetune.constants.LosslessProviderOrderKey
-import moe.rukamori.archivetune.constants.MemoryCacheToggleKey
-import moe.rukamori.archivetune.constants.MonochromeServersKey
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.constants.PlaybackSourceKey
-import moe.rukamori.archivetune.constants.QobuzAppIdKey
-import moe.rukamori.archivetune.constants.QobuzAppSecretKey
-import moe.rukamori.archivetune.constants.QobuzUserAuthTokenKey
-import moe.rukamori.archivetune.ui.component.EnumListPreference
-import moe.rukamori.archivetune.ui.component.PreferenceEntry
-import moe.rukamori.archivetune.ui.component.PreferenceGroup
-import moe.rukamori.archivetune.ui.component.PreferenceGroupTitle
-import moe.rukamori.archivetune.ui.component.SwitchPreference
-import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.utils.rememberEnumPreference
-import moe.rukamori.archivetune.utils.rememberPreference
-import moe.rukamori.archivetune.viewmodels.AudioAddonsViewModel
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AudioQuality
+import re.muwmix.yuma.constants.AudioQualityKey
+import re.muwmix.yuma.constants.DownloadLocationUriKey
+import re.muwmix.yuma.constants.EnableLosslessKey
+import re.muwmix.yuma.constants.EnableMonochromeKey
+import re.muwmix.yuma.constants.EnableQobuzKey
+import re.muwmix.yuma.constants.FlacDownloadQualityKey
+import re.muwmix.yuma.constants.FlacQuality
+import re.muwmix.yuma.constants.FlacStreamingQualityKey
+import re.muwmix.yuma.constants.LosslessProviderOrderKey
+import re.muwmix.yuma.constants.MemoryCacheToggleKey
+import re.muwmix.yuma.constants.MonochromeServersKey
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.constants.PlaybackSourceKey
+import re.muwmix.yuma.constants.QobuzAppIdKey
+import re.muwmix.yuma.constants.QobuzAppSecretKey
+import re.muwmix.yuma.constants.QobuzUserAuthTokenKey
+import re.muwmix.yuma.ui.component.EnumListPreference
+import re.muwmix.yuma.ui.component.PreferenceEntry
+import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.PreferenceGroupTitle
+import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.utils.rememberEnumPreference
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.viewmodels.AudioAddonsViewModel
 
 @Composable
 fun AudioQualitySourcesScreen(

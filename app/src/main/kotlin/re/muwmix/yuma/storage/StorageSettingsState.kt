@@ -4,17 +4,17 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.storage
+package re.muwmix.yuma.storage
 
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.storage.StorageCacheClearProgress
-import moe.rukamori.archivetune.storage.StorageCacheKind
-import moe.rukamori.archivetune.storage.StorageFolderSelection
-import moe.rukamori.archivetune.storage.StorageLocationKind
-import moe.rukamori.archivetune.storage.StorageLocationOption
-import moe.rukamori.archivetune.storage.StorageLocationOptions
-import moe.rukamori.archivetune.storage.StorageMigrationPhase
-import moe.rukamori.archivetune.storage.StorageMigrationProgress
+import re.muwmix.yuma.storage.StorageCacheClearProgress
+import re.muwmix.yuma.storage.StorageCacheKind
+import re.muwmix.yuma.storage.StorageFolderSelection
+import re.muwmix.yuma.storage.StorageLocationKind
+import re.muwmix.yuma.storage.StorageLocationOption
+import re.muwmix.yuma.storage.StorageLocationOptions
+import re.muwmix.yuma.storage.StorageMigrationPhase
+import re.muwmix.yuma.storage.StorageMigrationProgress
 
 sealed interface StorageSettingsScreenState {
     data object Loading : StorageSettingsScreenState

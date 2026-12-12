@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.listeners
+package re.muwmix.yuma.playback.listeners
 
-import moe.rukamori.archivetune.playback.crossfade.*
+import re.muwmix.yuma.playback.crossfade.*
 
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.playback.MusicService
 
 import androidx.annotation.OptIn
 import androidx.datastore.core.DataStore
@@ -30,20 +30,20 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.audiodsp.CrossfadeTarget
-import moe.rukamori.archivetune.aicontentfilter.AiContentFilterPolicy
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.listeners.PlayerEventFanout
-import moe.rukamori.archivetune.playback.listeners.PlayerStateHandler
-import moe.rukamori.archivetune.playback.listeners.PlayerTransitionHandler
-import moe.rukamori.archivetune.playback.listeners.QueueBackwardPaging
-import moe.rukamori.archivetune.playback.listeners.TogetherPlaybackEchoPolicy
-import moe.rukamori.archivetune.playback.crossmix.CrossmixTransitionAudioProcessor
-import moe.rukamori.archivetune.playback.queues.Queue
-import moe.rukamori.archivetune.together.ControlAction
-import moe.rukamori.archivetune.together.TogetherRoomState
-import moe.rukamori.archivetune.together.TogetherSessionState
+import re.muwmix.yuma.audiodsp.CrossfadeTarget
+import re.muwmix.yuma.aicontentfilter.AiContentFilterPolicy
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.listeners.PlayerEventFanout
+import re.muwmix.yuma.playback.listeners.PlayerStateHandler
+import re.muwmix.yuma.playback.listeners.PlayerTransitionHandler
+import re.muwmix.yuma.playback.listeners.QueueBackwardPaging
+import re.muwmix.yuma.playback.listeners.TogetherPlaybackEchoPolicy
+import re.muwmix.yuma.playback.crossmix.CrossmixTransitionAudioProcessor
+import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.together.ControlAction
+import re.muwmix.yuma.together.TogetherRoomState
+import re.muwmix.yuma.together.TogetherSessionState
 import timber.log.Timber
 
 @OptIn(UnstableApi::class)

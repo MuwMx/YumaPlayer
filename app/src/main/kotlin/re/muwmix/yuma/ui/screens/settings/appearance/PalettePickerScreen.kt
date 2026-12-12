@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -27,15 +27,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.CustomThemeColorKey
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
-import moe.rukamori.archivetune.ui.theme.ThemePreviews
-import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.CustomThemeColorKey
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
+import re.muwmix.yuma.ui.theme.ThemePreviews
+import re.muwmix.yuma.ui.theme.TestThemeWrapper
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.utils.rememberPreference
 import androidx.navigation.compose.rememberNavController
 
 // Оставляем только базовые сочные акценты для фолбэка приложения

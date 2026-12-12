@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.home.account
+package re.muwmix.yuma.home.account
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -18,15 +18,15 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import moe.rukamori.archivetune.auth.SwitchSavedYouTubeAccountUseCase
-import moe.rukamori.archivetune.constants.InnerTubeCookieKey
-import moe.rukamori.archivetune.constants.YtmSyncKey
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.AccountInfo
-import moe.rukamori.archivetune.innertube.pages.LibraryPage
-import moe.rukamori.archivetune.utils.SyncUtils
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.auth.SwitchSavedYouTubeAccountUseCase
+import re.muwmix.yuma.constants.InnerTubeCookieKey
+import re.muwmix.yuma.constants.YtmSyncKey
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.AccountInfo
+import re.muwmix.yuma.innertube.pages.LibraryPage
+import re.muwmix.yuma.utils.SyncUtils
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -48,7 +48,7 @@ class HomeAccountCoordinatorTest {
     @Before
     fun setUp() {
         mockkObject(YouTube)
-        mockkStatic("moe.rukamori.archivetune.utils.DataStoreKt")
+        mockkStatic("re.muwmix.yuma.utils.DataStoreKt")
 
         every { context.dataStore } returns dataStore
         every { dataStore.data } returns preferencesFlow

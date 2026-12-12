@@ -2,11 +2,11 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.playback.history
+package re.muwmix.yuma.playback.history
 
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
-import moe.rukamori.archivetune.innertube.models.response.PlayerResponse
+import re.muwmix.yuma.innertube.models.response.PlayerResponse
 import java.util.concurrent.ConcurrentHashMap
 
 internal class ServicePlaybackHistoryCoordinator {

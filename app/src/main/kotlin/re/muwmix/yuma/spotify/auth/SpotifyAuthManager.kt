@@ -1,6 +1,6 @@
 // YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
 
-package moe.rukamori.archivetune.spotify.auth
+package re.muwmix.yuma.spotify.auth
 
 import android.content.Context
 import android.media.AudioManager
@@ -13,21 +13,21 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.canvas.SpotifyCanvasProvider
-import moe.rukamori.archivetune.constants.SpotifyAccessTokenExpiresAtKey
-import moe.rukamori.archivetune.constants.SpotifyAccessTokenKey
-import moe.rukamori.archivetune.constants.SpotifyAccountAvatarUrlKey
-import moe.rukamori.archivetune.constants.SpotifyAccountNameKey
-import moe.rukamori.archivetune.constants.SpotifyConnectedKey
-import moe.rukamori.archivetune.constants.SpotifyLibraryPlaylistsCacheKey
-import moe.rukamori.archivetune.constants.SpotifyLikedSongsCacheKey
-import moe.rukamori.archivetune.constants.SpotifySpDcKey
-import moe.rukamori.archivetune.constants.SpotifySpKeyKey
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
-import moe.rukamori.archivetune.ui.screens.settings.SPOTIFY_GOOGLE_REDIRECT
-import moe.rukamori.archivetune.utils.clearWebAuthSession
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.canvas.SpotifyCanvasProvider
+import re.muwmix.yuma.constants.SpotifyAccessTokenExpiresAtKey
+import re.muwmix.yuma.constants.SpotifyAccessTokenKey
+import re.muwmix.yuma.constants.SpotifyAccountAvatarUrlKey
+import re.muwmix.yuma.constants.SpotifyAccountNameKey
+import re.muwmix.yuma.constants.SpotifyConnectedKey
+import re.muwmix.yuma.constants.SpotifyLibraryPlaylistsCacheKey
+import re.muwmix.yuma.constants.SpotifyLikedSongsCacheKey
+import re.muwmix.yuma.constants.SpotifySpDcKey
+import re.muwmix.yuma.constants.SpotifySpKeyKey
+import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.SpotifyGraphqlClient
+import re.muwmix.yuma.ui.screens.settings.SPOTIFY_GOOGLE_REDIRECT
+import re.muwmix.yuma.utils.clearWebAuthSession
+import re.muwmix.yuma.utils.dataStore
 import timber.log.Timber
 
 internal class SpotifyAuthManager private constructor(

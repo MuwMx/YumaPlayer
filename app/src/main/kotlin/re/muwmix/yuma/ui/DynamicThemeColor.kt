@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui
+package re.muwmix.yuma.ui
 
 import android.os.Build
 import androidx.activity.ComponentActivity
@@ -24,13 +24,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.ui.theme.ColorSaver
-import moe.rukamori.archivetune.ui.theme.DefaultThemeColor
-import moe.rukamori.archivetune.ui.theme.ThemeSeedPalette
-import moe.rukamori.archivetune.ui.theme.ThemeSeedPaletteCodec
-import moe.rukamori.archivetune.ui.theme.extractSeedColor
-import moe.rukamori.archivetune.ui.theme.getCachedSeedColor
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.theme.ColorSaver
+import re.muwmix.yuma.ui.theme.DefaultThemeColor
+import re.muwmix.yuma.ui.theme.ThemeSeedPalette
+import re.muwmix.yuma.ui.theme.ThemeSeedPaletteCodec
+import re.muwmix.yuma.ui.theme.extractSeedColor
+import re.muwmix.yuma.ui.theme.getCachedSeedColor
 
 data class DynamicThemeColorState(
     val themeColor: Color,

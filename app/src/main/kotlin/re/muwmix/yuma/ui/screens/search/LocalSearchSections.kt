@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.search
+package re.muwmix.yuma.ui.screens.search
 
 import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -32,17 +32,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.entities.Album
-import moe.rukamori.archivetune.db.entities.Artist
-import moe.rukamori.archivetune.db.entities.LocalItem
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.ui.component.MenuState
-import moe.rukamori.archivetune.ui.screens.search.LocalFilter
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.entities.Album
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.db.entities.LocalItem
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.screens.search.LocalFilter
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 internal fun LazyListScope.localSearchSectionHeader(
     filter: LocalFilter,

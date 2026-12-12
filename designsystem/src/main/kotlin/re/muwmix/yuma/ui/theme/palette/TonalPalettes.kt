@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.theme.palette
+package re.muwmix.yuma.ui.theme.palette
 
 import androidx.compose.ui.graphics.Color
 

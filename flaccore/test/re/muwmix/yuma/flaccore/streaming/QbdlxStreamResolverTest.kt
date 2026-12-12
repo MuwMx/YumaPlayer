@@ -1,11 +1,11 @@
-package moe.rukamori.archivetune.flaccore.streaming
+package re.muwmix.yuma.flaccore.streaming
 
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import moe.rukamori.archivetune.flaccore.model.TrackQuery
-import moe.rukamori.archivetune.flaccore.qbdlx.QbdlxQobuzSource
-import moe.rukamori.archivetune.flaccore.qbdlx.QbdlxResolvedStream
+import re.muwmix.yuma.flaccore.model.TrackQuery
+import re.muwmix.yuma.flaccore.qbdlx.QbdlxQobuzSource
+import re.muwmix.yuma.flaccore.qbdlx.QbdlxResolvedStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

@@ -4,12 +4,12 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.svg
+package re.muwmix.yuma.ui.svg
 
 import android.util.Log
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import moe.rukamori.archivetune.ui.theme.palette.TonalPalettes
+import re.muwmix.yuma.ui.theme.palette.TonalPalettes
 
 object SVGString
 

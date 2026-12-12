@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.canvas
+package re.muwmix.yuma.canvas
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -21,8 +21,8 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.canvas.models.CanvasArtwork
-import moe.rukamori.archivetune.canvas.models.matchesSongIdentity
+import re.muwmix.yuma.canvas.models.CanvasArtwork
+import re.muwmix.yuma.canvas.models.matchesSongIdentity
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -58,13 +58,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.spotify.SpotifyAccountUiState
-import moe.rukamori.archivetune.spotify.SpotifyLoginStep
-import moe.rukamori.archivetune.ui.component.YumaPopupSheet
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
+import re.muwmix.yuma.R
+import re.muwmix.yuma.spotify.SpotifyAccountUiState
+import re.muwmix.yuma.spotify.SpotifyLoginStep
+import re.muwmix.yuma.ui.component.YumaPopupSheet
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 @Composable
 fun SpotifyLoginFallback(

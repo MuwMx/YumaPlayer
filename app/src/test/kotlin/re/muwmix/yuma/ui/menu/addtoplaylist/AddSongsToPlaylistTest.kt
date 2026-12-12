@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.ui.menu.addtoplaylist
+package re.muwmix.yuma.ui.menu.addtoplaylist
 
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -8,13 +8,13 @@ import io.mockk.mockkObject
 import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.runBlocking
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.db.entities.PlaylistEntity
-import moe.rukamori.archivetune.db.entities.PlaylistSongMap
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.pages.PlaylistPage
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.PlaylistEntity
+import re.muwmix.yuma.db.entities.PlaylistSongMap
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.pages.PlaylistPage
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before

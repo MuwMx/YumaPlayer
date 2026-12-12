@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component.carousel
+package re.muwmix.yuma.ui.component.carousel
 
 import android.content.Context
 import android.os.SystemClock
@@ -24,8 +24,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.ui.haptics.YumaHaptics
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.haptics.YumaHaptics
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import kotlin.math.roundToInt
 import kotlin.random.Random
 

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.stats
+package re.muwmix.yuma.ui.screens.stats
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -30,10 +30,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.entities.ListeningBySlot
-import moe.rukamori.archivetune.ui.screens.settings.components.segmentedSettingsItemShape
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.entities.ListeningBySlot
+import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 @Composable
 internal fun ListeningByDayChart(

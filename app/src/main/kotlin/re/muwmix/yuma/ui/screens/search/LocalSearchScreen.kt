@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.search
+package re.muwmix.yuma.ui.screens.search
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -37,12 +37,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import kotlinx.coroutines.flow.drop
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.component.YumaChip
-import moe.rukamori.archivetune.ui.screens.search.LocalFilter
-import moe.rukamori.archivetune.ui.screens.search.LocalSearchViewModel
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.YumaChip
+import re.muwmix.yuma.ui.screens.search.LocalFilter
+import re.muwmix.yuma.ui.screens.search.LocalSearchViewModel
 
 @Composable
 fun LocalSearchScreen(

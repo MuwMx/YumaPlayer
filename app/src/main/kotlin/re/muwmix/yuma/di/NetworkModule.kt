@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.di
+package re.muwmix.yuma.di
 
 import android.content.Context
 import dagger.Module
@@ -12,7 +12,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import moe.rukamori.archivetune.utils.NetworkConnectivityObserver
+import re.muwmix.yuma.utils.NetworkConnectivityObserver
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton

@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalFoundationApi::class)
 
-package moe.rukamori.archivetune.ui.screens.library
+package re.muwmix.yuma.ui.screens.library
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -46,8 +46,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
-import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
-import moe.rukamori.archivetune.ui.component.YumaDropdownMenuItem
+import re.muwmix.yuma.ui.component.YumaDropdownMenu
+import re.muwmix.yuma.ui.component.YumaDropdownMenuItem
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -66,27 +66,27 @@ import coil3.toBitmap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.PlaylistSortType
-import moe.rukamori.archivetune.constants.PureBlackKey
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.innertube.models.WatchEndpoint
-import moe.rukamori.archivetune.models.PlaylistSource
-import moe.rukamori.archivetune.models.playlistSource
-import moe.rukamori.archivetune.ui.component.MenuState
-import moe.rukamori.archivetune.ui.menu.PlaylistMenu
-import moe.rukamori.archivetune.ui.menu.YouTubePlaylistMenu
-import moe.rukamori.archivetune.ui.navigation.containerTransformSource
-import moe.rukamori.archivetune.ui.settings.SettingsAnimations
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.PlayerColorExtractor
-import moe.rukamori.archivetune.ui.theme.YumaSegmentPosition
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaCombinedClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.PlaylistSortType
+import re.muwmix.yuma.constants.PureBlackKey
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.models.WatchEndpoint
+import re.muwmix.yuma.models.PlaylistSource
+import re.muwmix.yuma.models.playlistSource
+import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.menu.PlaylistMenu
+import re.muwmix.yuma.ui.menu.YouTubePlaylistMenu
+import re.muwmix.yuma.ui.navigation.containerTransformSource
+import re.muwmix.yuma.ui.settings.SettingsAnimations
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.PlayerColorExtractor
+import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCombinedClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 fun ControlRow(

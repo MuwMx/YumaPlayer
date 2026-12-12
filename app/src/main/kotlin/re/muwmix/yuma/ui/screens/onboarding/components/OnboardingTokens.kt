@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.onboarding.components
+package re.muwmix.yuma.ui.screens.onboarding.components
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,7 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 internal val OnboardingContentMaxWidth = 540.dp
 internal val OnboardingPagePadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp)

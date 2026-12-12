@@ -1,19 +1,19 @@
 // YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
 
-package moe.rukamori.archivetune.spotify.api
+package re.muwmix.yuma.spotify.api
 
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import moe.rukamori.archivetune.spotify.auth.SpotifyProto
-import moe.rukamori.archivetune.spotify.auth.proto
-import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
-import moe.rukamori.archivetune.spotify.models.SpotifyArtist
-import moe.rukamori.archivetune.spotify.models.SpotifyImage
-import moe.rukamori.archivetune.spotify.models.SpotifySimpleAlbum
-import moe.rukamori.archivetune.spotify.models.SpotifySimpleArtist
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
-import moe.rukamori.archivetune.spotify.net.SpotifySpclientTransport
+import re.muwmix.yuma.spotify.auth.SpotifyProto
+import re.muwmix.yuma.spotify.auth.proto
+import re.muwmix.yuma.spotify.models.SpotifyAlbum
+import re.muwmix.yuma.spotify.models.SpotifyArtist
+import re.muwmix.yuma.spotify.models.SpotifyImage
+import re.muwmix.yuma.spotify.models.SpotifySimpleAlbum
+import re.muwmix.yuma.spotify.models.SpotifySimpleArtist
+import re.muwmix.yuma.spotify.models.SpotifyTrack
+import re.muwmix.yuma.spotify.net.SpotifySpclientTransport
 import java.math.BigInteger
 
 internal object SpotifySpclientMetadata {

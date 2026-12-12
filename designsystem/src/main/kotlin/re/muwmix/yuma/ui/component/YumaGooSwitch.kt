@@ -1,6 +1,6 @@
 /* YumaPlayer (2026) | Original work by MuwMix | GPL-3.0 License */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -28,12 +28,12 @@ import androidx.compose.ui.util.lerp
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalDisableAnimations
-import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
-import moe.rukamori.archivetune.ui.theme.ThemePreviews
-import moe.rukamori.archivetune.ui.theme.YumaMotion
-import moe.rukamori.archivetune.ui.theme.yumaToggleable
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalDisableAnimations
+import re.muwmix.yuma.ui.theme.TestThemeWrapper
+import re.muwmix.yuma.ui.theme.ThemePreviews
+import re.muwmix.yuma.ui.theme.YumaMotion
+import re.muwmix.yuma.ui.theme.yumaToggleable
 
 private const val TrailDamping = 0.48f
 private const val TrailStiffness = 175f

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.artist
+package re.muwmix.yuma.ui.screens.artist
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -36,38 +36,38 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.component.glass.glassRoot
-import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.glassRoot
+import re.muwmix.yuma.ui.component.glass.rememberGlassState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.GridThumbnailHeight
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.extensions.togglePlayPause
-import moe.rukamori.archivetune.innertube.models.AlbumItem
-import moe.rukamori.archivetune.innertube.models.ArtistItem
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.pages.ArtistItemsPageLayout
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.component.YouTubeGridItem
-import moe.rukamori.archivetune.ui.component.YouTubeListItem
-import moe.rukamori.archivetune.ui.component.shimmer.GridItemPlaceHolder
-import moe.rukamori.archivetune.ui.component.shimmer.ListItemPlaceHolder
-import moe.rukamori.archivetune.ui.component.shimmer.ShimmerHost
-import moe.rukamori.archivetune.ui.navigation.containerTransformSource
-import moe.rukamori.archivetune.ui.screens.album.AlbumErrorContent
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
-import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
-import moe.rukamori.archivetune.ui.screens.artist.ArtistItemsViewModel
-import moe.rukamori.archivetune.ui.theme.yumaClickable
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.GridThumbnailHeight
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.extensions.togglePlayPause
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.innertube.models.ArtistItem
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.pages.ArtistItemsPageLayout
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.YouTubeGridItem
+import re.muwmix.yuma.ui.component.YouTubeListItem
+import re.muwmix.yuma.ui.component.shimmer.GridItemPlaceHolder
+import re.muwmix.yuma.ui.component.shimmer.ListItemPlaceHolder
+import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
+import re.muwmix.yuma.ui.navigation.containerTransformSource
+import re.muwmix.yuma.ui.screens.album.AlbumErrorContent
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.scaffold.HeaderGlassBackdrop
+import re.muwmix.yuma.ui.scaffold.rememberHeaderScrollProgress
+import re.muwmix.yuma.ui.screens.artist.ArtistItemsViewModel
+import re.muwmix.yuma.ui.theme.yumaClickable
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable

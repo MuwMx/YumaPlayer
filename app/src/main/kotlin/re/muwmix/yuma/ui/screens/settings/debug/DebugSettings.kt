@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import android.content.ClipData
 import android.content.Context
@@ -61,11 +61,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import moe.rukamori.archivetune.ui.component.GlassDefaults
-import moe.rukamori.archivetune.ui.component.YumaChip
-import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
-import moe.rukamori.archivetune.ui.component.YumaDropdownMenuItem
-import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
+import re.muwmix.yuma.ui.component.GlassDefaults
+import re.muwmix.yuma.ui.component.YumaChip
+import re.muwmix.yuma.ui.component.YumaDropdownMenu
+import re.muwmix.yuma.ui.component.YumaDropdownMenuItem
+import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -110,17 +110,17 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.component.PreferenceGroup
-import moe.rukamori.archivetune.ui.component.SwitchPreference
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.utils.GlobalLog
-import moe.rukamori.archivetune.utils.LogEntry
-import moe.rukamori.archivetune.utils.makeTimeString
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.utils.GlobalLog
+import re.muwmix.yuma.utils.LogEntry
+import re.muwmix.yuma.utils.makeTimeString
+import re.muwmix.yuma.utils.rememberPreference
 import java.io.BufferedReader
 import java.io.File
 import java.io.InputStreamReader
@@ -130,7 +130,7 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.floor
 import kotlin.math.roundToInt
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -976,7 +976,7 @@ private fun LogLevelBadge(
 }
 
 @Composable
-private fun NerdStatsSection(playerConnection: moe.rukamori.archivetune.playback.PlayerConnection?) {
+private fun NerdStatsSection(playerConnection: re.muwmix.yuma.playback.PlayerConnection?) {
     if (playerConnection == null) return
 
     val currentFormat by playerConnection.currentFormat.collectAsState(initial = null)

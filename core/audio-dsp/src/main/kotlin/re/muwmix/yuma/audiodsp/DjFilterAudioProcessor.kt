@@ -11,7 +11,7 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.audiodsp
+package re.muwmix.yuma.audiodsp
 
 import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor

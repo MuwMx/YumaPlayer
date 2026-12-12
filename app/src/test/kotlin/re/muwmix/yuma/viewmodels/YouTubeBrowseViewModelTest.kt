@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.viewmodels
+package re.muwmix.yuma.viewmodels
 
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
@@ -13,13 +13,13 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.pages.BrowseResult
-import moe.rukamori.archivetune.ui.screens.browse.YouTubeBrowseUiState
-import moe.rukamori.archivetune.ui.screens.browse.YouTubeBrowseViewModel
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.pages.BrowseResult
+import re.muwmix.yuma.ui.screens.browse.YouTubeBrowseUiState
+import re.muwmix.yuma.ui.screens.browse.YouTubeBrowseViewModel
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

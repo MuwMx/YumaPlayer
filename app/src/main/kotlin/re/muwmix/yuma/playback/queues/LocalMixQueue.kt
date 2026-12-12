@@ -4,17 +4,17 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.queues
+package re.muwmix.yuma.playback.queues
 
 import androidx.media3.common.MediaItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.WatchEndpoint
-import moe.rukamori.archivetune.models.MediaMetadata
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.WatchEndpoint
+import re.muwmix.yuma.models.MediaMetadata
 
 class LocalMixQueue(
     private val database: MusicDatabase,

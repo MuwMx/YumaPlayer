@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.appicon
+package re.muwmix.yuma.appicon
 
 import android.content.ComponentName
 import android.content.Context
@@ -17,7 +17,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.R
+import re.muwmix.yuma.R
 import javax.inject.Inject
 import javax.inject.Singleton
 

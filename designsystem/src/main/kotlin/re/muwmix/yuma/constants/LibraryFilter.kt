@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.constants
+package re.muwmix.yuma.constants
 
 enum class LibraryFilter {
     SONGS,

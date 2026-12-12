@@ -4,7 +4,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.player.lyrics_0
+package re.muwmix.yuma.ui.player.lyrics_0
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -53,19 +53,19 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.StateFlow
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.ShowLyricsPlayerControlsKey
-import moe.rukamori.archivetune.ui.component.lyrics.LyricsEnhanced
-import moe.rukamori.archivetune.ui.player.player_0.PlayerSeekBar
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.darkYumaColorScheme
-import moe.rukamori.archivetune.ui.theme.glassBorder
-import moe.rukamori.archivetune.ui.theme.transparentIconShadow
-import moe.rukamori.archivetune.ui.utils.bounceClick
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.ShowLyricsPlayerControlsKey
+import re.muwmix.yuma.ui.component.lyrics.LyricsEnhanced
+import re.muwmix.yuma.ui.player.player_0.PlayerSeekBar
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.darkYumaColorScheme
+import re.muwmix.yuma.ui.theme.glassBorder
+import re.muwmix.yuma.ui.theme.transparentIconShadow
+import re.muwmix.yuma.ui.utils.bounceClick
+import re.muwmix.yuma.utils.rememberPreference
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

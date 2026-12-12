@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.home
+package re.muwmix.yuma.ui.screens.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,19 +32,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.QuickPicksDisplayMode
-import moe.rukamori.archivetune.db.entities.LocalItem
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.models.SimilarRecommendation
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.ui.component.MenuState
-import moe.rukamori.archivetune.ui.screens.recap.RecapHomeEntrySummary
-import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.QuickPicksDisplayMode
+import re.muwmix.yuma.db.entities.LocalItem
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.models.SimilarRecommendation
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.screens.recap.RecapHomeEntrySummary
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

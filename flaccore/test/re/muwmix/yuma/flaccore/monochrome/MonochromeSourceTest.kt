@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.flaccore.monochrome
+package re.muwmix.yuma.flaccore.monochrome
 
 import kotlinx.coroutines.test.runTest
-import moe.rukamori.archivetune.flaccore.FlacKvStore
-import moe.rukamori.archivetune.flaccore.model.TrackQuery
+import re.muwmix.yuma.flaccore.FlacKvStore
+import re.muwmix.yuma.flaccore.model.TrackQuery
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

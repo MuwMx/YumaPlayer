@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.audiodsp
+package re.muwmix.yuma.audiodsp
 
 import java.nio.ByteBuffer
 import java.nio.ByteOrder

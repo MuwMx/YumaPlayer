@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.screens.charts
+package re.muwmix.yuma.ui.screens.charts
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -17,11 +17,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.CoroutineScope
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.pages.ChartsPage
-import moe.rukamori.archivetune.ui.component.NavigationTitle
-import moe.rukamori.archivetune.ui.component.YouTubeGridItem
+import re.muwmix.yuma.R
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.pages.ChartsPage
+import re.muwmix.yuma.ui.component.NavigationTitle
+import re.muwmix.yuma.ui.component.YouTubeGridItem
 
 @OptIn(ExperimentalFoundationApi::class)
 fun LazyListScope.chartsTopVideosSection(

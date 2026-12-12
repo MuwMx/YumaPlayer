@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.together
+package re.muwmix.yuma.together
 
-import moe.rukamori.archivetune.playback.together.*
+import re.muwmix.yuma.playback.together.*
 
 import android.content.Context
 import android.os.Build
@@ -19,27 +19,27 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.TogetherAllowGuestsToAddTracksKey
-import moe.rukamori.archivetune.constants.TogetherAllowGuestsToControlPlaybackKey
-import moe.rukamori.archivetune.constants.TogetherDefaultPortKey
-import moe.rukamori.archivetune.constants.TogetherDisplayNameKey
-import moe.rukamori.archivetune.constants.TogetherLastJoinLinkKey
-import moe.rukamori.archivetune.constants.TogetherOnlineServersKey
-import moe.rukamori.archivetune.constants.TogetherRequireHostApprovalToJoinKey
-import moe.rukamori.archivetune.constants.TogetherWelcomeShownKey
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.together.approveTogetherParticipant
-import moe.rukamori.archivetune.playback.together.banTogetherParticipant
-import moe.rukamori.archivetune.playback.together.joinTogether
-import moe.rukamori.archivetune.playback.together.joinTogetherOnline
-import moe.rukamori.archivetune.playback.together.kickTogetherParticipant
-import moe.rukamori.archivetune.playback.together.leaveTogether
-import moe.rukamori.archivetune.playback.together.startTogetherHost
-import moe.rukamori.archivetune.playback.together.startTogetherOnlineHost
-import moe.rukamori.archivetune.playback.together.transferTogetherHostOwnership
-import moe.rukamori.archivetune.playback.together.updateTogetherSettings
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.TogetherAllowGuestsToAddTracksKey
+import re.muwmix.yuma.constants.TogetherAllowGuestsToControlPlaybackKey
+import re.muwmix.yuma.constants.TogetherDefaultPortKey
+import re.muwmix.yuma.constants.TogetherDisplayNameKey
+import re.muwmix.yuma.constants.TogetherLastJoinLinkKey
+import re.muwmix.yuma.constants.TogetherOnlineServersKey
+import re.muwmix.yuma.constants.TogetherRequireHostApprovalToJoinKey
+import re.muwmix.yuma.constants.TogetherWelcomeShownKey
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.together.approveTogetherParticipant
+import re.muwmix.yuma.playback.together.banTogetherParticipant
+import re.muwmix.yuma.playback.together.joinTogether
+import re.muwmix.yuma.playback.together.joinTogetherOnline
+import re.muwmix.yuma.playback.together.kickTogetherParticipant
+import re.muwmix.yuma.playback.together.leaveTogether
+import re.muwmix.yuma.playback.together.startTogetherHost
+import re.muwmix.yuma.playback.together.startTogetherOnlineHost
+import re.muwmix.yuma.playback.together.transferTogetherHostOwnership
+import re.muwmix.yuma.playback.together.updateTogetherSettings
+import re.muwmix.yuma.utils.dataStore
 import javax.inject.Inject
 import javax.inject.Singleton
 

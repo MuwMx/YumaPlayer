@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.queue
+package re.muwmix.yuma.playback.queue
 
 import androidx.annotation.OptIn
 import androidx.datastore.core.DataStore
@@ -20,23 +20,23 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.aicontentfilter.AiMarkedArtistsStore
-import moe.rukamori.archivetune.aicontentfilter.normalizeChannelKey
-import moe.rukamori.archivetune.constants.AutoDownloadOnLikeKey
-import moe.rukamori.archivetune.extensions.metadata
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.extensions.SilentHandler
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.playback.queues.Queue
-import moe.rukamori.archivetune.utils.DislikeStore
-import moe.rukamori.archivetune.utils.LikeSourceResolver
-import moe.rukamori.archivetune.utils.SyncUtils
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.utils.isLocalMediaId
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.aicontentfilter.AiMarkedArtistsStore
+import re.muwmix.yuma.aicontentfilter.normalizeChannelKey
+import re.muwmix.yuma.constants.AutoDownloadOnLikeKey
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.extensions.SilentHandler
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.utils.DislikeStore
+import re.muwmix.yuma.utils.LikeSourceResolver
+import re.muwmix.yuma.utils.SyncUtils
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.isLocalMediaId
+import re.muwmix.yuma.utils.reportException
 import timber.log.Timber
 
 @OptIn(UnstableApi::class)

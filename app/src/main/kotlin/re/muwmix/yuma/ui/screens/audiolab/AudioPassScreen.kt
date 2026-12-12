@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package moe.rukamori.archivetune.ui.screens.audiolab
+package re.muwmix.yuma.ui.screens.audiolab
 
 import android.Manifest
 import android.content.Context
@@ -74,35 +74,35 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AudioPassFixedVolumeKey
-import moe.rukamori.archivetune.constants.AudioPassMode
-import moe.rukamori.archivetune.constants.AudioPassModeKey
-import moe.rukamori.archivetune.constants.HiFiResamplerKey
-import moe.rukamori.archivetune.constants.HiResOutputKey
-import moe.rukamori.archivetune.constants.PreferUsbDacKey
-import moe.rukamori.archivetune.constants.UsbPassthroughKey
-import moe.rukamori.archivetune.playback.audio.AudioOutputs
-import moe.rukamori.archivetune.playback.audio.BluetoothCodec
-import moe.rukamori.archivetune.playback.audio.BluetoothCodecWatcher
-import moe.rukamori.archivetune.playback.audio.LdacQuality
-import moe.rukamori.archivetune.playback.audio.UsbDacDetails
-import moe.rukamori.archivetune.playback.audio.UsbDacReader
-import moe.rukamori.archivetune.playback.audio.pass.AudioPass
-import moe.rukamori.archivetune.playback.audio.pass.PassBlocker
-import moe.rukamori.archivetune.ui.component.YumaElasticSlider
-import moe.rukamori.archivetune.ui.component.YumaGooSwitch
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.YumaSegmentPosition
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
-import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
-import moe.rukamori.archivetune.utils.rememberEnumPreference
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AudioPassFixedVolumeKey
+import re.muwmix.yuma.constants.AudioPassMode
+import re.muwmix.yuma.constants.AudioPassModeKey
+import re.muwmix.yuma.constants.HiFiResamplerKey
+import re.muwmix.yuma.constants.HiResOutputKey
+import re.muwmix.yuma.constants.PreferUsbDacKey
+import re.muwmix.yuma.constants.UsbPassthroughKey
+import re.muwmix.yuma.playback.audio.AudioOutputs
+import re.muwmix.yuma.playback.audio.BluetoothCodec
+import re.muwmix.yuma.playback.audio.BluetoothCodecWatcher
+import re.muwmix.yuma.playback.audio.LdacQuality
+import re.muwmix.yuma.playback.audio.UsbDacDetails
+import re.muwmix.yuma.playback.audio.UsbDacReader
+import re.muwmix.yuma.playback.audio.pass.AudioPass
+import re.muwmix.yuma.playback.audio.pass.PassBlocker
+import re.muwmix.yuma.ui.component.YumaElasticSlider
+import re.muwmix.yuma.ui.component.YumaGooSwitch
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
+import re.muwmix.yuma.utils.rememberEnumPreference
+import re.muwmix.yuma.utils.rememberPreference
 import java.util.Locale
 
 private sealed interface Shown {

@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.search
+package re.muwmix.yuma.ui.screens.search
 
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.CONTENT_TYPE_LIST
-import moe.rukamori.archivetune.ui.screens.search.LocalFilter
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.CONTENT_TYPE_LIST
+import re.muwmix.yuma.ui.screens.search.LocalFilter
 
 internal const val CONTENT_TYPE_LOCAL_SEARCH_HEADER = "header"
 internal const val CONTENT_TYPE_LOCAL_SEARCH_ITEM = CONTENT_TYPE_LIST

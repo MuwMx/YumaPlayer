@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.player_0.sheets
+package re.muwmix.yuma.ui.player.player_0.sheets
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -41,22 +41,22 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.ArtistSeparatorsKey
-import moe.rukamori.archivetune.db.entities.Artist
-import moe.rukamori.archivetune.db.entities.ArtistEntity
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.ui.component.YumaPopupSheet
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
-import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
-import moe.rukamori.archivetune.ui.utils.resize
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.ArtistSeparatorsKey
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.db.entities.ArtistEntity
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.ui.component.YumaPopupSheet
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalArchiveTuneFontFamily
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
+import re.muwmix.yuma.ui.utils.resize
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 internal fun PlayerArtistChoiceSheet(

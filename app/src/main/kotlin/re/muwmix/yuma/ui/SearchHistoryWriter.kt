@@ -2,11 +2,11 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui
+package re.muwmix.yuma.ui
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.search.AddSearchHistoryUseCase
+import re.muwmix.yuma.search.AddSearchHistoryUseCase
 
 class SearchHistoryWriter(
     private val coroutineScope: CoroutineScope,

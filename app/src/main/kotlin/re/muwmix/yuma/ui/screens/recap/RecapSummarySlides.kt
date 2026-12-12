@@ -1,6 +1,6 @@
 // Based on Mochy-Music (GPL-3.0) | Modified by MuwMix for Yuma (2026)
 
-package moe.rukamori.archivetune.ui.screens.recap
+package re.muwmix.yuma.ui.screens.recap
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -60,7 +60,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
+import re.muwmix.yuma.R
 
 // ---------------------------------------------------------------------------------------------
 // Obsession & Discoveries

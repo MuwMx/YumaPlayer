@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.session
+package re.muwmix.yuma.playback.session
 
 import android.content.ContentResolver
 import android.content.Context
@@ -15,9 +15,9 @@ import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import dagger.hilt.android.qualifiers.ApplicationContext
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.innertube.models.SongItem
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.innertube.models.SongItem
 import javax.inject.Inject
 import kotlin.math.min
 

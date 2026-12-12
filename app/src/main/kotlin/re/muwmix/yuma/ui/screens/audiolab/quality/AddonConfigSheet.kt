@@ -3,7 +3,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.audiolab.quality
+package re.muwmix.yuma.ui.screens.audiolab.quality
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -18,17 +18,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.addons.AddonDescriptor
-import moe.rukamori.archivetune.addons.AddonFormat
-import moe.rukamori.archivetune.addons.AddonRepository
-import moe.rukamori.archivetune.ui.component.ListPreference
-import moe.rukamori.archivetune.ui.component.PreferenceEntry
-import moe.rukamori.archivetune.ui.component.PreferenceGroup
-import moe.rukamori.archivetune.ui.component.SwitchPreference
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.viewmodels.AddonProbeUiState
-import moe.rukamori.archivetune.viewmodels.AudioAddonsUiState
+import re.muwmix.yuma.R
+import re.muwmix.yuma.addons.AddonDescriptor
+import re.muwmix.yuma.addons.AddonFormat
+import re.muwmix.yuma.addons.AddonRepository
+import re.muwmix.yuma.ui.component.ListPreference
+import re.muwmix.yuma.ui.component.PreferenceEntry
+import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.viewmodels.AddonProbeUiState
+import re.muwmix.yuma.viewmodels.AudioAddonsUiState
 
 @Composable
 internal fun rememberAddonProviderItems(

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.account
+package re.muwmix.yuma.ui.screens.account
 
 import android.content.Context
 import androidx.compose.runtime.Immutable
@@ -22,15 +22,15 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.constants.AccountChannelHandleKey
-import moe.rukamori.archivetune.home.account.HomeAccountCoordinator
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.AlbumItem
-import moe.rukamori.archivetune.innertube.models.ArtistItem
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.innertube.utils.completed
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.constants.AccountChannelHandleKey
+import re.muwmix.yuma.home.account.HomeAccountCoordinator
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.innertube.models.ArtistItem
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.utils.completed
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.reportException
 import javax.inject.Inject
 
 enum class AccountContentType {

@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.host
+package re.muwmix.yuma.ui.player.host
 
 import android.app.Activity
 import android.content.ContextWrapper
@@ -16,11 +16,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.flow.MutableStateFlow
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.ui.PlayerViewModel
-import moe.rukamori.archivetune.ui.component.BottomSheetState
-import moe.rukamori.archivetune.ui.system.PlayerSystemBars
-import moe.rukamori.archivetune.ui.system.SystemBarController
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.PlayerViewModel
+import re.muwmix.yuma.ui.component.BottomSheetState
+import re.muwmix.yuma.ui.system.PlayerSystemBars
+import re.muwmix.yuma.ui.system.SystemBarController
 
 @Composable
 internal fun PlayerEffectsCoordinator(

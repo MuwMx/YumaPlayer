@@ -9,7 +9,7 @@
     ExperimentalMaterial3ExpressiveApi::class,
 )
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -18,10 +18,10 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
-import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
-import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
-import moe.rukamori.archivetune.ui.screens.settings.components.SettingsScreenBackground
-import moe.rukamori.archivetune.ui.screens.settings.components.playerAwareBottomInset
+import re.muwmix.yuma.ui.component.YumaCollapsingScaffold
+import re.muwmix.yuma.ui.component.rememberCollapseProgress
+import re.muwmix.yuma.ui.screens.settings.components.SettingsScreenBackground
+import re.muwmix.yuma.ui.screens.settings.components.playerAwareBottomInset
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
@@ -35,13 +35,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.about.AboutScreenEffect
-import moe.rukamori.archivetune.about.AboutScreenState
-import moe.rukamori.archivetune.about.AboutViewModel
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.about.AboutScreenEffect
+import re.muwmix.yuma.about.AboutScreenState
+import re.muwmix.yuma.about.AboutViewModel
 
 @Composable
 fun AboutScreen(

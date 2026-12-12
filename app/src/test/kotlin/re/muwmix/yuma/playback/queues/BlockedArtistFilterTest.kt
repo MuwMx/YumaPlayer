@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.playback.queues
+package re.muwmix.yuma.playback.queues
 
 import android.net.Uri
 import android.os.Bundle
@@ -9,8 +9,8 @@ import io.mockk.mockk
 import io.mockk.mockkConstructor
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.queue.BlockedArtistEvictor
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.queue.BlockedArtistEvictor
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -3,28 +3,28 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.api
+package re.muwmix.yuma.spotify.api
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.jsonObject
-import moe.rukamori.archivetune.spotify.NewReleasesResponse
-import moe.rukamori.archivetune.spotify.Spotify.SpotifyException
-import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
-import moe.rukamori.archivetune.spotify.SpotifySearchApi
-import moe.rukamori.archivetune.spotify.arr
-import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
-import moe.rukamori.archivetune.spotify.models.SpotifyArtist
-import moe.rukamori.archivetune.spotify.models.SpotifyHomeFeed
-import moe.rukamori.archivetune.spotify.models.SpotifyPaging
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
-import moe.rukamori.archivetune.spotify.models.SpotifyRecommendationSeed
-import moe.rukamori.archivetune.spotify.models.SpotifyRecommendations
-import moe.rukamori.archivetune.spotify.net.SpotifyGqlExecutor
-import moe.rukamori.archivetune.spotify.net.SpotifySpclientTransport
-import moe.rukamori.archivetune.spotify.str
+import re.muwmix.yuma.spotify.NewReleasesResponse
+import re.muwmix.yuma.spotify.Spotify.SpotifyException
+import re.muwmix.yuma.spotify.SpotifyGraphqlClient
+import re.muwmix.yuma.spotify.SpotifySearchApi
+import re.muwmix.yuma.spotify.arr
+import re.muwmix.yuma.spotify.models.SpotifyAlbum
+import re.muwmix.yuma.spotify.models.SpotifyArtist
+import re.muwmix.yuma.spotify.models.SpotifyHomeFeed
+import re.muwmix.yuma.spotify.models.SpotifyPaging
+import re.muwmix.yuma.spotify.models.SpotifyPlaylist
+import re.muwmix.yuma.spotify.models.SpotifyRecommendationSeed
+import re.muwmix.yuma.spotify.models.SpotifyRecommendations
+import re.muwmix.yuma.spotify.net.SpotifyGqlExecutor
+import re.muwmix.yuma.spotify.net.SpotifySpclientTransport
+import re.muwmix.yuma.spotify.str
 import java.net.URLEncoder
 import java.time.LocalDate
 import java.time.LocalTime

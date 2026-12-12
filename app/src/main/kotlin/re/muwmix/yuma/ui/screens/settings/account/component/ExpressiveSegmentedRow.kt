@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.account.component
+package re.muwmix.yuma.ui.screens.settings.account.component
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -41,14 +41,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.LocalMarqueeEnabled
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.component.LocalPreferenceGroupPosition
-import moe.rukamori.archivetune.ui.component.PreferenceGroupPosition
-import moe.rukamori.archivetune.ui.component.rememberPreferenceIconShape
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
+import re.muwmix.yuma.LocalMarqueeEnabled
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.LocalPreferenceGroupPosition
+import re.muwmix.yuma.ui.component.PreferenceGroupPosition
+import re.muwmix.yuma.ui.component.rememberPreferenceIconShape
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 private val RowIconSize = 42.dp
 

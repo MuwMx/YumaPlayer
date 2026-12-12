@@ -4,13 +4,13 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.db
+package re.muwmix.yuma.db
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import moe.rukamori.archivetune.db.entities.TrackAnalysisEntity
+import re.muwmix.yuma.db.entities.TrackAnalysisEntity
 
 @Dao
 interface TrackAnalysisDao {

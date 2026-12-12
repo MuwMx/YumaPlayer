@@ -6,7 +6,7 @@
 
 @file:Suppress("DEPRECATION")
 
-package moe.rukamori.archivetune.playback.host
+package re.muwmix.yuma.playback.host
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -28,34 +28,34 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.constants.AudioQuality
-import moe.rukamori.archivetune.constants.AudioQualityKey
-import moe.rukamori.archivetune.constants.MemoryCacheToggleKey
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.constants.PlaybackSourceKey
-import moe.rukamori.archivetune.constants.PlayerStreamClient
-import moe.rukamori.archivetune.constants.PlayerStreamClientKey
-import moe.rukamori.archivetune.utils.StreamUrlCache
-import moe.rukamori.archivetune.constants.TogetherClientIdKey
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.FormatEntity
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.extensions.toEnum
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.spotify.SpotifyPlaceholders
-import moe.rukamori.archivetune.utils.LikeSourceResolver
-import moe.rukamori.archivetune.playback.EqSettings
-import moe.rukamori.archivetune.playback.resolvers.formatForSource
-import moe.rukamori.archivetune.together.ControlAction
-import moe.rukamori.archivetune.together.TogetherClient
-import moe.rukamori.archivetune.together.TogetherClock
-import moe.rukamori.archivetune.together.TogetherOnlineHost
-import moe.rukamori.archivetune.together.TogetherRole
-import moe.rukamori.archivetune.together.TogetherServer
-import moe.rukamori.archivetune.together.TogetherSessionState
-import moe.rukamori.archivetune.utils.enumPreference
-import moe.rukamori.archivetune.utils.getAsync
-import moe.rukamori.archivetune.utils.preference
+import re.muwmix.yuma.constants.AudioQuality
+import re.muwmix.yuma.constants.AudioQualityKey
+import re.muwmix.yuma.constants.MemoryCacheToggleKey
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.constants.PlaybackSourceKey
+import re.muwmix.yuma.constants.PlayerStreamClient
+import re.muwmix.yuma.constants.PlayerStreamClientKey
+import re.muwmix.yuma.utils.StreamUrlCache
+import re.muwmix.yuma.constants.TogetherClientIdKey
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.FormatEntity
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.extensions.toEnum
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
+import re.muwmix.yuma.utils.LikeSourceResolver
+import re.muwmix.yuma.playback.EqSettings
+import re.muwmix.yuma.playback.resolvers.formatForSource
+import re.muwmix.yuma.together.ControlAction
+import re.muwmix.yuma.together.TogetherClient
+import re.muwmix.yuma.together.TogetherClock
+import re.muwmix.yuma.together.TogetherOnlineHost
+import re.muwmix.yuma.together.TogetherRole
+import re.muwmix.yuma.together.TogetherServer
+import re.muwmix.yuma.together.TogetherSessionState
+import re.muwmix.yuma.utils.enumPreference
+import re.muwmix.yuma.utils.getAsync
+import re.muwmix.yuma.utils.preference
 import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)

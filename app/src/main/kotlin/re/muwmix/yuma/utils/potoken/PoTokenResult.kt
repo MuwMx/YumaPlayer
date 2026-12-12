@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.utils.potoken
+package re.muwmix.yuma.utils.potoken
 
 /**
  * Holds the two PoToken variants produced by a single BotGuard minting cycle.

@@ -4,21 +4,21 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.api
+package re.muwmix.yuma.spotify.api
 
-import moe.rukamori.archivetune.spotify.auth.SpotifyProto
-import moe.rukamori.archivetune.spotify.models.SpotifyImage
-import moe.rukamori.archivetune.spotify.models.SpotifyLibraryItem
-import moe.rukamori.archivetune.spotify.models.SpotifyPaging
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistOwner
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistTrack
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistTracksRef
-import moe.rukamori.archivetune.spotify.models.SpotifySimpleAlbum
-import moe.rukamori.archivetune.spotify.models.SpotifySimpleArtist
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
-import moe.rukamori.archivetune.spotify.net.SpotifySpclientTransport
-import moe.rukamori.archivetune.spotify.parser.SpotifyLocalFile
+import re.muwmix.yuma.spotify.auth.SpotifyProto
+import re.muwmix.yuma.spotify.models.SpotifyImage
+import re.muwmix.yuma.spotify.models.SpotifyLibraryItem
+import re.muwmix.yuma.spotify.models.SpotifyPaging
+import re.muwmix.yuma.spotify.models.SpotifyPlaylist
+import re.muwmix.yuma.spotify.models.SpotifyPlaylistOwner
+import re.muwmix.yuma.spotify.models.SpotifyPlaylistTrack
+import re.muwmix.yuma.spotify.models.SpotifyPlaylistTracksRef
+import re.muwmix.yuma.spotify.models.SpotifySimpleAlbum
+import re.muwmix.yuma.spotify.models.SpotifySimpleArtist
+import re.muwmix.yuma.spotify.models.SpotifyTrack
+import re.muwmix.yuma.spotify.net.SpotifySpclientTransport
+import re.muwmix.yuma.spotify.parser.SpotifyLocalFile
 import java.net.URLEncoder
 
 object SpotifyPlaylistQueryApi {

@@ -2,14 +2,14 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.lossless
+package re.muwmix.yuma.lossless
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import moe.rukamori.archivetune.flaccore.FlacKvStore
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.getAsync
+import re.muwmix.yuma.flaccore.FlacKvStore
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.getAsync
 
 class FlacKvStoreImpl(private val context: Context) : FlacKvStore {
     override suspend fun get(key: String): String? {

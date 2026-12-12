@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalFoundationApi::class)
 
-package moe.rukamori.archivetune.ui.screens.history
+package re.muwmix.yuma.ui.screens.history
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,12 +28,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.entities.EventWithSong
-import moe.rukamori.archivetune.ui.component.NavigationTitle
-import moe.rukamori.archivetune.ui.component.YumaTrackRow
-import moe.rukamori.archivetune.ui.screens.history.DateAgo
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.entities.EventWithSong
+import re.muwmix.yuma.ui.component.NavigationTitle
+import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.screens.history.DateAgo
 
 @Composable
 internal fun LocalHistoryFeed(

@@ -4,13 +4,13 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.net
+package re.muwmix.yuma.spotify.net
 
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
-import moe.rukamori.archivetune.spotify.SpotifyHashProvider
+import re.muwmix.yuma.spotify.SpotifyHashProvider
 
 object SpotifyGqlPayloadBuilder {
     fun resolveHashCandidates(operationName: String): List<String> {

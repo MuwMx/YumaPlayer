@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 
-package moe.rukamori.archivetune.ui.screens.playlist
+package re.muwmix.yuma.ui.screens.playlist
 
 import android.content.Context
 import android.content.Intent
@@ -59,42 +59,42 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.LikeSource
-import moe.rukamori.archivetune.constants.PlaylistSongSortType
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.db.entities.PlaylistSong
-import moe.rukamori.archivetune.db.entities.PlaylistSongMap
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.extensions.move
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.extensions.togglePlayPause
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.utils.completed
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.playback.queues.LocalMixQueue
-import moe.rukamori.archivetune.ui.component.AssignTagsDialog
-import moe.rukamori.archivetune.ui.component.DefaultDialog
-import moe.rukamori.archivetune.ui.component.EditPlaylistDialog
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.download.DownloadUtil
-import moe.rukamori.archivetune.ui.component.MenuState
-import moe.rukamori.archivetune.ui.haptics.YumaHaptics
-import moe.rukamori.archivetune.ui.menu.SelectionSongMenu
-import moe.rukamori.archivetune.ui.menu.removeSongFromRemotePlaylist
-import moe.rukamori.archivetune.ui.utils.HeaderDownloadItem
-import moe.rukamori.archivetune.ui.utils.HeaderDownloadState
-import moe.rukamori.archivetune.ui.utils.activeDownloadIds
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.ui.utils.headerDownloadState
-import moe.rukamori.archivetune.ui.utils.sendAddMissingDownloads
-import moe.rukamori.archivetune.ui.utils.sendRemoveDownloads
-import moe.rukamori.archivetune.utils.LikeSourceResolver
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.constants.PlaylistSongSortType
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.PlaylistSong
+import re.muwmix.yuma.db.entities.PlaylistSongMap
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.extensions.move
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.extensions.togglePlayPause
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.utils.completed
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.playback.queues.LocalMixQueue
+import re.muwmix.yuma.ui.component.AssignTagsDialog
+import re.muwmix.yuma.ui.component.DefaultDialog
+import re.muwmix.yuma.ui.component.EditPlaylistDialog
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.download.DownloadUtil
+import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.haptics.YumaHaptics
+import re.muwmix.yuma.ui.menu.SelectionSongMenu
+import re.muwmix.yuma.ui.menu.removeSongFromRemotePlaylist
+import re.muwmix.yuma.ui.utils.HeaderDownloadItem
+import re.muwmix.yuma.ui.utils.HeaderDownloadState
+import re.muwmix.yuma.ui.utils.activeDownloadIds
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.ui.utils.headerDownloadState
+import re.muwmix.yuma.ui.utils.sendAddMissingDownloads
+import re.muwmix.yuma.ui.utils.sendRemoveDownloads
+import re.muwmix.yuma.utils.LikeSourceResolver
 import sh.calvin.reorderable.ReorderableLazyListState
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import java.time.LocalDateTime
@@ -1226,7 +1226,7 @@ fun LocalPlaylistTopBar(
                             .focusRequester(focusRequester),
                 )
             } else {
-                moe.rukamori.archivetune.ui.component.YumaTopBarTitle(
+                re.muwmix.yuma.ui.component.YumaTopBarTitle(
                     visible = showTopBarTitle,
                     text = playlistTitle,
                 )
@@ -1250,7 +1250,7 @@ fun LocalPlaylistTopBar(
                     )
                 }
             } else {
-                moe.rukamori.archivetune.ui.component.YumaBackButton(
+                re.muwmix.yuma.ui.component.YumaBackButton(
                     onClick = { navController.navigateUp() },
                     onLongClick = { navController.backToMain() },
                     modifier = Modifier.padding(start = 8.dp),

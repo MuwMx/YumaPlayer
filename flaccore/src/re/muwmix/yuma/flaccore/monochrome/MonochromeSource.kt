@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.flaccore.monochrome
+package re.muwmix.yuma.flaccore.monochrome
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -13,9 +13,9 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
-import moe.rukamori.archivetune.flaccore.match.CatalogTrack
-import moe.rukamori.archivetune.flaccore.match.TrackMatcher
-import moe.rukamori.archivetune.flaccore.model.TrackQuery
+import re.muwmix.yuma.flaccore.match.CatalogTrack
+import re.muwmix.yuma.flaccore.match.TrackMatcher
+import re.muwmix.yuma.flaccore.model.TrackQuery
 import java.net.URI
 import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap

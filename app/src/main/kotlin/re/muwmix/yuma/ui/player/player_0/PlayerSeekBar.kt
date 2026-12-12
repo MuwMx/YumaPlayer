@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -21,14 +21,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.playback.TransitionMarker
-import moe.rukamori.archivetune.ui.player.player_0.buttons.SleepTimerTopBadge
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
-import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.utils.TimeUtils
+import re.muwmix.yuma.R
+import re.muwmix.yuma.playback.TransitionMarker
+import re.muwmix.yuma.ui.player.player_0.buttons.SleepTimerTopBadge
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.ui.theme.LocalArchiveTuneFontFamily
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.utils.TimeUtils
 import kotlinx.coroutines.flow.StateFlow
 
 internal object PlayerSeekBarDefaults {

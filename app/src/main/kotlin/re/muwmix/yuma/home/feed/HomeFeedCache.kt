@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.home.feed
+package re.muwmix.yuma.home.feed
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -12,8 +12,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.innertube.pages.HomePage
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.innertube.pages.HomePage
+import re.muwmix.yuma.utils.reportException
 import javax.inject.Inject
 import javax.inject.Singleton
 

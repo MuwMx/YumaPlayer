@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu
+package re.muwmix.yuma.ui.menu
 
 import androidx.compose.runtime.Composable
-import moe.rukamori.archivetune.ui.component.NewAction
+import re.muwmix.yuma.ui.component.NewAction
 
 @Composable
 fun rememberCastPlayerMenuAction(): NewAction? = null

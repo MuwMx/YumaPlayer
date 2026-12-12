@@ -4,19 +4,19 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.library
+package re.muwmix.yuma.innertube.library
 
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
-import moe.rukamori.archivetune.innertube.models.YouTubeClient
-import moe.rukamori.archivetune.innertube.models.YouTubeLocale
-import moe.rukamori.archivetune.innertube.models.body.Action
-import moe.rukamori.archivetune.innertube.models.body.CreatePlaylistBody
-import moe.rukamori.archivetune.innertube.models.body.EditPlaylistBody
-import moe.rukamori.archivetune.innertube.models.body.PlaylistDeleteBody
-import moe.rukamori.archivetune.innertube.network.InnerTubeHttp
-import moe.rukamori.archivetune.innertube.network.PlaybackAuthState
+import re.muwmix.yuma.innertube.models.YouTubeClient
+import re.muwmix.yuma.innertube.models.YouTubeLocale
+import re.muwmix.yuma.innertube.models.body.Action
+import re.muwmix.yuma.innertube.models.body.CreatePlaylistBody
+import re.muwmix.yuma.innertube.models.body.EditPlaylistBody
+import re.muwmix.yuma.innertube.models.body.PlaylistDeleteBody
+import re.muwmix.yuma.innertube.network.InnerTubeHttp
+import re.muwmix.yuma.innertube.network.PlaybackAuthState
 
 internal class InnerTubeLibraryPlaylists(private val http: InnerTubeHttp) {
     suspend fun addToPlaylist(

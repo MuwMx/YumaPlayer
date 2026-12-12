@@ -4,12 +4,12 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.utils
+package re.muwmix.yuma.innertube.utils
 
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.pages.LibraryPage
-import moe.rukamori.archivetune.innertube.pages.PlaylistContinuationPage
-import moe.rukamori.archivetune.innertube.pages.PlaylistPage
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.pages.LibraryPage
+import re.muwmix.yuma.innertube.pages.PlaylistContinuationPage
+import re.muwmix.yuma.innertube.pages.PlaylistPage
 import java.security.MessageDigest
 
 // Cap for LibraryPage.continued() (e.g. FEmusic_liked_playlists / generated mixes)

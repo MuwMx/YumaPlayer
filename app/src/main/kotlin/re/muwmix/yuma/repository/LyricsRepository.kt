@@ -4,12 +4,12 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.repository
+package re.muwmix.yuma.repository
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.LyricsEntity
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.LyricsEntity
 import javax.inject.Inject
 import javax.inject.Singleton
 

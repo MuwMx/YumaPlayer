@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ai
+package re.muwmix.yuma.ai
 
-import moe.rukamori.archivetune.lyrics.parsing.LrcParser
+import re.muwmix.yuma.lyrics.parsing.LrcParser
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 import org.xml.sax.InputSource

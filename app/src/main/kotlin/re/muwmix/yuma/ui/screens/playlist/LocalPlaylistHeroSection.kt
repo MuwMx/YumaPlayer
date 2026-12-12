@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.playlist
+package re.muwmix.yuma.ui.screens.playlist
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,21 +50,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AppBarHeight
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.ui.component.ImmersiveArtworkTokens
-import moe.rukamori.archivetune.ui.component.LocalArtworkAccentColor
-import moe.rukamori.archivetune.ui.component.YumaImmersiveArtworkHeader
-import moe.rukamori.archivetune.ui.component.rememberArtworkPlayButtonColors
-import moe.rukamori.archivetune.ui.settings.SettingsAnimations
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
-import moe.rukamori.archivetune.ui.utils.HeaderDownloadProgressIndicator
-import moe.rukamori.archivetune.ui.utils.HeaderDownloadState
-import moe.rukamori.archivetune.utils.makeTimeString
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AppBarHeight
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.ui.component.ImmersiveArtworkTokens
+import re.muwmix.yuma.ui.component.LocalArtworkAccentColor
+import re.muwmix.yuma.ui.component.YumaImmersiveArtworkHeader
+import re.muwmix.yuma.ui.component.rememberArtworkPlayButtonColors
+import re.muwmix.yuma.ui.settings.SettingsAnimations
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.utils.HeaderDownloadProgressIndicator
+import re.muwmix.yuma.ui.utils.HeaderDownloadState
+import re.muwmix.yuma.utils.makeTimeString
 
 @Composable
 internal fun MetadataChip(

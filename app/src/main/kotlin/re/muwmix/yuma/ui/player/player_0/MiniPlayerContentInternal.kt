@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -47,14 +47,14 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.MiniPlayerHeight
-import moe.rukamori.archivetune.ui.component.MarqueeText
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.player.player_0.buttons.MiniPlayerButtons
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.theme.SoftTextShadow
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.MiniPlayerHeight
+import re.muwmix.yuma.ui.component.MarqueeText
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.player.player_0.buttons.MiniPlayerButtons
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.SoftTextShadow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -7,19 +7,19 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback.automix
+package re.muwmix.yuma.playback.automix
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import moe.rukamori.archivetune.audiodsp.AutomixPlan
-import moe.rukamori.archivetune.audiodsp.CrossfadeConstants
-import moe.rukamori.archivetune.audiodsp.TrackAnalysisResult
-import moe.rukamori.archivetune.audiodsp.TransitionPlanner
-import moe.rukamori.archivetune.audiodsp.TransitionStyle
-import moe.rukamori.archivetune.audiodsp.TransitionTier
+import re.muwmix.yuma.audiodsp.AutomixPlan
+import re.muwmix.yuma.audiodsp.CrossfadeConstants
+import re.muwmix.yuma.audiodsp.TrackAnalysisResult
+import re.muwmix.yuma.audiodsp.TransitionPlanner
+import re.muwmix.yuma.audiodsp.TransitionStyle
+import re.muwmix.yuma.audiodsp.TransitionTier
 
 class TransitionPlannerTest {
 

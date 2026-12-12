@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.youtube.song
+package re.muwmix.yuma.ui.menu.youtube.song
 
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Box
@@ -29,20 +29,20 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.LocalMarqueeEnabled
+import re.muwmix.yuma.LocalMarqueeEnabled
 import coil3.compose.AsyncImage
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.LikeSource
-import moe.rukamori.archivetune.constants.ListThumbnailSize
-import moe.rukamori.archivetune.constants.ThumbnailCornerRadius
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.utils.SyncUtils
-import moe.rukamori.archivetune.utils.joinByBullet
-import moe.rukamori.archivetune.utils.makeTimeString
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.constants.ListThumbnailSize
+import re.muwmix.yuma.constants.ThumbnailCornerRadius
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.utils.SyncUtils
+import re.muwmix.yuma.utils.joinByBullet
+import re.muwmix.yuma.utils.makeTimeString
 
 @Composable
 internal fun YouTubeSongMenuHeader(

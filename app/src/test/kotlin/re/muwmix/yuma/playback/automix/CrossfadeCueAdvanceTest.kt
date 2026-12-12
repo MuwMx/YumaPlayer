@@ -7,11 +7,11 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback.automix
+package re.muwmix.yuma.playback.automix
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import moe.rukamori.archivetune.audiodsp.advanceCueForElapsed
+import re.muwmix.yuma.audiodsp.advanceCueForElapsed
 
 class CrossfadeCueAdvanceTest {
 

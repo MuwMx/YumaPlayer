@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import android.content.Context
 import androidx.compose.runtime.Composable
@@ -12,9 +12,9 @@ import androidx.compose.runtime.MutableState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.UpdateChannel
-import moe.rukamori.archivetune.utils.AppUpdateInstaller
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.UpdateChannel
+import re.muwmix.yuma.utils.AppUpdateInstaller
 
 @Composable
 internal fun UpdateScreenDialogsHost(

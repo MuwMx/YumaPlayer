@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.library
+package re.muwmix.yuma.ui.screens.library
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -35,15 +35,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.PlaylistSortType
-import moe.rukamori.archivetune.spotify.SPOTIFY_LIBRARY_PLAYLIST_SORT_TYPES
-import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
-import moe.rukamori.archivetune.ui.component.YumaDropdownMenuItem
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.PlaylistSortType
+import re.muwmix.yuma.spotify.SPOTIFY_LIBRARY_PLAYLIST_SORT_TYPES
+import re.muwmix.yuma.ui.component.YumaDropdownMenu
+import re.muwmix.yuma.ui.component.YumaDropdownMenuItem
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 @Composable
 internal fun SpotifyLibrarySortControls(

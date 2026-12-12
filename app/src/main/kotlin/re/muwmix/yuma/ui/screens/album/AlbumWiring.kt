@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.album
+package re.muwmix.yuma.ui.screens.album
 
 import android.content.Context
 import androidx.activity.compose.BackHandler
@@ -20,13 +20,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
 import androidx.media3.exoplayer.offline.Download
-import moe.rukamori.archivetune.db.entities.AlbumWithSongs
-import moe.rukamori.archivetune.innertube.models.AlbumItem
-import moe.rukamori.archivetune.download.DownloadUtil
-import moe.rukamori.archivetune.ui.utils.HeaderDownloadState
-import moe.rukamori.archivetune.ui.utils.ItemWrapper
-import moe.rukamori.archivetune.ui.utils.headerDownloadState
-import moe.rukamori.archivetune.ui.screens.album.AlbumUiState
+import re.muwmix.yuma.db.entities.AlbumWithSongs
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.download.DownloadUtil
+import re.muwmix.yuma.ui.utils.HeaderDownloadState
+import re.muwmix.yuma.ui.utils.ItemWrapper
+import re.muwmix.yuma.ui.utils.headerDownloadState
+import re.muwmix.yuma.ui.screens.album.AlbumUiState
 
 @Immutable
 data class AlbumScreenUiState(

@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -26,13 +26,13 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.BuildConfig
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.*
-import moe.rukamori.archivetune.defaultUpdateChannel
-import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
-import moe.rukamori.archivetune.ui.theme.ThemePreviews
-import moe.rukamori.archivetune.utils.*
+import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.*
+import re.muwmix.yuma.defaultUpdateChannel
+import re.muwmix.yuma.ui.theme.TestThemeWrapper
+import re.muwmix.yuma.ui.theme.ThemePreviews
+import re.muwmix.yuma.utils.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

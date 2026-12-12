@@ -2,11 +2,11 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.data.repository
+package re.muwmix.yuma.data.repository
 
 import kotlinx.coroutines.flow.Flow
-import moe.rukamori.archivetune.constants.AppFontPreference
-import moe.rukamori.archivetune.lyrics.language.LyricsRomanizationPreferences
+import re.muwmix.yuma.constants.AppFontPreference
+import re.muwmix.yuma.lyrics.language.LyricsRomanizationPreferences
 
 data class UserSettings(
     val isDarkTheme: Boolean = true,

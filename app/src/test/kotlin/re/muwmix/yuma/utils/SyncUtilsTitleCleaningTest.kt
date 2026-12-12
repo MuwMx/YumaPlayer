@@ -1,6 +1,6 @@
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
-import moe.rukamori.archivetune.spotify.SpotifyMapper
+import re.muwmix.yuma.spotify.SpotifyMapper
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

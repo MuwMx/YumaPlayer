@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.session.browse
+package re.muwmix.yuma.playback.session.browse
 
 import android.content.Context
 import androidx.core.net.toUri
@@ -12,25 +12,25 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.HideExplicitKey
-import moe.rukamori.archivetune.constants.HideVideoKey
-import moe.rukamori.archivetune.constants.PlaylistSortType
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.AlbumItem
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.filterExplicit
-import moe.rukamori.archivetune.innertube.models.filterVideo
-import moe.rukamori.archivetune.playback.session.MediaLibraryItemFactory
-import moe.rukamori.archivetune.playback.session.MediaLibrarySearchController
-import moe.rukamori.archivetune.playback.session.MediaLibraryTreeConstants
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryPlaylistSortHelper.PLAYLIST_ACTION_SHUFFLE
-import moe.rukamori.archivetune.playback.session.pathSegments
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.getAsync
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.HideExplicitKey
+import re.muwmix.yuma.constants.HideVideoKey
+import re.muwmix.yuma.constants.PlaylistSortType
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.filterExplicit
+import re.muwmix.yuma.innertube.models.filterVideo
+import re.muwmix.yuma.playback.session.MediaLibraryItemFactory
+import re.muwmix.yuma.playback.session.MediaLibrarySearchController
+import re.muwmix.yuma.playback.session.MediaLibraryTreeConstants
+import re.muwmix.yuma.playback.session.browse.MediaLibraryPlaylistSortHelper.PLAYLIST_ACTION_SHUFFLE
+import re.muwmix.yuma.playback.session.pathSegments
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.getAsync
 import javax.inject.Inject
 
 internal class MediaLibraryHomeBrowseResolver

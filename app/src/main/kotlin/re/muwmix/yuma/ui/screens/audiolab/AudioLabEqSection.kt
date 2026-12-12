@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.audiolab
+package re.muwmix.yuma.ui.screens.audiolab
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
@@ -29,17 +29,17 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.audiodsp.AudioLabEqPreset
-import moe.rukamori.archivetune.audiodsp.AudioLabEqPresets
-import moe.rukamori.archivetune.audiodsp.AudioLabEqSettings
-import moe.rukamori.archivetune.audiodsp.StandardEqFrequencies
-import moe.rukamori.archivetune.ui.component.ListPreference
-import moe.rukamori.archivetune.ui.component.PreferenceEntry
-import moe.rukamori.archivetune.ui.component.PreferenceGroup
-import moe.rukamori.archivetune.ui.component.SwitchPreference
-import moe.rukamori.archivetune.ui.settings.SettingsAnimations
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import re.muwmix.yuma.R
+import re.muwmix.yuma.audiodsp.AudioLabEqPreset
+import re.muwmix.yuma.audiodsp.AudioLabEqPresets
+import re.muwmix.yuma.audiodsp.AudioLabEqSettings
+import re.muwmix.yuma.audiodsp.StandardEqFrequencies
+import re.muwmix.yuma.ui.component.ListPreference
+import re.muwmix.yuma.ui.component.PreferenceEntry
+import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.settings.SettingsAnimations
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 import java.util.Locale
 
 @Composable

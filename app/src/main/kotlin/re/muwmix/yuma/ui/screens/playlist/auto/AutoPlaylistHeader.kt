@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.playlist.auto
+package re.muwmix.yuma.ui.screens.playlist.auto
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -50,25 +50,25 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastSumBy
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AppBarHeight
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.ui.component.ImmersiveArtworkTokens
-import moe.rukamori.archivetune.ui.component.LocalArtworkAccentColor
-import moe.rukamori.archivetune.ui.component.YumaImmersiveArtworkHeader
-import moe.rukamori.archivetune.ui.component.rememberArtworkPlayButtonColors
-import moe.rukamori.archivetune.ui.screens.playlist.MetadataChip
-import moe.rukamori.archivetune.ui.settings.SettingsAnimations
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
-import moe.rukamori.archivetune.ui.utils.HeaderDownloadProgressIndicator
-import moe.rukamori.archivetune.ui.utils.HeaderDownloadState
-import moe.rukamori.archivetune.utils.makeTimeString
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AppBarHeight
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.ui.component.ImmersiveArtworkTokens
+import re.muwmix.yuma.ui.component.LocalArtworkAccentColor
+import re.muwmix.yuma.ui.component.YumaImmersiveArtworkHeader
+import re.muwmix.yuma.ui.component.rememberArtworkPlayButtonColors
+import re.muwmix.yuma.ui.screens.playlist.MetadataChip
+import re.muwmix.yuma.ui.settings.SettingsAnimations
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.utils.HeaderDownloadProgressIndicator
+import re.muwmix.yuma.ui.utils.HeaderDownloadState
+import re.muwmix.yuma.utils.makeTimeString
 
 @Composable
 internal fun AutoPlaylistHeader(

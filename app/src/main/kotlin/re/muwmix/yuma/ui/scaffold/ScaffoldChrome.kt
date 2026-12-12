@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.scaffold
+package re.muwmix.yuma.ui.scaffold
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,8 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.ui.component.glass.GlassState
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.ui.component.glass.GlassState
 
 @Composable
 internal fun ScaffoldNavigationRailChrome(

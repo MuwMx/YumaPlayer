@@ -2,9 +2,9 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.playback
+package re.muwmix.yuma.playback
 
-import moe.rukamori.archivetune.audiodsp.CrossfadeConstants
+import re.muwmix.yuma.audiodsp.CrossfadeConstants
 
 object PlaybackConstants {
     const val TAG = "MusicService"
@@ -17,10 +17,10 @@ object PlaybackConstants {
 
     const val CHUNK_LENGTH = 8 * 1024 * 1024L
 
-    @Deprecated("Use CrossfadeConstants.MIN_FADE_MS directly", ReplaceWith("CrossfadeConstants.MIN_FADE_MS", "moe.rukamori.archivetune.audiodsp.CrossfadeConstants"))
+    @Deprecated("Use CrossfadeConstants.MIN_FADE_MS directly", ReplaceWith("CrossfadeConstants.MIN_FADE_MS", "re.muwmix.yuma.audiodsp.CrossfadeConstants"))
     const val MIN_CROSSFADE_DURATION_MS = CrossfadeConstants.MIN_FADE_MS
 
-    @Deprecated("Use CrossfadeConstants.END_GUARD_MS directly", ReplaceWith("CrossfadeConstants.END_GUARD_MS", "moe.rukamori.archivetune.audiodsp.CrossfadeConstants"))
+    @Deprecated("Use CrossfadeConstants.END_GUARD_MS directly", ReplaceWith("CrossfadeConstants.END_GUARD_MS", "re.muwmix.yuma.audiodsp.CrossfadeConstants"))
     const val CROSSFADE_END_GUARD_MS = CrossfadeConstants.END_GUARD_MS
     const val CROSSFADE_PREPARE_AHEAD_MS = 30_000L
     const val CROSSFADE_READY_TIMEOUT_MS = 5_000L

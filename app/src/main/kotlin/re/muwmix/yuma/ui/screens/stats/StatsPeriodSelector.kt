@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.stats
+package re.muwmix.yuma.ui.screens.stats
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
@@ -39,14 +39,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.StatPeriod
-import moe.rukamori.archivetune.db.entities.EventWithSong
-import moe.rukamori.archivetune.ui.component.YumaChip
-import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
-import moe.rukamori.archivetune.ui.component.YumaDropdownMenuItem
-import moe.rukamori.archivetune.ui.screens.OptionStats
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.StatPeriod
+import re.muwmix.yuma.db.entities.EventWithSong
+import re.muwmix.yuma.ui.component.YumaChip
+import re.muwmix.yuma.ui.component.YumaDropdownMenu
+import re.muwmix.yuma.ui.component.YumaDropdownMenuItem
+import re.muwmix.yuma.ui.screens.OptionStats
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 

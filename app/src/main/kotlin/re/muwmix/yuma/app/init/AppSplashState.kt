@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.app.init
+package re.muwmix.yuma.app.init
 
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.core.EaseOut
@@ -19,11 +19,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import moe.rukamori.archivetune.constants.SplashOverlayEnabledKey
-import moe.rukamori.archivetune.ui.component.splash.SplashConfig
-import moe.rukamori.archivetune.ui.component.splash.SplashSlots
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.constants.SplashOverlayEnabledKey
+import re.muwmix.yuma.ui.component.splash.SplashConfig
+import re.muwmix.yuma.ui.component.splash.SplashSlots
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.rememberPreference
 import kotlin.time.Duration.Companion.milliseconds
 
 data class AppSplashState(

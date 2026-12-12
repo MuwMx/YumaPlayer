@@ -1,6 +1,6 @@
 // YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
 
-package moe.rukamori.archivetune.playback.audio
+package re.muwmix.yuma.playback.audio
 
 import androidx.media3.common.C
 import androidx.media3.common.Format

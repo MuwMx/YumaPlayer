@@ -1,8 +1,8 @@
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
-import moe.rukamori.archivetune.spotify.matching.SpotifySearchScorer
-import moe.rukamori.archivetune.spotify.matching.TrackMatcher
-import moe.rukamori.archivetune.spotify.matching.TrackQuery
+import re.muwmix.yuma.spotify.matching.SpotifySearchScorer
+import re.muwmix.yuma.spotify.matching.TrackMatcher
+import re.muwmix.yuma.spotify.matching.TrackQuery
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

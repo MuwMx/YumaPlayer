@@ -6,7 +6,7 @@
 
 @file:Suppress("UNUSED_EXPRESSION")
 
-package moe.rukamori.archivetune.ui.screens.browse
+package re.muwmix.yuma.ui.screens.browse
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -59,36 +59,36 @@ import androidx.compose.ui.util.fastForEach
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.ListItemHeight
-import moe.rukamori.archivetune.extensions.togglePlayPause
-import moe.rukamori.archivetune.innertube.models.AlbumItem
-import moe.rukamori.archivetune.innertube.models.ArtistItem
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.playback.queues.YouTubeQueue
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.component.NavigationTitle
-import moe.rukamori.archivetune.ui.navigation.containerTransformSource
-import moe.rukamori.archivetune.ui.component.YouTubeGridItem
-import moe.rukamori.archivetune.ui.component.YouTubeListItem
-import moe.rukamori.archivetune.ui.component.shimmer.GridItemPlaceHolder
-import moe.rukamori.archivetune.ui.component.shimmer.ShimmerHost
-import moe.rukamori.archivetune.ui.component.shimmer.TextPlaceholder
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.menu.YouTubeAlbumMenu
-import moe.rukamori.archivetune.ui.menu.YouTubeArtistMenu
-import moe.rukamori.archivetune.ui.menu.YouTubePlaylistMenu
-import moe.rukamori.archivetune.ui.menu.YouTubeSongMenu
-import moe.rukamori.archivetune.ui.screens.browse.youtubeBrowseSongGridItem
-import moe.rukamori.archivetune.ui.utils.SnapLayoutInfoProvider
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.ui.screens.browse.YouTubeBrowseUiState
-import moe.rukamori.archivetune.ui.screens.browse.YouTubeBrowseViewModel
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.ListItemHeight
+import re.muwmix.yuma.extensions.togglePlayPause
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.innertube.models.ArtistItem
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.playback.queues.YouTubeQueue
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.NavigationTitle
+import re.muwmix.yuma.ui.navigation.containerTransformSource
+import re.muwmix.yuma.ui.component.YouTubeGridItem
+import re.muwmix.yuma.ui.component.YouTubeListItem
+import re.muwmix.yuma.ui.component.shimmer.GridItemPlaceHolder
+import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
+import re.muwmix.yuma.ui.component.shimmer.TextPlaceholder
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.menu.YouTubeAlbumMenu
+import re.muwmix.yuma.ui.menu.YouTubeArtistMenu
+import re.muwmix.yuma.ui.menu.YouTubePlaylistMenu
+import re.muwmix.yuma.ui.menu.YouTubeSongMenu
+import re.muwmix.yuma.ui.screens.browse.youtubeBrowseSongGridItem
+import re.muwmix.yuma.ui.utils.SnapLayoutInfoProvider
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.ui.screens.browse.YouTubeBrowseUiState
+import re.muwmix.yuma.ui.screens.browse.YouTubeBrowseViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -117,7 +117,7 @@ fun YouTubeBrowseScreen(
                     Text(title)
                 },
                 navigationIcon = {
-                    moe.rukamori.archivetune.ui.component.YumaBackButton(
+                    re.muwmix.yuma.ui.component.YumaBackButton(
                         onClick = navController::navigateUp,
                         onLongClick = navController::backToMain,
                         modifier = Modifier.padding(start = 8.dp),

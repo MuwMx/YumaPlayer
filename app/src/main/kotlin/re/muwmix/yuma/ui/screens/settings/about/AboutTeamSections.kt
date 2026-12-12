@@ -5,7 +5,7 @@
  */
 
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,10 +29,10 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.utils.ColorExtractor
-import moe.rukamori.archivetune.about.TeamMember
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.utils.ColorExtractor
+import re.muwmix.yuma.about.TeamMember
 import androidx.core.graphics.toColorInt
 
 @Composable

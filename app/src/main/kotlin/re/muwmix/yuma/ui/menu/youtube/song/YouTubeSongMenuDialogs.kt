@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.youtube.song
+package re.muwmix.yuma.ui.menu.youtube.song
 
 import android.content.Context
 import android.widget.Toast
@@ -23,14 +23,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.ListItemHeight
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.ui.component.ListDialog
-import moe.rukamori.archivetune.ui.menu.AddToPlaylistDialog
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.ListItemHeight
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.ui.component.ListDialog
+import re.muwmix.yuma.ui.menu.AddToPlaylistDialog
 
 internal data class YouTubeSongSplitArtist(
     val name: String,

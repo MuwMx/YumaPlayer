@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -94,20 +94,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import moe.rukamori.archivetune.designsystem.R
-import moe.rukamori.archivetune.constants.CROSSFADE_SLIDER_DEFAULT_SECONDS
-import moe.rukamori.archivetune.constants.CROSSFADE_SLIDER_RANGE
-import moe.rukamori.archivetune.constants.CROSSFADE_SLIDER_STEPS
-import moe.rukamori.archivetune.constants.CROSSFADE_SLIDER_STEP_SECONDS
-import moe.rukamori.archivetune.constants.HISTORY_DURATION_DEFAULT
-import moe.rukamori.archivetune.constants.HISTORY_DURATION_RANGE
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.YumaSegmentPosition
-import moe.rukamori.archivetune.ui.theme.scrollCurveItem
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
-import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
+import re.muwmix.yuma.designsystem.R
+import re.muwmix.yuma.constants.CROSSFADE_SLIDER_DEFAULT_SECONDS
+import re.muwmix.yuma.constants.CROSSFADE_SLIDER_RANGE
+import re.muwmix.yuma.constants.CROSSFADE_SLIDER_STEPS
+import re.muwmix.yuma.constants.CROSSFADE_SLIDER_STEP_SECONDS
+import re.muwmix.yuma.constants.HISTORY_DURATION_DEFAULT
+import re.muwmix.yuma.constants.HISTORY_DURATION_RANGE
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.scrollCurveItem
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import kotlin.math.roundToInt
 
 val LocalPreferenceInGroup = compositionLocalOf { false }

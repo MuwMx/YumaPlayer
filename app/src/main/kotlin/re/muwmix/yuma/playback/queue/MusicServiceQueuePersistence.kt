@@ -4,19 +4,19 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.queue
+package re.muwmix.yuma.playback.queue
 
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.audio.abandonAudioFocus
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.audio.abandonAudioFocus
 
 import androidx.media3.common.MediaItem
-import moe.rukamori.archivetune.extensions.currentMetadata
-import moe.rukamori.archivetune.extensions.mediaItems
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.models.PersistPlayerState
-import moe.rukamori.archivetune.models.PersistQueue
-import moe.rukamori.archivetune.playback.queues.Queue
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.extensions.currentMetadata
+import re.muwmix.yuma.extensions.mediaItems
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.models.PersistPlayerState
+import re.muwmix.yuma.models.PersistQueue
+import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.utils.dataStore
 import java.io.Serializable
 
 internal fun MusicService.createQueuePersistenceStore(): QueuePersistenceStore {

@@ -4,13 +4,13 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.client
+package re.muwmix.yuma.innertube.client
 
 import io.ktor.client.call.body
-import moe.rukamori.archivetune.innertube.InnerTube
-import moe.rukamori.archivetune.innertube.models.MediaInfo
-import moe.rukamori.archivetune.innertube.models.YouTubeClient
-import moe.rukamori.archivetune.innertube.models.response.NextResponse
+import re.muwmix.yuma.innertube.InnerTube
+import re.muwmix.yuma.innertube.models.MediaInfo
+import re.muwmix.yuma.innertube.models.YouTubeClient
+import re.muwmix.yuma.innertube.models.response.NextResponse
 
 object MediaInfoResolver {
     suspend fun getMediaInfo(

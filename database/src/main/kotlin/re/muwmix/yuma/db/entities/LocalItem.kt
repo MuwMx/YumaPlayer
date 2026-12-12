@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.db.entities
+package re.muwmix.yuma.db.entities
 
 sealed class LocalItem {
     abstract val id: String

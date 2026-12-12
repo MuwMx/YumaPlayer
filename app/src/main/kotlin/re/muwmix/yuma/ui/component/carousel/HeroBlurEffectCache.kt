@@ -4,8 +4,8 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component.carousel
+package re.muwmix.yuma.ui.component.carousel
 
-import moe.rukamori.archivetune.ui.component.BlurEffectCache
+import re.muwmix.yuma.ui.component.BlurEffectCache
 
 internal typealias HeroBlurEffectCache = BlurEffectCache

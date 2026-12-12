@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playlisttags
+package re.muwmix.yuma.playlisttags
 
 import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.Dispatchers
@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
-import moe.rukamori.archivetune.repository.PlaylistTagsRepository
+import re.muwmix.yuma.repository.PlaylistTagsRepository
 import javax.inject.Inject
 
 @Immutable

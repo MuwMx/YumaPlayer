@@ -4,6 +4,6 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube
+package re.muwmix.yuma.innertube
 
-internal typealias InnerTubeHttp = moe.rukamori.archivetune.innertube.network.InnerTubeHttp
+internal typealias InnerTubeHttp = re.muwmix.yuma.innertube.network.InnerTubeHttp

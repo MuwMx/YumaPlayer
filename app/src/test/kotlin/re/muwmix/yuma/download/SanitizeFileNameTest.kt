@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.download
+package re.muwmix.yuma.download
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

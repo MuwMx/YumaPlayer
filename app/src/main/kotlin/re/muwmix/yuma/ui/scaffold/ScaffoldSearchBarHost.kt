@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.scaffold
+package re.muwmix.yuma.ui.scaffold
 
 import android.content.Intent
 import android.speech.RecognizerIntent
@@ -43,21 +43,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAny
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.OnlineSearchEngine
-import moe.rukamori.archivetune.constants.OnlineSearchEngineKey
-import moe.rukamori.archivetune.constants.SearchSource
-import moe.rukamori.archivetune.constants.SpotifyConnectedKey
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.component.TopSearch
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.screens.Screens
-import moe.rukamori.archivetune.ui.screens.search.OnlineSearchResultRoutePrefix
-import moe.rukamori.archivetune.ui.screens.search.OnlineSearchSortMenu
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.utils.rememberEnumPreference
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.OnlineSearchEngine
+import re.muwmix.yuma.constants.OnlineSearchEngineKey
+import re.muwmix.yuma.constants.SearchSource
+import re.muwmix.yuma.constants.SpotifyConnectedKey
+import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.component.TopSearch
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.screens.Screens
+import re.muwmix.yuma.ui.screens.search.OnlineSearchResultRoutePrefix
+import re.muwmix.yuma.ui.screens.search.OnlineSearchSortMenu
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.utils.rememberEnumPreference
+import re.muwmix.yuma.utils.rememberPreference
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.widget
+package re.muwmix.yuma.widget
 
 import android.content.ComponentName
 import android.content.Context
@@ -12,7 +12,7 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.playback.MusicService
 import java.util.concurrent.TimeUnit
 
 internal suspend fun requestPlaybackWidgetUpdate(context: Context) {

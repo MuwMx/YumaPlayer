@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playlistcopy
+package re.muwmix.yuma.playlistcopy
 
-import moe.rukamori.archivetune.spotify.SPOTIFY_LOCAL_FILE_PLACEHOLDER_PREFIX
+import re.muwmix.yuma.spotify.SPOTIFY_LOCAL_FILE_PLACEHOLDER_PREFIX
 import kotlin.math.abs
 
 internal fun assignLegacyLocalFiles(

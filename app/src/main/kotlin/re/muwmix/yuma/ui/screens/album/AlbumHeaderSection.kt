@@ -4,13 +4,13 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.album
+package re.muwmix.yuma.ui.screens.album
 
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
-import moe.rukamori.archivetune.db.entities.AlbumWithSongs
-import moe.rukamori.archivetune.ui.utils.HeaderDownloadState
+import re.muwmix.yuma.db.entities.AlbumWithSongs
+import re.muwmix.yuma.ui.utils.HeaderDownloadState
 
 fun LazyListScope.albumHeaderSection(
     albumWithSongs: AlbumWithSongs,

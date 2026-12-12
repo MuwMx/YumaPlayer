@@ -2,29 +2,29 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui
+package re.muwmix.yuma.ui
 
 import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.Player
-import moe.rukamori.archivetune.data.repository.SettingsRepository
-import moe.rukamori.archivetune.di.DefaultDispatcher
-import moe.rukamori.archivetune.di.IoDispatcher
-import moe.rukamori.archivetune.deeplink.ResolveAlbumBrowseIdUseCase
-import moe.rukamori.archivetune.deeplink.ResolveQueueMediaItemUseCase
-import moe.rukamori.archivetune.deeplink.ResolveWatchPlaylistEndpointUseCase
-import moe.rukamori.archivetune.lyrics.model.LyricsEntry
-import moe.rukamori.archivetune.lyrics.LyricsHelper
-import moe.rukamori.archivetune.lyrics.language.LyricsTranslationUseCase
-import moe.rukamori.archivetune.lyrics.language.LyricsTranslationUseCaseImpl
-import moe.rukamori.archivetune.models.ParsedIntentAction
-import moe.rukamori.archivetune.repository.LyricsRepository
-import moe.rukamori.archivetune.search.AddSearchHistoryUseCase
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.state.PlayerEvent
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.state.QueueUiState
+import re.muwmix.yuma.data.repository.SettingsRepository
+import re.muwmix.yuma.di.DefaultDispatcher
+import re.muwmix.yuma.di.IoDispatcher
+import re.muwmix.yuma.deeplink.ResolveAlbumBrowseIdUseCase
+import re.muwmix.yuma.deeplink.ResolveQueueMediaItemUseCase
+import re.muwmix.yuma.deeplink.ResolveWatchPlaylistEndpointUseCase
+import re.muwmix.yuma.lyrics.model.LyricsEntry
+import re.muwmix.yuma.lyrics.LyricsHelper
+import re.muwmix.yuma.lyrics.language.LyricsTranslationUseCase
+import re.muwmix.yuma.lyrics.language.LyricsTranslationUseCaseImpl
+import re.muwmix.yuma.models.ParsedIntentAction
+import re.muwmix.yuma.repository.LyricsRepository
+import re.muwmix.yuma.search.AddSearchHistoryUseCase
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.state.PlayerEvent
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.state.QueueUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
@@ -47,12 +47,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.*
-import moe.rukamori.archivetune.db.entities.LyricsEntity
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.spotify.SpotifyPageTargets
-import moe.rukamori.archivetune.utils.LikeSourceResolver
-import moe.rukamori.archivetune.utils.isLocalMediaId
+import re.muwmix.yuma.constants.*
+import re.muwmix.yuma.db.entities.LyricsEntity
+import re.muwmix.yuma.R
+import re.muwmix.yuma.spotify.SpotifyPageTargets
+import re.muwmix.yuma.utils.LikeSourceResolver
+import re.muwmix.yuma.utils.isLocalMediaId
 
 
 
@@ -62,7 +62,7 @@ import moe.rukamori.archivetune.utils.isLocalMediaId
 @HiltViewModel
 class PlayerViewModel @Inject constructor(
     application: Application? = null,
-    private val connectionHolder: moe.rukamori.archivetune.playback.host.PlayerConnectionHolder,
+    private val connectionHolder: re.muwmix.yuma.playback.host.PlayerConnectionHolder,
     private val settingsRepository: SettingsRepository,
     private val lyricsHelper: LyricsHelper,
     addSearchHistoryUseCase: AddSearchHistoryUseCase? = null,

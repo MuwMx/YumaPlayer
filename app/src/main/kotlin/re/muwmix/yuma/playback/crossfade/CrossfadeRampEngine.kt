@@ -11,9 +11,9 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback.crossfade
+package re.muwmix.yuma.playback.crossfade
 
-import moe.rukamori.archivetune.playback.PlaybackConstants
+import re.muwmix.yuma.playback.PlaybackConstants
 
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -23,19 +23,19 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.audiodsp.AutomixPlan
-import moe.rukamori.archivetune.audiodsp.CrossfadeConstants
-import moe.rukamori.archivetune.audiodsp.CrossfadeTarget
-import moe.rukamori.archivetune.audiodsp.boundedFoldMs
-import moe.rukamori.archivetune.audiodsp.fadeProgress
-import moe.rukamori.archivetune.constants.TransitionMode
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.engine.ExoDeckController
-import moe.rukamori.archivetune.playback.bumpCrossfadePlanGeneration
-import moe.rukamori.archivetune.playback.audio.currentEffectivePlayerVolume
-import moe.rukamori.archivetune.playback.audio.currentEffectivePlayerVolumeForMediaId
-import moe.rukamori.archivetune.playback.crossfade.requiredCrossfadeStartBufferMs
-import moe.rukamori.archivetune.playback.smart.TrackAnalyzer
+import re.muwmix.yuma.audiodsp.AutomixPlan
+import re.muwmix.yuma.audiodsp.CrossfadeConstants
+import re.muwmix.yuma.audiodsp.CrossfadeTarget
+import re.muwmix.yuma.audiodsp.boundedFoldMs
+import re.muwmix.yuma.audiodsp.fadeProgress
+import re.muwmix.yuma.constants.TransitionMode
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.engine.ExoDeckController
+import re.muwmix.yuma.playback.bumpCrossfadePlanGeneration
+import re.muwmix.yuma.playback.audio.currentEffectivePlayerVolume
+import re.muwmix.yuma.playback.audio.currentEffectivePlayerVolumeForMediaId
+import re.muwmix.yuma.playback.crossfade.requiredCrossfadeStartBufferMs
+import re.muwmix.yuma.playback.smart.TrackAnalyzer
 import timber.log.Timber
 import kotlin.time.Duration.Companion.milliseconds
 

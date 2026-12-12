@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.spotify.matching
+package re.muwmix.yuma.spotify.matching
 
 import kotlin.math.abs
 import kotlin.math.max

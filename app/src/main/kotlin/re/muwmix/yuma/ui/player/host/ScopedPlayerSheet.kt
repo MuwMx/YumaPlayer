@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.host
+package re.muwmix.yuma.ui.player.host
 
 import android.widget.Toast
 import androidx.compose.runtime.Composable
@@ -18,16 +18,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.playback.audio.AudioSignalPathState
-import moe.rukamori.archivetune.spotify.SpotifyPageTargets
-import moe.rukamori.archivetune.ui.PlayerViewModel
-import moe.rukamori.archivetune.ui.component.lyrics.LocalParsedLyrics
-import moe.rukamori.archivetune.ui.player.player_0.UnifiedPlayerSheetV2
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.player.player_0.sheets.PlayerArtistChoiceSheet
+import re.muwmix.yuma.R
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.playback.audio.AudioSignalPathState
+import re.muwmix.yuma.spotify.SpotifyPageTargets
+import re.muwmix.yuma.ui.PlayerViewModel
+import re.muwmix.yuma.ui.component.lyrics.LocalParsedLyrics
+import re.muwmix.yuma.ui.player.player_0.UnifiedPlayerSheetV2
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.player.player_0.sheets.PlayerArtistChoiceSheet
 
 @Composable
 internal fun ScopedPlayerSheet(

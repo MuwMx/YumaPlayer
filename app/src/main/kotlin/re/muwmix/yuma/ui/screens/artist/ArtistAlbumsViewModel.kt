@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.artist
+package re.muwmix.yuma.ui.screens.artist
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -12,7 +12,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
-import moe.rukamori.archivetune.db.MusicDatabase
+import re.muwmix.yuma.db.MusicDatabase
 import javax.inject.Inject
 
 @HiltViewModel

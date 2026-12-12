@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.proxy
+package re.muwmix.yuma.innertube.proxy
 
 data class ProxyConfig(
     val host: String,

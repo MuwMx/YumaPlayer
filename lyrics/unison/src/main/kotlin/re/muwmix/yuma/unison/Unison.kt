@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.unison
+package re.muwmix.yuma.unison
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -20,9 +20,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.unison.models.UnisonEntry
-import moe.rukamori.archivetune.unison.models.UnisonResponse
-import moe.rukamori.archivetune.unison.models.UnisonSearchResponse
+import re.muwmix.yuma.unison.models.UnisonEntry
+import re.muwmix.yuma.unison.models.UnisonResponse
+import re.muwmix.yuma.unison.models.UnisonSearchResponse
 
 object Unison {
     private const val API_BASE_URL = "https://unison.boidu.dev/"

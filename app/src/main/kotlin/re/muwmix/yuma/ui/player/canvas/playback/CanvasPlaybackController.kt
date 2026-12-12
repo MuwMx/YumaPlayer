@@ -6,7 +6,7 @@
 
 @file:Suppress("UnstableApi")
 
-package moe.rukamori.archivetune.ui.player.canvas.playback
+package re.muwmix.yuma.ui.player.canvas.playback
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue

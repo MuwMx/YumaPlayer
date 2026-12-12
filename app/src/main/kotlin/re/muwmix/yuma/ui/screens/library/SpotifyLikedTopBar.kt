@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.library
+package re.muwmix.yuma.ui.screens.library
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -28,9 +28,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,7 +80,7 @@ fun SpotifyLikedTopBar(
                             .focusRequester(focusRequester),
                 )
             } else {
-                moe.rukamori.archivetune.ui.component.YumaTopBarTitle(
+                re.muwmix.yuma.ui.component.YumaTopBarTitle(
                     visible = showTopBarTitle,
                     text = stringResource(R.string.spotify_liked_songs),
                 )
@@ -98,7 +98,7 @@ fun SpotifyLikedTopBar(
                     )
                 }
             } else {
-                moe.rukamori.archivetune.ui.component.YumaBackButton(
+                re.muwmix.yuma.ui.component.YumaBackButton(
                     onClick = onNavigationClick,
                     onLongClick = onNavigationLongClick,
                     modifier = Modifier.padding(start = SettingsDimensions.SpaceS),

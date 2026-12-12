@@ -1,9 +1,9 @@
-package moe.rukamori.archivetune.utils.resolver
+package re.muwmix.yuma.utils.resolver
 
 import io.mockk.every
 import io.mockk.mockk
-import moe.rukamori.archivetune.constants.AudioQuality
-import moe.rukamori.archivetune.innertube.models.response.PlayerResponse
+import re.muwmix.yuma.constants.AudioQuality
+import re.muwmix.yuma.innertube.models.response.PlayerResponse
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

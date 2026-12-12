@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.models
+package re.muwmix.yuma.innertube.models
 
 data class MediaInfo(
     val videoId: String,

@@ -4,13 +4,13 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.models.response
+package re.muwmix.yuma.innertube.models.response
 
 import kotlinx.serialization.Serializable
-import moe.rukamori.archivetune.innertube.models.AccountInfo
-import moe.rukamori.archivetune.innertube.models.Runs
-import moe.rukamori.archivetune.innertube.models.Thumbnails
-import moe.rukamori.archivetune.innertube.models.withHighResAvatar
+import re.muwmix.yuma.innertube.models.AccountInfo
+import re.muwmix.yuma.innertube.models.Runs
+import re.muwmix.yuma.innertube.models.Thumbnails
+import re.muwmix.yuma.innertube.models.withHighResAvatar
 
 @Serializable
 data class AccountMenuResponse(

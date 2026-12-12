@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.menu
+package re.muwmix.yuma.ui.menu
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Spacer
@@ -27,26 +27,26 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.media3.exoplayer.offline.Download
 import kotlinx.coroutines.CoroutineScope
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.main.LocalDownloadUtil
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.main.LocalSyncUtils
-import moe.rukamori.archivetune.constants.SpeedDialSongIdsKey
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.utils.completed
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.ui.menu.youtube.playlist.YouTubePlaylistAddToPlaylistDialog
-import moe.rukamori.archivetune.ui.menu.youtube.playlist.YouTubePlaylistErrorDialog
-import moe.rukamori.archivetune.ui.menu.youtube.playlist.YouTubePlaylistMenuContent
-import moe.rukamori.archivetune.ui.menu.youtube.playlist.YouTubePlaylistMenuHeader
-import moe.rukamori.archivetune.ui.menu.youtube.playlist.YouTubePlaylistRemoveDownloadDialog
-import moe.rukamori.archivetune.utils.SpeedDialPin
-import moe.rukamori.archivetune.utils.SpeedDialPinType
-import moe.rukamori.archivetune.utils.parseSpeedDialPins
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.main.LocalDownloadUtil
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.main.LocalSyncUtils
+import re.muwmix.yuma.constants.SpeedDialSongIdsKey
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.utils.completed
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.ui.menu.youtube.playlist.YouTubePlaylistAddToPlaylistDialog
+import re.muwmix.yuma.ui.menu.youtube.playlist.YouTubePlaylistErrorDialog
+import re.muwmix.yuma.ui.menu.youtube.playlist.YouTubePlaylistMenuContent
+import re.muwmix.yuma.ui.menu.youtube.playlist.YouTubePlaylistMenuHeader
+import re.muwmix.yuma.ui.menu.youtube.playlist.YouTubePlaylistRemoveDownloadDialog
+import re.muwmix.yuma.utils.SpeedDialPin
+import re.muwmix.yuma.utils.SpeedDialPinType
+import re.muwmix.yuma.utils.parseSpeedDialPins
+import re.muwmix.yuma.utils.rememberPreference
 
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("MutableCollectionMutableState")

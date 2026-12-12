@@ -1,14 +1,14 @@
-package moe.rukamori.archivetune.playback
+package re.muwmix.yuma.playback
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import moe.rukamori.archivetune.constants.FlacQuality
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.playback.resolvers.LosslessStreamResolver
-import moe.rukamori.archivetune.playback.resolvers.StreamUrl
+import re.muwmix.yuma.constants.FlacQuality
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.playback.resolvers.LosslessStreamResolver
+import re.muwmix.yuma.playback.resolvers.StreamUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

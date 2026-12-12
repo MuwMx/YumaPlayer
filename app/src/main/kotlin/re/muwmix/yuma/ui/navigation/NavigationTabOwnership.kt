@@ -2,9 +2,9 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.navigation
+package re.muwmix.yuma.ui.navigation
 
-import moe.rukamori.archivetune.ui.screens.Screens
+import re.muwmix.yuma.ui.screens.Screens
 
 internal fun findTabForRoute(route: String?): Screens? {
     if (route == null) return null

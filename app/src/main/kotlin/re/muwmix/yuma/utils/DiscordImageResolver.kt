@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import android.content.Context
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.ui.utils.getMusicVideoYTThumbnail
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.ui.utils.getMusicVideoYTThumbnail
 import timber.log.Timber
 
 data class ResolvedDiscordImages(

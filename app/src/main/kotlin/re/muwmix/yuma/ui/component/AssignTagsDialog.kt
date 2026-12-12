@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
@@ -57,11 +57,11 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.core.graphics.toColorInt
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.playlisttags.PlaylistTagPlaylistUiModel
-import moe.rukamori.archivetune.playlisttags.PlaylistTagUiModel
-import moe.rukamori.archivetune.playlisttags.PlaylistTagsScreenState
-import moe.rukamori.archivetune.playlisttags.PlaylistTagsViewModel
+import re.muwmix.yuma.R
+import re.muwmix.yuma.playlisttags.PlaylistTagPlaylistUiModel
+import re.muwmix.yuma.playlisttags.PlaylistTagUiModel
+import re.muwmix.yuma.playlisttags.PlaylistTagsScreenState
+import re.muwmix.yuma.playlisttags.PlaylistTagsViewModel
 
 @Composable
 fun AssignTagsDialog(

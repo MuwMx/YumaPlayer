@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune
+package re.muwmix.yuma
 
-import moe.rukamori.archivetune.constants.UpdateChannel
+import re.muwmix.yuma.constants.UpdateChannel
 
 internal val defaultUpdateChannel: UpdateChannel
     get() = UpdateChannel.STABLE

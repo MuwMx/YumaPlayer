@@ -5,9 +5,9 @@
  * GPL-3.0 License | Contributors: see git history
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
  */
-package moe.rukamori.archivetune.obfuscator
+package re.muwmix.yuma.obfuscator
 
-import moe.rukamori.archivetune.cipher.CipherEngine
+import re.muwmix.yuma.cipher.CipherEngine
 
 class MoriRhinoCipherAdapter(
     private val resolver: MoriCipherResolver = MoriCipherRuntime,

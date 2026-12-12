@@ -9,7 +9,7 @@
     ExperimentalMaterial3ExpressiveApi::class,
 )
 
-package moe.rukamori.archivetune.ui.screens.news
+package re.muwmix.yuma.ui.screens.news
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -47,8 +47,8 @@ import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.models.NewsItem
+import re.muwmix.yuma.R
+import re.muwmix.yuma.models.NewsItem
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId

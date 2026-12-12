@@ -4,13 +4,13 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import androidx.media3.common.PlaybackException
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.http.HttpStatusCode
-import moe.rukamori.archivetune.innertube.PlaybackAuthState
-import moe.rukamori.archivetune.innertube.models.response.PlayerResponse
+import re.muwmix.yuma.innertube.PlaybackAuthState
+import re.muwmix.yuma.innertube.models.response.PlayerResponse
 import timber.log.Timber
 import java.util.Locale
 

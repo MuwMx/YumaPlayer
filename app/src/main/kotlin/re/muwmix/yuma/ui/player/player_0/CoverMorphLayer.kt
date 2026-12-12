@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
@@ -56,7 +56,7 @@ import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
 import kotlin.math.min
 import kotlin.math.roundToInt
-import moe.rukamori.archivetune.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.state.PlayerUiState
 
 internal val LocalCoverMorphState = staticCompositionLocalOf<CoverMorphState?> { null }
 

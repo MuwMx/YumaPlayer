@@ -1,6 +1,6 @@
 // YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
 
-package moe.rukamori.archivetune.ui.screens.recap
+package re.muwmix.yuma.ui.screens.recap
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -53,11 +53,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlin.math.hypot
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.theme.scrollCurveItem
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.utils.LocalAppContentObscured
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.theme.scrollCurveItem
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.utils.LocalAppContentObscured
 
 @Composable
 internal fun RecapHomeEntryCard(
@@ -190,12 +190,12 @@ internal fun RecapHomeEntryCard(
                             model = imageModel,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            error = painterResource(moe.rukamori.archivetune.designsystem.R.drawable.yuma_chill),
+                            error = painterResource(re.muwmix.yuma.designsystem.R.drawable.yuma_chill),
                             modifier = Modifier.fillMaxSize(),
                         )
                     } else {
                         Image(
-                            painter = painterResource(moe.rukamori.archivetune.designsystem.R.drawable.yuma_chill),
+                            painter = painterResource(re.muwmix.yuma.designsystem.R.drawable.yuma_chill),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),

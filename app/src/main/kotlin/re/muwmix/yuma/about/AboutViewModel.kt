@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.about
+package re.muwmix.yuma.about
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -16,10 +16,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.about.FetchAboutContributorsUseCase
-import moe.rukamori.archivetune.about.FetchAboutDependencyLicensesUseCase
-import moe.rukamori.archivetune.about.FetchAboutTranslationContributorsUseCase
+import re.muwmix.yuma.R
+import re.muwmix.yuma.about.FetchAboutContributorsUseCase
+import re.muwmix.yuma.about.FetchAboutDependencyLicensesUseCase
+import re.muwmix.yuma.about.FetchAboutTranslationContributorsUseCase
 import javax.inject.Inject
 
 @HiltViewModel

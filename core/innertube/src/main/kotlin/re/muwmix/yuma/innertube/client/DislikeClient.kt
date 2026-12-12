@@ -4,14 +4,14 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.client
+package re.muwmix.yuma.innertube.client
 
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
-import moe.rukamori.archivetune.innertube.models.ReturnYouTubeDislikeResponse
-import moe.rukamori.archivetune.innertube.network.InnerTubeHttp
+import re.muwmix.yuma.innertube.models.ReturnYouTubeDislikeResponse
+import re.muwmix.yuma.innertube.network.InnerTubeHttp
 
 internal object DislikeClient {
     private const val VOTES_URL = "https://returnyoutubedislikeapi.com/Votes"

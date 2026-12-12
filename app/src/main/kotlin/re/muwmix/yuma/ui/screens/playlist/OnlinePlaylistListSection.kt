@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.playlist
+package re.muwmix.yuma.ui.screens.playlist
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -45,26 +45,26 @@ import androidx.compose.ui.util.fastAny
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.valentinilk.shimmer.shimmer
 import kotlinx.coroutines.flow.map
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AppBarHeight
-import moe.rukamori.archivetune.constants.SwipeToSongKey
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.ui.component.DraggableScrollbar
-import moe.rukamori.archivetune.ui.component.SwipeToSongBox
-import moe.rukamori.archivetune.ui.component.YumaEmptyState
-import moe.rukamori.archivetune.ui.component.YumaTrackRow
-import moe.rukamori.archivetune.utils.joinByBullet
-import moe.rukamori.archivetune.utils.rememberPreference
-import moe.rukamori.archivetune.ui.component.YumaMood
-import moe.rukamori.archivetune.ui.component.shimmer.ButtonPlaceholder
-import moe.rukamori.archivetune.ui.component.shimmer.ListItemPlaceHolder
-import moe.rukamori.archivetune.ui.component.shimmer.ShimmerHost
-import moe.rukamori.archivetune.ui.component.shimmer.TextPlaceholder
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.utils.HeaderDownloadState
-import moe.rukamori.archivetune.ui.utils.formatCompactCount
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AppBarHeight
+import re.muwmix.yuma.constants.SwipeToSongKey
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.ui.component.DraggableScrollbar
+import re.muwmix.yuma.ui.component.SwipeToSongBox
+import re.muwmix.yuma.ui.component.YumaEmptyState
+import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.utils.joinByBullet
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.ui.component.YumaMood
+import re.muwmix.yuma.ui.component.shimmer.ButtonPlaceholder
+import re.muwmix.yuma.ui.component.shimmer.ListItemPlaceHolder
+import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
+import re.muwmix.yuma.ui.component.shimmer.TextPlaceholder
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.utils.HeaderDownloadState
+import re.muwmix.yuma.ui.utils.formatCompactCount
 
 fun filterPlaylistSongs(
     songs: List<SongItem>,

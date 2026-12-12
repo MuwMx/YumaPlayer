@@ -3,7 +3,7 @@
  * GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.home.effects
+package re.muwmix.yuma.home.effects
 
 import android.graphics.RuntimeShader
 import android.os.Build

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
 import androidx.media3.common.MediaItem
 import kotlinx.coroutines.CancellationException
@@ -12,12 +12,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.queues.Queue
-import moe.rukamori.archivetune.playback.queues.SpotifyQueue
-import moe.rukamori.archivetune.spotify.models.SpotifyPaging
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistTrack
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.playback.queues.SpotifyQueue
+import re.muwmix.yuma.spotify.models.SpotifyPaging
+import re.muwmix.yuma.spotify.models.SpotifyPlaylistTrack
+import re.muwmix.yuma.spotify.models.SpotifyTrack
 import timber.log.Timber
 
 open class SpotifyPlaylistQueue(

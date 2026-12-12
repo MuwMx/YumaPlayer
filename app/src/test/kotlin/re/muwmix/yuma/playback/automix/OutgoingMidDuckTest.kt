@@ -7,7 +7,7 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback.automix
+package re.muwmix.yuma.playback.automix
 
 import kotlin.math.PI
 import kotlin.math.abs
@@ -16,10 +16,10 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import moe.rukamori.archivetune.audiodsp.MID_DUCK_MAX_DB
-import moe.rukamori.archivetune.audiodsp.RISE
-import moe.rukamori.archivetune.audiodsp.outgoingMidDuckDb
-import moe.rukamori.archivetune.audiodsp.outgoingMidDuckGain
+import re.muwmix.yuma.audiodsp.MID_DUCK_MAX_DB
+import re.muwmix.yuma.audiodsp.RISE
+import re.muwmix.yuma.audiodsp.outgoingMidDuckDb
+import re.muwmix.yuma.audiodsp.outgoingMidDuckGain
 
 class OutgoingMidDuckTest {
 

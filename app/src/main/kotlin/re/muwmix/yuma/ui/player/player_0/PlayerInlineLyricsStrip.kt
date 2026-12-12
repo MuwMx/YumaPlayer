@@ -3,7 +3,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
@@ -43,20 +43,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.math.roundToLong
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.lyrics.model.LyricsEntry
-import moe.rukamori.archivetune.ui.ParsedLyricsState
-import moe.rukamori.archivetune.ui.component.lyrics.LocalParsedLyrics
-import moe.rukamori.archivetune.ui.component.lyrics.MAX_SYLLABLES_PER_LINE
-import moe.rukamori.archivetune.ui.component.lyrics.YumaKaraokeSingleLine
-import moe.rukamori.archivetune.ui.component.lyrics.YumaLyricsAlignment
-import moe.rukamori.archivetune.ui.component.lyrics.YumaLyricsLine
-import moe.rukamori.archivetune.ui.component.lyrics.YumaLyricsStyle
-import moe.rukamori.archivetune.ui.component.lyrics.YumaLyricsTokens
-import moe.rukamori.archivetune.ui.component.lyrics.YumaLyricsWord
-import moe.rukamori.archivetune.ui.component.lyrics.insertInstrumentalBreaks
-import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
-import moe.rukamori.archivetune.ui.theme.yumaClickable
+import re.muwmix.yuma.R
+import re.muwmix.yuma.lyrics.model.LyricsEntry
+import re.muwmix.yuma.ui.ParsedLyricsState
+import re.muwmix.yuma.ui.component.lyrics.LocalParsedLyrics
+import re.muwmix.yuma.ui.component.lyrics.MAX_SYLLABLES_PER_LINE
+import re.muwmix.yuma.ui.component.lyrics.YumaKaraokeSingleLine
+import re.muwmix.yuma.ui.component.lyrics.YumaLyricsAlignment
+import re.muwmix.yuma.ui.component.lyrics.YumaLyricsLine
+import re.muwmix.yuma.ui.component.lyrics.YumaLyricsStyle
+import re.muwmix.yuma.ui.component.lyrics.YumaLyricsTokens
+import re.muwmix.yuma.ui.component.lyrics.YumaLyricsWord
+import re.muwmix.yuma.ui.component.lyrics.insertInstrumentalBreaks
+import re.muwmix.yuma.ui.theme.LocalArchiveTuneFontFamily
+import re.muwmix.yuma.ui.theme.yumaClickable
 
 private val InlineLyricsSlotHeight = 30.dp
 

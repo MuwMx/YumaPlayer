@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.unison.models
+package re.muwmix.yuma.unison.models
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

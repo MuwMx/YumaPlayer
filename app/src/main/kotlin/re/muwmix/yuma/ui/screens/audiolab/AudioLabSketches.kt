@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.audiolab
+package re.muwmix.yuma.ui.screens.audiolab
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -31,18 +31,18 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.audiodsp.AudioLabEqSettings
-import moe.rukamori.archivetune.audiodsp.AudioTap
-import moe.rukamori.archivetune.audiodsp.StageSettings
-import moe.rukamori.archivetune.audiodsp.lowMidHighAverages
-import moe.rukamori.archivetune.ui.screens.audiolab.stage.DefaultCameraPitch
-import moe.rukamori.archivetune.ui.screens.audiolab.stage.DefaultCameraYaw
-import moe.rukamori.archivetune.ui.screens.audiolab.stage.StageView
-import moe.rukamori.archivetune.ui.screens.audiolab.stage.drawStageRoom
-import moe.rukamori.archivetune.ui.screens.audiolab.stage.rememberStageCanvasPalette
-import moe.rukamori.archivetune.ui.settings.SettingsAnimations
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.audiodsp.AudioLabEqSettings
+import re.muwmix.yuma.audiodsp.AudioTap
+import re.muwmix.yuma.audiodsp.StageSettings
+import re.muwmix.yuma.audiodsp.lowMidHighAverages
+import re.muwmix.yuma.ui.screens.audiolab.stage.DefaultCameraPitch
+import re.muwmix.yuma.ui.screens.audiolab.stage.DefaultCameraYaw
+import re.muwmix.yuma.ui.screens.audiolab.stage.StageView
+import re.muwmix.yuma.ui.screens.audiolab.stage.drawStageRoom
+import re.muwmix.yuma.ui.screens.audiolab.stage.rememberStageCanvasPalette
+import re.muwmix.yuma.ui.settings.SettingsAnimations
+import re.muwmix.yuma.ui.theme.LocalYumaColors
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt

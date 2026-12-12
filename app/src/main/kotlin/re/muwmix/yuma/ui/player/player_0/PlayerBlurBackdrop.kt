@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import android.graphics.Shader
 import androidx.compose.foundation.Image
@@ -18,11 +18,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import moe.rukamori.archivetune.ui.component.glass.GlassPillBackground
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.component.glass.LocalGlassConfig
-import moe.rukamori.archivetune.ui.component.glass.glassRoot
-import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
+import re.muwmix.yuma.ui.component.glass.GlassPillBackground
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.LocalGlassConfig
+import re.muwmix.yuma.ui.component.glass.glassRoot
+import re.muwmix.yuma.ui.component.glass.rememberGlassState
 
 @Composable
 internal fun PlayerBlurBackdrop(

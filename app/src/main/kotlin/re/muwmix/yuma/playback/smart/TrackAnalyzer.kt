@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.playback.smart
+package re.muwmix.yuma.playback.smart
 
 import android.content.Context
 import android.media.MediaDataSource
@@ -29,11 +29,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.App
-import moe.rukamori.archivetune.audiodsp.AnalysisStore
-import moe.rukamori.archivetune.audiodsp.TrackAnalysisResult
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.TrackAnalysisEntity
+import re.muwmix.yuma.App
+import re.muwmix.yuma.audiodsp.AnalysisStore
+import re.muwmix.yuma.audiodsp.TrackAnalysisResult
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.TrackAnalysisEntity
 import org.json.JSONObject
 import timber.log.Timber
 

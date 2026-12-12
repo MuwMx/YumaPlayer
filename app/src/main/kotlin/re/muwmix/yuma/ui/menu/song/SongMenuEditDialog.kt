@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.song
+package re.muwmix.yuma.ui.menu.song
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -20,10 +20,10 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.ui.component.TextFieldDialog
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.ui.component.TextFieldDialog
 
 internal val TextFieldValueSaver: Saver<TextFieldValue, *> =
     Saver(

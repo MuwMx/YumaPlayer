@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.auth
+package re.muwmix.yuma.auth
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
@@ -13,25 +13,25 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.AccountChannelHandleKey
-import moe.rukamori.archivetune.constants.AccountEmailKey
-import moe.rukamori.archivetune.constants.AccountNameKey
-import moe.rukamori.archivetune.constants.DataSyncIdKey
-import moe.rukamori.archivetune.constants.InnerTubeCookieKey
-import moe.rukamori.archivetune.constants.SavedAccountsKey
-import moe.rukamori.archivetune.constants.SelectedYtmPlaylistsKey
-import moe.rukamori.archivetune.constants.VisitorDataKey
-import moe.rukamori.archivetune.constants.YtmSyncKey
-import moe.rukamori.archivetune.innertube.PlaybackAuthState
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.AccountInfo
-import moe.rukamori.archivetune.innertube.utils.hasYouTubeLoginCookie
-import moe.rukamori.archivetune.utils.SavedAccount
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.decodeSavedAccounts
-import moe.rukamori.archivetune.utils.encodeSavedAccounts
-import moe.rukamori.archivetune.utils.putLegacyPoToken
-import moe.rukamori.archivetune.utils.toPlaybackAuthState
+import re.muwmix.yuma.constants.AccountChannelHandleKey
+import re.muwmix.yuma.constants.AccountEmailKey
+import re.muwmix.yuma.constants.AccountNameKey
+import re.muwmix.yuma.constants.DataSyncIdKey
+import re.muwmix.yuma.constants.InnerTubeCookieKey
+import re.muwmix.yuma.constants.SavedAccountsKey
+import re.muwmix.yuma.constants.SelectedYtmPlaylistsKey
+import re.muwmix.yuma.constants.VisitorDataKey
+import re.muwmix.yuma.constants.YtmSyncKey
+import re.muwmix.yuma.innertube.PlaybackAuthState
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.AccountInfo
+import re.muwmix.yuma.innertube.utils.hasYouTubeLoginCookie
+import re.muwmix.yuma.utils.SavedAccount
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.decodeSavedAccounts
+import re.muwmix.yuma.utils.encodeSavedAccounts
+import re.muwmix.yuma.utils.putLegacyPoToken
+import re.muwmix.yuma.utils.toPlaybackAuthState
 import javax.inject.Inject
 import javax.inject.Singleton
 

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.news
+package re.muwmix.yuma.ui.screens.news
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -14,8 +14,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.models.NewsItem
-import moe.rukamori.archivetune.repository.NewsRepository
+import re.muwmix.yuma.models.NewsItem
+import re.muwmix.yuma.repository.NewsRepository
 import javax.inject.Inject
 
 sealed interface ViewNewsUiState {

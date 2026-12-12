@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.artist
+package re.muwmix.yuma.artist
 
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ai
+package re.muwmix.yuma.ai
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
@@ -23,20 +23,20 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ai.AiModelOption
-import moe.rukamori.archivetune.ai.AiServiceConfig
-import moe.rukamori.archivetune.ai.AiTextService
-import moe.rukamori.archivetune.constants.AiApiKeyKey
-import moe.rukamori.archivetune.constants.AiApiValidationStatus
-import moe.rukamori.archivetune.constants.AiApiValidationStatusKey
-import moe.rukamori.archivetune.constants.AiCustomEndpointKey
-import moe.rukamori.archivetune.constants.AiCustomModelKey
-import moe.rukamori.archivetune.constants.AiProvider
-import moe.rukamori.archivetune.constants.AiProviderKey
-import moe.rukamori.archivetune.constants.AiSelectedModelKey
-import moe.rukamori.archivetune.extensions.toEnum
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ai.AiModelOption
+import re.muwmix.yuma.ai.AiServiceConfig
+import re.muwmix.yuma.ai.AiTextService
+import re.muwmix.yuma.constants.AiApiKeyKey
+import re.muwmix.yuma.constants.AiApiValidationStatus
+import re.muwmix.yuma.constants.AiApiValidationStatusKey
+import re.muwmix.yuma.constants.AiCustomEndpointKey
+import re.muwmix.yuma.constants.AiCustomModelKey
+import re.muwmix.yuma.constants.AiProvider
+import re.muwmix.yuma.constants.AiProviderKey
+import re.muwmix.yuma.constants.AiSelectedModelKey
+import re.muwmix.yuma.extensions.toEnum
+import re.muwmix.yuma.utils.dataStore
 import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 

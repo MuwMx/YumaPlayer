@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.stats
+package re.muwmix.yuma.ui.screens.stats
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -44,26 +44,26 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.component.glass.glassRoot
-import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.DisableBlurKey
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.ui.component.HideOnScrollFAB
-import moe.rukamori.archivetune.ui.component.IconButton as AppIconButton
-import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
-import moe.rukamori.archivetune.ui.component.asScrollContract
-import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.utils.rememberPreference
-import moe.rukamori.archivetune.ui.screens.stats.StatsViewModel
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.glassRoot
+import re.muwmix.yuma.ui.component.glass.rememberGlassState
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.DisableBlurKey
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.ui.component.HideOnScrollFAB
+import re.muwmix.yuma.ui.component.IconButton as AppIconButton
+import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.YumaCollapsingScaffold
+import re.muwmix.yuma.ui.component.asScrollContract
+import re.muwmix.yuma.ui.component.rememberCollapseProgress
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.ui.screens.stats.StatsViewModel
 import java.time.LocalDateTime
 
 @Composable

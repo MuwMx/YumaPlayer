@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,15 +19,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import kotlinx.coroutines.flow.StateFlow
-import moe.rukamori.archivetune.ui.component.lyrics.LocalYumaLyricsScrollState
-import moe.rukamori.archivetune.ui.component.lyrics.YumaLyricsScrollState
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.player.lyrics_0.LyricsColumn
-import moe.rukamori.archivetune.ui.player.lyrics_0.LyricsHeader
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.player.player_0.scoped.ActiveDragSheet
-import moe.rukamori.archivetune.ui.player.player_0.scoped.SheetVerticalDragGestureHandler
-import moe.rukamori.archivetune.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.component.lyrics.LocalYumaLyricsScrollState
+import re.muwmix.yuma.ui.component.lyrics.YumaLyricsScrollState
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.player.lyrics_0.LyricsColumn
+import re.muwmix.yuma.ui.player.lyrics_0.LyricsHeader
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.player.player_0.scoped.ActiveDragSheet
+import re.muwmix.yuma.ui.player.player_0.scoped.SheetVerticalDragGestureHandler
+import re.muwmix.yuma.ui.state.PlayerUiState
 
 @Composable
 internal fun PlayerLyricsLayer(

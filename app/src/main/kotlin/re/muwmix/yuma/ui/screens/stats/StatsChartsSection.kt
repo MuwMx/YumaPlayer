@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.stats
+package re.muwmix.yuma.ui.screens.stats
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,9 +14,9 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.db.entities.Artist
-import moe.rukamori.archivetune.db.entities.ListeningBySlot
-import moe.rukamori.archivetune.db.entities.ListeningSummary
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.db.entities.ListeningBySlot
+import re.muwmix.yuma.db.entities.ListeningSummary
 import java.time.LocalDateTime
 
 internal fun LazyListScope.statsChartsSection(

@@ -1,6 +1,6 @@
 // YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
 
-package moe.rukamori.archivetune.spotify.net
+package re.muwmix.yuma.spotify.net
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -19,9 +19,9 @@ import io.ktor.http.content.ByteArrayContent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
-import moe.rukamori.archivetune.spotify.auth.SpotifyAndroidIdentity
+import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.SpotifyGraphqlClient
+import re.muwmix.yuma.spotify.auth.SpotifyAndroidIdentity
 import okhttp3.Dispatcher
 import java.util.Locale
 import java.util.concurrent.TimeUnit

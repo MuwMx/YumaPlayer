@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.playback.resolvers
+package re.muwmix.yuma.playback.resolvers
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.playlist
+package re.muwmix.yuma.ui.menu.playlist
 
 import android.content.Context
 import android.content.Intent
@@ -20,14 +20,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.exoplayer.offline.Download
-import moe.rukamori.archivetune.ui.main.LocalDownloadUtil
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
-import moe.rukamori.archivetune.ui.component.NewMenuItem
-import moe.rukamori.archivetune.ui.utils.HeaderDownloadItem
-import moe.rukamori.archivetune.ui.utils.sendAddMissingDownloads
+import re.muwmix.yuma.ui.main.LocalDownloadUtil
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.ui.component.MenuSurfaceSection
+import re.muwmix.yuma.ui.component.NewMenuItem
+import re.muwmix.yuma.ui.utils.HeaderDownloadItem
+import re.muwmix.yuma.ui.utils.sendAddMissingDownloads
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

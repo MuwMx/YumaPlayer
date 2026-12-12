@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
@@ -17,9 +17,9 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.ui.haptics.YumaHaptics
-import moe.rukamori.archivetune.ui.screens.Screens
-import moe.rukamori.archivetune.ui.theme.YumaMotion
+import re.muwmix.yuma.ui.haptics.YumaHaptics
+import re.muwmix.yuma.ui.screens.Screens
+import re.muwmix.yuma.ui.theme.YumaMotion
 
 @Stable
 internal class NavigationTabSelectorState(

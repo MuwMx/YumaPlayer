@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.repository
+package re.muwmix.yuma.repository
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -13,7 +13,7 @@ import io.ktor.client.request.headers
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.models.NewsItem
+import re.muwmix.yuma.models.NewsItem
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton

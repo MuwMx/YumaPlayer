@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0.full
+package re.muwmix.yuma.ui.player.player_0.full
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -25,19 +25,19 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.ui.player.player_0.FullPlayerMotionState
-import moe.rukamori.archivetune.ui.player.player_0.LocalCanvasPlaybackController
-import moe.rukamori.archivetune.ui.player.player_0.LocalCoverMorphState
-import moe.rukamori.archivetune.ui.player.player_0.PlayerCanvasState
-import moe.rukamori.archivetune.ui.player.player_0.PlayerCoverCard
-import moe.rukamori.archivetune.ui.component.LikeBurstState
-import moe.rukamori.archivetune.ui.player.player_0.PlayerCoverGlow
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.player.player_0.playerArtworkFade
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.constants.DisablePlayerCoverAnimationsKey
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.ui.player.player_0.FullPlayerMotionState
+import re.muwmix.yuma.ui.player.player_0.LocalCanvasPlaybackController
+import re.muwmix.yuma.ui.player.player_0.LocalCoverMorphState
+import re.muwmix.yuma.ui.player.player_0.PlayerCanvasState
+import re.muwmix.yuma.ui.player.player_0.PlayerCoverCard
+import re.muwmix.yuma.ui.component.LikeBurstState
+import re.muwmix.yuma.ui.player.player_0.PlayerCoverGlow
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.player.player_0.playerArtworkFade
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.constants.DisablePlayerCoverAnimationsKey
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 internal fun FullPlayerCoverSlot(

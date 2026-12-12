@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.about
+package re.muwmix.yuma.about
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes

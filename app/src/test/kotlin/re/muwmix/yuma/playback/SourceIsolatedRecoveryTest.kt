@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback
+package re.muwmix.yuma.playback
 
-import moe.rukamori.archivetune.playback.engine.*
-import moe.rukamori.archivetune.playback.service.resolvePlaybackDataSpec
+import re.muwmix.yuma.playback.engine.*
+import re.muwmix.yuma.playback.service.resolvePlaybackDataSpec
 
 import android.net.Uri
 import androidx.media3.datasource.DataSpec
@@ -24,15 +24,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.playback.engine.PlayerEngineHolder
-import moe.rukamori.archivetune.playback.recovery.NetworkStallReviver
-import moe.rukamori.archivetune.playback.recovery.PlaybackRecoveryEngine
-import moe.rukamori.archivetune.playback.recovery.StreamErrorRouter
-import moe.rukamori.archivetune.playback.resolvers.StreamUrl
-import moe.rukamori.archivetune.playback.resolvers.updateActualPlaybackSources
-import moe.rukamori.archivetune.utils.AuthScopedCacheValue
-import moe.rukamori.archivetune.utils.StreamUrlCache
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.playback.engine.PlayerEngineHolder
+import re.muwmix.yuma.playback.recovery.NetworkStallReviver
+import re.muwmix.yuma.playback.recovery.PlaybackRecoveryEngine
+import re.muwmix.yuma.playback.recovery.StreamErrorRouter
+import re.muwmix.yuma.playback.resolvers.StreamUrl
+import re.muwmix.yuma.playback.resolvers.updateActualPlaybackSources
+import re.muwmix.yuma.utils.AuthScopedCacheValue
+import re.muwmix.yuma.utils.StreamUrlCache
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

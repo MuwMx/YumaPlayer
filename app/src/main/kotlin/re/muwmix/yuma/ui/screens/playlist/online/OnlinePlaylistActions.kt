@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.playlist
+package re.muwmix.yuma.ui.screens.playlist
 
 import android.content.Context
 import androidx.compose.material3.SnackbarHostState
@@ -14,29 +14,29 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.constants.LikeSource
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.db.entities.PlaylistEntity
-import moe.rukamori.archivetune.db.entities.PlaylistSongMap
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.extensions.togglePlayPause
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.WatchEndpoint
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.playback.queues.YouTubeQueue
-import moe.rukamori.archivetune.ui.component.MenuState
-import moe.rukamori.archivetune.ui.haptics.YumaHaptics
-import moe.rukamori.archivetune.ui.menu.YouTubePlaylistMenu
-import moe.rukamori.archivetune.ui.menu.YouTubeSongMenu
-import moe.rukamori.archivetune.ui.utils.HeaderDownloadItem
-import moe.rukamori.archivetune.ui.utils.HeaderDownloadState
-import moe.rukamori.archivetune.ui.utils.activeDownloadIds
-import moe.rukamori.archivetune.ui.utils.sendAddMissingDownloads
-import moe.rukamori.archivetune.ui.utils.sendRemoveDownloads
+import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.PlaylistEntity
+import re.muwmix.yuma.db.entities.PlaylistSongMap
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.extensions.togglePlayPause
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.WatchEndpoint
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.playback.queues.YouTubeQueue
+import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.haptics.YumaHaptics
+import re.muwmix.yuma.ui.menu.YouTubePlaylistMenu
+import re.muwmix.yuma.ui.menu.YouTubeSongMenu
+import re.muwmix.yuma.ui.utils.HeaderDownloadItem
+import re.muwmix.yuma.ui.utils.HeaderDownloadState
+import re.muwmix.yuma.ui.utils.activeDownloadIds
+import re.muwmix.yuma.ui.utils.sendAddMissingDownloads
+import re.muwmix.yuma.ui.utils.sendRemoveDownloads
 
 fun SongItem.toPlaylistPlaybackEndpoint(
     playlistId: String,

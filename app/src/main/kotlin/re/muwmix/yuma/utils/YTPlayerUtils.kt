@@ -4,17 +4,17 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import android.net.ConnectivityManager
 import androidx.media3.common.PlaybackException
-import moe.rukamori.archivetune.constants.AudioQuality
-import moe.rukamori.archivetune.constants.PlayerStreamClient
-import moe.rukamori.archivetune.innertube.PlaybackAuthState
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.YouTubeClient
-import moe.rukamori.archivetune.innertube.models.response.PlayerResponse
-import moe.rukamori.archivetune.utils.resolver.PinnedStreamFormat
+import re.muwmix.yuma.constants.AudioQuality
+import re.muwmix.yuma.constants.PlayerStreamClient
+import re.muwmix.yuma.innertube.PlaybackAuthState
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.YouTubeClient
+import re.muwmix.yuma.innertube.models.response.PlayerResponse
+import re.muwmix.yuma.utils.resolver.PinnedStreamFormat
 
 /**
  * Playback facade coordinating URL caching, stream resolution, and error mapping:

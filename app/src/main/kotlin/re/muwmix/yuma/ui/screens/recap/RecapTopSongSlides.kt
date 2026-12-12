@@ -1,6 +1,6 @@
 // Based on Mochy-Music (GPL-3.0) | Modified by MuwMix for Yuma (2026)
 
-package moe.rukamori.archivetune.ui.screens.recap
+package re.muwmix.yuma.ui.screens.recap
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -28,8 +28,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.ui.AspectRatioFrameLayout
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.player.canvas.ui.CanvasArtworkPlayer
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.player.canvas.ui.CanvasArtworkPlayer
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin

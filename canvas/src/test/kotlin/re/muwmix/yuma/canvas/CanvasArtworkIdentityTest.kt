@@ -5,10 +5,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.canvas
+package re.muwmix.yuma.canvas
 
-import moe.rukamori.archivetune.canvas.models.CanvasArtwork
-import moe.rukamori.archivetune.canvas.models.matchesSongIdentity
+import re.muwmix.yuma.canvas.models.CanvasArtwork
+import re.muwmix.yuma.canvas.models.matchesSongIdentity
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

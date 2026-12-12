@@ -4,24 +4,24 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.extensions
+package re.muwmix.yuma.extensions
 
 import android.os.Bundle
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata.MEDIA_TYPE_MUSIC
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_OMV
-import moe.rukamori.archivetune.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_UGC
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.ui.utils.YTThumbQuality
-import moe.rukamori.archivetune.ui.utils.buildYTThumbnailUrl
-import moe.rukamori.archivetune.ui.utils.resize
-import moe.rukamori.archivetune.utils.isLocalMediaId
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_OMV
+import re.muwmix.yuma.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_UGC
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.ui.utils.YTThumbQuality
+import re.muwmix.yuma.ui.utils.buildYTThumbnailUrl
+import re.muwmix.yuma.ui.utils.resize
+import re.muwmix.yuma.utils.isLocalMediaId
 
-const val ExtraIsMusicVideo = "moe.rukamori.archivetune.extra.IS_MUSIC_VIDEO"
+const val ExtraIsMusicVideo = "re.muwmix.yuma.extra.IS_MUSIC_VIDEO"
 private const val NotificationArtworkSizePx = 1080
 
 val MediaItem.metadata: MediaMetadata?

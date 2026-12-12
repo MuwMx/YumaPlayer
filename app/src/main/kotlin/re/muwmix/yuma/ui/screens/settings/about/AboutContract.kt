@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.about.AboutScreenState
+import re.muwmix.yuma.about.AboutScreenState
 
 internal object AboutContract {
     const val SOLANA_ADDRESS = "DT3ckdbNuiQMR1mrCpBXCMrhLB19GckVv3YfxsLLiF8z"

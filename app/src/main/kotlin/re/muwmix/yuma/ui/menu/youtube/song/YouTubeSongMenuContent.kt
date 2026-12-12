@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.youtube.song
+package re.muwmix.yuma.ui.menu.youtube.song
 
 import android.content.Context
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,11 +20,11 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.exoplayer.offline.Download
 import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.ui.component.BottomSheetPageState
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.component.BottomSheetPageState
 
 @Composable
 internal fun YouTubeSongMenuContent(

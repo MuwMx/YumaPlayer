@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -53,9 +53,9 @@ import coil3.request.crossfade
 import coil3.request.error
 import coil3.request.placeholder
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.haptics.LocalYumaHaptics
-import moe.rukamori.archivetune.ui.player.canvas.ui.CanvasArtworkPlayer
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.haptics.LocalYumaHaptics
+import re.muwmix.yuma.ui.player.canvas.ui.CanvasArtworkPlayer
 import kotlin.math.abs
 
 @Composable

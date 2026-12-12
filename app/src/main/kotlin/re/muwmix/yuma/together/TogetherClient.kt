@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.together
+package re.muwmix.yuma.together
 
 import androidx.compose.runtime.Immutable
 import io.ktor.client.HttpClient
@@ -41,11 +41,11 @@ sealed interface TogetherClientEvent {
     ) : TogetherClientEvent
 
     data class JoinDecision(
-        val decision: moe.rukamori.archivetune.together.JoinDecision,
+        val decision: re.muwmix.yuma.together.JoinDecision,
     ) : TogetherClientEvent
 
     data class HostTransferred(
-        val transfer: moe.rukamori.archivetune.together.HostTransferred,
+        val transfer: re.muwmix.yuma.together.HostTransferred,
     ) : TogetherClientEvent
 
     data class ControlRequested(
@@ -67,7 +67,7 @@ sealed interface TogetherClientEvent {
     ) : TogetherClientEvent
 
     data class HeartbeatPong(
-        val pong: moe.rukamori.archivetune.together.HeartbeatPong,
+        val pong: re.muwmix.yuma.together.HeartbeatPong,
         val receivedAtElapsedRealtimeMs: Long,
     ) : TogetherClientEvent
 
@@ -396,13 +396,13 @@ class TogetherClient(
                                 }
                             }
 
-                            is moe.rukamori.archivetune.together.JoinDecision -> {
+                            is re.muwmix.yuma.together.JoinDecision -> {
                                 if (message.sessionId == sessionId && message.participantId == selfParticipantId) {
                                     _events.tryEmit(TogetherClientEvent.JoinDecision(message))
                                 }
                             }
 
-                            is moe.rukamori.archivetune.together.HostTransferred -> {
+                            is re.muwmix.yuma.together.HostTransferred -> {
                                 if (message.sessionId == sessionId) {
                                     _events.tryEmit(TogetherClientEvent.HostTransferred(message))
                                 }

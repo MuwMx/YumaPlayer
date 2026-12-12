@@ -1,10 +1,10 @@
-package moe.rukamori.archivetune.ui.state
+package re.muwmix.yuma.ui.state
 
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
-import moe.rukamori.archivetune.lyrics.model.LyricsEntry
-import moe.rukamori.archivetune.audiodsp.TrackAnalysisResult
+import re.muwmix.yuma.lyrics.model.LyricsEntry
+import re.muwmix.yuma.audiodsp.TrackAnalysisResult
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

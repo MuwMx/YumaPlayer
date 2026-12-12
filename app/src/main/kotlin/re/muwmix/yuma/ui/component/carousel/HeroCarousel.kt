@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component.carousel
+package re.muwmix.yuma.ui.component.carousel
 
 import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
@@ -36,21 +36,21 @@ import androidx.compose.ui.res.stringResource
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import kotlinx.coroutines.delay
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.BlurNavBarKey
-import moe.rukamori.archivetune.constants.BlurRadiusKey
-import moe.rukamori.archivetune.constants.DisableBlurKey
-import moe.rukamori.archivetune.db.entities.Album
-import moe.rukamori.archivetune.db.entities.LocalItem
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.YTItem
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.utils.LocalAppContentObscured
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.BlurNavBarKey
+import re.muwmix.yuma.constants.BlurRadiusKey
+import re.muwmix.yuma.constants.DisableBlurKey
+import re.muwmix.yuma.db.entities.Album
+import re.muwmix.yuma.db.entities.LocalItem
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.YTItem
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.utils.LocalAppContentObscured
+import re.muwmix.yuma.utils.rememberPreference
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable

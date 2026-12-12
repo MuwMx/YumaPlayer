@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.flaccore.qbdlx
+package re.muwmix.yuma.flaccore.qbdlx
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

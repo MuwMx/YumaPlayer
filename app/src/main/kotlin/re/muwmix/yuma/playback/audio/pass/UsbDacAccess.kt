@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.audio.pass
+package re.muwmix.yuma.playback.audio.pass
 
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -18,7 +18,7 @@ import androidx.core.content.ContextCompat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import moe.rukamori.archivetune.playback.audio.UsbDacReader
+import re.muwmix.yuma.playback.audio.UsbDacReader
 import timber.log.Timber
 
 internal class UsbDacAccess(context: Context, private val onChanged: () -> Unit) {

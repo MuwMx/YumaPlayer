@@ -4,19 +4,19 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.api
+package re.muwmix.yuma.spotify.api
 
 import kotlinx.serialization.json.jsonObject
-import moe.rukamori.archivetune.spotify.ArtistTopTracksResponse
-import moe.rukamori.archivetune.spotify.RelatedArtistsResponse
-import moe.rukamori.archivetune.spotify.Spotify.SpotifyException
-import moe.rukamori.archivetune.spotify.auth.SpotifyProto
-import moe.rukamori.archivetune.spotify.models.SpotifyArtist
-import moe.rukamori.archivetune.spotify.models.SpotifyImage
-import moe.rukamori.archivetune.spotify.net.SpotifyGqlExecutor
-import moe.rukamori.archivetune.spotify.net.SpotifySpclientTransport
-import moe.rukamori.archivetune.spotify.obj
-import moe.rukamori.archivetune.spotify.str
+import re.muwmix.yuma.spotify.ArtistTopTracksResponse
+import re.muwmix.yuma.spotify.RelatedArtistsResponse
+import re.muwmix.yuma.spotify.Spotify.SpotifyException
+import re.muwmix.yuma.spotify.auth.SpotifyProto
+import re.muwmix.yuma.spotify.models.SpotifyArtist
+import re.muwmix.yuma.spotify.models.SpotifyImage
+import re.muwmix.yuma.spotify.net.SpotifyGqlExecutor
+import re.muwmix.yuma.spotify.net.SpotifySpclientTransport
+import re.muwmix.yuma.spotify.obj
+import re.muwmix.yuma.spotify.str
 import java.util.Locale
 
 object SpotifyArtistApi {

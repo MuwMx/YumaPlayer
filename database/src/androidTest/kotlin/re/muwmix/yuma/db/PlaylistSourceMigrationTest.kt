@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.db
+package re.muwmix.yuma.db
 
 import android.content.Context
 import androidx.room.testing.MigrationTestHelper

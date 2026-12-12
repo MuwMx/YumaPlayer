@@ -6,9 +6,9 @@
 
 @file:Suppress("DEPRECATION")
 
-package moe.rukamori.archivetune.playback.engine
+package re.muwmix.yuma.playback.engine
 
-import moe.rukamori.archivetune.playback.engine.*
+import re.muwmix.yuma.playback.engine.*
 
 import android.content.Context
 import android.media.AudioFormat
@@ -36,40 +36,40 @@ import androidx.media3.exoplayer.audio.SilenceSkippingAudioProcessor
 import androidx.media3.exoplayer.mediacodec.MediaCodecAdapter
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
-import moe.rukamori.archivetune.audiodsp.AudioDeck
-import moe.rukamori.archivetune.audiodsp.CrossfadeTarget
-import moe.rukamori.archivetune.audiodsp.CustomEqualizerAudioProcessor
-import moe.rukamori.archivetune.audiodsp.DeckController
-import moe.rukamori.archivetune.audiodsp.DjFilterAudioProcessor
-import moe.rukamori.archivetune.audiodsp.DualForwardingPlayer
-import moe.rukamori.archivetune.audiodsp.DualPlayerRoleHolder
-import moe.rukamori.archivetune.audiodsp.EightDAudioProcessor
-import moe.rukamori.archivetune.audiodsp.LoudnessAudioProcessor
-import moe.rukamori.archivetune.audiodsp.ReverbAudioProcessor
-import moe.rukamori.archivetune.audiodsp.SpatialAudioProcessor
-import moe.rukamori.archivetune.audiodsp.StageAudioProcessor
-import moe.rukamori.archivetune.extensions.setOffloadEnabled
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.playback.PlaybackConstants
-import moe.rukamori.archivetune.playback.audio.AudioDecoderPolicy
-import moe.rukamori.archivetune.playback.audio.AudioOutputs
-import moe.rukamori.archivetune.playback.audio.PrecisionSink
-import moe.rukamori.archivetune.playback.audio.StreamInspector
-import moe.rukamori.archivetune.playback.audio.pass.AudioPass
-import moe.rukamori.archivetune.playback.audio.pass.PassRouterSink
-import moe.rukamori.archivetune.playback.audio.pass.PassSink
-import moe.rukamori.archivetune.playback.crossmix.CrossmixClockSink
-import moe.rukamori.archivetune.playback.crossmix.CrossmixTransitionAudioProcessor
-import moe.rukamori.archivetune.playback.engine.flacCacheKey
-import moe.rukamori.archivetune.playback.engine.flacStreamCacheKey
-import moe.rukamori.archivetune.playback.engine.ytStreamCacheKey
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.moriextractor.StreamingExtractionManager
-import moe.rukamori.archivetune.playback.resolvers.StreamUrlCache
-import moe.rukamori.archivetune.utils.StreamUrlCache as YouTubeStreamUrlCache
-import moe.rukamori.archivetune.utils.AuthScopedCacheValue
-import moe.rukamori.archivetune.utils.ProxyAuth
-import moe.rukamori.archivetune.utils.StreamClientUtils
+import re.muwmix.yuma.audiodsp.AudioDeck
+import re.muwmix.yuma.audiodsp.CrossfadeTarget
+import re.muwmix.yuma.audiodsp.CustomEqualizerAudioProcessor
+import re.muwmix.yuma.audiodsp.DeckController
+import re.muwmix.yuma.audiodsp.DjFilterAudioProcessor
+import re.muwmix.yuma.audiodsp.DualForwardingPlayer
+import re.muwmix.yuma.audiodsp.DualPlayerRoleHolder
+import re.muwmix.yuma.audiodsp.EightDAudioProcessor
+import re.muwmix.yuma.audiodsp.LoudnessAudioProcessor
+import re.muwmix.yuma.audiodsp.ReverbAudioProcessor
+import re.muwmix.yuma.audiodsp.SpatialAudioProcessor
+import re.muwmix.yuma.audiodsp.StageAudioProcessor
+import re.muwmix.yuma.extensions.setOffloadEnabled
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.playback.PlaybackConstants
+import re.muwmix.yuma.playback.audio.AudioDecoderPolicy
+import re.muwmix.yuma.playback.audio.AudioOutputs
+import re.muwmix.yuma.playback.audio.PrecisionSink
+import re.muwmix.yuma.playback.audio.StreamInspector
+import re.muwmix.yuma.playback.audio.pass.AudioPass
+import re.muwmix.yuma.playback.audio.pass.PassRouterSink
+import re.muwmix.yuma.playback.audio.pass.PassSink
+import re.muwmix.yuma.playback.crossmix.CrossmixClockSink
+import re.muwmix.yuma.playback.crossmix.CrossmixTransitionAudioProcessor
+import re.muwmix.yuma.playback.engine.flacCacheKey
+import re.muwmix.yuma.playback.engine.flacStreamCacheKey
+import re.muwmix.yuma.playback.engine.ytStreamCacheKey
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.moriextractor.StreamingExtractionManager
+import re.muwmix.yuma.playback.resolvers.StreamUrlCache
+import re.muwmix.yuma.utils.StreamUrlCache as YouTubeStreamUrlCache
+import re.muwmix.yuma.utils.AuthScopedCacheValue
+import re.muwmix.yuma.utils.ProxyAuth
+import re.muwmix.yuma.utils.StreamClientUtils
 import okhttp3.OkHttpClient
 import timber.log.Timber
 import java.net.Proxy
@@ -181,7 +181,7 @@ class PlayerEngineHolder {
 
     val streamingExtractionManager by lazy {
         StreamingExtractionManager(
-            bearerToken = moe.rukamori.archivetune.BuildConfig.EXTRACTOR_BEARER,
+            bearerToken = re.muwmix.yuma.BuildConfig.EXTRACTOR_BEARER,
         )
     }
 

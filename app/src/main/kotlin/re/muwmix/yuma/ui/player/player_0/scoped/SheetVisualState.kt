@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0.scoped
+package re.muwmix.yuma.ui.player.player_0.scoped
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
@@ -15,8 +15,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
-import moe.rukamori.archivetune.ui.player.host.PlayerDockGeometry
-import moe.rukamori.archivetune.ui.state.PlayerSheetState
+import re.muwmix.yuma.ui.player.host.PlayerDockGeometry
+import re.muwmix.yuma.ui.state.PlayerSheetState
 
 internal data class SheetVisualState(
     val currentBottomPadding: Dp,

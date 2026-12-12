@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -20,16 +20,16 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.aicontentfilter.AiContentFilterRefreshResult
-import moe.rukamori.archivetune.aicontentfilter.AiContentFilterSettings
-import moe.rukamori.archivetune.aicontentfilter.AiContentFilterStatus
-import moe.rukamori.archivetune.aicontentfilter.AiMarkedArtistsStore
-import moe.rukamori.archivetune.aicontentfilter.MarkedAiArtist
-import moe.rukamori.archivetune.aicontentfilter.ObserveAiContentFilterUseCase
-import moe.rukamori.archivetune.aicontentfilter.RefreshAiContentFilterUseCase
-import moe.rukamori.archivetune.aicontentfilter.UpdateAiContentFilterSettingsUseCase
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.lyrics.LyricsHelper
+import re.muwmix.yuma.aicontentfilter.AiContentFilterRefreshResult
+import re.muwmix.yuma.aicontentfilter.AiContentFilterSettings
+import re.muwmix.yuma.aicontentfilter.AiContentFilterStatus
+import re.muwmix.yuma.aicontentfilter.AiMarkedArtistsStore
+import re.muwmix.yuma.aicontentfilter.MarkedAiArtist
+import re.muwmix.yuma.aicontentfilter.ObserveAiContentFilterUseCase
+import re.muwmix.yuma.aicontentfilter.RefreshAiContentFilterUseCase
+import re.muwmix.yuma.aicontentfilter.UpdateAiContentFilterSettingsUseCase
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.lyrics.LyricsHelper
 import javax.inject.Inject
 
 @Immutable

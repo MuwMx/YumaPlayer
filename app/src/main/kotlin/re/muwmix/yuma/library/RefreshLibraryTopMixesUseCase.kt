@@ -4,30 +4,30 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.library
+package re.muwmix.yuma.library
 
 import android.content.Context
 import com.google.common.collect.ImmutableList
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
-import moe.rukamori.archivetune.ai.AiServiceConfig
-import moe.rukamori.archivetune.ai.AiTextService
-import moe.rukamori.archivetune.constants.AiApiKeyKey
-import moe.rukamori.archivetune.constants.AiApiValidationStatus
-import moe.rukamori.archivetune.constants.AiApiValidationStatusKey
-import moe.rukamori.archivetune.constants.AiCustomEndpointKey
-import moe.rukamori.archivetune.constants.AiCustomModelKey
-import moe.rukamori.archivetune.constants.AiProvider
-import moe.rukamori.archivetune.constants.AiProviderKey
-import moe.rukamori.archivetune.constants.AiSelectedModelKey
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.extensions.toEnum
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.repository.LibraryTopMixRepository
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.ai.AiServiceConfig
+import re.muwmix.yuma.ai.AiTextService
+import re.muwmix.yuma.constants.AiApiKeyKey
+import re.muwmix.yuma.constants.AiApiValidationStatus
+import re.muwmix.yuma.constants.AiApiValidationStatusKey
+import re.muwmix.yuma.constants.AiCustomEndpointKey
+import re.muwmix.yuma.constants.AiCustomModelKey
+import re.muwmix.yuma.constants.AiProvider
+import re.muwmix.yuma.constants.AiProviderKey
+import re.muwmix.yuma.constants.AiSelectedModelKey
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.extensions.toEnum
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.repository.LibraryTopMixRepository
+import re.muwmix.yuma.utils.dataStore
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
@@ -258,7 +258,7 @@ private fun String.matchesComparableTitle(other: String): Boolean {
         (self == target || (self.length > 3 && target.contains(self)) || (target.length > 3 && self.contains(target)))
 }
 
-private fun List<moe.rukamori.archivetune.innertube.models.Artist>.matchesAnyLocalArtist(song: Song): Boolean {
+private fun List<re.muwmix.yuma.innertube.models.Artist>.matchesAnyLocalArtist(song: Song): Boolean {
     val remoteArtists = map { it.name.normalizedForMixMatch() }.filter { it.isNotBlank() }
     val localArtists = song.artists.map { it.name.normalizedForMixMatch() }.filter { it.isNotBlank() }
     if (remoteArtists.isEmpty() || localArtists.isEmpty()) return false

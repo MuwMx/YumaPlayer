@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component.lyrics
+package re.muwmix.yuma.ui.component.lyrics
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -16,24 +16,24 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import moe.rukamori.archivetune.constants.LyricsClickKey
-import moe.rukamori.archivetune.constants.LyricsLineBlurKey
-import moe.rukamori.archivetune.constants.LyricsLineSpacingKey
-import moe.rukamori.archivetune.constants.LyricsRomanizeChineseKey
-import moe.rukamori.archivetune.constants.LyricsRomanizeHindiKey
-import moe.rukamori.archivetune.constants.LyricsRomanizeJapaneseKey
-import moe.rukamori.archivetune.constants.LyricsRomanizeKoreanKey
-import moe.rukamori.archivetune.constants.LyricsRomanizeOtherLanguagesKey
-import moe.rukamori.archivetune.constants.LyricsScrollKey
-import moe.rukamori.archivetune.constants.LyricsTextSizeKey
-import moe.rukamori.archivetune.constants.PlayerBackgroundStyle
-import moe.rukamori.archivetune.constants.PlayerBackgroundStyleKey
-import moe.rukamori.archivetune.constants.ShowLyricsRomanizationKey
-import moe.rukamori.archivetune.constants.ShowLyricsTranslationKey
-import moe.rukamori.archivetune.lyrics.language.LyricsRomanizationPreferences
-import moe.rukamori.archivetune.ui.theme.rememberArchiveTuneLyricsFontFamily
-import moe.rukamori.archivetune.utils.rememberEnumPreference
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.constants.LyricsClickKey
+import re.muwmix.yuma.constants.LyricsLineBlurKey
+import re.muwmix.yuma.constants.LyricsLineSpacingKey
+import re.muwmix.yuma.constants.LyricsRomanizeChineseKey
+import re.muwmix.yuma.constants.LyricsRomanizeHindiKey
+import re.muwmix.yuma.constants.LyricsRomanizeJapaneseKey
+import re.muwmix.yuma.constants.LyricsRomanizeKoreanKey
+import re.muwmix.yuma.constants.LyricsRomanizeOtherLanguagesKey
+import re.muwmix.yuma.constants.LyricsScrollKey
+import re.muwmix.yuma.constants.LyricsTextSizeKey
+import re.muwmix.yuma.constants.PlayerBackgroundStyle
+import re.muwmix.yuma.constants.PlayerBackgroundStyleKey
+import re.muwmix.yuma.constants.ShowLyricsRomanizationKey
+import re.muwmix.yuma.constants.ShowLyricsTranslationKey
+import re.muwmix.yuma.lyrics.language.LyricsRomanizationPreferences
+import re.muwmix.yuma.ui.theme.rememberArchiveTuneLyricsFontFamily
+import re.muwmix.yuma.utils.rememberEnumPreference
+import re.muwmix.yuma.utils.rememberPreference
 
 @Stable
 internal class LyricsStyleState(

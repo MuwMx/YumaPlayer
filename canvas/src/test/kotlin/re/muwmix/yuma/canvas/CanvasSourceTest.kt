@@ -5,7 +5,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.canvas
+package re.muwmix.yuma.canvas
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

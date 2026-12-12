@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.audiolab.transitions
+package re.muwmix.yuma.ui.screens.audiolab.transitions
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -26,8 +26,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.ui.screens.audiolab.FxPictureCanvas
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.ui.screens.audiolab.FxPictureCanvas
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.exp

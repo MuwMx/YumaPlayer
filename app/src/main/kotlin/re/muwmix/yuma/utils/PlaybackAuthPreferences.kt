@@ -4,26 +4,26 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import android.content.Context
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.flow.first
-import moe.rukamori.archivetune.constants.AccountChannelHandleKey
-import moe.rukamori.archivetune.constants.AccountEmailKey
-import moe.rukamori.archivetune.constants.AccountNameKey
-import moe.rukamori.archivetune.constants.DataSyncIdKey
-import moe.rukamori.archivetune.constants.InnerTubeCookieKey
-import moe.rukamori.archivetune.constants.PoTokenGvsKey
-import moe.rukamori.archivetune.constants.PoTokenKey
-import moe.rukamori.archivetune.constants.PoTokenPlayerKey
-import moe.rukamori.archivetune.constants.PoTokenSourceUrlKey
-import moe.rukamori.archivetune.constants.VisitorDataKey
-import moe.rukamori.archivetune.constants.WebClientPoTokenEnabledKey
-import moe.rukamori.archivetune.innertube.PlaybackAuthState
-import moe.rukamori.archivetune.innertube.YouTube
+import re.muwmix.yuma.constants.AccountChannelHandleKey
+import re.muwmix.yuma.constants.AccountEmailKey
+import re.muwmix.yuma.constants.AccountNameKey
+import re.muwmix.yuma.constants.DataSyncIdKey
+import re.muwmix.yuma.constants.InnerTubeCookieKey
+import re.muwmix.yuma.constants.PoTokenGvsKey
+import re.muwmix.yuma.constants.PoTokenKey
+import re.muwmix.yuma.constants.PoTokenPlayerKey
+import re.muwmix.yuma.constants.PoTokenSourceUrlKey
+import re.muwmix.yuma.constants.VisitorDataKey
+import re.muwmix.yuma.constants.WebClientPoTokenEnabledKey
+import re.muwmix.yuma.innertube.PlaybackAuthState
+import re.muwmix.yuma.innertube.YouTube
 
 fun Preferences.toPlaybackAuthState(): PlaybackAuthState =
     PlaybackAuthState(

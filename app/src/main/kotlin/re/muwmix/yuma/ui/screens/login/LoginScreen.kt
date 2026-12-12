@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.login
+package re.muwmix.yuma.ui.screens.login
 
 import android.annotation.SuppressLint
 import android.net.Uri
@@ -41,15 +41,15 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.auth.LoginEvent
-import moe.rukamori.archivetune.auth.LoginScreenState
-import moe.rukamori.archivetune.auth.LoginViewModel
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.utils.getCleanChromeUserAgent
-import moe.rukamori.archivetune.utils.keepScrollGestures
-import moe.rukamori.archivetune.utils.resetAuthWebViewSession
+import re.muwmix.yuma.R
+import re.muwmix.yuma.auth.LoginEvent
+import re.muwmix.yuma.auth.LoginScreenState
+import re.muwmix.yuma.auth.LoginViewModel
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.utils.getCleanChromeUserAgent
+import re.muwmix.yuma.utils.keepScrollGestures
+import re.muwmix.yuma.utils.resetAuthWebViewSession
 
 const val LOGIN_ROUTE = "login"
 const val LOGIN_URL_ARGUMENT = "url"
@@ -100,7 +100,7 @@ fun LoginScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.login)) },
                 navigationIcon = {
-                    moe.rukamori.archivetune.ui.component.YumaBackButton(
+                    re.muwmix.yuma.ui.component.YumaBackButton(
                         onClick = navController::navigateUp,
                         onLongClick = navController::backToMain,
                         modifier = Modifier.padding(start = 8.dp),

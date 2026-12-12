@@ -4,23 +4,23 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.home.recommendations
+package re.muwmix.yuma.home.recommendations
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.SpeedDialSongIdsKey
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Album
-import moe.rukamori.archivetune.db.entities.Artist
-import moe.rukamori.archivetune.db.entities.LocalItem
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.utils.SpeedDialPinType
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.utils.parseSpeedDialPins
+import re.muwmix.yuma.constants.SpeedDialSongIdsKey
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Album
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.db.entities.LocalItem
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.utils.SpeedDialPinType
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.parseSpeedDialPins
 import javax.inject.Inject
 
 class HomeLocalRecommendationsUseCase

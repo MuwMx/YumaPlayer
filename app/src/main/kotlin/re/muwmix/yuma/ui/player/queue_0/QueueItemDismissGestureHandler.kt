@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.queue_0
+package re.muwmix.yuma.ui.player.queue_0
 
 import android.view.View
 import androidx.compose.animation.core.Animatable

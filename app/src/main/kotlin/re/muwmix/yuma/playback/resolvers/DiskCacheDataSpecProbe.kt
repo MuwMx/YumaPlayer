@@ -2,25 +2,25 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.playback.resolvers
+package re.muwmix.yuma.playback.resolvers
 
-import moe.rukamori.archivetune.playback.engine.*
+import re.muwmix.yuma.playback.engine.*
 
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.cache.ContentMetadata
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.db.entities.FormatEntity
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.engine.flacCacheKey
-import moe.rukamori.archivetune.playback.engine.flacStreamCacheKey
-import moe.rukamori.archivetune.playback.engine.getContinuousCachedLength
-import moe.rukamori.archivetune.playback.engine.legacyDataKey
-import moe.rukamori.archivetune.playback.engine.resolveCachedDataSpec
-import moe.rukamori.archivetune.playback.engine.streamCacheKey
-import moe.rukamori.archivetune.playback.engine.validateLegacyCacheKeyAcrossCaches
-import moe.rukamori.archivetune.playback.engine.ytStreamCacheKey
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.db.entities.FormatEntity
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.engine.flacCacheKey
+import re.muwmix.yuma.playback.engine.flacStreamCacheKey
+import re.muwmix.yuma.playback.engine.getContinuousCachedLength
+import re.muwmix.yuma.playback.engine.legacyDataKey
+import re.muwmix.yuma.playback.engine.resolveCachedDataSpec
+import re.muwmix.yuma.playback.engine.streamCacheKey
+import re.muwmix.yuma.playback.engine.validateLegacyCacheKeyAcrossCaches
+import re.muwmix.yuma.playback.engine.ytStreamCacheKey
 
 internal fun MusicService.getOrResolveContentLength(
     targetKey: String,

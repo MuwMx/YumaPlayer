@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.playlist
+package re.muwmix.yuma.ui.screens.playlist
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -40,18 +40,18 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.PlaylistSongSortType
-import moe.rukamori.archivetune.db.entities.PlaylistSong
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.component.MenuState
-import moe.rukamori.archivetune.ui.component.YumaSortHeader
-import moe.rukamori.archivetune.ui.component.YumaEmptyState
-import moe.rukamori.archivetune.ui.component.YumaMood
-import moe.rukamori.archivetune.ui.component.YumaTrackRow
-import moe.rukamori.archivetune.ui.menu.SongMenu
-import moe.rukamori.archivetune.ui.utils.formatCompactCount
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.PlaylistSongSortType
+import re.muwmix.yuma.db.entities.PlaylistSong
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.YumaSortHeader
+import re.muwmix.yuma.ui.component.YumaEmptyState
+import re.muwmix.yuma.ui.component.YumaMood
+import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.menu.SongMenu
+import re.muwmix.yuma.ui.utils.formatCompactCount
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ReorderableLazyListState
 

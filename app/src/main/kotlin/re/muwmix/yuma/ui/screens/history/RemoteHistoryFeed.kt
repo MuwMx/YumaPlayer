@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.history
+package re.muwmix.yuma.ui.screens.history
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -25,17 +25,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.SwipeToSongKey
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.pages.HistoryPage
-import moe.rukamori.archivetune.ui.component.NavigationTitle
-import moe.rukamori.archivetune.ui.component.SwipeToSongBox
-import moe.rukamori.archivetune.ui.component.YumaTrackRow
-import moe.rukamori.archivetune.ui.screens.history.RemoteHistoryUiState
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.SwipeToSongKey
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.pages.HistoryPage
+import re.muwmix.yuma.ui.component.NavigationTitle
+import re.muwmix.yuma.ui.component.SwipeToSongBox
+import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.screens.history.RemoteHistoryUiState
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 internal fun RemoteHistoryFeed(

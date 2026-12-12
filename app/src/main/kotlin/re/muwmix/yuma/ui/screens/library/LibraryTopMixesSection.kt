@@ -4,12 +4,12 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.library
+package re.muwmix.yuma.ui.screens.library
 
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.ui.Modifier
-import moe.rukamori.archivetune.ui.screens.library.LibraryTopMixUiModel
-import moe.rukamori.archivetune.ui.screens.library.LibraryTopMixesUiState
+import re.muwmix.yuma.ui.screens.library.LibraryTopMixUiModel
+import re.muwmix.yuma.ui.screens.library.LibraryTopMixesUiState
 
 fun LazyListScope.topMixesSection(
     uiState: LibraryTopMixesUiState,

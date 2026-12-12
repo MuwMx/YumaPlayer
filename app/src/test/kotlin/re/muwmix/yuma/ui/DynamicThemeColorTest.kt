@@ -2,10 +2,10 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui
+package re.muwmix.yuma.ui
 
 import androidx.compose.ui.graphics.Color
-import moe.rukamori.archivetune.ui.theme.DefaultThemeColor
+import re.muwmix.yuma.ui.theme.DefaultThemeColor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

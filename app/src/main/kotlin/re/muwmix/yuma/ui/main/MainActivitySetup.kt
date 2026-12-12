@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.main
+package re.muwmix.yuma.ui.main
 
 import android.content.pm.ActivityInfo
 import android.os.Build
@@ -19,19 +19,19 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AppLanguageKey
-import moe.rukamori.archivetune.constants.DisableScreenshotKey
-import moe.rukamori.archivetune.constants.OnboardingCompletedKey
-import moe.rukamori.archivetune.constants.SYSTEM_DEFAULT
-import moe.rukamori.archivetune.constants.ScreenOrientation
-import moe.rukamori.archivetune.constants.ScreenOrientationKey
-import moe.rukamori.archivetune.ui.component.splash.SplashSlots
-import moe.rukamori.archivetune.ui.component.splash.SplashVectorLoader
-import moe.rukamori.archivetune.utils.PreferenceStore
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.utils.setAppLocale
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AppLanguageKey
+import re.muwmix.yuma.constants.DisableScreenshotKey
+import re.muwmix.yuma.constants.OnboardingCompletedKey
+import re.muwmix.yuma.constants.SYSTEM_DEFAULT
+import re.muwmix.yuma.constants.ScreenOrientation
+import re.muwmix.yuma.constants.ScreenOrientationKey
+import re.muwmix.yuma.ui.component.splash.SplashSlots
+import re.muwmix.yuma.ui.component.splash.SplashVectorLoader
+import re.muwmix.yuma.utils.PreferenceStore
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.setAppLocale
 import java.util.Locale
 
 fun setupMainActivity(

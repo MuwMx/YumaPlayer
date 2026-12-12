@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.settings.account
+package re.muwmix.yuma.ui.screens.settings.account
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,23 +32,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.component.glass.glassRoot
-import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.ui.component.YumaBackButton
-import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
-import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
-import moe.rukamori.archivetune.ui.screens.settings.AccountSettingsUiActions
-import moe.rukamori.archivetune.ui.screens.settings.AccountSettingsUiState
-import moe.rukamori.archivetune.ui.screens.settings.components.SettingsScreenBackground
-import moe.rukamori.archivetune.ui.screens.settings.account.header.ProfileHeroHeader
-import moe.rukamori.archivetune.ui.screens.settings.account.sections.AccountGeneralSection
-import moe.rukamori.archivetune.ui.screens.settings.account.sections.AccountIntegrationSection
-import moe.rukamori.archivetune.ui.screens.settings.account.sections.AccountMiscSection
-import moe.rukamori.archivetune.ui.screens.settings.account.sections.VersionStamp
-import moe.rukamori.archivetune.ui.screens.settings.components.playerAwareBottomInset
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.glassRoot
+import re.muwmix.yuma.ui.component.glass.rememberGlassState
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.ui.component.YumaBackButton
+import re.muwmix.yuma.ui.scaffold.HeaderGlassBackdrop
+import re.muwmix.yuma.ui.scaffold.rememberHeaderScrollProgress
+import re.muwmix.yuma.ui.screens.settings.AccountSettingsUiActions
+import re.muwmix.yuma.ui.screens.settings.AccountSettingsUiState
+import re.muwmix.yuma.ui.screens.settings.components.SettingsScreenBackground
+import re.muwmix.yuma.ui.screens.settings.account.header.ProfileHeroHeader
+import re.muwmix.yuma.ui.screens.settings.account.sections.AccountGeneralSection
+import re.muwmix.yuma.ui.screens.settings.account.sections.AccountIntegrationSection
+import re.muwmix.yuma.ui.screens.settings.account.sections.AccountMiscSection
+import re.muwmix.yuma.ui.screens.settings.account.sections.VersionStamp
+import re.muwmix.yuma.ui.screens.settings.components.playerAwareBottomInset
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 @Composable
 internal fun AccountSettingsContent(

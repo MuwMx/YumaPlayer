@@ -1,6 +1,6 @@
 // YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
 
-package moe.rukamori.archivetune.spotify.auth
+package re.muwmix.yuma.spotify.auth
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -12,7 +12,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.content.ByteArrayContent
 import io.ktor.http.isSuccess
-import moe.rukamori.archivetune.spotify.Spotify
+import re.muwmix.yuma.spotify.Spotify
 import java.util.concurrent.TimeUnit
 
 data class SpotifyClientTokenGrant(

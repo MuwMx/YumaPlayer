@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.album
+package re.muwmix.yuma.ui.screens.album
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -37,18 +37,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.valentinilk.shimmer.shimmer
 import kotlinx.coroutines.CoroutineScope
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.innertube.models.AlbumItem
-import moe.rukamori.archivetune.ui.component.NavigationTitle
-import moe.rukamori.archivetune.ui.screens.album.AlbumUiState
-import moe.rukamori.archivetune.ui.component.YouTubeGridItem
-import moe.rukamori.archivetune.ui.component.shimmer.ButtonPlaceholder
-import moe.rukamori.archivetune.ui.component.shimmer.ListItemPlaceHolder
-import moe.rukamori.archivetune.ui.component.shimmer.ShimmerHost
-import moe.rukamori.archivetune.ui.component.shimmer.TextPlaceholder
-import moe.rukamori.archivetune.ui.navigation.containerTransformSource
-import moe.rukamori.archivetune.ui.screens.home.HomeLayoutConfig
-import moe.rukamori.archivetune.ui.theme.yumaClickable
+import re.muwmix.yuma.R
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.ui.component.NavigationTitle
+import re.muwmix.yuma.ui.screens.album.AlbumUiState
+import re.muwmix.yuma.ui.component.YouTubeGridItem
+import re.muwmix.yuma.ui.component.shimmer.ButtonPlaceholder
+import re.muwmix.yuma.ui.component.shimmer.ListItemPlaceHolder
+import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
+import re.muwmix.yuma.ui.component.shimmer.TextPlaceholder
+import re.muwmix.yuma.ui.navigation.containerTransformSource
+import re.muwmix.yuma.ui.screens.home.HomeLayoutConfig
+import re.muwmix.yuma.ui.theme.yumaClickable
 
 @OptIn(ExperimentalFoundationApi::class)
 fun LazyListScope.albumOtherVersionsSection(

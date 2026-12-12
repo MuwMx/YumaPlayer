@@ -3,7 +3,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.graphics
+package re.muwmix.yuma.ui.screens.settings.graphics
 
 import android.app.ActivityManager
 import android.content.Context
@@ -14,13 +14,13 @@ import androidx.datastore.preferences.core.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
-import moe.rukamori.archivetune.constants.BlurNavBarKey
-import moe.rukamori.archivetune.constants.BlurRadiusKey
-import moe.rukamori.archivetune.constants.ForceHighRefreshRateKey
-import moe.rukamori.archivetune.constants.GraphicsPresetAppliedKey
-import moe.rukamori.archivetune.constants.HomeBackgroundParallaxEnabledKey
-import moe.rukamori.archivetune.constants.HomeBackgroundStyle
-import moe.rukamori.archivetune.constants.HomeBackgroundStyleKey
+import re.muwmix.yuma.constants.BlurNavBarKey
+import re.muwmix.yuma.constants.BlurRadiusKey
+import re.muwmix.yuma.constants.ForceHighRefreshRateKey
+import re.muwmix.yuma.constants.GraphicsPresetAppliedKey
+import re.muwmix.yuma.constants.HomeBackgroundParallaxEnabledKey
+import re.muwmix.yuma.constants.HomeBackgroundStyle
+import re.muwmix.yuma.constants.HomeBackgroundStyleKey
 
 enum class GraphicsPreset(
     val blurNavBar: Boolean,

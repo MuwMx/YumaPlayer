@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.db
+package re.muwmix.yuma.db
 
 import androidx.room.Dao
 import androidx.room.Delete
@@ -17,14 +17,14 @@ import androidx.room.Update
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import moe.rukamori.archivetune.constants.ArtistSortType
-import moe.rukamori.archivetune.db.entities.AlbumArtistMap
-import moe.rukamori.archivetune.db.entities.Artist
-import moe.rukamori.archivetune.db.entities.ArtistEntity
-import moe.rukamori.archivetune.db.entities.SongArtistMap
-import moe.rukamori.archivetune.extensions.reversed
-import moe.rukamori.archivetune.innertube.pages.ArtistPage
-import moe.rukamori.archivetune.ui.utils.resize
+import re.muwmix.yuma.constants.ArtistSortType
+import re.muwmix.yuma.db.entities.AlbumArtistMap
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.db.entities.ArtistEntity
+import re.muwmix.yuma.db.entities.SongArtistMap
+import re.muwmix.yuma.extensions.reversed
+import re.muwmix.yuma.innertube.pages.ArtistPage
+import re.muwmix.yuma.ui.utils.resize
 import java.time.LocalDateTime
 
 @Dao

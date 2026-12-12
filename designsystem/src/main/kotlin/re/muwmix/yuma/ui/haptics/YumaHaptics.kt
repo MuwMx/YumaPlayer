@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.haptics
+package re.muwmix.yuma.ui.haptics
 
 import android.os.Build
 import android.view.HapticFeedbackConstants

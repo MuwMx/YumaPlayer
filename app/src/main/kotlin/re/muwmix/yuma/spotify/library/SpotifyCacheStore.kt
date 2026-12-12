@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.library
+package re.muwmix.yuma.spotify.library
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
@@ -15,12 +15,12 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.constants.SpotifyLibraryPlaylistsCacheKey
-import moe.rukamori.archivetune.constants.SpotifyLikedSongsCacheKey
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.constants.SpotifyLibraryPlaylistsCacheKey
+import re.muwmix.yuma.constants.SpotifyLikedSongsCacheKey
+import re.muwmix.yuma.spotify.models.SpotifyPlaylist
+import re.muwmix.yuma.spotify.models.SpotifyTrack
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.reportException
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton

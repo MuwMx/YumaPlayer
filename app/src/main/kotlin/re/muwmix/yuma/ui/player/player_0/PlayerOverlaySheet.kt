@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -26,10 +26,10 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.ui.player.player_0.scoped.SheetVerticalDragGestureHandler
-import moe.rukamori.archivetune.ui.player.player_0.scoped.playerSheetVerticalDragGesture
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.glassBorder
+import re.muwmix.yuma.ui.player.player_0.scoped.SheetVerticalDragGestureHandler
+import re.muwmix.yuma.ui.player.player_0.scoped.playerSheetVerticalDragGesture
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.glassBorder
 
 @Composable
 internal fun PlayerOverlaySheet(

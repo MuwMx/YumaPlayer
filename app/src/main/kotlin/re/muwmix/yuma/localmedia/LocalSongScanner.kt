@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.localmedia
+package re.muwmix.yuma.localmedia
 
 import android.content.ContentUris
 import android.content.Context
@@ -17,18 +17,18 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.AlbumArtistMap
-import moe.rukamori.archivetune.db.entities.AlbumEntity
-import moe.rukamori.archivetune.db.entities.ArtistEntity
-import moe.rukamori.archivetune.db.entities.FormatEntity
-import moe.rukamori.archivetune.db.entities.LyricsEntity
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.db.entities.SongAlbumMap
-import moe.rukamori.archivetune.db.entities.SongArtistMap
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.lyrics.parsing.LrcParser
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.AlbumArtistMap
+import re.muwmix.yuma.db.entities.AlbumEntity
+import re.muwmix.yuma.db.entities.ArtistEntity
+import re.muwmix.yuma.db.entities.FormatEntity
+import re.muwmix.yuma.db.entities.LyricsEntity
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongAlbumMap
+import re.muwmix.yuma.db.entities.SongArtistMap
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.lyrics.parsing.LrcParser
 import timber.log.Timber
 import java.io.File
 import java.io.FileOutputStream

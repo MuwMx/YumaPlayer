@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.host
+package re.muwmix.yuma.ui.player.host
 
 import android.view.Window
 import androidx.compose.animation.core.Animatable
@@ -25,22 +25,22 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.constants.FloatingToolbarHeight
-import moe.rukamori.archivetune.constants.NavigationBarAnimationSpec
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.home.HomeViewModel
-import moe.rukamori.archivetune.home.launchHomeShuffle
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.ui.PlayerViewModel
-import moe.rukamori.archivetune.ui.component.BottomSheetState
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.screens.Screens
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.system.SystemBarController
-import moe.rukamori.archivetune.ui.system.rememberPlayerBottomSheetState
-import moe.rukamori.archivetune.ui.theme.YdsInsets
+import re.muwmix.yuma.constants.FloatingToolbarHeight
+import re.muwmix.yuma.constants.NavigationBarAnimationSpec
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.home.HomeViewModel
+import re.muwmix.yuma.home.launchHomeShuffle
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.PlayerViewModel
+import re.muwmix.yuma.ui.component.BottomSheetState
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.screens.Screens
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.system.SystemBarController
+import re.muwmix.yuma.ui.system.rememberPlayerBottomSheetState
+import re.muwmix.yuma.ui.theme.YdsInsets
 
 @Composable
 fun PlayerOverlayHost(

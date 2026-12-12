@@ -2,23 +2,23 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.playback.audio
+package re.muwmix.yuma.playback.audio
 
-import moe.rukamori.archivetune.playback.EqSettings
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.playback.EqSettings
+import re.muwmix.yuma.playback.MusicService
 
-import moe.rukamori.archivetune.playback.audio.AudioPolicyConstants
+import re.muwmix.yuma.playback.audio.AudioPolicyConstants
 
 import androidx.datastore.preferences.core.Preferences
-import moe.rukamori.archivetune.constants.EqualizerBandLevelsMbKey
-import moe.rukamori.archivetune.constants.EqualizerBassBoostEnabledKey
-import moe.rukamori.archivetune.constants.EqualizerBassBoostStrengthKey
-import moe.rukamori.archivetune.constants.EqualizerEnabledKey
-import moe.rukamori.archivetune.constants.EqualizerOutputGainEnabledKey
-import moe.rukamori.archivetune.constants.EqualizerOutputGainMbKey
-import moe.rukamori.archivetune.constants.EqualizerVirtualizerEnabledKey
-import moe.rukamori.archivetune.constants.EqualizerVirtualizerStrengthKey
-import moe.rukamori.archivetune.db.entities.FormatEntity
+import re.muwmix.yuma.constants.EqualizerBandLevelsMbKey
+import re.muwmix.yuma.constants.EqualizerBassBoostEnabledKey
+import re.muwmix.yuma.constants.EqualizerBassBoostStrengthKey
+import re.muwmix.yuma.constants.EqualizerEnabledKey
+import re.muwmix.yuma.constants.EqualizerOutputGainEnabledKey
+import re.muwmix.yuma.constants.EqualizerOutputGainMbKey
+import re.muwmix.yuma.constants.EqualizerVirtualizerEnabledKey
+import re.muwmix.yuma.constants.EqualizerVirtualizerStrengthKey
+import re.muwmix.yuma.db.entities.FormatEntity
 import timber.log.Timber
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.pow

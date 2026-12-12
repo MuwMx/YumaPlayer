@@ -7,13 +7,13 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback.automix
+package re.muwmix.yuma.playback.automix
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import moe.rukamori.archivetune.audiodsp.TrackAnalysisResult
-import moe.rukamori.archivetune.playback.crossfade.resolveCrossfadeTriggerAt
+import re.muwmix.yuma.audiodsp.TrackAnalysisResult
+import re.muwmix.yuma.playback.crossfade.resolveCrossfadeTriggerAt
 class CrossfadeTriggerTest {
 
     private val durationMs = 95_481L

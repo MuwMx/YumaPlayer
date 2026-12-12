@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui
+package re.muwmix.yuma.ui
 
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
@@ -15,10 +15,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.extensions.metadata
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.state.QueueUiState
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.state.QueueUiState
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class QueueStateHolder(

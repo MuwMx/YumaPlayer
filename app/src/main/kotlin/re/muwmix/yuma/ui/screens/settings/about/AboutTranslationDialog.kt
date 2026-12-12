@@ -9,7 +9,7 @@
     ExperimentalMaterial3ExpressiveApi::class,
 )
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,9 +31,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.about.AboutTranslationContributorUiCollection
-import moe.rukamori.archivetune.about.AboutTranslationContributorsUiState
+import re.muwmix.yuma.R
+import re.muwmix.yuma.about.AboutTranslationContributorUiCollection
+import re.muwmix.yuma.about.AboutTranslationContributorsUiState
 
 @Composable
 internal fun TranslationContributorsDialogContent(

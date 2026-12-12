@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.charts
+package re.muwmix.yuma.ui.screens.charts
 
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,34 +42,34 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.extensions.togglePlayPause
-import moe.rukamori.archivetune.innertube.models.AlbumItem
-import moe.rukamori.archivetune.innertube.models.ArtistItem
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.WatchEndpoint
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.playback.queues.YouTubeQueue
-import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.component.NavigationTitle
-import moe.rukamori.archivetune.ui.component.YouTubeGridItem
-import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
-import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.navigation.containerTransformSource
-import moe.rukamori.archivetune.ui.menu.YouTubeSongMenu
-import moe.rukamori.archivetune.ui.screens.charts.CONTENT_TYPE_CHARTS_HEADER
-import moe.rukamori.archivetune.ui.screens.charts.CONTENT_TYPE_CHARTS_ROW
-import moe.rukamori.archivetune.ui.screens.charts.ChartsShimmer
-import moe.rukamori.archivetune.ui.screens.charts.TOP_MUSIC_VIDEOS_SECTION_TITLE
-import moe.rukamori.archivetune.ui.screens.charts.chartsSongSections
-import moe.rukamori.archivetune.ui.screens.charts.chartsTopVideosSection
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.ui.screens.charts.ChartsUiState
-import moe.rukamori.archivetune.ui.screens.charts.ChartsViewModel
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.extensions.togglePlayPause
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.innertube.models.ArtistItem
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.WatchEndpoint
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.playback.queues.YouTubeQueue
+import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.NavigationTitle
+import re.muwmix.yuma.ui.component.YouTubeGridItem
+import re.muwmix.yuma.ui.component.YumaCollapsingScaffold
+import re.muwmix.yuma.ui.component.rememberCollapseProgress
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.navigation.containerTransformSource
+import re.muwmix.yuma.ui.menu.YouTubeSongMenu
+import re.muwmix.yuma.ui.screens.charts.CONTENT_TYPE_CHARTS_HEADER
+import re.muwmix.yuma.ui.screens.charts.CONTENT_TYPE_CHARTS_ROW
+import re.muwmix.yuma.ui.screens.charts.ChartsShimmer
+import re.muwmix.yuma.ui.screens.charts.TOP_MUSIC_VIDEOS_SECTION_TITLE
+import re.muwmix.yuma.ui.screens.charts.chartsSongSections
+import re.muwmix.yuma.ui.screens.charts.chartsTopVideosSection
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.ui.screens.charts.ChartsUiState
+import re.muwmix.yuma.ui.screens.charts.ChartsViewModel
 
 @Composable
 fun ChartsScreen(

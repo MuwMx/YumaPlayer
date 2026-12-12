@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playlistcopy
+package re.muwmix.yuma.playlistcopy
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -14,15 +14,15 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.spotify.MatchPriority
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.spotify.SpotifyPlaceholders
-import moe.rukamori.archivetune.spotify.SpotifyPlaybackResolver
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
-import moe.rukamori.archivetune.spotify.toPlaceholderMetadata
-import moe.rukamori.archivetune.spotify.toPlaceholderSpotifyTrack
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.spotify.MatchPriority
+import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
+import re.muwmix.yuma.spotify.SpotifyPlaybackResolver
+import re.muwmix.yuma.spotify.models.SpotifyTrack
+import re.muwmix.yuma.spotify.toPlaceholderMetadata
+import re.muwmix.yuma.spotify.toPlaceholderSpotifyTrack
 import timber.log.Timber
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger

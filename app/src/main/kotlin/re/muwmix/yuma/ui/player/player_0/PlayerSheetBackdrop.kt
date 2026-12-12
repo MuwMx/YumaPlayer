@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import android.graphics.Shader
 import androidx.compose.animation.core.Animatable
@@ -32,12 +32,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.constants.BlurNavBarKey
-import moe.rukamori.archivetune.constants.DisableBlurKey
-import moe.rukamori.archivetune.ui.component.glass.GlassPillBackground
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.constants.BlurNavBarKey
+import re.muwmix.yuma.constants.DisableBlurKey
+import re.muwmix.yuma.ui.component.glass.GlassPillBackground
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 internal fun rememberBackgroundGradient(gradientColor: Int): Brush {

@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.equalizer
+package re.muwmix.yuma.ui.menu.equalizer
 
-import moe.rukamori.archivetune.playback.EqProfilesPayload
-import moe.rukamori.archivetune.playback.EqualizerJson
+import re.muwmix.yuma.playback.EqProfilesPayload
+import re.muwmix.yuma.playback.EqualizerJson
 import kotlin.math.round
 
 internal fun decodeBandLevelsMb(raw: String?): List<Int> {

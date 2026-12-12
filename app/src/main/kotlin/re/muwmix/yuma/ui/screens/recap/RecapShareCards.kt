@@ -1,6 +1,6 @@
 // YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
 
-package moe.rukamori.archivetune.ui.screens.recap
+package re.muwmix.yuma.ui.screens.recap
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -44,8 +44,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.theme.AppFontFamily
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.theme.AppFontFamily
 import kotlin.math.roundToInt
 
 @Composable

@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.menu
+package re.muwmix.yuma.ui.menu
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -30,34 +30,34 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.main.LocalDownloadUtil
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.main.LocalSyncUtils
-import moe.rukamori.archivetune.constants.ArtistSeparatorsKey
-import moe.rukamori.archivetune.constants.ExternalDownloaderEnabledKey
-import moe.rukamori.archivetune.constants.ExternalDownloaderPackageKey
-import moe.rukamori.archivetune.constants.LikeSource
-import moe.rukamori.archivetune.constants.SpeedDialSongIdsKey
-import moe.rukamori.archivetune.db.entities.ArtistEntity
-import moe.rukamori.archivetune.db.entities.Event
-import moe.rukamori.archivetune.db.entities.PlaylistSong
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.ui.component.LocalBottomSheetPageState
-import moe.rukamori.archivetune.ui.menu.song.SongMenuAddToPlaylistDialog
-import moe.rukamori.archivetune.ui.menu.song.SongMenuContent
-import moe.rukamori.archivetune.ui.menu.song.SongMenuEditDialog
-import moe.rukamori.archivetune.ui.menu.song.SongMenuErrorDialog
-import moe.rukamori.archivetune.ui.menu.song.SongMenuHeader
-import moe.rukamori.archivetune.ui.menu.song.SongMenuSelectArtistDialog
-import moe.rukamori.archivetune.ui.menu.song.rememberSongMenuSplitArtists
-import moe.rukamori.archivetune.utils.LikeSourceResolver
-import moe.rukamori.archivetune.utils.SpeedDialPin
-import moe.rukamori.archivetune.utils.SpeedDialPinType
-import moe.rukamori.archivetune.utils.parseSpeedDialPins
-import moe.rukamori.archivetune.utils.rememberCanDownloadFlac
-import moe.rukamori.archivetune.utils.rememberPreference
-import moe.rukamori.archivetune.ui.screens.playlist.CachePlaylistViewModel
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.main.LocalDownloadUtil
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.main.LocalSyncUtils
+import re.muwmix.yuma.constants.ArtistSeparatorsKey
+import re.muwmix.yuma.constants.ExternalDownloaderEnabledKey
+import re.muwmix.yuma.constants.ExternalDownloaderPackageKey
+import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.constants.SpeedDialSongIdsKey
+import re.muwmix.yuma.db.entities.ArtistEntity
+import re.muwmix.yuma.db.entities.Event
+import re.muwmix.yuma.db.entities.PlaylistSong
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.ui.component.LocalBottomSheetPageState
+import re.muwmix.yuma.ui.menu.song.SongMenuAddToPlaylistDialog
+import re.muwmix.yuma.ui.menu.song.SongMenuContent
+import re.muwmix.yuma.ui.menu.song.SongMenuEditDialog
+import re.muwmix.yuma.ui.menu.song.SongMenuErrorDialog
+import re.muwmix.yuma.ui.menu.song.SongMenuHeader
+import re.muwmix.yuma.ui.menu.song.SongMenuSelectArtistDialog
+import re.muwmix.yuma.ui.menu.song.rememberSongMenuSplitArtists
+import re.muwmix.yuma.utils.LikeSourceResolver
+import re.muwmix.yuma.utils.SpeedDialPin
+import re.muwmix.yuma.utils.SpeedDialPinType
+import re.muwmix.yuma.utils.parseSpeedDialPins
+import re.muwmix.yuma.utils.rememberCanDownloadFlac
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.ui.screens.playlist.CachePlaylistViewModel
 
 @Composable
 fun SongMenu(

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.charts
+package re.muwmix.yuma.ui.screens.charts
 
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
@@ -16,10 +16,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.pages.ChartsPage
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.R
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.pages.ChartsPage
+import re.muwmix.yuma.utils.reportException
 import javax.inject.Inject
 
 sealed interface ChartsUiState {

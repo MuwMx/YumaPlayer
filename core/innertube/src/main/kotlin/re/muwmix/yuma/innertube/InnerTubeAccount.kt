@@ -4,6 +4,6 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube
+package re.muwmix.yuma.innertube
 
-internal typealias InnerTubeAccount = moe.rukamori.archivetune.innertube.account.InnerTubeAccount
+internal typealias InnerTubeAccount = re.muwmix.yuma.innertube.account.InnerTubeAccount

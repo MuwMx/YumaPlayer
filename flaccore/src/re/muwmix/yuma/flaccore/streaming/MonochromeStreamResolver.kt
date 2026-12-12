@@ -4,13 +4,13 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.flaccore.streaming
+package re.muwmix.yuma.flaccore.streaming
 
-import moe.rukamori.archivetune.flaccore.FlacLogger
-import moe.rukamori.archivetune.flaccore.model.TrackQuery
-import moe.rukamori.archivetune.flaccore.monochrome.MonochromeConfig
-import moe.rukamori.archivetune.flaccore.monochrome.MonochromeResolveResult
-import moe.rukamori.archivetune.flaccore.monochrome.MonochromeSource
+import re.muwmix.yuma.flaccore.FlacLogger
+import re.muwmix.yuma.flaccore.model.TrackQuery
+import re.muwmix.yuma.flaccore.monochrome.MonochromeConfig
+import re.muwmix.yuma.flaccore.monochrome.MonochromeResolveResult
+import re.muwmix.yuma.flaccore.monochrome.MonochromeSource
 
 class MonochromeStreamResolver(
     private val source: MonochromeSource,

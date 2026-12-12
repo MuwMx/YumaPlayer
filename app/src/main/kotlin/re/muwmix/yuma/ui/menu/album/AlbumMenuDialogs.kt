@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.album
+package re.muwmix.yuma.ui.menu.album
 
 import android.widget.Toast
 import androidx.compose.foundation.Image
@@ -33,24 +33,24 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.ListItemHeight
-import moe.rukamori.archivetune.constants.ListThumbnailSize
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.ui.component.ListDialog
-import moe.rukamori.archivetune.ui.component.ListItem
-import moe.rukamori.archivetune.ui.component.YumaTrackRow
-import moe.rukamori.archivetune.ui.menu.AddToPlaylistDialog
-import moe.rukamori.archivetune.ui.utils.resize
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.ListItemHeight
+import re.muwmix.yuma.constants.ListThumbnailSize
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.ui.component.ListDialog
+import re.muwmix.yuma.ui.component.ListItem
+import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.menu.AddToPlaylistDialog
+import re.muwmix.yuma.ui.utils.resize
 
 internal data class SplitArtist(
     val name: String,
-    val originalArtist: moe.rukamori.archivetune.db.entities.ArtistEntity?,
+    val originalArtist: re.muwmix.yuma.db.entities.ArtistEntity?,
 )
 
 @Composable
 internal fun rememberSplitArtists(
-    artists: List<moe.rukamori.archivetune.db.entities.ArtistEntity>,
+    artists: List<re.muwmix.yuma.db.entities.ArtistEntity>,
     artistSeparators: String,
 ): List<SplitArtist> =
     remember(artists, artistSeparators) {

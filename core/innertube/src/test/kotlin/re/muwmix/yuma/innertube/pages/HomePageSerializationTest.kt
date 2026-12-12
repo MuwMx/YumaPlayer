@@ -4,21 +4,21 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.pages
+package re.muwmix.yuma.innertube.pages
 
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.innertube.models.Album
-import moe.rukamori.archivetune.innertube.models.AlbumItem
-import moe.rukamori.archivetune.innertube.models.AlbumReleaseType
-import moe.rukamori.archivetune.innertube.models.Artist
-import moe.rukamori.archivetune.innertube.models.ArtistItem
-import moe.rukamori.archivetune.innertube.models.BrowseEndpoint
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.WatchEndpoint
-import moe.rukamori.archivetune.innertube.models.YTItem
+import re.muwmix.yuma.innertube.models.Album
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.innertube.models.AlbumReleaseType
+import re.muwmix.yuma.innertube.models.Artist
+import re.muwmix.yuma.innertube.models.ArtistItem
+import re.muwmix.yuma.innertube.models.BrowseEndpoint
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.WatchEndpoint
+import re.muwmix.yuma.innertube.models.YTItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -165,10 +165,10 @@ class HomePageSerializationTest {
         assertTrue(json.contains("\"type\":\"playlist\""))
         assertTrue(json.contains("\"type\":\"artist\""))
 
-        assertFalse(json.contains("moe.rukamori.archivetune.innertube.models.SongItem"))
-        assertFalse(json.contains("moe.rukamori.archivetune.innertube.models.AlbumItem"))
-        assertFalse(json.contains("moe.rukamori.archivetune.innertube.models.PlaylistItem"))
-        assertFalse(json.contains("moe.rukamori.archivetune.innertube.models.ArtistItem"))
+        assertFalse(json.contains("re.muwmix.yuma.innertube.models.SongItem"))
+        assertFalse(json.contains("re.muwmix.yuma.innertube.models.AlbumItem"))
+        assertFalse(json.contains("re.muwmix.yuma.innertube.models.PlaylistItem"))
+        assertFalse(json.contains("re.muwmix.yuma.innertube.models.ArtistItem"))
 
         val decodedHomePage = Json.decodeFromString<HomePage>(json)
         assertEquals(originalHomePage, decodedHomePage)

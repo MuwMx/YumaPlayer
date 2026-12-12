@@ -4,19 +4,19 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.pages
+package re.muwmix.yuma.innertube.pages
 
-import moe.rukamori.archivetune.innertube.models.Album
-import moe.rukamori.archivetune.innertube.models.Artist
-import moe.rukamori.archivetune.innertube.models.MusicResponsiveListItemRenderer
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.innertube.models.Run
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.WatchEndpoint
-import moe.rukamori.archivetune.innertube.models.clean
-import moe.rukamori.archivetune.innertube.models.oddElements
-import moe.rukamori.archivetune.innertube.models.splitBySeparator
-import moe.rukamori.archivetune.innertube.utils.parseTime
+import re.muwmix.yuma.innertube.models.Album
+import re.muwmix.yuma.innertube.models.Artist
+import re.muwmix.yuma.innertube.models.MusicResponsiveListItemRenderer
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.models.Run
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.WatchEndpoint
+import re.muwmix.yuma.innertube.models.clean
+import re.muwmix.yuma.innertube.models.oddElements
+import re.muwmix.yuma.innertube.models.splitBySeparator
+import re.muwmix.yuma.innertube.utils.parseTime
 
 data class PlaylistPage(
     val playlist: PlaylistItem,

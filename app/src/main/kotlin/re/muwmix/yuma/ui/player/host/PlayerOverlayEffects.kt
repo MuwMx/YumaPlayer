@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.host
+package re.muwmix.yuma.ui.player.host
 
 import android.content.Intent
 import android.view.Window
@@ -27,16 +27,16 @@ import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.navigation.NavController
 import kotlinx.coroutines.flow.first
-import moe.rukamori.archivetune.constants.MiniPlayerLastAnchorKey
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.ui.PlayerViewModel
-import moe.rukamori.archivetune.ui.component.BottomSheetState
-import moe.rukamori.archivetune.ui.component.COLLAPSED_ANCHOR
-import moe.rukamori.archivetune.ui.component.DISMISSED_ANCHOR
-import moe.rukamori.archivetune.ui.component.EXPANDED_ANCHOR
-import moe.rukamori.archivetune.ui.navigation.awaitRestorablePlayback
-import moe.rukamori.archivetune.ui.state.PlayerEvent
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.constants.MiniPlayerLastAnchorKey
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.PlayerViewModel
+import re.muwmix.yuma.ui.component.BottomSheetState
+import re.muwmix.yuma.ui.component.COLLAPSED_ANCHOR
+import re.muwmix.yuma.ui.component.DISMISSED_ANCHOR
+import re.muwmix.yuma.ui.component.EXPANDED_ANCHOR
+import re.muwmix.yuma.ui.navigation.awaitRestorablePlayback
+import re.muwmix.yuma.ui.state.PlayerEvent
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 internal fun PlayerOverlayEffects(

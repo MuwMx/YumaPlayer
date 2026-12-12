@@ -4,29 +4,29 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.constants.AccountChannelHandleKey
-import moe.rukamori.archivetune.constants.AccountEmailKey
-import moe.rukamori.archivetune.constants.AccountNameKey
-import moe.rukamori.archivetune.constants.DataSyncIdKey
-import moe.rukamori.archivetune.constants.ForceSyncOnAccountSwitchKey
-import moe.rukamori.archivetune.constants.HideYtmLikedSongsKey
-import moe.rukamori.archivetune.constants.InnerTubeCookieKey
-import moe.rukamori.archivetune.constants.SavedAccountsKey
-import moe.rukamori.archivetune.constants.SelectedYtmPlaylistsKey
-import moe.rukamori.archivetune.constants.ShowSpotifyPlaylistsKey
-import moe.rukamori.archivetune.constants.SpotifySyncLikesKey
-import moe.rukamori.archivetune.constants.UseLoginForBrowse
-import moe.rukamori.archivetune.constants.UseSpotifyHomeKey
-import moe.rukamori.archivetune.constants.VisitorDataKey
-import moe.rukamori.archivetune.constants.YtmSyncKey
-import moe.rukamori.archivetune.spotify.SpotifyAccountUiState
-import moe.rukamori.archivetune.utils.SavedAccount
-import moe.rukamori.archivetune.utils.SavedAccountCollection
-import moe.rukamori.archivetune.home.state.AccountChannelUiModel
-import moe.rukamori.archivetune.home.state.AccountChannelsState
+import re.muwmix.yuma.constants.AccountChannelHandleKey
+import re.muwmix.yuma.constants.AccountEmailKey
+import re.muwmix.yuma.constants.AccountNameKey
+import re.muwmix.yuma.constants.DataSyncIdKey
+import re.muwmix.yuma.constants.ForceSyncOnAccountSwitchKey
+import re.muwmix.yuma.constants.HideYtmLikedSongsKey
+import re.muwmix.yuma.constants.InnerTubeCookieKey
+import re.muwmix.yuma.constants.SavedAccountsKey
+import re.muwmix.yuma.constants.SelectedYtmPlaylistsKey
+import re.muwmix.yuma.constants.ShowSpotifyPlaylistsKey
+import re.muwmix.yuma.constants.SpotifySyncLikesKey
+import re.muwmix.yuma.constants.UseLoginForBrowse
+import re.muwmix.yuma.constants.UseSpotifyHomeKey
+import re.muwmix.yuma.constants.VisitorDataKey
+import re.muwmix.yuma.constants.YtmSyncKey
+import re.muwmix.yuma.spotify.SpotifyAccountUiState
+import re.muwmix.yuma.utils.SavedAccount
+import re.muwmix.yuma.utils.SavedAccountCollection
+import re.muwmix.yuma.home.state.AccountChannelUiModel
+import re.muwmix.yuma.home.state.AccountChannelsState
 
 internal object AccountContract {
     val NameKey = AccountNameKey

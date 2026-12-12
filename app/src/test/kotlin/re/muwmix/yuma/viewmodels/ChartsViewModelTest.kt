@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.viewmodels
+package re.muwmix.yuma.viewmodels
 
 import io.mockk.coEvery
 import io.mockk.mockkObject
@@ -10,12 +10,12 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.pages.ChartsPage
-import moe.rukamori.archivetune.ui.screens.charts.ChartsUiState
-import moe.rukamori.archivetune.ui.screens.charts.ChartsViewModel
+import re.muwmix.yuma.R
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.pages.ChartsPage
+import re.muwmix.yuma.ui.screens.charts.ChartsUiState
+import re.muwmix.yuma.ui.screens.charts.ChartsViewModel
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

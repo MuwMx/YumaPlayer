@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.onboarding.pages
+package re.muwmix.yuma.ui.screens.onboarding.pages
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,21 +32,21 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.onboarding.OnboardingCommunityActionUiModel
-import moe.rukamori.archivetune.onboarding.OnboardingUiState
-import moe.rukamori.archivetune.ui.screens.onboarding.components.ExpressivePageHeader
-import moe.rukamori.archivetune.ui.screens.onboarding.components.OnboardingContentMaxWidth
-import moe.rukamori.archivetune.ui.screens.onboarding.components.OnboardingPagePadding
-import moe.rukamori.archivetune.ui.screens.onboarding.components.rememberExpressiveShapes
-import moe.rukamori.archivetune.ui.screens.onboarding.components.segmentedOnboardingItemShape
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.YumaSegmentPosition
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
-import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
+import re.muwmix.yuma.R
+import re.muwmix.yuma.onboarding.OnboardingCommunityActionUiModel
+import re.muwmix.yuma.onboarding.OnboardingUiState
+import re.muwmix.yuma.ui.screens.onboarding.components.ExpressivePageHeader
+import re.muwmix.yuma.ui.screens.onboarding.components.OnboardingContentMaxWidth
+import re.muwmix.yuma.ui.screens.onboarding.components.OnboardingPagePadding
+import re.muwmix.yuma.ui.screens.onboarding.components.rememberExpressiveShapes
+import re.muwmix.yuma.ui.screens.onboarding.components.segmentedOnboardingItemShape
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalArchiveTuneFontFamily
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 @Composable
 internal fun CommunityPage(

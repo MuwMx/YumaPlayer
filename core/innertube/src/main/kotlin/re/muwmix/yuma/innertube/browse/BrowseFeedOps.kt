@@ -4,22 +4,22 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.browse
+package re.muwmix.yuma.innertube.browse
 
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.http.HttpStatusCode
-import moe.rukamori.archivetune.innertube.InnerTube
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.AlbumItem
-import moe.rukamori.archivetune.innertube.models.SectionListRenderer
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.WEB_REMIX
-import moe.rukamori.archivetune.innertube.models.getContinuation
-import moe.rukamori.archivetune.innertube.models.response.BrowseResponse
-import moe.rukamori.archivetune.innertube.pages.ExplorePage
-import moe.rukamori.archivetune.innertube.pages.HomePage
-import moe.rukamori.archivetune.innertube.pages.MoodAndGenres
-import moe.rukamori.archivetune.innertube.pages.NewReleaseAlbumPage
+import re.muwmix.yuma.innertube.InnerTube
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.innertube.models.SectionListRenderer
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.WEB_REMIX
+import re.muwmix.yuma.innertube.models.getContinuation
+import re.muwmix.yuma.innertube.models.response.BrowseResponse
+import re.muwmix.yuma.innertube.pages.ExplorePage
+import re.muwmix.yuma.innertube.pages.HomePage
+import re.muwmix.yuma.innertube.pages.MoodAndGenres
+import re.muwmix.yuma.innertube.pages.NewReleaseAlbumPage
 
 internal object BrowseFeedOps {
     private const val BROWSE_ID_EXPLORE = "FEmusic_explore"

@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.playback.recovery
+package re.muwmix.yuma.playback.recovery
 
 import androidx.media3.common.PlaybackException
 import androidx.media3.datasource.cache.Cache

@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.menu
+package re.muwmix.yuma.ui.menu
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Spacer
@@ -27,29 +27,29 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.main.LocalDownloadUtil
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.main.LocalSyncUtils
-import moe.rukamori.archivetune.constants.ArtistSeparatorsKey
-import moe.rukamori.archivetune.constants.ExternalDownloaderEnabledKey
-import moe.rukamori.archivetune.constants.ExternalDownloaderPackageKey
-import moe.rukamori.archivetune.constants.SpeedDialSongIdsKey
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.ui.component.LocalBottomSheetPageState
-import moe.rukamori.archivetune.ui.menu.youtube.song.YouTubeSongAddToPlaylistDialog
-import moe.rukamori.archivetune.ui.menu.youtube.song.YouTubeSongArtistSelectDialog
-import moe.rukamori.archivetune.ui.menu.youtube.song.YouTubeSongMenuContent
-import moe.rukamori.archivetune.ui.menu.youtube.song.YouTubeSongMenuHeader
-import moe.rukamori.archivetune.ui.menu.youtube.song.rememberYouTubeSongSplitArtists
-import moe.rukamori.archivetune.utils.SpeedDialPin
-import moe.rukamori.archivetune.utils.SpeedDialPinType
-import moe.rukamori.archivetune.utils.parseSpeedDialPins
-import moe.rukamori.archivetune.utils.rememberPreference
-import moe.rukamori.archivetune.utils.serializeSpeedDialPins
-import moe.rukamori.archivetune.utils.toggleSpeedDialPin
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.main.LocalDownloadUtil
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.main.LocalSyncUtils
+import re.muwmix.yuma.constants.ArtistSeparatorsKey
+import re.muwmix.yuma.constants.ExternalDownloaderEnabledKey
+import re.muwmix.yuma.constants.ExternalDownloaderPackageKey
+import re.muwmix.yuma.constants.SpeedDialSongIdsKey
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.ui.component.LocalBottomSheetPageState
+import re.muwmix.yuma.ui.menu.youtube.song.YouTubeSongAddToPlaylistDialog
+import re.muwmix.yuma.ui.menu.youtube.song.YouTubeSongArtistSelectDialog
+import re.muwmix.yuma.ui.menu.youtube.song.YouTubeSongMenuContent
+import re.muwmix.yuma.ui.menu.youtube.song.YouTubeSongMenuHeader
+import re.muwmix.yuma.ui.menu.youtube.song.rememberYouTubeSongSplitArtists
+import re.muwmix.yuma.utils.SpeedDialPin
+import re.muwmix.yuma.utils.SpeedDialPinType
+import re.muwmix.yuma.utils.parseSpeedDialPins
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.utils.serializeSpeedDialPins
+import re.muwmix.yuma.utils.toggleSpeedDialPin
 
 @SuppressLint("MutableCollectionMutableState")
 @Composable

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.db
+package re.muwmix.yuma.db
 
 import androidx.room.Dao
 import androidx.room.Delete
@@ -14,8 +14,8 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
-import moe.rukamori.archivetune.db.entities.FormatEntity
-import moe.rukamori.archivetune.db.entities.LyricsEntity
+import re.muwmix.yuma.db.entities.FormatEntity
+import re.muwmix.yuma.db.entities.LyricsEntity
 
 @Dao
 interface LyricsDao {

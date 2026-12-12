@@ -1,10 +1,10 @@
-package moe.rukamori.archivetune.addons
+package re.muwmix.yuma.addons
 
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import moe.rukamori.archivetune.flaccore.model.TrackQuery
+import re.muwmix.yuma.flaccore.model.TrackQuery
 import okhttp3.Call
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals

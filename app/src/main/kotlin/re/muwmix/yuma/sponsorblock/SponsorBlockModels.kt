@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.sponsorblock
+package re.muwmix.yuma.sponsorblock
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

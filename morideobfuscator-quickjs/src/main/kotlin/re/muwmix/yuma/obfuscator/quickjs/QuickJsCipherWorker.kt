@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
  */
-package moe.rukamori.archivetune.obfuscator.quickjs
+package re.muwmix.yuma.obfuscator.quickjs
 
 import android.content.Context
 import android.util.Base64
@@ -18,8 +18,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import moe.rukamori.archivetune.cipher.CipherTrace
-import moe.rukamori.archivetune.obfuscator.quickjs.youtubei.YoutubeiDiskCache
+import re.muwmix.yuma.cipher.CipherTrace
+import re.muwmix.yuma.obfuscator.quickjs.youtubei.YoutubeiDiskCache
 import org.json.JSONObject
 import java.security.MessageDigest
 import java.security.SecureRandom

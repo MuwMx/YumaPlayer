@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -85,45 +85,45 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.window.core.layout.WindowSizeClass
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.ui.component.YumaAlertDialog
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.component.LocalPreferenceGroupPosition
-import moe.rukamori.archivetune.ui.component.LocalPreferenceInGroup
-import moe.rukamori.archivetune.ui.component.LocalPreferenceItemIndex
-import moe.rukamori.archivetune.ui.component.PreferenceGroupPosition
-import moe.rukamori.archivetune.ui.component.SwitchPreference
-import moe.rukamori.archivetune.ui.component.TextFieldDialog
-import moe.rukamori.archivetune.ui.component.YumaChip
-import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
-import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
-import moe.rukamori.archivetune.ui.screens.settings.components.SettingsScreenBackground
-import moe.rukamori.archivetune.ui.screens.settings.components.playerAwareBottomInset
-import moe.rukamori.archivetune.ui.screens.settings.components.playerAwareBottomPadding
-import moe.rukamori.archivetune.ui.screens.settings.components.segmentedSettingsItemShape
-import moe.rukamori.archivetune.ui.theme.YumaSegmentPosition
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
-import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.together.MusicTogetherActivityLogItemUiModel
-import moe.rukamori.archivetune.together.MusicTogetherActivityLogUiModels
-import moe.rukamori.archivetune.together.MusicTogetherDialogUiState
-import moe.rukamori.archivetune.together.MusicTogetherEffect
-import moe.rukamori.archivetune.together.MusicTogetherHostUiModel
-import moe.rukamori.archivetune.together.MusicTogetherJoinUiModel
-import moe.rukamori.archivetune.together.MusicTogetherParticipantUiModel
-import moe.rukamori.archivetune.together.MusicTogetherParticipantUiModels
-import moe.rukamori.archivetune.together.MusicTogetherPlaybackUiModel
-import moe.rukamori.archivetune.together.MusicTogetherScreenState
-import moe.rukamori.archivetune.together.MusicTogetherSessionShareUiModel
-import moe.rukamori.archivetune.together.MusicTogetherStatusUiModel
-import moe.rukamori.archivetune.together.MusicTogetherUiModel
-import moe.rukamori.archivetune.together.MusicTogetherViewModel
-import moe.rukamori.archivetune.ui.component.IconButton as AtIconButton
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.ui.component.YumaAlertDialog
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.LocalPreferenceGroupPosition
+import re.muwmix.yuma.ui.component.LocalPreferenceInGroup
+import re.muwmix.yuma.ui.component.LocalPreferenceItemIndex
+import re.muwmix.yuma.ui.component.PreferenceGroupPosition
+import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.component.TextFieldDialog
+import re.muwmix.yuma.ui.component.YumaChip
+import re.muwmix.yuma.ui.component.YumaCollapsingScaffold
+import re.muwmix.yuma.ui.component.rememberCollapseProgress
+import re.muwmix.yuma.ui.screens.settings.components.SettingsScreenBackground
+import re.muwmix.yuma.ui.screens.settings.components.playerAwareBottomInset
+import re.muwmix.yuma.ui.screens.settings.components.playerAwareBottomPadding
+import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
+import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.together.MusicTogetherActivityLogItemUiModel
+import re.muwmix.yuma.together.MusicTogetherActivityLogUiModels
+import re.muwmix.yuma.together.MusicTogetherDialogUiState
+import re.muwmix.yuma.together.MusicTogetherEffect
+import re.muwmix.yuma.together.MusicTogetherHostUiModel
+import re.muwmix.yuma.together.MusicTogetherJoinUiModel
+import re.muwmix.yuma.together.MusicTogetherParticipantUiModel
+import re.muwmix.yuma.together.MusicTogetherParticipantUiModels
+import re.muwmix.yuma.together.MusicTogetherPlaybackUiModel
+import re.muwmix.yuma.together.MusicTogetherScreenState
+import re.muwmix.yuma.together.MusicTogetherSessionShareUiModel
+import re.muwmix.yuma.together.MusicTogetherStatusUiModel
+import re.muwmix.yuma.together.MusicTogetherUiModel
+import re.muwmix.yuma.together.MusicTogetherViewModel
+import re.muwmix.yuma.ui.component.IconButton as AtIconButton
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -433,7 +433,7 @@ private fun MusicTogetherDialogs(
                     if (dialog.onlineMode) {
                         it.trim().isNotBlank()
                     } else {
-                        moe.rukamori.archivetune.together.TogetherLink
+                        re.muwmix.yuma.together.TogetherLink
                             .decode(it) != null
                     }
                 },

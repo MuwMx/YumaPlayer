@@ -5,7 +5,7 @@
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
  */
 
-package moe.rukamori.archivetune.moriextractor
+package re.muwmix.yuma.moriextractor
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp

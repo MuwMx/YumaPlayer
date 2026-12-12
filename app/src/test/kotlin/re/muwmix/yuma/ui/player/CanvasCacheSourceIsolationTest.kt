@@ -5,14 +5,14 @@
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
  */
 
-package moe.rukamori.archivetune.ui.player
+package re.muwmix.yuma.ui.player
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
-import moe.rukamori.archivetune.canvas.CanvasSource
-import moe.rukamori.archivetune.canvas.models.CanvasArtwork
+import re.muwmix.yuma.canvas.CanvasSource
+import re.muwmix.yuma.canvas.models.CanvasArtwork
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import org.junit.After

@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.viewmodels
+package re.muwmix.yuma.viewmodels
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.google.common.collect.ImmutableList
-import moe.rukamori.archivetune.downloads.DownloadEntryUiModel
-import moe.rukamori.archivetune.downloads.DownloadLibraryUiModel
-import moe.rukamori.archivetune.downloads.DownloadSectionUiModel
-import moe.rukamori.archivetune.models.MediaMetadata
+import re.muwmix.yuma.downloads.DownloadEntryUiModel
+import re.muwmix.yuma.downloads.DownloadLibraryUiModel
+import re.muwmix.yuma.downloads.DownloadSectionUiModel
+import re.muwmix.yuma.models.MediaMetadata
 
 enum class DownloadLibraryTab {
     DOWNLOADED,

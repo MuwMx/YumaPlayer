@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -12,8 +12,8 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.models.MediaMetadata
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.models.MediaMetadata
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

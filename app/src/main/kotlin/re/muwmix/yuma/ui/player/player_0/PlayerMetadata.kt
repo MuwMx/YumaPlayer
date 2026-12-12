@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -35,18 +35,18 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 
-import moe.rukamori.archivetune.ui.component.LikeBurstState
-import moe.rukamori.archivetune.ui.component.LikeSlot
-import moe.rukamori.archivetune.ui.component.likeButtonTarget
-import moe.rukamori.archivetune.ui.component.MarqueeText
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
-import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
-import moe.rukamori.archivetune.ui.theme.SoftTextShadow
+import re.muwmix.yuma.ui.component.LikeBurstState
+import re.muwmix.yuma.ui.component.LikeSlot
+import re.muwmix.yuma.ui.component.likeButtonTarget
+import re.muwmix.yuma.ui.component.MarqueeText
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.ui.theme.LocalArchiveTuneFontFamily
+import re.muwmix.yuma.ui.theme.SoftTextShadow
 
 @Composable
 fun PlayerMetadata(

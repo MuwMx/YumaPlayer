@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.widget
+package re.muwmix.yuma.widget
 
 import android.content.Context
 import androidx.glance.appwidget.GlanceAppWidgetReceiver

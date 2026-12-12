@@ -3,14 +3,14 @@
  * ArchiveTune (2026) | Original work by © Rukamori
  * GPL-3.0 License | Contributors: see git history
  */
-package moe.rukamori.archivetune.playback.audio
+package re.muwmix.yuma.playback.audio
 
-import moe.rukamori.archivetune.playback.EqCapabilities
-import moe.rukamori.archivetune.playback.EqSettings
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.PlaybackConstants
+import re.muwmix.yuma.playback.EqCapabilities
+import re.muwmix.yuma.playback.EqSettings
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.PlaybackConstants
 
-import moe.rukamori.archivetune.playback.audio.AudioPolicyConstants
+import re.muwmix.yuma.playback.audio.AudioPolicyConstants
 
 import android.media.audiofx.AudioEffect
 import android.media.audiofx.BassBoost
@@ -22,8 +22,8 @@ import androidx.media3.exoplayer.ExoPlayer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.audiodsp.FALL
-import moe.rukamori.archivetune.audiodsp.RISE
+import re.muwmix.yuma.audiodsp.FALL
+import re.muwmix.yuma.audiodsp.RISE
 import timber.log.Timber
 import kotlin.math.abs
 
@@ -37,7 +37,7 @@ internal inline fun <T> readAudioEffectValue(
 internal inline fun <T> MusicService.readAudioEffectValue(
     operation: String,
     block: () -> T,
-): T? = moe.rukamori.archivetune.playback.audio.readAudioEffectValue(operation, block)
+): T? = re.muwmix.yuma.playback.audio.readAudioEffectValue(operation, block)
 
 internal fun MusicService.updateEqCapabilitiesFromEffect(eq: Equalizer) {
     val bandCount = readAudioEffectValue("equalizer band count") { eq.numberOfBands.toInt().coerceAtLeast(0) } ?: 0

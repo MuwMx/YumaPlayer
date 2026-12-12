@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.audiolab
+package re.muwmix.yuma.ui.screens.audiolab
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -25,11 +25,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.audiodsp.AudioTap
-import moe.rukamori.archivetune.audiodsp.ReverbParams
-import moe.rukamori.archivetune.audiodsp.SpatialMode
-import moe.rukamori.archivetune.audiodsp.SpatialParams
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.audiodsp.AudioTap
+import re.muwmix.yuma.audiodsp.ReverbParams
+import re.muwmix.yuma.audiodsp.SpatialMode
+import re.muwmix.yuma.audiodsp.SpatialParams
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.max

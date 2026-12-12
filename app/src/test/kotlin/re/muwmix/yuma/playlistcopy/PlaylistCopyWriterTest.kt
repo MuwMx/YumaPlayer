@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.playlistcopy
+package re.muwmix.yuma.playlistcopy
 
 import io.ktor.client.statement.HttpResponse
 import io.mockk.coEvery
@@ -7,8 +7,8 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkAll
 import kotlinx.coroutines.runBlocking
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.innertube.YouTube
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.innertube.YouTube
 import org.junit.Assert.assertEquals
 import org.junit.Assert.fail
 import org.junit.Test
@@ -92,7 +92,7 @@ class PlaylistCopyWriterTest {
                 }
 
                 coVerify(exactly = 1) { YouTube.deletePlaylist("PL1") }
-                coVerify(exactly = 0) { database.insert(any<moe.rukamori.archivetune.db.entities.PlaylistEntity>()) }
+                coVerify(exactly = 0) { database.insert(any<re.muwmix.yuma.db.entities.PlaylistEntity>()) }
             } finally {
                 unmockkAll()
             }

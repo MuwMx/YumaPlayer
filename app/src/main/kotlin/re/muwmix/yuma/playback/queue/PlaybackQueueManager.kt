@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.queue
+package re.muwmix.yuma.playback.queue
 
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.together.TogetherGuestCoordinator
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.together.TogetherGuestCoordinator
 
 import androidx.annotation.OptIn
 import androidx.datastore.core.DataStore
@@ -20,21 +20,21 @@ import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.queue.QueueAutomixController
-import moe.rukamori.archivetune.playback.queue.QueueLibraryToggles
-import moe.rukamori.archivetune.playback.queue.ReadOnlyTimelineDelegate
-import moe.rukamori.archivetune.aicontentfilter.AiMarkedArtistsStore
-import moe.rukamori.archivetune.aicontentfilter.FilterAiContentUseCase
-import moe.rukamori.archivetune.aicontentfilter.LoadAiContentFilterPolicyUseCase
-import moe.rukamori.archivetune.playback.queue.buildPlayNextShuffleOrder
-import moe.rukamori.archivetune.playback.queues.Queue
-import moe.rukamori.archivetune.playback.queues.filterBlockedArtists
-import moe.rukamori.archivetune.utils.DislikeStore
-import moe.rukamori.archivetune.utils.SyncUtils
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.queue.QueueAutomixController
+import re.muwmix.yuma.playback.queue.QueueLibraryToggles
+import re.muwmix.yuma.playback.queue.ReadOnlyTimelineDelegate
+import re.muwmix.yuma.aicontentfilter.AiMarkedArtistsStore
+import re.muwmix.yuma.aicontentfilter.FilterAiContentUseCase
+import re.muwmix.yuma.aicontentfilter.LoadAiContentFilterPolicyUseCase
+import re.muwmix.yuma.playback.queue.buildPlayNextShuffleOrder
+import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.playback.queues.filterBlockedArtists
+import re.muwmix.yuma.utils.DislikeStore
+import re.muwmix.yuma.utils.SyncUtils
 
 @OptIn(UnstableApi::class)
 internal class PlaybackQueueManager(

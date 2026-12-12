@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import android.content.Context
 import android.content.Intent
@@ -17,7 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.BuildConfig
+import re.muwmix.yuma.BuildConfig
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File

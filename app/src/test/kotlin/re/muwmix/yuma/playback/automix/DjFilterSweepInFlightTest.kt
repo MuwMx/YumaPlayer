@@ -7,7 +7,7 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback.automix
+package re.muwmix.yuma.playback.automix
 
 import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor.AudioFormat
@@ -18,7 +18,7 @@ import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.sin
 import org.junit.Test
-import moe.rukamori.archivetune.audiodsp.DjFilterAudioProcessor
+import re.muwmix.yuma.audiodsp.DjFilterAudioProcessor
 
 /**
  * The only case that has never been measured: the filter while its cutoff is moving. Static

@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.menu
+package re.muwmix.yuma.ui.menu
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
@@ -28,11 +28,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.entities.PlaylistEntity
-import moe.rukamori.archivetune.db.entities.PlaylistSongMap
-import moe.rukamori.archivetune.ui.component.DefaultDialog
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.entities.PlaylistEntity
+import re.muwmix.yuma.db.entities.PlaylistSongMap
+import re.muwmix.yuma.ui.component.DefaultDialog
 import java.time.LocalDateTime
 
 @Composable

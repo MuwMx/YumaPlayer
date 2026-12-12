@@ -4,16 +4,16 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.moodandgenres
+package re.muwmix.yuma.ui.screens.moodandgenres
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.pages.MoodAndGenres
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.pages.MoodAndGenres
+import re.muwmix.yuma.utils.reportException
 import javax.inject.Inject
 
 @HiltViewModel

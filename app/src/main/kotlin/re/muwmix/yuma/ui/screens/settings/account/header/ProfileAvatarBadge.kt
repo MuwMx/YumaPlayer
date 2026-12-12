@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.account.header
+package re.muwmix.yuma.ui.screens.settings.account.header
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -37,7 +37,7 @@ import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.request.crossfade
 import coil3.toBitmap
-import moe.rukamori.archivetune.R
+import re.muwmix.yuma.R
 
 @Composable
 internal fun ProfileAvatarBadge(

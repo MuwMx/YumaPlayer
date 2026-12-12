@@ -4,12 +4,12 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.lyrics.providers
+package re.muwmix.yuma.lyrics.providers
 
-import moe.rukamori.archivetune.lyrics.LyricsProvider
+import re.muwmix.yuma.lyrics.LyricsProvider
 
 import android.content.Context
-import moe.rukamori.archivetune.innertube.YouTube
+import re.muwmix.yuma.innertube.YouTube
 
 object YouTubeSubtitleLyricsProvider : LyricsProvider {
     override val name = "YouTube Subtitle"

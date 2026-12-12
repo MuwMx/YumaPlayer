@@ -81,7 +81,7 @@ namespace yuma::dsp {
 extern "C" {
 
 JNIEXPORT void JNICALL
-Java_moe_rukamori_archivetune_audiodsp_DjFilterAudioProcessor_processDirectBufferNative(
+Java_re_muwmix_yuma_audiodsp_DjFilterAudioProcessor_processDirectBufferNative(
         JNIEnv* env,
         jobject /* clazz */,
         jobject input_buf,

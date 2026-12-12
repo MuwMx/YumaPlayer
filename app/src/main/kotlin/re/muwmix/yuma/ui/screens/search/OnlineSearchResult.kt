@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.search
+package re.muwmix.yuma.ui.screens.search
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -48,36 +48,36 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.OnlineSearchEngine
-import moe.rukamori.archivetune.constants.SpotifyConnectedKey
-import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_ALBUM
-import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_ARTIST
-import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_COMMUNITY_PLAYLIST
-import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_FEATURED_PLAYLIST
-import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_SONG
-import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_VIDEO
-import moe.rukamori.archivetune.innertube.models.YTItem
-import moe.rukamori.archivetune.innertube.pages.SearchSummary
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.spotify.SpotifyTracksQueue
-import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
-import moe.rukamori.archivetune.spotify.models.SpotifyArtist
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
-import moe.rukamori.archivetune.ui.component.EmptyPlaceholder
-import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.component.shimmer.ListItemPlaceHolder
-import moe.rukamori.archivetune.ui.component.shimmer.ShimmerHost
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.menu.SpotifyAlbumMenu
-import moe.rukamori.archivetune.ui.menu.SpotifyArtistMenu
-import moe.rukamori.archivetune.ui.menu.SpotifyPlaylistMenu
-import moe.rukamori.archivetune.ui.menu.SpotifyTrackMenu
-import moe.rukamori.archivetune.ui.screens.search.OnlineSearchViewModel
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.OnlineSearchEngine
+import re.muwmix.yuma.constants.SpotifyConnectedKey
+import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_ALBUM
+import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_ARTIST
+import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_COMMUNITY_PLAYLIST
+import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_FEATURED_PLAYLIST
+import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_SONG
+import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_VIDEO
+import re.muwmix.yuma.innertube.models.YTItem
+import re.muwmix.yuma.innertube.pages.SearchSummary
+import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.SpotifyTracksQueue
+import re.muwmix.yuma.spotify.models.SpotifyAlbum
+import re.muwmix.yuma.spotify.models.SpotifyArtist
+import re.muwmix.yuma.spotify.models.SpotifyPlaylist
+import re.muwmix.yuma.spotify.models.SpotifyTrack
+import re.muwmix.yuma.ui.component.EmptyPlaceholder
+import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.shimmer.ListItemPlaceHolder
+import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.menu.SpotifyAlbumMenu
+import re.muwmix.yuma.ui.menu.SpotifyArtistMenu
+import re.muwmix.yuma.ui.menu.SpotifyPlaylistMenu
+import re.muwmix.yuma.ui.menu.SpotifyTrackMenu
+import re.muwmix.yuma.ui.screens.search.OnlineSearchViewModel
+import re.muwmix.yuma.utils.rememberPreference
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable

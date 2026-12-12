@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
 import android.net.Uri
 import android.os.Bundle
@@ -8,9 +8,9 @@ import io.mockk.mockkConstructor
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import kotlinx.coroutines.test.runTest
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.spotify.models.SpotifyTrack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

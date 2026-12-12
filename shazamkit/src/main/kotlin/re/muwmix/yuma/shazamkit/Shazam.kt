@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.shazamkit
+package re.muwmix.yuma.shazamkit
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -26,9 +26,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.shazamkit.models.RecognitionResult
-import moe.rukamori.archivetune.shazamkit.models.ShazamRequestJson
-import moe.rukamori.archivetune.shazamkit.models.ShazamResponseJson
+import re.muwmix.yuma.shazamkit.models.RecognitionResult
+import re.muwmix.yuma.shazamkit.models.ShazamRequestJson
+import re.muwmix.yuma.shazamkit.models.ShazamResponseJson
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue

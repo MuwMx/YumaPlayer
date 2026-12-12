@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component.lyrics
+package re.muwmix.yuma.ui.component.lyrics
 
 import android.content.Context
 import android.widget.Toast
@@ -19,10 +19,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.lyrics.model.LyricsEntry
-import moe.rukamori.archivetune.lyrics.language.Romanizer.providedTranslationTextForEntry
-import moe.rukamori.archivetune.models.MediaMetadata
+import re.muwmix.yuma.R
+import re.muwmix.yuma.lyrics.model.LyricsEntry
+import re.muwmix.yuma.lyrics.language.Romanizer.providedTranslationTextForEntry
+import re.muwmix.yuma.models.MediaMetadata
 
 @Stable
 internal class LyricsSelectionState(

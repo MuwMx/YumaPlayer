@@ -6,7 +6,7 @@
 
 @file:Suppress("UnstableApi")
 
-package moe.rukamori.archivetune.ui.player.canvas.playback
+package re.muwmix.yuma.ui.player.canvas.playback
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -23,9 +23,9 @@ import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
-import moe.rukamori.archivetune.ui.player.canvas.network.createCanvasMediaSourceFactory
-import moe.rukamori.archivetune.ui.player.canvas.network.createOkHttpClient
-import moe.rukamori.archivetune.ui.player.canvas.network.resolveCanvasCache
+import re.muwmix.yuma.ui.player.canvas.network.createCanvasMediaSourceFactory
+import re.muwmix.yuma.ui.player.canvas.network.createOkHttpClient
+import re.muwmix.yuma.ui.player.canvas.network.resolveCanvasCache
 import timber.log.Timber
 
 private const val CanvasMaxVideoWidth = 4_096

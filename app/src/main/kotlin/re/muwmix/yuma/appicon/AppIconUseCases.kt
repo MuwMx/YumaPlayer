@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.appicon
+package re.muwmix.yuma.appicon
 
 import javax.inject.Inject
 

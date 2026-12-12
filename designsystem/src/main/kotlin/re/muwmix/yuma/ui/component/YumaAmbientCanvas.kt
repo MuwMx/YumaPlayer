@@ -1,6 +1,6 @@
 /* YumaPlayer (2026) | Original work by MuwMix | GPL-3.0 License */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,9 +31,9 @@ import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
 import kotlinx.coroutines.delay
-import moe.rukamori.archivetune.ui.theme.LocalDisableAnimations
-import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
-import moe.rukamori.archivetune.ui.theme.ThemePreviews
+import re.muwmix.yuma.ui.theme.LocalDisableAnimations
+import re.muwmix.yuma.ui.theme.TestThemeWrapper
+import re.muwmix.yuma.ui.theme.ThemePreviews
 
 enum class YumaCanvasPreset { None, AuroraField, PixelSnow, AuroraSnow, SignalFlow, DotGrid }
 

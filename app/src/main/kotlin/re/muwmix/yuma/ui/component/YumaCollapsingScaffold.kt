@@ -3,7 +3,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
@@ -38,18 +38,18 @@ import androidx.compose.ui.util.lerp
 import kotlin.math.PI
 import kotlin.math.roundToInt
 import kotlin.math.sin
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.constants.AppBarHeight
-import moe.rukamori.archivetune.constants.BlurNavBarKey
-import moe.rukamori.archivetune.constants.DisableBlurKey
-import moe.rukamori.archivetune.constants.PureBlackKey
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.component.glass.glassRoot
-import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
-import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.constants.AppBarHeight
+import re.muwmix.yuma.constants.BlurNavBarKey
+import re.muwmix.yuma.constants.DisableBlurKey
+import re.muwmix.yuma.constants.PureBlackKey
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.glassRoot
+import re.muwmix.yuma.ui.component.glass.rememberGlassState
+import re.muwmix.yuma.ui.scaffold.HeaderGlassBackdrop
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 fun YumaCollapsingScaffold(

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.library
+package re.muwmix.yuma.ui.screens.library
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -53,19 +53,19 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AppBarHeight
-import moe.rukamori.archivetune.constants.ChipSortTypeKey
-import moe.rukamori.archivetune.constants.LibraryFilter
-import moe.rukamori.archivetune.constants.ShowTagsInLibraryKey
-import moe.rukamori.archivetune.db.entities.TagEntity
-import moe.rukamori.archivetune.ui.component.LibraryFilterChipBar
-import moe.rukamori.archivetune.ui.component.YumaChip
-import moe.rukamori.archivetune.ui.component.TagsManagementDialog
-import moe.rukamori.archivetune.ui.scaffold.BindHeaderScroll
-import moe.rukamori.archivetune.utils.rememberEnumPreference
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AppBarHeight
+import re.muwmix.yuma.constants.ChipSortTypeKey
+import re.muwmix.yuma.constants.LibraryFilter
+import re.muwmix.yuma.constants.ShowTagsInLibraryKey
+import re.muwmix.yuma.db.entities.TagEntity
+import re.muwmix.yuma.ui.component.LibraryFilterChipBar
+import re.muwmix.yuma.ui.component.YumaChip
+import re.muwmix.yuma.ui.component.TagsManagementDialog
+import re.muwmix.yuma.ui.scaffold.BindHeaderScroll
+import re.muwmix.yuma.utils.rememberEnumPreference
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 fun LibraryScreen(

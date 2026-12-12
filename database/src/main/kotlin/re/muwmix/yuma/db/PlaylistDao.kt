@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.db
+package re.muwmix.yuma.db
 
 import androidx.room.Dao
 import androidx.room.Delete
@@ -15,16 +15,16 @@ import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import moe.rukamori.archivetune.constants.PlaylistSortType
-import moe.rukamori.archivetune.db.entities.ArtistEntity
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.db.entities.PlaylistEntity
-import moe.rukamori.archivetune.db.entities.PlaylistPlayCount
-import moe.rukamori.archivetune.db.entities.PlaylistSong
-import moe.rukamori.archivetune.db.entities.PlaylistSongMap
-import moe.rukamori.archivetune.db.entities.SongArtistMap
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
+import re.muwmix.yuma.constants.PlaylistSortType
+import re.muwmix.yuma.db.entities.ArtistEntity
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.PlaylistEntity
+import re.muwmix.yuma.db.entities.PlaylistPlayCount
+import re.muwmix.yuma.db.entities.PlaylistSong
+import re.muwmix.yuma.db.entities.PlaylistSongMap
+import re.muwmix.yuma.db.entities.SongArtistMap
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.innertube.models.PlaylistItem
 import java.text.Collator
 import java.time.LocalDateTime
 import java.util.Locale

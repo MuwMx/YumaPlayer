@@ -9,7 +9,7 @@
     androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
 )
 
-package moe.rukamori.archivetune.ui.screens.musicrecognition
+package re.muwmix.yuma.ui.screens.musicrecognition
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.snap
@@ -40,13 +40,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.musicrecognition.MusicRecognitionScreenState
-import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
-import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
-import moe.rukamori.archivetune.ui.screens.settings.components.playerAwareBottomInset
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.R
+import re.muwmix.yuma.musicrecognition.MusicRecognitionScreenState
+import re.muwmix.yuma.ui.component.YumaCollapsingScaffold
+import re.muwmix.yuma.ui.component.rememberCollapseProgress
+import re.muwmix.yuma.ui.screens.settings.components.playerAwareBottomInset
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.artist
+package re.muwmix.yuma.artist
 
 import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.Dispatchers
@@ -12,8 +12,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.ArtistEntity
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.ArtistEntity
 import java.time.LocalDateTime
 import javax.inject.Inject
 

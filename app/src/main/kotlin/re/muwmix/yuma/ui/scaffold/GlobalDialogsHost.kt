@@ -3,7 +3,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.scaffold
+package re.muwmix.yuma.ui.scaffold
 
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -61,37 +61,37 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.BuildConfig
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.app.init.SplashGate
-import moe.rukamori.archivetune.constants.AppBarHeight
-import moe.rukamori.archivetune.constants.HasPressedStarKey
-import moe.rukamori.archivetune.constants.LaunchCountKey
-import moe.rukamori.archivetune.constants.RemindAfterKey
-import moe.rukamori.archivetune.constants.UpdateChannel
-import moe.rukamori.archivetune.defaultUpdateChannel
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.network.NetworkBannerUiState
-import moe.rukamori.archivetune.storage.BackupCategory
-import moe.rukamori.archivetune.storage.BackupRestoreViewModel
-import moe.rukamori.archivetune.ui.component.BottomSheetMenu
-import moe.rukamori.archivetune.ui.component.BottomSheetPage
-import moe.rukamori.archivetune.ui.component.DownloadBatchSummaryPopup
-import moe.rukamori.archivetune.ui.component.DownloadPopupState
-import moe.rukamori.archivetune.ui.component.LocalBottomSheetPageState
-import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.component.NetworkStatusBanner
-import moe.rukamori.archivetune.ui.component.StarDialog
-import moe.rukamori.archivetune.ui.main.LocalDownloadUtil
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.menu.YouTubeSongMenu
-import moe.rukamori.archivetune.ui.screens.settings.UpdateReleaseSheet
-import moe.rukamori.archivetune.ui.utils.sendRemoveDownloads
-import moe.rukamori.archivetune.utils.UpdateNotificationManager
-import moe.rukamori.archivetune.utils.Updater
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.R
+import re.muwmix.yuma.app.init.SplashGate
+import re.muwmix.yuma.constants.AppBarHeight
+import re.muwmix.yuma.constants.HasPressedStarKey
+import re.muwmix.yuma.constants.LaunchCountKey
+import re.muwmix.yuma.constants.RemindAfterKey
+import re.muwmix.yuma.constants.UpdateChannel
+import re.muwmix.yuma.defaultUpdateChannel
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.network.NetworkBannerUiState
+import re.muwmix.yuma.storage.BackupCategory
+import re.muwmix.yuma.storage.BackupRestoreViewModel
+import re.muwmix.yuma.ui.component.BottomSheetMenu
+import re.muwmix.yuma.ui.component.BottomSheetPage
+import re.muwmix.yuma.ui.component.DownloadBatchSummaryPopup
+import re.muwmix.yuma.ui.component.DownloadPopupState
+import re.muwmix.yuma.ui.component.LocalBottomSheetPageState
+import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.NetworkStatusBanner
+import re.muwmix.yuma.ui.component.StarDialog
+import re.muwmix.yuma.ui.main.LocalDownloadUtil
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.menu.YouTubeSongMenu
+import re.muwmix.yuma.ui.screens.settings.UpdateReleaseSheet
+import re.muwmix.yuma.ui.utils.sendRemoveDownloads
+import re.muwmix.yuma.utils.UpdateNotificationManager
+import re.muwmix.yuma.utils.Updater
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.reportException
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 

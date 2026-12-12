@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube
+package re.muwmix.yuma.innertube
 
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.http.HttpStatusCode
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.WEB_REMIX
-import moe.rukamori.archivetune.innertube.models.response.AddItemYouTubePlaylistResponse
-import moe.rukamori.archivetune.innertube.models.response.CreatePlaylistResponse
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.WEB_REMIX
+import re.muwmix.yuma.innertube.models.response.AddItemYouTubePlaylistResponse
+import re.muwmix.yuma.innertube.models.response.CreatePlaylistResponse
 
 object PlaylistClient {
     const val DEFAULT_PLAYLIST_EDIT_BATCH_SIZE = 50

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.session
+package re.muwmix.yuma.playback.session
 
 object MediaLibraryTreeConstants {
     const val ROOT = "root"

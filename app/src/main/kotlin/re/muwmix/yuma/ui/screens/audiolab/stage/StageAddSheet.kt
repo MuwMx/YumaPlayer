@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.audiolab.stage
+package re.muwmix.yuma.ui.screens.audiolab.stage
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,15 +24,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.audiodsp.StageNativeConstants
-import moe.rukamori.archivetune.audiodsp.StageObject
-import moe.rukamori.archivetune.audiodsp.StageSource
-import moe.rukamori.archivetune.ui.component.PreferenceSelectionOption
-import moe.rukamori.archivetune.ui.component.YumaPopupSheet
-import moe.rukamori.archivetune.ui.screens.settings.components.segmentedSettingsItemShape
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
+import re.muwmix.yuma.R
+import re.muwmix.yuma.audiodsp.StageNativeConstants
+import re.muwmix.yuma.audiodsp.StageObject
+import re.muwmix.yuma.audiodsp.StageSource
+import re.muwmix.yuma.ui.component.PreferenceSelectionOption
+import re.muwmix.yuma.ui.component.YumaPopupSheet
+import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 @Composable
 internal fun StageAddSheet(

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.playback
+package re.muwmix.yuma.innertube.playback
 
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.request.HttpRequestBuilder
@@ -14,12 +14,12 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpStatusCode
-import moe.rukamori.archivetune.innertube.models.Context
-import moe.rukamori.archivetune.innertube.models.YouTubeClient
-import moe.rukamori.archivetune.innertube.models.YouTubeLocale
-import moe.rukamori.archivetune.innertube.models.body.PlayerBody
-import moe.rukamori.archivetune.innertube.network.InnerTubeHttp
-import moe.rukamori.archivetune.innertube.network.PlaybackAuthState
+import re.muwmix.yuma.innertube.models.Context
+import re.muwmix.yuma.innertube.models.YouTubeClient
+import re.muwmix.yuma.innertube.models.YouTubeLocale
+import re.muwmix.yuma.innertube.models.body.PlayerBody
+import re.muwmix.yuma.innertube.network.InnerTubeHttp
+import re.muwmix.yuma.innertube.network.PlaybackAuthState
 
 internal class InnerTubePlayback(private val http: InnerTubeHttp) {
     private companion object {

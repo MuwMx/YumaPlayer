@@ -2,14 +2,14 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.data.repository
+package re.muwmix.yuma.data.repository
 
-import moe.rukamori.archivetune.BuildConfig
-import moe.rukamori.archivetune.constants.UpdateChannel
-import moe.rukamori.archivetune.domain.repository.UpdateRepository
-import moe.rukamori.archivetune.models.AppUpdateInfo
-import moe.rukamori.archivetune.utils.MarkdownCleaner
-import moe.rukamori.archivetune.utils.Updater
+import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.constants.UpdateChannel
+import re.muwmix.yuma.domain.repository.UpdateRepository
+import re.muwmix.yuma.models.AppUpdateInfo
+import re.muwmix.yuma.utils.MarkdownCleaner
+import re.muwmix.yuma.utils.Updater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow

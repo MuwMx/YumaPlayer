@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.pages
+package re.muwmix.yuma.innertube.pages
 
-import moe.rukamori.archivetune.innertube.models.AlbumItem
+import re.muwmix.yuma.innertube.models.AlbumItem
 
 data class ExplorePage(
     val newReleaseAlbums: List<AlbumItem>,

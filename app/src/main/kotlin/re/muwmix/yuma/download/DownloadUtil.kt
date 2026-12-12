@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.download
+package re.muwmix.yuma.download
 
-import moe.rukamori.archivetune.playback.ExoDownloadService
+import re.muwmix.yuma.playback.ExoDownloadService
 
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.playback.MusicService
 
 import android.Manifest
 import android.content.Context
@@ -54,29 +54,29 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.AudioQuality
-import moe.rukamori.archivetune.constants.AudioQualityKey
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.FormatEntity
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.di.DownloadCache
-import moe.rukamori.archivetune.di.PlayerCache
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.extensions.toEnum
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.playback.engine.ChunkedDataSource
-import moe.rukamori.archivetune.playback.engine.STREAM_CHUNK_BYTES
-import moe.rukamori.archivetune.playback.resolvers.formatIdForSource
-import moe.rukamori.archivetune.spotify.SpotifyPlaceholders
-import moe.rukamori.archivetune.utils.AuthScopedCacheValue
-import moe.rukamori.archivetune.utils.ProxyAuth
-import moe.rukamori.archivetune.utils.StreamClientUtils
-import moe.rukamori.archivetune.utils.YTPlayerUtils
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.getAsync
-import moe.rukamori.archivetune.utils.isLowDataModeActive
-import moe.rukamori.archivetune.utils.retryWithoutPlaybackLoginContext
+import re.muwmix.yuma.constants.AudioQuality
+import re.muwmix.yuma.constants.AudioQualityKey
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.FormatEntity
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.di.DownloadCache
+import re.muwmix.yuma.di.PlayerCache
+import re.muwmix.yuma.R
+import re.muwmix.yuma.extensions.toEnum
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.playback.engine.ChunkedDataSource
+import re.muwmix.yuma.playback.engine.STREAM_CHUNK_BYTES
+import re.muwmix.yuma.playback.resolvers.formatIdForSource
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
+import re.muwmix.yuma.utils.AuthScopedCacheValue
+import re.muwmix.yuma.utils.ProxyAuth
+import re.muwmix.yuma.utils.StreamClientUtils
+import re.muwmix.yuma.utils.YTPlayerUtils
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.getAsync
+import re.muwmix.yuma.utils.isLowDataModeActive
+import re.muwmix.yuma.utils.retryWithoutPlaybackLoginContext
 import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
 import timber.log.Timber

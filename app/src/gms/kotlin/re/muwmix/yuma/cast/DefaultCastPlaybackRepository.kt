@@ -6,7 +6,7 @@
 
 @file:OptIn(UnstableApi::class)
 
-package moe.rukamori.archivetune.cast
+package re.muwmix.yuma.cast
 
 import android.content.Context
 import android.net.Uri
@@ -43,8 +43,8 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.R
+import re.muwmix.yuma.utils.reportException
 import timber.log.Timber
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -378,14 +378,14 @@ private class GmsCastMediaItemConverter(
             .build()
     }
 
-    private fun MediaInfo?.toAppMediaMetadata(mediaId: String): moe.rukamori.archivetune.models.MediaMetadata {
+    private fun MediaInfo?.toAppMediaMetadata(mediaId: String): re.muwmix.yuma.models.MediaMetadata {
         val castMetadata = this?.metadata
         val title = castMetadata?.stringValue(CastMetadata.KEY_TITLE) ?: mediaId
         val artistText =
             castMetadata?.stringValue(CastMetadata.KEY_ARTIST)
                 ?: castMetadata?.stringValue(CastMetadata.KEY_SUBTITLE)
         val albumTitle = castMetadata?.stringValue(CastMetadata.KEY_ALBUM_TITLE)
-        return moe.rukamori.archivetune.models.MediaMetadata(
+        return re.muwmix.yuma.models.MediaMetadata(
             id = mediaId,
             title = title,
             artists =
@@ -393,7 +393,7 @@ private class GmsCastMediaItemConverter(
                     ?.split(",")
                     ?.mapNotNull { it.trim().takeIf(String::isNotBlank) }
                     ?.map {
-                        moe.rukamori.archivetune.models.MediaMetadata
+                        re.muwmix.yuma.models.MediaMetadata
                             .Artist(id = null, name = it)
                     }.orEmpty(),
             duration = -1,
@@ -405,7 +405,7 @@ private class GmsCastMediaItemConverter(
                     ?.toString(),
             album =
                 albumTitle?.let {
-                    moe.rukamori.archivetune.models.MediaMetadata.Album(
+                    re.muwmix.yuma.models.MediaMetadata.Album(
                         id = it,
                         title = it,
                     )

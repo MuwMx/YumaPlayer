@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.menu
+package re.muwmix.yuma.ui.menu
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,22 +36,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.playback.EqProfilesPayload
-import moe.rukamori.archivetune.ui.menu.equalizer.EqualizerDialogContent
-import moe.rukamori.archivetune.ui.menu.equalizer.EqualizerManageProfilesDialog
-import moe.rukamori.archivetune.ui.menu.equalizer.EqualizerSaveProfileDialog
-import moe.rukamori.archivetune.ui.menu.equalizer.applyProfileToEqualizer
-import moe.rukamori.archivetune.ui.menu.equalizer.decodeBandLevelsMb
-import moe.rukamori.archivetune.ui.menu.equalizer.decodeProfilesPayload
-import moe.rukamori.archivetune.ui.menu.equalizer.encodeBandLevelsMb
-import moe.rukamori.archivetune.ui.menu.equalizer.encodeProfilesPayload
-import moe.rukamori.archivetune.ui.menu.equalizer.rememberEqualizerExportLauncher
-import moe.rukamori.archivetune.ui.menu.equalizer.rememberEqualizerImportLauncher
-import moe.rukamori.archivetune.ui.menu.equalizer.rememberEqualizerState
-import moe.rukamori.archivetune.ui.menu.equalizer.resampleLevelsByIndex
-import moe.rukamori.archivetune.ui.menu.equalizer.resolveProfileTitleAndSubtitle
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.playback.EqProfilesPayload
+import re.muwmix.yuma.ui.menu.equalizer.EqualizerDialogContent
+import re.muwmix.yuma.ui.menu.equalizer.EqualizerManageProfilesDialog
+import re.muwmix.yuma.ui.menu.equalizer.EqualizerSaveProfileDialog
+import re.muwmix.yuma.ui.menu.equalizer.applyProfileToEqualizer
+import re.muwmix.yuma.ui.menu.equalizer.decodeBandLevelsMb
+import re.muwmix.yuma.ui.menu.equalizer.decodeProfilesPayload
+import re.muwmix.yuma.ui.menu.equalizer.encodeBandLevelsMb
+import re.muwmix.yuma.ui.menu.equalizer.encodeProfilesPayload
+import re.muwmix.yuma.ui.menu.equalizer.rememberEqualizerExportLauncher
+import re.muwmix.yuma.ui.menu.equalizer.rememberEqualizerImportLauncher
+import re.muwmix.yuma.ui.menu.equalizer.rememberEqualizerState
+import re.muwmix.yuma.ui.menu.equalizer.resampleLevelsByIndex
+import re.muwmix.yuma.ui.menu.equalizer.resolveProfileTitleAndSubtitle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

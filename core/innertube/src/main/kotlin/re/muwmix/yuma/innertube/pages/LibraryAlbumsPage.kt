@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.pages
+package re.muwmix.yuma.innertube.pages
 
-import moe.rukamori.archivetune.innertube.models.AlbumItem
-import moe.rukamori.archivetune.innertube.models.MusicTwoRowItemRenderer
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.innertube.models.MusicTwoRowItemRenderer
 
 data class LibraryAlbumsPage(
     val albums: List<AlbumItem>,

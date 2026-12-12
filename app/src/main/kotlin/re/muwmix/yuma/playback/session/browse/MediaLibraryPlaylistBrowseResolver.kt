@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.session.browse
+package re.muwmix.yuma.playback.session.browse
 
 import android.content.Context
 import androidx.core.net.toUri
@@ -20,32 +20,32 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.HideYtmLikedSongsKey
-import moe.rukamori.archivetune.constants.LikeSource
-import moe.rukamori.archivetune.constants.SongSortType
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.PlaylistEntity
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.download.DownloadUtil
-import moe.rukamori.archivetune.extensions.metadata
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.playback.session.MediaLibraryItemFactory
-import moe.rukamori.archivetune.playback.session.MediaLibraryTreeConstants
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryPlaylistSortHelper.PLAYLIST_ACTION_ADD_CURRENT_SONG
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryPlaylistSortHelper.PLAYLIST_ACTION_SHUFFLE
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryPlaylistSortHelper.PLAYLIST_ACTION_SORT
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryPlaylistSortHelper.PLAYLIST_SORT_OPTIONS
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryPlaylistSortHelper.playlistSortOption
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryPlaylistSortHelper.playlistSortPath
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryPlaylistSortHelper.playlistSortTitle
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryPlaylistSortHelper.sortDownloadedSongs
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryPlaylistSortHelper.sortedPlaylistSongs
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryPlaylistSortHelper.toSongSortType
-import moe.rukamori.archivetune.playback.session.pathSegments
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.getAsync
-import moe.rukamori.archivetune.utils.isLocalMediaId
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.HideYtmLikedSongsKey
+import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.constants.SongSortType
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.PlaylistEntity
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.download.DownloadUtil
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.playback.session.MediaLibraryItemFactory
+import re.muwmix.yuma.playback.session.MediaLibraryTreeConstants
+import re.muwmix.yuma.playback.session.browse.MediaLibraryPlaylistSortHelper.PLAYLIST_ACTION_ADD_CURRENT_SONG
+import re.muwmix.yuma.playback.session.browse.MediaLibraryPlaylistSortHelper.PLAYLIST_ACTION_SHUFFLE
+import re.muwmix.yuma.playback.session.browse.MediaLibraryPlaylistSortHelper.PLAYLIST_ACTION_SORT
+import re.muwmix.yuma.playback.session.browse.MediaLibraryPlaylistSortHelper.PLAYLIST_SORT_OPTIONS
+import re.muwmix.yuma.playback.session.browse.MediaLibraryPlaylistSortHelper.playlistSortOption
+import re.muwmix.yuma.playback.session.browse.MediaLibraryPlaylistSortHelper.playlistSortPath
+import re.muwmix.yuma.playback.session.browse.MediaLibraryPlaylistSortHelper.playlistSortTitle
+import re.muwmix.yuma.playback.session.browse.MediaLibraryPlaylistSortHelper.sortDownloadedSongs
+import re.muwmix.yuma.playback.session.browse.MediaLibraryPlaylistSortHelper.sortedPlaylistSongs
+import re.muwmix.yuma.playback.session.browse.MediaLibraryPlaylistSortHelper.toSongSortType
+import re.muwmix.yuma.playback.session.pathSegments
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.getAsync
+import re.muwmix.yuma.utils.isLocalMediaId
 import javax.inject.Inject
 
 internal class MediaLibraryPlaylistBrowseResolver

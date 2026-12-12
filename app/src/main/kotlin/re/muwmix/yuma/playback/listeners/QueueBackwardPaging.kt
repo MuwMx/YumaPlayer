@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.listeners
+package re.muwmix.yuma.playback.listeners
 
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -16,16 +16,16 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.HideExplicitKey
-import moe.rukamori.archivetune.constants.HideVideoKey
-import moe.rukamori.archivetune.extensions.SilentHandler
-import moe.rukamori.archivetune.playback.listeners.MusicServicePlayerListeners
-import moe.rukamori.archivetune.playback.queues.Queue
-import moe.rukamori.archivetune.playback.queues.SpotifyQueue
-import moe.rukamori.archivetune.playback.queues.filterBlockedArtists
-import moe.rukamori.archivetune.playback.queues.filterExplicit
-import moe.rukamori.archivetune.playback.queues.filterVideo
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.constants.HideExplicitKey
+import re.muwmix.yuma.constants.HideVideoKey
+import re.muwmix.yuma.extensions.SilentHandler
+import re.muwmix.yuma.playback.listeners.MusicServicePlayerListeners
+import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.playback.queues.SpotifyQueue
+import re.muwmix.yuma.playback.queues.filterBlockedArtists
+import re.muwmix.yuma.playback.queues.filterExplicit
+import re.muwmix.yuma.playback.queues.filterVideo
+import re.muwmix.yuma.utils.get
 import timber.log.Timber
 
 /**

@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback
+package re.muwmix.yuma.playback
 
-import moe.rukamori.archivetune.playback.resolvers.resolveStreamChunkLength
+import re.muwmix.yuma.playback.resolvers.resolveStreamChunkLength
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

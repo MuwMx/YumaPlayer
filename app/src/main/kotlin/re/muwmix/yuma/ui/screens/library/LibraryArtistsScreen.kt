@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.library
+package re.muwmix.yuma.ui.screens.library
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -35,28 +35,28 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.ArtistFilter
-import moe.rukamori.archivetune.constants.ArtistFilterKey
-import moe.rukamori.archivetune.constants.ArtistSongSortType
-import moe.rukamori.archivetune.constants.ArtistSortDescendingKey
-import moe.rukamori.archivetune.constants.ArtistSortType
-import moe.rukamori.archivetune.constants.ArtistSortTypeKey
-import moe.rukamori.archivetune.constants.YtmSyncKey
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.ui.component.ExpressivePullToRefreshBox
-import moe.rukamori.archivetune.ui.component.LibraryEmptyState
-import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.menu.ArtistMenu
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.utils.rememberEnumPreference
-import moe.rukamori.archivetune.utils.rememberPreference
-import moe.rukamori.archivetune.ui.screens.library.LibraryArtistsViewModel
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.ArtistFilter
+import re.muwmix.yuma.constants.ArtistFilterKey
+import re.muwmix.yuma.constants.ArtistSongSortType
+import re.muwmix.yuma.constants.ArtistSortDescendingKey
+import re.muwmix.yuma.constants.ArtistSortType
+import re.muwmix.yuma.constants.ArtistSortTypeKey
+import re.muwmix.yuma.constants.YtmSyncKey
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.ui.component.ExpressivePullToRefreshBox
+import re.muwmix.yuma.ui.component.LibraryEmptyState
+import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.menu.ArtistMenu
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.utils.rememberEnumPreference
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.ui.screens.library.LibraryArtistsViewModel
 
 @Composable
 fun LibraryArtistsScreen(

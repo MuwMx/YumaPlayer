@@ -4,12 +4,12 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.utils.ReleaseNoteCategory
-import moe.rukamori.archivetune.utils.ReleaseNoteItem
-import moe.rukamori.archivetune.utils.ReleaseNotesSummary
+import re.muwmix.yuma.utils.ReleaseNoteCategory
+import re.muwmix.yuma.utils.ReleaseNoteItem
+import re.muwmix.yuma.utils.ReleaseNotesSummary
 
 @Immutable
 data class ReleaseTimelineState(

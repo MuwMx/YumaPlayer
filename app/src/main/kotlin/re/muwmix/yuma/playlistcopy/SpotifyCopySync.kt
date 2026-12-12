@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playlistcopy
+package re.muwmix.yuma.playlistcopy
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -22,13 +22,13 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
-import moe.rukamori.archivetune.constants.DeletedSpotifyCopyIdsKey
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.spotify.SpotifyLibraryRepository
-import moe.rukamori.archivetune.spotify.SpotifyMapper
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
-import moe.rukamori.archivetune.spotify.toPlaceholderMetadata
+import re.muwmix.yuma.constants.DeletedSpotifyCopyIdsKey
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.spotify.SpotifyLibraryRepository
+import re.muwmix.yuma.spotify.SpotifyMapper
+import re.muwmix.yuma.spotify.models.SpotifyPlaylist
+import re.muwmix.yuma.spotify.toPlaceholderMetadata
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton

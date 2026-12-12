@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -22,7 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.constants.LibraryFilter
+import re.muwmix.yuma.constants.LibraryFilter
 
 @Immutable
 data class LibraryFilterChip(
@@ -107,19 +107,19 @@ fun LibraryFilterChipBar(
 }
 
 private fun LibraryFilter.toLabelRes(): Int = when (this) {
-    LibraryFilter.SONGS -> moe.rukamori.archivetune.designsystem.R.string.songs
-    LibraryFilter.ARTISTS -> moe.rukamori.archivetune.designsystem.R.string.artists
-    LibraryFilter.ALBUMS -> moe.rukamori.archivetune.designsystem.R.string.albums
-    LibraryFilter.PLAYLISTS -> moe.rukamori.archivetune.designsystem.R.string.playlists
-    LibraryFilter.SPOTIFY -> moe.rukamori.archivetune.designsystem.R.string.spotify_playlists
-    LibraryFilter.LIBRARY -> moe.rukamori.archivetune.designsystem.R.string.filter_library
+    LibraryFilter.SONGS -> re.muwmix.yuma.designsystem.R.string.songs
+    LibraryFilter.ARTISTS -> re.muwmix.yuma.designsystem.R.string.artists
+    LibraryFilter.ALBUMS -> re.muwmix.yuma.designsystem.R.string.albums
+    LibraryFilter.PLAYLISTS -> re.muwmix.yuma.designsystem.R.string.playlists
+    LibraryFilter.SPOTIFY -> re.muwmix.yuma.designsystem.R.string.spotify_playlists
+    LibraryFilter.LIBRARY -> re.muwmix.yuma.designsystem.R.string.filter_library
 }
 
 private fun LibraryFilter.toIconRes(): Int? = when (this) {
-    LibraryFilter.SONGS -> moe.rukamori.archivetune.designsystem.R.drawable.music_note
-    LibraryFilter.ARTISTS -> moe.rukamori.archivetune.designsystem.R.drawable.person
-    LibraryFilter.ALBUMS -> moe.rukamori.archivetune.designsystem.R.drawable.album
-    LibraryFilter.PLAYLISTS -> moe.rukamori.archivetune.designsystem.R.drawable.queue_music
-    LibraryFilter.SPOTIFY -> moe.rukamori.archivetune.designsystem.R.drawable.spotify_icon
-    LibraryFilter.LIBRARY -> moe.rukamori.archivetune.designsystem.R.drawable.graphic_eq
+    LibraryFilter.SONGS -> re.muwmix.yuma.designsystem.R.drawable.music_note
+    LibraryFilter.ARTISTS -> re.muwmix.yuma.designsystem.R.drawable.person
+    LibraryFilter.ALBUMS -> re.muwmix.yuma.designsystem.R.drawable.album
+    LibraryFilter.PLAYLISTS -> re.muwmix.yuma.designsystem.R.drawable.queue_music
+    LibraryFilter.SPOTIFY -> re.muwmix.yuma.designsystem.R.drawable.spotify_icon
+    LibraryFilter.LIBRARY -> re.muwmix.yuma.designsystem.R.drawable.graphic_eq
 }

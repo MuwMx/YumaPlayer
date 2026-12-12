@@ -4,18 +4,18 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube
+package re.muwmix.yuma.innertube
 
 import io.ktor.client.statement.HttpResponse
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import moe.rukamori.archivetune.innertube.models.MediaInfo
-import moe.rukamori.archivetune.innertube.models.YouTubeClient
-import moe.rukamori.archivetune.innertube.models.YouTubeLocale
-import moe.rukamori.archivetune.innertube.network.InnerTubeHttp
-import moe.rukamori.archivetune.innertube.playback.PlayerTrackingOps
-import moe.rukamori.archivetune.innertube.proxy.RotatingProxySelector
+import re.muwmix.yuma.innertube.models.MediaInfo
+import re.muwmix.yuma.innertube.models.YouTubeClient
+import re.muwmix.yuma.innertube.models.YouTubeLocale
+import re.muwmix.yuma.innertube.network.InnerTubeHttp
+import re.muwmix.yuma.innertube.playback.PlayerTrackingOps
+import re.muwmix.yuma.innertube.proxy.RotatingProxySelector
 import okhttp3.Dns
 import java.net.Proxy
 import java.util.Locale

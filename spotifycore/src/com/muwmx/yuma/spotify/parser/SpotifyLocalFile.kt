@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.parser
+package re.muwmix.yuma.spotify.parser
 
 import java.net.URLDecoder
 import java.security.MessageDigest

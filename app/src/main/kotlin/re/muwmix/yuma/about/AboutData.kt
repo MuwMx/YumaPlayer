@@ -4,17 +4,17 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.about
+package re.muwmix.yuma.about
 
-import moe.rukamori.archivetune.BuildConfig
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.about.AboutContributor
-import moe.rukamori.archivetune.about.AboutContributorCollection
-import moe.rukamori.archivetune.about.AboutDependencyLicense
-import moe.rukamori.archivetune.about.AboutDependencyLicenseCollection
-import moe.rukamori.archivetune.about.AboutTranslationContributor
-import moe.rukamori.archivetune.about.AboutTranslationContributorCollection
-import moe.rukamori.archivetune.currentBuildHash
+import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.R
+import re.muwmix.yuma.about.AboutContributor
+import re.muwmix.yuma.about.AboutContributorCollection
+import re.muwmix.yuma.about.AboutDependencyLicense
+import re.muwmix.yuma.about.AboutDependencyLicenseCollection
+import re.muwmix.yuma.about.AboutTranslationContributor
+import re.muwmix.yuma.about.AboutTranslationContributorCollection
+import re.muwmix.yuma.currentBuildHash
 
 internal const val MaxDisplayedContributors = 20
 internal const val ContributorsReadMoreUrl = "https://github.com/MuwMx/YumaPlayer/graphs/contributors"

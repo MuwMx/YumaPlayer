@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.addtoplaylist
+package re.muwmix.yuma.ui.menu.addtoplaylist
 
-import moe.rukamori.archivetune.db.entities.Playlist
+import re.muwmix.yuma.db.entities.Playlist
 import java.time.LocalDateTime
 import java.util.Locale
 

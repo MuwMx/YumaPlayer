@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback
+package re.muwmix.yuma.playback
 
-import moe.rukamori.archivetune.playback.engine.*
-import moe.rukamori.archivetune.playback.service.resolvePlaybackDataSpec
+import re.muwmix.yuma.playback.engine.*
+import re.muwmix.yuma.playback.service.resolvePlaybackDataSpec
 
 import android.net.ConnectivityManager
 import android.net.Network
@@ -21,15 +21,15 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.playback.engine.PlayerEngineHolder
-import moe.rukamori.archivetune.playback.resolvers.StreamUrl
-import moe.rukamori.archivetune.playback.resolvers.buildResolvedFlacDataSpec
-import moe.rukamori.archivetune.playback.resolvers.getOrResolveContentLength
-import moe.rukamori.archivetune.playback.resolvers.isKeyFullyCached
-import moe.rukamori.archivetune.playback.resolvers.probeDiskCacheShortCircuit
-import moe.rukamori.archivetune.playback.resolvers.resolveFromDiskCache
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.playback.engine.PlayerEngineHolder
+import re.muwmix.yuma.playback.resolvers.StreamUrl
+import re.muwmix.yuma.playback.resolvers.buildResolvedFlacDataSpec
+import re.muwmix.yuma.playback.resolvers.getOrResolveContentLength
+import re.muwmix.yuma.playback.resolvers.isKeyFullyCached
+import re.muwmix.yuma.playback.resolvers.probeDiskCacheShortCircuit
+import re.muwmix.yuma.playback.resolvers.resolveFromDiskCache
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

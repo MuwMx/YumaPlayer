@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.storage
+package re.muwmix.yuma.storage
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,13 +24,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.storage.ClearStorageCacheUseCase
-import moe.rukamori.archivetune.storage.ObserveStorageFoldersUseCase
-import moe.rukamori.archivetune.storage.SetStorageFolderUseCase
-import moe.rukamori.archivetune.storage.StorageCacheClearResult
-import moe.rukamori.archivetune.storage.StorageCacheKind
-import moe.rukamori.archivetune.storage.StorageFolderUpdateResult
+import re.muwmix.yuma.R
+import re.muwmix.yuma.storage.ClearStorageCacheUseCase
+import re.muwmix.yuma.storage.ObserveStorageFoldersUseCase
+import re.muwmix.yuma.storage.SetStorageFolderUseCase
+import re.muwmix.yuma.storage.StorageCacheClearResult
+import re.muwmix.yuma.storage.StorageCacheKind
+import re.muwmix.yuma.storage.StorageFolderUpdateResult
 import javax.inject.Inject
 
 @HiltViewModel

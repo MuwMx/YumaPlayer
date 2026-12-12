@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.flaccore
+package re.muwmix.yuma.flaccore
 
 import org.junit.Test
 

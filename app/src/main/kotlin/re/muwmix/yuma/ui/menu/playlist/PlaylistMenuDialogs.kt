@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.playlist
+package re.muwmix.yuma.ui.menu.playlist
 
 import android.content.Context
 import androidx.compose.foundation.layout.padding
@@ -22,15 +22,15 @@ import androidx.media3.exoplayer.offline.DownloadService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.DeletedSpotifyCopyIdsKey
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.playback.ExoDownloadService
-import moe.rukamori.archivetune.ui.component.DefaultDialog
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.DeletedSpotifyCopyIdsKey
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.playback.ExoDownloadService
+import re.muwmix.yuma.ui.component.DefaultDialog
+import re.muwmix.yuma.utils.dataStore
 
 @Composable
 internal fun PlaylistMenuRemoveDownloadDialog(

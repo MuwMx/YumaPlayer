@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.system
+package re.muwmix.yuma.ui.system
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -16,11 +16,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import moe.rukamori.archivetune.constants.AppBarHeight
-import moe.rukamori.archivetune.ui.PlayerViewModel
-import moe.rukamori.archivetune.ui.component.BottomSheetState
-import moe.rukamori.archivetune.ui.component.rememberBottomSheetState
-import moe.rukamori.archivetune.ui.player.host.PlayerDockGeometry
+import re.muwmix.yuma.constants.AppBarHeight
+import re.muwmix.yuma.ui.PlayerViewModel
+import re.muwmix.yuma.ui.component.BottomSheetState
+import re.muwmix.yuma.ui.component.rememberBottomSheetState
+import re.muwmix.yuma.ui.player.host.PlayerDockGeometry
 
 @Composable
 fun rememberPlayerBottomSheetState(

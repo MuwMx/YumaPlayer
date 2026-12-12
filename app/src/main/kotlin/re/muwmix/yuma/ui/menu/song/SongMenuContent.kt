@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.song
+package re.muwmix.yuma.ui.menu.song
 
 import android.content.Context
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,16 +20,16 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.exoplayer.offline.Download
 import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Event
-import moe.rukamori.archivetune.db.entities.PlaylistSong
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.ui.component.BottomSheetPageState
-import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
-import moe.rukamori.archivetune.utils.SpeedDialPin
-import moe.rukamori.archivetune.ui.screens.playlist.CachePlaylistViewModel
-import moe.rukamori.archivetune.utils.rememberCanDownloadFlac
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Event
+import re.muwmix.yuma.db.entities.PlaylistSong
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.component.BottomSheetPageState
+import re.muwmix.yuma.ui.component.MenuSurfaceSection
+import re.muwmix.yuma.utils.SpeedDialPin
+import re.muwmix.yuma.ui.screens.playlist.CachePlaylistViewModel
+import re.muwmix.yuma.utils.rememberCanDownloadFlac
 
 @Composable
 internal fun SongMenuContent(

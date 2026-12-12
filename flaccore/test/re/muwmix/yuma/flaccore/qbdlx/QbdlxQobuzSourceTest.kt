@@ -1,13 +1,13 @@
-package moe.rukamori.archivetune.flaccore.qbdlx
+package re.muwmix.yuma.flaccore.qbdlx
 
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import moe.rukamori.archivetune.flaccore.FlacConfig
-import moe.rukamori.archivetune.flaccore.model.RateLimitState
-import moe.rukamori.archivetune.flaccore.model.TrackQuery
-import moe.rukamori.archivetune.flaccore.ratelimit.AggregatorRateLimiter
+import re.muwmix.yuma.flaccore.FlacConfig
+import re.muwmix.yuma.flaccore.model.RateLimitState
+import re.muwmix.yuma.flaccore.model.TrackQuery
+import re.muwmix.yuma.flaccore.ratelimit.AggregatorRateLimiter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

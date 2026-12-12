@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.layout.Box
@@ -19,15 +19,15 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.flow.StateFlow
-import moe.rukamori.archivetune.constants.FloatingToolbarHorizontalPadding
-import moe.rukamori.archivetune.ui.component.LikeBurstState
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.player.player_0.scoped.FullPlayerVisualState
-import moe.rukamori.archivetune.ui.player.player_0.scoped.SheetVerticalDragGestureHandler
-import moe.rukamori.archivetune.ui.player.player_0.sett.PlayerMenuScreen
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.state.QueueUiState
-import moe.rukamori.archivetune.ui.state.UpdateState
+import re.muwmix.yuma.constants.FloatingToolbarHorizontalPadding
+import re.muwmix.yuma.ui.component.LikeBurstState
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.player.player_0.scoped.FullPlayerVisualState
+import re.muwmix.yuma.ui.player.player_0.scoped.SheetVerticalDragGestureHandler
+import re.muwmix.yuma.ui.player.player_0.sett.PlayerMenuScreen
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.state.QueueUiState
+import re.muwmix.yuma.ui.state.UpdateState
 
 @Composable
 internal fun UnifiedPlayerSheetLayers(

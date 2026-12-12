@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.onboarding.pages
+package re.muwmix.yuma.ui.screens.onboarding.pages
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -49,30 +49,30 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import moe.rukamori.archivetune.App.Companion.forgetAccount
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.HomeBackgroundStyle
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.onboarding.OnboardingUiState
-import moe.rukamori.archivetune.spotify.SpotifyAccountViewModel
-import moe.rukamori.archivetune.ui.component.LocalPreferenceGroupPosition
-import moe.rukamori.archivetune.ui.component.PreferenceGroupPosition
-import moe.rukamori.archivetune.ui.component.SwitchPreference
-import moe.rukamori.archivetune.ui.screens.login.LoginScreen
-import moe.rukamori.archivetune.ui.screens.onboarding.components.ExpressivePageHeader
-import moe.rukamori.archivetune.ui.screens.onboarding.components.OnboardingContentMaxWidth
-import moe.rukamori.archivetune.ui.screens.settings.DarkMode
-import moe.rukamori.archivetune.ui.screens.settings.SpotifyLoginSheet
-import moe.rukamori.archivetune.ui.screens.settings.account.component.ExpressiveSegmentedRow
-import moe.rukamori.archivetune.ui.screens.settings.account.providers.TokenEditorDialog
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
-import moe.rukamori.archivetune.utils.PreferenceStore
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.putLegacyPoToken
+import re.muwmix.yuma.App.Companion.forgetAccount
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.HomeBackgroundStyle
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.onboarding.OnboardingUiState
+import re.muwmix.yuma.spotify.SpotifyAccountViewModel
+import re.muwmix.yuma.ui.component.LocalPreferenceGroupPosition
+import re.muwmix.yuma.ui.component.PreferenceGroupPosition
+import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.screens.login.LoginScreen
+import re.muwmix.yuma.ui.screens.onboarding.components.ExpressivePageHeader
+import re.muwmix.yuma.ui.screens.onboarding.components.OnboardingContentMaxWidth
+import re.muwmix.yuma.ui.screens.settings.DarkMode
+import re.muwmix.yuma.ui.screens.settings.SpotifyLoginSheet
+import re.muwmix.yuma.ui.screens.settings.account.component.ExpressiveSegmentedRow
+import re.muwmix.yuma.ui.screens.settings.account.providers.TokenEditorDialog
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalArchiveTuneFontFamily
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.utils.PreferenceStore
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.putLegacyPoToken
 
 @Composable
 internal fun CustomizationPage(
@@ -85,19 +85,19 @@ internal fun CustomizationPage(
     val spotifyAccountViewModel: SpotifyAccountViewModel = hiltViewModel()
     val spotifyState by spotifyAccountViewModel.uiState.collectAsStateWithLifecycle()
 
-    val homeViewModel: moe.rukamori.archivetune.home.HomeViewModel = hiltViewModel()
+    val homeViewModel: re.muwmix.yuma.home.HomeViewModel = hiltViewModel()
     val accountNameFromViewModel by homeViewModel.accountName.collectAsStateWithLifecycle()
     val accountImageUrl by homeViewModel.accountImageUrl.collectAsStateWithLifecycle()
 
-    val (accountNamePref, onAccountNameChange) = moe.rukamori.archivetune.utils.rememberPreference(moe.rukamori.archivetune.constants.AccountNameKey, "")
-    val (accountEmail, onAccountEmailChange) = moe.rukamori.archivetune.utils.rememberPreference(moe.rukamori.archivetune.constants.AccountEmailKey, "")
-    val (accountChannelHandle, onAccountChannelHandleChange) = moe.rukamori.archivetune.utils.rememberPreference(moe.rukamori.archivetune.constants.AccountChannelHandleKey, "")
-    val (innerTubeCookie, onInnerTubeCookieChange) = moe.rukamori.archivetune.utils.rememberPreference(moe.rukamori.archivetune.constants.InnerTubeCookieKey, "")
-    val (visitorData, onVisitorDataChange) = moe.rukamori.archivetune.utils.rememberPreference(moe.rukamori.archivetune.constants.VisitorDataKey, "")
-    val (dataSyncId, onDataSyncIdChange) = moe.rukamori.archivetune.utils.rememberPreference(moe.rukamori.archivetune.constants.DataSyncIdKey, "")
+    val (accountNamePref, onAccountNameChange) = re.muwmix.yuma.utils.rememberPreference(re.muwmix.yuma.constants.AccountNameKey, "")
+    val (accountEmail, onAccountEmailChange) = re.muwmix.yuma.utils.rememberPreference(re.muwmix.yuma.constants.AccountEmailKey, "")
+    val (accountChannelHandle, onAccountChannelHandleChange) = re.muwmix.yuma.utils.rememberPreference(re.muwmix.yuma.constants.AccountChannelHandleKey, "")
+    val (innerTubeCookie, onInnerTubeCookieChange) = re.muwmix.yuma.utils.rememberPreference(re.muwmix.yuma.constants.InnerTubeCookieKey, "")
+    val (visitorData, onVisitorDataChange) = re.muwmix.yuma.utils.rememberPreference(re.muwmix.yuma.constants.VisitorDataKey, "")
+    val (dataSyncId, onDataSyncIdChange) = re.muwmix.yuma.utils.rememberPreference(re.muwmix.yuma.constants.DataSyncIdKey, "")
 
     val isLoggedIn = remember(innerTubeCookie) {
-        moe.rukamori.archivetune.innertube.utils.hasYouTubeLoginCookie(innerTubeCookie)
+        re.muwmix.yuma.innertube.utils.hasYouTubeLoginCookie(innerTubeCookie)
     }
 
     val displayName = when {
@@ -107,16 +107,16 @@ internal fun CustomizationPage(
         else -> stringResource(R.string.login)
     }
 
-    val (darkMode, onDarkModeChange) = moe.rukamori.archivetune.utils.rememberEnumPreference<DarkMode>(moe.rukamori.archivetune.constants.DarkModeKey, defaultValue = DarkMode.AUTO)
-    val (homeBackgroundStyle, onHomeBackgroundStyleChange) = moe.rukamori.archivetune.utils.rememberEnumPreference<HomeBackgroundStyle>(moe.rukamori.archivetune.constants.HomeBackgroundStyleKey, defaultValue = HomeBackgroundStyle.TONAL)
+    val (darkMode, onDarkModeChange) = re.muwmix.yuma.utils.rememberEnumPreference<DarkMode>(re.muwmix.yuma.constants.DarkModeKey, defaultValue = DarkMode.AUTO)
+    val (homeBackgroundStyle, onHomeBackgroundStyleChange) = re.muwmix.yuma.utils.rememberEnumPreference<HomeBackgroundStyle>(re.muwmix.yuma.constants.HomeBackgroundStyleKey, defaultValue = HomeBackgroundStyle.TONAL)
 
-    val (useSpotifyHome, onUseSpotifyHomeChange) = moe.rukamori.archivetune.utils.rememberPreference(moe.rukamori.archivetune.constants.UseSpotifyHomeKey, false)
+    val (useSpotifyHome, onUseSpotifyHomeChange) = re.muwmix.yuma.utils.rememberPreference(re.muwmix.yuma.constants.UseSpotifyHomeKey, false)
 
-    val (playbackSource, onPlaybackSourceChange) = moe.rukamori.archivetune.utils.rememberEnumPreference<PlaybackSource>(
-        moe.rukamori.archivetune.constants.PlaybackSourceKey,
+    val (playbackSource, onPlaybackSourceChange) = re.muwmix.yuma.utils.rememberEnumPreference<PlaybackSource>(
+        re.muwmix.yuma.constants.PlaybackSourceKey,
         defaultValue = PlaybackSource.YT_MUSIC,
     )
-    val (enableLossless, onEnableLosslessChange) = moe.rukamori.archivetune.utils.rememberPreference(moe.rukamori.archivetune.constants.EnableLosslessKey, defaultValue = false)
+    val (enableLossless, onEnableLosslessChange) = re.muwmix.yuma.utils.rememberPreference(re.muwmix.yuma.constants.EnableLosslessKey, defaultValue = false)
 
     var showTokenEditor by remember { mutableStateOf(false) }
     var showSpotifyLogin by rememberSaveable { mutableStateOf(false) }
@@ -154,7 +154,7 @@ internal fun CustomizationPage(
         }
 
         item(key = "customization_group", contentType = "customizationGroup") {
-            moe.rukamori.archivetune.ui.component.PreferenceGroup(
+            re.muwmix.yuma.ui.component.PreferenceGroup(
                 modifier = Modifier.widthIn(max = OnboardingContentMaxWidth).fillMaxWidth()
             ) {
                 item {
@@ -189,14 +189,14 @@ internal fun CustomizationPage(
                 }
 
                 item {
-                    moe.rukamori.archivetune.ui.screens.settings.DarkModeSelector(
+                    re.muwmix.yuma.ui.screens.settings.DarkModeSelector(
                         darkMode = darkMode,
                         onDarkModeChange = onDarkModeChange
                     )
                 }
 
                 item {
-                    moe.rukamori.archivetune.ui.screens.settings.HomeBackgroundSelector(
+                    re.muwmix.yuma.ui.screens.settings.HomeBackgroundSelector(
                         homeBackgroundStyle = homeBackgroundStyle,
                         onHomeBackgroundStyleChange = onHomeBackgroundStyleChange
                     )

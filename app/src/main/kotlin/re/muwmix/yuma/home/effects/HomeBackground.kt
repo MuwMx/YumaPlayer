@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.home.effects
+package re.muwmix.yuma.home.effects
 
 import android.util.Log
 import androidx.compose.foundation.layout.Box
@@ -20,9 +20,9 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.constants.HomeBackgroundStyle
-import moe.rukamori.archivetune.ui.component.YumaAmbientCanvas
-import moe.rukamori.archivetune.ui.component.YumaCanvasPreset
+import re.muwmix.yuma.constants.HomeBackgroundStyle
+import re.muwmix.yuma.ui.component.YumaAmbientCanvas
+import re.muwmix.yuma.ui.component.YumaCanvasPreset
 
 data class HomeBackgroundSettings(
     val style: HomeBackgroundStyle = HomeBackgroundStyle.TONAL,

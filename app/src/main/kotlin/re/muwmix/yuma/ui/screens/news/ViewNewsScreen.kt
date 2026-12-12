@@ -9,7 +9,7 @@
     ExperimentalMaterial3ExpressiveApi::class,
 )
 
-package moe.rukamori.archivetune.ui.screens.news
+package re.muwmix.yuma.ui.screens.news
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
@@ -43,19 +43,19 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.models.NewsItem
-import moe.rukamori.archivetune.ui.component.MarkdownText
-import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
-import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
-import moe.rukamori.archivetune.ui.screens.news.ViewNewsCarousel
-import moe.rukamori.archivetune.ui.screens.news.ViewNewsErrorState
-import moe.rukamori.archivetune.ui.screens.news.ViewNewsFullImageDialog
-import moe.rukamori.archivetune.ui.screens.news.ViewNewsLoadingState
-import moe.rukamori.archivetune.ui.screens.news.ViewNewsMetaRow
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.ui.screens.news.ViewNewsUiState
-import moe.rukamori.archivetune.ui.screens.news.ViewNewsViewModel
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.models.NewsItem
+import re.muwmix.yuma.ui.component.MarkdownText
+import re.muwmix.yuma.ui.component.YumaCollapsingScaffold
+import re.muwmix.yuma.ui.component.rememberCollapseProgress
+import re.muwmix.yuma.ui.screens.news.ViewNewsCarousel
+import re.muwmix.yuma.ui.screens.news.ViewNewsErrorState
+import re.muwmix.yuma.ui.screens.news.ViewNewsFullImageDialog
+import re.muwmix.yuma.ui.screens.news.ViewNewsLoadingState
+import re.muwmix.yuma.ui.screens.news.ViewNewsMetaRow
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.ui.screens.news.ViewNewsUiState
+import re.muwmix.yuma.ui.screens.news.ViewNewsViewModel
 
 @Composable
 fun ViewNewsScreen(

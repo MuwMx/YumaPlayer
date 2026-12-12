@@ -7,7 +7,7 @@
 // gradient-to-white text. All of them animate in draw or layer lambdas only, so a running page
 // redraws but never recomposes.
 
-package moe.rukamori.archivetune.ui.screens.recap
+package re.muwmix.yuma.ui.screens.recap
 
 import android.content.Context
 import android.content.Intent
@@ -65,8 +65,8 @@ import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.toBitmap
-import moe.rukamori.archivetune.ui.theme.AppFontFamily
-import moe.rukamori.archivetune.ui.utils.resize
+import re.muwmix.yuma.ui.theme.AppFontFamily
+import re.muwmix.yuma.ui.utils.resize
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first

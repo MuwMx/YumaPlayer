@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.playlist
+package re.muwmix.yuma.ui.screens.playlist
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -85,60 +85,60 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastSumBy
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.component.glass.glassRoot
-import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.glassRoot
+import re.muwmix.yuma.ui.component.glass.rememberGlassState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.exoplayer.offline.Download
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.ui.main.LocalDownloadUtil
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AppBarHeight
-import moe.rukamori.archivetune.constants.DisableBlurKey
-import moe.rukamori.archivetune.constants.MyTopFilter
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.extensions.togglePlayPause
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.ui.component.DefaultDialog
-import moe.rukamori.archivetune.ui.component.DraggableScrollbar
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.component.ImmersiveArtworkTokens
-import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.component.ProvideArtworkSurface
-import moe.rukamori.archivetune.ui.component.YumaTrackRow
-import moe.rukamori.archivetune.ui.component.YumaSortHeader
-import moe.rukamori.archivetune.ui.component.YumaEmptyState
-import moe.rukamori.archivetune.ui.component.YumaImmersiveArtworkHeader
-import moe.rukamori.archivetune.ui.component.YumaMood
-import moe.rukamori.archivetune.ui.component.LocalArtworkAccentColor
-import moe.rukamori.archivetune.ui.component.artworkBackground
-import moe.rukamori.archivetune.ui.component.rememberArtworkBackground
-import moe.rukamori.archivetune.ui.component.rememberArtworkPlayButtonColors
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.menu.SelectionSongMenu
-import moe.rukamori.archivetune.ui.menu.SongMenu
-import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
-import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
-import moe.rukamori.archivetune.ui.screens.playlist.MetadataChip
-import moe.rukamori.archivetune.ui.settings.SettingsAnimations
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
-import moe.rukamori.archivetune.ui.utils.HeaderDownloadItem
-import moe.rukamori.archivetune.ui.utils.HeaderDownloadState
-import moe.rukamori.archivetune.ui.utils.ItemWrapper
-import moe.rukamori.archivetune.ui.utils.activeDownloadIds
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.ui.utils.headerDownloadState
-import moe.rukamori.archivetune.ui.utils.sendAddMissingDownloads
-import moe.rukamori.archivetune.ui.utils.sendRemoveDownloads
-import moe.rukamori.archivetune.utils.makeTimeString
-import moe.rukamori.archivetune.utils.rememberPreference
-import moe.rukamori.archivetune.ui.screens.playlist.TopPlaylistViewModel
+import re.muwmix.yuma.ui.main.LocalDownloadUtil
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AppBarHeight
+import re.muwmix.yuma.constants.DisableBlurKey
+import re.muwmix.yuma.constants.MyTopFilter
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.extensions.togglePlayPause
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.ui.component.DefaultDialog
+import re.muwmix.yuma.ui.component.DraggableScrollbar
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.component.ImmersiveArtworkTokens
+import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.ProvideArtworkSurface
+import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.component.YumaSortHeader
+import re.muwmix.yuma.ui.component.YumaEmptyState
+import re.muwmix.yuma.ui.component.YumaImmersiveArtworkHeader
+import re.muwmix.yuma.ui.component.YumaMood
+import re.muwmix.yuma.ui.component.LocalArtworkAccentColor
+import re.muwmix.yuma.ui.component.artworkBackground
+import re.muwmix.yuma.ui.component.rememberArtworkBackground
+import re.muwmix.yuma.ui.component.rememberArtworkPlayButtonColors
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.menu.SelectionSongMenu
+import re.muwmix.yuma.ui.menu.SongMenu
+import re.muwmix.yuma.ui.scaffold.HeaderGlassBackdrop
+import re.muwmix.yuma.ui.scaffold.rememberHeaderScrollProgress
+import re.muwmix.yuma.ui.screens.playlist.MetadataChip
+import re.muwmix.yuma.ui.settings.SettingsAnimations
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.utils.HeaderDownloadItem
+import re.muwmix.yuma.ui.utils.HeaderDownloadState
+import re.muwmix.yuma.ui.utils.ItemWrapper
+import re.muwmix.yuma.ui.utils.activeDownloadIds
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.ui.utils.headerDownloadState
+import re.muwmix.yuma.ui.utils.sendAddMissingDownloads
+import re.muwmix.yuma.ui.utils.sendRemoveDownloads
+import re.muwmix.yuma.utils.makeTimeString
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.ui.screens.playlist.TopPlaylistViewModel
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -555,7 +555,7 @@ fun TopPlaylistScreen(
                     }
 
                     else -> {
-                        moe.rukamori.archivetune.ui.component.YumaTopBarTitle(
+                        re.muwmix.yuma.ui.component.YumaTopBarTitle(
                             visible = showTopBarTitle,
                             text = name,
                         )
@@ -574,7 +574,7 @@ fun TopPlaylistScreen(
                         )
                     }
                 } else {
-                    moe.rukamori.archivetune.ui.component.YumaBackButton(
+                    re.muwmix.yuma.ui.component.YumaBackButton(
                         onClick = {
                             if (isSearching) {
                                 isSearching = false

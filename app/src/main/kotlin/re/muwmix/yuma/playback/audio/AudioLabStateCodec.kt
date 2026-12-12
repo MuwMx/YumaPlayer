@@ -4,22 +4,22 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.audio
+package re.muwmix.yuma.playback.audio
 
-import moe.rukamori.archivetune.audiodsp.AudioLabEqSettings
-import moe.rukamori.archivetune.audiodsp.AudioLabState
-import moe.rukamori.archivetune.audiodsp.EightDParams
-import moe.rukamori.archivetune.audiodsp.LoudnessParams
-import moe.rukamori.archivetune.audiodsp.ReverbParams
-import moe.rukamori.archivetune.audiodsp.SpatialMode
-import moe.rukamori.archivetune.audiodsp.SpatialParams
-import moe.rukamori.archivetune.audiodsp.StageListener
-import moe.rukamori.archivetune.audiodsp.StageObject
-import moe.rukamori.archivetune.audiodsp.StagePresets
-import moe.rukamori.archivetune.audiodsp.StageSettings
-import moe.rukamori.archivetune.audiodsp.StageSource
-import moe.rukamori.archivetune.audiodsp.StageSpeakers
-import moe.rukamori.archivetune.audiodsp.StageWalls
+import re.muwmix.yuma.audiodsp.AudioLabEqSettings
+import re.muwmix.yuma.audiodsp.AudioLabState
+import re.muwmix.yuma.audiodsp.EightDParams
+import re.muwmix.yuma.audiodsp.LoudnessParams
+import re.muwmix.yuma.audiodsp.ReverbParams
+import re.muwmix.yuma.audiodsp.SpatialMode
+import re.muwmix.yuma.audiodsp.SpatialParams
+import re.muwmix.yuma.audiodsp.StageListener
+import re.muwmix.yuma.audiodsp.StageObject
+import re.muwmix.yuma.audiodsp.StagePresets
+import re.muwmix.yuma.audiodsp.StageSettings
+import re.muwmix.yuma.audiodsp.StageSource
+import re.muwmix.yuma.audiodsp.StageSpeakers
+import re.muwmix.yuma.audiodsp.StageWalls
 import org.json.JSONArray
 import org.json.JSONObject
 

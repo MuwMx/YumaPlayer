@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.addons
+package re.muwmix.yuma.addons
 
 object AddonJsPreprocessor {
     fun preprocess(jsCode: String): String {

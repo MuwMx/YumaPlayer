@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player
+package re.muwmix.yuma.ui.player
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -16,7 +16,7 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.canvas.models.CanvasArtwork
+import re.muwmix.yuma.canvas.models.CanvasArtwork
 import timber.log.Timber
 import java.io.File
 import java.util.LinkedHashMap
@@ -61,7 +61,7 @@ internal class CanvasCacheIndex {
     fun get(
         mediaId: String,
         preferCachedOnly: Boolean = false,
-        source: moe.rukamori.archivetune.canvas.CanvasSource = moe.rukamori.archivetune.canvas.CanvasSource.ALL,
+        source: re.muwmix.yuma.canvas.CanvasSource = re.muwmix.yuma.canvas.CanvasSource.ALL,
     ): CanvasArtwork? {
         if (maxSizeBytes == 0L || mediaId.isBlank()) return null
         val directory = cacheDirectory ?: return null
@@ -85,7 +85,7 @@ internal class CanvasCacheIndex {
     @Synchronized
     fun getCurrentPlayable(
         mediaId: String,
-        requiredSource: moe.rukamori.archivetune.canvas.CanvasSource? = null,
+        requiredSource: re.muwmix.yuma.canvas.CanvasSource? = null,
     ): CanvasArtwork? {
         val directory = cacheDirectory ?: return null
         val entry = map[mediaId] ?: return null
@@ -101,7 +101,7 @@ internal class CanvasCacheIndex {
     @Synchronized
     fun removeIfDifferentSource(
         mediaId: String,
-        newSource: moe.rukamori.archivetune.canvas.CanvasSource?,
+        newSource: re.muwmix.yuma.canvas.CanvasSource?,
     ): Boolean {
         val entry = map[mediaId] ?: return false
         val incompatible =

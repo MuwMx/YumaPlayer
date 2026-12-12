@@ -4,12 +4,12 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.library
+package re.muwmix.yuma.ui.screens.library
 
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.constants.ArtistFilter
-import moe.rukamori.archivetune.constants.ArtistSortType
-import moe.rukamori.archivetune.db.entities.Artist
+import re.muwmix.yuma.constants.ArtistFilter
+import re.muwmix.yuma.constants.ArtistSortType
+import re.muwmix.yuma.db.entities.Artist
 
 internal const val KEY_SPOTLIGHT_ROW = "spotlight_row"
 internal const val KEY_SUB_HEADER = "sub_header"

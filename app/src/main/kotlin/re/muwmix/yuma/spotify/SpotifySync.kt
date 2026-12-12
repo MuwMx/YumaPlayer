@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
 import android.content.Context
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
-import moe.rukamori.archivetune.spotify.sync.SpotifyLibraryMutations
-import moe.rukamori.archivetune.spotify.sync.SpotifyTokenManager
-import moe.rukamori.archivetune.utils.SyncUtils
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.spotify.models.SpotifyTrack
+import re.muwmix.yuma.spotify.sync.SpotifyLibraryMutations
+import re.muwmix.yuma.spotify.sync.SpotifyTokenManager
+import re.muwmix.yuma.utils.SyncUtils
 
 object SpotifySync {
     typealias ResolvedSpotifyMatch = SpotifyLibraryMutations.ResolvedSpotifyMatch

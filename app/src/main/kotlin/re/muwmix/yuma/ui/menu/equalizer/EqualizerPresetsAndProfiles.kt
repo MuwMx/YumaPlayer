@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.equalizer
+package re.muwmix.yuma.ui.menu.equalizer
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -29,10 +29,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.playback.EqCapabilities
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.ui.component.YumaChip
+import re.muwmix.yuma.R
+import re.muwmix.yuma.playback.EqCapabilities
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.component.YumaChip
 
 @Composable
 internal fun EqualizerPresetsSection(

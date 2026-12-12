@@ -1,11 +1,11 @@
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import android.util.Log
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
-import moe.rukamori.archivetune.playback.resolvers.StreamUrl
-import moe.rukamori.archivetune.playback.resolvers.StreamUrlCache as FlacStreamUrlCache
+import re.muwmix.yuma.playback.resolvers.StreamUrl
+import re.muwmix.yuma.playback.resolvers.StreamUrlCache as FlacStreamUrlCache
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0.full
+package re.muwmix.yuma.ui.player.player_0.full
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring

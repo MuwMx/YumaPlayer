@@ -1,8 +1,8 @@
-package moe.rukamori.archivetune.ui.menu
+package re.muwmix.yuma.ui.menu
 
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.db.entities.PlaylistEntity
-import moe.rukamori.archivetune.playlistcopy.PlaylistCopySource
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.PlaylistEntity
+import re.muwmix.yuma.playlistcopy.PlaylistCopySource
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

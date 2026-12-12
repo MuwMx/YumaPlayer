@@ -4,13 +4,13 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.stats.route
+package re.muwmix.yuma.ui.screens.stats.route
 
 import androidx.compose.runtime.Composable
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.ui.screens.stats.StatsScreen as StatsScreenImpl
-import moe.rukamori.archivetune.ui.screens.stats.StatsViewModel
+import re.muwmix.yuma.ui.screens.stats.StatsScreen as StatsScreenImpl
+import re.muwmix.yuma.ui.screens.stats.StatsViewModel
 
 @Composable
 fun StatsScreen(

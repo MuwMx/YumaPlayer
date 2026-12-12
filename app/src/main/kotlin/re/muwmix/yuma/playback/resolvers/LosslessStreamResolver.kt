@@ -2,10 +2,10 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.playback.resolvers
+package re.muwmix.yuma.playback.resolvers
 
-import moe.rukamori.archivetune.constants.FlacQuality
-import moe.rukamori.archivetune.db.entities.Song
+import re.muwmix.yuma.constants.FlacQuality
+import re.muwmix.yuma.db.entities.Song
 
 data class StreamUrl(
     val url: String,

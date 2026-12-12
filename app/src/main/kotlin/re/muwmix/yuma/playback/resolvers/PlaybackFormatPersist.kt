@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.resolvers
+package re.muwmix.yuma.playback.resolvers
 
-import moe.rukamori.archivetune.playback.engine.*
+import re.muwmix.yuma.playback.engine.*
 
 import androidx.core.net.toUri
 import androidx.media3.datasource.DataSpec
@@ -17,22 +17,22 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.constants.AudioNormalizationKey
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.FormatEntity
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.PlaybackConstants
-import moe.rukamori.archivetune.playback.audio.calculateAudioNormalizationFactor
-import moe.rukamori.archivetune.playback.history.remotePlaybackTrackingUrl
-import moe.rukamori.archivetune.playback.engine.ytStreamCacheKey
-import moe.rukamori.archivetune.utils.AuthScopedCacheValue
-import moe.rukamori.archivetune.utils.StreamUrlCache
-import moe.rukamori.archivetune.utils.YTPlayerUtils
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.utils.isLocalMediaId
-import moe.rukamori.archivetune.utils.resolver.PinnedStreamFormat
+import re.muwmix.yuma.constants.AudioNormalizationKey
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.FormatEntity
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.PlaybackConstants
+import re.muwmix.yuma.playback.audio.calculateAudioNormalizationFactor
+import re.muwmix.yuma.playback.history.remotePlaybackTrackingUrl
+import re.muwmix.yuma.playback.engine.ytStreamCacheKey
+import re.muwmix.yuma.utils.AuthScopedCacheValue
+import re.muwmix.yuma.utils.StreamUrlCache
+import re.muwmix.yuma.utils.YTPlayerUtils
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.isLocalMediaId
+import re.muwmix.yuma.utils.resolver.PinnedStreamFormat
 import timber.log.Timber
 
 internal fun formatIdForSource(mediaId: String, source: PlaybackSource): String =

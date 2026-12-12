@@ -6,13 +6,13 @@
 
 @file:Suppress("DEPRECATION")
 
-package moe.rukamori.archivetune.playback.service
+package re.muwmix.yuma.playback.service
 
-import moe.rukamori.archivetune.playback.EqSettings
-import moe.rukamori.archivetune.playback.PlaybackConstants
-import moe.rukamori.archivetune.playback.session.MusicServiceNotification
+import re.muwmix.yuma.playback.EqSettings
+import re.muwmix.yuma.playback.PlaybackConstants
+import re.muwmix.yuma.playback.session.MusicServiceNotification
 
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.playback.MusicService
 
 import android.app.Service
 import android.bluetooth.BluetoothClass
@@ -30,7 +30,7 @@ import androidx.media3.datasource.cache.Cache
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import androidx.media3.session.MediaSession
-import moe.rukamori.archivetune.playback.recovery.PlaybackRecoveryEngine
+import re.muwmix.yuma.playback.recovery.PlaybackRecoveryEngine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,58 +50,58 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.app.init.SplashGate
-import moe.rukamori.archivetune.audiodsp.CrossfadeConfig
-import moe.rukamori.archivetune.audiodsp.CrossfadeConstants
-import moe.rukamori.archivetune.audiodsp.shouldUseLegacyPath
-import moe.rukamori.archivetune.constants.AudioNormalizationKey
-import moe.rukamori.archivetune.constants.AudioOffload
-import moe.rukamori.archivetune.constants.AutoStartOnBluetoothKey
-import moe.rukamori.archivetune.constants.AutomixEnabledKey
-import moe.rukamori.archivetune.constants.AutomixTransitionDurationKey
-import moe.rukamori.archivetune.constants.CrossfadeDurationKey
-import moe.rukamori.archivetune.constants.CrossfadeEnabledKey
-import moe.rukamori.archivetune.constants.CrossfadeGaplessKey
-import moe.rukamori.archivetune.constants.DeviceMutePlaybackRecoveryVolumeKey
-import moe.rukamori.archivetune.constants.DiscordTokenKey
-import moe.rukamori.archivetune.constants.EnableDiscordRPCKey
-import moe.rukamori.archivetune.constants.EnableLastFMScrobblingKey
-import moe.rukamori.archivetune.constants.LastFMSessionKey
-import moe.rukamori.archivetune.constants.LastFMUseNowPlaying
-import moe.rukamori.archivetune.constants.LowDataModeKey
-import moe.rukamori.archivetune.constants.MaxSongCacheSizeKey
-import moe.rukamori.archivetune.constants.PauseOnDeviceMuteKey
-import moe.rukamori.archivetune.constants.PersistentQueueKey
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.constants.PlaybackSourceKey
-import moe.rukamori.archivetune.constants.TransitionMode
-import moe.rukamori.archivetune.constants.TransitionModeKey
-import moe.rukamori.archivetune.constants.PlayerVolumeKey
-import moe.rukamori.archivetune.constants.RepeatModeKey
-import moe.rukamori.archivetune.constants.ScrobbleDelayPercentKey
-import moe.rukamori.archivetune.constants.ScrobbleDelaySecondsKey
-import moe.rukamori.archivetune.constants.ScrobbleMinSongDurationKey
-import moe.rukamori.archivetune.constants.ShowInlineLyricsKey
-import moe.rukamori.archivetune.constants.ShowLyricsKey
-import moe.rukamori.archivetune.constants.SkipSilenceKey
-import moe.rukamori.archivetune.constants.SmartTrimmerKey
-import moe.rukamori.archivetune.constants.StopMusicOnTaskClearKey
-import moe.rukamori.archivetune.constants.WakelockKey
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.FormatEntity
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.extensions.collect
-import moe.rukamori.archivetune.extensions.collectLatest
-import moe.rukamori.archivetune.extensions.currentMetadata
-import moe.rukamori.archivetune.extensions.toEnum
-import moe.rukamori.archivetune.lastfm.LastFM
-import moe.rukamori.archivetune.lyrics.LyricsHelper
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.scrobbling.LastFmServiceConfig
-import moe.rukamori.archivetune.together.TogetherSessionState
-import moe.rukamori.archivetune.utils.NetworkConnectivityObserver
-import moe.rukamori.archivetune.utils.ScrobbleManager
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.app.init.SplashGate
+import re.muwmix.yuma.audiodsp.CrossfadeConfig
+import re.muwmix.yuma.audiodsp.CrossfadeConstants
+import re.muwmix.yuma.audiodsp.shouldUseLegacyPath
+import re.muwmix.yuma.constants.AudioNormalizationKey
+import re.muwmix.yuma.constants.AudioOffload
+import re.muwmix.yuma.constants.AutoStartOnBluetoothKey
+import re.muwmix.yuma.constants.AutomixEnabledKey
+import re.muwmix.yuma.constants.AutomixTransitionDurationKey
+import re.muwmix.yuma.constants.CrossfadeDurationKey
+import re.muwmix.yuma.constants.CrossfadeEnabledKey
+import re.muwmix.yuma.constants.CrossfadeGaplessKey
+import re.muwmix.yuma.constants.DeviceMutePlaybackRecoveryVolumeKey
+import re.muwmix.yuma.constants.DiscordTokenKey
+import re.muwmix.yuma.constants.EnableDiscordRPCKey
+import re.muwmix.yuma.constants.EnableLastFMScrobblingKey
+import re.muwmix.yuma.constants.LastFMSessionKey
+import re.muwmix.yuma.constants.LastFMUseNowPlaying
+import re.muwmix.yuma.constants.LowDataModeKey
+import re.muwmix.yuma.constants.MaxSongCacheSizeKey
+import re.muwmix.yuma.constants.PauseOnDeviceMuteKey
+import re.muwmix.yuma.constants.PersistentQueueKey
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.constants.PlaybackSourceKey
+import re.muwmix.yuma.constants.TransitionMode
+import re.muwmix.yuma.constants.TransitionModeKey
+import re.muwmix.yuma.constants.PlayerVolumeKey
+import re.muwmix.yuma.constants.RepeatModeKey
+import re.muwmix.yuma.constants.ScrobbleDelayPercentKey
+import re.muwmix.yuma.constants.ScrobbleDelaySecondsKey
+import re.muwmix.yuma.constants.ScrobbleMinSongDurationKey
+import re.muwmix.yuma.constants.ShowInlineLyricsKey
+import re.muwmix.yuma.constants.ShowLyricsKey
+import re.muwmix.yuma.constants.SkipSilenceKey
+import re.muwmix.yuma.constants.SmartTrimmerKey
+import re.muwmix.yuma.constants.StopMusicOnTaskClearKey
+import re.muwmix.yuma.constants.WakelockKey
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.FormatEntity
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.extensions.collect
+import re.muwmix.yuma.extensions.collectLatest
+import re.muwmix.yuma.extensions.currentMetadata
+import re.muwmix.yuma.extensions.toEnum
+import re.muwmix.yuma.lastfm.LastFM
+import re.muwmix.yuma.lyrics.LyricsHelper
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.scrobbling.LastFmServiceConfig
+import re.muwmix.yuma.together.TogetherSessionState
+import re.muwmix.yuma.utils.NetworkConnectivityObserver
+import re.muwmix.yuma.utils.ScrobbleManager
+import re.muwmix.yuma.utils.get
 import timber.log.Timber
 import kotlin.math.roundToLong
 import kotlin.time.Duration.Companion.seconds
@@ -852,11 +852,11 @@ class MusicServiceLifecycle(
         ensureStartedAsForeground()
         val player = delegate.player
         when (intent?.action) {
-            "moe.rukamori.archivetune.WIDGET_PLAY_PAUSE" -> {
+            "re.muwmix.yuma.WIDGET_PLAY_PAUSE" -> {
                 if (player.isPlaying) player.pause() else player.play()
             }
 
-            "moe.rukamori.archivetune.WIDGET_SKIP_NEXT" -> {
+            "re.muwmix.yuma.WIDGET_SKIP_NEXT" -> {
                 if (player.hasNextMediaItem()) {
                     player.seekToNext()
                     player.prepare()
@@ -864,7 +864,7 @@ class MusicServiceLifecycle(
                 }
             }
 
-            "moe.rukamori.archivetune.WIDGET_SKIP_PREV" -> {
+            "re.muwmix.yuma.WIDGET_SKIP_PREV" -> {
                 if (player.hasPreviousMediaItem()) {
                     player.seekToPrevious()
                     player.prepare()

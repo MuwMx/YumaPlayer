@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.pages
+package re.muwmix.yuma.innertube.pages
 
-import moe.rukamori.archivetune.innertube.models.YTItem
-import moe.rukamori.archivetune.innertube.models.filterExplicit
-import moe.rukamori.archivetune.innertube.models.filterVideo
+import re.muwmix.yuma.innertube.models.YTItem
+import re.muwmix.yuma.innertube.models.filterExplicit
+import re.muwmix.yuma.innertube.models.filterVideo
 
 data class BrowseResult(
     val title: String?,

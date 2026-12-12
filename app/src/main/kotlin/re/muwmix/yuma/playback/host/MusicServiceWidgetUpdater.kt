@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.host
+package re.muwmix.yuma.playback.host
 
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.playback.MusicService
 
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -32,21 +32,21 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.extensions.SilentHandler
-import moe.rukamori.archivetune.utils.reportException
-import moe.rukamori.archivetune.widget.AlbumArtWidget
-import moe.rukamori.archivetune.widget.ListeningInsightsWidget
-import moe.rukamori.archivetune.widget.LoadWidgetInsightsUseCase
-import moe.rukamori.archivetune.widget.MusicWidget
-import moe.rukamori.archivetune.widget.MusicWidgetKeys
-import moe.rukamori.archivetune.widget.NowPlayingCardWidget
-import moe.rukamori.archivetune.widget.PlaybackCapsuleWidget
-import moe.rukamori.archivetune.widget.PlaybackCommandWidget
-import moe.rukamori.archivetune.widget.PlaybackDeckWidget
-import moe.rukamori.archivetune.widget.PlaybackSpotlightWidget
-import moe.rukamori.archivetune.widget.WidgetInsightsSnapshot
-import moe.rukamori.archivetune.widget.toWidgetPreferenceValue
+import re.muwmix.yuma.R
+import re.muwmix.yuma.extensions.SilentHandler
+import re.muwmix.yuma.utils.reportException
+import re.muwmix.yuma.widget.AlbumArtWidget
+import re.muwmix.yuma.widget.ListeningInsightsWidget
+import re.muwmix.yuma.widget.LoadWidgetInsightsUseCase
+import re.muwmix.yuma.widget.MusicWidget
+import re.muwmix.yuma.widget.MusicWidgetKeys
+import re.muwmix.yuma.widget.NowPlayingCardWidget
+import re.muwmix.yuma.widget.PlaybackCapsuleWidget
+import re.muwmix.yuma.widget.PlaybackCommandWidget
+import re.muwmix.yuma.widget.PlaybackDeckWidget
+import re.muwmix.yuma.widget.PlaybackSpotlightWidget
+import re.muwmix.yuma.widget.WidgetInsightsSnapshot
+import re.muwmix.yuma.widget.toWidgetPreferenceValue
 import java.io.File
 
 internal class MusicServiceWidgetUpdater(

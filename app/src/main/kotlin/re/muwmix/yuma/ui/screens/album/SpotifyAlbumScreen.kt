@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 
-package moe.rukamori.archivetune.ui.screens.album
+package re.muwmix.yuma.ui.screens.album
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -50,45 +50,45 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.component.glass.glassRoot
-import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.glassRoot
+import re.muwmix.yuma.ui.component.glass.rememberGlassState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.DisableBlurKey
-import moe.rukamori.archivetune.constants.SwipeToSongKey
-import moe.rukamori.archivetune.extensions.togglePlayPause
-import moe.rukamori.archivetune.spotify.SpotifyMapper
-import moe.rukamori.archivetune.spotify.SpotifyPlaybackResolver
-import moe.rukamori.archivetune.spotify.SpotifyTracksQueue
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
-import moe.rukamori.archivetune.spotify.sync.SpotifyLibraryMutations
-import moe.rukamori.archivetune.utils.isTrackLiked
-import moe.rukamori.archivetune.ui.component.ExpressivePullToRefreshBox
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.component.ImmersiveArtworkTokens
-import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.component.ProvideArtworkSurface
-import moe.rukamori.archivetune.ui.component.SwipeToSongBox
-import moe.rukamori.archivetune.ui.component.YumaTrackRow
-import moe.rukamori.archivetune.ui.component.artworkBackground
-import moe.rukamori.archivetune.ui.component.rememberArtworkBackground
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.menu.SpotifyTrackMenu
-import moe.rukamori.archivetune.ui.menu.enqueueSpotifyTrack
-import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
-import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
-import moe.rukamori.archivetune.ui.screens.playlist.isResolvedAs
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.utils.rememberPreference
-import moe.rukamori.archivetune.spotify.SpotifyAlbumUiState
-import moe.rukamori.archivetune.spotify.SpotifyAlbumViewModel
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.DisableBlurKey
+import re.muwmix.yuma.constants.SwipeToSongKey
+import re.muwmix.yuma.extensions.togglePlayPause
+import re.muwmix.yuma.spotify.SpotifyMapper
+import re.muwmix.yuma.spotify.SpotifyPlaybackResolver
+import re.muwmix.yuma.spotify.SpotifyTracksQueue
+import re.muwmix.yuma.spotify.models.SpotifyTrack
+import re.muwmix.yuma.spotify.sync.SpotifyLibraryMutations
+import re.muwmix.yuma.utils.isTrackLiked
+import re.muwmix.yuma.ui.component.ExpressivePullToRefreshBox
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.component.ImmersiveArtworkTokens
+import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.ProvideArtworkSurface
+import re.muwmix.yuma.ui.component.SwipeToSongBox
+import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.component.artworkBackground
+import re.muwmix.yuma.ui.component.rememberArtworkBackground
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.menu.SpotifyTrackMenu
+import re.muwmix.yuma.ui.menu.enqueueSpotifyTrack
+import re.muwmix.yuma.ui.scaffold.HeaderGlassBackdrop
+import re.muwmix.yuma.ui.scaffold.rememberHeaderScrollProgress
+import re.muwmix.yuma.ui.screens.playlist.isResolvedAs
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.spotify.SpotifyAlbumUiState
+import re.muwmix.yuma.spotify.SpotifyAlbumViewModel
 
 @Composable
 fun SpotifyAlbumScreen(
@@ -323,14 +323,14 @@ fun SpotifyAlbumScreen(
                 ),
             scrollBehavior = null,
             navigationIcon = {
-                moe.rukamori.archivetune.ui.component.YumaBackButton(
+                re.muwmix.yuma.ui.component.YumaBackButton(
                     onClick = { navController.navigateUp() },
                     onLongClick = { navController.backToMain() },
                     modifier = Modifier.padding(start = 8.dp),
                 )
             },
             title = {
-                moe.rukamori.archivetune.ui.component.YumaTopBarTitle(
+                re.muwmix.yuma.ui.component.YumaTopBarTitle(
                     visible = showTopBarTitle && successState != null,
                     text = successState?.album?.name.orEmpty(),
                 )

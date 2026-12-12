@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.discord
+package re.muwmix.yuma.discord
 
 object GatewayOp {
     const val DISPATCH = 0

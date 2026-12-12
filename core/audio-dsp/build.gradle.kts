@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "moe.rukamori.archivetune.audiodsp"
+    namespace = "re.muwmix.yuma.audiodsp"
     compileSdk = 37
 
     defaultConfig {

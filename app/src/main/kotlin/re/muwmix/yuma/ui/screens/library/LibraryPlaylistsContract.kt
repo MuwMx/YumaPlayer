@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.library
+package re.muwmix.yuma.ui.screens.library
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.constants.PlaylistSortDescendingKey
-import moe.rukamori.archivetune.constants.PlaylistSortType
-import moe.rukamori.archivetune.constants.PlaylistSortTypeKey
-import moe.rukamori.archivetune.constants.PureBlackKey
-import moe.rukamori.archivetune.db.entities.Playlist
+import re.muwmix.yuma.constants.PlaylistSortDescendingKey
+import re.muwmix.yuma.constants.PlaylistSortType
+import re.muwmix.yuma.constants.PlaylistSortTypeKey
+import re.muwmix.yuma.constants.PureBlackKey
+import re.muwmix.yuma.db.entities.Playlist
 
 internal const val KEY_EMPTY_PLAYLISTS_GRID = "empty_playlists_grid"
 internal const val KEY_EMPTY_PLAYLISTS = "empty_playlists"

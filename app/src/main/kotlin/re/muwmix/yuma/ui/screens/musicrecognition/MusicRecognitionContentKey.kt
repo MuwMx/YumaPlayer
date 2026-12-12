@@ -9,10 +9,10 @@
     androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
 )
 
-package moe.rukamori.archivetune.ui.screens.musicrecognition
+package re.muwmix.yuma.ui.screens.musicrecognition
 
-import moe.rukamori.archivetune.musicrecognition.MusicRecognitionScreenState
-import moe.rukamori.archivetune.musicrecognition.RecognitionPhaseUi
+import re.muwmix.yuma.musicrecognition.MusicRecognitionScreenState
+import re.muwmix.yuma.musicrecognition.RecognitionPhaseUi
 
 internal enum class MusicRecognitionContentKey {
     Empty,

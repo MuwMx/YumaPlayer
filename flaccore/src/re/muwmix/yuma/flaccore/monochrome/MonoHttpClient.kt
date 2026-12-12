@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.flaccore.monochrome
+package re.muwmix.yuma.flaccore.monochrome
 
 data class MonoHttpResponse(
     val code: Int,

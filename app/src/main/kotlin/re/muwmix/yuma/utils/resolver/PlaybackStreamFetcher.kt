@@ -4,22 +4,22 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils.resolver
+package re.muwmix.yuma.utils.resolver
 
 import android.net.ConnectivityManager
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CompletableDeferred
-import moe.rukamori.archivetune.constants.AudioQuality
-import moe.rukamori.archivetune.constants.PlayerStreamClient
-import moe.rukamori.archivetune.innertube.PlaybackAuthState
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.response.PlayerResponse
-import moe.rukamori.archivetune.utils.YTPlayerUtils
-import moe.rukamori.archivetune.utils.YTPlayerUtils.BotDetectionPlaybackException
-import moe.rukamori.archivetune.utils.YTPlayerUtils.LoginRequiredForPlaybackException
-import moe.rukamori.archivetune.utils.YTPlayerUtils.PlaybackData
-import moe.rukamori.archivetune.utils.resolver.fetcher.PlaybackFallbackLadderResolver
-import moe.rukamori.archivetune.utils.resolver.fetcher.PlaybackMetadataFetcher
+import re.muwmix.yuma.constants.AudioQuality
+import re.muwmix.yuma.constants.PlayerStreamClient
+import re.muwmix.yuma.innertube.PlaybackAuthState
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.response.PlayerResponse
+import re.muwmix.yuma.utils.YTPlayerUtils
+import re.muwmix.yuma.utils.YTPlayerUtils.BotDetectionPlaybackException
+import re.muwmix.yuma.utils.YTPlayerUtils.LoginRequiredForPlaybackException
+import re.muwmix.yuma.utils.YTPlayerUtils.PlaybackData
+import re.muwmix.yuma.utils.resolver.fetcher.PlaybackFallbackLadderResolver
+import re.muwmix.yuma.utils.resolver.fetcher.PlaybackMetadataFetcher
 import timber.log.Timber
 
 object PlaybackStreamFetcher {
@@ -161,10 +161,10 @@ object PlaybackStreamFetcher {
 
                 if (isTerminalLogin) {
                     if (attemptIndex < attempts.lastIndex) {
-                        if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                            moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                        if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                            re.muwmix.yuma.playback.PlaybackTiming.log(
                                 "FALLBACK_LADDER_TERMINAL_LOGIN",
-                                attemptId = moe.rukamori.archivetune.playback.PlaybackTiming.getAttemptId(videoId),
+                                attemptId = re.muwmix.yuma.playback.PlaybackTiming.getAttemptId(videoId),
                                 mediaId = videoId,
                                 extra = "prevented_rerun=${attemptIndex + 1} remaining=${attempts.size - attemptIndex - 1} reason=${lastError.message.orEmpty()}",
                             )
@@ -178,10 +178,10 @@ object PlaybackStreamFetcher {
                 }
 
                 if (attemptIndex >= 1 && attemptIndex < attempts.lastIndex) {
-                    if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                        moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                    if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                        re.muwmix.yuma.playback.PlaybackTiming.log(
                             "FALLBACK_LADDER_RETRY_BOUNDED",
-                            attemptId = moe.rukamori.archivetune.playback.PlaybackTiming.getAttemptId(videoId),
+                            attemptId = re.muwmix.yuma.playback.PlaybackTiming.getAttemptId(videoId),
                             mediaId = videoId,
                             extra = "prevented_rerun=${attemptIndex + 1} err=${lastError?.javaClass?.simpleName}",
                         )

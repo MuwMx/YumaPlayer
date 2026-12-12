@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.net
+package re.muwmix.yuma.spotify.net
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -28,13 +28,13 @@ import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
-import moe.rukamori.archivetune.spotify.arr
-import moe.rukamori.archivetune.spotify.auth.SpotifyAndroidIdentity
-import moe.rukamori.archivetune.spotify.auth.SpotifyWebClientTokenResolver
-import moe.rukamori.archivetune.spotify.obj
-import moe.rukamori.archivetune.spotify.str
+import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.SpotifyGraphqlClient
+import re.muwmix.yuma.spotify.arr
+import re.muwmix.yuma.spotify.auth.SpotifyAndroidIdentity
+import re.muwmix.yuma.spotify.auth.SpotifyWebClientTokenResolver
+import re.muwmix.yuma.spotify.obj
+import re.muwmix.yuma.spotify.str
 import okhttp3.Dispatcher
 import java.util.Locale
 import java.util.concurrent.TimeUnit

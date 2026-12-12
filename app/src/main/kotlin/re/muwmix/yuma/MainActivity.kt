@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune
+package re.muwmix.yuma
 
 import android.content.Intent
 import android.net.Uri
@@ -18,17 +18,17 @@ import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.NavHostController
 import dagger.hilt.android.AndroidEntryPoint
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.onboarding.OnboardingViewModel
-import moe.rukamori.archivetune.download.DownloadUtil
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.playback.host.PlayerConnectionHolder
-import moe.rukamori.archivetune.playback.service.MusicServiceBinding
-import moe.rukamori.archivetune.ui.PlayerViewModel
-import moe.rukamori.archivetune.ui.main.setupMainActivity
-import moe.rukamori.archivetune.ui.navigation.MainIntentRouter
-import moe.rukamori.archivetune.ui.system.SystemBarController
-import moe.rukamori.archivetune.utils.SyncUtils
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.onboarding.OnboardingViewModel
+import re.muwmix.yuma.download.DownloadUtil
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.playback.host.PlayerConnectionHolder
+import re.muwmix.yuma.playback.service.MusicServiceBinding
+import re.muwmix.yuma.ui.PlayerViewModel
+import re.muwmix.yuma.ui.main.setupMainActivity
+import re.muwmix.yuma.ui.navigation.MainIntentRouter
+import re.muwmix.yuma.ui.system.SystemBarController
+import re.muwmix.yuma.utils.SyncUtils
 import javax.inject.Inject
 
 @Suppress("DEPRECATION")

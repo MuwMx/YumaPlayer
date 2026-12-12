@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -29,20 +29,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.BuildConfig
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.state.UpdateState
-import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
-import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
-import moe.rukamori.archivetune.ui.theme.ThemePreviews
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.ui.screens.settings.components.SettingsPermissionBanner
-import moe.rukamori.archivetune.ui.screens.settings.components.SettingsSectionLabel
-import moe.rukamori.archivetune.ui.screens.settings.components.SettingsSegmentedItem
-import moe.rukamori.archivetune.ui.screens.settings.components.SettingsUpdateBanner
-import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.utils.Updater
+import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.state.UpdateState
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.ui.theme.TestThemeWrapper
+import re.muwmix.yuma.ui.theme.ThemePreviews
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.ui.screens.settings.components.SettingsPermissionBanner
+import re.muwmix.yuma.ui.screens.settings.components.SettingsSectionLabel
+import re.muwmix.yuma.ui.screens.settings.components.SettingsSegmentedItem
+import re.muwmix.yuma.ui.screens.settings.components.SettingsUpdateBanner
+import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.utils.Updater
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

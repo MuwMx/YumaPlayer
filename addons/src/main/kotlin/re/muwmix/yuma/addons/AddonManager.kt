@@ -2,17 +2,17 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.addons
+package re.muwmix.yuma.addons
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import moe.rukamori.archivetune.flaccore.match.CatalogTrack
-import moe.rukamori.archivetune.flaccore.match.TrackMatcher
-import moe.rukamori.archivetune.flaccore.model.TrackQuery
-import moe.rukamori.archivetune.flaccore.streaming.FlacStreamUrl
+import re.muwmix.yuma.flaccore.match.CatalogTrack
+import re.muwmix.yuma.flaccore.match.TrackMatcher
+import re.muwmix.yuma.flaccore.model.TrackQuery
+import re.muwmix.yuma.flaccore.streaming.FlacStreamUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import timber.log.Timber

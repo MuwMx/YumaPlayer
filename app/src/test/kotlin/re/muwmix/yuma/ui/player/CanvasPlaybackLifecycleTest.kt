@@ -1,9 +1,9 @@
-package moe.rukamori.archivetune.ui.player
+package re.muwmix.yuma.ui.player
 
 import androidx.media3.common.Player
 import java.lang.reflect.Proxy
-import moe.rukamori.archivetune.ui.player.canvas.playback.CanvasPlaybackController
-import moe.rukamori.archivetune.ui.player.canvas.playback.setCanvasPlayback
+import re.muwmix.yuma.ui.player.canvas.playback.CanvasPlaybackController
+import re.muwmix.yuma.ui.player.canvas.playback.setCanvasPlayback
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

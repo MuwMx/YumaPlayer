@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.resolvers
+package re.muwmix.yuma.playback.resolvers
 
 import androidx.media3.datasource.DataSpec
 import kotlinx.coroutines.CancellationException
@@ -12,16 +12,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.FlacQuality
-import moe.rukamori.archivetune.constants.FlacStreamingQualityKey
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.extensions.findNextMediaItemById
-import moe.rukamori.archivetune.extensions.metadata
-import moe.rukamori.archivetune.extensions.toEnum
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.constants.FlacQuality
+import re.muwmix.yuma.constants.FlacStreamingQualityKey
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.extensions.findNextMediaItemById
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.extensions.toEnum
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
 import timber.log.Timber
 
 internal fun MusicService.resolveFlacPlaybackDataSpec(

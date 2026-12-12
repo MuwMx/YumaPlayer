@@ -4,18 +4,18 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.account.header
+package re.muwmix.yuma.ui.screens.settings.account.header
 
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
-import moe.rukamori.archivetune.home.state.AccountChannelUiModel
-import moe.rukamori.archivetune.home.state.AccountChannelsState
-import moe.rukamori.archivetune.ui.screens.settings.account.menu.AccountActionGroup
-import moe.rukamori.archivetune.ui.screens.settings.account.menu.AccountChannelsSection
-import moe.rukamori.archivetune.ui.screens.settings.account.menu.AccountMenuSheet
-import moe.rukamori.archivetune.ui.screens.settings.account.menu.SavedAccountsSection
-import moe.rukamori.archivetune.utils.SavedAccount
-import moe.rukamori.archivetune.utils.SavedAccountCollection
+import re.muwmix.yuma.home.state.AccountChannelUiModel
+import re.muwmix.yuma.home.state.AccountChannelsState
+import re.muwmix.yuma.ui.screens.settings.account.menu.AccountActionGroup
+import re.muwmix.yuma.ui.screens.settings.account.menu.AccountChannelsSection
+import re.muwmix.yuma.ui.screens.settings.account.menu.AccountMenuSheet
+import re.muwmix.yuma.ui.screens.settings.account.menu.SavedAccountsSection
+import re.muwmix.yuma.utils.SavedAccount
+import re.muwmix.yuma.utils.SavedAccountCollection
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

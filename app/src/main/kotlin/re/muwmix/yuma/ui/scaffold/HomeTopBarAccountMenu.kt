@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.scaffold
+package re.muwmix.yuma.ui.scaffold
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
@@ -14,11 +14,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.scaffold.accountmenu.TopBarAccountAnchor
-import moe.rukamori.archivetune.ui.scaffold.accountmenu.TopBarAccountDropdownMenu
-import moe.rukamori.archivetune.ui.scaffold.accountmenu.TopBarAccountMenuContent
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.scaffold.accountmenu.TopBarAccountAnchor
+import re.muwmix.yuma.ui.scaffold.accountmenu.TopBarAccountDropdownMenu
+import re.muwmix.yuma.ui.scaffold.accountmenu.TopBarAccountMenuContent
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 @Composable
 fun HomeTopBarAccountMenu(

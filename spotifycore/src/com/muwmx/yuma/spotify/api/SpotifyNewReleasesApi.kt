@@ -3,19 +3,19 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.api
+package re.muwmix.yuma.spotify.api
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import moe.rukamori.archivetune.spotify.NewReleasesResponse
-import moe.rukamori.archivetune.spotify.Spotify.SpotifyException
-import moe.rukamori.archivetune.spotify.SpotifySearchApi
-import moe.rukamori.archivetune.spotify.auth.SpotifyProto
-import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
-import moe.rukamori.archivetune.spotify.models.SpotifyPaging
-import moe.rukamori.archivetune.spotify.net.SpotifyGqlExecutor
-import moe.rukamori.archivetune.spotify.net.SpotifySpclientTransport
+import re.muwmix.yuma.spotify.NewReleasesResponse
+import re.muwmix.yuma.spotify.Spotify.SpotifyException
+import re.muwmix.yuma.spotify.SpotifySearchApi
+import re.muwmix.yuma.spotify.auth.SpotifyProto
+import re.muwmix.yuma.spotify.models.SpotifyAlbum
+import re.muwmix.yuma.spotify.models.SpotifyPaging
+import re.muwmix.yuma.spotify.net.SpotifyGqlExecutor
+import re.muwmix.yuma.spotify.net.SpotifySpclientTransport
 import java.time.Year
 
 internal object SpotifyNewReleasesApi {

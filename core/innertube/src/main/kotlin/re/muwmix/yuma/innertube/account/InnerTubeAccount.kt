@@ -4,18 +4,18 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.account
+package re.muwmix.yuma.innertube.account
 
 import io.ktor.client.request.headers
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
-import moe.rukamori.archivetune.innertube.models.YouTubeClient
-import moe.rukamori.archivetune.innertube.models.YouTubeLocale
-import moe.rukamori.archivetune.innertube.models.body.AccountMenuBody
-import moe.rukamori.archivetune.innertube.models.body.AccountsListBody
-import moe.rukamori.archivetune.innertube.network.InnerTubeHttp
-import moe.rukamori.archivetune.innertube.network.PlaybackAuthState
+import re.muwmix.yuma.innertube.models.YouTubeClient
+import re.muwmix.yuma.innertube.models.YouTubeLocale
+import re.muwmix.yuma.innertube.models.body.AccountMenuBody
+import re.muwmix.yuma.innertube.models.body.AccountsListBody
+import re.muwmix.yuma.innertube.network.InnerTubeHttp
+import re.muwmix.yuma.innertube.network.PlaybackAuthState
 
 internal class InnerTubeAccount(private val http: InnerTubeHttp) {
     suspend fun accountMenu(

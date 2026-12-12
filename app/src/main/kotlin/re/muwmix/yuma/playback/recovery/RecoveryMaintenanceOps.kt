@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.recovery
+package re.muwmix.yuma.playback.recovery
 
 import androidx.media3.common.MediaItem
 import androidx.media3.datasource.cache.Cache
@@ -13,15 +13,15 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.RelatedSongMap
-import moe.rukamori.archivetune.extensions.metadata
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.WatchEndpoint
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.playback.engine.extractMediaIdFromCacheKey
-import moe.rukamori.archivetune.utils.YTPlayerUtils
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.RelatedSongMap
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.WatchEndpoint
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.playback.engine.extractMediaIdFromCacheKey
+import re.muwmix.yuma.utils.YTPlayerUtils
 
 object RecoveryMaintenanceOps {
     suspend fun recoverSong(

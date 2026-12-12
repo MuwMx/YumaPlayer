@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.constants
+package re.muwmix.yuma.constants
 
 import android.os.Bundle
 import androidx.media3.session.SessionCommand

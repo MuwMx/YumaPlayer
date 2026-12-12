@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.tempo
+package re.muwmix.yuma.ui.menu.tempo
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -25,8 +25,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.component.YumaChip
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.YumaChip
 import kotlin.math.abs
 import kotlin.math.roundToInt
 

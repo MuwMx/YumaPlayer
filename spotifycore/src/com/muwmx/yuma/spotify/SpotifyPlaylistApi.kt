@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
-import moe.rukamori.archivetune.spotify.Spotify.PlaylistItemRef
-import moe.rukamori.archivetune.spotify.api.SpotifyPlaylistMutationApi
-import moe.rukamori.archivetune.spotify.api.SpotifyPlaylistQueryApi
-import moe.rukamori.archivetune.spotify.models.SpotifyLibraryItem
-import moe.rukamori.archivetune.spotify.models.SpotifyPaging
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistTrack
+import re.muwmix.yuma.spotify.Spotify.PlaylistItemRef
+import re.muwmix.yuma.spotify.api.SpotifyPlaylistMutationApi
+import re.muwmix.yuma.spotify.api.SpotifyPlaylistQueryApi
+import re.muwmix.yuma.spotify.models.SpotifyLibraryItem
+import re.muwmix.yuma.spotify.models.SpotifyPaging
+import re.muwmix.yuma.spotify.models.SpotifyPlaylist
+import re.muwmix.yuma.spotify.models.SpotifyPlaylistTrack
 
 object SpotifyPlaylistApi {
     suspend fun myPlaylists(

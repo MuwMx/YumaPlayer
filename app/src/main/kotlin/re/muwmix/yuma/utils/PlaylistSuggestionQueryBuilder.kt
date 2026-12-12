@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
-import moe.rukamori.archivetune.constants.PlaylistSuggestionSource
-import moe.rukamori.archivetune.db.entities.PlaylistSong
-import moe.rukamori.archivetune.models.PlaylistSuggestionQuery
+import re.muwmix.yuma.constants.PlaylistSuggestionSource
+import re.muwmix.yuma.db.entities.PlaylistSong
+import re.muwmix.yuma.models.PlaylistSuggestionQuery
 import java.time.LocalDateTime
 import java.time.Year
 

@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package moe.rukamori.archivetune.ui.screens.audiolab
+package re.muwmix.yuma.ui.screens.audiolab
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,32 +35,32 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.flow.MutableStateFlow
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.audiodsp.AudioLabEqPresets
-import moe.rukamori.archivetune.audiodsp.AudioLabSoundProfiles
-import moe.rukamori.archivetune.constants.AudioQuality
-import moe.rukamori.archivetune.constants.AudioQualityKey
-import moe.rukamori.archivetune.constants.AutomixEnabledKey
-import moe.rukamori.archivetune.constants.CrossfadeDurationKey
-import moe.rukamori.archivetune.constants.CrossfadeEnabledKey
-import moe.rukamori.archivetune.constants.EnableLosslessKey
-import moe.rukamori.archivetune.constants.EnableMonochromeKey
-import moe.rukamori.archivetune.constants.LosslessProviderOrderKey
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.constants.PlaybackSourceKey
-import moe.rukamori.archivetune.constants.QobuzAppIdKey
-import moe.rukamori.archivetune.constants.QobuzAppSecretKey
-import moe.rukamori.archivetune.constants.QobuzUserAuthTokenKey
-import moe.rukamori.archivetune.constants.TransitionMode
-import moe.rukamori.archivetune.constants.TransitionModeKey
-import moe.rukamori.archivetune.playback.audio.AudioOutputs
-import moe.rukamori.archivetune.ui.component.ActionPromptDialog
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.utils.rememberEnumPreference
-import moe.rukamori.archivetune.utils.rememberPreference
-import moe.rukamori.archivetune.viewmodels.AudioLabViewModel
+import re.muwmix.yuma.R
+import re.muwmix.yuma.audiodsp.AudioLabEqPresets
+import re.muwmix.yuma.audiodsp.AudioLabSoundProfiles
+import re.muwmix.yuma.constants.AudioQuality
+import re.muwmix.yuma.constants.AudioQualityKey
+import re.muwmix.yuma.constants.AutomixEnabledKey
+import re.muwmix.yuma.constants.CrossfadeDurationKey
+import re.muwmix.yuma.constants.CrossfadeEnabledKey
+import re.muwmix.yuma.constants.EnableLosslessKey
+import re.muwmix.yuma.constants.EnableMonochromeKey
+import re.muwmix.yuma.constants.LosslessProviderOrderKey
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.constants.PlaybackSourceKey
+import re.muwmix.yuma.constants.QobuzAppIdKey
+import re.muwmix.yuma.constants.QobuzAppSecretKey
+import re.muwmix.yuma.constants.QobuzUserAuthTokenKey
+import re.muwmix.yuma.constants.TransitionMode
+import re.muwmix.yuma.constants.TransitionModeKey
+import re.muwmix.yuma.playback.audio.AudioOutputs
+import re.muwmix.yuma.ui.component.ActionPromptDialog
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.utils.rememberEnumPreference
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.viewmodels.AudioLabViewModel
 import kotlin.math.roundToInt
 
 @Composable

@@ -1,9 +1,9 @@
 // YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
 
-package moe.rukamori.archivetune.spotify.api
+package re.muwmix.yuma.spotify.api
 
-import moe.rukamori.archivetune.spotify.auth.SpotifyProto
-import moe.rukamori.archivetune.spotify.auth.proto
+import re.muwmix.yuma.spotify.auth.SpotifyProto
+import re.muwmix.yuma.spotify.auth.proto
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

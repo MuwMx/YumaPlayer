@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.lyrics_0
+package re.muwmix.yuma.ui.player.lyrics_0
 
 import android.util.Log
 import androidx.activity.compose.BackHandler
@@ -22,15 +22,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import moe.rukamori.archivetune.ui.component.YumaPopupSheet
-import moe.rukamori.archivetune.ui.player.lyrics_0.menu.LyricsMenuEdit
-import moe.rukamori.archivetune.ui.player.lyrics_0.menu.LyricsMenuMain
-import moe.rukamori.archivetune.ui.player.lyrics_0.menu.LyricsMenuProviders
-import moe.rukamori.archivetune.ui.player.lyrics_0.menu.LyricsMenuSyncOffset
-import moe.rukamori.archivetune.ui.player.lyrics_0.menu.LyricsMenuTranslate
-import moe.rukamori.archivetune.ui.player.player_0.buttons.LyricsMenuScreen
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.component.YumaPopupSheet
+import re.muwmix.yuma.ui.player.lyrics_0.menu.LyricsMenuEdit
+import re.muwmix.yuma.ui.player.lyrics_0.menu.LyricsMenuMain
+import re.muwmix.yuma.ui.player.lyrics_0.menu.LyricsMenuProviders
+import re.muwmix.yuma.ui.player.lyrics_0.menu.LyricsMenuSyncOffset
+import re.muwmix.yuma.ui.player.lyrics_0.menu.LyricsMenuTranslate
+import re.muwmix.yuma.ui.player.player_0.buttons.LyricsMenuScreen
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.state.PlayerUiState
 
 @Composable
 fun LyricsOptionsMenu(

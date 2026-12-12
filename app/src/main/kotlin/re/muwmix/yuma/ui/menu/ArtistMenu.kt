@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu
+package re.muwmix.yuma.ui.menu
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,17 +21,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.constants.SpeedDialSongIdsKey
-import moe.rukamori.archivetune.db.entities.Artist
-import moe.rukamori.archivetune.ui.component.ArtistListItem
-import moe.rukamori.archivetune.ui.menu.artist.ArtistMenuActionGrid
-import moe.rukamori.archivetune.ui.menu.artist.ArtistMenuOptions
-import moe.rukamori.archivetune.utils.SpeedDialPin
-import moe.rukamori.archivetune.utils.SpeedDialPinType
-import moe.rukamori.archivetune.utils.parseSpeedDialPins
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.constants.SpeedDialSongIdsKey
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.ui.component.ArtistListItem
+import re.muwmix.yuma.ui.menu.artist.ArtistMenuActionGrid
+import re.muwmix.yuma.ui.menu.artist.ArtistMenuOptions
+import re.muwmix.yuma.utils.SpeedDialPin
+import re.muwmix.yuma.utils.SpeedDialPinType
+import re.muwmix.yuma.utils.parseSpeedDialPins
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 fun ArtistMenu(

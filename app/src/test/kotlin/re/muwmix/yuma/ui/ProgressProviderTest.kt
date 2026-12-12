@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.ui
+package re.muwmix.yuma.ui
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals

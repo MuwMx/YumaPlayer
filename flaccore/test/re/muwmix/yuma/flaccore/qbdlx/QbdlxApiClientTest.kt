@@ -1,7 +1,7 @@
-package moe.rukamori.archivetune.flaccore.qbdlx
+package re.muwmix.yuma.flaccore.qbdlx
 
 import kotlinx.coroutines.test.runTest
-import moe.rukamori.archivetune.flaccore.FlacConfig
+import re.muwmix.yuma.flaccore.FlacConfig
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer

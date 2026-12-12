@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.state
+package re.muwmix.yuma.ui.state
 
 import androidx.compose.runtime.Immutable
 import androidx.media3.common.Timeline

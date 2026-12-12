@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.player
+package re.muwmix.yuma.ui.screens.settings.player
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -12,16 +12,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AudioQuality
-import moe.rukamori.archivetune.constants.FlacQuality
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.ui.component.EditTextPreference
-import moe.rukamori.archivetune.ui.component.EnumListPreference
-import moe.rukamori.archivetune.ui.component.PreferenceEntry
-import moe.rukamori.archivetune.ui.component.PreferenceGroup
-import moe.rukamori.archivetune.ui.component.PreferenceGroupScope
-import moe.rukamori.archivetune.ui.component.SwitchPreference
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AudioQuality
+import re.muwmix.yuma.constants.FlacQuality
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.ui.component.EditTextPreference
+import re.muwmix.yuma.ui.component.EnumListPreference
+import re.muwmix.yuma.ui.component.PreferenceEntry
+import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.PreferenceGroupScope
+import re.muwmix.yuma.ui.component.SwitchPreference
 
 @Composable
 fun PlaybackSourceSelector(

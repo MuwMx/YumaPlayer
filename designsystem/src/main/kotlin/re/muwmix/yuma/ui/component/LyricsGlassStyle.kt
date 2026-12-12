@@ -4,14 +4,14 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.palette.graphics.Palette
-import moe.rukamori.archivetune.designsystem.R
+import re.muwmix.yuma.designsystem.R
 
 @Immutable
 data class LyricsGlassStyle(

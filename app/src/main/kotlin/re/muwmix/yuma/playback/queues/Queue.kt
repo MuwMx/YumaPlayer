@@ -4,12 +4,12 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.queues
+package re.muwmix.yuma.playback.queues
 
 import androidx.media3.common.MediaItem
-import moe.rukamori.archivetune.extensions.ExtraIsMusicVideo
-import moe.rukamori.archivetune.extensions.metadata
-import moe.rukamori.archivetune.models.MediaMetadata
+import re.muwmix.yuma.extensions.ExtraIsMusicVideo
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.models.MediaMetadata
 
 interface Queue {
     val preloadItem: MediaMetadata?

@@ -6,7 +6,7 @@
 
 @file:Suppress("DEPRECATION")
 
-package moe.rukamori.archivetune.playback.session
+package re.muwmix.yuma.playback.session
 
 import android.app.ForegroundServiceStartNotAllowedException
 import android.app.NotificationManager
@@ -27,14 +27,14 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.MoreExecutors
 import kotlinx.coroutines.CoroutineScope
-import moe.rukamori.archivetune.MainActivity
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.session.ArchiveTuneMediaNotificationProvider
-import moe.rukamori.archivetune.playback.session.MediaLibrarySessionCallback
-import moe.rukamori.archivetune.playback.session.MusicServiceNotification
-import moe.rukamori.archivetune.utils.CoilBitmapLoader
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.MainActivity
+import re.muwmix.yuma.R
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.session.ArchiveTuneMediaNotificationProvider
+import re.muwmix.yuma.playback.session.MediaLibrarySessionCallback
+import re.muwmix.yuma.playback.session.MusicServiceNotification
+import re.muwmix.yuma.utils.CoilBitmapLoader
+import re.muwmix.yuma.utils.reportException
 
 @UnstableApi
 class ServiceSessionHolder {
@@ -74,21 +74,21 @@ class ServiceSessionHolder {
     ): SessionToken {
         val token = SessionToken(service, ComponentName(service, serviceClass))
         sessionToken = token
-        val connectStartNanos = if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-            val t = moe.rukamori.archivetune.playback.PlaybackTiming.nowNanos()
-            moe.rukamori.archivetune.playback.PlaybackTiming.log("CONTROLLER_CONNECT_START", startNanos = t)
+        val connectStartNanos = if (re.muwmix.yuma.BuildConfig.DEBUG) {
+            val t = re.muwmix.yuma.playback.PlaybackTiming.nowNanos()
+            re.muwmix.yuma.playback.PlaybackTiming.log("CONTROLLER_CONNECT_START", startNanos = t)
             t
         } else 0L
         val controllerFuture = MediaController.Builder(service, token).buildAsync()
         controllerFuture.addListener({
             try {
                 controllerFuture.get()
-                if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                    moe.rukamori.archivetune.playback.PlaybackTiming.log("CONTROLLER_CONNECTED", startNanos = connectStartNanos)
+                if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                    re.muwmix.yuma.playback.PlaybackTiming.log("CONTROLLER_CONNECTED", startNanos = connectStartNanos)
                 }
             } catch (t: Throwable) {
-                if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                    moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                    re.muwmix.yuma.playback.PlaybackTiming.log(
                         "CONTROLLER_CONNECT_FAILED",
                         startNanos = connectStartNanos,
                         extra = "error=${t.javaClass.simpleName}",

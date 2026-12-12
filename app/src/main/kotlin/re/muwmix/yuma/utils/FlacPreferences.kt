@@ -3,16 +3,16 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import androidx.compose.runtime.Composable
-import moe.rukamori.archivetune.constants.EnableLosslessKey
-import moe.rukamori.archivetune.constants.EnableQobuzKey
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.constants.PlaybackSourceKey
-import moe.rukamori.archivetune.constants.QobuzAppIdKey
-import moe.rukamori.archivetune.constants.QobuzAppSecretKey
-import moe.rukamori.archivetune.constants.QobuzUserAuthTokenKey
+import re.muwmix.yuma.constants.EnableLosslessKey
+import re.muwmix.yuma.constants.EnableQobuzKey
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.constants.PlaybackSourceKey
+import re.muwmix.yuma.constants.QobuzAppIdKey
+import re.muwmix.yuma.constants.QobuzAppSecretKey
+import re.muwmix.yuma.constants.QobuzUserAuthTokenKey
 
 @Composable
 fun rememberCanDownloadFlac(): Boolean {

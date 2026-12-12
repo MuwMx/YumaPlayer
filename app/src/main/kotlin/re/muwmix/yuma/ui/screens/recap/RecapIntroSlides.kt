@@ -1,6 +1,6 @@
 // Based on Mochy-Music (GPL-3.0) | Modified by MuwMix for Yuma (2026)
 
-package moe.rukamori.archivetune.ui.screens.recap
+package re.muwmix.yuma.ui.screens.recap
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,7 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import moe.rukamori.archivetune.R
+import re.muwmix.yuma.R
 import java.time.DayOfWeek
 import kotlin.math.roundToInt
 

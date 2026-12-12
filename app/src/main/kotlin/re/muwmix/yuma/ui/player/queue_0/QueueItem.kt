@@ -3,7 +3,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.queue_0
+package re.muwmix.yuma.ui.player.queue_0
 
 import android.view.View
 import androidx.compose.animation.core.Animatable
@@ -34,9 +34,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.media3.common.Timeline
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.extensions.metadata
-import moe.rukamori.archivetune.ui.component.MediaMetadataListItem
+import re.muwmix.yuma.R
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.ui.component.MediaMetadataListItem
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

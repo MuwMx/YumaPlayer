@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.auth
+package re.muwmix.yuma.spotify.auth
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -13,7 +13,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.spotify.Spotify
+import re.muwmix.yuma.spotify.Spotify
 import java.net.HttpURLConnection
 import java.net.URL
 import javax.crypto.Mac

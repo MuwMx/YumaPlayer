@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -20,7 +20,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
+import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,33 +33,33 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.EnableBetterLyricsKey
-import moe.rukamori.archivetune.constants.EnableKugouKey
-import moe.rukamori.archivetune.constants.EnableLrcLibKey
-import moe.rukamori.archivetune.constants.EnableSimpMusicLyricsKey
-import moe.rukamori.archivetune.constants.EnableUnisonLyricsKey
-import moe.rukamori.archivetune.constants.EnableYouLyPlusLyricsKey
-import moe.rukamori.archivetune.constants.LyricsClickKey
-import moe.rukamori.archivetune.constants.LyricsLineBlurKey
-import moe.rukamori.archivetune.constants.LyricsLineSpacingKey
-import moe.rukamori.archivetune.constants.LyricsProviderOrderKey
-import moe.rukamori.archivetune.constants.LyricsRomanizeChineseKey
-import moe.rukamori.archivetune.constants.LyricsRomanizeHindiKey
-import moe.rukamori.archivetune.constants.LyricsRomanizeJapaneseKey
-import moe.rukamori.archivetune.constants.LyricsRomanizeKoreanKey
-import moe.rukamori.archivetune.constants.LyricsRomanizeOtherLanguagesKey
-import moe.rukamori.archivetune.constants.LyricsScrollKey
-import moe.rukamori.archivetune.constants.LyricsTextSizeKey
-import moe.rukamori.archivetune.constants.PreloadQueueLyricsEnabledKey
-import moe.rukamori.archivetune.constants.QueueLyricsPreloadCountKey
-import moe.rukamori.archivetune.constants.deserializeLyricsProviderOrder
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.utils.rememberPreference
-import moe.rukamori.archivetune.ui.screens.settings.ContentSettingsViewModel
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.EnableBetterLyricsKey
+import re.muwmix.yuma.constants.EnableKugouKey
+import re.muwmix.yuma.constants.EnableLrcLibKey
+import re.muwmix.yuma.constants.EnableSimpMusicLyricsKey
+import re.muwmix.yuma.constants.EnableUnisonLyricsKey
+import re.muwmix.yuma.constants.EnableYouLyPlusLyricsKey
+import re.muwmix.yuma.constants.LyricsClickKey
+import re.muwmix.yuma.constants.LyricsLineBlurKey
+import re.muwmix.yuma.constants.LyricsLineSpacingKey
+import re.muwmix.yuma.constants.LyricsProviderOrderKey
+import re.muwmix.yuma.constants.LyricsRomanizeChineseKey
+import re.muwmix.yuma.constants.LyricsRomanizeHindiKey
+import re.muwmix.yuma.constants.LyricsRomanizeJapaneseKey
+import re.muwmix.yuma.constants.LyricsRomanizeKoreanKey
+import re.muwmix.yuma.constants.LyricsRomanizeOtherLanguagesKey
+import re.muwmix.yuma.constants.LyricsScrollKey
+import re.muwmix.yuma.constants.LyricsTextSizeKey
+import re.muwmix.yuma.constants.PreloadQueueLyricsEnabledKey
+import re.muwmix.yuma.constants.QueueLyricsPreloadCountKey
+import re.muwmix.yuma.constants.deserializeLyricsProviderOrder
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.ui.screens.settings.ContentSettingsViewModel
 
 @Composable
 fun LyricsSettings(

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.lastfm.models
+package re.muwmix.yuma.lastfm.models
 
 import kotlinx.serialization.Serializable
 

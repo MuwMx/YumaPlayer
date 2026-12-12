@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
@@ -32,9 +32,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.designsystem.R
-import moe.rukamori.archivetune.constants.PlaylistSongSortType
-import moe.rukamori.archivetune.constants.PlaylistSortType
+import re.muwmix.yuma.designsystem.R
+import re.muwmix.yuma.constants.PlaylistSongSortType
+import re.muwmix.yuma.constants.PlaylistSortType
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.db
+package re.muwmix.yuma.db
 
 import androidx.room.Dao
 import androidx.room.Delete
@@ -18,13 +18,13 @@ import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import moe.rukamori.archivetune.constants.AlbumSortType
-import moe.rukamori.archivetune.db.entities.Album
-import moe.rukamori.archivetune.db.entities.AlbumArtistMap
-import moe.rukamori.archivetune.db.entities.AlbumEntity
-import moe.rukamori.archivetune.db.entities.AlbumWithSongs
-import moe.rukamori.archivetune.db.entities.SongAlbumMap
-import moe.rukamori.archivetune.extensions.reversed
+import re.muwmix.yuma.constants.AlbumSortType
+import re.muwmix.yuma.db.entities.Album
+import re.muwmix.yuma.db.entities.AlbumArtistMap
+import re.muwmix.yuma.db.entities.AlbumEntity
+import re.muwmix.yuma.db.entities.AlbumWithSongs
+import re.muwmix.yuma.db.entities.SongAlbumMap
+import re.muwmix.yuma.extensions.reversed
 import java.text.Collator
 import java.util.Locale
 

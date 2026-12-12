@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalSharedTransitionApi::class)
 
-package moe.rukamori.archivetune.ui.navigation
+package re.muwmix.yuma.ui.navigation
 
 import android.os.Build
 import android.view.RoundedCorner
@@ -61,7 +61,7 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDeepLink
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import moe.rukamori.archivetune.LocalAnimationsDisabled
+import re.muwmix.yuma.LocalAnimationsDisabled
 
 val LocalSharedTransitionScope = compositionLocalOf<SharedTransitionScope?> { null }
 val LocalNavAnimatedContentScope = compositionLocalOf<AnimatedVisibilityScope?> { null }

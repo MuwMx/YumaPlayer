@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.lyrics.providers
+package re.muwmix.yuma.lyrics.providers
 
-import moe.rukamori.archivetune.lyrics.LyricsProvider
+import re.muwmix.yuma.lyrics.LyricsProvider
 
 import android.content.Context
-import moe.rukamori.archivetune.constants.EnableKugouKey
-import moe.rukamori.archivetune.kugou.KuGou
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.constants.EnableKugouKey
+import re.muwmix.yuma.kugou.KuGou
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
 
 object KuGouLyricsProvider : LyricsProvider {
     override val name = "Kugou"

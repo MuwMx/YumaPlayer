@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import android.content.Intent
 import android.media.audiofx.AudioEffect
@@ -16,27 +16,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.MainActivity
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.extensions.metadata
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.ui.menu.AddToPlaylistDialog
-import moe.rukamori.archivetune.ui.menu.EqualizerDialog
-import moe.rukamori.archivetune.ui.menu.TempoPitchDialog
-import moe.rukamori.archivetune.ui.player.PlaybackErrorDialog
-import moe.rukamori.archivetune.ui.player.PlaybackErrorKind
-import moe.rukamori.archivetune.ui.player.lyrics_0.LyricsOptionsMenu
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.player.player_0.sett.FullPlayerOptionsMenu
-import moe.rukamori.archivetune.ui.player.player_0.sett.PlayerMenuScreen
-import moe.rukamori.archivetune.ui.player.queue_0.QueueOptionsMenu
-import moe.rukamori.archivetune.ui.player.toPlaybackErrorInfo
-import moe.rukamori.archivetune.ui.screens.login.buildLoginRoute
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.state.QueueUiState
-import moe.rukamori.archivetune.ui.state.UpdateState
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.MainActivity
+import re.muwmix.yuma.R
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.ui.menu.AddToPlaylistDialog
+import re.muwmix.yuma.ui.menu.EqualizerDialog
+import re.muwmix.yuma.ui.menu.TempoPitchDialog
+import re.muwmix.yuma.ui.player.PlaybackErrorDialog
+import re.muwmix.yuma.ui.player.PlaybackErrorKind
+import re.muwmix.yuma.ui.player.lyrics_0.LyricsOptionsMenu
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.player.player_0.sett.FullPlayerOptionsMenu
+import re.muwmix.yuma.ui.player.player_0.sett.PlayerMenuScreen
+import re.muwmix.yuma.ui.player.queue_0.QueueOptionsMenu
+import re.muwmix.yuma.ui.player.toPlaybackErrorInfo
+import re.muwmix.yuma.ui.screens.login.buildLoginRoute
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.state.QueueUiState
+import re.muwmix.yuma.ui.state.UpdateState
 
 @Composable
 internal fun PlayerSheetDialogs(
@@ -70,10 +70,10 @@ internal fun PlayerSheetDialogs(
     val playbackError = state.playbackError
     if (playbackError != null) {
         val errorInfo = remember(playbackError) { playbackError.toPlaybackErrorInfo() }
-        if (moe.rukamori.archivetune.BuildConfig.DEBUG &&
+        if (re.muwmix.yuma.BuildConfig.DEBUG &&
             (errorInfo.kind == PlaybackErrorKind.ConfirmationRequired || errorInfo.kind == PlaybackErrorKind.LoginRefreshRequired)
         ) {
-            moe.rukamori.archivetune.playback.PlaybackTiming.log(
+            re.muwmix.yuma.playback.PlaybackTiming.log(
                 "LOGIN_REQUIRED_DIALOG_COMPOSED",
                 mediaId = state.trackUrl,
                 extra = "kind=${errorInfo.kind}",

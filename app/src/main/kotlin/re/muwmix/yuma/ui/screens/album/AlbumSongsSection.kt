@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.album
+package re.muwmix.yuma.ui.screens.album
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,10 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.ui.component.NavigationTitle
-import moe.rukamori.archivetune.ui.component.YumaTrackRow
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.ui.component.NavigationTitle
+import re.muwmix.yuma.ui.component.YumaTrackRow
 
 @OptIn(ExperimentalFoundationApi::class)
 fun LazyListScope.albumSongsSection(

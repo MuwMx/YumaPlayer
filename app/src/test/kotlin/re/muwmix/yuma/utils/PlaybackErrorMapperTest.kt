@@ -4,14 +4,14 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import androidx.media3.common.PlaybackException
 import kotlinx.coroutines.CancellationException
-import moe.rukamori.archivetune.ui.player.PlaybackErrorKind
-import moe.rukamori.archivetune.ui.player.PlaybackRecoveryAction
-import moe.rukamori.archivetune.ui.player.findCause
-import moe.rukamori.archivetune.ui.player.toPlaybackErrorInfo
+import re.muwmix.yuma.ui.player.PlaybackErrorKind
+import re.muwmix.yuma.ui.player.PlaybackRecoveryAction
+import re.muwmix.yuma.ui.player.findCause
+import re.muwmix.yuma.ui.player.toPlaybackErrorInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.widget
+package re.muwmix.yuma.widget
 
 import android.content.Context
 import android.os.Build
@@ -41,7 +41,7 @@ import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import moe.rukamori.archivetune.R
+import re.muwmix.yuma.R
 
 /**
  * Now Playing Card widget — a landscape 4×2 card with a full-height artwork column,

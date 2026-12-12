@@ -1,3 +1,3 @@
-package moe.rukamori.archivetune.innertube
+package re.muwmix.yuma.innertube
 
-typealias LibraryFilter = moe.rukamori.archivetune.innertube.library.LibraryFilter
+typealias LibraryFilter = re.muwmix.yuma.innertube.library.LibraryFilter

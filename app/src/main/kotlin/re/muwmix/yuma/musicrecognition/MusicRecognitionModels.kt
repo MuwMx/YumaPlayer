@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.musicrecognition
+package re.muwmix.yuma.musicrecognition
 
 data class RecognizedTrack(
     val trackId: String,

@@ -4,18 +4,18 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.account.providers
+package re.muwmix.yuma.ui.screens.settings.account.providers
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.utils.hasYouTubeLoginCookie
-import moe.rukamori.archivetune.ui.component.InfoLabel
-import moe.rukamori.archivetune.ui.component.TextFieldDialog
-import moe.rukamori.archivetune.ui.screens.settings.TokenEditorDialogActions
-import moe.rukamori.archivetune.ui.screens.settings.TokenEditorDialogState
+import re.muwmix.yuma.R
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.utils.hasYouTubeLoginCookie
+import re.muwmix.yuma.ui.component.InfoLabel
+import re.muwmix.yuma.ui.component.TextFieldDialog
+import re.muwmix.yuma.ui.screens.settings.TokenEditorDialogActions
+import re.muwmix.yuma.ui.screens.settings.TokenEditorDialogState
 
 @Composable
 fun TokenEditorDialog(

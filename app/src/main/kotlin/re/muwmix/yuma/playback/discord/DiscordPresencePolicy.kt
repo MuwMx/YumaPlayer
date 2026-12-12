@@ -4,17 +4,17 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.discord
+package re.muwmix.yuma.playback.discord
 
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.playback.MusicService
 
 import androidx.media3.common.Player
-import moe.rukamori.archivetune.db.entities.AlbumEntity
-import moe.rukamori.archivetune.db.entities.ArtistEntity
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.utils.isLocalMediaId
+import re.muwmix.yuma.db.entities.AlbumEntity
+import re.muwmix.yuma.db.entities.ArtistEntity
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.utils.isLocalMediaId
 
 enum class PausedPresenceGate {
     FollowPreference,

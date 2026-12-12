@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
@@ -18,23 +18,23 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import moe.rukamori.archivetune.BuildConfig
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.spotify.SpotifyAccountViewModel
-import moe.rukamori.archivetune.ui.screens.login.buildLoginRoute
-import moe.rukamori.archivetune.ui.screens.settings.account.AccountSettingsContent
-import moe.rukamori.archivetune.ui.screens.settings.account.AccountSettingsViewModel
-import moe.rukamori.archivetune.ui.screens.settings.account.actions.createAccountActionHandlers
-import moe.rukamori.archivetune.ui.screens.settings.account.header.ProfileAccountMenu
-import moe.rukamori.archivetune.ui.screens.settings.account.modals.rememberAccountModalsCoordinator
-import moe.rukamori.archivetune.ui.screens.settings.account.providers.AccountDialogsHost
-import moe.rukamori.archivetune.ui.screens.settings.account.session.rememberAccountSessionBinding
-import moe.rukamori.archivetune.ui.state.UpdateState
-import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
-import moe.rukamori.archivetune.ui.theme.ThemePreviews
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.utils.Updater
-import moe.rukamori.archivetune.home.HomeViewModel
+import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.R
+import re.muwmix.yuma.spotify.SpotifyAccountViewModel
+import re.muwmix.yuma.ui.screens.login.buildLoginRoute
+import re.muwmix.yuma.ui.screens.settings.account.AccountSettingsContent
+import re.muwmix.yuma.ui.screens.settings.account.AccountSettingsViewModel
+import re.muwmix.yuma.ui.screens.settings.account.actions.createAccountActionHandlers
+import re.muwmix.yuma.ui.screens.settings.account.header.ProfileAccountMenu
+import re.muwmix.yuma.ui.screens.settings.account.modals.rememberAccountModalsCoordinator
+import re.muwmix.yuma.ui.screens.settings.account.providers.AccountDialogsHost
+import re.muwmix.yuma.ui.screens.settings.account.session.rememberAccountSessionBinding
+import re.muwmix.yuma.ui.state.UpdateState
+import re.muwmix.yuma.ui.theme.TestThemeWrapper
+import re.muwmix.yuma.ui.theme.ThemePreviews
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.utils.Updater
+import re.muwmix.yuma.home.HomeViewModel
 
 @Composable
 fun AccountSettings(

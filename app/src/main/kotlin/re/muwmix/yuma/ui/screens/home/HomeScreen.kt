@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.home
+package re.muwmix.yuma.ui.screens.home
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -26,14 +26,14 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.home.HomeAction
-import moe.rukamori.archivetune.home.HomeScreenState
-import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.screens.home.HomeContent
-import moe.rukamori.archivetune.ui.screens.home.HomeStatePane
-import moe.rukamori.archivetune.home.HomeViewModel
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.home.HomeAction
+import re.muwmix.yuma.home.HomeScreenState
+import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.screens.home.HomeContent
+import re.muwmix.yuma.ui.screens.home.HomeStatePane
+import re.muwmix.yuma.home.HomeViewModel
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

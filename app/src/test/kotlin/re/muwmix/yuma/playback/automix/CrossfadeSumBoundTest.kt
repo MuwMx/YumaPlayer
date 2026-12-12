@@ -7,13 +7,13 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback.automix
+package re.muwmix.yuma.playback.automix
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import moe.rukamori.archivetune.audiodsp.incomingStageGain
-import moe.rukamori.archivetune.audiodsp.outgoingStageGain
+import re.muwmix.yuma.audiodsp.incomingStageGain
+import re.muwmix.yuma.audiodsp.outgoingStageGain
 
 /**
  * Two decks are audible during the overlap, so their linear gains must sum to at most unity. This

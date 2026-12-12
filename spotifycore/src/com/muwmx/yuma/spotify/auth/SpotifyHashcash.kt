@@ -1,13 +1,13 @@
 // YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
 
-package moe.rukamori.archivetune.spotify.auth
+package re.muwmix.yuma.spotify.auth
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.selects.select
-import moe.rukamori.archivetune.spotify.Spotify
+import re.muwmix.yuma.spotify.Spotify
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 

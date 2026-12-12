@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.navigation
+package re.muwmix.yuma.ui.navigation
 
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -14,31 +14,31 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
-import moe.rukamori.archivetune.constants.SpotifyConnectedKey
-import moe.rukamori.archivetune.constants.UseSpotifyHomeKey
-import moe.rukamori.archivetune.musicrecognition.MusicRecognitionRoute
-import moe.rukamori.archivetune.ui.screens.Screens
-import moe.rukamori.archivetune.ui.screens.account.AccountScreen
-import moe.rukamori.archivetune.ui.screens.browse.BrowseScreen
-import moe.rukamori.archivetune.ui.screens.charts.ChartsScreen
-import moe.rukamori.archivetune.ui.screens.history.HistoryScreen
-import moe.rukamori.archivetune.ui.screens.home.HomeScreen
-import moe.rukamori.archivetune.ui.screens.library.LibraryScreen
-import moe.rukamori.archivetune.ui.screens.library.LocalSongScreen
-import moe.rukamori.archivetune.ui.screens.moodandgenres.MoodAndGenresScreen
-import moe.rukamori.archivetune.ui.screens.musicrecognition.MusicRecognitionScreen
-import moe.rukamori.archivetune.ui.screens.newrelease.NewReleaseScreen
-import moe.rukamori.archivetune.ui.screens.news.NewsScreen
-import moe.rukamori.archivetune.ui.screens.news.ViewNewsScreen
-import moe.rukamori.archivetune.ui.screens.search.OnlineSearchResult
-import moe.rukamori.archivetune.ui.screens.search.OnlineSearchResultArgument
-import moe.rukamori.archivetune.ui.screens.search.OnlineSearchResultRoute
-import moe.rukamori.archivetune.ui.screens.search.SearchScreen
-import moe.rukamori.archivetune.ui.screens.spotifyhome.SpotifyHomeScreen
-import moe.rukamori.archivetune.ui.screens.stats.route.StatsScreen
-import moe.rukamori.archivetune.ui.screens.recap.RecapRoute
-import moe.rukamori.archivetune.ui.state.UpdateState
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.constants.SpotifyConnectedKey
+import re.muwmix.yuma.constants.UseSpotifyHomeKey
+import re.muwmix.yuma.musicrecognition.MusicRecognitionRoute
+import re.muwmix.yuma.ui.screens.Screens
+import re.muwmix.yuma.ui.screens.account.AccountScreen
+import re.muwmix.yuma.ui.screens.browse.BrowseScreen
+import re.muwmix.yuma.ui.screens.charts.ChartsScreen
+import re.muwmix.yuma.ui.screens.history.HistoryScreen
+import re.muwmix.yuma.ui.screens.home.HomeScreen
+import re.muwmix.yuma.ui.screens.library.LibraryScreen
+import re.muwmix.yuma.ui.screens.library.LocalSongScreen
+import re.muwmix.yuma.ui.screens.moodandgenres.MoodAndGenresScreen
+import re.muwmix.yuma.ui.screens.musicrecognition.MusicRecognitionScreen
+import re.muwmix.yuma.ui.screens.newrelease.NewReleaseScreen
+import re.muwmix.yuma.ui.screens.news.NewsScreen
+import re.muwmix.yuma.ui.screens.news.ViewNewsScreen
+import re.muwmix.yuma.ui.screens.search.OnlineSearchResult
+import re.muwmix.yuma.ui.screens.search.OnlineSearchResultArgument
+import re.muwmix.yuma.ui.screens.search.OnlineSearchResultRoute
+import re.muwmix.yuma.ui.screens.search.SearchScreen
+import re.muwmix.yuma.ui.screens.spotifyhome.SpotifyHomeScreen
+import re.muwmix.yuma.ui.screens.stats.route.StatsScreen
+import re.muwmix.yuma.ui.screens.recap.RecapRoute
+import re.muwmix.yuma.ui.state.UpdateState
+import re.muwmix.yuma.utils.rememberPreference
 
 
 @OptIn(ExperimentalMaterial3Api::class)

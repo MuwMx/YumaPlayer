@@ -4,18 +4,18 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playlistcopy
+package re.muwmix.yuma.playlistcopy
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.PlaylistSong
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.utils.completed
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.spotify.SpotifyLibraryRepository
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.PlaylistSong
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.utils.completed
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.spotify.SpotifyLibraryRepository
+import re.muwmix.yuma.spotify.models.SpotifyTrack
 import javax.inject.Inject
 
 class SpotifyPlaylistReader

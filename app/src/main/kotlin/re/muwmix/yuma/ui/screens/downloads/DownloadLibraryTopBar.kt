@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package moe.rukamori.archivetune.ui.screens.downloads
+package re.muwmix.yuma.ui.screens.downloads
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,11 +24,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.viewmodels.DownloadLibrarySort
-import moe.rukamori.archivetune.viewmodels.DownloadLibrarySortField
-import moe.rukamori.archivetune.viewmodels.DownloadLibrarySortOrder
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.viewmodels.DownloadLibrarySort
+import re.muwmix.yuma.viewmodels.DownloadLibrarySortField
+import re.muwmix.yuma.viewmodels.DownloadLibrarySortOrder
 
 @Composable
 internal fun DownloadLibraryActions(

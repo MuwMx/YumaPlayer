@@ -2,25 +2,25 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui
+package re.muwmix.yuma.ui
 
-import moe.rukamori.archivetune.playback.together.*
+import re.muwmix.yuma.playback.together.*
 
 import android.os.Build
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.deeplink.ResolveAlbumBrowseIdUseCase
-import moe.rukamori.archivetune.deeplink.ResolveQueueMediaItemUseCase
-import moe.rukamori.archivetune.deeplink.ResolveWatchPlaylistEndpointUseCase
-import moe.rukamori.archivetune.models.ParsedIntentAction
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.playback.together.joinTogether
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.playback.queues.YouTubeQueue
-import moe.rukamori.archivetune.ui.screens.login.buildLoginRoute
-import moe.rukamori.archivetune.ui.state.PlayerEvent
+import re.muwmix.yuma.deeplink.ResolveAlbumBrowseIdUseCase
+import re.muwmix.yuma.deeplink.ResolveQueueMediaItemUseCase
+import re.muwmix.yuma.deeplink.ResolveWatchPlaylistEndpointUseCase
+import re.muwmix.yuma.models.ParsedIntentAction
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.playback.together.joinTogether
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.playback.queues.YouTubeQueue
+import re.muwmix.yuma.ui.screens.login.buildLoginRoute
+import re.muwmix.yuma.ui.state.PlayerEvent
 
 class DeepLinkHandler(
     private val coroutineScope: CoroutineScope,

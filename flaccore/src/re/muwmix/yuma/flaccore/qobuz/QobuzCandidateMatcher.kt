@@ -1,6 +1,6 @@
-package moe.rukamori.archivetune.flaccore.qobuz
+package re.muwmix.yuma.flaccore.qobuz
 
-import moe.rukamori.archivetune.flaccore.model.TrackQuery
+import re.muwmix.yuma.flaccore.model.TrackQuery
 import kotlin.math.abs
 
 /*

@@ -3,7 +3,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.queue_0
+package re.muwmix.yuma.ui.player.queue_0
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -29,8 +29,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.ListItemHeight
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.ListItemHeight
 
 @Composable
 internal fun QueueItemDismissReveal(

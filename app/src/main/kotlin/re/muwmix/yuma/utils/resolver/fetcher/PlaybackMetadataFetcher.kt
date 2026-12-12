@@ -4,19 +4,19 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils.resolver.fetcher
+package re.muwmix.yuma.utils.resolver.fetcher
 
-import moe.rukamori.archivetune.innertube.PlaybackAuthState
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.YouTubeClient
-import moe.rukamori.archivetune.innertube.models.response.PlayerResponse
-import moe.rukamori.archivetune.utils.StreamUrlCache
-import moe.rukamori.archivetune.utils.getPlaybackPlayerResponseOrThrow
-import moe.rukamori.archivetune.utils.isInvalidPlaybackLoginContextFailure
-import moe.rukamori.archivetune.utils.potoken.BotGuardTokenGenerator
-import moe.rukamori.archivetune.utils.resolver.PlaybackAuthCoordinator
-import moe.rukamori.archivetune.utils.resolver.PlaybackClientSelector
-import moe.rukamori.archivetune.utils.resolver.PlaybackStreamUrlDecipher
+import re.muwmix.yuma.innertube.PlaybackAuthState
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.YouTubeClient
+import re.muwmix.yuma.innertube.models.response.PlayerResponse
+import re.muwmix.yuma.utils.StreamUrlCache
+import re.muwmix.yuma.utils.getPlaybackPlayerResponseOrThrow
+import re.muwmix.yuma.utils.isInvalidPlaybackLoginContextFailure
+import re.muwmix.yuma.utils.potoken.BotGuardTokenGenerator
+import re.muwmix.yuma.utils.resolver.PlaybackAuthCoordinator
+import re.muwmix.yuma.utils.resolver.PlaybackClientSelector
+import re.muwmix.yuma.utils.resolver.PlaybackStreamUrlDecipher
 import timber.log.Timber
 
 internal data class PlaybackMetadataResult(
@@ -47,8 +47,8 @@ internal object PlaybackMetadataFetcher {
         val sessionId = authState.visitorData
 
         val metadataClient = PlaybackClientSelector.resolveMetadataClient(authState)
-        if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-            moe.rukamori.archivetune.playback.PlaybackTiming.log(
+        if (re.muwmix.yuma.BuildConfig.DEBUG) {
+            re.muwmix.yuma.playback.PlaybackTiming.log(
                 "METADATA_CLIENT_SELECTED",
                 attemptId = fetchAttemptId,
                 mediaId = videoId,
@@ -92,8 +92,8 @@ internal object PlaybackMetadataFetcher {
             }
         }
 
-        val metadataStartNanos = if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-            moe.rukamori.archivetune.playback.PlaybackTiming.nowNanos()
+        val metadataStartNanos = if (re.muwmix.yuma.BuildConfig.DEBUG) {
+            re.muwmix.yuma.playback.PlaybackTiming.nowNanos()
         } else 0L
         var metadataResult =
             YouTube.player(
@@ -105,8 +105,8 @@ internal object PlaybackMetadataFetcher {
                 setLogin = true,
                 authState = authState,
             )
-        if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-            moe.rukamori.archivetune.playback.PlaybackTiming.log(
+        if (re.muwmix.yuma.BuildConfig.DEBUG) {
+            re.muwmix.yuma.playback.PlaybackTiming.log(
                 "METADATA_FETCH_END",
                 attemptId = fetchAttemptId,
                 mediaId = videoId,

@@ -4,22 +4,22 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.models.response
+package re.muwmix.yuma.innertube.models.response
 
 import kotlinx.serialization.Serializable
-import moe.rukamori.archivetune.innertube.models.Button
-import moe.rukamori.archivetune.innertube.models.Continuation
-import moe.rukamori.archivetune.innertube.models.GridRenderer
-import moe.rukamori.archivetune.innertube.models.Menu
-import moe.rukamori.archivetune.innertube.models.MusicDetailHeaderRenderer
-import moe.rukamori.archivetune.innertube.models.MusicEditablePlaylistDetailHeaderRenderer
-import moe.rukamori.archivetune.innertube.models.MusicShelfRenderer
-import moe.rukamori.archivetune.innertube.models.ResponseContext
-import moe.rukamori.archivetune.innertube.models.Runs
-import moe.rukamori.archivetune.innertube.models.SectionListRenderer
-import moe.rukamori.archivetune.innertube.models.SubscriptionButton
-import moe.rukamori.archivetune.innertube.models.Tabs
-import moe.rukamori.archivetune.innertube.models.ThumbnailRenderer
+import re.muwmix.yuma.innertube.models.Button
+import re.muwmix.yuma.innertube.models.Continuation
+import re.muwmix.yuma.innertube.models.GridRenderer
+import re.muwmix.yuma.innertube.models.Menu
+import re.muwmix.yuma.innertube.models.MusicDetailHeaderRenderer
+import re.muwmix.yuma.innertube.models.MusicEditablePlaylistDetailHeaderRenderer
+import re.muwmix.yuma.innertube.models.MusicShelfRenderer
+import re.muwmix.yuma.innertube.models.ResponseContext
+import re.muwmix.yuma.innertube.models.Runs
+import re.muwmix.yuma.innertube.models.SectionListRenderer
+import re.muwmix.yuma.innertube.models.SubscriptionButton
+import re.muwmix.yuma.innertube.models.Tabs
+import re.muwmix.yuma.innertube.models.ThumbnailRenderer
 
 @Serializable
 data class BrowseResponse(

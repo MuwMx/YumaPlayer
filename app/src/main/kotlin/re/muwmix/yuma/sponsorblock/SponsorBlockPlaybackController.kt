@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.sponsorblock
+package re.muwmix.yuma.sponsorblock
 
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -20,8 +20,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.utils.isLocalMediaId
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.utils.isLocalMediaId
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton

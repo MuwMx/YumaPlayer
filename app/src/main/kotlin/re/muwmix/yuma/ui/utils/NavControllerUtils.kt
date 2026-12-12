@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.utils
+package re.muwmix.yuma.ui.utils
 
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.ui.screens.Screens
+import re.muwmix.yuma.ui.screens.Screens
 
 fun NavController.backToMain() {
     val mainRoutes = Screens.MainScreens.map { it.route }

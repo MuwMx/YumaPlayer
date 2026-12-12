@@ -6,30 +6,30 @@
 
 @file:Suppress("DEPRECATION")
 
-package moe.rukamori.archivetune.playback
+package re.muwmix.yuma.playback
 
-import moe.rukamori.archivetune.audiodsp.CustomEqualizerAudioProcessor
-import moe.rukamori.archivetune.audiodsp.EightDAudioProcessor
-import moe.rukamori.archivetune.audiodsp.LoudnessAudioProcessor
-import moe.rukamori.archivetune.audiodsp.ReverbAudioProcessor
-import moe.rukamori.archivetune.audiodsp.SpatialAudioProcessor
-import moe.rukamori.archivetune.audiodsp.StageAudioProcessor
-import moe.rukamori.archivetune.playback.engine.ExoDeck
-import moe.rukamori.archivetune.playback.engine.ExoDeckController
-import moe.rukamori.archivetune.playback.engine.SafeTrackSelectionFactory
-import moe.rukamori.archivetune.playback.recovery.PlaybackRecoveryEngine
-import moe.rukamori.archivetune.playback.recovery.PlaybackStreamRecoveryTracker
-import moe.rukamori.archivetune.playback.resolvers.updateActualPlaybackSources
-import moe.rukamori.archivetune.playback.together.ServiceTogetherCoordinator
-import moe.rukamori.archivetune.playback.audio.*
-import moe.rukamori.archivetune.playback.discord.*
-import moe.rukamori.archivetune.playback.engine.*
-import moe.rukamori.archivetune.playback.host.*
-import moe.rukamori.archivetune.playback.listeners.*
-import moe.rukamori.archivetune.playback.queue.*
-import moe.rukamori.archivetune.playback.service.*
-import moe.rukamori.archivetune.playback.session.*
-import moe.rukamori.archivetune.playback.together.*
+import re.muwmix.yuma.audiodsp.CustomEqualizerAudioProcessor
+import re.muwmix.yuma.audiodsp.EightDAudioProcessor
+import re.muwmix.yuma.audiodsp.LoudnessAudioProcessor
+import re.muwmix.yuma.audiodsp.ReverbAudioProcessor
+import re.muwmix.yuma.audiodsp.SpatialAudioProcessor
+import re.muwmix.yuma.audiodsp.StageAudioProcessor
+import re.muwmix.yuma.playback.engine.ExoDeck
+import re.muwmix.yuma.playback.engine.ExoDeckController
+import re.muwmix.yuma.playback.engine.SafeTrackSelectionFactory
+import re.muwmix.yuma.playback.recovery.PlaybackRecoveryEngine
+import re.muwmix.yuma.playback.recovery.PlaybackStreamRecoveryTracker
+import re.muwmix.yuma.playback.resolvers.updateActualPlaybackSources
+import re.muwmix.yuma.playback.together.ServiceTogetherCoordinator
+import re.muwmix.yuma.playback.audio.*
+import re.muwmix.yuma.playback.discord.*
+import re.muwmix.yuma.playback.engine.*
+import re.muwmix.yuma.playback.host.*
+import re.muwmix.yuma.playback.listeners.*
+import re.muwmix.yuma.playback.queue.*
+import re.muwmix.yuma.playback.service.*
+import re.muwmix.yuma.playback.session.*
+import re.muwmix.yuma.playback.together.*
 
 import android.app.ActivityManager
 import android.app.NotificationManager
@@ -95,103 +95,103 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
-import moe.rukamori.archivetune.audiodsp.AudioDeck
-import moe.rukamori.archivetune.audiodsp.AutomixPlan
-import moe.rukamori.archivetune.audiodsp.CrossfadeConfig
-import moe.rukamori.archivetune.audiodsp.CrossfadeTarget
-import moe.rukamori.archivetune.audiodsp.DeckController
-import moe.rukamori.archivetune.audiodsp.DjFilterAudioProcessor
-import moe.rukamori.archivetune.audiodsp.DualForwardingPlayer
-import moe.rukamori.archivetune.cast.CastMediaItemResolver
-import moe.rukamori.archivetune.cast.CastPlaybackRepository
-import moe.rukamori.archivetune.cast.CastPlaybackRepositoryLocator
-import moe.rukamori.archivetune.cast.CastScreenState
-import moe.rukamori.archivetune.constants.AudioOffload
-import moe.rukamori.archivetune.constants.AudioPassFixedVolumeKey
-import moe.rukamori.archivetune.constants.AudioPassMode
-import moe.rukamori.archivetune.constants.AudioPassModeKey
-import moe.rukamori.archivetune.constants.AudioPassRestoreKey
-import moe.rukamori.archivetune.constants.AudioQuality
-import moe.rukamori.archivetune.constants.CrossmixAlwaysMixKey
-import moe.rukamori.archivetune.constants.CrossmixLength
-import moe.rukamori.archivetune.constants.CrossmixLengthKey
-import moe.rukamori.archivetune.constants.CrossmixStuntsKey
-import moe.rukamori.archivetune.constants.CrossmixStyleAuto
-import moe.rukamori.archivetune.constants.CrossmixStyleKey
-import moe.rukamori.archivetune.constants.CrossmixTempoKey
-import moe.rukamori.archivetune.constants.CrossmixTempoMatch
-import moe.rukamori.archivetune.constants.HiFiResamplerKey
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.constants.PlayerStreamClient
-import moe.rukamori.archivetune.constants.PreferUsbDacKey
-import moe.rukamori.archivetune.constants.TransitionMode
-import moe.rukamori.archivetune.constants.TransitionModeKey
-import moe.rukamori.archivetune.constants.UsbPassthroughKey
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.FormatEntity
-import moe.rukamori.archivetune.db.entities.LyricsEntity
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.di.DownloadCache
-import moe.rukamori.archivetune.di.PlayerCache
-import moe.rukamori.archivetune.extensions.collect
-import moe.rukamori.archivetune.extensions.currentMetadata
-import moe.rukamori.archivetune.extensions.metadata
-import moe.rukamori.archivetune.extensions.setOffloadEnabled
-import moe.rukamori.archivetune.extensions.toEnum
-import moe.rukamori.archivetune.lyrics.LyricsHelper
-import moe.rukamori.archivetune.lyrics.LyricsPreloadManager
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.models.PersistPlayerState
-import moe.rukamori.archivetune.models.PersistQueue
+import re.muwmix.yuma.audiodsp.AudioDeck
+import re.muwmix.yuma.audiodsp.AutomixPlan
+import re.muwmix.yuma.audiodsp.CrossfadeConfig
+import re.muwmix.yuma.audiodsp.CrossfadeTarget
+import re.muwmix.yuma.audiodsp.DeckController
+import re.muwmix.yuma.audiodsp.DjFilterAudioProcessor
+import re.muwmix.yuma.audiodsp.DualForwardingPlayer
+import re.muwmix.yuma.cast.CastMediaItemResolver
+import re.muwmix.yuma.cast.CastPlaybackRepository
+import re.muwmix.yuma.cast.CastPlaybackRepositoryLocator
+import re.muwmix.yuma.cast.CastScreenState
+import re.muwmix.yuma.constants.AudioOffload
+import re.muwmix.yuma.constants.AudioPassFixedVolumeKey
+import re.muwmix.yuma.constants.AudioPassMode
+import re.muwmix.yuma.constants.AudioPassModeKey
+import re.muwmix.yuma.constants.AudioPassRestoreKey
+import re.muwmix.yuma.constants.AudioQuality
+import re.muwmix.yuma.constants.CrossmixAlwaysMixKey
+import re.muwmix.yuma.constants.CrossmixLength
+import re.muwmix.yuma.constants.CrossmixLengthKey
+import re.muwmix.yuma.constants.CrossmixStuntsKey
+import re.muwmix.yuma.constants.CrossmixStyleAuto
+import re.muwmix.yuma.constants.CrossmixStyleKey
+import re.muwmix.yuma.constants.CrossmixTempoKey
+import re.muwmix.yuma.constants.CrossmixTempoMatch
+import re.muwmix.yuma.constants.HiFiResamplerKey
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.constants.PlayerStreamClient
+import re.muwmix.yuma.constants.PreferUsbDacKey
+import re.muwmix.yuma.constants.TransitionMode
+import re.muwmix.yuma.constants.TransitionModeKey
+import re.muwmix.yuma.constants.UsbPassthroughKey
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.FormatEntity
+import re.muwmix.yuma.db.entities.LyricsEntity
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.di.DownloadCache
+import re.muwmix.yuma.di.PlayerCache
+import re.muwmix.yuma.extensions.collect
+import re.muwmix.yuma.extensions.currentMetadata
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.extensions.setOffloadEnabled
+import re.muwmix.yuma.extensions.toEnum
+import re.muwmix.yuma.lyrics.LyricsHelper
+import re.muwmix.yuma.lyrics.LyricsPreloadManager
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.models.PersistPlayerState
+import re.muwmix.yuma.models.PersistQueue
 import androidx.media3.common.Format
-import moe.rukamori.archivetune.constants.AudioNormalizationKey
-import moe.rukamori.archivetune.db.entities.codecLabel
-import moe.rukamori.archivetune.playback.audio.AudioOutputs
-import moe.rukamori.archivetune.playback.audio.AudioSignalPathState
-import moe.rukamori.archivetune.playback.audio.ServiceAudioPolicyHolder
-import moe.rukamori.archivetune.playback.audio.SincResampler
-import moe.rukamori.archivetune.playback.audio.StreamInspector
-import moe.rukamori.archivetune.playback.audio.pass.AudioPass
-import moe.rukamori.archivetune.playback.audio.pass.LabSound
-import moe.rukamori.archivetune.playback.audio.pass.PassBlocker
-import moe.rukamori.archivetune.playback.audio.pass.PassBlockersBefore
-import moe.rukamori.archivetune.playback.audio.pass.clearPassBlockers
-import moe.rukamori.archivetune.playback.audio.pass.passBlockersOf
-import moe.rukamori.archivetune.playback.audio.pass.restorePassBlockers
-import moe.rukamori.archivetune.playback.crossfade.isFullyCached
-import moe.rukamori.archivetune.playback.crossfade.kickOffTrackAnalysis
-import moe.rukamori.archivetune.playback.crossfade.kickOffUpcomingTrackAnalysis
-import moe.rukamori.archivetune.playback.crossfade.registerCacheListenerForKey
-import moe.rukamori.archivetune.playback.crossfade.unregisterAllCacheListeners
-import moe.rukamori.archivetune.playback.crossmix.CrossmixDirector
-import moe.rukamori.archivetune.playback.crossmix.CrossmixSettings
-import moe.rukamori.archivetune.playback.crossmix.CrossmixStyle
-import moe.rukamori.archivetune.playback.crossmix.CrossmixTransitionAudioProcessor
-import moe.rukamori.archivetune.playback.discord.DiscordHoldController
-import moe.rukamori.archivetune.playback.discord.DiscordSyncOrchestrator
-import moe.rukamori.archivetune.playback.engine.PlayerEngineHolder
-import moe.rukamori.archivetune.playback.history.PlaybackHistoryStore
-import moe.rukamori.archivetune.playback.host.ServiceConfigCollector
-import moe.rukamori.archivetune.playback.queues.EmptyQueue
-import moe.rukamori.archivetune.playback.queues.Queue
-import moe.rukamori.archivetune.playback.queues.SpotifyQueue
-import moe.rukamori.archivetune.playback.session.ServiceSessionHolder
-import moe.rukamori.archivetune.playback.smart.TrackAnalyzer
-import moe.rukamori.archivetune.spotify.SpotifyPlaceholders
-import moe.rukamori.archivetune.spotify.SpotifyPlaybackResolver
-import moe.rukamori.archivetune.utils.NetworkConnectivityObserver
-import moe.rukamori.archivetune.utils.ProxyAuth
-import moe.rukamori.archivetune.utils.SyncUtils
-import moe.rukamori.archivetune.utils.YTPlayerUtils
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.utils.isLocalMediaId
-import moe.rukamori.archivetune.utils.reportException
-import moe.rukamori.archivetune.widget.LoadWidgetInsightsUseCase
+import re.muwmix.yuma.constants.AudioNormalizationKey
+import re.muwmix.yuma.db.entities.codecLabel
+import re.muwmix.yuma.playback.audio.AudioOutputs
+import re.muwmix.yuma.playback.audio.AudioSignalPathState
+import re.muwmix.yuma.playback.audio.ServiceAudioPolicyHolder
+import re.muwmix.yuma.playback.audio.SincResampler
+import re.muwmix.yuma.playback.audio.StreamInspector
+import re.muwmix.yuma.playback.audio.pass.AudioPass
+import re.muwmix.yuma.playback.audio.pass.LabSound
+import re.muwmix.yuma.playback.audio.pass.PassBlocker
+import re.muwmix.yuma.playback.audio.pass.PassBlockersBefore
+import re.muwmix.yuma.playback.audio.pass.clearPassBlockers
+import re.muwmix.yuma.playback.audio.pass.passBlockersOf
+import re.muwmix.yuma.playback.audio.pass.restorePassBlockers
+import re.muwmix.yuma.playback.crossfade.isFullyCached
+import re.muwmix.yuma.playback.crossfade.kickOffTrackAnalysis
+import re.muwmix.yuma.playback.crossfade.kickOffUpcomingTrackAnalysis
+import re.muwmix.yuma.playback.crossfade.registerCacheListenerForKey
+import re.muwmix.yuma.playback.crossfade.unregisterAllCacheListeners
+import re.muwmix.yuma.playback.crossmix.CrossmixDirector
+import re.muwmix.yuma.playback.crossmix.CrossmixSettings
+import re.muwmix.yuma.playback.crossmix.CrossmixStyle
+import re.muwmix.yuma.playback.crossmix.CrossmixTransitionAudioProcessor
+import re.muwmix.yuma.playback.discord.DiscordHoldController
+import re.muwmix.yuma.playback.discord.DiscordSyncOrchestrator
+import re.muwmix.yuma.playback.engine.PlayerEngineHolder
+import re.muwmix.yuma.playback.history.PlaybackHistoryStore
+import re.muwmix.yuma.playback.host.ServiceConfigCollector
+import re.muwmix.yuma.playback.queues.EmptyQueue
+import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.playback.queues.SpotifyQueue
+import re.muwmix.yuma.playback.session.ServiceSessionHolder
+import re.muwmix.yuma.playback.smart.TrackAnalyzer
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
+import re.muwmix.yuma.spotify.SpotifyPlaybackResolver
+import re.muwmix.yuma.utils.NetworkConnectivityObserver
+import re.muwmix.yuma.utils.ProxyAuth
+import re.muwmix.yuma.utils.SyncUtils
+import re.muwmix.yuma.utils.YTPlayerUtils
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.isLocalMediaId
+import re.muwmix.yuma.utils.reportException
+import re.muwmix.yuma.widget.LoadWidgetInsightsUseCase
 import okhttp3.OkHttpClient
 
-internal typealias PendingHistoryFinalization = moe.rukamori.archivetune.playback.history.PendingHistoryFinalization
-internal typealias ImmediateHistoryResult = moe.rukamori.archivetune.playback.history.ImmediateHistoryResult
+internal typealias PendingHistoryFinalization = re.muwmix.yuma.playback.history.PendingHistoryFinalization
+internal typealias ImmediateHistoryResult = re.muwmix.yuma.playback.history.ImmediateHistoryResult
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class, UnstableApi::class)
 @AndroidEntryPoint
@@ -208,28 +208,28 @@ class MusicService :
     lateinit var syncUtils: SyncUtils
 
     @Inject
-    lateinit var dislikeStore: moe.rukamori.archivetune.utils.DislikeStore
+    lateinit var dislikeStore: re.muwmix.yuma.utils.DislikeStore
 
     @Inject
-    lateinit var aiMarkedArtistsStore: moe.rukamori.archivetune.aicontentfilter.AiMarkedArtistsStore
+    lateinit var aiMarkedArtistsStore: re.muwmix.yuma.aicontentfilter.AiMarkedArtistsStore
 
     @Inject
-    lateinit var loadAiContentFilterPolicyUseCase: moe.rukamori.archivetune.aicontentfilter.LoadAiContentFilterPolicyUseCase
+    lateinit var loadAiContentFilterPolicyUseCase: re.muwmix.yuma.aicontentfilter.LoadAiContentFilterPolicyUseCase
 
     @Inject
-    lateinit var filterAiContentUseCase: moe.rukamori.archivetune.aicontentfilter.FilterAiContentUseCase
+    lateinit var filterAiContentUseCase: re.muwmix.yuma.aicontentfilter.FilterAiContentUseCase
 
     @Inject
     lateinit var mediaLibrarySessionCallback: MediaLibrarySessionCallback
 
     @Inject
-    internal lateinit var losslessStreamResolver: moe.rukamori.archivetune.playback.resolvers.LosslessStreamResolver
+    internal lateinit var losslessStreamResolver: re.muwmix.yuma.playback.resolvers.LosslessStreamResolver
 
     @Inject
     internal lateinit var loadWidgetInsightsUseCase: LoadWidgetInsightsUseCase
 
     @Inject
-    lateinit var sponsorBlockPlaybackController: moe.rukamori.archivetune.sponsorblock.SponsorBlockPlaybackController
+    lateinit var sponsorBlockPlaybackController: re.muwmix.yuma.sponsorblock.SponsorBlockPlaybackController
 
     @Inject
     lateinit var equalizerService: EqualizerService
@@ -429,10 +429,10 @@ class MusicService :
     internal val queuePersistenceStore: QueuePersistenceStore by lazy {
         createQueuePersistenceStore()
     }
-    internal val historyCoordinator = moe.rukamori.archivetune.playback.history.ServicePlaybackHistoryCoordinator()
-    internal val serverQueueSyncCoordinator = moe.rukamori.archivetune.playback.history.ServerQueueSyncCoordinator(this)
+    internal val historyCoordinator = re.muwmix.yuma.playback.history.ServicePlaybackHistoryCoordinator()
+    internal val serverQueueSyncCoordinator = re.muwmix.yuma.playback.history.ServerQueueSyncCoordinator(this)
 
-    override val currentMediaMetadata: MutableStateFlow<moe.rukamori.archivetune.models.MediaMetadata?> get() = configCollector.currentMediaMetadata
+    override val currentMediaMetadata: MutableStateFlow<re.muwmix.yuma.models.MediaMetadata?> get() = configCollector.currentMediaMetadata
     override val queueRestoreCompleted = MutableStateFlow(false)
     val infiniteQueueLoading = MutableStateFlow(false)
     val previousQueueLoading = MutableStateFlow(false)
@@ -674,7 +674,7 @@ class MusicService :
     internal var loudnessEnhancer: LoudnessEnhancer? get() = audioPolicyHolder.loudnessEnhancer; set(v) { audioPolicyHolder.loudnessEnhancer = v }
     internal val audioEffectPlayerListener: Player.Listener get() = playerListeners.audioEffectPlayerListener
 
-    override var scrobbleManager: moe.rukamori.archivetune.utils.ScrobbleManager? = null
+    override var scrobbleManager: re.muwmix.yuma.utils.ScrobbleManager? = null
 
     internal lateinit var widgetUpdater: MusicServiceWidgetUpdater
 
@@ -684,15 +684,15 @@ class MusicService :
 
     val maxSafeGainFactor: Float get() = audioPolicyHolder.maxSafeGainFactor
 
-    override val togetherSessionState: MutableStateFlow<moe.rukamori.archivetune.together.TogetherSessionState> get() = configCollector.togetherSessionState
-    internal var togetherServer: moe.rukamori.archivetune.together.TogetherServer? get() = configCollector.togetherServer; set(v) { configCollector.togetherServer = v }
-    internal var togetherOnlineHost: moe.rukamori.archivetune.together.TogetherOnlineHost? get() = configCollector.togetherOnlineHost; set(v) { configCollector.togetherOnlineHost = v }
-    internal var togetherClient: moe.rukamori.archivetune.together.TogetherClient? get() = configCollector.togetherClient; set(v) { configCollector.togetherClient = v }
+    override val togetherSessionState: MutableStateFlow<re.muwmix.yuma.together.TogetherSessionState> get() = configCollector.togetherSessionState
+    internal var togetherServer: re.muwmix.yuma.together.TogetherServer? get() = configCollector.togetherServer; set(v) { configCollector.togetherServer = v }
+    internal var togetherOnlineHost: re.muwmix.yuma.together.TogetherOnlineHost? get() = configCollector.togetherOnlineHost; set(v) { configCollector.togetherOnlineHost = v }
+    internal var togetherClient: re.muwmix.yuma.together.TogetherClient? get() = configCollector.togetherClient; set(v) { configCollector.togetherClient = v }
     internal var togetherBroadcastJob: Job? get() = configCollector.togetherBroadcastJob; set(v) { configCollector.togetherBroadcastJob = v }
     internal var togetherOnlineConnectJob: Job? get() = configCollector.togetherOnlineConnectJob; set(v) { configCollector.togetherOnlineConnectJob = v }
     internal var togetherClientEventsJob: Job? get() = configCollector.togetherClientEventsJob; set(v) { configCollector.togetherClientEventsJob = v }
     internal var togetherHeartbeatJob: Job? get() = configCollector.togetherHeartbeatJob; set(v) { configCollector.togetherHeartbeatJob = v }
-    internal var togetherClock: moe.rukamori.archivetune.together.TogetherClock? get() = configCollector.togetherClock; set(v) { configCollector.togetherClock = v }
+    internal var togetherClock: re.muwmix.yuma.together.TogetherClock? get() = configCollector.togetherClock; set(v) { configCollector.togetherClock = v }
     internal var togetherSelfParticipantId: String? get() = configCollector.togetherSelfParticipantId; set(v) { configCollector.togetherSelfParticipantId = v }
     internal var togetherAuthorityParticipantId: String? get() = configCollector.togetherAuthorityParticipantId; set(v) { configCollector.togetherAuthorityParticipantId = v }
     internal var togetherLastAppliedQueueHash: String? get() = configCollector.togetherLastAppliedQueueHash; set(v) { configCollector.togetherLastAppliedQueueHash = v }
@@ -703,7 +703,7 @@ class MusicService :
     internal var togetherLastRemoteAppliedPlayWhenReady: Boolean? get() = configCollector.togetherLastRemoteAppliedPlayWhenReady; set(v) { configCollector.togetherLastRemoteAppliedPlayWhenReady = v }
     internal var togetherLastRemoteAppliedIndex: Int get() = configCollector.togetherLastRemoteAppliedIndex; set(v) { configCollector.togetherLastRemoteAppliedIndex = v }
     internal var togetherLastSentControlAtElapsedMs: Long get() = configCollector.togetherLastSentControlAtElapsedMs; set(v) { configCollector.togetherLastSentControlAtElapsedMs = v }
-    internal var togetherLastSentControlAction: moe.rukamori.archivetune.together.ControlAction? get() = configCollector.togetherLastSentControlAction; set(v) { configCollector.togetherLastSentControlAction = v }
+    internal var togetherLastSentControlAction: re.muwmix.yuma.together.ControlAction? get() = configCollector.togetherLastSentControlAction; set(v) { configCollector.togetherLastSentControlAction = v }
 
     internal fun isTogetherApplyingRemote(): Boolean = configCollector.isTogetherApplyingRemote()
     internal val togetherHostId: String get() = configCollector.togetherHostId
@@ -737,16 +737,16 @@ class MusicService :
         )
     }
 
-    internal suspend fun applyHostControl(action: moe.rukamori.archivetune.together.ControlAction) =
+    internal suspend fun applyHostControl(action: re.muwmix.yuma.together.ControlAction) =
         togetherCoordinator.applyHostControl(action)
 
-    internal suspend fun applyHostAddTrack(track: moe.rukamori.archivetune.together.TogetherTrack, mode: moe.rukamori.archivetune.together.AddTrackMode) =
+    internal suspend fun applyHostAddTrack(track: re.muwmix.yuma.together.TogetherTrack, mode: re.muwmix.yuma.together.AddTrackMode) =
         togetherCoordinator.applyHostAddTrack(track, mode)
 
-    internal suspend fun buildTogetherRoomState(sessionId: String, hostId: String): moe.rukamori.archivetune.together.TogetherRoomState =
+    internal suspend fun buildTogetherRoomState(sessionId: String, hostId: String): re.muwmix.yuma.together.TogetherRoomState =
         togetherCoordinator.buildTogetherRoomState(sessionId, hostId)
 
-    internal suspend fun applyRemoteRoomState(state: moe.rukamori.archivetune.together.TogetherRoomState, force: Boolean = false) =
+    internal suspend fun applyRemoteRoomState(state: re.muwmix.yuma.together.TogetherRoomState, force: Boolean = false) =
         togetherCoordinator.applyRemoteRoomState(state, force)
 
     internal fun ensureStartedAsForeground() = serviceLifecycle.ensureStartedAsForeground()
@@ -759,7 +759,7 @@ class MusicService :
         super.onCreate()
         SpotifyPlaceholders.isOnline = { isNetworkConnected.value }
         SpotifyPlaybackResolver.attachDatabase(database)
-        val timingStartNanos = if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+        val timingStartNanos = if (re.muwmix.yuma.BuildConfig.DEBUG) {
             val t = PlaybackTiming.nowNanos()
             PlaybackTiming.log("SERVICE_CREATE_START", startNanos = PlaybackTiming.processStartNanos.takeIf { it > 0L } ?: t)
             t
@@ -810,7 +810,7 @@ class MusicService :
         registerStreamInspector(localPlayer, localInspector)
         djFilterByPlayer[localPlayer] = localDjFilter
         crossmixProcessorByPlayer[localPlayer] = localCrossmixProcessor
-        if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+        if (re.muwmix.yuma.BuildConfig.DEBUG) {
             PlaybackTiming.log("PLAYER_CREATED", startNanos = timingStartNanos)
         }
         castPlaybackRepository = CastPlaybackRepositoryLocator.get(this)
@@ -1197,7 +1197,7 @@ class MusicService :
     )
 
     private data class SignalDspTelemetry(
-        val labState: moe.rukamori.archivetune.audiodsp.AudioLabState,
+        val labState: re.muwmix.yuma.audiodsp.AudioLabState,
         val bypassed: Boolean,
         val normalizeAudio: Boolean,
         val mixing: Boolean,
@@ -1224,10 +1224,10 @@ class MusicService :
     override fun ensurePresenceManager() = ensurePresenceManagerInternal()
 
     internal fun calculateAudioNormalizationFactor(format: FormatEntity?, normalizeAudio: Boolean): Float =
-        moe.rukamori.archivetune.playback.audio.calculateAudioNormalizationFactor(format, normalizeAudio)
+        re.muwmix.yuma.playback.audio.calculateAudioNormalizationFactor(format, normalizeAudio)
 
     override fun resolveAudioNormalizationFactor(mediaId: String?, format: FormatEntity?, normalizeAudio: Boolean): Float =
-        moe.rukamori.archivetune.playback.audio.resolveAudioNormalizationFactor(mediaId, format, normalizeAudio)
+        re.muwmix.yuma.playback.audio.resolveAudioNormalizationFactor(mediaId, format, normalizeAudio)
 
     override fun hasBluetoothConnectPermission(): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.S || checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
@@ -1369,7 +1369,7 @@ class MusicService :
         )
 
     internal fun createTransientSongFromMedia(media: MediaMetadata): Song =
-        moe.rukamori.archivetune.playback.discord.createTransientSongFromMedia(media)
+        re.muwmix.yuma.playback.discord.createTransientSongFromMedia(media)
 
     override fun onDestroy() {
         if (::crossmixDirector.isInitialized) {
@@ -1460,8 +1460,8 @@ class MusicService :
     override fun cancelPlayerCrossfade(resetVolume: Boolean, resetPauseAtEnd: Boolean) = this.cancelCrossfade(resetVolume = resetVolume, resetPauseAtEnd = resetPauseAtEnd)
     override fun registerCacheListener(key: String) = this.registerCacheListenerForKey(key)
     override suspend fun performTrimPlayerCache(limitBytes: Long) = playbackRecoveryEngine.trimPlayerCacheToBytes(limitBytes)
-    override fun createScrobbleManager(minSongDuration: Int, scrobbleDelayPercent: Float, scrobbleDelaySeconds: Int): moe.rukamori.archivetune.utils.ScrobbleManager =
-        moe.rukamori.archivetune.utils.ScrobbleManager(ioScope, minSongDuration = minSongDuration, scrobbleDelayPercent = scrobbleDelayPercent, scrobbleDelaySeconds = scrobbleDelaySeconds)
+    override fun createScrobbleManager(minSongDuration: Int, scrobbleDelayPercent: Float, scrobbleDelaySeconds: Int): re.muwmix.yuma.utils.ScrobbleManager =
+        re.muwmix.yuma.utils.ScrobbleManager(ioScope, minSongDuration = minSongDuration, scrobbleDelayPercent = scrobbleDelayPercent, scrobbleDelaySeconds = scrobbleDelaySeconds)
 
     override suspend fun restorePersistentState() {
         val persistedQueue = readPersistentObject<PersistQueue>(QueuePersistenceStore.PERSISTENT_QUEUE_FILE)

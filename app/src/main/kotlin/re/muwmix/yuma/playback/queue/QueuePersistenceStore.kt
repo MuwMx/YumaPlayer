@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.queue
+package re.muwmix.yuma.playback.queue
 
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.playback.MusicService
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -19,28 +19,30 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.HideExplicitKey
-import moe.rukamori.archivetune.constants.HideVideoKey
-import moe.rukamori.archivetune.constants.PersistentQueueKey
-import moe.rukamori.archivetune.extensions.SilentHandler
-import moe.rukamori.archivetune.extensions.metadata
-import moe.rukamori.archivetune.extensions.toContinuationQueue
-import moe.rukamori.archivetune.extensions.toPersistQueue
-import moe.rukamori.archivetune.extensions.toQueue
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.models.PersistPlayerState
-import moe.rukamori.archivetune.models.PersistQueue
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.playback.queues.filterBlockedArtists
-import moe.rukamori.archivetune.playback.queues.Queue
-import moe.rukamori.archivetune.spotify.SpotifyPlaceholders
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.constants.HideExplicitKey
+import re.muwmix.yuma.constants.HideVideoKey
+import re.muwmix.yuma.constants.PersistentQueueKey
+import re.muwmix.yuma.extensions.SilentHandler
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.extensions.toContinuationQueue
+import re.muwmix.yuma.extensions.toPersistQueue
+import re.muwmix.yuma.extensions.toQueue
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.models.PersistPlayerState
+import re.muwmix.yuma.models.PersistQueue
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.playback.queues.filterBlockedArtists
+import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.reportException
 import timber.log.Timber
 import java.io.File
 import java.io.FileOutputStream
+import java.io.InputStream
 import java.io.ObjectInputStream
 import java.io.ObjectOutputStream
+import java.io.ObjectStreamClass
 import java.io.Serializable
 import java.util.concurrent.atomic.AtomicLong
 
@@ -103,7 +105,7 @@ internal class QueuePersistenceStore(
         return synchronized(persistentStateLock) {
             runCatching {
                 persistentFile.inputStream().use { fis ->
-                    ObjectInputStream(fis).use { input -> input.readObject() }
+                    LegacyPackageObjectInputStream(fis).use { input -> input.readObject() }
                 }
             }.onFailure {
                 Timber.tag(TAG).w(it, "Failed to read persistent file: $fileName")
@@ -302,6 +304,8 @@ internal class QueuePersistenceStore(
     companion object {
         private const val TAG = "QueuePersistenceStore"
         private const val SAVE_DEBOUNCE_MS = 500L
+        private const val LEGACY_PACKAGE_PREFIX = "moe.rukamori.archivetune."
+        private const val CURRENT_PACKAGE_PREFIX = "re.muwmix.yuma."
         const val PERSISTENT_QUEUE_FILE = "queue.bin"
         const val PERSISTENT_PLAYER_STATE_FILE = "player_state.bin"
         const val PERSISTENT_AUTOMIX_FILE = "automix.bin"
@@ -335,6 +339,17 @@ internal class QueuePersistenceStore(
                 likedDate = null,
                 inLibrary = null,
             )
+        }
+    }
+
+    private class LegacyPackageObjectInputStream(input: InputStream) : ObjectInputStream(input) {
+        override fun resolveClass(desc: ObjectStreamClass): Class<*> {
+            val name = desc.name
+            if (name.startsWith(LEGACY_PACKAGE_PREFIX)) {
+                val mappedName = CURRENT_PACKAGE_PREFIX + name.removePrefix(LEGACY_PACKAGE_PREFIX)
+                return Class.forName(mappedName)
+            }
+            return super.resolveClass(desc)
         }
     }
 }

@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -15,10 +15,10 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativePaint
 import androidx.compose.ui.platform.LocalDensity
-import moe.rukamori.archivetune.constants.NavigationBarShadowAlpha
-import moe.rukamori.archivetune.constants.NavigationBarShadowBlur
-import moe.rukamori.archivetune.constants.NavigationBarShadowDy
-import moe.rukamori.archivetune.constants.NavigationBarShadowLayerAlpha
+import re.muwmix.yuma.constants.NavigationBarShadowAlpha
+import re.muwmix.yuma.constants.NavigationBarShadowBlur
+import re.muwmix.yuma.constants.NavigationBarShadowDy
+import re.muwmix.yuma.constants.NavigationBarShadowLayerAlpha
 
 @Composable
 internal fun rememberNavigationShadowPaint(): Paint {

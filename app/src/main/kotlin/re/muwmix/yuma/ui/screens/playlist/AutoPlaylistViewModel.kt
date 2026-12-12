@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.playlist
+package re.muwmix.yuma.ui.screens.playlist
 
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
@@ -26,25 +26,25 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.constants.AutoPlaylistSongSortDescendingKey
-import moe.rukamori.archivetune.constants.AutoPlaylistSongSortType
-import moe.rukamori.archivetune.constants.AutoPlaylistSongSortTypeKey
-import moe.rukamori.archivetune.constants.HideExplicitKey
-import moe.rukamori.archivetune.constants.HideVideoKey
-import moe.rukamori.archivetune.constants.HideYtmLikedSongsKey
-import moe.rukamori.archivetune.constants.LikeSource
-import moe.rukamori.archivetune.constants.SongSortType
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.extensions.filterExplicit
-import moe.rukamori.archivetune.extensions.reversed
-import moe.rukamori.archivetune.extensions.toEnum
-import moe.rukamori.archivetune.download.DownloadUtil
-import moe.rukamori.archivetune.utils.LikeSourceResolver
-import moe.rukamori.archivetune.utils.SyncUtils
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.constants.AutoPlaylistSongSortDescendingKey
+import re.muwmix.yuma.constants.AutoPlaylistSongSortType
+import re.muwmix.yuma.constants.AutoPlaylistSongSortTypeKey
+import re.muwmix.yuma.constants.HideExplicitKey
+import re.muwmix.yuma.constants.HideVideoKey
+import re.muwmix.yuma.constants.HideYtmLikedSongsKey
+import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.constants.SongSortType
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.extensions.filterExplicit
+import re.muwmix.yuma.extensions.reversed
+import re.muwmix.yuma.extensions.toEnum
+import re.muwmix.yuma.download.DownloadUtil
+import re.muwmix.yuma.utils.LikeSourceResolver
+import re.muwmix.yuma.utils.SyncUtils
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.reportException
 import java.text.Collator
 import java.util.Locale
 import javax.inject.Inject

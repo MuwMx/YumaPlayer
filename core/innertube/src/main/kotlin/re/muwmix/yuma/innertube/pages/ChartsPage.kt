@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.pages
+package re.muwmix.yuma.innertube.pages
 
-import moe.rukamori.archivetune.innertube.models.*
+import re.muwmix.yuma.innertube.models.*
 
 data class ChartsPage(
     val sections: List<ChartSection>,

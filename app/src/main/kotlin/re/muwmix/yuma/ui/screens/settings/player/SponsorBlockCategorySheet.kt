@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package moe.rukamori.archivetune.ui.screens.settings.player
+package re.muwmix.yuma.ui.screens.settings.player
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,12 +36,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
-import moe.rukamori.archivetune.ui.component.PreferenceSelectionOption
-import moe.rukamori.archivetune.ui.component.YumaPopupSheet
-import moe.rukamori.archivetune.ui.screens.settings.components.segmentedSettingsItemShape
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
-import moe.rukamori.archivetune.sponsorblock.SponsorBlockCategoryUiModel
+import re.muwmix.yuma.ui.component.PreferenceSelectionOption
+import re.muwmix.yuma.ui.component.YumaPopupSheet
+import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
+import re.muwmix.yuma.sponsorblock.SponsorBlockCategoryUiModel
 
 @Composable
 internal fun SponsorBlockCategoryBottomSheet(

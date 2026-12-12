@@ -4,6 +4,6 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube
+package re.muwmix.yuma.innertube
 
-internal typealias InnerTubePlayback = moe.rukamori.archivetune.innertube.playback.InnerTubePlayback
+internal typealias InnerTubePlayback = re.muwmix.yuma.innertube.playback.InnerTubePlayback

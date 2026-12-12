@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.player
+package re.muwmix.yuma.ui.screens.settings.player
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -23,15 +23,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.sponsorblock.DEFAULT_SPONSOR_BLOCK_API_URL
-import moe.rukamori.archivetune.ui.component.PreferenceEntry
-import moe.rukamori.archivetune.ui.component.PreferenceGroup
-import moe.rukamori.archivetune.ui.component.SwitchPreference
-import moe.rukamori.archivetune.ui.settings.SettingsAnimations
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.sponsorblock.SponsorBlockCategoryUiModel
-import moe.rukamori.archivetune.sponsorblock.SponsorBlockSettingsScreenState
+import re.muwmix.yuma.R
+import re.muwmix.yuma.sponsorblock.DEFAULT_SPONSOR_BLOCK_API_URL
+import re.muwmix.yuma.ui.component.PreferenceEntry
+import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.settings.SettingsAnimations
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.sponsorblock.SponsorBlockCategoryUiModel
+import re.muwmix.yuma.sponsorblock.SponsorBlockSettingsScreenState
 
 @Composable
 internal fun PlayerSponsorBlockSection(

@@ -4,6 +4,6 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube
+package re.muwmix.yuma.innertube
 
-typealias PlaybackAuthState = moe.rukamori.archivetune.innertube.network.PlaybackAuthState
+typealias PlaybackAuthState = re.muwmix.yuma.innertube.network.PlaybackAuthState

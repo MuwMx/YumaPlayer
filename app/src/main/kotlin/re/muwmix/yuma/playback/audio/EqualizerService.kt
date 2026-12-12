@@ -4,14 +4,14 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.audio
+package re.muwmix.yuma.playback.audio
 
 import androidx.media3.common.util.UnstableApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import moe.rukamori.archivetune.audiodsp.CustomEqualizerAudioProcessor
-import moe.rukamori.archivetune.audiodsp.ParametricEQ
+import re.muwmix.yuma.audiodsp.CustomEqualizerAudioProcessor
+import re.muwmix.yuma.audiodsp.ParametricEQ
 import java.util.concurrent.CopyOnWriteArrayList
 import javax.inject.Inject
 import javax.inject.Singleton

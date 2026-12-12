@@ -7,7 +7,7 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback.automix
+package re.muwmix.yuma.playback.automix
 
 import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor.AudioFormat
@@ -16,7 +16,7 @@ import java.nio.ByteOrder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import moe.rukamori.archivetune.audiodsp.DjFilterAudioProcessor
+import re.muwmix.yuma.audiodsp.DjFilterAudioProcessor
 
 /**
  * Regression guard for the bug that actually produced the audible crackle. Two defects, both

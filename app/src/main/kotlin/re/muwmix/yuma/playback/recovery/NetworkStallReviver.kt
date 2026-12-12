@@ -3,7 +3,7 @@
  * ArchiveTune (2026) | Original work by © Rukamori
  * GPL-3.0 License | Contributors: see git history
  */
-package moe.rukamori.archivetune.playback.recovery
+package re.muwmix.yuma.playback.recovery
 
 import android.net.Network
 import android.os.SystemClock
@@ -15,7 +15,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.utils.isLocalMediaId
+import re.muwmix.yuma.utils.isLocalMediaId
 
 class NetworkStallReviver(
     private val scope: CoroutineScope,

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.theme
+package re.muwmix.yuma.ui.theme
 
 import android.content.Context
 import android.net.Uri

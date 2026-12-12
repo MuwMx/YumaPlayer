@@ -2,19 +2,19 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.scaffold
+package re.muwmix.yuma.ui.scaffold
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.navigation.NavHostController
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.constants.UpdateChannel
-import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.component.sheet.yumaSheetBackdropRecession
-import moe.rukamori.archivetune.ui.navigation.NavigationHost
-import moe.rukamori.archivetune.ui.screens.recap.RecapTransitionState
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.constants.UpdateChannel
+import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.sheet.yumaSheetBackdropRecession
+import re.muwmix.yuma.ui.navigation.NavigationHost
+import re.muwmix.yuma.ui.screens.recap.RecapTransitionState
 
 @Composable
 internal fun ScaffoldBody(

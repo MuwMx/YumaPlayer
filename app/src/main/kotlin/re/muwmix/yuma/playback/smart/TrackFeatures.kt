@@ -2,9 +2,9 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.playback.smart
+package re.muwmix.yuma.playback.smart
 
-import moe.rukamori.archivetune.audiodsp.TrackAnalysisResult
+import re.muwmix.yuma.audiodsp.TrackAnalysisResult
 import org.json.JSONObject
 
 object TrackFeatures {

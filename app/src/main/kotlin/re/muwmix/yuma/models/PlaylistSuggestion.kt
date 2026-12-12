@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.models
+package re.muwmix.yuma.models
 
-import moe.rukamori.archivetune.innertube.models.YTItem
+import re.muwmix.yuma.innertube.models.YTItem
 
 data class PlaylistSuggestion(
     val items: List<YTItem>,

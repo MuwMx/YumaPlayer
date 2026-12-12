@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.youlyplus.models
+package re.muwmix.yuma.youlyplus.models
 
 import kotlinx.serialization.Serializable
 

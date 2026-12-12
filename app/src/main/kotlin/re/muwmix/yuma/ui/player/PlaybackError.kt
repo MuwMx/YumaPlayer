@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.player
+package re.muwmix.yuma.ui.player
 
 import android.content.Intent
 import android.net.Uri
@@ -57,10 +57,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.media3.common.PlaybackException
-import moe.rukamori.archivetune.MainActivity
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.screens.login.buildLoginRoute
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import re.muwmix.yuma.MainActivity
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.screens.login.buildLoginRoute
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 @Composable
 fun PlaybackErrorDialog(

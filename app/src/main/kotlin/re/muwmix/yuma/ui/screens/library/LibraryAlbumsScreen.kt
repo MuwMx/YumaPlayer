@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.library
+package re.muwmix.yuma.ui.screens.library
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,20 +34,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.constants.AlbumFilter
-import moe.rukamori.archivetune.constants.AlbumFilterKey
-import moe.rukamori.archivetune.constants.AlbumSortDescendingKey
-import moe.rukamori.archivetune.constants.AlbumSortType
-import moe.rukamori.archivetune.constants.AlbumSortTypeKey
-import moe.rukamori.archivetune.constants.HideExplicitKey
-import moe.rukamori.archivetune.constants.YtmSyncKey
-import moe.rukamori.archivetune.ui.component.ExpressivePullToRefreshBox
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.utils.rememberEnumPreference
-import moe.rukamori.archivetune.utils.rememberPreference
-import moe.rukamori.archivetune.ui.screens.library.LibraryAlbumsViewModel
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.constants.AlbumFilter
+import re.muwmix.yuma.constants.AlbumFilterKey
+import re.muwmix.yuma.constants.AlbumSortDescendingKey
+import re.muwmix.yuma.constants.AlbumSortType
+import re.muwmix.yuma.constants.AlbumSortTypeKey
+import re.muwmix.yuma.constants.HideExplicitKey
+import re.muwmix.yuma.constants.YtmSyncKey
+import re.muwmix.yuma.ui.component.ExpressivePullToRefreshBox
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.utils.rememberEnumPreference
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.ui.screens.library.LibraryAlbumsViewModel
 
 @Composable
 fun LibraryAlbumsScreen(

@@ -4,12 +4,12 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.deeplink
+package re.muwmix.yuma.deeplink
 
 import androidx.media3.common.MediaItem
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.innertube.models.WatchEndpoint
-import moe.rukamori.archivetune.repository.DeepLinkMediaRepository
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.innertube.models.WatchEndpoint
+import re.muwmix.yuma.repository.DeepLinkMediaRepository
 import javax.inject.Inject
 
 class ResolveAlbumBrowseIdUseCase @Inject constructor(

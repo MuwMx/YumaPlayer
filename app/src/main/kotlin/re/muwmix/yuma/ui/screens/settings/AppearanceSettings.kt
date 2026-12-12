@@ -3,7 +3,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -19,41 +19,41 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AppFontPreference
-import moe.rukamori.archivetune.constants.ChipSortTypeKey
-import moe.rukamori.archivetune.constants.CustomFontNameKey
-import moe.rukamori.archivetune.constants.CustomFontUriKey
-import moe.rukamori.archivetune.constants.DarkModeKey
-import moe.rukamori.archivetune.constants.DefaultOpenTabKey
-import moe.rukamori.archivetune.constants.DotMatrixAccentsKey
-import moe.rukamori.archivetune.constants.DynamicThemeKey
-import moe.rukamori.archivetune.constants.FontPreferenceKey
-import moe.rukamori.archivetune.constants.HeroCarouselRichCardsKey
-import moe.rukamori.archivetune.constants.LibraryFilter
-import moe.rukamori.archivetune.constants.MarqueeEnabledKey
-import moe.rukamori.archivetune.constants.PureBlackKey
-import moe.rukamori.archivetune.constants.QuickPicksDisplayMode
-import moe.rukamori.archivetune.constants.QuickPicksDisplayModeKey
-import moe.rukamori.archivetune.constants.RandomThemeOnStartupKey
-import moe.rukamori.archivetune.constants.ScreenOrientation
-import moe.rukamori.archivetune.constants.ScreenOrientationKey
-import moe.rukamori.archivetune.constants.ScrollCurveEnabledKey
-import moe.rukamori.archivetune.constants.ShowHomeCategoryChipsKey
-import moe.rukamori.archivetune.constants.ShowTagsInLibraryKey
-import moe.rukamori.archivetune.constants.SliderStyle
-import moe.rukamori.archivetune.constants.SliderStyleKey
-import moe.rukamori.archivetune.constants.SplashOverlayEnabledKey
-import moe.rukamori.archivetune.constants.SplashShapePreference
-import moe.rukamori.archivetune.constants.SplashShapePreferenceKey
-import moe.rukamori.archivetune.constants.SwipeToSongKey
-import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
-import moe.rukamori.archivetune.ui.theme.CustomFontLoader
-import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
-import moe.rukamori.archivetune.ui.theme.ThemePreviews
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.utils.rememberEnumPreference
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AppFontPreference
+import re.muwmix.yuma.constants.ChipSortTypeKey
+import re.muwmix.yuma.constants.CustomFontNameKey
+import re.muwmix.yuma.constants.CustomFontUriKey
+import re.muwmix.yuma.constants.DarkModeKey
+import re.muwmix.yuma.constants.DefaultOpenTabKey
+import re.muwmix.yuma.constants.DotMatrixAccentsKey
+import re.muwmix.yuma.constants.DynamicThemeKey
+import re.muwmix.yuma.constants.FontPreferenceKey
+import re.muwmix.yuma.constants.HeroCarouselRichCardsKey
+import re.muwmix.yuma.constants.LibraryFilter
+import re.muwmix.yuma.constants.MarqueeEnabledKey
+import re.muwmix.yuma.constants.PureBlackKey
+import re.muwmix.yuma.constants.QuickPicksDisplayMode
+import re.muwmix.yuma.constants.QuickPicksDisplayModeKey
+import re.muwmix.yuma.constants.RandomThemeOnStartupKey
+import re.muwmix.yuma.constants.ScreenOrientation
+import re.muwmix.yuma.constants.ScreenOrientationKey
+import re.muwmix.yuma.constants.ScrollCurveEnabledKey
+import re.muwmix.yuma.constants.ShowHomeCategoryChipsKey
+import re.muwmix.yuma.constants.ShowTagsInLibraryKey
+import re.muwmix.yuma.constants.SliderStyle
+import re.muwmix.yuma.constants.SliderStyleKey
+import re.muwmix.yuma.constants.SplashOverlayEnabledKey
+import re.muwmix.yuma.constants.SplashShapePreference
+import re.muwmix.yuma.constants.SplashShapePreferenceKey
+import re.muwmix.yuma.constants.SwipeToSongKey
+import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
+import re.muwmix.yuma.ui.theme.CustomFontLoader
+import re.muwmix.yuma.ui.theme.TestThemeWrapper
+import re.muwmix.yuma.ui.theme.ThemePreviews
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.utils.rememberEnumPreference
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 fun AppearanceSettings(navController: NavController) {

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.sync
+package re.muwmix.yuma.spotify.sync
 
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -13,14 +13,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
-import moe.rukamori.archivetune.constants.LikeSource
-import moe.rukamori.archivetune.db.entities.SpotifyMatchEntity
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.spotify.SpotifyPlaybackResolver
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
-import moe.rukamori.archivetune.utils.SyncState
-import moe.rukamori.archivetune.utils.likedSongTimestamp
+import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.db.entities.SpotifyMatchEntity
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.SpotifyPlaybackResolver
+import re.muwmix.yuma.spotify.models.SpotifyTrack
+import re.muwmix.yuma.utils.SyncState
+import re.muwmix.yuma.utils.likedSongTimestamp
 import timber.log.Timber
 import java.time.LocalDateTime
 import java.util.concurrent.atomic.AtomicInteger

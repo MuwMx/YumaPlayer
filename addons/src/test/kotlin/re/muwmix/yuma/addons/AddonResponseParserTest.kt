@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.addons
+package re.muwmix.yuma.addons
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

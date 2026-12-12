@@ -4,17 +4,17 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.library
+package re.muwmix.yuma.innertube.library
 
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
-import moe.rukamori.archivetune.innertube.models.YouTubeClient
-import moe.rukamori.archivetune.innertube.models.YouTubeLocale
-import moe.rukamori.archivetune.innertube.models.body.LikeBody
-import moe.rukamori.archivetune.innertube.models.body.SubscribeBody
-import moe.rukamori.archivetune.innertube.network.InnerTubeHttp
-import moe.rukamori.archivetune.innertube.network.PlaybackAuthState
+import re.muwmix.yuma.innertube.models.YouTubeClient
+import re.muwmix.yuma.innertube.models.YouTubeLocale
+import re.muwmix.yuma.innertube.models.body.LikeBody
+import re.muwmix.yuma.innertube.models.body.SubscribeBody
+import re.muwmix.yuma.innertube.network.InnerTubeHttp
+import re.muwmix.yuma.innertube.network.PlaybackAuthState
 
 internal class InnerTubeLibraryRatings(private val http: InnerTubeHttp) {
     suspend fun likeVideo(

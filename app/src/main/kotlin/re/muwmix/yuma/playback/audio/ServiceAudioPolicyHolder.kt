@@ -6,7 +6,7 @@
 
 @file:Suppress("DEPRECATION")
 
-package moe.rukamori.archivetune.playback.audio
+package re.muwmix.yuma.playback.audio
 
 import android.content.Context
 import android.database.ContentObserver
@@ -28,13 +28,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
-import moe.rukamori.archivetune.constants.EqualizerBandLevelsMbKey
-import moe.rukamori.archivetune.constants.EqualizerEnabledKey
-import moe.rukamori.archivetune.constants.EqualizerSelectedProfileIdKey
-import moe.rukamori.archivetune.playback.EqCapabilities
-import moe.rukamori.archivetune.playback.EqSettings
-import moe.rukamori.archivetune.playback.EqualizerJson
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.constants.EqualizerBandLevelsMbKey
+import re.muwmix.yuma.constants.EqualizerEnabledKey
+import re.muwmix.yuma.constants.EqualizerSelectedProfileIdKey
+import re.muwmix.yuma.playback.EqCapabilities
+import re.muwmix.yuma.playback.EqSettings
+import re.muwmix.yuma.playback.EqualizerJson
+import re.muwmix.yuma.playback.MusicService
 import java.util.concurrent.ConcurrentHashMap
 
 class ServiceAudioPolicyHolder(
@@ -92,7 +92,7 @@ class ServiceAudioPolicyHolder(
 
     val normalizeFactor = MutableStateFlow(1f)
     val audioNormalizationFactorCache: ConcurrentHashMap<String, Float>
-        get() = moe.rukamori.archivetune.playback.audio.audioNormalizationFactorCache
+        get() = re.muwmix.yuma.playback.audio.audioNormalizationFactorCache
     var audioNormalizationEnabled: Boolean = true
     val maxSafeGainFactor: Float = AudioPolicyConstants.MAX_AUDIO_NORMALIZATION_FACTOR
 

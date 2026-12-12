@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.navigation
+package re.muwmix.yuma.ui.navigation
 
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -29,21 +29,21 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
-import moe.rukamori.archivetune.BuildConfig
-import moe.rukamori.archivetune.constants.UpdateChannel
-import moe.rukamori.archivetune.defaultUpdateChannel
-import moe.rukamori.archivetune.musicrecognition.MusicRecognitionRoute
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.component.glass.glassRoot
-import moe.rukamori.archivetune.ui.navigation.navigationEnterTransition
-import moe.rukamori.archivetune.ui.navigation.navigationExitTransition
-import moe.rukamori.archivetune.ui.navigation.navigationPopEnterTransition
-import moe.rukamori.archivetune.ui.navigation.navigationPopExitTransition
-import moe.rukamori.archivetune.ui.screens.Screens
-import moe.rukamori.archivetune.ui.screens.settings.NavigationTab
-import moe.rukamori.archivetune.ui.screens.settings.SettingsScreen
-import moe.rukamori.archivetune.ui.screens.settings.UpdateScreen
-import moe.rukamori.archivetune.ui.state.UpdateState
+import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.constants.UpdateChannel
+import re.muwmix.yuma.defaultUpdateChannel
+import re.muwmix.yuma.musicrecognition.MusicRecognitionRoute
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.glassRoot
+import re.muwmix.yuma.ui.navigation.navigationEnterTransition
+import re.muwmix.yuma.ui.navigation.navigationExitTransition
+import re.muwmix.yuma.ui.navigation.navigationPopEnterTransition
+import re.muwmix.yuma.ui.navigation.navigationPopExitTransition
+import re.muwmix.yuma.ui.screens.Screens
+import re.muwmix.yuma.ui.screens.settings.NavigationTab
+import re.muwmix.yuma.ui.screens.settings.SettingsScreen
+import re.muwmix.yuma.ui.screens.settings.UpdateScreen
+import re.muwmix.yuma.ui.state.UpdateState
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
 @Composable

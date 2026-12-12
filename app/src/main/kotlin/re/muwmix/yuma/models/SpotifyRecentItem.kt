@@ -2,11 +2,11 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.models
+package re.muwmix.yuma.models
 
 import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
-import moe.rukamori.archivetune.spotify.models.SpotifySimpleArtist
+import re.muwmix.yuma.spotify.models.SpotifySimpleArtist
 
 @Immutable
 @Serializable

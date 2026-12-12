@@ -3,7 +3,7 @@
  * ArchiveTune (2026) | Original work by © Rukamori
  * GPL-3.0 License | Contributors: see git history
  */
-package moe.rukamori.archivetune.playback.recovery
+package re.muwmix.yuma.playback.recovery
 
 import android.net.Network
 import androidx.media3.common.MediaItem
@@ -12,9 +12,9 @@ import androidx.media3.datasource.cache.Cache
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.utils.AuthScopedCacheValue
-import moe.rukamori.archivetune.utils.YTPlayerUtils
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.utils.AuthScopedCacheValue
+import re.muwmix.yuma.utils.YTPlayerUtils
 
 sealed interface RecoveryDecision {
     data object Retry : RecoveryDecision

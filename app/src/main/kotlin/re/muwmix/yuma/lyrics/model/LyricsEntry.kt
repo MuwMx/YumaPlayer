@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.lyrics.model
+package re.muwmix.yuma.lyrics.model
 
 import kotlinx.coroutines.flow.MutableStateFlow
 

@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.models.body
+package re.muwmix.yuma.innertube.models.body
 
 import kotlinx.serialization.Serializable
-import moe.rukamori.archivetune.innertube.models.Context
+import re.muwmix.yuma.innertube.models.Context
 
 @Serializable
 data class LikeBody(

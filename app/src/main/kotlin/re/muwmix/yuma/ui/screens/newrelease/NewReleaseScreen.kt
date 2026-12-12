@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.newrelease
+package re.muwmix.yuma.ui.screens.newrelease
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -52,22 +52,22 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.GridThumbnailHeight
-import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
-import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
-import moe.rukamori.archivetune.ui.component.shimmer.GridItemPlaceHolder
-import moe.rukamori.archivetune.ui.component.shimmer.ShimmerHost
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.menu.YouTubeAlbumMenu
-import moe.rukamori.archivetune.ui.screens.newrelease.NewReleaseGridContent
-import moe.rukamori.archivetune.ui.screens.newrelease.NewReleaseTab
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.ui.screens.newrelease.NewReleaseUiState
-import moe.rukamori.archivetune.ui.screens.newrelease.NewReleaseViewModel
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.GridThumbnailHeight
+import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.YumaCollapsingScaffold
+import re.muwmix.yuma.ui.component.rememberCollapseProgress
+import re.muwmix.yuma.ui.component.shimmer.GridItemPlaceHolder
+import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.menu.YouTubeAlbumMenu
+import re.muwmix.yuma.ui.screens.newrelease.NewReleaseGridContent
+import re.muwmix.yuma.ui.screens.newrelease.NewReleaseTab
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.ui.screens.newrelease.NewReleaseUiState
+import re.muwmix.yuma.ui.screens.newrelease.NewReleaseViewModel
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

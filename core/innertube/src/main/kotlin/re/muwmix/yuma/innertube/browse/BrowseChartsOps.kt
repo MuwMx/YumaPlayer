@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.browse
+package re.muwmix.yuma.innertube.browse
 
 import io.ktor.client.call.body
-import moe.rukamori.archivetune.innertube.InnerTube
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.WEB_REMIX
-import moe.rukamori.archivetune.innertube.models.getContinuation
-import moe.rukamori.archivetune.innertube.models.response.BrowseResponse
-import moe.rukamori.archivetune.innertube.pages.ChartsPage
+import re.muwmix.yuma.innertube.InnerTube
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.WEB_REMIX
+import re.muwmix.yuma.innertube.models.getContinuation
+import re.muwmix.yuma.innertube.models.response.BrowseResponse
+import re.muwmix.yuma.innertube.pages.ChartsPage
 
 internal object BrowseChartsOps {
     private inline val innerTube: InnerTube get() = YouTube.innerTube

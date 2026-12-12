@@ -3,7 +3,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.account.header
+package re.muwmix.yuma.ui.screens.settings.account.header
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
@@ -24,8 +24,8 @@ import coil3.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.utils.ImageBlurUtils
+import re.muwmix.yuma.R
+import re.muwmix.yuma.utils.ImageBlurUtils
 
 @Composable
 internal fun ProfileHeroAvatar(

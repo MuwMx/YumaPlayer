@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.widget
+package re.muwmix.yuma.widget
 
 import android.content.Context
 import android.content.Intent
@@ -12,7 +12,7 @@ import android.util.Log
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.playback.MusicService
 
 class PlayPauseAction : ActionCallback {
     override suspend fun onAction(
@@ -44,9 +44,9 @@ class SkipPrevAction : ActionCallback {
     }
 }
 
-private const val ACTION_PLAY_PAUSE = "moe.rukamori.archivetune.WIDGET_PLAY_PAUSE"
-private const val ACTION_SKIP_NEXT = "moe.rukamori.archivetune.WIDGET_SKIP_NEXT"
-private const val ACTION_SKIP_PREV = "moe.rukamori.archivetune.WIDGET_SKIP_PREV"
+private const val ACTION_PLAY_PAUSE = "re.muwmix.yuma.WIDGET_PLAY_PAUSE"
+private const val ACTION_SKIP_NEXT = "re.muwmix.yuma.WIDGET_SKIP_NEXT"
+private const val ACTION_SKIP_PREV = "re.muwmix.yuma.WIDGET_SKIP_PREV"
 private const val TAG = "MusicWidgetActions"
 
 private fun sendWidgetAction(

@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.models
+package re.muwmix.yuma.models
 
-import moe.rukamori.archivetune.db.entities.PlaylistEntity
+import re.muwmix.yuma.db.entities.PlaylistEntity
 
 /** Where a local playlist comes from, as shown by the badge in the library. */
 enum class PlaylistSource {

@@ -4,12 +4,12 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.audio.pass
+package re.muwmix.yuma.playback.audio.pass
 
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.util.UnstableApi
-import moe.rukamori.archivetune.playback.audio.AudioDecoderPolicy
+import re.muwmix.yuma.playback.audio.AudioDecoderPolicy
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs

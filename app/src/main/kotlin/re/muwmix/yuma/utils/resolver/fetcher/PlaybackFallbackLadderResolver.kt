@@ -4,30 +4,30 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils.resolver.fetcher
+package re.muwmix.yuma.utils.resolver.fetcher
 
 import android.net.ConnectivityManager
 import androidx.media3.common.PlaybackException
 import kotlinx.coroutines.CancellationException
-import moe.rukamori.archivetune.constants.AudioQuality
-import moe.rukamori.archivetune.constants.PlayerStreamClient
-import moe.rukamori.archivetune.innertube.PlaybackAuthState
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.YouTubeClient
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.WEB_REMIX
-import moe.rukamori.archivetune.innertube.models.response.PlayerResponse
-import moe.rukamori.archivetune.utils.PlaybackErrorMapper
-import moe.rukamori.archivetune.utils.StreamClientUtils
-import moe.rukamori.archivetune.utils.StreamUrlCache
-import moe.rukamori.archivetune.utils.YTPlayerUtils.BadStreamPlayerResponseException
-import moe.rukamori.archivetune.utils.YTPlayerUtils.BotDetectionPlaybackException
-import moe.rukamori.archivetune.utils.YTPlayerUtils.LoginRequiredForPlaybackException
-import moe.rukamori.archivetune.utils.YTPlayerUtils.PlaybackData
-import moe.rukamori.archivetune.utils.getPlaybackPlayerResponseOrNull
-import moe.rukamori.archivetune.utils.resolver.PlaybackAuthCoordinator
-import moe.rukamori.archivetune.utils.resolver.PinnedStreamFormat
-import moe.rukamori.archivetune.utils.resolver.PlaybackClientSelector
-import moe.rukamori.archivetune.utils.resolver.PlaybackStreamUrlDecipher
+import re.muwmix.yuma.constants.AudioQuality
+import re.muwmix.yuma.constants.PlayerStreamClient
+import re.muwmix.yuma.innertube.PlaybackAuthState
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.YouTubeClient
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.WEB_REMIX
+import re.muwmix.yuma.innertube.models.response.PlayerResponse
+import re.muwmix.yuma.utils.PlaybackErrorMapper
+import re.muwmix.yuma.utils.StreamClientUtils
+import re.muwmix.yuma.utils.StreamUrlCache
+import re.muwmix.yuma.utils.YTPlayerUtils.BadStreamPlayerResponseException
+import re.muwmix.yuma.utils.YTPlayerUtils.BotDetectionPlaybackException
+import re.muwmix.yuma.utils.YTPlayerUtils.LoginRequiredForPlaybackException
+import re.muwmix.yuma.utils.YTPlayerUtils.PlaybackData
+import re.muwmix.yuma.utils.getPlaybackPlayerResponseOrNull
+import re.muwmix.yuma.utils.resolver.PlaybackAuthCoordinator
+import re.muwmix.yuma.utils.resolver.PinnedStreamFormat
+import re.muwmix.yuma.utils.resolver.PlaybackClientSelector
+import re.muwmix.yuma.utils.resolver.PlaybackStreamUrlDecipher
 import timber.log.Timber
 
 internal object PlaybackFallbackLadderResolver {
@@ -45,11 +45,11 @@ internal object PlaybackFallbackLadderResolver {
         allowVisionOs: Boolean = true,
     ): PlaybackData {
         Timber.tag(TAG).i("Fetching player response for videoId: $videoId, playlistId: $playlistId")
-        val fetchAttemptId = if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-            moe.rukamori.archivetune.playback.PlaybackTiming.getAttemptId(videoId)
+        val fetchAttemptId = if (re.muwmix.yuma.BuildConfig.DEBUG) {
+            re.muwmix.yuma.playback.PlaybackTiming.getAttemptId(videoId)
         } else 0L
-        val fetchStartNanos = if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-            moe.rukamori.archivetune.playback.PlaybackTiming.nowNanos()
+        val fetchStartNanos = if (re.muwmix.yuma.BuildConfig.DEBUG) {
+            re.muwmix.yuma.playback.PlaybackTiming.nowNanos()
         } else 0L
 
         var authState = YouTube.currentPlaybackAuthState()
@@ -78,7 +78,7 @@ internal object PlaybackFallbackLadderResolver {
             }
         Timber.tag(TAG).v("Session authentication status: $authStatus (sessionId=${sessionId.orEmpty()})")
 
-        if (allowVisionOs && !(moe.rukamori.archivetune.BuildConfig.DEBUG && DISABLE_VISIONOS_FAST_START)) {
+        if (allowVisionOs && !(re.muwmix.yuma.BuildConfig.DEBUG && DISABLE_VISIONOS_FAST_START)) {
             val fastPathData =
                 VisionOsFastPathResolver.tryVisionOsFastPath(
                     videoId = videoId,
@@ -142,8 +142,8 @@ internal object PlaybackFallbackLadderResolver {
                 authState = authState,
                 includeVisionOs = allowVisionOs,
             )
-        if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-            moe.rukamori.archivetune.playback.PlaybackTiming.log(
+        if (re.muwmix.yuma.BuildConfig.DEBUG) {
+            re.muwmix.yuma.playback.PlaybackTiming.log(
                 "STREAM_CLIENT_ORDER",
                 attemptId = fetchAttemptId,
                 mediaId = videoId,
@@ -186,11 +186,11 @@ internal object PlaybackFallbackLadderResolver {
             resolvedCandidate = null
             streamClientUsed = null
             streamPlayerResponse = null
-            val clientAttemptStartNanos = if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                moe.rukamori.archivetune.playback.PlaybackTiming.nowNanos()
+            val clientAttemptStartNanos = if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                re.muwmix.yuma.playback.PlaybackTiming.nowNanos()
             } else 0L
-            if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                moe.rukamori.archivetune.playback.PlaybackTiming.log(
+            if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                re.muwmix.yuma.playback.PlaybackTiming.log(
                     "STREAM_CLIENT_ATTEMPT_START",
                     attemptId = fetchAttemptId,
                     mediaId = videoId,
@@ -206,8 +206,8 @@ internal object PlaybackFallbackLadderResolver {
 
             if (client != PlaybackClientSelector.MAIN_CLIENT && client.loginRequired && !canUseLoggedInPlayback) {
                 Timber.tag(TAG).i("Skipping client ${PlaybackClientSelector.describeClient(client)} - requires login but auth mode is ${authMode()}")
-                if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                    moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                    re.muwmix.yuma.playback.PlaybackTiming.log(
                         "STREAM_CLIENT_SKIPPED",
                         attemptId = fetchAttemptId,
                         mediaId = videoId,
@@ -235,8 +235,8 @@ internal object PlaybackFallbackLadderResolver {
                 }
 
             if (streamPlayerResponse == null) {
-                if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                    moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                    re.muwmix.yuma.playback.PlaybackTiming.log(
                         "STREAM_CLIENT_FAILED",
                         attemptId = fetchAttemptId,
                         mediaId = videoId,
@@ -254,11 +254,11 @@ internal object PlaybackFallbackLadderResolver {
                 var isBotDetection = PlaybackErrorMapper.isBotDetectionError(reason)
 
                 if (isBotDetection && !didRepairAuthAfterBotDetection) {
-                    val botRepairStartNanos = if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                        moe.rukamori.archivetune.playback.PlaybackTiming.nowNanos()
+                    val botRepairStartNanos = if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                        re.muwmix.yuma.playback.PlaybackTiming.nowNanos()
                     } else 0L
-                    if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                        moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                    if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                        re.muwmix.yuma.playback.PlaybackTiming.log(
                             "BOT_REPAIR_START",
                             attemptId = fetchAttemptId,
                             mediaId = videoId,
@@ -281,8 +281,8 @@ internal object PlaybackFallbackLadderResolver {
                         canUseLoggedInPlayback = authState.hasPlaybackLoginContext
                         client = if (shouldUseWebRemix) WEB_REMIX else client
                         didRepairAuthAfterBotDetection = true
-                        if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                            moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                        if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                            re.muwmix.yuma.playback.PlaybackTiming.log(
                                 "BOT_REPAIR_END",
                                 attemptId = fetchAttemptId,
                                 mediaId = videoId,
@@ -348,8 +348,8 @@ internal object PlaybackFallbackLadderResolver {
                     } else if (isBotDetection) {
                         botDetectedClients.add(PlaybackClientSelector.describeClient(client))
                     }
-                    if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                        moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                    if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                        re.muwmix.yuma.playback.PlaybackTiming.log(
                             "STREAM_CLIENT_FAILED",
                             attemptId = fetchAttemptId,
                             mediaId = videoId,
@@ -406,8 +406,8 @@ internal object PlaybackFallbackLadderResolver {
                 Timber.tag(TAG).w(
                     "Playback requires login recovery for $videoId via ${failure.clientName} (${failure.status}): ${failure.reason.orEmpty()}",
                 )
-                if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                    moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                    re.muwmix.yuma.playback.PlaybackTiming.log(
                         "LOGIN_REQUIRED_RESOLVER_BUILT",
                         attemptId = fetchAttemptId,
                         mediaId = videoId,
@@ -438,8 +438,8 @@ internal object PlaybackFallbackLadderResolver {
 
             if (PlaybackErrorMapper.isLoginRecoveryError(status, errorReason)) {
                 Timber.tag(TAG).w("Playback requires login recovery for $videoId: $errorReason")
-                if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                    moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                    re.muwmix.yuma.playback.PlaybackTiming.log(
                         "LOGIN_REQUIRED_RESOLVER_BUILT",
                         attemptId = fetchAttemptId,
                         mediaId = videoId,
@@ -465,8 +465,8 @@ internal object PlaybackFallbackLadderResolver {
                 Timber.tag(TAG).w(
                     "Playback requires login recovery for $videoId via earlier client ${failure.clientName} (${failure.status}): ${failure.reason.orEmpty()}",
                 )
-                if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                    moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                    re.muwmix.yuma.playback.PlaybackTiming.log(
                         "LOGIN_REQUIRED_RESOLVER_BUILT",
                         attemptId = fetchAttemptId,
                         mediaId = videoId,

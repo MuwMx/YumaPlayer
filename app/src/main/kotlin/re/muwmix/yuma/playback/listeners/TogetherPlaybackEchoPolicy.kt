@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.listeners
+package re.muwmix.yuma.playback.listeners
 
-import moe.rukamori.archivetune.together.ControlAction
+import re.muwmix.yuma.together.ControlAction
 
 data class TogetherEchoSnapshot(
     val isApplyingRemote: Boolean,

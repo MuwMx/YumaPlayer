@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.di
+package re.muwmix.yuma.di
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -23,17 +23,17 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import moe.rukamori.archivetune.constants.MaxCanvasCacheSizeKey
-import moe.rukamori.archivetune.constants.MaxSongCacheSizeKey
-import moe.rukamori.archivetune.data.repository.UpdateRepositoryImpl
-import moe.rukamori.archivetune.db.InternalDatabase
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.domain.repository.UpdateRepository
-import moe.rukamori.archivetune.storage.StorageFolderKind
-import moe.rukamori.archivetune.storage.StorageLocationRepository
-import moe.rukamori.archivetune.ui.player.CanvasArtworkPlaybackCache
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.constants.MaxCanvasCacheSizeKey
+import re.muwmix.yuma.constants.MaxSongCacheSizeKey
+import re.muwmix.yuma.data.repository.UpdateRepositoryImpl
+import re.muwmix.yuma.db.InternalDatabase
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.domain.repository.UpdateRepository
+import re.muwmix.yuma.storage.StorageFolderKind
+import re.muwmix.yuma.storage.StorageLocationRepository
+import re.muwmix.yuma.ui.player.CanvasArtworkPlaybackCache
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
 import java.io.File
 import java.util.NavigableSet
 import java.util.TreeSet
@@ -232,47 +232,47 @@ object AppModule {
 
     @Singleton
     @Provides
-    fun provideFlacConfig(@ApplicationContext context: Context): moe.rukamori.archivetune.flaccore.FlacConfig {
-        return moe.rukamori.archivetune.lossless.FlacConfigImpl(context)
+    fun provideFlacConfig(@ApplicationContext context: Context): re.muwmix.yuma.flaccore.FlacConfig {
+        return re.muwmix.yuma.lossless.FlacConfigImpl(context)
     }
 
     @Singleton
     @Provides
-    fun provideFlacKvStore(@ApplicationContext context: Context): moe.rukamori.archivetune.flaccore.FlacKvStore {
-        return moe.rukamori.archivetune.lossless.FlacKvStoreImpl(context)
+    fun provideFlacKvStore(@ApplicationContext context: Context): re.muwmix.yuma.flaccore.FlacKvStore {
+        return re.muwmix.yuma.lossless.FlacKvStoreImpl(context)
     }
 
     @Singleton
     @Provides
-    fun provideQbdlxSigner(): moe.rukamori.archivetune.flaccore.qbdlx.QbdlxSigner {
-        return moe.rukamori.archivetune.flaccore.qbdlx.QbdlxSigner()
+    fun provideQbdlxSigner(): re.muwmix.yuma.flaccore.qbdlx.QbdlxSigner {
+        return re.muwmix.yuma.flaccore.qbdlx.QbdlxSigner()
     }
 
     @Singleton
     @Provides
     fun provideQbdlxCredentialStore(
-        config: moe.rukamori.archivetune.flaccore.FlacConfig,
-        kvStore: moe.rukamori.archivetune.flaccore.FlacKvStore
-    ): moe.rukamori.archivetune.flaccore.qbdlx.QbdlxCredentialStore {
-        return moe.rukamori.archivetune.flaccore.qbdlx.QbdlxCredentialStore(
+        config: re.muwmix.yuma.flaccore.FlacConfig,
+        kvStore: re.muwmix.yuma.flaccore.FlacKvStore
+    ): re.muwmix.yuma.flaccore.qbdlx.QbdlxCredentialStore {
+        return re.muwmix.yuma.flaccore.qbdlx.QbdlxCredentialStore(
             config = config,
             kvStore = kvStore,
-            poolProvider = moe.rukamori.archivetune.flaccore.qbdlx.QbdlxPoolProvider { config.qbdlxTokenPool() }
+            poolProvider = re.muwmix.yuma.flaccore.qbdlx.QbdlxPoolProvider { config.qbdlxTokenPool() }
         )
     }
 
     @Singleton
     @Provides
     fun provideQbdlxApiClient(
-        config: moe.rukamori.archivetune.flaccore.FlacConfig,
-        signer: moe.rukamori.archivetune.flaccore.qbdlx.QbdlxSigner,
-        credentialStore: moe.rukamori.archivetune.flaccore.qbdlx.QbdlxCredentialStore
-    ): moe.rukamori.archivetune.flaccore.qbdlx.QbdlxApiClient {
+        config: re.muwmix.yuma.flaccore.FlacConfig,
+        signer: re.muwmix.yuma.flaccore.qbdlx.QbdlxSigner,
+        credentialStore: re.muwmix.yuma.flaccore.qbdlx.QbdlxCredentialStore
+    ): re.muwmix.yuma.flaccore.qbdlx.QbdlxApiClient {
         val sharedClient = okhttp3.OkHttpClient.Builder()
             .connectTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
             .readTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
             .build()
-        return moe.rukamori.archivetune.flaccore.qbdlx.QbdlxApiClient(
+        return re.muwmix.yuma.flaccore.qbdlx.QbdlxApiClient(
             config = config,
             sharedClient = sharedClient,
             signer = signer,
@@ -282,19 +282,19 @@ object AppModule {
 
     @Singleton
     @Provides
-    fun provideAggregatorRateLimiter(): moe.rukamori.archivetune.flaccore.ratelimit.AggregatorRateLimiter {
-        return moe.rukamori.archivetune.flaccore.ratelimit.AggregatorRateLimiter()
+    fun provideAggregatorRateLimiter(): re.muwmix.yuma.flaccore.ratelimit.AggregatorRateLimiter {
+        return re.muwmix.yuma.flaccore.ratelimit.AggregatorRateLimiter()
     }
 
     @Singleton
     @Provides
     fun provideQbdlxQobuzSource(
-        apiClient: moe.rukamori.archivetune.flaccore.qbdlx.QbdlxApiClient,
-        credentialStore: moe.rukamori.archivetune.flaccore.qbdlx.QbdlxCredentialStore,
-        rateLimiter: moe.rukamori.archivetune.flaccore.ratelimit.AggregatorRateLimiter,
-        config: moe.rukamori.archivetune.flaccore.FlacConfig
-    ): moe.rukamori.archivetune.flaccore.qbdlx.QbdlxQobuzSource {
-        return moe.rukamori.archivetune.flaccore.qbdlx.QbdlxQobuzSource(
+        apiClient: re.muwmix.yuma.flaccore.qbdlx.QbdlxApiClient,
+        credentialStore: re.muwmix.yuma.flaccore.qbdlx.QbdlxCredentialStore,
+        rateLimiter: re.muwmix.yuma.flaccore.ratelimit.AggregatorRateLimiter,
+        config: re.muwmix.yuma.flaccore.FlacConfig
+    ): re.muwmix.yuma.flaccore.qbdlx.QbdlxQobuzSource {
+        return re.muwmix.yuma.flaccore.qbdlx.QbdlxQobuzSource(
             apiClient = apiClient,
             credentialStore = credentialStore,
             rateLimiter = rateLimiter,
@@ -304,33 +304,33 @@ object AppModule {
 
     @Singleton
     @Provides
-    fun provideQbdlxStreamResolver(source: moe.rukamori.archivetune.flaccore.qbdlx.QbdlxQobuzSource): moe.rukamori.archivetune.flaccore.streaming.QbdlxStreamResolver {
-        return moe.rukamori.archivetune.flaccore.streaming.QbdlxStreamResolver(source)
+    fun provideQbdlxStreamResolver(source: re.muwmix.yuma.flaccore.qbdlx.QbdlxQobuzSource): re.muwmix.yuma.flaccore.streaming.QbdlxStreamResolver {
+        return re.muwmix.yuma.flaccore.streaming.QbdlxStreamResolver(source)
     }
 
     @Singleton
     @Provides
-    fun provideMonochromeConfig(@ApplicationContext context: Context): moe.rukamori.archivetune.flaccore.monochrome.MonochromeConfig {
-        return moe.rukamori.archivetune.lossless.MonochromeConfigImpl(context)
+    fun provideMonochromeConfig(@ApplicationContext context: Context): re.muwmix.yuma.flaccore.monochrome.MonochromeConfig {
+        return re.muwmix.yuma.lossless.MonochromeConfigImpl(context)
     }
 
     @Singleton
     @Provides
-    fun provideMonoHttpClient(): moe.rukamori.archivetune.flaccore.monochrome.MonoHttpClient {
+    fun provideMonoHttpClient(): re.muwmix.yuma.flaccore.monochrome.MonoHttpClient {
         val client = okhttp3.OkHttpClient.Builder()
             .connectTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
             .readTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
             .build()
-        return moe.rukamori.archivetune.lossless.MonoHttpClientImpl(client)
+        return re.muwmix.yuma.lossless.MonoHttpClientImpl(client)
     }
 
     @Singleton
     @Provides
     fun provideMonochromeServers(
-        kvStore: moe.rukamori.archivetune.flaccore.FlacKvStore,
-        config: moe.rukamori.archivetune.flaccore.monochrome.MonochromeConfig,
-    ): moe.rukamori.archivetune.flaccore.monochrome.MonochromeServers {
-        return moe.rukamori.archivetune.flaccore.monochrome.MonochromeServers(
+        kvStore: re.muwmix.yuma.flaccore.FlacKvStore,
+        config: re.muwmix.yuma.flaccore.monochrome.MonochromeConfig,
+    ): re.muwmix.yuma.flaccore.monochrome.MonochromeServers {
+        return re.muwmix.yuma.flaccore.monochrome.MonochromeServers(
             kvStore = kvStore,
             config = config,
         )
@@ -339,10 +339,10 @@ object AppModule {
     @Singleton
     @Provides
     fun provideMonochromeSource(
-        servers: moe.rukamori.archivetune.flaccore.monochrome.MonochromeServers,
-        httpClient: moe.rukamori.archivetune.flaccore.monochrome.MonoHttpClient,
-    ): moe.rukamori.archivetune.flaccore.monochrome.MonochromeSource {
-        return moe.rukamori.archivetune.flaccore.monochrome.MonochromeSource(
+        servers: re.muwmix.yuma.flaccore.monochrome.MonochromeServers,
+        httpClient: re.muwmix.yuma.flaccore.monochrome.MonoHttpClient,
+    ): re.muwmix.yuma.flaccore.monochrome.MonochromeSource {
+        return re.muwmix.yuma.flaccore.monochrome.MonochromeSource(
             servers = servers,
             httpClient = httpClient,
         )
@@ -351,10 +351,10 @@ object AppModule {
     @Singleton
     @Provides
     fun provideMonochromeStreamResolver(
-        source: moe.rukamori.archivetune.flaccore.monochrome.MonochromeSource,
-        config: moe.rukamori.archivetune.flaccore.monochrome.MonochromeConfig,
-    ): moe.rukamori.archivetune.flaccore.streaming.MonochromeStreamResolver {
-        return moe.rukamori.archivetune.flaccore.streaming.MonochromeStreamResolver(
+        source: re.muwmix.yuma.flaccore.monochrome.MonochromeSource,
+        config: re.muwmix.yuma.flaccore.monochrome.MonochromeConfig,
+    ): re.muwmix.yuma.flaccore.streaming.MonochromeStreamResolver {
+        return re.muwmix.yuma.flaccore.streaming.MonochromeStreamResolver(
             source = source,
             config = config,
         )
@@ -363,26 +363,26 @@ object AppModule {
     @Singleton
     @Provides
     fun provideAddonConfigStore(
-        impl: moe.rukamori.archivetune.lossless.AddonConfigStoreImpl,
-    ): moe.rukamori.archivetune.addons.AddonConfigStore = impl
+        impl: re.muwmix.yuma.lossless.AddonConfigStoreImpl,
+    ): re.muwmix.yuma.addons.AddonConfigStore = impl
 
     @Singleton
     @Provides
     fun provideAddonManager(
-        store: moe.rukamori.archivetune.addons.AddonConfigStore,
-    ): moe.rukamori.archivetune.addons.AddonManager {
-        return moe.rukamori.archivetune.addons.AddonManager(configStore = store)
+        store: re.muwmix.yuma.addons.AddonConfigStore,
+    ): re.muwmix.yuma.addons.AddonManager {
+        return re.muwmix.yuma.addons.AddonManager(configStore = store)
     }
 
     @Singleton
     @Provides
     fun provideFlacStreamRegistry(
-        qbdlxResolver: moe.rukamori.archivetune.flaccore.streaming.QbdlxStreamResolver,
-        monochromeResolver: moe.rukamori.archivetune.flaccore.streaming.MonochromeStreamResolver,
-        monochromeConfig: moe.rukamori.archivetune.flaccore.monochrome.MonochromeConfig,
-        addonManager: moe.rukamori.archivetune.addons.AddonManager,
-    ): moe.rukamori.archivetune.flaccore.streaming.FlacStreamRegistry {
-        return moe.rukamori.archivetune.flaccore.streaming.FlacStreamRegistry(
+        qbdlxResolver: re.muwmix.yuma.flaccore.streaming.QbdlxStreamResolver,
+        monochromeResolver: re.muwmix.yuma.flaccore.streaming.MonochromeStreamResolver,
+        monochromeConfig: re.muwmix.yuma.flaccore.monochrome.MonochromeConfig,
+        addonManager: re.muwmix.yuma.addons.AddonManager,
+    ): re.muwmix.yuma.flaccore.streaming.FlacStreamRegistry {
+        return re.muwmix.yuma.flaccore.streaming.FlacStreamRegistry(
             qbdlx = { q, ql -> qbdlxResolver.resolve(q, ql) },
             monochrome = { q, ql -> monochromeResolver.resolve(q, ql) },
             providerOrder = { monochromeConfig.providerOrder() },
@@ -394,9 +394,9 @@ object AppModule {
     @Singleton
     @Provides
     fun provideLosslessStreamResolver(
-        registry: moe.rukamori.archivetune.flaccore.streaming.FlacStreamRegistry
-    ): moe.rukamori.archivetune.playback.resolvers.LosslessStreamResolver {
-        return moe.rukamori.archivetune.lossless.FlacCoreLosslessStreamResolver(registry)
+        registry: re.muwmix.yuma.flaccore.streaming.FlacStreamRegistry
+    ): re.muwmix.yuma.playback.resolvers.LosslessStreamResolver {
+        return re.muwmix.yuma.lossless.FlacCoreLosslessStreamResolver(registry)
     }
 }
 

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -18,17 +18,17 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.spotify.mapping.SpotifyEntityMapper
-import moe.rukamori.archivetune.spotify.matching.SpotifySearchScorer
-import moe.rukamori.archivetune.spotify.matching.TrackMatcher
-import moe.rukamori.archivetune.spotify.models.SpotifySimpleAlbum
-import moe.rukamori.archivetune.spotify.models.SpotifySimpleArtist
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
-import moe.rukamori.archivetune.spotify.parser.SpotifyLocalFile
-import moe.rukamori.archivetune.utils.LikeSourceResolver
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.spotify.mapping.SpotifyEntityMapper
+import re.muwmix.yuma.spotify.matching.SpotifySearchScorer
+import re.muwmix.yuma.spotify.matching.TrackMatcher
+import re.muwmix.yuma.spotify.models.SpotifySimpleAlbum
+import re.muwmix.yuma.spotify.models.SpotifySimpleArtist
+import re.muwmix.yuma.spotify.models.SpotifyTrack
+import re.muwmix.yuma.spotify.parser.SpotifyLocalFile
+import re.muwmix.yuma.utils.LikeSourceResolver
 import timber.log.Timber
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap

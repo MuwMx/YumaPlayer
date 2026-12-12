@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.lyrics.providers
+package re.muwmix.yuma.lyrics.providers
 
-import moe.rukamori.archivetune.lyrics.LyricsProvider
+import re.muwmix.yuma.lyrics.LyricsProvider
 
 import android.content.Context
-import moe.rukamori.archivetune.constants.EnableLrcLibKey
-import moe.rukamori.archivetune.lrclib.LrcLib
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.constants.EnableLrcLibKey
+import re.muwmix.yuma.lrclib.LrcLib
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
 
 object LrcLibLyricsProvider : LyricsProvider {
     override val name = "LrcLib"

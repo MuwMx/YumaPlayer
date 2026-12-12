@@ -4,13 +4,13 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.search
+package re.muwmix.yuma.innertube.search
 
-import moe.rukamori.archivetune.innertube.SearchFilter
-import moe.rukamori.archivetune.innertube.models.SearchSuggestions
-import moe.rukamori.archivetune.innertube.models.YouTubeLocale
-import moe.rukamori.archivetune.innertube.pages.SearchResult
-import moe.rukamori.archivetune.innertube.pages.SearchSummaryPage
+import re.muwmix.yuma.innertube.SearchFilter
+import re.muwmix.yuma.innertube.models.SearchSuggestions
+import re.muwmix.yuma.innertube.models.YouTubeLocale
+import re.muwmix.yuma.innertube.pages.SearchResult
+import re.muwmix.yuma.innertube.pages.SearchSummaryPage
 
 interface YouTubeSearchFacade {
     suspend fun searchSuggestions(query: String): Result<SearchSuggestions>

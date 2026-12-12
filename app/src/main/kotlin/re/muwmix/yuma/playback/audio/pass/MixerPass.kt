@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.audio.pass
+package re.muwmix.yuma.playback.audio.pass
 
 import android.media.AudioDeviceInfo
 import android.media.AudioFormat
@@ -17,7 +17,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import androidx.annotation.RequiresApi
-import moe.rukamori.archivetune.playback.audio.AudioOutputs
+import re.muwmix.yuma.playback.audio.AudioOutputs
 import java.nio.ByteBuffer
 
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)

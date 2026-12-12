@@ -4,12 +4,12 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils.resolver
+package re.muwmix.yuma.utils.resolver
 
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.utils.ProxyAuth
-import moe.rukamori.archivetune.utils.StreamClientUtils
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.utils.ProxyAuth
+import re.muwmix.yuma.utils.StreamClientUtils
+import re.muwmix.yuma.utils.reportException
 import okhttp3.OkHttpClient
 import timber.log.Timber
 import java.net.Proxy

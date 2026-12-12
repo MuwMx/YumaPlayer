@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.theme
+package re.muwmix.yuma.ui.theme
 
 import android.graphics.Bitmap
 import android.os.Build
@@ -39,7 +39,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import moe.rukamori.archivetune.constants.AppFontPreference
+import re.muwmix.yuma.constants.AppFontPreference
 import androidx.core.graphics.toColorInt
 
 val DefaultThemeColor = Color(0xFFED5564)

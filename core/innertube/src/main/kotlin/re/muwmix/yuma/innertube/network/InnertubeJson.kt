@@ -4,22 +4,22 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.network
+package re.muwmix.yuma.innertube.network
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import moe.rukamori.archivetune.innertube.models.AccountChannel
-import moe.rukamori.archivetune.innertube.models.GridRenderer
-import moe.rukamori.archivetune.innertube.models.MusicCarouselShelfRenderer
-import moe.rukamori.archivetune.innertube.models.MusicShelfRenderer
-import moe.rukamori.archivetune.innertube.models.SectionListRenderer
-import moe.rukamori.archivetune.innertube.models.YTItem
-import moe.rukamori.archivetune.innertube.models.getContinuation
-import moe.rukamori.archivetune.innertube.models.withHighResAvatar
-import moe.rukamori.archivetune.innertube.pages.LibraryPage
+import re.muwmix.yuma.innertube.models.AccountChannel
+import re.muwmix.yuma.innertube.models.GridRenderer
+import re.muwmix.yuma.innertube.models.MusicCarouselShelfRenderer
+import re.muwmix.yuma.innertube.models.MusicShelfRenderer
+import re.muwmix.yuma.innertube.models.SectionListRenderer
+import re.muwmix.yuma.innertube.models.YTItem
+import re.muwmix.yuma.innertube.models.getContinuation
+import re.muwmix.yuma.innertube.models.withHighResAvatar
+import re.muwmix.yuma.innertube.pages.LibraryPage
 
 internal fun parseAccountChannel(renderer: JsonObject): AccountChannel? {
     val isDisabled = renderer.booleanValue("isDisabled") ?: false

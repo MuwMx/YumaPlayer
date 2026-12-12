@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback
+package re.muwmix.yuma.playback
 
-import moe.rukamori.archivetune.playback.together.requestTogetherControl
+import re.muwmix.yuma.playback.together.requestTogetherControl
 
 import android.content.Context
 import androidx.core.content.ContextCompat
@@ -32,25 +32,25 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.firstOrNull
-import moe.rukamori.archivetune.utils.YTPlayerUtils
+import re.muwmix.yuma.utils.YTPlayerUtils
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.stateIn
-import moe.rukamori.archivetune.constants.MediaSessionConstants
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.codecLabel
-import moe.rukamori.archivetune.db.entities.formattedQuality
-import moe.rukamori.archivetune.extensions.currentMetadata
-import moe.rukamori.archivetune.extensions.getCurrentQueueIndex
-import moe.rukamori.archivetune.extensions.getQueueWindows
-import moe.rukamori.archivetune.playback.MusicService.MusicBinder
-import moe.rukamori.archivetune.playback.resolvers.formatForSource
-import moe.rukamori.archivetune.playback.resolvers.getFormatForSource
-import moe.rukamori.archivetune.playback.together.requestTogetherControl
-import moe.rukamori.archivetune.playback.queues.Queue
-import moe.rukamori.archivetune.spotify.SpotifyPlaceholders
-import moe.rukamori.archivetune.utils.LikeSourceResolver
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.constants.MediaSessionConstants
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.codecLabel
+import re.muwmix.yuma.db.entities.formattedQuality
+import re.muwmix.yuma.extensions.currentMetadata
+import re.muwmix.yuma.extensions.getCurrentQueueIndex
+import re.muwmix.yuma.extensions.getQueueWindows
+import re.muwmix.yuma.playback.MusicService.MusicBinder
+import re.muwmix.yuma.playback.resolvers.formatForSource
+import re.muwmix.yuma.playback.resolvers.getFormatForSource
+import re.muwmix.yuma.playback.together.requestTogetherControl
+import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
+import re.muwmix.yuma.utils.LikeSourceResolver
+import re.muwmix.yuma.utils.reportException
 import java.util.concurrent.ExecutionException
 import jakarta.inject.Inject
 import kotlin.math.roundToInt
@@ -85,7 +85,7 @@ class PlayerConnection(
         )
     val mediaMetadata = service.currentMediaMetadata
     val dislikedIds: StateFlow<Set<String>> = service.dislikeStore.dislikedIds
-    val markedAiArtists: StateFlow<List<moe.rukamori.archivetune.aicontentfilter.MarkedAiArtist>> =
+    val markedAiArtists: StateFlow<List<re.muwmix.yuma.aicontentfilter.MarkedAiArtist>> =
         service.aiMarkedArtistsStore.markedArtists
     val currentSong =
         mediaMetadata.flatMapLatest { metadata ->
@@ -173,10 +173,10 @@ class PlayerConnection(
     fun playQueue(queue: Queue) {
         synchronized(this) {
             playRequestGeneration++
-            if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+            if (re.muwmix.yuma.BuildConfig.DEBUG) {
                 val mediaId = queue.preloadItem?.id
-                    ?: (queue as? moe.rukamori.archivetune.playback.queues.LocalAlbumRadio)?.let { it.albumWithSongs.songs.getOrNull(it.startIndex)?.id }
-                    ?: (queue as? moe.rukamori.archivetune.playback.queues.YouTubeQueue)?.endpoint?.videoId
+                    ?: (queue as? re.muwmix.yuma.playback.queues.LocalAlbumRadio)?.let { it.albumWithSongs.songs.getOrNull(it.startIndex)?.id }
+                    ?: (queue as? re.muwmix.yuma.playback.queues.YouTubeQueue)?.endpoint?.videoId
                     ?: PlaybackTiming.lastClickMediaId
                 val id = if (mediaId != null && mediaId == PlaybackTiming.lastClickMediaId && PlaybackTiming.lastClickAttemptId > 0L) {
                     PlaybackTiming.lastClickAttemptId
@@ -195,10 +195,10 @@ class PlayerConnection(
         synchronized(this) {
             if (generation != playRequestGeneration) return false
             playRequestGeneration++
-            if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+            if (re.muwmix.yuma.BuildConfig.DEBUG) {
                 val mediaId = queue.preloadItem?.id
-                    ?: (queue as? moe.rukamori.archivetune.playback.queues.LocalAlbumRadio)?.let { it.albumWithSongs.songs.getOrNull(it.startIndex)?.id }
-                    ?: (queue as? moe.rukamori.archivetune.playback.queues.YouTubeQueue)?.endpoint?.videoId
+                    ?: (queue as? re.muwmix.yuma.playback.queues.LocalAlbumRadio)?.let { it.albumWithSongs.songs.getOrNull(it.startIndex)?.id }
+                    ?: (queue as? re.muwmix.yuma.playback.queues.YouTubeQueue)?.endpoint?.videoId
                     ?: PlaybackTiming.lastClickMediaId
                 val id = if (mediaId != null && mediaId == PlaybackTiming.lastClickMediaId && PlaybackTiming.lastClickAttemptId > 0L) {
                     PlaybackTiming.lastClickAttemptId
@@ -268,9 +268,9 @@ class PlayerConnection(
     }
 
     fun seekToNext() {
-        val state = service.togetherSessionState.value as? moe.rukamori.archivetune.together.TogetherSessionState.Joined
-        if (state?.role is moe.rukamori.archivetune.together.TogetherRole.Guest) {
-            service.requestTogetherControl(moe.rukamori.archivetune.together.ControlAction.SkipNext)
+        val state = service.togetherSessionState.value as? re.muwmix.yuma.together.TogetherSessionState.Joined
+        if (state?.role is re.muwmix.yuma.together.TogetherRole.Guest) {
+            service.requestTogetherControl(re.muwmix.yuma.together.ControlAction.SkipNext)
             return
         }
         player.seekToNext()
@@ -279,9 +279,9 @@ class PlayerConnection(
     }
 
     fun forceSkipPrevious() {
-        val state = service.togetherSessionState.value as? moe.rukamori.archivetune.together.TogetherSessionState.Joined
-        if (state?.role is moe.rukamori.archivetune.together.TogetherRole.Guest) {
-            service.requestTogetherControl(moe.rukamori.archivetune.together.ControlAction.SkipPrevious)
+        val state = service.togetherSessionState.value as? re.muwmix.yuma.together.TogetherSessionState.Joined
+        if (state?.role is re.muwmix.yuma.together.TogetherRole.Guest) {
+            service.requestTogetherControl(re.muwmix.yuma.together.ControlAction.SkipPrevious)
             return
         }
         if (player.hasPreviousMediaItem()) {
@@ -293,9 +293,9 @@ class PlayerConnection(
         player.playWhenReady = true
     }
     fun seekToPrevious(forceSkip: Boolean = false) {
-        val state = service.togetherSessionState.value as? moe.rukamori.archivetune.together.TogetherSessionState.Joined
-        if (state?.role is moe.rukamori.archivetune.together.TogetherRole.Guest) {
-            service.requestTogetherControl(moe.rukamori.archivetune.together.ControlAction.SkipPrevious)
+        val state = service.togetherSessionState.value as? re.muwmix.yuma.together.TogetherSessionState.Joined
+        if (state?.role is re.muwmix.yuma.together.TogetherRole.Guest) {
+            service.requestTogetherControl(re.muwmix.yuma.together.ControlAction.SkipPrevious)
             return
         }
         if (forceSkip) {
@@ -363,7 +363,7 @@ class PlayerConnection(
     override fun onPlayerErrorChanged(playbackError: PlaybackException?) {
         if (playbackError != null) {
             reportException(playbackError)
-            if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+            if (re.muwmix.yuma.BuildConfig.DEBUG) {
                 var isLogin = false
                 var t: Throwable? = playbackError
                 while (t != null) {

@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui
+package re.muwmix.yuma.ui
 
 import androidx.media3.common.C
 import androidx.media3.common.Player
@@ -14,15 +14,15 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.db.entities.codecLabel
-import moe.rukamori.archivetune.db.entities.formattedBitrate
-import moe.rukamori.archivetune.db.entities.formattedQuality
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.playback.smart.TrackAnalyzer
-import moe.rukamori.archivetune.ui.player.findCause
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.utils.LikeSourceResolver
-import moe.rukamori.archivetune.utils.YTPlayerUtils
+import re.muwmix.yuma.db.entities.codecLabel
+import re.muwmix.yuma.db.entities.formattedBitrate
+import re.muwmix.yuma.db.entities.formattedQuality
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.playback.smart.TrackAnalyzer
+import re.muwmix.yuma.ui.player.findCause
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.utils.LikeSourceResolver
+import re.muwmix.yuma.utils.YTPlayerUtils
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlaybackStateHolder(
@@ -43,11 +43,11 @@ class PlaybackStateHolder(
                 .filterNotNull()
                 .flatMapLatest { it.error }
                 .collect { error ->
-                    if (moe.rukamori.archivetune.BuildConfig.DEBUG && error != null) {
+                    if (re.muwmix.yuma.BuildConfig.DEBUG && error != null) {
                         val hasLogin = error.findCause<YTPlayerUtils.LoginRequiredForPlaybackException>() != null ||
                             error.findCause<YTPlayerUtils.InvalidPlaybackLoginContextException>() != null
                         if (hasLogin) {
-                            moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                            re.muwmix.yuma.playback.PlaybackTiming.log(
                                 "LOGIN_REQUIRED_UI_DELIVERED",
                                 mediaId = uiStateProvider().trackUrl,
                                 extra = "code=${error.errorCode}",

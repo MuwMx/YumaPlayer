@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.innertube
+package re.muwmix.yuma.innertube
 
 @JvmInline
 value class SearchFilter(

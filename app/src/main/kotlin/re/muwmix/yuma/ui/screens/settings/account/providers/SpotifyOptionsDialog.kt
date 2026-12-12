@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.account.providers
+package re.muwmix.yuma.ui.screens.settings.account.providers
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,12 +25,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.spotify.SpotifyAccountUiState
-import moe.rukamori.archivetune.ui.component.YumaAlertDialog
-import moe.rukamori.archivetune.ui.component.YumaGooSwitch
-import moe.rukamori.archivetune.ui.screens.settings.SpotifyLoginSheet
-import moe.rukamori.archivetune.ui.theme.yumaClickable
+import re.muwmix.yuma.R
+import re.muwmix.yuma.spotify.SpotifyAccountUiState
+import re.muwmix.yuma.ui.component.YumaAlertDialog
+import re.muwmix.yuma.ui.component.YumaGooSwitch
+import re.muwmix.yuma.ui.screens.settings.SpotifyLoginSheet
+import re.muwmix.yuma.ui.theme.yumaClickable
 
 @Composable
 fun AccountSpotifyLoginSheet(

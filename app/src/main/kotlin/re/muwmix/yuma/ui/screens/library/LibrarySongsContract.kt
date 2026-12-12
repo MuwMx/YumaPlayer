@@ -4,16 +4,16 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.library
+package re.muwmix.yuma.ui.screens.library
 
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.constants.HideExplicitKey
-import moe.rukamori.archivetune.constants.SongFilter
-import moe.rukamori.archivetune.constants.SongFilterKey
-import moe.rukamori.archivetune.constants.SongSortDescendingKey
-import moe.rukamori.archivetune.constants.SongSortType
-import moe.rukamori.archivetune.constants.SongSortTypeKey
-import moe.rukamori.archivetune.db.entities.Song
+import re.muwmix.yuma.constants.HideExplicitKey
+import re.muwmix.yuma.constants.SongFilter
+import re.muwmix.yuma.constants.SongFilterKey
+import re.muwmix.yuma.constants.SongSortDescendingKey
+import re.muwmix.yuma.constants.SongSortType
+import re.muwmix.yuma.constants.SongSortTypeKey
+import re.muwmix.yuma.db.entities.Song
 
 internal const val CONTENT_TYPE_SONG = "song"
 

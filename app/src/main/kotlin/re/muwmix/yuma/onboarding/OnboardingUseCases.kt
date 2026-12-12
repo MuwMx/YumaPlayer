@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.onboarding
+package re.muwmix.yuma.onboarding
 
 import com.google.common.collect.ImmutableList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
-import moe.rukamori.archivetune.BuildConfig
-import moe.rukamori.archivetune.R
+import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.R
 import javax.inject.Inject
 
 class ObserveOnboardingDataUseCase

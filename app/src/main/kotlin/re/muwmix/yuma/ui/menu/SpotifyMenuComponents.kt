@@ -3,7 +3,7 @@
  * Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu
+package re.muwmix.yuma.ui.menu
 
 import android.content.Context
 import android.content.Intent
@@ -26,14 +26,14 @@ import androidx.compose.ui.unit.dp
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import moe.rukamori.archivetune.constants.ListThumbnailSize
-import moe.rukamori.archivetune.constants.ThumbnailCornerRadius
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.spotify.SpotifyLibraryRepository
-import moe.rukamori.archivetune.spotify.auth.SpotifyAuthManager
-import moe.rukamori.archivetune.ui.component.ItemThumbnail
-import moe.rukamori.archivetune.ui.component.ListItem
-import moe.rukamori.archivetune.ui.utils.resize
+import re.muwmix.yuma.constants.ListThumbnailSize
+import re.muwmix.yuma.constants.ThumbnailCornerRadius
+import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.SpotifyLibraryRepository
+import re.muwmix.yuma.spotify.auth.SpotifyAuthManager
+import re.muwmix.yuma.ui.component.ItemThumbnail
+import re.muwmix.yuma.ui.component.ListItem
+import re.muwmix.yuma.ui.utils.resize
 
 
 @EntryPoint

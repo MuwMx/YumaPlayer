@@ -1,6 +1,6 @@
 // YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
 
-package moe.rukamori.archivetune.aicontentfilter
+package re.muwmix.yuma.aicontentfilter
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray

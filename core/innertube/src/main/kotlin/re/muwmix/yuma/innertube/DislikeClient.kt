@@ -4,6 +4,6 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube
+package re.muwmix.yuma.innertube
 
-internal typealias DislikeClient = moe.rukamori.archivetune.innertube.client.DislikeClient
+internal typealias DislikeClient = re.muwmix.yuma.innertube.client.DislikeClient

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.onboarding
+package re.muwmix.yuma.onboarding
 
 import android.Manifest
 import android.content.Context
@@ -16,9 +16,9 @@ import com.google.common.collect.ImmutableList
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import moe.rukamori.archivetune.BuildConfig
-import moe.rukamori.archivetune.constants.OnboardingCompletedKey
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.constants.OnboardingCompletedKey
+import re.muwmix.yuma.utils.dataStore
 import javax.inject.Inject
 
 class OnboardingRepository

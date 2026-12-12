@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.album
+package re.muwmix.yuma.ui.screens.album
 
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.ui.utils.ItemWrapper
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.ui.utils.ItemWrapper
 
 typealias WrappedSong = ItemWrapper<Song>
 

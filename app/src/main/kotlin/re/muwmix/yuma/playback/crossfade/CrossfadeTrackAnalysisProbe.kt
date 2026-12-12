@@ -11,11 +11,11 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback.crossfade
+package re.muwmix.yuma.playback.crossfade
 
-import moe.rukamori.archivetune.playback.engine.*
+import re.muwmix.yuma.playback.engine.*
 
-import moe.rukamori.archivetune.playback.PlaybackConstants
+import re.muwmix.yuma.playback.PlaybackConstants
 
 import androidx.core.net.toUri
 import androidx.media3.common.C
@@ -26,22 +26,22 @@ import androidx.media3.datasource.cache.ContentMetadata
 import java.io.File
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.extensions.metadata
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.audiodsp.TrackAnalysisResult
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.constants.TransitionMode
-import moe.rukamori.archivetune.playback.engine.flacCacheKey
-import moe.rukamori.archivetune.playback.engine.flacStreamCacheKey
-import moe.rukamori.archivetune.playback.engine.ytStreamCacheKey
-import moe.rukamori.archivetune.playback.engine.streamCacheKey
-import moe.rukamori.archivetune.playback.engine.legacyDataKey
-import moe.rukamori.archivetune.playback.engine.validateLegacyCacheKey
-import moe.rukamori.archivetune.playback.engine.validateLegacyCacheKeyAcrossCaches
-import moe.rukamori.archivetune.playback.audio.isPlayerInitialized
-import moe.rukamori.archivetune.playback.smart.TrackAnalyzer
-import moe.rukamori.archivetune.spotify.SpotifyPlaceholders
-import moe.rukamori.archivetune.utils.isLocalMediaId
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.audiodsp.TrackAnalysisResult
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.constants.TransitionMode
+import re.muwmix.yuma.playback.engine.flacCacheKey
+import re.muwmix.yuma.playback.engine.flacStreamCacheKey
+import re.muwmix.yuma.playback.engine.ytStreamCacheKey
+import re.muwmix.yuma.playback.engine.streamCacheKey
+import re.muwmix.yuma.playback.engine.legacyDataKey
+import re.muwmix.yuma.playback.engine.validateLegacyCacheKey
+import re.muwmix.yuma.playback.engine.validateLegacyCacheKeyAcrossCaches
+import re.muwmix.yuma.playback.audio.isPlayerInitialized
+import re.muwmix.yuma.playback.smart.TrackAnalyzer
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
+import re.muwmix.yuma.utils.isLocalMediaId
 import timber.log.Timber
 
 internal fun MusicService.kickOffUpcomingTrackAnalysis(currentIndex: Int) {

@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.lyrics.providers
+package re.muwmix.yuma.lyrics.providers
 
-import moe.rukamori.archivetune.lyrics.LyricsProvider
+import re.muwmix.yuma.lyrics.LyricsProvider
 
 import android.content.Context
-import moe.rukamori.archivetune.constants.EnableSimpMusicLyricsKey
-import moe.rukamori.archivetune.simpmusic.SimpMusicLyrics
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.constants.EnableSimpMusicLyricsKey
+import re.muwmix.yuma.simpmusic.SimpMusicLyrics
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
 
 object SimpMusicLyricsProvider : LyricsProvider {
     override val name: String = "SimpMusic"

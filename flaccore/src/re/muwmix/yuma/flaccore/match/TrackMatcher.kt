@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.flaccore.match
+package re.muwmix.yuma.flaccore.match
 
-import moe.rukamori.archivetune.flaccore.model.TrackQuery
+import re.muwmix.yuma.flaccore.model.TrackQuery
 import kotlin.math.abs
 
 data class CatalogTrack(

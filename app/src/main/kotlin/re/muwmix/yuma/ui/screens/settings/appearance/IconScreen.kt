@@ -9,7 +9,7 @@
     ExperimentalMaterial3ExpressiveApi::class,
 )
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import android.app.Activity
 import android.app.ActivityManager
@@ -56,9 +56,9 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import moe.rukamori.archivetune.ui.component.YumaCollapsingScaffold
-import moe.rukamori.archivetune.ui.component.rememberCollapseProgress
-import moe.rukamori.archivetune.ui.screens.settings.components.playerAwareBottomInset
+import re.muwmix.yuma.ui.component.YumaCollapsingScaffold
+import re.muwmix.yuma.ui.component.rememberCollapseProgress
+import re.muwmix.yuma.ui.screens.settings.components.playerAwareBottomInset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -85,18 +85,18 @@ import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.appicon.AppIconUiModel
-import moe.rukamori.archivetune.appicon.IconScreenEffect
-import moe.rukamori.archivetune.appicon.IconScreenState
-import moe.rukamori.archivetune.appicon.IconScreenUiModel
-import moe.rukamori.archivetune.appicon.IconViewModel
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.appicon.AppIconUiModel
+import re.muwmix.yuma.appicon.IconScreenEffect
+import re.muwmix.yuma.appicon.IconScreenState
+import re.muwmix.yuma.appicon.IconScreenUiModel
+import re.muwmix.yuma.appicon.IconViewModel
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 @Composable
 fun IconScreen(

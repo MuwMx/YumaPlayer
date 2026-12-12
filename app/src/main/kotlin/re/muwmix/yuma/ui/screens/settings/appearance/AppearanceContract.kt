@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.constants.AppFontPreference
-import moe.rukamori.archivetune.constants.LibraryFilter
-import moe.rukamori.archivetune.constants.QuickPicksDisplayMode
-import moe.rukamori.archivetune.constants.ScreenOrientation
-import moe.rukamori.archivetune.constants.SliderStyle
-import moe.rukamori.archivetune.constants.SplashShapePreference
+import re.muwmix.yuma.constants.AppFontPreference
+import re.muwmix.yuma.constants.LibraryFilter
+import re.muwmix.yuma.constants.QuickPicksDisplayMode
+import re.muwmix.yuma.constants.ScreenOrientation
+import re.muwmix.yuma.constants.SliderStyle
+import re.muwmix.yuma.constants.SplashShapePreference
 
 internal object AppearanceContract {
     const val HIGH_REFRESH_RATE_THRESHOLD_FPS = 60.5f

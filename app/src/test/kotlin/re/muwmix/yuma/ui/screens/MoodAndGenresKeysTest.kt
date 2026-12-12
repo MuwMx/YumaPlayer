@@ -1,11 +1,11 @@
-package moe.rukamori.archivetune.ui.screens
+package re.muwmix.yuma.ui.screens
 
-import moe.rukamori.archivetune.ui.screens.moodandgenres.MOOD_GENRES_HEADER_KEY
+import re.muwmix.yuma.ui.screens.moodandgenres.MOOD_GENRES_HEADER_KEY
 
-import moe.rukamori.archivetune.innertube.models.BrowseEndpoint
-import moe.rukamori.archivetune.innertube.pages.MoodAndGenres
-import moe.rukamori.archivetune.ui.screens.moodandgenres.deriveMoodAndGenresKeys
-import moe.rukamori.archivetune.ui.screens.moodandgenres.moodAndGenresItemKey
+import re.muwmix.yuma.innertube.models.BrowseEndpoint
+import re.muwmix.yuma.innertube.pages.MoodAndGenres
+import re.muwmix.yuma.ui.screens.moodandgenres.deriveMoodAndGenresKeys
+import re.muwmix.yuma.ui.screens.moodandgenres.moodAndGenresItemKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue

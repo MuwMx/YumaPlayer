@@ -1,15 +1,15 @@
-package moe.rukamori.archivetune.playback.resolvers
+package re.muwmix.yuma.playback.resolvers
 
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
-import moe.rukamori.archivetune.constants.FlacQuality
-import moe.rukamori.archivetune.db.entities.ArtistEntity
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.flaccore.streaming.FlacStreamRegistry
-import moe.rukamori.archivetune.flaccore.streaming.FlacStreamUrl
-import moe.rukamori.archivetune.lossless.FlacCoreLosslessStreamResolver
+import re.muwmix.yuma.constants.FlacQuality
+import re.muwmix.yuma.db.entities.ArtistEntity
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.flaccore.streaming.FlacStreamRegistry
+import re.muwmix.yuma.flaccore.streaming.FlacStreamUrl
+import re.muwmix.yuma.lossless.FlacCoreLosslessStreamResolver
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

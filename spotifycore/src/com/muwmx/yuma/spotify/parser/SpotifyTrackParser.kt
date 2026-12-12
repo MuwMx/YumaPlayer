@@ -4,22 +4,22 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.parser
+package re.muwmix.yuma.spotify.parser
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import moe.rukamori.archivetune.spotify.arr
-import moe.rukamori.archivetune.spotify.int
-import moe.rukamori.archivetune.spotify.obj
-import moe.rukamori.archivetune.spotify.str
-import moe.rukamori.archivetune.spotify.models.SpotifyExternalIds
-import moe.rukamori.archivetune.spotify.models.SpotifyImage
-import moe.rukamori.archivetune.spotify.models.SpotifySimpleAlbum
-import moe.rukamori.archivetune.spotify.models.SpotifySimpleArtist
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import re.muwmix.yuma.spotify.arr
+import re.muwmix.yuma.spotify.int
+import re.muwmix.yuma.spotify.obj
+import re.muwmix.yuma.spotify.str
+import re.muwmix.yuma.spotify.models.SpotifyExternalIds
+import re.muwmix.yuma.spotify.models.SpotifyImage
+import re.muwmix.yuma.spotify.models.SpotifySimpleAlbum
+import re.muwmix.yuma.spotify.models.SpotifySimpleArtist
+import re.muwmix.yuma.spotify.models.SpotifyTrack
 
 internal object SpotifyTrackParser {
     fun parseGqlImage(source: JsonObject): SpotifyImage? {

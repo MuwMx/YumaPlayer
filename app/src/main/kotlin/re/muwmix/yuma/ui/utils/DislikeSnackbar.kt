@@ -2,15 +2,15 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.utils
+package re.muwmix.yuma.ui.utils
 
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.aicontentfilter.MarkedAiArtist
-import moe.rukamori.archivetune.aicontentfilter.normalizeChannelKey
+import re.muwmix.yuma.aicontentfilter.MarkedAiArtist
+import re.muwmix.yuma.aicontentfilter.normalizeChannelKey
 
 internal fun isArtistInMarkedList(
     markedArtists: List<MarkedAiArtist>,

@@ -2,11 +2,11 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.flaccore.streaming
+package re.muwmix.yuma.flaccore.streaming
 
-import moe.rukamori.archivetune.flaccore.FlacLogger
-import moe.rukamori.archivetune.flaccore.model.TrackQuery
-import moe.rukamori.archivetune.flaccore.qbdlx.QbdlxQobuzSource
+import re.muwmix.yuma.flaccore.FlacLogger
+import re.muwmix.yuma.flaccore.model.TrackQuery
+import re.muwmix.yuma.flaccore.qbdlx.QbdlxQobuzSource
 
 /**
  * Stream-URL resolver backed by the DIRECT Qobuz API via [QbdlxQobuzSource]

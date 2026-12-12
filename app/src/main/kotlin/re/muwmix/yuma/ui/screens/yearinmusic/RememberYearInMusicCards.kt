@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.yearinmusic
+package re.muwmix.yuma.ui.screens.yearinmusic
 
 import android.view.View
 import android.view.ViewTreeObserver
@@ -33,8 +33,8 @@ import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.screens.yearinmusic.YearInMusicUiState
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.screens.yearinmusic.YearInMusicUiState
 
 @Composable
 internal fun rememberYearInMusicCards(content: YearInMusicUiState.Content): List<YearInMusicRecapCard> {

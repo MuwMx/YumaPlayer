@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.player_0.buttons
+package re.muwmix.yuma.ui.player.player_0.buttons
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -28,9 +28,9 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.utils.bounceClick
-import moe.rukamori.archivetune.ui.state.PlayerUiState
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.utils.bounceClick
+import re.muwmix.yuma.ui.state.PlayerUiState
 
 // ─── Design tokens (tweak everything from here) ──────────────────────────────
 private val SideBoxNormal   = 36.dp

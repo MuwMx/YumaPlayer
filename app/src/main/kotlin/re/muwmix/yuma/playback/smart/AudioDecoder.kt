@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.playback.smart
+package re.muwmix.yuma.playback.smart
 
 import android.content.Context
 import android.media.AudioFormat
@@ -15,7 +15,7 @@ import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.cache.ContentMetadata
 import eu.buney.kopus.OpusDecoder
 import eu.buney.kopus.OpusLoader
-import moe.rukamori.archivetune.audiodsp.FloatChunkList
+import re.muwmix.yuma.audiodsp.FloatChunkList
 import java.io.File
 import java.io.FileDescriptor
 import java.nio.ByteBuffer

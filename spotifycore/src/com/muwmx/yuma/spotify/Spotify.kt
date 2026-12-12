@@ -4,24 +4,24 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
-import moe.rukamori.archivetune.spotify.api.SpotifyFeedApi
-import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
-import moe.rukamori.archivetune.spotify.models.SpotifyArtist
-import moe.rukamori.archivetune.spotify.models.SpotifyHomeFeed
-import moe.rukamori.archivetune.spotify.models.SpotifyLibraryItem
-import moe.rukamori.archivetune.spotify.models.SpotifyPaging
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistTrack
-import moe.rukamori.archivetune.spotify.models.SpotifyRecentlyPlayed
-import moe.rukamori.archivetune.spotify.models.SpotifyRecommendations
-import moe.rukamori.archivetune.spotify.models.SpotifySavedTrack
-import moe.rukamori.archivetune.spotify.models.SpotifySearchResult
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
-import moe.rukamori.archivetune.spotify.models.SpotifyUser
+import re.muwmix.yuma.spotify.api.SpotifyFeedApi
+import re.muwmix.yuma.spotify.models.SpotifyAlbum
+import re.muwmix.yuma.spotify.models.SpotifyArtist
+import re.muwmix.yuma.spotify.models.SpotifyHomeFeed
+import re.muwmix.yuma.spotify.models.SpotifyLibraryItem
+import re.muwmix.yuma.spotify.models.SpotifyPaging
+import re.muwmix.yuma.spotify.models.SpotifyPlaylist
+import re.muwmix.yuma.spotify.models.SpotifyPlaylistTrack
+import re.muwmix.yuma.spotify.models.SpotifyRecentlyPlayed
+import re.muwmix.yuma.spotify.models.SpotifyRecommendations
+import re.muwmix.yuma.spotify.models.SpotifySavedTrack
+import re.muwmix.yuma.spotify.models.SpotifySearchResult
+import re.muwmix.yuma.spotify.models.SpotifyTrack
+import re.muwmix.yuma.spotify.models.SpotifyUser
 
 /**
  * Spotify API facade that delegates to domain-specific clients:

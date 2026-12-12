@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.audiolab.transitions
+package re.muwmix.yuma.ui.screens.audiolab.transitions
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -57,7 +57,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
-import moe.rukamori.archivetune.ui.component.YumaPopupSheet
+import re.muwmix.yuma.ui.component.YumaPopupSheet
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -66,35 +66,35 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.flow.MutableStateFlow
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AutomixEnabledKey
-import moe.rukamori.archivetune.constants.CrossfadeDurationKey
-import moe.rukamori.archivetune.constants.CrossfadeEnabledKey
-import moe.rukamori.archivetune.constants.CrossfadeGaplessKey
-import moe.rukamori.archivetune.constants.CrossmixAlwaysMixKey
-import moe.rukamori.archivetune.constants.CrossmixLength
-import moe.rukamori.archivetune.constants.CrossmixLengthKey
-import moe.rukamori.archivetune.constants.CrossmixStuntsKey
-import moe.rukamori.archivetune.constants.CrossmixStyleAuto
-import moe.rukamori.archivetune.constants.CrossmixStyleKey
-import moe.rukamori.archivetune.constants.CrossmixTempoKey
-import moe.rukamori.archivetune.constants.CrossmixTempoMatch
-import moe.rukamori.archivetune.constants.TransitionMode
-import moe.rukamori.archivetune.constants.TransitionModeKey
-import moe.rukamori.archivetune.playback.crossmix.CrossmixStyle
-import moe.rukamori.archivetune.playback.crossmix.StyleUse
-import moe.rukamori.archivetune.ui.component.MarqueeText
-import moe.rukamori.archivetune.ui.component.YumaElasticSlider
-import moe.rukamori.archivetune.ui.component.YumaGooSwitch
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.screens.audiolab.ListenToAudioTap
-import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
-import moe.rukamori.archivetune.utils.rememberEnumPreference
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AutomixEnabledKey
+import re.muwmix.yuma.constants.CrossfadeDurationKey
+import re.muwmix.yuma.constants.CrossfadeEnabledKey
+import re.muwmix.yuma.constants.CrossfadeGaplessKey
+import re.muwmix.yuma.constants.CrossmixAlwaysMixKey
+import re.muwmix.yuma.constants.CrossmixLength
+import re.muwmix.yuma.constants.CrossmixLengthKey
+import re.muwmix.yuma.constants.CrossmixStuntsKey
+import re.muwmix.yuma.constants.CrossmixStyleAuto
+import re.muwmix.yuma.constants.CrossmixStyleKey
+import re.muwmix.yuma.constants.CrossmixTempoKey
+import re.muwmix.yuma.constants.CrossmixTempoMatch
+import re.muwmix.yuma.constants.TransitionMode
+import re.muwmix.yuma.constants.TransitionModeKey
+import re.muwmix.yuma.playback.crossmix.CrossmixStyle
+import re.muwmix.yuma.playback.crossmix.StyleUse
+import re.muwmix.yuma.ui.component.MarqueeText
+import re.muwmix.yuma.ui.component.YumaElasticSlider
+import re.muwmix.yuma.ui.component.YumaGooSwitch
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.screens.audiolab.ListenToAudioTap
+import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.utils.rememberEnumPreference
+import re.muwmix.yuma.utils.rememberPreference
 import kotlin.math.roundToInt
 
 private const val MinDurationSeconds = 1f

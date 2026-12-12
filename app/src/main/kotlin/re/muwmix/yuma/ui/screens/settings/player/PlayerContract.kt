@@ -4,37 +4,37 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.player
+package re.muwmix.yuma.ui.screens.settings.player
 
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.constants.AudioNormalizationKey
-import moe.rukamori.archivetune.constants.AudioQuality
-import moe.rukamori.archivetune.constants.AudioQualityKey
-import moe.rukamori.archivetune.constants.AutoSkipNextOnErrorKey
-import moe.rukamori.archivetune.constants.AutoStartOnBluetoothKey
-import moe.rukamori.archivetune.constants.AutomixEnabledKey
-import moe.rukamori.archivetune.constants.AutomixTransitionDuration
-import moe.rukamori.archivetune.constants.AutomixTransitionDurationKey
-import moe.rukamori.archivetune.constants.CrossfadeDurationKey
-import moe.rukamori.archivetune.constants.CrossfadeEnabledKey
-import moe.rukamori.archivetune.constants.CrossfadeGaplessKey
-import moe.rukamori.archivetune.constants.DownloadLocationUriKey
-import moe.rukamori.archivetune.constants.EnableLosslessKey
-import moe.rukamori.archivetune.constants.FlacDownloadQualityKey
-import moe.rukamori.archivetune.constants.FlacQuality
-import moe.rukamori.archivetune.constants.FlacStreamingQualityKey
-import moe.rukamori.archivetune.constants.LowDataModeKey
-import moe.rukamori.archivetune.constants.MemoryCacheToggleKey
-import moe.rukamori.archivetune.constants.PauseOnDeviceMuteKey
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.constants.PlaybackSourceKey
-import moe.rukamori.archivetune.constants.QobuzAppIdKey
-import moe.rukamori.archivetune.constants.QobuzAppSecretKey
-import moe.rukamori.archivetune.constants.QobuzUserAuthTokenKey
-import moe.rukamori.archivetune.constants.SkipSilenceKey
-import moe.rukamori.archivetune.constants.StopMusicOnTaskClearKey
-import moe.rukamori.archivetune.constants.TransitionMode
-import moe.rukamori.archivetune.constants.WakelockKey
+import re.muwmix.yuma.constants.AudioNormalizationKey
+import re.muwmix.yuma.constants.AudioQuality
+import re.muwmix.yuma.constants.AudioQualityKey
+import re.muwmix.yuma.constants.AutoSkipNextOnErrorKey
+import re.muwmix.yuma.constants.AutoStartOnBluetoothKey
+import re.muwmix.yuma.constants.AutomixEnabledKey
+import re.muwmix.yuma.constants.AutomixTransitionDuration
+import re.muwmix.yuma.constants.AutomixTransitionDurationKey
+import re.muwmix.yuma.constants.CrossfadeDurationKey
+import re.muwmix.yuma.constants.CrossfadeEnabledKey
+import re.muwmix.yuma.constants.CrossfadeGaplessKey
+import re.muwmix.yuma.constants.DownloadLocationUriKey
+import re.muwmix.yuma.constants.EnableLosslessKey
+import re.muwmix.yuma.constants.FlacDownloadQualityKey
+import re.muwmix.yuma.constants.FlacQuality
+import re.muwmix.yuma.constants.FlacStreamingQualityKey
+import re.muwmix.yuma.constants.LowDataModeKey
+import re.muwmix.yuma.constants.MemoryCacheToggleKey
+import re.muwmix.yuma.constants.PauseOnDeviceMuteKey
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.constants.PlaybackSourceKey
+import re.muwmix.yuma.constants.QobuzAppIdKey
+import re.muwmix.yuma.constants.QobuzAppSecretKey
+import re.muwmix.yuma.constants.QobuzUserAuthTokenKey
+import re.muwmix.yuma.constants.SkipSilenceKey
+import re.muwmix.yuma.constants.StopMusicOnTaskClearKey
+import re.muwmix.yuma.constants.TransitionMode
+import re.muwmix.yuma.constants.WakelockKey
 
 internal object PlayerContract {
     val PlaybackSource = PlaybackSourceKey

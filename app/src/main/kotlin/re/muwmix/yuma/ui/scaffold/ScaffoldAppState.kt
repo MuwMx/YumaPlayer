@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.scaffold
+package re.muwmix.yuma.ui.scaffold
 
 import android.content.Intent
 import androidx.activity.ComponentActivity
@@ -35,35 +35,35 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.app.init.SplashGate
-import moe.rukamori.archivetune.constants.BlurNavBarKey
-import moe.rukamori.archivetune.constants.BlurRadiusKey
-import moe.rukamori.archivetune.constants.DefaultOpenTabKey
-import moe.rukamori.archivetune.constants.EnableHapticFeedbackKey
-import moe.rukamori.archivetune.constants.FloatingToolbarHeight
-import moe.rukamori.archivetune.constants.UpdateChannel
-import moe.rukamori.archivetune.musicrecognition.ACTION_MUSIC_RECOGNITION
-import moe.rukamori.archivetune.network.NetworkBannerUiState
-import moe.rukamori.archivetune.ui.PlayerViewModel
-import moe.rukamori.archivetune.ui.component.BottomSheetState
-import moe.rukamori.archivetune.ui.haptics.YumaHaptics
-import moe.rukamori.archivetune.ui.haptics.YumaHapticsImpl
-import moe.rukamori.archivetune.ui.main.ACTION_LIBRARY
-import moe.rukamori.archivetune.ui.main.ACTION_SEARCH
-import moe.rukamori.archivetune.ui.screens.Screens
-import moe.rukamori.archivetune.ui.navigation.findTabForRoute
-import moe.rukamori.archivetune.ui.screens.settings.NavigationTab
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.system.rememberPlayerAwareWindowInsets
-import moe.rukamori.archivetune.ui.system.rememberPlayerBottomSheetState
-import moe.rukamori.archivetune.utils.isTvDevice
-import moe.rukamori.archivetune.ui.state.UpdateState
-import moe.rukamori.archivetune.ui.theme.YdsInsets
-import moe.rukamori.archivetune.utils.rememberEnumPreference
-import moe.rukamori.archivetune.utils.rememberPreference
-import moe.rukamori.archivetune.home.HomeViewModel
-import moe.rukamori.archivetune.network.NetworkBannerViewModel
-import moe.rukamori.archivetune.ui.screens.settings.update.UpdateViewModel
+import re.muwmix.yuma.app.init.SplashGate
+import re.muwmix.yuma.constants.BlurNavBarKey
+import re.muwmix.yuma.constants.BlurRadiusKey
+import re.muwmix.yuma.constants.DefaultOpenTabKey
+import re.muwmix.yuma.constants.EnableHapticFeedbackKey
+import re.muwmix.yuma.constants.FloatingToolbarHeight
+import re.muwmix.yuma.constants.UpdateChannel
+import re.muwmix.yuma.musicrecognition.ACTION_MUSIC_RECOGNITION
+import re.muwmix.yuma.network.NetworkBannerUiState
+import re.muwmix.yuma.ui.PlayerViewModel
+import re.muwmix.yuma.ui.component.BottomSheetState
+import re.muwmix.yuma.ui.haptics.YumaHaptics
+import re.muwmix.yuma.ui.haptics.YumaHapticsImpl
+import re.muwmix.yuma.ui.main.ACTION_LIBRARY
+import re.muwmix.yuma.ui.main.ACTION_SEARCH
+import re.muwmix.yuma.ui.screens.Screens
+import re.muwmix.yuma.ui.navigation.findTabForRoute
+import re.muwmix.yuma.ui.screens.settings.NavigationTab
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.system.rememberPlayerAwareWindowInsets
+import re.muwmix.yuma.ui.system.rememberPlayerBottomSheetState
+import re.muwmix.yuma.utils.isTvDevice
+import re.muwmix.yuma.ui.state.UpdateState
+import re.muwmix.yuma.ui.theme.YdsInsets
+import re.muwmix.yuma.utils.rememberEnumPreference
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.home.HomeViewModel
+import re.muwmix.yuma.network.NetworkBannerViewModel
+import re.muwmix.yuma.ui.screens.settings.update.UpdateViewModel
 
 @Stable
 class ScaffoldAppState(

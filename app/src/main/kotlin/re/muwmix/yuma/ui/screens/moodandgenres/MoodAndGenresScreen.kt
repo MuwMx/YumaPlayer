@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.moodandgenres
+package re.muwmix.yuma.ui.screens.moodandgenres
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,13 +23,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.component.NavigationTitle
-import moe.rukamori.archivetune.ui.navigation.buildYouTubeBrowseRoute
-import moe.rukamori.archivetune.ui.screens.moodandgenres.MOOD_GENRES_HEADER_KEY
-import moe.rukamori.archivetune.ui.screens.moodandgenres.moodAndGenresSection
-import moe.rukamori.archivetune.ui.screens.moodandgenres.MoodAndGenresViewModel
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.NavigationTitle
+import re.muwmix.yuma.ui.navigation.buildYouTubeBrowseRoute
+import re.muwmix.yuma.ui.screens.moodandgenres.MOOD_GENRES_HEADER_KEY
+import re.muwmix.yuma.ui.screens.moodandgenres.moodAndGenresSection
+import re.muwmix.yuma.ui.screens.moodandgenres.MoodAndGenresViewModel
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

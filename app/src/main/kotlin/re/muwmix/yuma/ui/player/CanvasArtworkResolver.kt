@@ -4,13 +4,13 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player
+package re.muwmix.yuma.ui.player
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.canvas.ArchiveTuneCanvas
-import moe.rukamori.archivetune.canvas.CanvasSource
-import moe.rukamori.archivetune.canvas.models.CanvasArtwork
+import re.muwmix.yuma.canvas.ArchiveTuneCanvas
+import re.muwmix.yuma.canvas.CanvasSource
+import re.muwmix.yuma.canvas.models.CanvasArtwork
 import timber.log.Timber
 
 internal suspend fun resolveCanvasArtworkForPlayback(

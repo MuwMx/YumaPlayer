@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.lyrics_0.menu
+package re.muwmix.yuma.ui.player.lyrics_0.menu
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -37,20 +37,20 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.PreferredLyricsProvider
-import moe.rukamori.archivetune.constants.PreferredLyricsProviderKey
-import moe.rukamori.archivetune.lyrics.CandidateState
-import moe.rukamori.archivetune.lyrics.LyricsCandidatesManager
-import moe.rukamori.archivetune.lyrics.LyricsSyncKind
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.player.player_0.sett.SettingsMenuRow
-import moe.rukamori.archivetune.ui.screens.settings.displayName
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.PreferredLyricsProvider
+import re.muwmix.yuma.constants.PreferredLyricsProviderKey
+import re.muwmix.yuma.lyrics.CandidateState
+import re.muwmix.yuma.lyrics.LyricsCandidatesManager
+import re.muwmix.yuma.lyrics.LyricsSyncKind
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.player.player_0.sett.SettingsMenuRow
+import re.muwmix.yuma.ui.screens.settings.displayName
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.LocalArchiveTuneFontFamily
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 internal fun LyricsMenuProviders(

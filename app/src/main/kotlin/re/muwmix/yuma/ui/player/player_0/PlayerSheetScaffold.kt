@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -29,12 +29,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.ui.player.host.MiniPlayerDropState
-import moe.rukamori.archivetune.ui.player.player_0.scoped.SheetVerticalDragGestureHandler
-import moe.rukamori.archivetune.ui.player.player_0.scoped.SheetVisualState
-import moe.rukamori.archivetune.ui.player.player_0.scoped.playerSheetVerticalDragGesture
-import moe.rukamori.archivetune.ui.state.PlayerSheetState
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.ui.player.host.MiniPlayerDropState
+import re.muwmix.yuma.ui.player.player_0.scoped.SheetVerticalDragGestureHandler
+import re.muwmix.yuma.ui.player.player_0.scoped.SheetVisualState
+import re.muwmix.yuma.ui.player.player_0.scoped.playerSheetVerticalDragGesture
+import re.muwmix.yuma.ui.state.PlayerSheetState
 import kotlin.math.roundToInt
 
 private const val PillPressedScale = 0.965f

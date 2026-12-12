@@ -11,12 +11,12 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback.crossfade
+package re.muwmix.yuma.playback.crossfade
 
-import moe.rukamori.archivetune.playback.engine.createMediaSourceFactory
-import moe.rukamori.archivetune.playback.engine.shouldBypassPlayerCache
+import re.muwmix.yuma.playback.engine.createMediaSourceFactory
+import re.muwmix.yuma.playback.engine.shouldBypassPlayerCache
 
-import moe.rukamori.archivetune.playback.PlaybackConstants
+import re.muwmix.yuma.playback.PlaybackConstants
 
 import androidx.media3.common.C
 import androidx.media3.common.Player
@@ -25,18 +25,18 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import moe.rukamori.archivetune.audiodsp.CrossfadeTarget
-import moe.rukamori.archivetune.audiodsp.DjFilterAudioProcessor
-import moe.rukamori.archivetune.extensions.setOffloadEnabled
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.audio.applyEffectiveVolumeImmediately
-import moe.rukamori.archivetune.playback.bumpCrossfadePlanGeneration
-import moe.rukamori.archivetune.playback.engine.ExoDeckController
-import moe.rukamori.archivetune.playback.engine.SafeTrackSelectionFactory
-import moe.rukamori.archivetune.playback.engine.prepareNext
-import moe.rukamori.archivetune.playback.audio.isPlayerInitialized
-import moe.rukamori.archivetune.playback.audio.playbackAudioAttributes
-import moe.rukamori.archivetune.playback.smart.TrackAnalyzer
+import re.muwmix.yuma.audiodsp.CrossfadeTarget
+import re.muwmix.yuma.audiodsp.DjFilterAudioProcessor
+import re.muwmix.yuma.extensions.setOffloadEnabled
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.audio.applyEffectiveVolumeImmediately
+import re.muwmix.yuma.playback.bumpCrossfadePlanGeneration
+import re.muwmix.yuma.playback.engine.ExoDeckController
+import re.muwmix.yuma.playback.engine.SafeTrackSelectionFactory
+import re.muwmix.yuma.playback.engine.prepareNext
+import re.muwmix.yuma.playback.audio.isPlayerInitialized
+import re.muwmix.yuma.playback.audio.playbackAudioAttributes
+import re.muwmix.yuma.playback.smart.TrackAnalyzer
 
 internal fun MusicService.prepareSecondaryCrossfadePlayer(
     target: CrossfadeTarget,

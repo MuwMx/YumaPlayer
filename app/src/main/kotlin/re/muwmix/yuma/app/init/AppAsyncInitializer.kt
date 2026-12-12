@@ -3,7 +3,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.app.init
+package re.muwmix.yuma.app.init
 
 import android.content.Intent
 import androidx.datastore.preferences.core.edit
@@ -14,22 +14,22 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.App
-import moe.rukamori.archivetune.DebugActivity
-import moe.rukamori.archivetune.constants.*
-import moe.rukamori.archivetune.extensions.toEnum
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.lyrics.SharedLyricsEngine
-import moe.rukamori.archivetune.scrobbling.LastFmServiceConfig
-import moe.rukamori.archivetune.ui.theme.ThemeSeedPalette
-import moe.rukamori.archivetune.ui.theme.ThemeSeedPaletteCodec
-import moe.rukamori.archivetune.utils.ProxyUtils
-import moe.rukamori.archivetune.utils.YTPlayerUtils
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.utils.potoken.BotGuardTokenGenerator
-import moe.rukamori.archivetune.utils.reportException
-import moe.rukamori.archivetune.utils.toPlaybackAuthState
+import re.muwmix.yuma.App
+import re.muwmix.yuma.DebugActivity
+import re.muwmix.yuma.constants.*
+import re.muwmix.yuma.extensions.toEnum
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.lyrics.SharedLyricsEngine
+import re.muwmix.yuma.scrobbling.LastFmServiceConfig
+import re.muwmix.yuma.ui.theme.ThemeSeedPalette
+import re.muwmix.yuma.ui.theme.ThemeSeedPaletteCodec
+import re.muwmix.yuma.utils.ProxyUtils
+import re.muwmix.yuma.utils.YTPlayerUtils
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.potoken.BotGuardTokenGenerator
+import re.muwmix.yuma.utils.reportException
+import re.muwmix.yuma.utils.toPlaybackAuthState
 import okhttp3.Dns
 import timber.log.Timber
 import java.io.PrintWriter

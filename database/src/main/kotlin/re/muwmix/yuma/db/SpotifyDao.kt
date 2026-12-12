@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.db
+package re.muwmix.yuma.db
 
 import androidx.room.Dao
 import androidx.room.Insert
@@ -12,8 +12,8 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.db.entities.SpotifyMatchEntity
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.SpotifyMatchEntity
 
 @Dao
 interface SpotifyDao {

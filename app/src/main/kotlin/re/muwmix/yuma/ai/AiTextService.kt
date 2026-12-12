@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ai
+package re.muwmix.yuma.ai
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -15,8 +15,8 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
-import moe.rukamori.archivetune.BuildConfig
-import moe.rukamori.archivetune.constants.AiProvider
+import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.constants.AiProvider
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit

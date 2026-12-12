@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.playlist
+package re.muwmix.yuma.ui.screens.playlist
 
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
@@ -17,8 +17,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
-import moe.rukamori.archivetune.constants.MyTopFilter
-import moe.rukamori.archivetune.db.MusicDatabase
+import re.muwmix.yuma.constants.MyTopFilter
+import re.muwmix.yuma.db.MusicDatabase
 import javax.inject.Inject
 
 @HiltViewModel

@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.lyrics
+package re.muwmix.yuma.lyrics
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -7,12 +7,12 @@ import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
-import moe.rukamori.archivetune.constants.LyricsRomanizeChineseKey
-import moe.rukamori.archivetune.constants.LyricsRomanizeHindiKey
-import moe.rukamori.archivetune.constants.LyricsRomanizeJapaneseKey
-import moe.rukamori.archivetune.constants.LyricsRomanizeKoreanKey
-import moe.rukamori.archivetune.constants.LyricsRomanizeOtherLanguagesKey
-import moe.rukamori.archivetune.lyrics.language.LyricsRomanizationPreferences
+import re.muwmix.yuma.constants.LyricsRomanizeChineseKey
+import re.muwmix.yuma.constants.LyricsRomanizeHindiKey
+import re.muwmix.yuma.constants.LyricsRomanizeJapaneseKey
+import re.muwmix.yuma.constants.LyricsRomanizeKoreanKey
+import re.muwmix.yuma.constants.LyricsRomanizeOtherLanguagesKey
+import re.muwmix.yuma.lyrics.language.LyricsRomanizationPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

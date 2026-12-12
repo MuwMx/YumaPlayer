@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.playback
+package re.muwmix.yuma.innertube.playback
 
-import moe.rukamori.archivetune.innertube.models.response.PlayerResponse
-import moe.rukamori.archivetune.innertube.models.response.PlayerResponse.StreamingData
-import moe.rukamori.archivetune.innertube.models.response.PlayerResponse.StreamingData.Format
+import re.muwmix.yuma.innertube.models.response.PlayerResponse
+import re.muwmix.yuma.innertube.models.response.PlayerResponse.StreamingData
+import re.muwmix.yuma.innertube.models.response.PlayerResponse.StreamingData.Format
 
 object PlayerFormatResolver {
     fun getAdaptiveAudioFormats(streamingData: StreamingData?): List<Format> =

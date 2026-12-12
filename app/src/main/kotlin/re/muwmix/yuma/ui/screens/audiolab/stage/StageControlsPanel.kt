@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.audiolab.stage
+package re.muwmix.yuma.ui.screens.audiolab.stage
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -28,17 +28,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.audiodsp.StageListener
-import moe.rukamori.archivetune.audiodsp.StageObject
-import moe.rukamori.archivetune.audiodsp.StageSettings
-import moe.rukamori.archivetune.audiodsp.StageSource
-import moe.rukamori.archivetune.ui.component.PreferenceEntry
-import moe.rukamori.archivetune.ui.component.PreferenceGroup
-import moe.rukamori.archivetune.ui.component.SwitchPreference
-import moe.rukamori.archivetune.ui.settings.SettingsAnimations
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.yumaClickable
+import re.muwmix.yuma.R
+import re.muwmix.yuma.audiodsp.StageListener
+import re.muwmix.yuma.audiodsp.StageObject
+import re.muwmix.yuma.audiodsp.StageSettings
+import re.muwmix.yuma.audiodsp.StageSource
+import re.muwmix.yuma.ui.component.PreferenceEntry
+import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.settings.SettingsAnimations
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.yumaClickable
 import java.util.Locale
 
 @Composable

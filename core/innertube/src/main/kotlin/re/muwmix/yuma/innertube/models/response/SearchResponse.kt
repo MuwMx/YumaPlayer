@@ -4,13 +4,13 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.models.response
+package re.muwmix.yuma.innertube.models.response
 
 import kotlinx.serialization.Serializable
-import moe.rukamori.archivetune.innertube.models.Continuation
-import moe.rukamori.archivetune.innertube.models.ContinuationItemRenderer
-import moe.rukamori.archivetune.innertube.models.MusicResponsiveListItemRenderer
-import moe.rukamori.archivetune.innertube.models.Tabs
+import re.muwmix.yuma.innertube.models.Continuation
+import re.muwmix.yuma.innertube.models.ContinuationItemRenderer
+import re.muwmix.yuma.innertube.models.MusicResponsiveListItemRenderer
+import re.muwmix.yuma.innertube.models.Tabs
 
 @Serializable
 data class SearchResponse(

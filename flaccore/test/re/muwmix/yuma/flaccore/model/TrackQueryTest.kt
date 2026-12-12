@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.flaccore.model
+package re.muwmix.yuma.flaccore.model
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

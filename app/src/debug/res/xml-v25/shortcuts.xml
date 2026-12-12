@@ -6,8 +6,8 @@
         android:shortcutId="search"
         android:shortcutShortLabel="@string/search">
         <intent
-            android:action="re.muwmix.yumaplayer.action.SEARCH"
-            android:targetClass="moe.rukamori.archivetune.MainActivity"
+            android:action="re.muwmix.yuma.action.SEARCH"
+            android:targetClass="re.muwmix.yuma.MainActivity"
             android:targetPackage="re.muwmix.yumaplayer.debug" />
     </shortcut>
     <shortcut
@@ -16,8 +16,8 @@
         android:shortcutId="library"
         android:shortcutShortLabel="@string/filter_library">
         <intent
-            android:action="re.muwmix.yumaplayer.action.LIBRARY"
-            android:targetClass="moe.rukamori.archivetune.MainActivity"
+            android:action="re.muwmix.yuma.action.LIBRARY"
+            android:targetClass="re.muwmix.yuma.MainActivity"
             android:targetPackage="re.muwmix.yumaplayer.debug" />
     </shortcut>
 </shortcuts>

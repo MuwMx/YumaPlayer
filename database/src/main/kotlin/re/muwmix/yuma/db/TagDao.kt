@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.db
+package re.muwmix.yuma.db
 
 import androidx.room.Dao
 import androidx.room.Delete
@@ -15,8 +15,8 @@ import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import moe.rukamori.archivetune.db.entities.PlaylistTagMap
-import moe.rukamori.archivetune.db.entities.TagEntity
+import re.muwmix.yuma.db.entities.PlaylistTagMap
+import re.muwmix.yuma.db.entities.TagEntity
 
 @Dao
 interface TagDao {

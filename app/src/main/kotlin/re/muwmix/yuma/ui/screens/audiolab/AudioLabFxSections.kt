@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.audiolab
+package re.muwmix.yuma.ui.screens.audiolab
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.material3.Icon
@@ -13,16 +13,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.audiodsp.EightDParams
-import moe.rukamori.archivetune.audiodsp.LoudnessParams
-import moe.rukamori.archivetune.audiodsp.ReverbParams
-import moe.rukamori.archivetune.audiodsp.SpatialMode
-import moe.rukamori.archivetune.audiodsp.SpatialParams
-import moe.rukamori.archivetune.ui.component.EnumListPreference
-import moe.rukamori.archivetune.ui.component.PreferenceGroup
-import moe.rukamori.archivetune.ui.component.SwitchPreference
-import moe.rukamori.archivetune.ui.settings.SettingsAnimations
+import re.muwmix.yuma.R
+import re.muwmix.yuma.audiodsp.EightDParams
+import re.muwmix.yuma.audiodsp.LoudnessParams
+import re.muwmix.yuma.audiodsp.ReverbParams
+import re.muwmix.yuma.audiodsp.SpatialMode
+import re.muwmix.yuma.audiodsp.SpatialParams
+import re.muwmix.yuma.ui.component.EnumListPreference
+import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.settings.SettingsAnimations
 import java.util.Locale
 import kotlin.math.roundToInt
 

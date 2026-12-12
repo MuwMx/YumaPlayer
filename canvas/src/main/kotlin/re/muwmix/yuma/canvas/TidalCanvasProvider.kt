@@ -6,7 +6,7 @@
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
  */
 
-package moe.rukamori.archivetune.canvas
+package re.muwmix.yuma.canvas
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -20,8 +20,8 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.canvas.models.CanvasArtwork
-import moe.rukamori.archivetune.canvas.models.matchesSongIdentity
+import re.muwmix.yuma.canvas.models.CanvasArtwork
+import re.muwmix.yuma.canvas.models.matchesSongIdentity
 import java.util.Locale
 
 object TidalCanvasProvider {

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.artist
+package re.muwmix.yuma.ui.screens.artist
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -60,21 +60,21 @@ import coil3.size.Size
 import coil3.toBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.entities.Album
-import moe.rukamori.archivetune.db.entities.Artist
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.innertube.pages.ArtistPage
-import moe.rukamori.archivetune.ui.component.MenuState
-import moe.rukamori.archivetune.ui.component.shimmer.ButtonPlaceholder
-import moe.rukamori.archivetune.ui.component.shimmer.ListItemPlaceHolder
-import moe.rukamori.archivetune.ui.component.shimmer.ShimmerHost
-import moe.rukamori.archivetune.ui.component.shimmer.TextPlaceholder
-import moe.rukamori.archivetune.ui.theme.PlayerColorExtractor
-import moe.rukamori.archivetune.ui.screens.artist.ArtistAction
-import moe.rukamori.archivetune.ui.screens.artist.ArtistBlockState
-import moe.rukamori.archivetune.ui.screens.artist.ArtistEvent
-import moe.rukamori.archivetune.ui.screens.artist.ArtistViewModel
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.entities.Album
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.innertube.pages.ArtistPage
+import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.shimmer.ButtonPlaceholder
+import re.muwmix.yuma.ui.component.shimmer.ListItemPlaceHolder
+import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
+import re.muwmix.yuma.ui.component.shimmer.TextPlaceholder
+import re.muwmix.yuma.ui.theme.PlayerColorExtractor
+import re.muwmix.yuma.ui.screens.artist.ArtistAction
+import re.muwmix.yuma.ui.screens.artist.ArtistBlockState
+import re.muwmix.yuma.ui.screens.artist.ArtistEvent
+import re.muwmix.yuma.ui.screens.artist.ArtistViewModel
 
 @Composable
 fun rememberArtistUiState(

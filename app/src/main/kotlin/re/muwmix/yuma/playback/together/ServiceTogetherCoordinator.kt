@@ -4,28 +4,28 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.together
+package re.muwmix.yuma.playback.together
 
 import android.os.SystemClock
 import androidx.media3.common.Player
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.extensions.mediaItems
-import moe.rukamori.archivetune.extensions.metadata
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.playback.host.ServiceConfigCollector
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.playback.queues.Queue
-import moe.rukamori.archivetune.together.AddTrackMode
-import moe.rukamori.archivetune.together.ControlAction
-import moe.rukamori.archivetune.together.TogetherPlaybackSync
-import moe.rukamori.archivetune.together.TogetherRole
-import moe.rukamori.archivetune.together.TogetherRoomSettings
-import moe.rukamori.archivetune.together.TogetherRoomState
-import moe.rukamori.archivetune.together.TogetherSessionState
-import moe.rukamori.archivetune.together.TogetherTrack
-import moe.rukamori.archivetune.utils.md5
+import re.muwmix.yuma.R
+import re.muwmix.yuma.extensions.mediaItems
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.playback.host.ServiceConfigCollector
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.together.AddTrackMode
+import re.muwmix.yuma.together.ControlAction
+import re.muwmix.yuma.together.TogetherPlaybackSync
+import re.muwmix.yuma.together.TogetherRole
+import re.muwmix.yuma.together.TogetherRoomSettings
+import re.muwmix.yuma.together.TogetherRoomState
+import re.muwmix.yuma.together.TogetherSessionState
+import re.muwmix.yuma.together.TogetherTrack
+import re.muwmix.yuma.utils.md5
 
 internal class ServiceTogetherCoordinator(
     private val configCollector: ServiceConfigCollector,

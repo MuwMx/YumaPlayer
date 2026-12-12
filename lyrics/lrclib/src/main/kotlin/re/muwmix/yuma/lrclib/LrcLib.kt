@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.lrclib
+package re.muwmix.yuma.lrclib
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -18,8 +18,8 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.lrclib.models.Track
-import moe.rukamori.archivetune.lrclib.models.bestMatchingFor
+import re.muwmix.yuma.lrclib.models.Track
+import re.muwmix.yuma.lrclib.models.bestMatchingFor
 import kotlin.math.abs
 
 object LrcLib {
@@ -164,7 +164,7 @@ object LrcLib {
     private fun levenshteinDistance(
         str1: String,
         str2: String,
-    ): Int = moe.rukamori.archivetune.core.common.math.levenshteinDistance(str1, str2)
+    ): Int = re.muwmix.yuma.core.common.math.levenshteinDistance(str1, str2)
 
     suspend fun lyrics(
         artist: String,

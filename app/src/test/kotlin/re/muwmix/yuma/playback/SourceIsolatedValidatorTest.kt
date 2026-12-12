@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback
+package re.muwmix.yuma.playback
 
-import moe.rukamori.archivetune.playback.engine.*
-import moe.rukamori.archivetune.playback.service.resolvePlaybackDataSpec
+import re.muwmix.yuma.playback.engine.*
+import re.muwmix.yuma.playback.service.resolvePlaybackDataSpec
 
 import androidx.core.net.toUri
 import androidx.media3.datasource.DataSpec
@@ -17,9 +17,9 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.db.entities.FormatEntity
-import moe.rukamori.archivetune.playback.resolvers.matchesSource
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.db.entities.FormatEntity
+import re.muwmix.yuma.playback.resolvers.matchesSource
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

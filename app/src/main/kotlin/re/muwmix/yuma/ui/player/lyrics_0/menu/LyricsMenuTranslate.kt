@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.lyrics_0.menu
+package re.muwmix.yuma.ui.player.lyrics_0.menu
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,20 +42,20 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.component.YumaDropdownMenu
-import moe.rukamori.archivetune.ui.component.YumaDropdownMenuItem
-import moe.rukamori.archivetune.constants.AiApiKeyKey
-import moe.rukamori.archivetune.constants.AiApiValidationStatus
-import moe.rukamori.archivetune.constants.AiApiValidationStatusKey
-import moe.rukamori.archivetune.constants.AiCustomEndpointKey
-import moe.rukamori.archivetune.constants.AiProvider
-import moe.rukamori.archivetune.constants.AiProviderKey
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
-import moe.rukamori.archivetune.utils.rememberEnumPreference
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.YumaDropdownMenu
+import re.muwmix.yuma.ui.component.YumaDropdownMenuItem
+import re.muwmix.yuma.constants.AiApiKeyKey
+import re.muwmix.yuma.constants.AiApiValidationStatus
+import re.muwmix.yuma.constants.AiApiValidationStatusKey
+import re.muwmix.yuma.constants.AiCustomEndpointKey
+import re.muwmix.yuma.constants.AiProvider
+import re.muwmix.yuma.constants.AiProviderKey
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.LocalArchiveTuneFontFamily
+import re.muwmix.yuma.utils.rememberEnumPreference
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 internal fun LyricsMenuTranslate(
@@ -65,7 +65,7 @@ internal fun LyricsMenuTranslate(
 ) {
     val font = LocalArchiveTuneFontFamily.current
     val context = LocalContext.current
-    val languages = remember(context) { moe.rukamori.archivetune.utils.TranslatorLanguages.load(context) }
+    val languages = remember(context) { re.muwmix.yuma.utils.TranslatorLanguages.load(context) }
 
     val (aiProvider) = rememberEnumPreference(AiProviderKey, AiProvider.NONE)
     val (aiApiKey) = rememberPreference(AiApiKeyKey, "")
@@ -75,8 +75,8 @@ internal fun LyricsMenuTranslate(
     val isAiProviderConfigured = aiProvider != AiProvider.NONE
     val isAiTranslationEnabled = isAiProviderConfigured &&
             aiApiKey.isNotBlank() &&
-            (aiProvider != moe.rukamori.archivetune.constants.AiProvider.CUSTOM || aiCustomEndpoint.isNotBlank()) &&
-            aiValidationStatus != moe.rukamori.archivetune.constants.AiApiValidationStatus.FAILED
+            (aiProvider != re.muwmix.yuma.constants.AiProvider.CUSTOM || aiCustomEndpoint.isNotBlank()) &&
+            aiValidationStatus != re.muwmix.yuma.constants.AiApiValidationStatus.FAILED
 
     var useAi by remember { mutableStateOf(isAiTranslationEnabled) }
     var langExpanded by remember { mutableStateOf(false) }

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.scrobbling
+package re.muwmix.yuma.scrobbling
 
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
@@ -13,23 +13,23 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import moe.rukamori.archivetune.BuildConfig
-import moe.rukamori.archivetune.constants.EnableLastFMScrobblingKey
-import moe.rukamori.archivetune.constants.LastFMApiKeyOverrideKey
-import moe.rukamori.archivetune.constants.LastFMCustomEndpointKey
-import moe.rukamori.archivetune.constants.LastFMProviderKey
-import moe.rukamori.archivetune.constants.LastFMSecretOverrideKey
-import moe.rukamori.archivetune.constants.LastFMSessionKey
-import moe.rukamori.archivetune.constants.LastFMUseNowPlaying
-import moe.rukamori.archivetune.constants.LastFMUsernameKey
-import moe.rukamori.archivetune.constants.LastFmProvider
-import moe.rukamori.archivetune.constants.ScrobbleDelayPercentKey
-import moe.rukamori.archivetune.constants.ScrobbleDelaySecondsKey
-import moe.rukamori.archivetune.constants.ScrobbleMinSongDurationKey
-import moe.rukamori.archivetune.extensions.toEnum
-import moe.rukamori.archivetune.lastfm.LastFM
-import moe.rukamori.archivetune.lastfm.models.Authentication
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.constants.EnableLastFMScrobblingKey
+import re.muwmix.yuma.constants.LastFMApiKeyOverrideKey
+import re.muwmix.yuma.constants.LastFMCustomEndpointKey
+import re.muwmix.yuma.constants.LastFMProviderKey
+import re.muwmix.yuma.constants.LastFMSecretOverrideKey
+import re.muwmix.yuma.constants.LastFMSessionKey
+import re.muwmix.yuma.constants.LastFMUseNowPlaying
+import re.muwmix.yuma.constants.LastFMUsernameKey
+import re.muwmix.yuma.constants.LastFmProvider
+import re.muwmix.yuma.constants.ScrobbleDelayPercentKey
+import re.muwmix.yuma.constants.ScrobbleDelaySecondsKey
+import re.muwmix.yuma.constants.ScrobbleMinSongDurationKey
+import re.muwmix.yuma.extensions.toEnum
+import re.muwmix.yuma.lastfm.LastFM
+import re.muwmix.yuma.lastfm.models.Authentication
+import re.muwmix.yuma.utils.dataStore
 import javax.inject.Inject
 import javax.inject.Singleton
 

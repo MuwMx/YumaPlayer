@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.download
+package re.muwmix.yuma.download
 
 import android.content.Context
 import android.net.Uri
@@ -10,8 +10,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.documentfile.provider.DocumentFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.DownloadLocationUriKey
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.constants.DownloadLocationUriKey
+import re.muwmix.yuma.utils.dataStore
 
 private val FORBIDDEN_FILE_NAME_CHARS = Regex("[\\\\/:*?\"<>|]")
 private val WHITESPACE_RUNS = Regex("\\s+")

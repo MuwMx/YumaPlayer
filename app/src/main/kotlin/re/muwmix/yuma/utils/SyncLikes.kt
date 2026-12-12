@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import androidx.room.withTransaction
 import kotlinx.coroutines.async
@@ -15,11 +15,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import moe.rukamori.archivetune.constants.LikeSource
-import moe.rukamori.archivetune.constants.SpotifySyncLikesKey
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.spotify.SpotifySync
+import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.constants.SpotifySyncLikesKey
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.spotify.SpotifySync
 import timber.log.Timber
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger

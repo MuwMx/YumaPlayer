@@ -4,18 +4,18 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.extensions
+package re.muwmix.yuma.extensions
 
-import moe.rukamori.archivetune.innertube.models.WatchEndpoint
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.models.PersistQueue
-import moe.rukamori.archivetune.models.QueueData
-import moe.rukamori.archivetune.models.QueueType
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.playback.queues.LocalAlbumRadio
-import moe.rukamori.archivetune.playback.queues.Queue
-import moe.rukamori.archivetune.playback.queues.YouTubeAlbumRadio
-import moe.rukamori.archivetune.playback.queues.YouTubeQueue
+import re.muwmix.yuma.innertube.models.WatchEndpoint
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.models.PersistQueue
+import re.muwmix.yuma.models.QueueData
+import re.muwmix.yuma.models.QueueType
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.playback.queues.LocalAlbumRadio
+import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.playback.queues.YouTubeAlbumRadio
+import re.muwmix.yuma.playback.queues.YouTubeQueue
 
 fun Queue.toPersistQueue(
     title: String?,

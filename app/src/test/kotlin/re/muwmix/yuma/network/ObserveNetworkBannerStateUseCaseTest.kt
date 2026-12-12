@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.network
+package re.muwmix.yuma.network
 
 import app.cash.turbine.test
 import kotlinx.coroutines.ExperimentalCoroutinesApi

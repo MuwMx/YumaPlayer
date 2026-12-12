@@ -2,11 +2,11 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.spotify.transfer
+package re.muwmix.yuma.spotify.transfer
 
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.spotify.models.SpotifyTrack
 
 enum class TransferPhase {
     SelectSource,

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.models
+package re.muwmix.yuma.models
 
 import androidx.compose.runtime.Immutable
 import kotlinx.serialization.KSerializer

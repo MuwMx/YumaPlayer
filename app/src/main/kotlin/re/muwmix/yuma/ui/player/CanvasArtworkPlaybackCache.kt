@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player
+package re.muwmix.yuma.ui.player
 
 import android.content.Context
 import kotlinx.coroutines.CancellationException
@@ -15,11 +15,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.canvas.models.CanvasArtwork
-import moe.rukamori.archivetune.constants.MaxCanvasCacheSizeKey
-import moe.rukamori.archivetune.storage.StorageFolderKind
-import moe.rukamori.archivetune.storage.StorageLocationRepository
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.canvas.models.CanvasArtwork
+import re.muwmix.yuma.constants.MaxCanvasCacheSizeKey
+import re.muwmix.yuma.storage.StorageFolderKind
+import re.muwmix.yuma.storage.StorageLocationRepository
+import re.muwmix.yuma.utils.dataStore
 import timber.log.Timber
 
 object CanvasArtworkPlaybackCache {
@@ -66,7 +66,7 @@ object CanvasArtworkPlaybackCache {
     suspend fun get(
         mediaId: String,
         preferCachedOnly: Boolean = false,
-        source: moe.rukamori.archivetune.canvas.CanvasSource = moe.rukamori.archivetune.canvas.CanvasSource.ALL,
+        source: re.muwmix.yuma.canvas.CanvasSource = re.muwmix.yuma.canvas.CanvasSource.ALL,
     ): CanvasArtwork? =
         withContext(Dispatchers.IO) {
             initJob?.join()

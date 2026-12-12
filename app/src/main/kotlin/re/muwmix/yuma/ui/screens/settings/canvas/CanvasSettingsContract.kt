@@ -5,10 +5,10 @@
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.canvas
+package re.muwmix.yuma.ui.screens.settings.canvas
 
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.canvas.CanvasSource
+import re.muwmix.yuma.canvas.CanvasSource
 
 enum class CanvasHealth {
     NOT_CHECKED,

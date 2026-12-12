@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.lyrics
+package re.muwmix.yuma.lyrics
 
 import android.content.Context
 import android.os.SystemClock
@@ -12,15 +12,15 @@ import android.util.Log
 import android.util.LruCache
 import androidx.datastore.preferences.core.Preferences
 import dagger.hilt.android.qualifiers.ApplicationContext
-import moe.rukamori.archivetune.lyrics.parsing.LrcParser
-import moe.rukamori.archivetune.lyrics.providers.BetterLyricsProvider
-import moe.rukamori.archivetune.lyrics.providers.KuGouLyricsProvider
-import moe.rukamori.archivetune.lyrics.providers.LrcLibLyricsProvider
-import moe.rukamori.archivetune.lyrics.providers.SimpMusicLyricsProvider
-import moe.rukamori.archivetune.lyrics.providers.UnisonLyricsProvider
-import moe.rukamori.archivetune.lyrics.providers.YouLyPlusLyricsProvider
-import moe.rukamori.archivetune.lyrics.providers.YouTubeLyricsProvider
-import moe.rukamori.archivetune.lyrics.providers.YouTubeSubtitleLyricsProvider
+import re.muwmix.yuma.lyrics.parsing.LrcParser
+import re.muwmix.yuma.lyrics.providers.BetterLyricsProvider
+import re.muwmix.yuma.lyrics.providers.KuGouLyricsProvider
+import re.muwmix.yuma.lyrics.providers.LrcLibLyricsProvider
+import re.muwmix.yuma.lyrics.providers.SimpMusicLyricsProvider
+import re.muwmix.yuma.lyrics.providers.UnisonLyricsProvider
+import re.muwmix.yuma.lyrics.providers.YouLyPlusLyricsProvider
+import re.muwmix.yuma.lyrics.providers.YouTubeLyricsProvider
+import re.muwmix.yuma.lyrics.providers.YouTubeSubtitleLyricsProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -48,23 +48,23 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.betterlyrics.BetterLyrics
-import moe.rukamori.archivetune.constants.EnableBetterLyricsKey
-import moe.rukamori.archivetune.constants.EnableKugouKey
-import moe.rukamori.archivetune.constants.EnableLrcLibKey
-import moe.rukamori.archivetune.constants.EnableSimpMusicLyricsKey
-import moe.rukamori.archivetune.constants.EnableUnisonLyricsKey
-import moe.rukamori.archivetune.constants.EnableYouLyPlusLyricsKey
-import moe.rukamori.archivetune.constants.LyricsProviderOrderKey
-import moe.rukamori.archivetune.constants.PreferredLyricsProvider
-import moe.rukamori.archivetune.constants.deserializeLyricsProviderOrder
-import moe.rukamori.archivetune.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.utils.GlobalLog
-import moe.rukamori.archivetune.utils.NetworkConnectivityObserver
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.betterlyrics.BetterLyrics
+import re.muwmix.yuma.constants.EnableBetterLyricsKey
+import re.muwmix.yuma.constants.EnableKugouKey
+import re.muwmix.yuma.constants.EnableLrcLibKey
+import re.muwmix.yuma.constants.EnableSimpMusicLyricsKey
+import re.muwmix.yuma.constants.EnableUnisonLyricsKey
+import re.muwmix.yuma.constants.EnableYouLyPlusLyricsKey
+import re.muwmix.yuma.constants.LyricsProviderOrderKey
+import re.muwmix.yuma.constants.PreferredLyricsProvider
+import re.muwmix.yuma.constants.deserializeLyricsProviderOrder
+import re.muwmix.yuma.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.utils.GlobalLog
+import re.muwmix.yuma.utils.NetworkConnectivityObserver
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.reportException
 import okhttp3.Credentials
 import okhttp3.OkHttpClient
 import java.net.Proxy

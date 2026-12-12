@@ -1,6 +1,6 @@
-package moe.rukamori.archivetune.ui.screens
+package re.muwmix.yuma.ui.screens
 
-import moe.rukamori.archivetune.ui.navigation.buildYouTubeBrowseRoute
+import re.muwmix.yuma.ui.navigation.buildYouTubeBrowseRoute
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

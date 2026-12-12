@@ -4,25 +4,25 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.viewmodels
+package re.muwmix.yuma.viewmodels
 
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.StateFlow
-import moe.rukamori.archivetune.audiodsp.AudioLabEqPreset
-import moe.rukamori.archivetune.audiodsp.AudioLabState
-import moe.rukamori.archivetune.audiodsp.EightDParams
-import moe.rukamori.archivetune.audiodsp.LoudnessParams
-import moe.rukamori.archivetune.audiodsp.ReverbParams
-import moe.rukamori.archivetune.audiodsp.SpatialParams
-import moe.rukamori.archivetune.audiodsp.StageListener
-import moe.rukamori.archivetune.audiodsp.StageObject
-import moe.rukamori.archivetune.audiodsp.StagePreset
-import moe.rukamori.archivetune.audiodsp.StageSettings
-import moe.rukamori.archivetune.audiodsp.StageSource
-import moe.rukamori.archivetune.audiodsp.StageSpeakers
-import moe.rukamori.archivetune.playback.audio.AudioFxService
-import moe.rukamori.archivetune.playback.audio.AudioLabStore
+import re.muwmix.yuma.audiodsp.AudioLabEqPreset
+import re.muwmix.yuma.audiodsp.AudioLabState
+import re.muwmix.yuma.audiodsp.EightDParams
+import re.muwmix.yuma.audiodsp.LoudnessParams
+import re.muwmix.yuma.audiodsp.ReverbParams
+import re.muwmix.yuma.audiodsp.SpatialParams
+import re.muwmix.yuma.audiodsp.StageListener
+import re.muwmix.yuma.audiodsp.StageObject
+import re.muwmix.yuma.audiodsp.StagePreset
+import re.muwmix.yuma.audiodsp.StageSettings
+import re.muwmix.yuma.audiodsp.StageSource
+import re.muwmix.yuma.audiodsp.StageSpeakers
+import re.muwmix.yuma.playback.audio.AudioFxService
+import re.muwmix.yuma.playback.audio.AudioLabStore
 import javax.inject.Inject
 
 @HiltViewModel

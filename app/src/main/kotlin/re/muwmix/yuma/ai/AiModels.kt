@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ai
+package re.muwmix.yuma.ai
 
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.constants.AiProvider
+import re.muwmix.yuma.constants.AiProvider
 
 @Immutable
 data class AiModelOption(

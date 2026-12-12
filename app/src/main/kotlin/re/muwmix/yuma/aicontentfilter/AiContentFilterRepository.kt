@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.aicontentfilter
+package re.muwmix.yuma.aicontentfilter
 
 import android.content.Context
 import android.util.AtomicFile
@@ -27,13 +27,13 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.AiContentFilterEnabledKey
-import moe.rukamori.archivetune.constants.AiContentFilterIncludeModerateKey
-import moe.rukamori.archivetune.constants.AiContentFilterLastUpdatedKey
-import moe.rukamori.archivetune.constants.SpotifyConnectedKey
-import moe.rukamori.archivetune.constants.UseSpotifyHomeKey
-import moe.rukamori.archivetune.constants.UseSpotifySearchKey
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.constants.AiContentFilterEnabledKey
+import re.muwmix.yuma.constants.AiContentFilterIncludeModerateKey
+import re.muwmix.yuma.constants.AiContentFilterLastUpdatedKey
+import re.muwmix.yuma.constants.SpotifyConnectedKey
+import re.muwmix.yuma.constants.UseSpotifyHomeKey
+import re.muwmix.yuma.constants.UseSpotifySearchKey
+import re.muwmix.yuma.utils.dataStore
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.OkHttpClient

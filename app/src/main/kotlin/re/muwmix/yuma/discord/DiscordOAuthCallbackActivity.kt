@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.discord
+package re.muwmix.yuma.discord
 
 import android.app.Activity
 import android.content.Intent

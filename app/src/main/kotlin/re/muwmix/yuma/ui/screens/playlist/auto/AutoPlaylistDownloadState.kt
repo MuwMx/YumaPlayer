@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.playlist.auto
+package re.muwmix.yuma.ui.screens.playlist.auto
 
 import android.content.Context
 import androidx.compose.foundation.layout.padding
@@ -30,14 +30,14 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.download.DownloadUtil
-import moe.rukamori.archivetune.ui.component.DefaultDialog
-import moe.rukamori.archivetune.ui.main.LocalDownloadUtil
-import moe.rukamori.archivetune.ui.utils.HeaderDownloadState
-import moe.rukamori.archivetune.ui.utils.headerDownloadState
-import moe.rukamori.archivetune.ui.utils.sendRemoveDownloads
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.download.DownloadUtil
+import re.muwmix.yuma.ui.component.DefaultDialog
+import re.muwmix.yuma.ui.main.LocalDownloadUtil
+import re.muwmix.yuma.ui.utils.HeaderDownloadState
+import re.muwmix.yuma.ui.utils.headerDownloadState
+import re.muwmix.yuma.ui.utils.sendRemoveDownloads
 
 @Stable
 class AutoPlaylistDownloadUiState(

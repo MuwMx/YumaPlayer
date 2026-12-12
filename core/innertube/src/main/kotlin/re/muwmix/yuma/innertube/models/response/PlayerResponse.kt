@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.models.response
+package re.muwmix.yuma.innertube.models.response
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import moe.rukamori.archivetune.innertube.models.ResponseContext
-import moe.rukamori.archivetune.innertube.models.Thumbnails
+import re.muwmix.yuma.innertube.models.ResponseContext
+import re.muwmix.yuma.innertube.models.Thumbnails
 
 /**
- * PlayerResponse with [moe.rukamori.archivetune.innertube.models.YouTubeClient.WEB_REMIX] client
+ * PlayerResponse with [re.muwmix.yuma.innertube.models.YouTubeClient.WEB_REMIX] client
  */
 @Serializable
 data class PlayerResponse(

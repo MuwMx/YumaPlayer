@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.playlist
+package re.muwmix.yuma.ui.screens.playlist
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -57,54 +57,54 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.component.glass.glassRoot
-import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.glassRoot
+import re.muwmix.yuma.ui.component.glass.rememberGlassState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.DisableBlurKey
-import moe.rukamori.archivetune.constants.PlaylistSongSortType
-import moe.rukamori.archivetune.extensions.togglePlayPause
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playlistcopy.PlaylistCopySource
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.spotify.SpotifyMapper
-import moe.rukamori.archivetune.spotify.SpotifyPlaceholders
-import moe.rukamori.archivetune.spotify.spotifyAwareQueue
-import moe.rukamori.archivetune.spotify.sync.SpotifyLibraryMutations
-import moe.rukamori.archivetune.spotify.toPlaceholderId
-import moe.rukamori.archivetune.spotify.toPlaceholderMetadata
-import moe.rukamori.archivetune.spotify.SpotifyPlaylistViewModel
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
-import moe.rukamori.archivetune.ui.component.DraggableScrollbar
-import moe.rukamori.archivetune.ui.component.ExpressivePullToRefreshBox
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.component.ImmersiveArtworkTokens
-import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.component.ProvideArtworkSurface
-import moe.rukamori.archivetune.ui.component.YumaEmptyState
-import moe.rukamori.archivetune.ui.component.YumaMood
-import moe.rukamori.archivetune.ui.component.artworkBackground
-import moe.rukamori.archivetune.ui.component.rememberArtworkBackground
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.menu.AddToPlaylistDialog
-import moe.rukamori.archivetune.ui.menu.SpotifyTrackMenu
-import moe.rukamori.archivetune.ui.scaffold.HeaderGlassBackdrop
-import moe.rukamori.archivetune.ui.scaffold.rememberHeaderScrollProgress
-import moe.rukamori.archivetune.ui.menu.PlaylistCopyDialog
-import moe.rukamori.archivetune.ui.screens.playlist.spotify.SpotifyPlaylistHeader
-import moe.rukamori.archivetune.ui.screens.playlist.spotify.spotifyPlaylistTrackRows
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.ui.utils.resize
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.DisableBlurKey
+import re.muwmix.yuma.constants.PlaylistSongSortType
+import re.muwmix.yuma.extensions.togglePlayPause
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playlistcopy.PlaylistCopySource
+import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.SpotifyMapper
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
+import re.muwmix.yuma.spotify.spotifyAwareQueue
+import re.muwmix.yuma.spotify.sync.SpotifyLibraryMutations
+import re.muwmix.yuma.spotify.toPlaceholderId
+import re.muwmix.yuma.spotify.toPlaceholderMetadata
+import re.muwmix.yuma.spotify.SpotifyPlaylistViewModel
+import re.muwmix.yuma.spotify.models.SpotifyTrack
+import re.muwmix.yuma.ui.component.DraggableScrollbar
+import re.muwmix.yuma.ui.component.ExpressivePullToRefreshBox
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.component.ImmersiveArtworkTokens
+import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.ProvideArtworkSurface
+import re.muwmix.yuma.ui.component.YumaEmptyState
+import re.muwmix.yuma.ui.component.YumaMood
+import re.muwmix.yuma.ui.component.artworkBackground
+import re.muwmix.yuma.ui.component.rememberArtworkBackground
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.menu.AddToPlaylistDialog
+import re.muwmix.yuma.ui.menu.SpotifyTrackMenu
+import re.muwmix.yuma.ui.scaffold.HeaderGlassBackdrop
+import re.muwmix.yuma.ui.scaffold.rememberHeaderScrollProgress
+import re.muwmix.yuma.ui.menu.PlaylistCopyDialog
+import re.muwmix.yuma.ui.screens.playlist.spotify.SpotifyPlaylistHeader
+import re.muwmix.yuma.ui.screens.playlist.spotify.spotifyPlaylistTrackRows
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.ui.utils.resize
+import re.muwmix.yuma.utils.rememberPreference
 import java.util.IdentityHashMap
 import kotlin.math.abs
 
@@ -497,7 +497,7 @@ fun SpotifyPlaylistScreen(
                                 .focusRequester(focusRequester),
                     )
                 } else {
-                    moe.rukamori.archivetune.ui.component.YumaTopBarTitle(
+                    re.muwmix.yuma.ui.component.YumaTopBarTitle(
                         visible = showTopBarTitle,
                         text = playlist?.name ?: stringResource(R.string.spotify_playlists),
                     )
@@ -523,7 +523,7 @@ fun SpotifyPlaylistScreen(
                         )
                     }
                 } else {
-                    moe.rukamori.archivetune.ui.component.YumaBackButton(
+                    re.muwmix.yuma.ui.component.YumaBackButton(
                         onClick = { navController.navigateUp() },
                         onLongClick = { navController.backToMain() },
                         modifier = Modifier.padding(start = 8.dp),

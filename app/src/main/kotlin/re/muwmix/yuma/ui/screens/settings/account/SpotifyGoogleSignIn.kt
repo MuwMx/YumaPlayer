@@ -3,7 +3,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
@@ -40,10 +40,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.theme.LocalAccentFontFamily
-import moe.rukamori.archivetune.utils.getCleanChromeUserAgent
-import moe.rukamori.archivetune.utils.keepScrollGestures
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.utils.getCleanChromeUserAgent
+import re.muwmix.yuma.utils.keepScrollGestures
 import java.util.UUID
 
 internal const val SPOTIFY_GOOGLE_REDIRECT = "https://accounts.spotify.com/login/google/redirect"

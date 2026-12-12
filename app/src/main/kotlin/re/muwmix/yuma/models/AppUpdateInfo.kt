@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.models
+package re.muwmix.yuma.models
 
 data class AppUpdateInfo(
     val versionCode: Int,

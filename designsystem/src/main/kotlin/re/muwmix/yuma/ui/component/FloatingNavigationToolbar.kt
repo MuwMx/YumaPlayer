@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import android.graphics.Shader
 import androidx.compose.animation.core.EaseOut
@@ -29,19 +29,19 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
-import moe.rukamori.archivetune.constants.NavigationBarCornerRadius
-import moe.rukamori.archivetune.constants.NavigationBarHeight
-import moe.rukamori.archivetune.constants.NavigationBarHideMinScale
-import moe.rukamori.archivetune.constants.NavigationBarHideOffsetY
-import moe.rukamori.archivetune.constants.NavigationBarInnerPaddingHorizontal
-import moe.rukamori.archivetune.constants.NavigationBarOverflowPaddingHorizontal
-import moe.rukamori.archivetune.constants.NavigationBarVisibilityDurationMs
-import moe.rukamori.archivetune.ui.component.glass.GlassPillBackground
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.haptics.LocalYumaHaptics
-import moe.rukamori.archivetune.ui.screens.Screens
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.glassStroke
+import re.muwmix.yuma.constants.NavigationBarCornerRadius
+import re.muwmix.yuma.constants.NavigationBarHeight
+import re.muwmix.yuma.constants.NavigationBarHideMinScale
+import re.muwmix.yuma.constants.NavigationBarHideOffsetY
+import re.muwmix.yuma.constants.NavigationBarInnerPaddingHorizontal
+import re.muwmix.yuma.constants.NavigationBarOverflowPaddingHorizontal
+import re.muwmix.yuma.constants.NavigationBarVisibilityDurationMs
+import re.muwmix.yuma.ui.component.glass.GlassPillBackground
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.haptics.LocalYumaHaptics
+import re.muwmix.yuma.ui.screens.Screens
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.glassStroke
 
 internal object NavBarColors {
     @Composable

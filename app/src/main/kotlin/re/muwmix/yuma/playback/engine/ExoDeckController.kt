@@ -11,25 +11,25 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback.engine
+package re.muwmix.yuma.playback.engine
 
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.exoplayer.ExoPlayer
-import moe.rukamori.archivetune.audiodsp.AutomixPlan
-import moe.rukamori.archivetune.audiodsp.CrossfadeConstants
-import moe.rukamori.archivetune.audiodsp.CrossfadeTarget
-import moe.rukamori.archivetune.audiodsp.DeckController
-import moe.rukamori.archivetune.audiodsp.DjFilterAudioProcessor
-import moe.rukamori.archivetune.audiodsp.DualForwardingPlayer
-import moe.rukamori.archivetune.audiodsp.DualPlayerRoleHolder
-import moe.rukamori.archivetune.audiodsp.TransitionTier
-import moe.rukamori.archivetune.extensions.setOffloadEnabled
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.PlaybackConstants
-import moe.rukamori.archivetune.playback.audio.applyEffectiveVolumeImmediately
-import moe.rukamori.archivetune.playback.audio.isPlayerInitialized
-import moe.rukamori.archivetune.playback.audio.reconcileAudioEffectSession
-import moe.rukamori.archivetune.playback.createSecondaryCrossfadePlayer
+import re.muwmix.yuma.audiodsp.AutomixPlan
+import re.muwmix.yuma.audiodsp.CrossfadeConstants
+import re.muwmix.yuma.audiodsp.CrossfadeTarget
+import re.muwmix.yuma.audiodsp.DeckController
+import re.muwmix.yuma.audiodsp.DjFilterAudioProcessor
+import re.muwmix.yuma.audiodsp.DualForwardingPlayer
+import re.muwmix.yuma.audiodsp.DualPlayerRoleHolder
+import re.muwmix.yuma.audiodsp.TransitionTier
+import re.muwmix.yuma.extensions.setOffloadEnabled
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.PlaybackConstants
+import re.muwmix.yuma.playback.audio.applyEffectiveVolumeImmediately
+import re.muwmix.yuma.playback.audio.isPlayerInitialized
+import re.muwmix.yuma.playback.audio.reconcileAudioEffectSession
+import re.muwmix.yuma.playback.createSecondaryCrossfadePlayer
 import timber.log.Timber
 
 class ExoDeckController(

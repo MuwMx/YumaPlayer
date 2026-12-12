@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.artist
+package re.muwmix.yuma.ui.screens.artist
 
 import android.net.Uri
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -20,33 +20,33 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
-import moe.rukamori.archivetune.models.MediaMetadata
+import re.muwmix.yuma.models.MediaMetadata
 import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
-import moe.rukamori.archivetune.constants.CONTENT_TYPE_HEADER
-import moe.rukamori.archivetune.constants.CONTENT_TYPE_LIST
-import moe.rukamori.archivetune.constants.CONTENT_TYPE_SONG
-import moe.rukamori.archivetune.constants.SwipeToSongKey
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.extensions.togglePlayPause
-import moe.rukamori.archivetune.innertube.models.AlbumItem
-import moe.rukamori.archivetune.innertube.models.ArtistItem
-import moe.rukamori.archivetune.innertube.models.BrowseEndpoint
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.pages.ArtistPage
-import moe.rukamori.archivetune.innertube.pages.ArtistSectionLayout
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.ui.component.MenuState
-import moe.rukamori.archivetune.ui.component.NavigationTitle
-import moe.rukamori.archivetune.ui.component.SwipeToSongBox
-import moe.rukamori.archivetune.ui.component.YouTubeGridItem
-import moe.rukamori.archivetune.ui.component.YumaTrackRow
-import moe.rukamori.archivetune.ui.haptics.YumaHaptics
-import moe.rukamori.archivetune.ui.navigation.containerTransformSource
-import moe.rukamori.archivetune.ui.screens.home.HomeLayoutConfig
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.constants.CONTENT_TYPE_HEADER
+import re.muwmix.yuma.constants.CONTENT_TYPE_LIST
+import re.muwmix.yuma.constants.CONTENT_TYPE_SONG
+import re.muwmix.yuma.constants.SwipeToSongKey
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.extensions.togglePlayPause
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.innertube.models.ArtistItem
+import re.muwmix.yuma.innertube.models.BrowseEndpoint
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.pages.ArtistPage
+import re.muwmix.yuma.innertube.pages.ArtistSectionLayout
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.NavigationTitle
+import re.muwmix.yuma.ui.component.SwipeToSongBox
+import re.muwmix.yuma.ui.component.YouTubeGridItem
+import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.haptics.YumaHaptics
+import re.muwmix.yuma.ui.navigation.containerTransformSource
+import re.muwmix.yuma.ui.screens.home.HomeLayoutConfig
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.utils.rememberPreference
 import timber.log.Timber
 
 @OptIn(ExperimentalFoundationApi::class)

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.lrclib.models
+package re.muwmix.yuma.lrclib.models
 
 import kotlinx.serialization.Serializable
 import kotlin.math.abs
@@ -114,4 +114,4 @@ private fun calculateSimilarity(
 private fun levenshteinDistance(
     str1: String,
     str2: String,
-): Int = moe.rukamori.archivetune.core.common.math.levenshteinDistance(str1, str2)
+): Int = re.muwmix.yuma.core.common.math.levenshteinDistance(str1, str2)

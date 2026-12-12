@@ -2,17 +2,17 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.lossless
+package re.muwmix.yuma.lossless
 
 import android.content.Context
-import moe.rukamori.archivetune.constants.EnableLosslessKey
-import moe.rukamori.archivetune.constants.EnableQobuzKey
-import moe.rukamori.archivetune.constants.QobuzAppIdKey
-import moe.rukamori.archivetune.constants.QobuzAppSecretKey
-import moe.rukamori.archivetune.constants.QobuzUserAuthTokenKey
-import moe.rukamori.archivetune.flaccore.FlacConfig
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.getAsync
+import re.muwmix.yuma.constants.EnableLosslessKey
+import re.muwmix.yuma.constants.EnableQobuzKey
+import re.muwmix.yuma.constants.QobuzAppIdKey
+import re.muwmix.yuma.constants.QobuzAppSecretKey
+import re.muwmix.yuma.constants.QobuzUserAuthTokenKey
+import re.muwmix.yuma.flaccore.FlacConfig
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.getAsync
 
 class FlacConfigImpl(private val context: Context) : FlacConfig {
     override suspend fun qbdlxEnabled(): Boolean {

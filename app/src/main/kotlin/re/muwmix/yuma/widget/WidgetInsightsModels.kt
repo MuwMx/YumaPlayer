@@ -4,12 +4,12 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.widget
+package re.muwmix.yuma.widget
 
 import android.content.Context
 import androidx.compose.runtime.Immutable
 import androidx.datastore.preferences.core.Preferences
-import moe.rukamori.archivetune.R
+import re.muwmix.yuma.R
 
 @Immutable
 internal data class WidgetInsightsSnapshot(

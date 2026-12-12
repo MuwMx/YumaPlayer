@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
@@ -34,17 +34,17 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.constants.FloatingToolbarHorizontalPadding
-import moe.rukamori.archivetune.ui.player.host.PlayerDockGeometry
-import moe.rukamori.archivetune.ui.player.player_0.scoped.FullPlayerVisualState
-import moe.rukamori.archivetune.ui.player.player_0.scoped.SheetMotionController
-import moe.rukamori.archivetune.ui.player.player_0.scoped.SheetVisualState
-import moe.rukamori.archivetune.ui.player.player_0.scoped.rememberFullPlayerVisualState
-import moe.rukamori.archivetune.ui.player.player_0.scoped.rememberSheetVisualState
-import moe.rukamori.archivetune.ui.state.PlayerSheetState
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.theme.YdsInsets
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.constants.FloatingToolbarHorizontalPadding
+import re.muwmix.yuma.ui.player.host.PlayerDockGeometry
+import re.muwmix.yuma.ui.player.player_0.scoped.FullPlayerVisualState
+import re.muwmix.yuma.ui.player.player_0.scoped.SheetMotionController
+import re.muwmix.yuma.ui.player.player_0.scoped.SheetVisualState
+import re.muwmix.yuma.ui.player.player_0.scoped.rememberFullPlayerVisualState
+import re.muwmix.yuma.ui.player.player_0.scoped.rememberSheetVisualState
+import re.muwmix.yuma.ui.state.PlayerSheetState
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.YdsInsets
 
 private val TapSheetAnimationSpec: AnimationSpec<Float> = spring(
     dampingRatio = 0.94f,

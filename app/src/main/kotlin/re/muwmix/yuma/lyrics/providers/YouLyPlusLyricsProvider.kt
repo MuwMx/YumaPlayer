@@ -4,17 +4,17 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.lyrics.providers
+package re.muwmix.yuma.lyrics.providers
 
-import moe.rukamori.archivetune.lyrics.LyricsProvider
+import re.muwmix.yuma.lyrics.LyricsProvider
 
 import android.content.Context
 import android.util.Log
-import moe.rukamori.archivetune.constants.EnableYouLyPlusLyricsKey
-import moe.rukamori.archivetune.utils.GlobalLog
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.youlyplus.YouLyPlus
+import re.muwmix.yuma.constants.EnableYouLyPlusLyricsKey
+import re.muwmix.yuma.utils.GlobalLog
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.youlyplus.YouLyPlus
 
 object YouLyPlusLyricsProvider : LyricsProvider {
     init {

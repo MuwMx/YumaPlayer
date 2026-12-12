@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.scrobbling
+package re.muwmix.yuma.scrobbling
 
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.LastFmProvider
-import moe.rukamori.archivetune.scrobbling.LastFmServiceConfig
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.LastFmProvider
+import re.muwmix.yuma.scrobbling.LastFmServiceConfig
 
 internal fun LastFmSettingsViewModel.handleOpenServiceEditor() {
     val model = currentModel() ?: return

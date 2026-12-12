@@ -2,15 +2,15 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.scaffold
+package re.muwmix.yuma.ui.scaffold
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
-import moe.rukamori.archivetune.constants.DisableBlurKey
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.constants.DisableBlurKey
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.rememberGlassState
+import re.muwmix.yuma.utils.rememberPreference
 
 @Immutable
 internal data class ScaffoldGlassState(

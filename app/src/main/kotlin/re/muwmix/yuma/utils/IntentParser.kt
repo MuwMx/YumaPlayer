@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import android.content.Context
 import android.content.Intent
@@ -10,11 +10,11 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
 import androidx.core.content.IntentCompat
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.models.ParsedIntentAction
-import moe.rukamori.archivetune.musicrecognition.ACTION_MUSIC_RECOGNITION
-import moe.rukamori.archivetune.aod.ACTION_AOD_MODE
-import moe.rukamori.archivetune.ui.screens.login.LOGIN_URL_ARGUMENT
+import re.muwmix.yuma.R
+import re.muwmix.yuma.models.ParsedIntentAction
+import re.muwmix.yuma.musicrecognition.ACTION_MUSIC_RECOGNITION
+import re.muwmix.yuma.aod.ACTION_AOD_MODE
+import re.muwmix.yuma.ui.screens.login.LOGIN_URL_ARGUMENT
 import java.util.Locale
 
 object IntentParser {

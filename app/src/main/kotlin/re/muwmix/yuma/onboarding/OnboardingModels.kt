@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.onboarding
+package re.muwmix.yuma.onboarding
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes

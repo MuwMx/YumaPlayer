@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.models
+package re.muwmix.yuma.spotify.models
 
 import kotlinx.serialization.Serializable
 

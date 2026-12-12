@@ -1,15 +1,15 @@
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
 import io.mockk.coEvery
 import io.mockk.mockkObject
 import io.mockk.unmockkAll
 import kotlinx.coroutines.runBlocking
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.Artist
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.pages.SearchResult
-import moe.rukamori.archivetune.spotify.models.SpotifySimpleArtist
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.Artist
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.pages.SearchResult
+import re.muwmix.yuma.spotify.models.SpotifySimpleArtist
+import re.muwmix.yuma.spotify.models.SpotifyTrack
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -50,7 +50,7 @@ class SpotifyPlaybackResolverTest {
         thumbnail = "",
     )
 
-    private fun failureOfSummary() = Result.failure<moe.rukamori.archivetune.innertube.pages.SearchSummaryPage>(IOException("not used"))
+    private fun failureOfSummary() = Result.failure<re.muwmix.yuma.innertube.pages.SearchSummaryPage>(IOException("not used"))
 
     private fun failSearches() {
         coEvery { YouTube.search(any(), any()) } returns Result.failure(IOException("rate limited"))
@@ -86,9 +86,9 @@ class SpotifyPlaybackResolverTest {
             coEvery { YouTube.search(any(), any()) } returns Result.success(SearchResult(items = emptyList(), continuation = null))
             coEvery { YouTube.search(any(), any(), any()) } returns Result.success(SearchResult(items = emptyList(), continuation = null))
             coEvery { YouTube.searchSummary(any()) } returns
-                Result.success(moe.rukamori.archivetune.innertube.pages.SearchSummaryPage(summaries = emptyList()))
+                Result.success(re.muwmix.yuma.innertube.pages.SearchSummaryPage(summaries = emptyList()))
             coEvery { YouTube.searchSummary(any(), any()) } returns
-                Result.success(moe.rukamori.archivetune.innertube.pages.SearchSummaryPage(summaries = emptyList()))
+                Result.success(re.muwmix.yuma.innertube.pages.SearchSummaryPage(summaries = emptyList()))
 
             assertNull(
                 SpotifyPlaybackResolver.resolveToMetadata(spotifyTrack("empty"), throwOnSearchFailure = true),

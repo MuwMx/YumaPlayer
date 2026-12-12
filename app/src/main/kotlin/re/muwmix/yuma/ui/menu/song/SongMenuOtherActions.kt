@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.song
+package re.muwmix.yuma.ui.menu.song
 
 import android.content.Context
 import android.widget.Toast
@@ -28,26 +28,26 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.ArtistEntity
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.spotify.SpotifyPageTargets
-import moe.rukamori.archivetune.ui.component.BottomSheetPageState
-import moe.rukamori.archivetune.ui.component.LocalMenuState
-import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
-import moe.rukamori.archivetune.ui.component.NewMenuItem
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.main.LocalSnackbarHostState
-import moe.rukamori.archivetune.ui.main.LocalSyncUtils
-import moe.rukamori.archivetune.ui.utils.ShowMediaInfoContent
-import moe.rukamori.archivetune.ui.utils.isArtistInMarkedList
-import moe.rukamori.archivetune.ui.utils.showDislikeUndoSnackbar
-import moe.rukamori.archivetune.utils.SpeedDialPin
-import moe.rukamori.archivetune.utils.serializeSpeedDialPins
-import moe.rukamori.archivetune.utils.toggleSpeedDialPin
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.ArtistEntity
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.spotify.SpotifyPageTargets
+import re.muwmix.yuma.ui.component.BottomSheetPageState
+import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.MenuSurfaceSection
+import re.muwmix.yuma.ui.component.NewMenuItem
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.main.LocalSnackbarHostState
+import re.muwmix.yuma.ui.main.LocalSyncUtils
+import re.muwmix.yuma.ui.utils.ShowMediaInfoContent
+import re.muwmix.yuma.ui.utils.isArtistInMarkedList
+import re.muwmix.yuma.ui.utils.showDislikeUndoSnackbar
+import re.muwmix.yuma.utils.SpeedDialPin
+import re.muwmix.yuma.utils.serializeSpeedDialPins
+import re.muwmix.yuma.utils.toggleSpeedDialPin
 
 @Composable
 internal fun SongMenuLibraryAndSpeedDialSection(

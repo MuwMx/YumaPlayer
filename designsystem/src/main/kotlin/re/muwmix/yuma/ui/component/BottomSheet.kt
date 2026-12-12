@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -52,9 +52,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.constants.BottomSheetAnimationSpec
-import moe.rukamori.archivetune.constants.BottomSheetSoftAnimationSpec
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.constants.BottomSheetAnimationSpec
+import re.muwmix.yuma.constants.BottomSheetSoftAnimationSpec
 
 /**
  * Bottom Sheet

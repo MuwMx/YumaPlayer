@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.designsystem.R
+import re.muwmix.yuma.designsystem.R
 import kotlin.math.roundToInt
 
 enum class LyricsShareAspectRatio(

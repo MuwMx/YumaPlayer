@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.audiolab
+package re.muwmix.yuma.ui.screens.audiolab
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,8 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.audiodsp.AudioTap
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.audiodsp.AudioTap
 
 private class LevelFollower {
     private val scratch = FloatArray(512)

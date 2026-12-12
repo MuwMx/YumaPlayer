@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
-import moe.rukamori.archivetune.constants.LikeSource
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.playlistcopy.SpotifyCopySync
+import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.playlistcopy.SpotifyCopySync
 import javax.inject.Inject
 import javax.inject.Singleton
 

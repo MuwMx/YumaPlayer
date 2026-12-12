@@ -7,7 +7,7 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback.automix
+package re.muwmix.yuma.playback.automix
 
 import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor.AudioFormat
@@ -21,7 +21,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import moe.rukamori.archivetune.audiodsp.DjFilterAudioProcessor
+import re.muwmix.yuma.audiodsp.DjFilterAudioProcessor
 
 class DjFilterStageDistortionTest {
 

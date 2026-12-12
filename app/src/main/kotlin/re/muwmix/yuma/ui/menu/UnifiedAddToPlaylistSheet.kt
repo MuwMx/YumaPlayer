@@ -3,7 +3,7 @@
  * Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu
+package re.muwmix.yuma.ui.menu
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -67,34 +67,34 @@ import coil3.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.InnerTubeCookieKey
-import moe.rukamori.archivetune.constants.ThumbnailCornerRadius
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.innertube.utils.hasYouTubeLoginCookie
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.spotify.SpotifyMapper
-import moe.rukamori.archivetune.spotify.auth.SpotifyAuthManager
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
-import moe.rukamori.archivetune.ui.component.CreatePlaylistSheetContent
-import moe.rukamori.archivetune.ui.component.PlaylistCreateTarget
-import moe.rukamori.archivetune.ui.component.YumaChip
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.menu.addtoplaylist.AddToPlaylistDuplicateDialog
-import moe.rukamori.archivetune.ui.menu.addtoplaylist.AddToPlaylistSortOption
-import moe.rukamori.archivetune.ui.menu.addtoplaylist.addSongsToPlaylistSafely
-import moe.rukamori.archivetune.ui.menu.addtoplaylist.executeAddToPlaylists
-import moe.rukamori.archivetune.ui.menu.addtoplaylist.playlistsForAddToPlaylist
-import moe.rukamori.archivetune.ui.menu.addtoplaylist.visiblePlaylistsForAddToPlaylist
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
-import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
-import moe.rukamori.archivetune.ui.utils.resize
-import moe.rukamori.archivetune.utils.LikeSourceResolver
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.InnerTubeCookieKey
+import re.muwmix.yuma.constants.ThumbnailCornerRadius
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.innertube.utils.hasYouTubeLoginCookie
+import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.SpotifyMapper
+import re.muwmix.yuma.spotify.auth.SpotifyAuthManager
+import re.muwmix.yuma.spotify.models.SpotifyPlaylist
+import re.muwmix.yuma.ui.component.CreatePlaylistSheetContent
+import re.muwmix.yuma.ui.component.PlaylistCreateTarget
+import re.muwmix.yuma.ui.component.YumaChip
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.menu.addtoplaylist.AddToPlaylistDuplicateDialog
+import re.muwmix.yuma.ui.menu.addtoplaylist.AddToPlaylistSortOption
+import re.muwmix.yuma.ui.menu.addtoplaylist.addSongsToPlaylistSafely
+import re.muwmix.yuma.ui.menu.addtoplaylist.executeAddToPlaylists
+import re.muwmix.yuma.ui.menu.addtoplaylist.playlistsForAddToPlaylist
+import re.muwmix.yuma.ui.menu.addtoplaylist.visiblePlaylistsForAddToPlaylist
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
+import re.muwmix.yuma.ui.utils.resize
+import re.muwmix.yuma.utils.LikeSourceResolver
+import re.muwmix.yuma.utils.rememberPreference
 import timber.log.Timber
 
 

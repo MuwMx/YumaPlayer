@@ -3,7 +3,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component.lyrics
+package re.muwmix.yuma.ui.component.lyrics
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Easing
@@ -69,7 +69,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
-import moe.rukamori.archivetune.ui.component.smoothFadingEdge
+import re.muwmix.yuma.ui.component.smoothFadingEdge
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt

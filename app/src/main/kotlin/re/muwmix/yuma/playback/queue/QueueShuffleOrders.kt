@@ -3,7 +3,7 @@
  * ArchiveTune (2026) | Original work by © Rukamori
  * GPL-3.0 License | Contributors: see git history
  */
-package moe.rukamori.archivetune.playback.queue
+package re.muwmix.yuma.playback.queue
 
 import androidx.annotation.OptIn
 import androidx.media3.common.C

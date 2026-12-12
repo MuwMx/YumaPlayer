@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.equalizer
+package re.muwmix.yuma.ui.menu.equalizer
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -15,8 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.playback.EqCapabilities
+import re.muwmix.yuma.R
+import re.muwmix.yuma.playback.EqCapabilities
 
 @Composable
 internal fun EqualizerBandsSection(

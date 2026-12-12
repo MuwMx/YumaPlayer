@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.stats
+package re.muwmix.yuma.ui.screens.stats
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,13 +17,13 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.constants.statToPeriod
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.ListeningSummary
-import moe.rukamori.archivetune.db.entities.ListeningTotals
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.ui.screens.OptionStats
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.constants.statToPeriod
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.ListeningSummary
+import re.muwmix.yuma.db.entities.ListeningTotals
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.ui.screens.OptionStats
+import re.muwmix.yuma.utils.reportException
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZoneOffset

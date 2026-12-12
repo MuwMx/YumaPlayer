@@ -5,7 +5,7 @@
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
  */
 
-package moe.rukamori.archivetune.ui.screens.search
+package re.muwmix.yuma.ui.screens.search
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
@@ -30,13 +30,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.component.NavigationTitle
-import moe.rukamori.archivetune.ui.scaffold.BindHeaderScroll
-import moe.rukamori.archivetune.ui.screens.search.SearchDiscoveryScreenState
-import moe.rukamori.archivetune.ui.screens.search.SearchDiscoveryTab
-import moe.rukamori.archivetune.ui.screens.search.SearchDiscoveryViewModel
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.NavigationTitle
+import re.muwmix.yuma.ui.scaffold.BindHeaderScroll
+import re.muwmix.yuma.ui.screens.search.SearchDiscoveryScreenState
+import re.muwmix.yuma.ui.screens.search.SearchDiscoveryTab
+import re.muwmix.yuma.ui.screens.search.SearchDiscoveryViewModel
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable

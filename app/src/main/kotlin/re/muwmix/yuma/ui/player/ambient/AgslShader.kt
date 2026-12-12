@@ -3,7 +3,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.ambient
+package re.muwmix.yuma.ui.player.ambient
 
 import android.graphics.RenderEffect
 import android.graphics.RuntimeShader

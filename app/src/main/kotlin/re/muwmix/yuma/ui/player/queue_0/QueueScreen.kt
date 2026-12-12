@@ -3,7 +3,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.queue_0
+package re.muwmix.yuma.ui.player.queue_0
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -58,21 +58,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Timeline
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.main.LocalSnackbarHostState
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.CropThumbnailToSquareKey
-import moe.rukamori.archivetune.constants.EnableHapticFeedbackKey
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.state.QueueUiState
-import moe.rukamori.archivetune.ui.theme.LocalScrollCurveViewport
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.darkYumaColorScheme
-import moe.rukamori.archivetune.ui.theme.rememberScrollCurveViewport
-import moe.rukamori.archivetune.ui.theme.scrollCurveViewport
-import moe.rukamori.archivetune.ui.utils.showDislikeUndoSnackbar
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.main.LocalSnackbarHostState
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.CropThumbnailToSquareKey
+import re.muwmix.yuma.constants.EnableHapticFeedbackKey
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.state.QueueUiState
+import re.muwmix.yuma.ui.theme.LocalScrollCurveViewport
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.darkYumaColorScheme
+import re.muwmix.yuma.ui.theme.rememberScrollCurveViewport
+import re.muwmix.yuma.ui.theme.scrollCurveViewport
+import re.muwmix.yuma.ui.utils.showDislikeUndoSnackbar
+import re.muwmix.yuma.utils.rememberPreference
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 

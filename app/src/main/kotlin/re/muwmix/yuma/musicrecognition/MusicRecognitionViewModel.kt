@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.musicrecognition
+package re.muwmix.yuma.musicrecognition
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
@@ -22,15 +22,15 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.musicrecognition.FilterRecognitionHistoryUseCase
-import moe.rukamori.archivetune.musicrecognition.MusicRecognitionAutoStartRequestKey
-import moe.rukamori.archivetune.musicrecognition.MusicRecognitionException
-import moe.rukamori.archivetune.musicrecognition.MusicRecognitionFailure
-import moe.rukamori.archivetune.musicrecognition.ObserveRecognitionHistoryUseCase
-import moe.rukamori.archivetune.musicrecognition.RecognitionHistoryEntry
-import moe.rukamori.archivetune.musicrecognition.RecognitionPhase
-import moe.rukamori.archivetune.musicrecognition.RecognizeMusicUseCase
-import moe.rukamori.archivetune.musicrecognition.RecognizedTrack
+import re.muwmix.yuma.musicrecognition.FilterRecognitionHistoryUseCase
+import re.muwmix.yuma.musicrecognition.MusicRecognitionAutoStartRequestKey
+import re.muwmix.yuma.musicrecognition.MusicRecognitionException
+import re.muwmix.yuma.musicrecognition.MusicRecognitionFailure
+import re.muwmix.yuma.musicrecognition.ObserveRecognitionHistoryUseCase
+import re.muwmix.yuma.musicrecognition.RecognitionHistoryEntry
+import re.muwmix.yuma.musicrecognition.RecognitionPhase
+import re.muwmix.yuma.musicrecognition.RecognizeMusicUseCase
+import re.muwmix.yuma.musicrecognition.RecognizedTrack
 import java.text.DateFormat
 import java.util.Date
 import javax.inject.Inject

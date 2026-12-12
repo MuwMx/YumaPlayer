@@ -3,7 +3,7 @@
  * Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu
+package re.muwmix.yuma.ui.menu
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
@@ -22,16 +22,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.entities.PlaylistEntity
-import moe.rukamori.archivetune.models.PlaylistSource
-import moe.rukamori.archivetune.models.playlistSource
-import moe.rukamori.archivetune.playlistcopy.CopyFailure
-import moe.rukamori.archivetune.playlistcopy.CopyFailureReason
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.entities.PlaylistEntity
+import re.muwmix.yuma.models.PlaylistSource
+import re.muwmix.yuma.models.playlistSource
+import re.muwmix.yuma.playlistcopy.CopyFailure
+import re.muwmix.yuma.playlistcopy.CopyFailureReason
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 
 private const val MAX_LISTED_FAILURES = 5

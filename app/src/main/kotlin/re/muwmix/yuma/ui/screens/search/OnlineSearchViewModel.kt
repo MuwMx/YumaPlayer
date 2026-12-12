@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.search
+package re.muwmix.yuma.ui.screens.search
 
 import android.content.Context
 import androidx.compose.runtime.getValue
@@ -30,36 +30,36 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.aicontentfilter.FilterAiContentUseCase
-import moe.rukamori.archivetune.aicontentfilter.LoadAiContentFilterPolicyUseCase
-import moe.rukamori.archivetune.constants.HideExplicitKey
-import moe.rukamori.archivetune.constants.HideVideoKey
-import moe.rukamori.archivetune.constants.OnlineSearchEngine
-import moe.rukamori.archivetune.constants.OnlineSearchEngineKey
-import moe.rukamori.archivetune.extensions.toEnum
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_ALBUM
-import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_ARTIST
-import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_COMMUNITY_PLAYLIST
-import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_FEATURED_PLAYLIST
-import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_SONG
-import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_VIDEO
-import moe.rukamori.archivetune.innertube.models.ArtistItem
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.YTItem
-import moe.rukamori.archivetune.innertube.models.filterExplicit
-import moe.rukamori.archivetune.innertube.models.filterVideo
-import moe.rukamori.archivetune.innertube.pages.SearchSummaryPage
-import moe.rukamori.archivetune.models.ItemsPage
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.spotify.SpotifyPageTargets
-import moe.rukamori.archivetune.spotify.models.SpotifySearchResult
-import moe.rukamori.archivetune.ui.screens.search.OnlineSearchResultArgument
-import moe.rukamori.archivetune.ui.screens.search.decodeOnlineSearchQuery
-import moe.rukamori.archivetune.utils.PreferenceStore
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.aicontentfilter.FilterAiContentUseCase
+import re.muwmix.yuma.aicontentfilter.LoadAiContentFilterPolicyUseCase
+import re.muwmix.yuma.constants.HideExplicitKey
+import re.muwmix.yuma.constants.HideVideoKey
+import re.muwmix.yuma.constants.OnlineSearchEngine
+import re.muwmix.yuma.constants.OnlineSearchEngineKey
+import re.muwmix.yuma.extensions.toEnum
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_ALBUM
+import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_ARTIST
+import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_COMMUNITY_PLAYLIST
+import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_FEATURED_PLAYLIST
+import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_SONG
+import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_VIDEO
+import re.muwmix.yuma.innertube.models.ArtistItem
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.YTItem
+import re.muwmix.yuma.innertube.models.filterExplicit
+import re.muwmix.yuma.innertube.models.filterVideo
+import re.muwmix.yuma.innertube.pages.SearchSummaryPage
+import re.muwmix.yuma.models.ItemsPage
+import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.SpotifyPageTargets
+import re.muwmix.yuma.spotify.models.SpotifySearchResult
+import re.muwmix.yuma.ui.screens.search.OnlineSearchResultArgument
+import re.muwmix.yuma.ui.screens.search.decodeOnlineSearchQuery
+import re.muwmix.yuma.utils.PreferenceStore
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.reportException
 import timber.log.Timber
 import javax.inject.Inject
 

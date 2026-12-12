@@ -2,13 +2,13 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.spotify.transfer
+package re.muwmix.yuma.spotify.transfer
 
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.StateFlow
-import moe.rukamori.archivetune.spotify.mapping.SpotifyEntityMapper
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import re.muwmix.yuma.spotify.mapping.SpotifyEntityMapper
+import re.muwmix.yuma.spotify.models.SpotifyTrack
 import javax.inject.Inject
 
 @HiltViewModel

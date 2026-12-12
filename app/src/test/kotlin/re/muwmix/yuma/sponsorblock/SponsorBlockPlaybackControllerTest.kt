@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.sponsorblock
+package re.muwmix.yuma.sponsorblock
 
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -18,7 +18,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
-import moe.rukamori.archivetune.constants.PlaybackSource
+import re.muwmix.yuma.constants.PlaybackSource
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)

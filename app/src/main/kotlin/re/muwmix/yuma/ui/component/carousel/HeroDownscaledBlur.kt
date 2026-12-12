@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component.carousel
+package re.muwmix.yuma.ui.component.carousel
 
 import android.graphics.Shader
 import android.os.Build
@@ -30,8 +30,8 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
-import moe.rukamori.archivetune.ui.component.BlurEffectCache
-import moe.rukamori.archivetune.ui.component.BlurQuality
+import re.muwmix.yuma.ui.component.BlurEffectCache
+import re.muwmix.yuma.ui.component.BlurQuality
 
 internal fun heroGlassDownscale(
     effectiveRadius: Float,

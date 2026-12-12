@@ -6,7 +6,7 @@
 
 @file:Suppress("UnstableApi")
 
-package moe.rukamori.archivetune.ui.player.canvas.network
+package re.muwmix.yuma.ui.player.canvas.network
 
 import android.content.Context
 import androidx.media3.datasource.DefaultDataSource
@@ -19,10 +19,10 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-import moe.rukamori.archivetune.di.CanvasCache
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.ui.player.isYouTubeMediaHost
-import moe.rukamori.archivetune.utils.StreamClientUtils
+import re.muwmix.yuma.di.CanvasCache
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.ui.player.isYouTubeMediaHost
+import re.muwmix.yuma.utils.StreamClientUtils
 import okhttp3.Credentials
 import okhttp3.OkHttpClient
 import timber.log.Timber

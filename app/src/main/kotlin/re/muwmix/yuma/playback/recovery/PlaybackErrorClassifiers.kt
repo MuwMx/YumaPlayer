@@ -3,16 +3,16 @@
  * ArchiveTune (2026) | Original work by © Rukamori
  * GPL-3.0 License | Contributors: see git history
  */
-package moe.rukamori.archivetune.playback.recovery
+package re.muwmix.yuma.playback.recovery
 
 import androidx.media3.common.ParserException
 import androidx.media3.common.PlaybackException
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.cache.Cache
-import moe.rukamori.archivetune.playback.engine.flacCacheKey
-import moe.rukamori.archivetune.playback.engine.flacStreamCacheKey
-import moe.rukamori.archivetune.playback.engine.ytStreamCacheKey
-import moe.rukamori.archivetune.utils.YTPlayerUtils
+import re.muwmix.yuma.playback.engine.flacCacheKey
+import re.muwmix.yuma.playback.engine.flacStreamCacheKey
+import re.muwmix.yuma.playback.engine.ytStreamCacheKey
+import re.muwmix.yuma.utils.YTPlayerUtils
 import java.io.EOFException
 
 object PlaybackErrorClassifiers {

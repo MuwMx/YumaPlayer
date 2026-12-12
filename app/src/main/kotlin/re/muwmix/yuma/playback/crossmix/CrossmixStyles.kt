@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.crossmix
+package re.muwmix.yuma.playback.crossmix
 
 import kotlin.math.PI
 import kotlin.math.cos

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.home.feed
+package re.muwmix.yuma.home.feed
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -23,19 +23,19 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
-import moe.rukamori.archivetune.aicontentfilter.AiContentFilterPolicy
-import moe.rukamori.archivetune.aicontentfilter.FilterAiContentUseCase
-import moe.rukamori.archivetune.aicontentfilter.LoadAiContentFilterPolicyUseCase
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.home.FilterCommunityPreviewsUseCase
-import moe.rukamori.archivetune.home.LoadCommunityPlaylistPreviewsUseCase
-import moe.rukamori.archivetune.home.PrepareCommunityHomePageUseCase
-import moe.rukamori.archivetune.home.PreparedCommunityHomePage
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.BrowseEndpoint
-import moe.rukamori.archivetune.innertube.pages.HomePage
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.aicontentfilter.AiContentFilterPolicy
+import re.muwmix.yuma.aicontentfilter.FilterAiContentUseCase
+import re.muwmix.yuma.aicontentfilter.LoadAiContentFilterPolicyUseCase
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.home.FilterCommunityPreviewsUseCase
+import re.muwmix.yuma.home.LoadCommunityPlaylistPreviewsUseCase
+import re.muwmix.yuma.home.PrepareCommunityHomePageUseCase
+import re.muwmix.yuma.home.PreparedCommunityHomePage
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.BrowseEndpoint
+import re.muwmix.yuma.innertube.pages.HomePage
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -60,7 +60,7 @@ class HomeFeedCoordinatorTest {
     @Before
     fun setUp() {
         mockkObject(YouTube)
-        mockkStatic("moe.rukamori.archivetune.utils.DataStoreKt")
+        mockkStatic("re.muwmix.yuma.utils.DataStoreKt")
 
         every { context.dataStore.data } returns flowOf(emptyPreferences())
         every { any<DataStore<Preferences>>().get<Any>(any(), any()) } answers { thirdArg() }

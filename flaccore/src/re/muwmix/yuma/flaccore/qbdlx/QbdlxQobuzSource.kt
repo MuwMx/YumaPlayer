@@ -2,14 +2,14 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.flaccore.qbdlx
+package re.muwmix.yuma.flaccore.qbdlx
 
 import kotlinx.coroutines.CancellationException
-import moe.rukamori.archivetune.flaccore.FlacConfig
-import moe.rukamori.archivetune.flaccore.FlacLogger
-import moe.rukamori.archivetune.flaccore.model.TrackQuery
-import moe.rukamori.archivetune.flaccore.qobuz.QobuzCandidateMatcher
-import moe.rukamori.archivetune.flaccore.ratelimit.AggregatorRateLimiter
+import re.muwmix.yuma.flaccore.FlacConfig
+import re.muwmix.yuma.flaccore.FlacLogger
+import re.muwmix.yuma.flaccore.model.TrackQuery
+import re.muwmix.yuma.flaccore.qobuz.QobuzCandidateMatcher
+import re.muwmix.yuma.flaccore.ratelimit.AggregatorRateLimiter
 
 data class QbdlxResolvedStream(
     val url: String,

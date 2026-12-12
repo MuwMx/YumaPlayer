@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.playlist
+package re.muwmix.yuma.ui.menu.playlist
 
 import android.content.Context
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,10 +18,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.utils.SpeedDialPin
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.utils.SpeedDialPin
 
 @Composable
 internal fun PlaylistMenuContent(

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.models
+package re.muwmix.yuma.innertube.models
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -157,7 +157,7 @@ data class YouTubeDataPage(
                                     @Serializable
                                     data class Thumbnail(
                                         @SerialName("thumbnails")
-                                        val thumbnails: List<moe.rukamori.archivetune.innertube.models.Thumbnail>? = null,
+                                        val thumbnails: List<re.muwmix.yuma.innertube.models.Thumbnail>? = null,
                                     )
 
                                     @Serializable

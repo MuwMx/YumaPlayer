@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.playlist
+package re.muwmix.yuma.ui.menu.playlist
 
 import android.content.Context
 import android.widget.Toast
@@ -16,14 +16,14 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.extensions.isSyncEnabled
-import moe.rukamori.archivetune.extensions.isUserLoggedIn
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.utils.SyncUtils
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.extensions.isSyncEnabled
+import re.muwmix.yuma.extensions.isUserLoggedIn
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.utils.SyncUtils
 import timber.log.Timber
 import java.time.LocalDateTime
 import kotlin.math.roundToInt

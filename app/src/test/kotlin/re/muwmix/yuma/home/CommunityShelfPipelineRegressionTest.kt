@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.home
+package re.muwmix.yuma.home
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -22,32 +22,32 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.aicontentfilter.AiContentFilterPolicy
-import moe.rukamori.archivetune.aicontentfilter.AiContentFilterSettings
-import moe.rukamori.archivetune.aicontentfilter.AiContentFilterStatus
-import moe.rukamori.archivetune.aicontentfilter.FilterAiContentUseCase
-import moe.rukamori.archivetune.aicontentfilter.LoadAiContentFilterPolicyUseCase
-import moe.rukamori.archivetune.aicontentfilter.ObserveAiContentFilterUseCase
-import moe.rukamori.archivetune.auth.SwitchSavedYouTubeAccountUseCase
-import moe.rukamori.archivetune.constants.QuickPicksDisplayMode
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.BrowseEndpoint
-import moe.rukamori.archivetune.innertube.models.Button
-import moe.rukamori.archivetune.innertube.models.MusicCardShelfRenderer
-import moe.rukamori.archivetune.innertube.models.MusicCarouselShelfRenderer
-import moe.rukamori.archivetune.innertube.models.NavigationEndpoint
-import moe.rukamori.archivetune.innertube.models.Runs
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.Thumbnail
-import moe.rukamori.archivetune.innertube.models.ThumbnailRenderer
-import moe.rukamori.archivetune.innertube.models.WatchEndpoint
-import moe.rukamori.archivetune.innertube.pages.HomePage
-import moe.rukamori.archivetune.utils.SyncUtils
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.home.HomeViewModel
+import re.muwmix.yuma.R
+import re.muwmix.yuma.aicontentfilter.AiContentFilterPolicy
+import re.muwmix.yuma.aicontentfilter.AiContentFilterSettings
+import re.muwmix.yuma.aicontentfilter.AiContentFilterStatus
+import re.muwmix.yuma.aicontentfilter.FilterAiContentUseCase
+import re.muwmix.yuma.aicontentfilter.LoadAiContentFilterPolicyUseCase
+import re.muwmix.yuma.aicontentfilter.ObserveAiContentFilterUseCase
+import re.muwmix.yuma.auth.SwitchSavedYouTubeAccountUseCase
+import re.muwmix.yuma.constants.QuickPicksDisplayMode
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.BrowseEndpoint
+import re.muwmix.yuma.innertube.models.Button
+import re.muwmix.yuma.innertube.models.MusicCardShelfRenderer
+import re.muwmix.yuma.innertube.models.MusicCarouselShelfRenderer
+import re.muwmix.yuma.innertube.models.NavigationEndpoint
+import re.muwmix.yuma.innertube.models.Runs
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.Thumbnail
+import re.muwmix.yuma.innertube.models.ThumbnailRenderer
+import re.muwmix.yuma.innertube.models.WatchEndpoint
+import re.muwmix.yuma.innertube.pages.HomePage
+import re.muwmix.yuma.utils.SyncUtils
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.home.HomeViewModel
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -78,7 +78,7 @@ class CommunityShelfPipelineRegressionTest {
     fun setUp() {
         kotlinx.coroutines.Dispatchers.setMain(testDispatcher)
         mockkObject(YouTube)
-        mockkStatic("moe.rukamori.archivetune.utils.DataStoreKt")
+        mockkStatic("re.muwmix.yuma.utils.DataStoreKt")
 
         every { context.dataStore.data } returns flowOf(emptyPreferences())
         every { any<DataStore<Preferences>>().get<Any>(any(), any()) } answers { thirdArg() }
@@ -130,11 +130,11 @@ class CommunityShelfPipelineRegressionTest {
         playlistId: String,
         title: String,
     ): MusicCardShelfRenderer = MusicCardShelfRenderer(
-        title = Runs(listOf(moe.rukamori.archivetune.innertube.models.Run(title, null))),
-        subtitle = Runs(listOf(moe.rukamori.archivetune.innertube.models.Run("Creator • 45 songs", null))),
+        title = Runs(listOf(re.muwmix.yuma.innertube.models.Run(title, null))),
+        subtitle = Runs(listOf(re.muwmix.yuma.innertube.models.Run("Creator • 45 songs", null))),
         thumbnail = ThumbnailRenderer(
             musicThumbnailRenderer = ThumbnailRenderer.MusicThumbnailRenderer(
-                thumbnail = moe.rukamori.archivetune.innertube.models.Thumbnails(
+                thumbnail = re.muwmix.yuma.innertube.models.Thumbnails(
                     listOf(Thumbnail("https://thumb/$playlistId", 400, 400)),
                 ),
                 thumbnailCrop = null,
@@ -148,16 +148,16 @@ class CommunityShelfPipelineRegressionTest {
         buttons = listOf(
             Button(
                 buttonRenderer = Button.ButtonRenderer(
-                    text = Runs(listOf(moe.rukamori.archivetune.innertube.models.Run("Play", null))),
-                    icon = moe.rukamori.archivetune.innertube.models.Icon("PLAY_ARROW"),
+                    text = Runs(listOf(re.muwmix.yuma.innertube.models.Run("Play", null))),
+                    icon = re.muwmix.yuma.innertube.models.Icon("PLAY_ARROW"),
                     command = NavigationEndpoint(watchEndpoint = WatchEndpoint(playlistId = playlistId)),
                     navigationEndpoint = null,
                 ),
             ),
             Button(
                 buttonRenderer = Button.ButtonRenderer(
-                    text = Runs(listOf(moe.rukamori.archivetune.innertube.models.Run("Shuffle", null))),
-                    icon = moe.rukamori.archivetune.innertube.models.Icon("MUSIC_SHUFFLE"),
+                    text = Runs(listOf(re.muwmix.yuma.innertube.models.Run("Shuffle", null))),
+                    icon = re.muwmix.yuma.innertube.models.Icon("MUSIC_SHUFFLE"),
                     command = NavigationEndpoint(watchEndpoint = WatchEndpoint(playlistId = playlistId, params = "shuffle")),
                     navigationEndpoint = null,
                 ),
@@ -178,7 +178,7 @@ class CommunityShelfPipelineRegressionTest {
         val carouselHeader = MusicCarouselShelfRenderer.Header(
             musicCarouselShelfBasicHeaderRenderer = MusicCarouselShelfRenderer.Header.MusicCarouselShelfBasicHeaderRenderer(
                 strapline = null,
-                title = Runs(listOf(moe.rukamori.archivetune.innertube.models.Run("From the community", null))),
+                title = Runs(listOf(re.muwmix.yuma.innertube.models.Run("From the community", null))),
                 thumbnail = null,
                 moreContentButton = null,
             ),

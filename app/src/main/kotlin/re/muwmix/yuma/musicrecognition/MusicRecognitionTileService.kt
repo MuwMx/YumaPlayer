@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.musicrecognition
+package re.muwmix.yuma.musicrecognition
 
 import android.app.PendingIntent
 import android.content.Intent
@@ -12,8 +12,8 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import moe.rukamori.archivetune.MainActivity
-import moe.rukamori.archivetune.R
+import re.muwmix.yuma.MainActivity
+import re.muwmix.yuma.R
 
 class MusicRecognitionTileService : TileService() {
     override fun onStartListening() {

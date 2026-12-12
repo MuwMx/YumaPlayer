@@ -11,28 +11,28 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback
+package re.muwmix.yuma.playback
 
 import androidx.media3.common.PlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import java.util.concurrent.atomic.AtomicLong
-import moe.rukamori.archivetune.audiodsp.AutomixPlan
-import moe.rukamori.archivetune.audiodsp.CrossfadeTarget
-import moe.rukamori.archivetune.audiodsp.TrackAnalysisResult
-import moe.rukamori.archivetune.playback.crossfade.analyzeCachedTrack as analyzeCachedTrackImpl
-import moe.rukamori.archivetune.playback.crossfade.awaitCrossfadePlayerReady as awaitCrossfadePlayerReadyImpl
-import moe.rukamori.archivetune.playback.crossfade.awaitPrimaryCrossfadeHandoffReady as awaitPrimaryCrossfadeHandoffReadyImpl
-import moe.rukamori.archivetune.playback.crossfade.canHandoffWithoutRebuffer as canHandoffWithoutRebufferImpl
-import moe.rukamori.archivetune.playback.crossfade.cancelCrossfade as cancelCrossfadeImpl
-import moe.rukamori.archivetune.playback.crossfade.cancelSecondaryCrossfadePreparation as cancelSecondaryCrossfadePreparationImpl
-import moe.rukamori.archivetune.playback.crossfade.createSecondaryCrossfadePlayer as createSecondaryCrossfadePlayerImpl
-import moe.rukamori.archivetune.playback.crossfade.finishCrossfade as finishCrossfadeImpl
-import moe.rukamori.archivetune.playback.crossfade.hasBufferedForSmoothStart as hasBufferedForSmoothStartImpl
-import moe.rukamori.archivetune.playback.crossfade.isSourceOrEofError as isSourceOrEofErrorImpl
-import moe.rukamori.archivetune.playback.crossfade.prepareSecondaryCrossfadePlayer as prepareSecondaryCrossfadePlayerImpl
-import moe.rukamori.archivetune.playback.crossfade.releaseSecondaryCrossfadePlayer as releaseSecondaryCrossfadePlayerImpl
-import moe.rukamori.archivetune.playback.crossfade.scheduleCrossfade as scheduleCrossfadeImpl
-import moe.rukamori.archivetune.playback.crossfade.startCrossfade as startCrossfadeImpl
+import re.muwmix.yuma.audiodsp.AutomixPlan
+import re.muwmix.yuma.audiodsp.CrossfadeTarget
+import re.muwmix.yuma.audiodsp.TrackAnalysisResult
+import re.muwmix.yuma.playback.crossfade.analyzeCachedTrack as analyzeCachedTrackImpl
+import re.muwmix.yuma.playback.crossfade.awaitCrossfadePlayerReady as awaitCrossfadePlayerReadyImpl
+import re.muwmix.yuma.playback.crossfade.awaitPrimaryCrossfadeHandoffReady as awaitPrimaryCrossfadeHandoffReadyImpl
+import re.muwmix.yuma.playback.crossfade.canHandoffWithoutRebuffer as canHandoffWithoutRebufferImpl
+import re.muwmix.yuma.playback.crossfade.cancelCrossfade as cancelCrossfadeImpl
+import re.muwmix.yuma.playback.crossfade.cancelSecondaryCrossfadePreparation as cancelSecondaryCrossfadePreparationImpl
+import re.muwmix.yuma.playback.crossfade.createSecondaryCrossfadePlayer as createSecondaryCrossfadePlayerImpl
+import re.muwmix.yuma.playback.crossfade.finishCrossfade as finishCrossfadeImpl
+import re.muwmix.yuma.playback.crossfade.hasBufferedForSmoothStart as hasBufferedForSmoothStartImpl
+import re.muwmix.yuma.playback.crossfade.isSourceOrEofError as isSourceOrEofErrorImpl
+import re.muwmix.yuma.playback.crossfade.prepareSecondaryCrossfadePlayer as prepareSecondaryCrossfadePlayerImpl
+import re.muwmix.yuma.playback.crossfade.releaseSecondaryCrossfadePlayer as releaseSecondaryCrossfadePlayerImpl
+import re.muwmix.yuma.playback.crossfade.scheduleCrossfade as scheduleCrossfadeImpl
+import re.muwmix.yuma.playback.crossfade.startCrossfade as startCrossfadeImpl
 
 internal val crossfadePlanGeneration = AtomicLong(0L)
 internal fun bumpCrossfadePlanGeneration(): Long = crossfadePlanGeneration.incrementAndGet()

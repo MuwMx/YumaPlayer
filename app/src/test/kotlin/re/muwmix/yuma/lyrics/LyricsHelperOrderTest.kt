@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.lyrics
+package re.muwmix.yuma.lyrics
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -10,13 +10,13 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import kotlinx.coroutines.test.runTest
-import moe.rukamori.archivetune.constants.LyricsProviderOrderKey
-import moe.rukamori.archivetune.constants.PreferredLyricsProvider
-import moe.rukamori.archivetune.lyrics.providers.KuGouLyricsProvider
-import moe.rukamori.archivetune.lyrics.providers.LrcLibLyricsProvider
-import moe.rukamori.archivetune.lyrics.providers.SimpMusicLyricsProvider
-import moe.rukamori.archivetune.utils.NetworkConnectivityObserver
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.constants.LyricsProviderOrderKey
+import re.muwmix.yuma.constants.PreferredLyricsProvider
+import re.muwmix.yuma.lyrics.providers.KuGouLyricsProvider
+import re.muwmix.yuma.lyrics.providers.LrcLibLyricsProvider
+import re.muwmix.yuma.lyrics.providers.SimpMusicLyricsProvider
+import re.muwmix.yuma.utils.NetworkConnectivityObserver
+import re.muwmix.yuma.utils.dataStore
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -40,7 +40,7 @@ class LyricsHelperOrderTest {
             produceFile = { tempFile }
         )
         
-        mockkStatic("moe.rukamori.archivetune.utils.DataStoreKt")
+        mockkStatic("re.muwmix.yuma.utils.DataStoreKt")
         every { context.dataStore } returns testDataStore
         
         networkConnectivity = mockk(relaxed = true)

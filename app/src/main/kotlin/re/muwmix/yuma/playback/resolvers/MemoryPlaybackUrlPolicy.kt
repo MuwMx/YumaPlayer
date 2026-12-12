@@ -2,9 +2,9 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.playback.resolvers
+package re.muwmix.yuma.playback.resolvers
 
-import moe.rukamori.archivetune.playback.engine.*
+import re.muwmix.yuma.playback.engine.*
 
 import androidx.core.net.toUri
 import androidx.media3.datasource.DataSpec
@@ -13,17 +13,17 @@ import androidx.media3.datasource.cache.ContentMetadata
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.db.entities.FormatEntity
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.PlaybackConstants
-import moe.rukamori.archivetune.playback.engine.legacyDataKey
-import moe.rukamori.archivetune.playback.engine.streamCacheKey
-import moe.rukamori.archivetune.playback.engine.validateLegacyCacheKeyAcrossCaches
-import moe.rukamori.archivetune.utils.AuthScopedCacheValue
-import moe.rukamori.archivetune.utils.StreamUrlCache
-import moe.rukamori.archivetune.utils.YTPlayerUtils
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.db.entities.FormatEntity
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.PlaybackConstants
+import re.muwmix.yuma.playback.engine.legacyDataKey
+import re.muwmix.yuma.playback.engine.streamCacheKey
+import re.muwmix.yuma.playback.engine.validateLegacyCacheKeyAcrossCaches
+import re.muwmix.yuma.utils.AuthScopedCacheValue
+import re.muwmix.yuma.utils.StreamUrlCache
+import re.muwmix.yuma.utils.YTPlayerUtils
+import re.muwmix.yuma.utils.get
 import timber.log.Timber
 
 internal fun resolveFlacKeyMetadataLength(

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.yearinmusic
+package re.muwmix.yuma.ui.screens.yearinmusic
 
 import java.text.NumberFormat
 

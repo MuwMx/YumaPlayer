@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.yearinmusic
+package re.muwmix.yuma.ui.screens.yearinmusic
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -19,8 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.entities.Artist
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.entities.Artist
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

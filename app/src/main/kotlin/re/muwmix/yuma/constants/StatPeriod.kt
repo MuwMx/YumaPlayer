@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.constants
+package re.muwmix.yuma.constants
 
-import moe.rukamori.archivetune.ui.screens.OptionStats
+import re.muwmix.yuma.ui.screens.OptionStats
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 

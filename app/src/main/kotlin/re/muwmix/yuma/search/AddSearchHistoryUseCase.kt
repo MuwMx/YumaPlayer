@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.search
+package re.muwmix.yuma.search
 
-import moe.rukamori.archivetune.data.repository.SettingsRepository
-import moe.rukamori.archivetune.repository.SearchHistoryRepository
+import re.muwmix.yuma.data.repository.SettingsRepository
+import re.muwmix.yuma.repository.SearchHistoryRepository
 import javax.inject.Inject
 
 class AddSearchHistoryUseCase @Inject constructor(

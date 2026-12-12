@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.listeners
+package re.muwmix.yuma.playback.listeners
 
 import androidx.annotation.OptIn
 import androidx.datastore.core.DataStore
@@ -26,14 +26,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.AutoLoadMoreKey
-import moe.rukamori.archivetune.constants.PersistentQueueKey
-import moe.rukamori.archivetune.constants.RepeatModeKey
-import moe.rukamori.archivetune.extensions.SilentHandler
-import moe.rukamori.archivetune.playback.listeners.MusicServicePlayerListeners
-import moe.rukamori.archivetune.together.TogetherRole
-import moe.rukamori.archivetune.together.TogetherSessionState
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.constants.AutoLoadMoreKey
+import re.muwmix.yuma.constants.PersistentQueueKey
+import re.muwmix.yuma.constants.RepeatModeKey
+import re.muwmix.yuma.extensions.SilentHandler
+import re.muwmix.yuma.playback.listeners.MusicServicePlayerListeners
+import re.muwmix.yuma.together.TogetherRole
+import re.muwmix.yuma.together.TogetherSessionState
+import re.muwmix.yuma.utils.get
 
 @OptIn(UnstableApi::class)
 internal class PlayerStateHandler(
@@ -86,15 +86,15 @@ internal class PlayerStateHandler(
     fun onPlaybackStateChanged(
         @Player.State playbackState: Int,
     ) {
-        if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+        if (re.muwmix.yuma.BuildConfig.DEBUG) {
             val mediaId = runCatching { player.currentMediaItem?.mediaId }.getOrNull()
-            val attemptId = moe.rukamori.archivetune.playback.PlaybackTiming.getAttemptId(mediaId)
+            val attemptId = re.muwmix.yuma.playback.PlaybackTiming.getAttemptId(mediaId)
             when (playbackState) {
-                Player.STATE_BUFFERING -> moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                Player.STATE_BUFFERING -> re.muwmix.yuma.playback.PlaybackTiming.log(
                     "PLAYER_BUFFERING", attemptId = attemptId,
                     mediaId = mediaId,
                 )
-                Player.STATE_READY -> moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                Player.STATE_READY -> re.muwmix.yuma.playback.PlaybackTiming.log(
                     "PLAYER_READY", attemptId = attemptId,
                     mediaId = mediaId,
                 )
@@ -171,10 +171,10 @@ internal class PlayerStateHandler(
     }
 
     fun onIsPlayingChanged(isPlaying: Boolean) {
-        if (moe.rukamori.archivetune.BuildConfig.DEBUG && isPlaying) {
+        if (re.muwmix.yuma.BuildConfig.DEBUG && isPlaying) {
             val mediaId = runCatching { player.currentMediaItem?.mediaId }.getOrNull()
-            val attemptId = moe.rukamori.archivetune.playback.PlaybackTiming.getAttemptId(mediaId)
-            moe.rukamori.archivetune.playback.PlaybackTiming.log(
+            val attemptId = re.muwmix.yuma.playback.PlaybackTiming.getAttemptId(mediaId)
+            re.muwmix.yuma.playback.PlaybackTiming.log(
                 "PLAYER_IS_PLAYING_TRUE", attemptId = attemptId,
                 mediaId = mediaId, extra = "client-flag no-audible-claim",
             )

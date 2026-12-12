@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.home
+package re.muwmix.yuma.home
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -12,15 +12,15 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import moe.rukamori.archivetune.constants.DisableBlurKey
-import moe.rukamori.archivetune.constants.HeroCarouselRichCardsKey
-import moe.rukamori.archivetune.constants.QuickPicksDisplayMode
-import moe.rukamori.archivetune.constants.QuickPicksDisplayModeKey
-import moe.rukamori.archivetune.constants.ShowHomeCategoryChipsKey
-import moe.rukamori.archivetune.extensions.toEnum
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.constants.DisableBlurKey
+import re.muwmix.yuma.constants.HeroCarouselRichCardsKey
+import re.muwmix.yuma.constants.QuickPicksDisplayMode
+import re.muwmix.yuma.constants.QuickPicksDisplayModeKey
+import re.muwmix.yuma.constants.ShowHomeCategoryChipsKey
+import re.muwmix.yuma.extensions.toEnum
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.utils.dataStore
 import javax.inject.Inject
 
 class HomeRepository

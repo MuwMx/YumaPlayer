@@ -7,19 +7,19 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback.automix
+package re.muwmix.yuma.playback.automix
 
 import kotlin.math.ln
 import kotlin.math.pow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import moe.rukamori.archivetune.audiodsp.BASS_SWAP_WINDOW_END
-import moe.rukamori.archivetune.audiodsp.BASS_SWAP_WINDOW_START
-import moe.rukamori.archivetune.audiodsp.DjFilterAudioProcessor
-import moe.rukamori.archivetune.audiodsp.incomingBassGainDb
-import moe.rukamori.archivetune.audiodsp.outgoingBassGainDb
-import moe.rukamori.archivetune.audiodsp.outgoingLowPassHz
+import re.muwmix.yuma.audiodsp.BASS_SWAP_WINDOW_END
+import re.muwmix.yuma.audiodsp.BASS_SWAP_WINDOW_START
+import re.muwmix.yuma.audiodsp.DjFilterAudioProcessor
+import re.muwmix.yuma.audiodsp.incomingBassGainDb
+import re.muwmix.yuma.audiodsp.outgoingBassGainDb
+import re.muwmix.yuma.audiodsp.outgoingLowPassHz
 @Suppress("KotlinConstantConditions")
 class BassSwapCurveTest {
 
@@ -76,7 +76,7 @@ class BassSwapCurveTest {
     @Test
     fun filterSweep_spansFullRangeOnOutgoingDeck() {
         assertEquals(DjFilterAudioProcessor.BYPASS_CUTOFF_HZ, outgoingLowPassHz(0f), 1.0)
-        assertEquals(moe.rukamori.archivetune.audiodsp.FILTER_FLOOR_HZ, outgoingLowPassHz(1f), 1.0)
+        assertEquals(re.muwmix.yuma.audiodsp.FILTER_FLOOR_HZ, outgoingLowPassHz(1f), 1.0)
     }
 
     @Test

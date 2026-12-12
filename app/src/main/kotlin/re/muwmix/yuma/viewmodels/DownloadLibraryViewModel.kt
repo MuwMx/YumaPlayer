@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.viewmodels
+package re.muwmix.yuma.viewmodels
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -22,12 +22,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.downloads.DownloadEntryUiModel
-import moe.rukamori.archivetune.downloads.DownloadLibraryUiModel
-import moe.rukamori.archivetune.downloads.DownloadMediaType
-import moe.rukamori.archivetune.downloads.DownloadSectionUiModel
-import moe.rukamori.archivetune.downloads.ManageDownloadsUseCase
+import re.muwmix.yuma.R
+import re.muwmix.yuma.downloads.DownloadEntryUiModel
+import re.muwmix.yuma.downloads.DownloadLibraryUiModel
+import re.muwmix.yuma.downloads.DownloadMediaType
+import re.muwmix.yuma.downloads.DownloadSectionUiModel
+import re.muwmix.yuma.downloads.ManageDownloadsUseCase
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 

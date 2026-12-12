@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.discord
+package re.muwmix.yuma.discord
 
 import android.content.Context
 import android.net.Uri
@@ -16,14 +16,14 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.BuildConfig
-import moe.rukamori.archivetune.constants.DiscordAvatarUrlKey
-import moe.rukamori.archivetune.constants.DiscordNameKey
-import moe.rukamori.archivetune.constants.DiscordRefreshTokenKey
-import moe.rukamori.archivetune.constants.DiscordTokenExpiresAtKey
-import moe.rukamori.archivetune.constants.DiscordTokenKey
-import moe.rukamori.archivetune.constants.DiscordUsernameKey
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.constants.DiscordAvatarUrlKey
+import re.muwmix.yuma.constants.DiscordNameKey
+import re.muwmix.yuma.constants.DiscordRefreshTokenKey
+import re.muwmix.yuma.constants.DiscordTokenExpiresAtKey
+import re.muwmix.yuma.constants.DiscordTokenKey
+import re.muwmix.yuma.constants.DiscordUsernameKey
+import re.muwmix.yuma.utils.dataStore
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL

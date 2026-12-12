@@ -1,7 +1,7 @@
-package moe.rukamori.archivetune.lyrics
+package re.muwmix.yuma.lyrics
 
-import moe.rukamori.archivetune.lyrics.model.LyricsEntry
-import moe.rukamori.archivetune.lyrics.parsing.LrcParser
+import re.muwmix.yuma.lyrics.model.LyricsEntry
+import re.muwmix.yuma.lyrics.parsing.LrcParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

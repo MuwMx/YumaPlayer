@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.library
+package re.muwmix.yuma.library
 
 import androidx.compose.runtime.Immutable
 import com.google.common.collect.ImmutableList
-import moe.rukamori.archivetune.models.MediaMetadata
+import re.muwmix.yuma.models.MediaMetadata
 
 @Immutable
 data class LibraryTopMix(

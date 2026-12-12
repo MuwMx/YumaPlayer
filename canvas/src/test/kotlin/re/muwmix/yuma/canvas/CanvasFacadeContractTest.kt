@@ -5,7 +5,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.canvas
+package re.muwmix.yuma.canvas
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -14,9 +14,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
-import moe.rukamori.archivetune.canvas.ArchiveTuneCanvas.acceptSongCandidate
-import moe.rukamori.archivetune.canvas.ArchiveTuneCanvas.hasUsableCanvasAnimation
-import moe.rukamori.archivetune.canvas.models.CanvasArtwork
+import re.muwmix.yuma.canvas.ArchiveTuneCanvas.acceptSongCandidate
+import re.muwmix.yuma.canvas.ArchiveTuneCanvas.hasUsableCanvasAnimation
+import re.muwmix.yuma.canvas.models.CanvasArtwork
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

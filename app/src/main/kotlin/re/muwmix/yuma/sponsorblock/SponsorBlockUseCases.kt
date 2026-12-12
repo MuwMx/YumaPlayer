@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.sponsorblock
+package re.muwmix.yuma.sponsorblock
 
 import kotlinx.coroutines.flow.Flow
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.utils.isLocalMediaId
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.utils.isLocalMediaId
 import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.roundToLong

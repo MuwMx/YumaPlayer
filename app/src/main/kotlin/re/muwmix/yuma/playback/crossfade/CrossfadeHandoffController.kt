@@ -11,9 +11,9 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback.crossfade
+package re.muwmix.yuma.playback.crossfade
 
-import moe.rukamori.archivetune.playback.PlaybackConstants
+import re.muwmix.yuma.playback.PlaybackConstants
 
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackParameters
@@ -22,15 +22,15 @@ import androidx.media3.exoplayer.ExoPlayer
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import moe.rukamori.archivetune.audiodsp.AutomixPlan
-import moe.rukamori.archivetune.audiodsp.CrossfadeTarget
-import moe.rukamori.archivetune.audiodsp.TransitionTier
-import moe.rukamori.archivetune.extensions.metadata
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.engine.ExoDeckController
-import moe.rukamori.archivetune.playback.audio.applyEffectiveVolumeImmediately
-import moe.rukamori.archivetune.playback.audio.currentEffectivePlayerVolumeForMediaId
-import moe.rukamori.archivetune.playback.audio.updateAudiblePlaybackRecovery
+import re.muwmix.yuma.audiodsp.AutomixPlan
+import re.muwmix.yuma.audiodsp.CrossfadeTarget
+import re.muwmix.yuma.audiodsp.TransitionTier
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.engine.ExoDeckController
+import re.muwmix.yuma.playback.audio.applyEffectiveVolumeImmediately
+import re.muwmix.yuma.playback.audio.currentEffectivePlayerVolumeForMediaId
+import re.muwmix.yuma.playback.audio.updateAudiblePlaybackRecovery
 
 internal suspend fun MusicService.finishCrossfade(
     target: CrossfadeTarget,

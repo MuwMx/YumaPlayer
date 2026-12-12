@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.auth
+package re.muwmix.yuma.auth
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -17,11 +17,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.auth.CompleteYouTubeLoginUseCase
-import moe.rukamori.archivetune.auth.MissingYouTubeDataSyncIdException
-import moe.rukamori.archivetune.auth.SaveYouTubePoTokenUseCase
-import moe.rukamori.archivetune.auth.UpdateYouTubeLoginContextUseCase
-import moe.rukamori.archivetune.innertube.PlaybackAuthState
+import re.muwmix.yuma.auth.CompleteYouTubeLoginUseCase
+import re.muwmix.yuma.auth.MissingYouTubeDataSyncIdException
+import re.muwmix.yuma.auth.SaveYouTubePoTokenUseCase
+import re.muwmix.yuma.auth.UpdateYouTubeLoginContextUseCase
+import re.muwmix.yuma.innertube.PlaybackAuthState
 import timber.log.Timber
 import javax.inject.Inject
 

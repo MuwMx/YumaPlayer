@@ -3,16 +3,16 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.graphics
+package re.muwmix.yuma.ui.screens.settings.graphics
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import kotlin.math.roundToInt
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.HomeBackgroundStyle
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.HomeBackgroundStyle
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 object GraphicsContract {
     const val GRAPHICS_SETTINGS_ROUTE = "settings/graphics"
@@ -41,19 +41,19 @@ enum class GpuLoadTier(
 ) {
     OPTIMAL(
         statusRes = R.string.settings_graphics_hud_status_optimal,
-        drawableRes = moe.rukamori.archivetune.designsystem.R.drawable.yuma_chill,
+        drawableRes = re.muwmix.yuma.designsystem.R.drawable.yuma_chill,
     ),
     ALERT(
         statusRes = R.string.settings_graphics_hud_status_alert,
-        drawableRes = moe.rukamori.archivetune.designsystem.R.drawable.yuma_alert,
+        drawableRes = re.muwmix.yuma.designsystem.R.drawable.yuma_alert,
     ),
     HIGH_LOAD(
         statusRes = R.string.settings_graphics_hud_status_high,
-        drawableRes = moe.rukamori.archivetune.designsystem.R.drawable.yuma_stress,
+        drawableRes = re.muwmix.yuma.designsystem.R.drawable.yuma_stress,
     ),
     THROTTLE(
         statusRes = R.string.settings_graphics_hud_status_throttle,
-        drawableRes = moe.rukamori.archivetune.designsystem.R.drawable.yuma_panic,
+        drawableRes = re.muwmix.yuma.designsystem.R.drawable.yuma_panic,
     );
 
     companion object {

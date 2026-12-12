@@ -1,8 +1,8 @@
-package moe.rukamori.archivetune.ui.player.lyrics_0
+package re.muwmix.yuma.ui.player.lyrics_0
 
 import org.junit.Test
 import org.junit.Assert.*
-import moe.rukamori.archivetune.lyrics.model.WordTimestamp
+import re.muwmix.yuma.lyrics.model.WordTimestamp
 
 class WordHighlightTest {
     @Test

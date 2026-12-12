@@ -2,10 +2,10 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.playback
+package re.muwmix.yuma.playback
 
 import android.os.SystemClock
-import moe.rukamori.archivetune.BuildConfig
+import re.muwmix.yuma.BuildConfig
 import timber.log.Timber
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue

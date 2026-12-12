@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player
+package re.muwmix.yuma.ui.player
 
 import androidx.media3.common.PlaybackException
 import androidx.media3.datasource.HttpDataSource
-import moe.rukamori.archivetune.utils.YTPlayerUtils
+import re.muwmix.yuma.utils.YTPlayerUtils
 
 internal enum class PlaybackErrorKind {
     LoginRefreshRequired,

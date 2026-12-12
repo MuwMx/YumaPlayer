@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.lossless
+package re.muwmix.yuma.lossless
 
 import android.content.Context
-import moe.rukamori.archivetune.constants.EnableMonochromeKey
-import moe.rukamori.archivetune.constants.LosslessProviderOrderKey
-import moe.rukamori.archivetune.constants.MonochromeServersKey
-import moe.rukamori.archivetune.flaccore.monochrome.MonochromeConfig
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.getAsync
+import re.muwmix.yuma.constants.EnableMonochromeKey
+import re.muwmix.yuma.constants.LosslessProviderOrderKey
+import re.muwmix.yuma.constants.MonochromeServersKey
+import re.muwmix.yuma.flaccore.monochrome.MonochromeConfig
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.getAsync
 
 class MonochromeConfigImpl(private val context: Context) : MonochromeConfig {
     override suspend fun monochromeEnabled(): Boolean {

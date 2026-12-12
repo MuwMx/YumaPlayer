@@ -1,6 +1,6 @@
 // YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
 
-package moe.rukamori.archivetune.ui.screens.recap
+package re.muwmix.yuma.ui.screens.recap
 
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -34,9 +34,9 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
-import moe.rukamori.archivetune.ui.player.ambient.asAgslPaintShader
-import moe.rukamori.archivetune.ui.player.ambient.createAgslShader
-import moe.rukamori.archivetune.ui.player.ambient.setAgslUniform
+import re.muwmix.yuma.ui.player.ambient.asAgslPaintShader
+import re.muwmix.yuma.ui.player.ambient.createAgslShader
+import re.muwmix.yuma.ui.player.ambient.setAgslUniform
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.roundToInt

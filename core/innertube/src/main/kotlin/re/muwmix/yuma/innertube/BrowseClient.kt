@@ -4,37 +4,37 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube
+package re.muwmix.yuma.innertube
 
-import moe.rukamori.archivetune.innertube.browse.BrowseAlbumOps
-import moe.rukamori.archivetune.innertube.browse.BrowseArtistOps
-import moe.rukamori.archivetune.innertube.browse.BrowseChartItemConverter
-import moe.rukamori.archivetune.innertube.browse.BrowseChartsOps
-import moe.rukamori.archivetune.innertube.browse.BrowseFeedOps
-import moe.rukamori.archivetune.innertube.browse.BrowseGenericOps
-import moe.rukamori.archivetune.innertube.browse.BrowseLibraryOps
-import moe.rukamori.archivetune.innertube.browse.BrowsePlaylistOps
-import moe.rukamori.archivetune.innertube.browse.BrowseTwoRowItemConverter
-import moe.rukamori.archivetune.innertube.models.AlbumItem
-import moe.rukamori.archivetune.innertube.models.BrowseEndpoint
-import moe.rukamori.archivetune.innertube.models.MusicResponsiveListItemRenderer
-import moe.rukamori.archivetune.innertube.models.MusicTwoRowItemRenderer
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.YTItem
-import moe.rukamori.archivetune.innertube.pages.AlbumPage
-import moe.rukamori.archivetune.innertube.pages.ArtistItemsContinuationPage
-import moe.rukamori.archivetune.innertube.pages.ArtistItemsPage
-import moe.rukamori.archivetune.innertube.pages.ArtistPage
-import moe.rukamori.archivetune.innertube.pages.BrowseResult
-import moe.rukamori.archivetune.innertube.pages.ChartsPage
-import moe.rukamori.archivetune.innertube.pages.ExplorePage
-import moe.rukamori.archivetune.innertube.pages.HistoryPage
-import moe.rukamori.archivetune.innertube.pages.HomePage
-import moe.rukamori.archivetune.innertube.pages.LibraryContinuationPage
-import moe.rukamori.archivetune.innertube.pages.LibraryPage
-import moe.rukamori.archivetune.innertube.pages.MoodAndGenres
-import moe.rukamori.archivetune.innertube.pages.PlaylistContinuationPage
-import moe.rukamori.archivetune.innertube.pages.PlaylistPage
+import re.muwmix.yuma.innertube.browse.BrowseAlbumOps
+import re.muwmix.yuma.innertube.browse.BrowseArtistOps
+import re.muwmix.yuma.innertube.browse.BrowseChartItemConverter
+import re.muwmix.yuma.innertube.browse.BrowseChartsOps
+import re.muwmix.yuma.innertube.browse.BrowseFeedOps
+import re.muwmix.yuma.innertube.browse.BrowseGenericOps
+import re.muwmix.yuma.innertube.browse.BrowseLibraryOps
+import re.muwmix.yuma.innertube.browse.BrowsePlaylistOps
+import re.muwmix.yuma.innertube.browse.BrowseTwoRowItemConverter
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.innertube.models.BrowseEndpoint
+import re.muwmix.yuma.innertube.models.MusicResponsiveListItemRenderer
+import re.muwmix.yuma.innertube.models.MusicTwoRowItemRenderer
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.YTItem
+import re.muwmix.yuma.innertube.pages.AlbumPage
+import re.muwmix.yuma.innertube.pages.ArtistItemsContinuationPage
+import re.muwmix.yuma.innertube.pages.ArtistItemsPage
+import re.muwmix.yuma.innertube.pages.ArtistPage
+import re.muwmix.yuma.innertube.pages.BrowseResult
+import re.muwmix.yuma.innertube.pages.ChartsPage
+import re.muwmix.yuma.innertube.pages.ExplorePage
+import re.muwmix.yuma.innertube.pages.HistoryPage
+import re.muwmix.yuma.innertube.pages.HomePage
+import re.muwmix.yuma.innertube.pages.LibraryContinuationPage
+import re.muwmix.yuma.innertube.pages.LibraryPage
+import re.muwmix.yuma.innertube.pages.MoodAndGenres
+import re.muwmix.yuma.innertube.pages.PlaylistContinuationPage
+import re.muwmix.yuma.innertube.pages.PlaylistPage
 
 object BrowseClient {
     var traceLogger: ((String) -> Unit)? = null

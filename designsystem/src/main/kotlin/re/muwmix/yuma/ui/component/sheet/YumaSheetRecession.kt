@@ -3,15 +3,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component.sheet
+package re.muwmix.yuma.ui.component.sheet
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.ui.theme.SheetMotionTokens
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.ui.theme.SheetMotionTokens
 
 fun Modifier.yumaSheetBackdropRecession(
     progressProvider: () -> Float,

@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.viewmodels
+package re.muwmix.yuma.viewmodels
 
-import moe.rukamori.archivetune.downloads.DownloadEntryUiModel
-import moe.rukamori.archivetune.downloads.DownloadLibraryUiModel
-import moe.rukamori.archivetune.downloads.DownloadSectionUiModel
+import re.muwmix.yuma.downloads.DownloadEntryUiModel
+import re.muwmix.yuma.downloads.DownloadLibraryUiModel
+import re.muwmix.yuma.downloads.DownloadSectionUiModel
 
 internal fun DownloadLibraryUiModel.filteredBy(query: String): DownloadLibraryUiModel {
     val normalizedQuery = query.trim()

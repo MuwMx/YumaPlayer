@@ -2,19 +2,19 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.update
+package re.muwmix.yuma.ui.screens.settings.update
 
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import moe.rukamori.archivetune.App
-import moe.rukamori.archivetune.constants.DismissedUpdateVersionKey
-import moe.rukamori.archivetune.constants.UpdateChannel
-import moe.rukamori.archivetune.domain.repository.UpdateRepository
-import moe.rukamori.archivetune.models.AppUpdateInfo
-import moe.rukamori.archivetune.ui.state.UpdateState
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.getAsync
+import re.muwmix.yuma.App
+import re.muwmix.yuma.constants.DismissedUpdateVersionKey
+import re.muwmix.yuma.constants.UpdateChannel
+import re.muwmix.yuma.domain.repository.UpdateRepository
+import re.muwmix.yuma.models.AppUpdateInfo
+import re.muwmix.yuma.ui.state.UpdateState
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.getAsync
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

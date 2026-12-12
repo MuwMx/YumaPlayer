@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.component.splash
+package re.muwmix.yuma.ui.component.splash
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -30,13 +30,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import kotlin.random.Random
 import kotlinx.coroutines.isActive
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.constants.SplashOverlayEnabledKey
-import moe.rukamori.archivetune.constants.SplashShapePreference
-import moe.rukamori.archivetune.constants.SplashShapePreferenceKey
-import moe.rukamori.archivetune.utils.isInternetAvailable
-import moe.rukamori.archivetune.utils.rememberEnumPreference
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.constants.SplashOverlayEnabledKey
+import re.muwmix.yuma.constants.SplashShapePreference
+import re.muwmix.yuma.constants.SplashShapePreferenceKey
+import re.muwmix.yuma.utils.isInternetAvailable
+import re.muwmix.yuma.utils.rememberEnumPreference
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 fun SplashOverlay(

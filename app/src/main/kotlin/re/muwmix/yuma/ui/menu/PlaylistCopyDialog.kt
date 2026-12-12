@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu
+package re.muwmix.yuma.ui.menu
 
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
@@ -48,31 +48,31 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.InnerTubeCookieKey
-import moe.rukamori.archivetune.constants.SpotifyConnectedKey
-import moe.rukamori.archivetune.constants.ThumbnailCornerRadius
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.db.entities.PlaylistEntity
-import moe.rukamori.archivetune.innertube.utils.hasYouTubeLoginCookie
-import moe.rukamori.archivetune.models.PlaylistSource
-import moe.rukamori.archivetune.models.playlistSource
-import moe.rukamori.archivetune.playlistcopy.CopyFailureReason
-import moe.rukamori.archivetune.playlistcopy.PlaylistCopyDestination
-import moe.rukamori.archivetune.playlistcopy.PlaylistCopyRequest
-import moe.rukamori.archivetune.playlistcopy.PlaylistCopySource
-import moe.rukamori.archivetune.playlistcopy.PlaylistCopyStage
-import moe.rukamori.archivetune.playlistcopy.PlaylistCopyState
-import moe.rukamori.archivetune.playlistcopy.PlaylistCopyViewModel
-import moe.rukamori.archivetune.ui.component.YumaPopupSheet
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.menu.addtoplaylist.playlistsForAddToPlaylist
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
-import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.InnerTubeCookieKey
+import re.muwmix.yuma.constants.SpotifyConnectedKey
+import re.muwmix.yuma.constants.ThumbnailCornerRadius
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.PlaylistEntity
+import re.muwmix.yuma.innertube.utils.hasYouTubeLoginCookie
+import re.muwmix.yuma.models.PlaylistSource
+import re.muwmix.yuma.models.playlistSource
+import re.muwmix.yuma.playlistcopy.CopyFailureReason
+import re.muwmix.yuma.playlistcopy.PlaylistCopyDestination
+import re.muwmix.yuma.playlistcopy.PlaylistCopyRequest
+import re.muwmix.yuma.playlistcopy.PlaylistCopySource
+import re.muwmix.yuma.playlistcopy.PlaylistCopyStage
+import re.muwmix.yuma.playlistcopy.PlaylistCopyState
+import re.muwmix.yuma.playlistcopy.PlaylistCopyViewModel
+import re.muwmix.yuma.ui.component.YumaPopupSheet
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.menu.addtoplaylist.playlistsForAddToPlaylist
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
+import re.muwmix.yuma.utils.rememberPreference
 
 
 private sealed interface CopyRowItem {

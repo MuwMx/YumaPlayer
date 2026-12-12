@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.playback.history
+package re.muwmix.yuma.playback.history
 
 import android.os.SystemClock
 import androidx.datastore.preferences.core.edit
@@ -12,15 +12,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.LastLocalListenedAtEpochSecondsKey
-import moe.rukamori.archivetune.constants.ServerQueueSyncKey
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.queues.ListQueue
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.constants.LastLocalListenedAtEpochSecondsKey
+import re.muwmix.yuma.constants.ServerQueueSyncKey
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.queues.ListQueue
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.reportException
 import timber.log.Timber
 
 internal class ServerQueueSyncCoordinator(

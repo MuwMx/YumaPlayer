@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.lastfm.LastFM
-import moe.rukamori.archivetune.models.MediaMetadata
+import re.muwmix.yuma.lastfm.LastFM
+import re.muwmix.yuma.models.MediaMetadata
 import timber.log.Timber
 import kotlin.math.min
 

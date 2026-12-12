@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playlistcopy
+package re.muwmix.yuma.playlistcopy
 
-import moe.rukamori.archivetune.models.MediaMetadata
+import re.muwmix.yuma.models.MediaMetadata
 
 sealed interface PlaylistCopySource {
     data class Spotify(

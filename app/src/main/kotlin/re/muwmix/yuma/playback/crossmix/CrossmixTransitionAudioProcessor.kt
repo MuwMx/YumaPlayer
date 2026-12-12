@@ -4,12 +4,12 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.crossmix
+package re.muwmix.yuma.playback.crossmix
 
 import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.util.UnstableApi
-import moe.rukamori.archivetune.constants.TransportEffect
+import re.muwmix.yuma.constants.TransportEffect
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI

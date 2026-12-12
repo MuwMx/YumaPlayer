@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback
+package re.muwmix.yuma.playback
 
-import moe.rukamori.archivetune.playback.engine.*
-import moe.rukamori.archivetune.playback.service.resolvePlaybackDataSpec
+import re.muwmix.yuma.playback.engine.*
+import re.muwmix.yuma.playback.service.resolvePlaybackDataSpec
 
 import android.net.Uri
 import android.os.SystemClock
@@ -21,23 +21,23 @@ import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.FormatEntity
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.response.PlayerResponse
-import moe.rukamori.archivetune.playback.crossfade.isSourceFullyCached
-import moe.rukamori.archivetune.playback.engine.PlayerEngineHolder
-import moe.rukamori.archivetune.playback.resolvers.StreamUrl
-import moe.rukamori.archivetune.playback.resolvers.buildResolvedFlacDataSpec
-import moe.rukamori.archivetune.playback.resolvers.getOrResolveContentLength
-import moe.rukamori.archivetune.playback.resolvers.persistPlaybackFormat
-import moe.rukamori.archivetune.playback.resolvers.resolveFlacPlaybackDataSpec
-import moe.rukamori.archivetune.playback.resolvers.resolveFromMemoryUrlPolicy
-import moe.rukamori.archivetune.playback.resolvers.resolveTargetDataKey
-import moe.rukamori.archivetune.playback.resolvers.resolveYtPlaybackResponse
-import moe.rukamori.archivetune.utils.StreamUrlCache
-import moe.rukamori.archivetune.utils.YTPlayerUtils
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.FormatEntity
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.response.PlayerResponse
+import re.muwmix.yuma.playback.crossfade.isSourceFullyCached
+import re.muwmix.yuma.playback.engine.PlayerEngineHolder
+import re.muwmix.yuma.playback.resolvers.StreamUrl
+import re.muwmix.yuma.playback.resolvers.buildResolvedFlacDataSpec
+import re.muwmix.yuma.playback.resolvers.getOrResolveContentLength
+import re.muwmix.yuma.playback.resolvers.persistPlaybackFormat
+import re.muwmix.yuma.playback.resolvers.resolveFlacPlaybackDataSpec
+import re.muwmix.yuma.playback.resolvers.resolveFromMemoryUrlPolicy
+import re.muwmix.yuma.playback.resolvers.resolveTargetDataKey
+import re.muwmix.yuma.playback.resolvers.resolveYtPlaybackResponse
+import re.muwmix.yuma.utils.StreamUrlCache
+import re.muwmix.yuma.utils.YTPlayerUtils
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -71,8 +71,8 @@ class SourceIsolatedPolicyTest {
         every { SystemClock.elapsedRealtime() } returns 1000L
         mockkObject(YouTube)
         every { YouTube.currentPlaybackAuthState() } returns mockk { every { fingerprint } returns "auth_fp" }
-        mockkStatic("moe.rukamori.archivetune.playback.resolvers.YtPlaybackResolverKt")
-        mockkStatic("moe.rukamori.archivetune.playback.resolvers.FlacPlaybackResolverKt")
+        mockkStatic("re.muwmix.yuma.playback.resolvers.YtPlaybackResolverKt")
+        mockkStatic("re.muwmix.yuma.playback.resolvers.FlacPlaybackResolverKt")
         every { Uri.parse(any()) } answers {
             val str = firstArg<String>()
             val uri = mockk<Uri>(relaxed = true)
@@ -99,7 +99,7 @@ class SourceIsolatedPolicyTest {
         every { service.enableMemoryCache } returns true
         // A relaxed mock would hand back an Object here and the persist coroutine would die with a ClassCastException.
         every { service.currentMediaMetadata } returns
-            kotlinx.coroutines.flow.MutableStateFlow<moe.rukamori.archivetune.models.MediaMetadata?>(null)
+            kotlinx.coroutines.flow.MutableStateFlow<re.muwmix.yuma.models.MediaMetadata?>(null)
         every { service.scope } returns kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)
     }
 

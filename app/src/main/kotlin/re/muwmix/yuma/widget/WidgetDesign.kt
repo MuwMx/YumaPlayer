@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.widget
+package re.muwmix.yuma.widget
 
 import android.content.Context
 import android.content.Intent
@@ -43,8 +43,8 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.material3.ColorProviders
 import androidx.glance.unit.ColorProvider
-import moe.rukamori.archivetune.MainActivity
-import moe.rukamori.archivetune.R
+import re.muwmix.yuma.MainActivity
+import re.muwmix.yuma.R
 import java.io.File
 
 @Immutable

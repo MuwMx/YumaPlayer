@@ -1,6 +1,6 @@
 // YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
 
-package moe.rukamori.archivetune.ui.screens.recap
+package re.muwmix.yuma.ui.screens.recap
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -34,8 +34,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.ui.AspectRatioFrameLayout
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.player.canvas.ui.CanvasArtworkPlayer
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.player.canvas.ui.CanvasArtworkPlayer
 import java.time.Month
 import java.time.format.TextStyle
 

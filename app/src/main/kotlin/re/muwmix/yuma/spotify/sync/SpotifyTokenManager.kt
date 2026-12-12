@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.sync
+package re.muwmix.yuma.spotify.sync
 
 import android.content.Context
-import moe.rukamori.archivetune.spotify.auth.SpotifyAuthManager
+import re.muwmix.yuma.spotify.auth.SpotifyAuthManager
 
 object SpotifyTokenManager {
     suspend fun ensureToken(context: Context): Boolean =

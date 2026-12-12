@@ -4,19 +4,19 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.parser
+package re.muwmix.yuma.spotify.parser
 
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
-import moe.rukamori.archivetune.spotify.arr
-import moe.rukamori.archivetune.spotify.int
-import moe.rukamori.archivetune.spotify.obj
-import moe.rukamori.archivetune.spotify.str
-import moe.rukamori.archivetune.spotify.models.SpotifyImage
-import moe.rukamori.archivetune.spotify.models.SpotifyLibraryFolder
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistOwner
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistTracksRef
+import re.muwmix.yuma.spotify.arr
+import re.muwmix.yuma.spotify.int
+import re.muwmix.yuma.spotify.obj
+import re.muwmix.yuma.spotify.str
+import re.muwmix.yuma.spotify.models.SpotifyImage
+import re.muwmix.yuma.spotify.models.SpotifyLibraryFolder
+import re.muwmix.yuma.spotify.models.SpotifyPlaylist
+import re.muwmix.yuma.spotify.models.SpotifyPlaylistOwner
+import re.muwmix.yuma.spotify.models.SpotifyPlaylistTracksRef
 
 internal object SpotifyPlaylistParser {
     fun parseGqlPlaylistImages(imagesObj: JsonObject?): List<SpotifyImage> =

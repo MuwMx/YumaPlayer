@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.lyrics.parsing
+package re.muwmix.yuma.lyrics.parsing
 
-import moe.rukamori.archivetune.lyrics.model.LyricsEntry
-import moe.rukamori.archivetune.lyrics.model.WordTimestamp
+import re.muwmix.yuma.lyrics.model.LyricsEntry
+import re.muwmix.yuma.lyrics.model.WordTimestamp
 
 import android.text.format.DateUtils
-import moe.rukamori.archivetune.betterlyrics.QRCParser
-import moe.rukamori.archivetune.betterlyrics.TTMLParser
-import moe.rukamori.archivetune.db.entities.LyricsEntity
+import re.muwmix.yuma.betterlyrics.QRCParser
+import re.muwmix.yuma.betterlyrics.TTMLParser
+import re.muwmix.yuma.db.entities.LyricsEntity
 
 @Suppress("RegExpRedundantEscape")
 object LrcParser {

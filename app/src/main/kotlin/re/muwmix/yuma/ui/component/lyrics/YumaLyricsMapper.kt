@@ -3,13 +3,13 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component.lyrics
+package re.muwmix.yuma.ui.component.lyrics
 
 import kotlin.math.roundToLong
-import moe.rukamori.archivetune.lyrics.language.LyricsRomanizationPreferences
-import moe.rukamori.archivetune.lyrics.language.Romanizer.providedRomanizedTextForEntry
-import moe.rukamori.archivetune.lyrics.language.Romanizer.providedTranslationTextForEntry
-import moe.rukamori.archivetune.lyrics.model.LyricsEntry
+import re.muwmix.yuma.lyrics.language.LyricsRomanizationPreferences
+import re.muwmix.yuma.lyrics.language.Romanizer.providedRomanizedTextForEntry
+import re.muwmix.yuma.lyrics.language.Romanizer.providedTranslationTextForEntry
+import re.muwmix.yuma.lyrics.model.LyricsEntry
 
 internal const val MAX_SYNCED_LYRICS_LINES = 800
 internal const val MAX_LINE_CHARACTERS = 600

@@ -5,7 +5,7 @@
  * GPL-3.0 License | Contributors: see git history
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
  */
-package moe.rukamori.archivetune.betterlyrics
+package re.muwmix.yuma.betterlyrics
 
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
@@ -20,7 +20,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
-import moe.rukamori.archivetune.betterlyrics.models.TTMLResponse
+import re.muwmix.yuma.betterlyrics.models.TTMLResponse
 
 internal object BetterLyricsClient {
     private const val API_BASE_URL = "https://lyrics-api.boidu.dev/"

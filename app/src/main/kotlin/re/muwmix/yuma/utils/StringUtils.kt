@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import android.content.Context
-import moe.rukamori.archivetune.R
+import re.muwmix.yuma.R
 import java.math.BigInteger
 import java.security.MessageDigest
 

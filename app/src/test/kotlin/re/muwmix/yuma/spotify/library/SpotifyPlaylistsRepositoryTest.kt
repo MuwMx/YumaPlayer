@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.spotify.library
+package re.muwmix.yuma.spotify.library
 
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -6,10 +6,10 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkAll
 import kotlinx.coroutines.runBlocking
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.spotify.models.SpotifyPaging
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylistTrack
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.models.SpotifyPaging
+import re.muwmix.yuma.spotify.models.SpotifyPlaylistTrack
+import re.muwmix.yuma.spotify.models.SpotifyTrack
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before

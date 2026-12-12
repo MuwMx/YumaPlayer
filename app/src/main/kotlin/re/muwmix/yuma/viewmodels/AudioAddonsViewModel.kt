@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.viewmodels
+package re.muwmix.yuma.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -12,9 +12,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.addons.AddonDescriptor
-import moe.rukamori.archivetune.addons.AddonManager
-import moe.rukamori.archivetune.addons.AddonRepository
+import re.muwmix.yuma.addons.AddonDescriptor
+import re.muwmix.yuma.addons.AddonManager
+import re.muwmix.yuma.addons.AddonRepository
 import javax.inject.Inject
 
 sealed interface AddonProbeUiState {

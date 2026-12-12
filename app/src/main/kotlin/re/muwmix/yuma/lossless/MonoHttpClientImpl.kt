@@ -4,12 +4,12 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.lossless
+package re.muwmix.yuma.lossless
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.flaccore.monochrome.MonoHttpClient
-import moe.rukamori.archivetune.flaccore.monochrome.MonoHttpResponse
+import re.muwmix.yuma.flaccore.monochrome.MonoHttpClient
+import re.muwmix.yuma.flaccore.monochrome.MonoHttpResponse
 import okhttp3.OkHttpClient
 import okhttp3.Request
 

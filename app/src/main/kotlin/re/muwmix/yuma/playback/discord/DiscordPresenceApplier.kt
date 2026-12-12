@@ -4,20 +4,20 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.discord
+package re.muwmix.yuma.playback.discord
 
-import moe.rukamori.archivetune.playback.discord.*
+import re.muwmix.yuma.playback.discord.*
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.playback.discord.DiscordPresenceDecision
-import moe.rukamori.archivetune.playback.discord.DiscordPresenceResolution
-import moe.rukamori.archivetune.playback.discord.DiscordPresenceSnapshot
-import moe.rukamori.archivetune.playback.discord.HiddenReason
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.host.ensureDiscordSyncFresh
-import moe.rukamori.archivetune.ui.screens.settings.DiscordPresenceManager
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.playback.discord.DiscordPresenceDecision
+import re.muwmix.yuma.playback.discord.DiscordPresenceResolution
+import re.muwmix.yuma.playback.discord.DiscordPresenceSnapshot
+import re.muwmix.yuma.playback.discord.HiddenReason
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.host.ensureDiscordSyncFresh
+import re.muwmix.yuma.ui.screens.settings.DiscordPresenceManager
 import timber.log.Timber
 
 internal class DiscordPresenceApplier(

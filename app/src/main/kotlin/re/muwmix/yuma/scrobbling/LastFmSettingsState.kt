@@ -4,13 +4,13 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.scrobbling
+package re.muwmix.yuma.scrobbling
 
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.LastFmProvider
-import moe.rukamori.archivetune.lastfm.LastFM
-import moe.rukamori.archivetune.scrobbling.LastFmSettingsData
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.LastFmProvider
+import re.muwmix.yuma.lastfm.LastFM
+import re.muwmix.yuma.scrobbling.LastFmSettingsData
 
 sealed interface LastFmSettingsScreenState {
     data object Loading : LastFmSettingsScreenState

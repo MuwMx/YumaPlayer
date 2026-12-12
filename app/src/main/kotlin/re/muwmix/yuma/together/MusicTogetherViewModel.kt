@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.together
+package re.muwmix.yuma.together
 
 import android.content.Context
 import androidx.annotation.DrawableRes
@@ -28,21 +28,21 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.together.AttachMusicTogetherServiceUseCase
-import moe.rukamori.archivetune.together.MusicTogetherConnectionMode
-import moe.rukamori.archivetune.together.MusicTogetherPreferences
-import moe.rukamori.archivetune.together.MusicTogetherSessionActionsUseCase
-import moe.rukamori.archivetune.together.MusicTogetherSnapshot
-import moe.rukamori.archivetune.together.ObserveMusicTogetherStateUseCase
-import moe.rukamori.archivetune.together.TogetherLink
-import moe.rukamori.archivetune.together.TogetherRole
-import moe.rukamori.archivetune.together.TogetherRoomSettings
-import moe.rukamori.archivetune.together.TogetherRoomState
-import moe.rukamori.archivetune.together.TogetherSessionState
-import moe.rukamori.archivetune.together.UpdateMusicTogetherPreferencesUseCase
-import moe.rukamori.archivetune.together.isConnectedToSession
+import re.muwmix.yuma.R
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.together.AttachMusicTogetherServiceUseCase
+import re.muwmix.yuma.together.MusicTogetherConnectionMode
+import re.muwmix.yuma.together.MusicTogetherPreferences
+import re.muwmix.yuma.together.MusicTogetherSessionActionsUseCase
+import re.muwmix.yuma.together.MusicTogetherSnapshot
+import re.muwmix.yuma.together.ObserveMusicTogetherStateUseCase
+import re.muwmix.yuma.together.TogetherLink
+import re.muwmix.yuma.together.TogetherRole
+import re.muwmix.yuma.together.TogetherRoomSettings
+import re.muwmix.yuma.together.TogetherRoomState
+import re.muwmix.yuma.together.TogetherSessionState
+import re.muwmix.yuma.together.UpdateMusicTogetherPreferencesUseCase
+import re.muwmix.yuma.together.isConnectedToSession
 import java.text.DateFormat
 import java.util.Date
 import javax.inject.Inject

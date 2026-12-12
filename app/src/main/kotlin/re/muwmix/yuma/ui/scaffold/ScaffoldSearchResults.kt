@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.scaffold
+package re.muwmix.yuma.ui.scaffold
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -14,11 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import moe.rukamori.archivetune.constants.MiniPlayerHeight
-import moe.rukamori.archivetune.constants.SearchSource
-import moe.rukamori.archivetune.ui.screens.search.LocalSearchScreen
-import moe.rukamori.archivetune.ui.screens.search.OnlineSearchScreen
-import moe.rukamori.archivetune.ui.screens.search.onlineSearchResultRoute
+import re.muwmix.yuma.constants.MiniPlayerHeight
+import re.muwmix.yuma.constants.SearchSource
+import re.muwmix.yuma.ui.screens.search.LocalSearchScreen
+import re.muwmix.yuma.ui.screens.search.OnlineSearchScreen
+import re.muwmix.yuma.ui.screens.search.onlineSearchResultRoute
 
 @Composable
 fun ScaffoldSearchResults(

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.about
+package re.muwmix.yuma.about
 
 import android.content.Context
 import androidx.compose.runtime.Immutable
@@ -20,8 +20,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.GitHubContributorsJsonKey
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.constants.GitHubContributorsJsonKey
+import re.muwmix.yuma.utils.dataStore
 import org.json.JSONArray
 import java.io.IOException
 import java.util.concurrent.TimeUnit

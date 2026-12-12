@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.session
+package re.muwmix.yuma.playback.session
 
 import android.content.Context
 import android.os.Bundle
@@ -21,12 +21,12 @@ import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.qualifiers.ApplicationContext
-import moe.rukamori.archivetune.constants.MediaSessionConstants
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.download.DownloadUtil
-import moe.rukamori.archivetune.extensions.toggleRepeatMode
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryHomeBrowseResolver
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryPlaylistBrowseResolver
+import re.muwmix.yuma.constants.MediaSessionConstants
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.download.DownloadUtil
+import re.muwmix.yuma.extensions.toggleRepeatMode
+import re.muwmix.yuma.playback.session.browse.MediaLibraryHomeBrowseResolver
+import re.muwmix.yuma.playback.session.browse.MediaLibraryPlaylistBrowseResolver
 import timber.log.Timber
 import javax.inject.Inject
 

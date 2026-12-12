@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.youtube.playlist
+package re.muwmix.yuma.ui.menu.youtube.playlist
 
 import android.content.Context
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,13 +20,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.media3.exoplayer.offline.Download
 import kotlinx.coroutines.CoroutineScope
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.utils.SyncUtils
-import moe.rukamori.archivetune.utils.SpeedDialPin
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.utils.SyncUtils
+import re.muwmix.yuma.utils.SpeedDialPin
 
 @Composable
 internal fun YouTubePlaylistMenuContent(

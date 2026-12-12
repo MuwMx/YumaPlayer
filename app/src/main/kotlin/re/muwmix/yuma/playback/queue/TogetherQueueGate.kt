@@ -3,15 +3,15 @@
  * ArchiveTune (2026) | Original work by © Rukamori
  * GPL-3.0 License | Contributors: see git history
  */
-package moe.rukamori.archivetune.playback.queue
+package re.muwmix.yuma.playback.queue
 
 import androidx.media3.common.MediaItem
-import moe.rukamori.archivetune.extensions.metadata
-import moe.rukamori.archivetune.together.TogetherGuestOp
-import moe.rukamori.archivetune.together.TogetherGuestPlaybackPlanner
-import moe.rukamori.archivetune.together.TogetherRole
-import moe.rukamori.archivetune.together.TogetherRoomState
-import moe.rukamori.archivetune.together.TogetherTrack
+import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.together.TogetherGuestOp
+import re.muwmix.yuma.together.TogetherGuestPlaybackPlanner
+import re.muwmix.yuma.together.TogetherRole
+import re.muwmix.yuma.together.TogetherRoomState
+import re.muwmix.yuma.together.TogetherTrack
 
 internal sealed interface PlayQueueGateDecision {
     data object PassThrough : PlayQueueGateDecision

@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.crossmix
+package re.muwmix.yuma.playback.crossmix
 
-import moe.rukamori.archivetune.constants.CrossmixLength
-import moe.rukamori.archivetune.lyrics.parsing.LrcParser
+import re.muwmix.yuma.constants.CrossmixLength
+import re.muwmix.yuma.lyrics.parsing.LrcParser
 import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.max

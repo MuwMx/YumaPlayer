@@ -4,12 +4,12 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.pages
+package re.muwmix.yuma.innertube.pages
 
-import moe.rukamori.archivetune.innertube.models.BrowseEndpoint
-import moe.rukamori.archivetune.innertube.models.GridRenderer
-import moe.rukamori.archivetune.innertube.models.MusicNavigationButtonRenderer
-import moe.rukamori.archivetune.innertube.models.SectionListRenderer
+import re.muwmix.yuma.innertube.models.BrowseEndpoint
+import re.muwmix.yuma.innertube.models.GridRenderer
+import re.muwmix.yuma.innertube.models.MusicNavigationButtonRenderer
+import re.muwmix.yuma.innertube.models.SectionListRenderer
 
 data class MoodAndGenres(
     val title: String,

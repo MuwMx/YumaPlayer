@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.localmedia
+package re.muwmix.yuma.localmedia
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -15,11 +15,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.localmedia.LocalSongScanConfig
-import moe.rukamori.archivetune.localmedia.LocalSongScanSummary
-import moe.rukamori.archivetune.localmedia.LocalSongScanner
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.localmedia.LocalSongScanConfig
+import re.muwmix.yuma.localmedia.LocalSongScanSummary
+import re.muwmix.yuma.localmedia.LocalSongScanner
+import re.muwmix.yuma.utils.reportException
 import javax.inject.Inject
 
 @HiltViewModel

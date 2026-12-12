@@ -4,19 +4,19 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.parser
+package re.muwmix.yuma.spotify.parser
 
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
-import moe.rukamori.archivetune.spotify.arr
-import moe.rukamori.archivetune.spotify.int
-import moe.rukamori.archivetune.spotify.obj
-import moe.rukamori.archivetune.spotify.str
-import moe.rukamori.archivetune.spotify.mapping.SpotifyEntityMapper
-import moe.rukamori.archivetune.spotify.models.SpotifyAlbum
-import moe.rukamori.archivetune.spotify.models.SpotifyArtist
-import moe.rukamori.archivetune.spotify.models.SpotifyHomeFeedItem
-import moe.rukamori.archivetune.spotify.models.SpotifyHomeFeedSection
+import re.muwmix.yuma.spotify.arr
+import re.muwmix.yuma.spotify.int
+import re.muwmix.yuma.spotify.obj
+import re.muwmix.yuma.spotify.str
+import re.muwmix.yuma.spotify.mapping.SpotifyEntityMapper
+import re.muwmix.yuma.spotify.models.SpotifyAlbum
+import re.muwmix.yuma.spotify.models.SpotifyArtist
+import re.muwmix.yuma.spotify.models.SpotifyHomeFeedItem
+import re.muwmix.yuma.spotify.models.SpotifyHomeFeedSection
 
 internal object SpotifyHomeParser {
     fun parseHomeSection(sectionObj: JsonObject): SpotifyHomeFeedSection? {

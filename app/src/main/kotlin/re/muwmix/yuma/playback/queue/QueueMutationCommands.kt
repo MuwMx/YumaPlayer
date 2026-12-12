@@ -4,18 +4,18 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.queue
+package re.muwmix.yuma.playback.queue
 
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.playback.MusicService
 
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.source.ShuffleOrder
-import moe.rukamori.archivetune.playback.queue.ReadOnlyTimelineDelegate
-import moe.rukamori.archivetune.playback.queue.performAddToQueueHostInsert
-import moe.rukamori.archivetune.playback.queue.performPlayNextHostInsert
+import re.muwmix.yuma.playback.queue.ReadOnlyTimelineDelegate
+import re.muwmix.yuma.playback.queue.performAddToQueueHostInsert
+import re.muwmix.yuma.playback.queue.performPlayNextHostInsert
 
 @OptIn(UnstableApi::class)
 internal class QueueMutationCommands(

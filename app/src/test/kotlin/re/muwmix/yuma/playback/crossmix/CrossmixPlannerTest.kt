@@ -1,6 +1,6 @@
-package moe.rukamori.archivetune.playback.crossmix
+package re.muwmix.yuma.playback.crossmix
 
-import moe.rukamori.archivetune.constants.CrossmixTempoMatch
+import re.muwmix.yuma.constants.CrossmixTempoMatch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.audiolab.stage
+package re.muwmix.yuma.ui.screens.audiolab.stage
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -12,8 +12,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import moe.rukamori.archivetune.audiodsp.StageSource
-import moe.rukamori.archivetune.ui.theme.LocalYumaColors
+import re.muwmix.yuma.audiodsp.StageSource
+import re.muwmix.yuma.ui.theme.LocalYumaColors
 
 @Immutable
 data class StageCanvasPalette(

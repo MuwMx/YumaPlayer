@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals

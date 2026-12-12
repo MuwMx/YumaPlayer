@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.queue
+package re.muwmix.yuma.playback.queue
 
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.PlaybackTiming
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.PlaybackTiming
 
 import androidx.annotation.OptIn
 import androidx.datastore.core.DataStore
@@ -22,22 +22,22 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.aicontentfilter.FilterAiContentUseCase
-import moe.rukamori.archivetune.aicontentfilter.LoadAiContentFilterPolicyUseCase
-import moe.rukamori.archivetune.constants.AutoLoadMoreKey
-import moe.rukamori.archivetune.constants.HideExplicitKey
-import moe.rukamori.archivetune.constants.HideVideoKey
-import moe.rukamori.archivetune.constants.PermanentShuffleKey
-import moe.rukamori.archivetune.extensions.SilentHandler
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.playback.queues.filterBlockedArtists
-import moe.rukamori.archivetune.playback.queues.hasBlockedArtist
-import moe.rukamori.archivetune.playback.queue.ReadOnlyTimelineDelegate
-import moe.rukamori.archivetune.playback.queue.applyCurrentFirstShuffleOrder
-import moe.rukamori.archivetune.playback.queues.EmptyQueue
-import moe.rukamori.archivetune.playback.queues.Queue
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.aicontentfilter.FilterAiContentUseCase
+import re.muwmix.yuma.aicontentfilter.LoadAiContentFilterPolicyUseCase
+import re.muwmix.yuma.constants.AutoLoadMoreKey
+import re.muwmix.yuma.constants.HideExplicitKey
+import re.muwmix.yuma.constants.HideVideoKey
+import re.muwmix.yuma.constants.PermanentShuffleKey
+import re.muwmix.yuma.extensions.SilentHandler
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.playback.queues.filterBlockedArtists
+import re.muwmix.yuma.playback.queues.hasBlockedArtist
+import re.muwmix.yuma.playback.queue.ReadOnlyTimelineDelegate
+import re.muwmix.yuma.playback.queue.applyCurrentFirstShuffleOrder
+import re.muwmix.yuma.playback.queues.EmptyQueue
+import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.utils.get
 
 @OptIn(UnstableApi::class)
 internal class QueuePlayOrchestrator(
@@ -131,14 +131,14 @@ internal class QueuePlayOrchestrator(
 
     fun playQueue(queue: Queue, playWhenReady: Boolean = true) {
         if (delegate.gatePlayQueue(queue, playWhenReady)) return
-        val orchestratorStartNanos = if (moe.rukamori.archivetune.BuildConfig.DEBUG) PlaybackTiming.nowNanos() else 0L
+        val orchestratorStartNanos = if (re.muwmix.yuma.BuildConfig.DEBUG) PlaybackTiming.nowNanos() else 0L
         val targetMediaId = queue.preloadItem?.id
-            ?: (queue as? moe.rukamori.archivetune.playback.queues.LocalAlbumRadio)?.let { it.albumWithSongs.songs.getOrNull(it.startIndex)?.id }
-            ?: (queue as? moe.rukamori.archivetune.playback.queues.YouTubeQueue)?.endpoint?.videoId
+            ?: (queue as? re.muwmix.yuma.playback.queues.LocalAlbumRadio)?.let { it.albumWithSongs.songs.getOrNull(it.startIndex)?.id }
+            ?: (queue as? re.muwmix.yuma.playback.queues.YouTubeQueue)?.endpoint?.videoId
             ?: PlaybackTiming.lastClickMediaId
-        val attemptId = if (moe.rukamori.archivetune.BuildConfig.DEBUG) PlaybackTiming.getAttemptId(targetMediaId) else 0L
-        val clickTimestamp = if (moe.rukamori.archivetune.BuildConfig.DEBUG) PlaybackTiming.lastClickNanos else 0L
-        if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+        val attemptId = if (re.muwmix.yuma.BuildConfig.DEBUG) PlaybackTiming.getAttemptId(targetMediaId) else 0L
+        val clickTimestamp = if (re.muwmix.yuma.BuildConfig.DEBUG) PlaybackTiming.lastClickNanos else 0L
+        if (re.muwmix.yuma.BuildConfig.DEBUG) {
             PlaybackTiming.log(
                 "ORCHESTRATOR_STARTED", attemptId = attemptId,
                 mediaId = targetMediaId,
@@ -175,7 +175,7 @@ internal class QueuePlayOrchestrator(
         val cachedBlockedNames = database?.getBlockedArtistNamesCached().orEmpty()
         val isPreloadBlocked = queue.preloadItem?.toMediaItem()?.hasBlockedArtist(cachedBlockedIds, cachedBlockedNames) == true
         if (queue.preloadItem != null && !isPreloadBlocked) {
-            if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+            if (re.muwmix.yuma.BuildConfig.DEBUG) {
                 PlaybackTiming.log(
                     "MEDIA_ITEMS_SET", attemptId = attemptId,
                     mediaId = runCatching { queue.preloadItem!!.toMediaItem().mediaId }.getOrNull(),
@@ -185,7 +185,7 @@ internal class QueuePlayOrchestrator(
             }
             delegate.setMediaItem(queue.preloadItem!!.toMediaItem())
             delegate.prepare()
-            if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+            if (re.muwmix.yuma.BuildConfig.DEBUG) {
                 PlaybackTiming.log("PLAY_REQUESTED", attemptId = attemptId, extra = "playWhenReady=$playWhenReady preload")
             }
             delegate.setPlayWhenReady(playWhenReady)
@@ -197,8 +197,8 @@ internal class QueuePlayOrchestrator(
                 val hideVideo = dataStore.get(HideVideoKey, false)
                 val blockedIds = database?.getBlockedArtistIds()?.toSet().orEmpty()
                 val blockedNames = database?.getBlockedArtistNames()?.map { it.trim().lowercase() }?.filter { it.isNotBlank() }?.toSet().orEmpty()
-                val ioStartNanos = if (moe.rukamori.archivetune.BuildConfig.DEBUG) PlaybackTiming.nowNanos() else 0L
-                if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+                val ioStartNanos = if (re.muwmix.yuma.BuildConfig.DEBUG) PlaybackTiming.nowNanos() else 0L
+                if (re.muwmix.yuma.BuildConfig.DEBUG) {
                     PlaybackTiming.log("QUEUE_IO_START", attemptId = attemptId)
                 }
                 val aiPolicy =
@@ -221,7 +221,7 @@ internal class QueuePlayOrchestrator(
                             }
                         }
                 }
-                if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+                if (re.muwmix.yuma.BuildConfig.DEBUG) {
                     PlaybackTiming.log(
                         "QUEUE_IO_END", attemptId = attemptId,
                         startNanos = ioStartNanos, extra = "items=${initialStatus.items.size} index=${initialStatus.mediaItemIndex}",
@@ -289,7 +289,7 @@ internal class QueuePlayOrchestrator(
                         val items = initialStatus.items
                         val index = initialStatus.mediaItemIndex
 
-                        if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+                        if (re.muwmix.yuma.BuildConfig.DEBUG) {
                             PlaybackTiming.log(
                                 "MEDIA_ITEMS_SET", attemptId = attemptId,
                                 mediaId = items.getOrNull(index)?.mediaId,
@@ -299,7 +299,7 @@ internal class QueuePlayOrchestrator(
                         }
                         delegate.setMediaItems(items, index, initialStatus.position)
                         delegate.prepare()
-                        if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+                        if (re.muwmix.yuma.BuildConfig.DEBUG) {
                             PlaybackTiming.log("PLAY_REQUESTED", attemptId = attemptId, extra = "playWhenReady=$playWhenReady")
                         }
                         delegate.setPlayWhenReady(playWhenReady)
@@ -311,7 +311,7 @@ internal class QueuePlayOrchestrator(
                     val items = initialStatus.items
                     val index = initialStatus.mediaItemIndex
 
-                    if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+                    if (re.muwmix.yuma.BuildConfig.DEBUG) {
                         PlaybackTiming.log(
                             "MEDIA_ITEMS_SET", attemptId = attemptId,
                             mediaId = items.getOrNull(index)?.mediaId,
@@ -321,7 +321,7 @@ internal class QueuePlayOrchestrator(
                     }
                     delegate.setMediaItems(items, index, initialStatus.position)
                     delegate.prepare()
-                    if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
+                    if (re.muwmix.yuma.BuildConfig.DEBUG) {
                         PlaybackTiming.log("PLAY_REQUESTED", attemptId = attemptId, extra = "playWhenReady=$playWhenReady")
                     }
                     delegate.setPlayWhenReady(playWhenReady)

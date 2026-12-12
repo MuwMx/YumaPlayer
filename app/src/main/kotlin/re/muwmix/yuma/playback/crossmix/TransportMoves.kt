@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.crossmix
+package re.muwmix.yuma.playback.crossmix
 
-import moe.rukamori.archivetune.constants.TransportEffect
+import re.muwmix.yuma.constants.TransportEffect
 import kotlin.math.PI
 import kotlin.math.min
 import kotlin.math.sin

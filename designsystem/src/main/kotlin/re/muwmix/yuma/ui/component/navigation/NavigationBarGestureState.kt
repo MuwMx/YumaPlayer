@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.runtime.Composable
@@ -19,9 +19,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.ui.haptics.LocalYumaHaptics
-import moe.rukamori.archivetune.ui.haptics.YumaHaptics
-import moe.rukamori.archivetune.ui.screens.Screens
+import re.muwmix.yuma.ui.haptics.LocalYumaHaptics
+import re.muwmix.yuma.ui.haptics.YumaHaptics
+import re.muwmix.yuma.ui.screens.Screens
 
 @Stable
 internal class NavigationBarGestureState(
@@ -136,10 +136,10 @@ internal fun rememberNavigationBarGestureState(
     val currentIsSelected by androidx.compose.runtime.rememberUpdatedState(isSelected)
     val currentOnItemClick by androidx.compose.runtime.rememberUpdatedState(onItemClick)
     val currentHaptics by androidx.compose.runtime.rememberUpdatedState(haptics)
-    val animationsDisabled = moe.rukamori.archivetune.LocalAnimationsDisabled.current ||
-        moe.rukamori.archivetune.ui.theme.LocalDisableAnimations.current
+    val animationsDisabled = re.muwmix.yuma.LocalAnimationsDisabled.current ||
+        re.muwmix.yuma.ui.theme.LocalDisableAnimations.current
     val currentAnimationsDisabled by androidx.compose.runtime.rememberUpdatedState(animationsDisabled)
-    val navBarSpec = moe.rukamori.archivetune.ui.theme.YumaMotion.navBarSpec<Float>()
+    val navBarSpec = re.muwmix.yuma.ui.theme.YumaMotion.navBarSpec<Float>()
     val currentNavBarSpec by androidx.compose.runtime.rememberUpdatedState(navBarSpec)
 
     val selectorState =

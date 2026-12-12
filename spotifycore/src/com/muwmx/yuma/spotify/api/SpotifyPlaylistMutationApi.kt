@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.api
+package re.muwmix.yuma.spotify.api
 
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonNull
@@ -13,14 +13,14 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.spotify.Spotify.PlaylistItemRef
-import moe.rukamori.archivetune.spotify.SpotifyGraphqlClient
-import moe.rukamori.archivetune.spotify.arr
-import moe.rukamori.archivetune.spotify.int
-import moe.rukamori.archivetune.spotify.obj
-import moe.rukamori.archivetune.spotify.str
-import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
+import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.Spotify.PlaylistItemRef
+import re.muwmix.yuma.spotify.SpotifyGraphqlClient
+import re.muwmix.yuma.spotify.arr
+import re.muwmix.yuma.spotify.int
+import re.muwmix.yuma.spotify.obj
+import re.muwmix.yuma.spotify.str
+import re.muwmix.yuma.spotify.models.SpotifyPlaylist
 
 object SpotifyPlaylistMutationApi {
     suspend fun createPlaylist(

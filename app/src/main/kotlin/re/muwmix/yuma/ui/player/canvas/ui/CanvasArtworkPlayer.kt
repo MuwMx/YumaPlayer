@@ -6,7 +6,7 @@
 
 @file:Suppress("UnstableApi")
 
-package moe.rukamori.archivetune.ui.player.canvas.ui
+package re.muwmix.yuma.ui.player.canvas.ui
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -21,8 +21,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.compose.ContentFrame
 import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
-import moe.rukamori.archivetune.ui.player.canvas.playback.CanvasPlaybackController
-import moe.rukamori.archivetune.ui.player.canvas.playback.rememberCanvasPlaybackController
+import re.muwmix.yuma.ui.player.canvas.playback.CanvasPlaybackController
+import re.muwmix.yuma.ui.player.canvas.playback.rememberCanvasPlaybackController
 
 @Composable
 internal fun CanvasArtworkPlayer(

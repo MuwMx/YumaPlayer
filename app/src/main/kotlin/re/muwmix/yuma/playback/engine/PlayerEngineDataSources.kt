@@ -6,7 +6,7 @@
 
 @file:Suppress("DEPRECATION")
 
-package moe.rukamori.archivetune.playback.engine
+package re.muwmix.yuma.playback.engine
 
 import android.net.Uri
 import androidx.media3.datasource.DataSource
@@ -27,8 +27,8 @@ open class SchemeRoutingDataSource(
     }
 
     override fun open(dataSpec: DataSpec): Long {
-        val openStartNanos = if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-            moe.rukamori.archivetune.playback.PlaybackTiming.nowNanos()
+        val openStartNanos = if (re.muwmix.yuma.BuildConfig.DEBUG) {
+            re.muwmix.yuma.playback.PlaybackTiming.nowNanos()
         } else 0L
         val normalizedScheme = dataSpec.uri.scheme?.lowercase(Locale.US)
         val selectedFactory =
@@ -45,8 +45,8 @@ open class SchemeRoutingDataSource(
         transferListeners.forEach(selectedDataSource::addTransferListener)
         delegate = selectedDataSource
         val result = selectedDataSource.open(dataSpec)
-        if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-            moe.rukamori.archivetune.playback.PlaybackTiming.log(
+        if (re.muwmix.yuma.BuildConfig.DEBUG) {
+            re.muwmix.yuma.playback.PlaybackTiming.log(
                 "DATASOURCE_OPEN", startNanos = openStartNanos,
                 extra = "router=scheme scheme=$normalizedScheme host=${dataSpec.uri.host}",
             )
@@ -84,8 +84,8 @@ open class ResolvedUrlRoutingDataSource(
     }
 
     override fun open(dataSpec: DataSpec): Long {
-        val openStartNanos = if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-            moe.rukamori.archivetune.playback.PlaybackTiming.nowNanos()
+        val openStartNanos = if (re.muwmix.yuma.BuildConfig.DEBUG) {
+            re.muwmix.yuma.playback.PlaybackTiming.nowNanos()
         } else 0L
         val useExtractor = shouldUseExtractorFactory(dataSpec.uri)
         val selectedFactory =
@@ -98,8 +98,8 @@ open class ResolvedUrlRoutingDataSource(
         transferListeners.forEach(selectedDataSource::addTransferListener)
         delegate = selectedDataSource
         val result = selectedDataSource.open(dataSpec)
-        if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-            moe.rukamori.archivetune.playback.PlaybackTiming.log(
+        if (re.muwmix.yuma.BuildConfig.DEBUG) {
+            re.muwmix.yuma.playback.PlaybackTiming.log(
                 "DATASOURCE_OPEN", startNanos = openStartNanos,
                 extra = "router=resolvedUrl extractor=$useExtractor host=${dataSpec.uri.host}",
             )

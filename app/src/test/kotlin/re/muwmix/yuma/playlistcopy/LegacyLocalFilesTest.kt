@@ -1,6 +1,6 @@
-package moe.rukamori.archivetune.playlistcopy
+package re.muwmix.yuma.playlistcopy
 
-import moe.rukamori.archivetune.models.MediaMetadata
+import re.muwmix.yuma.models.MediaMetadata
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

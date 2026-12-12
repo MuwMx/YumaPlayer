@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.tempo
+package re.muwmix.yuma.ui.menu.tempo
 
 import kotlin.math.abs
 import kotlin.math.log2

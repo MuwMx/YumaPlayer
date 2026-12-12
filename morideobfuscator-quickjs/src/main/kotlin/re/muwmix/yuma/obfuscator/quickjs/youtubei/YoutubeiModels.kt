@@ -5,7 +5,7 @@
  * GPL-3.0 License | Contributors: see git history
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
  */
-package moe.rukamori.archivetune.obfuscator.quickjs.youtubei
+package re.muwmix.yuma.obfuscator.quickjs.youtubei
 
 import okhttp3.Dns
 import okhttp3.Interceptor

@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.history
+package re.muwmix.yuma.playback.history
 
-import moe.rukamori.archivetune.playback.host.*
+import re.muwmix.yuma.playback.host.*
 
 import android.os.SystemClock
 import androidx.media3.exoplayer.analytics.AnalyticsListener
@@ -14,18 +14,18 @@ import androidx.media3.exoplayer.analytics.PlaybackStats
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.constants.HISTORY_DURATION_DEFAULT
-import moe.rukamori.archivetune.constants.HISTORY_DURATION_MAX
-import moe.rukamori.archivetune.constants.HISTORY_DURATION_MIN
-import moe.rukamori.archivetune.constants.HistoryDuration
-import moe.rukamori.archivetune.constants.PauseListenHistoryKey
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.listeners.MusicServicePlayerListeners
-import moe.rukamori.archivetune.playback.host.beginHistorySession
-import moe.rukamori.archivetune.playback.host.enqueueCurrentHistorySessionForFinalization
-import moe.rukamori.archivetune.playback.host.updateHistoryTrackingPlaybackState
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.constants.HISTORY_DURATION_DEFAULT
+import re.muwmix.yuma.constants.HISTORY_DURATION_MAX
+import re.muwmix.yuma.constants.HISTORY_DURATION_MIN
+import re.muwmix.yuma.constants.HistoryDuration
+import re.muwmix.yuma.constants.PauseListenHistoryKey
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.listeners.MusicServicePlayerListeners
+import re.muwmix.yuma.playback.host.beginHistorySession
+import re.muwmix.yuma.playback.host.enqueueCurrentHistorySessionForFinalization
+import re.muwmix.yuma.playback.host.updateHistoryTrackingPlaybackState
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
 
 internal class PlaybackHistoryTracker(
     private val service: MusicService,

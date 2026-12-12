@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.playback.service
+package re.muwmix.yuma.playback.service
 
 import android.content.ComponentName
 import android.content.Context
@@ -13,15 +13,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
-import moe.rukamori.archivetune.MainActivity
-import moe.rukamori.archivetune.constants.StopMusicOnTaskClearKey
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.MusicService.MusicBinder
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.ui.navigation.MainIntentRouter
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.MainActivity
+import re.muwmix.yuma.constants.StopMusicOnTaskClearKey
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.MusicService.MusicBinder
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.navigation.MainIntentRouter
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.reportException
 
 class MusicServiceBinding(
     private val activity: MainActivity,
@@ -37,8 +37,8 @@ class MusicServiceBinding(
     private val serviceConnection =
         object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
-                if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                    moe.rukamori.archivetune.playback.PlaybackTiming.log("BINDER_CONNECTED")
+                if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                    re.muwmix.yuma.playback.PlaybackTiming.log("BINDER_CONNECTED")
                 }
                 isMusicServiceBound = true
                 if (service is MusicBinder) {

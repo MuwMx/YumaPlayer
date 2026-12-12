@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.account.modals
+package re.muwmix.yuma.ui.screens.settings.account.modals
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,16 +16,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import kotlinx.coroutines.delay
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.spotify.SpotifyAccountUiState
-import moe.rukamori.archivetune.spotify.SpotifyAccountViewModel
-import moe.rukamori.archivetune.ui.screens.login.buildLoginRoute
-import moe.rukamori.archivetune.ui.screens.settings.AccountDialogsActions
-import moe.rukamori.archivetune.ui.screens.settings.AccountDialogsState
-import moe.rukamori.archivetune.ui.screens.settings.TokenEditorDialogActions
-import moe.rukamori.archivetune.ui.screens.settings.TokenEditorDialogState
-import moe.rukamori.archivetune.ui.screens.settings.account.session.AccountSessionData
-import moe.rukamori.archivetune.ui.screens.settings.previewSecureValue
+import re.muwmix.yuma.R
+import re.muwmix.yuma.spotify.SpotifyAccountUiState
+import re.muwmix.yuma.spotify.SpotifyAccountViewModel
+import re.muwmix.yuma.ui.screens.login.buildLoginRoute
+import re.muwmix.yuma.ui.screens.settings.AccountDialogsActions
+import re.muwmix.yuma.ui.screens.settings.AccountDialogsState
+import re.muwmix.yuma.ui.screens.settings.TokenEditorDialogActions
+import re.muwmix.yuma.ui.screens.settings.TokenEditorDialogState
+import re.muwmix.yuma.ui.screens.settings.account.session.AccountSessionData
+import re.muwmix.yuma.ui.screens.settings.previewSecureValue
 import kotlin.time.Duration.Companion.milliseconds
 
 internal class AccountModalsWiring(

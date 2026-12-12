@@ -4,7 +4,7 @@
 
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.settings.spotify.transfer
+package re.muwmix.yuma.ui.screens.settings.spotify.transfer
 
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,15 +21,15 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.spotify.transfer.SpotifyTransferViewModel
-import moe.rukamori.archivetune.spotify.transfer.TransferPhase
-import moe.rukamori.archivetune.ui.screens.settings.components.YumaSettingsScaffold
-import moe.rukamori.archivetune.ui.screens.settings.components.playerAwareBottomInset
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.utils.backToMain
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.rememberGlassState
+import re.muwmix.yuma.R
+import re.muwmix.yuma.spotify.transfer.SpotifyTransferViewModel
+import re.muwmix.yuma.spotify.transfer.TransferPhase
+import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
+import re.muwmix.yuma.ui.screens.settings.components.playerAwareBottomInset
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.utils.backToMain
 
 @Composable
 fun SpotifyTransferScreen(

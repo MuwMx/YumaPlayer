@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "moe.rukamori.archivetune.addons"
+    namespace = "re.muwmix.yuma.addons"
     compileSdk = 37
 
     defaultConfig {

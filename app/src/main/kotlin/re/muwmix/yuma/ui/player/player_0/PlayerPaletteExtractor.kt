@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import android.content.Context
 import android.util.LruCache
@@ -18,8 +18,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.ui.theme.ExtractedColors
-import moe.rukamori.archivetune.ui.theme.PlayerColorExtractor
+import re.muwmix.yuma.ui.theme.ExtractedColors
+import re.muwmix.yuma.ui.theme.PlayerColorExtractor
 import java.util.concurrent.atomic.AtomicLong
 
 private val globalPaletteCache = object : LruCache<String, ExtractedColors>(128) {}

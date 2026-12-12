@@ -4,13 +4,13 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.widget
+package re.muwmix.yuma.widget
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.entities.Artist
-import moe.rukamori.archivetune.db.entities.Song
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.db.entities.Song
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject

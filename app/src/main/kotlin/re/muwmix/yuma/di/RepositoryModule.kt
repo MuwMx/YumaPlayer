@@ -2,18 +2,18 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.di
+package re.muwmix.yuma.di
 
-import moe.rukamori.archivetune.data.repository.AccountRepository
-import moe.rukamori.archivetune.data.repository.AccountRepositoryImpl
-import moe.rukamori.archivetune.data.repository.SettingsRepository
-import moe.rukamori.archivetune.data.repository.SettingsRepositoryImpl
-import moe.rukamori.archivetune.downloads.DownloadRepository
-import moe.rukamori.archivetune.downloads.Media3DownloadRepository
-import moe.rukamori.archivetune.lyrics.language.LyricsTranslationUseCase
-import moe.rukamori.archivetune.lyrics.language.LyricsTranslationUseCaseImpl
-import moe.rukamori.archivetune.repository.LyricsRepository
-import moe.rukamori.archivetune.repository.LyricsRepositoryImpl
+import re.muwmix.yuma.data.repository.AccountRepository
+import re.muwmix.yuma.data.repository.AccountRepositoryImpl
+import re.muwmix.yuma.data.repository.SettingsRepository
+import re.muwmix.yuma.data.repository.SettingsRepositoryImpl
+import re.muwmix.yuma.downloads.DownloadRepository
+import re.muwmix.yuma.downloads.Media3DownloadRepository
+import re.muwmix.yuma.lyrics.language.LyricsTranslationUseCase
+import re.muwmix.yuma.lyrics.language.LyricsTranslationUseCaseImpl
+import re.muwmix.yuma.repository.LyricsRepository
+import re.muwmix.yuma.repository.LyricsRepositoryImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

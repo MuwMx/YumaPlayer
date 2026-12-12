@@ -4,30 +4,30 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils.resolver
+package re.muwmix.yuma.utils.resolver
 
-import moe.rukamori.archivetune.constants.PlayerStreamClient
-import moe.rukamori.archivetune.innertube.PlaybackAuthState
-import moe.rukamori.archivetune.innertube.models.YouTubeClient
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.ANDROID_CREATOR
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.ANDROID_MUSIC
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.ANDROID_TESTSUITE
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.ANDROID_UNPLUGGED
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.ANDROID_VR_1_43_32
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.ANDROID_VR_1_61_48
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.ANDROID_VR_NO_AUTH
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.IOS
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.IOS_MUSIC
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.IPADOS
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.MOBILE
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.TVHTML5
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.TVHTML5_SIMPLY_EMBEDDED_PLAYER
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.VISIONOS
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.WEB
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.WEB_CREATOR
-import moe.rukamori.archivetune.innertube.models.YouTubeClient.Companion.WEB_REMIX
-import moe.rukamori.archivetune.utils.StreamClientUtils
-import moe.rukamori.archivetune.utils.StreamUrlCache
+import re.muwmix.yuma.constants.PlayerStreamClient
+import re.muwmix.yuma.innertube.PlaybackAuthState
+import re.muwmix.yuma.innertube.models.YouTubeClient
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.ANDROID_CREATOR
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.ANDROID_MUSIC
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.ANDROID_TESTSUITE
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.ANDROID_UNPLUGGED
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.ANDROID_VR_1_43_32
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.ANDROID_VR_1_61_48
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.ANDROID_VR_NO_AUTH
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.IOS
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.IOS_MUSIC
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.IPADOS
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.MOBILE
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.TVHTML5
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.TVHTML5_SIMPLY_EMBEDDED_PLAYER
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.VISIONOS
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.WEB
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.WEB_CREATOR
+import re.muwmix.yuma.innertube.models.YouTubeClient.Companion.WEB_REMIX
+import re.muwmix.yuma.utils.StreamClientUtils
+import re.muwmix.yuma.utils.StreamUrlCache
 
 object PlaybackClientSelector {
     /**
@@ -35,7 +35,7 @@ object PlaybackClientSelector {
      * Do not use other clients for this because it can result in inconsistent metadata.
      * For example other clients can have different normalization targets (loudnessDb).
      *
-     * [moe.rukamori.archivetune.innertube.models.YouTubeClient.WEB_REMIX] should be preferred here because currently it is the only client which provides:
+     * [re.muwmix.yuma.innertube.models.YouTubeClient.WEB_REMIX] should be preferred here because currently it is the only client which provides:
      * - the correct metadata (like loudnessDb)
      * - premium formats
      */
@@ -176,8 +176,8 @@ object PlaybackClientSelector {
                 addAll(fallbackPool)
             }
         }.distinct().also { built ->
-            if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                moe.rukamori.archivetune.playback.PlaybackTiming.log(
+            if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                re.muwmix.yuma.playback.PlaybackTiming.log(
                     "STREAM_CLIENT_ORDER_BUILT",
                     extra = "count=${built.size} login=${authState.hasPlaybackLoginContext}",
                 )

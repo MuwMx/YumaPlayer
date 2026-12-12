@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.album
+package re.muwmix.yuma.ui.screens.album
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -16,9 +16,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.db.entities.AlbumWithSongs
-import moe.rukamori.archivetune.ui.component.YumaHeroHeaderContainer
-import moe.rukamori.archivetune.ui.utils.HeaderDownloadState
+import re.muwmix.yuma.db.entities.AlbumWithSongs
+import re.muwmix.yuma.ui.component.YumaHeroHeaderContainer
+import re.muwmix.yuma.ui.utils.HeaderDownloadState
 
 @Composable
 internal fun AlbumHeroHeader(

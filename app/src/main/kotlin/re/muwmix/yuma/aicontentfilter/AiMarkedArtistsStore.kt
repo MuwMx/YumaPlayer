@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.aicontentfilter
+package re.muwmix.yuma.aicontentfilter
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -20,7 +20,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.constants.AiMarkedArtistEntriesKey
+import re.muwmix.yuma.constants.AiMarkedArtistEntriesKey
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton

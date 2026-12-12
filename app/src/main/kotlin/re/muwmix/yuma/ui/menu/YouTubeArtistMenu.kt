@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu
+package re.muwmix.yuma.ui.menu
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,17 +22,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.constants.SpeedDialSongIdsKey
-import moe.rukamori.archivetune.innertube.models.ArtistItem
-import moe.rukamori.archivetune.ui.component.YouTubeListItem
-import moe.rukamori.archivetune.ui.menu.youtube.artist.YouTubeArtistMenuActionGrid
-import moe.rukamori.archivetune.ui.menu.youtube.artist.YouTubeArtistMenuOptions
-import moe.rukamori.archivetune.utils.SpeedDialPin
-import moe.rukamori.archivetune.utils.SpeedDialPinType
-import moe.rukamori.archivetune.utils.parseSpeedDialPins
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.constants.SpeedDialSongIdsKey
+import re.muwmix.yuma.innertube.models.ArtistItem
+import re.muwmix.yuma.ui.component.YouTubeListItem
+import re.muwmix.yuma.ui.menu.youtube.artist.YouTubeArtistMenuActionGrid
+import re.muwmix.yuma.ui.menu.youtube.artist.YouTubeArtistMenuOptions
+import re.muwmix.yuma.utils.SpeedDialPin
+import re.muwmix.yuma.utils.SpeedDialPinType
+import re.muwmix.yuma.utils.parseSpeedDialPins
+import re.muwmix.yuma.utils.rememberPreference
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

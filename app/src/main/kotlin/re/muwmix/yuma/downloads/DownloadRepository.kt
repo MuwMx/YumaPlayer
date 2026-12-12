@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.downloads
+package re.muwmix.yuma.downloads
 
 import android.content.Context
 import androidx.media3.exoplayer.offline.Download
@@ -15,15 +15,15 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.sample
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Album
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.db.entities.PlaylistSongMap
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.download.DownloadFailureReason
-import moe.rukamori.archivetune.download.DownloadUtil
-import moe.rukamori.archivetune.playback.ExoDownloadService
-import moe.rukamori.archivetune.spotify.SpotifyPlaceholders
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Album
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.PlaylistSongMap
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.download.DownloadFailureReason
+import re.muwmix.yuma.download.DownloadUtil
+import re.muwmix.yuma.playback.ExoDownloadService
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
 import javax.inject.Inject
 import javax.inject.Singleton
 

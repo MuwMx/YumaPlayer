@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.navigation
+package re.muwmix.yuma.ui.navigation
 
 import android.net.Uri
 import androidx.navigation.NavGraphBuilder
@@ -12,45 +12,45 @@ import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import moe.rukamori.archivetune.constants.UpdateChannel
-import moe.rukamori.archivetune.defaultUpdateChannel
-import moe.rukamori.archivetune.ui.screens.audiolab.AudioFxScreen
-import moe.rukamori.archivetune.ui.screens.audiolab.AudioLabEqualizerScreen
-import moe.rukamori.archivetune.ui.screens.audiolab.AudioLabScreen
-import moe.rukamori.archivetune.ui.screens.audiolab.AudioPassScreen
-import moe.rukamori.archivetune.ui.screens.audiolab.quality.AudioQualitySourcesScreen
-import moe.rukamori.archivetune.ui.screens.audiolab.stage.StageScreen
-import moe.rukamori.archivetune.ui.screens.audiolab.transitions.TransitionsScreen
-import moe.rukamori.archivetune.ui.screens.login.LOGIN_ROUTE
-import moe.rukamori.archivetune.ui.screens.login.LOGIN_URL_ARGUMENT
-import moe.rukamori.archivetune.ui.screens.login.LoginScreen
-import moe.rukamori.archivetune.ui.screens.settings.AboutScreen
-import moe.rukamori.archivetune.ui.screens.settings.AccountSettings
-import moe.rukamori.archivetune.ui.screens.settings.AiIntegrationSettings
-import moe.rukamori.archivetune.ui.screens.settings.AppearanceContract
-import moe.rukamori.archivetune.ui.screens.settings.AppearanceSettings
-import moe.rukamori.archivetune.ui.screens.settings.BackupAndRestore
-import moe.rukamori.archivetune.ui.screens.settings.ChangelogScreen
-import moe.rukamori.archivetune.ui.screens.settings.ContentSettings
-import moe.rukamori.archivetune.ui.screens.settings.DebugSettings
-import moe.rukamori.archivetune.ui.screens.settings.DiscordSettings
-import moe.rukamori.archivetune.ui.screens.settings.graphics.GraphicsContract
-import moe.rukamori.archivetune.ui.screens.settings.graphics.GraphicsSettings
-import moe.rukamori.archivetune.ui.screens.settings.HiddenPlaylistsScreen
-import moe.rukamori.archivetune.ui.screens.settings.IconScreen
-import moe.rukamori.archivetune.ui.screens.settings.IntegrationScreen
-import moe.rukamori.archivetune.ui.screens.settings.InternetSettings
-import moe.rukamori.archivetune.ui.screens.settings.LastFMSettings
-import moe.rukamori.archivetune.ui.screens.settings.LyricsSettings
-import moe.rukamori.archivetune.ui.screens.settings.MusicTogetherScreen
-import moe.rukamori.archivetune.ui.screens.settings.PalettePickerScreen
-import moe.rukamori.archivetune.ui.screens.settings.player.PlayerSettings
-import moe.rukamori.archivetune.ui.screens.settings.PoTokenScreen
-import moe.rukamori.archivetune.ui.screens.settings.PrivacySettings
-import moe.rukamori.archivetune.ui.screens.settings.StorageSettings
-import moe.rukamori.archivetune.ui.screens.settings.ThemeCreatorScreen
-import moe.rukamori.archivetune.ui.screens.settings.spotify.transfer.SpotifyTransferScreen
-import moe.rukamori.archivetune.ui.state.UpdateState
+import re.muwmix.yuma.constants.UpdateChannel
+import re.muwmix.yuma.defaultUpdateChannel
+import re.muwmix.yuma.ui.screens.audiolab.AudioFxScreen
+import re.muwmix.yuma.ui.screens.audiolab.AudioLabEqualizerScreen
+import re.muwmix.yuma.ui.screens.audiolab.AudioLabScreen
+import re.muwmix.yuma.ui.screens.audiolab.AudioPassScreen
+import re.muwmix.yuma.ui.screens.audiolab.quality.AudioQualitySourcesScreen
+import re.muwmix.yuma.ui.screens.audiolab.stage.StageScreen
+import re.muwmix.yuma.ui.screens.audiolab.transitions.TransitionsScreen
+import re.muwmix.yuma.ui.screens.login.LOGIN_ROUTE
+import re.muwmix.yuma.ui.screens.login.LOGIN_URL_ARGUMENT
+import re.muwmix.yuma.ui.screens.login.LoginScreen
+import re.muwmix.yuma.ui.screens.settings.AboutScreen
+import re.muwmix.yuma.ui.screens.settings.AccountSettings
+import re.muwmix.yuma.ui.screens.settings.AiIntegrationSettings
+import re.muwmix.yuma.ui.screens.settings.AppearanceContract
+import re.muwmix.yuma.ui.screens.settings.AppearanceSettings
+import re.muwmix.yuma.ui.screens.settings.BackupAndRestore
+import re.muwmix.yuma.ui.screens.settings.ChangelogScreen
+import re.muwmix.yuma.ui.screens.settings.ContentSettings
+import re.muwmix.yuma.ui.screens.settings.DebugSettings
+import re.muwmix.yuma.ui.screens.settings.DiscordSettings
+import re.muwmix.yuma.ui.screens.settings.graphics.GraphicsContract
+import re.muwmix.yuma.ui.screens.settings.graphics.GraphicsSettings
+import re.muwmix.yuma.ui.screens.settings.HiddenPlaylistsScreen
+import re.muwmix.yuma.ui.screens.settings.IconScreen
+import re.muwmix.yuma.ui.screens.settings.IntegrationScreen
+import re.muwmix.yuma.ui.screens.settings.InternetSettings
+import re.muwmix.yuma.ui.screens.settings.LastFMSettings
+import re.muwmix.yuma.ui.screens.settings.LyricsSettings
+import re.muwmix.yuma.ui.screens.settings.MusicTogetherScreen
+import re.muwmix.yuma.ui.screens.settings.PalettePickerScreen
+import re.muwmix.yuma.ui.screens.settings.player.PlayerSettings
+import re.muwmix.yuma.ui.screens.settings.PoTokenScreen
+import re.muwmix.yuma.ui.screens.settings.PrivacySettings
+import re.muwmix.yuma.ui.screens.settings.StorageSettings
+import re.muwmix.yuma.ui.screens.settings.ThemeCreatorScreen
+import re.muwmix.yuma.ui.screens.settings.spotify.transfer.SpotifyTransferScreen
+import re.muwmix.yuma.ui.state.UpdateState
 
 internal fun NavGraphBuilder.settingsNavigationRoutes(
     navController: NavHostController,
@@ -69,7 +69,7 @@ internal fun NavGraphBuilder.settingsNavigationRoutes(
         GraphicsSettings(navController)
     }
     composable(AppearanceContract.CANVAS_ROUTE) {
-        moe.rukamori.archivetune.ui.screens.settings.canvas.CanvasSettings(navController)
+        re.muwmix.yuma.ui.screens.settings.canvas.CanvasSettings(navController)
     }
     composable("settings/appearance/icon") {
         IconScreen(navController)
@@ -141,7 +141,7 @@ internal fun NavGraphBuilder.settingsNavigationRoutes(
         LastFMSettings(navController)
     }
     composable("settings/discord/experimental") {
-        moe.rukamori.archivetune.ui.screens.settings
+        re.muwmix.yuma.ui.screens.settings
             .DiscordExperimental(navController)
     }
     composable("settings/misc") {

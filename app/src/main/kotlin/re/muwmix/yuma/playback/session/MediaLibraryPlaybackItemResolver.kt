@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.session
+package re.muwmix.yuma.playback.session
 
 import android.content.Context
 import androidx.media3.common.MediaItem
@@ -17,24 +17,24 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.HideYtmLikedSongsKey
-import moe.rukamori.archivetune.constants.LikeSource
-import moe.rukamori.archivetune.constants.SongSortType
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.download.DownloadUtil
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.models.PersistQueue
-import moe.rukamori.archivetune.playback.queue.PlaybackResumptionPlanner
-import moe.rukamori.archivetune.playback.queue.QueuePersistenceStore.Companion.PERSISTENT_QUEUE_FILE
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryHomeBrowseResolver
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryPlaylistBrowseResolver
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryPlaylistSortHelper
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryPlaylistSortHelper.PLAYLIST_ACTION_ADD_CURRENT_SONG
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryPlaylistSortHelper.PLAYLIST_ACTION_SHUFFLE
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryPlaylistSortHelper.PLAYLIST_ACTION_SORT
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.getAsync
+import re.muwmix.yuma.constants.HideYtmLikedSongsKey
+import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.constants.SongSortType
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.download.DownloadUtil
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.models.PersistQueue
+import re.muwmix.yuma.playback.queue.PlaybackResumptionPlanner
+import re.muwmix.yuma.playback.queue.QueuePersistenceStore.Companion.PERSISTENT_QUEUE_FILE
+import re.muwmix.yuma.playback.session.browse.MediaLibraryHomeBrowseResolver
+import re.muwmix.yuma.playback.session.browse.MediaLibraryPlaylistBrowseResolver
+import re.muwmix.yuma.playback.session.browse.MediaLibraryPlaylistSortHelper
+import re.muwmix.yuma.playback.session.browse.MediaLibraryPlaylistSortHelper.PLAYLIST_ACTION_ADD_CURRENT_SONG
+import re.muwmix.yuma.playback.session.browse.MediaLibraryPlaylistSortHelper.PLAYLIST_ACTION_SHUFFLE
+import re.muwmix.yuma.playback.session.browse.MediaLibraryPlaylistSortHelper.PLAYLIST_ACTION_SORT
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.getAsync
 import java.io.ObjectInputStream
 import javax.inject.Inject
 

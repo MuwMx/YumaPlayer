@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import android.annotation.SuppressLint
 import androidx.activity.compose.BackHandler
@@ -33,26 +33,26 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.StateFlow
-import moe.rukamori.archivetune.constants.BlurNavBarKey
-import moe.rukamori.archivetune.constants.DisableBlurKey
-import moe.rukamori.archivetune.constants.EnableHapticFeedbackKey
-import moe.rukamori.archivetune.playback.audio.AudioSignalPathState
-import moe.rukamori.archivetune.ui.component.LikeBurstOverlay
-import moe.rukamori.archivetune.ui.component.LikeBurstState
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.component.glass.glassRoot
-import moe.rukamori.archivetune.ui.component.glass.rememberGlassState
-import moe.rukamori.archivetune.ui.player.canvas.playback.rememberCanvasPlaybackController
-import moe.rukamori.archivetune.ui.player.host.MiniPlayerDropState
-import moe.rukamori.archivetune.ui.player.host.PlayerDockGeometry
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.player.player_0.sett.PlayerMenuScreen
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.state.PlayerSheetState
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.ui.state.QueueUiState
-import moe.rukamori.archivetune.ui.state.UpdateState
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.constants.BlurNavBarKey
+import re.muwmix.yuma.constants.DisableBlurKey
+import re.muwmix.yuma.constants.EnableHapticFeedbackKey
+import re.muwmix.yuma.playback.audio.AudioSignalPathState
+import re.muwmix.yuma.ui.component.LikeBurstOverlay
+import re.muwmix.yuma.ui.component.LikeBurstState
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.glassRoot
+import re.muwmix.yuma.ui.component.glass.rememberGlassState
+import re.muwmix.yuma.ui.player.canvas.playback.rememberCanvasPlaybackController
+import re.muwmix.yuma.ui.player.host.MiniPlayerDropState
+import re.muwmix.yuma.ui.player.host.PlayerDockGeometry
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.player.player_0.sett.PlayerMenuScreen
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.state.PlayerSheetState
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.state.QueueUiState
+import re.muwmix.yuma.ui.state.UpdateState
+import re.muwmix.yuma.utils.rememberPreference
 
 @SuppressLint("LocalContextGetResourceValueCall")
 @Composable

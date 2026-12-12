@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify.sync
+package re.muwmix.yuma.spotify.sync
 
 import android.content.Context
 import androidx.room.withTransaction
@@ -14,18 +14,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.App
-import moe.rukamori.archivetune.constants.LikeSource
-import moe.rukamori.archivetune.constants.SpotifySyncLikesKey
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.db.entities.SpotifyMatchEntity
-import moe.rukamori.archivetune.spotify.Spotify
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
-import moe.rukamori.archivetune.spotify.toPlaceholderMetadata
-import moe.rukamori.archivetune.utils.LikeSourceResolver
-import moe.rukamori.archivetune.utils.SyncUtils
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.App
+import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.constants.SpotifySyncLikesKey
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.db.entities.SpotifyMatchEntity
+import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.models.SpotifyTrack
+import re.muwmix.yuma.spotify.toPlaceholderMetadata
+import re.muwmix.yuma.utils.LikeSourceResolver
+import re.muwmix.yuma.utils.SyncUtils
+import re.muwmix.yuma.utils.dataStore
 import timber.log.Timber
 
 object SpotifyLibraryMutations {

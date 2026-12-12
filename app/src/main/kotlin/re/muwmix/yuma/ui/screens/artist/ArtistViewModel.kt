@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.artist
+package re.muwmix.yuma.ui.screens.artist
 
 import android.content.Context
 import androidx.annotation.StringRes
@@ -34,22 +34,22 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.artist.ArtistBlockRequest
-import moe.rukamori.archivetune.artist.ArtistItemsPrefetcher
-import moe.rukamori.archivetune.artist.ObserveArtistBlockedUseCase
-import moe.rukamori.archivetune.artist.SetArtistBlockedUseCase
-import moe.rukamori.archivetune.constants.HideExplicitKey
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.extensions.filterBlockedArtists
-import moe.rukamori.archivetune.extensions.filterExplicit
-import moe.rukamori.archivetune.extensions.filterExplicitAlbums
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.filterExplicit
-import moe.rukamori.archivetune.innertube.pages.ArtistPage
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.R
+import re.muwmix.yuma.artist.ArtistBlockRequest
+import re.muwmix.yuma.artist.ArtistItemsPrefetcher
+import re.muwmix.yuma.artist.ObserveArtistBlockedUseCase
+import re.muwmix.yuma.artist.SetArtistBlockedUseCase
+import re.muwmix.yuma.constants.HideExplicitKey
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.extensions.filterBlockedArtists
+import re.muwmix.yuma.extensions.filterExplicit
+import re.muwmix.yuma.extensions.filterExplicitAlbums
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.filterExplicit
+import re.muwmix.yuma.innertube.pages.ArtistPage
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.reportException
 import javax.inject.Inject
 
 sealed interface ArtistBlockState {

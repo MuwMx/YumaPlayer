@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearOutSlowInEasing
@@ -34,21 +34,21 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
-import moe.rukamori.archivetune.ui.screens.Screens
-import moe.rukamori.archivetune.ui.theme.yumaCombinedClickable
+import re.muwmix.yuma.ui.screens.Screens
+import re.muwmix.yuma.ui.theme.yumaCombinedClickable
 
-import moe.rukamori.archivetune.constants.NavigationTabContentPaddingVertical
-import moe.rukamori.archivetune.constants.NavigationTabIconSize
-import moe.rukamori.archivetune.constants.NavigationTabLabelSize
-import moe.rukamori.archivetune.constants.NavigationTabLabelTopPadding
-import moe.rukamori.archivetune.constants.NavigationTabPressedScale
-import moe.rukamori.archivetune.constants.NavigationTabSelectorInitialScale
-import moe.rukamori.archivetune.constants.NavigationTabSelectorVisibleThreshold
-import moe.rukamori.archivetune.constants.NavigationTabSelectorAlpha
-import moe.rukamori.archivetune.constants.NavigationTabSelectionDurationMs
-import moe.rukamori.archivetune.constants.NavigationTabContentDurationMs
-import moe.rukamori.archivetune.constants.NavigationTabSlotPaddingHorizontal
-import moe.rukamori.archivetune.constants.NavigationTabSlotPaddingVertical
+import re.muwmix.yuma.constants.NavigationTabContentPaddingVertical
+import re.muwmix.yuma.constants.NavigationTabIconSize
+import re.muwmix.yuma.constants.NavigationTabLabelSize
+import re.muwmix.yuma.constants.NavigationTabLabelTopPadding
+import re.muwmix.yuma.constants.NavigationTabPressedScale
+import re.muwmix.yuma.constants.NavigationTabSelectorInitialScale
+import re.muwmix.yuma.constants.NavigationTabSelectorVisibleThreshold
+import re.muwmix.yuma.constants.NavigationTabSelectorAlpha
+import re.muwmix.yuma.constants.NavigationTabSelectionDurationMs
+import re.muwmix.yuma.constants.NavigationTabContentDurationMs
+import re.muwmix.yuma.constants.NavigationTabSlotPaddingHorizontal
+import re.muwmix.yuma.constants.NavigationTabSlotPaddingVertical
 
 @Composable
 internal fun RowScope.NavigationTabItem(

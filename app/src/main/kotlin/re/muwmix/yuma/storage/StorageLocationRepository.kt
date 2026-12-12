@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.storage
+package re.muwmix.yuma.storage
 
 import android.content.Context
 import android.content.Intent
@@ -28,23 +28,23 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.GitHubContributorsEtagKey
-import moe.rukamori.archivetune.constants.GitHubContributorsJsonKey
-import moe.rukamori.archivetune.constants.GitHubContributorsLastCheckedAtKey
-import moe.rukamori.archivetune.constants.GitHubTranslationContributorsJsonKey
-import moe.rukamori.archivetune.constants.GitHubTranslationContributorsLastCheckedAtKey
-import moe.rukamori.archivetune.constants.StorageFolderDisplayNameKey
-import moe.rukamori.archivetune.constants.StorageFolderIdKey
-import moe.rukamori.archivetune.constants.StorageFolderPathKey
-import moe.rukamori.archivetune.constants.StorageFolderTreeUriKey
-import moe.rukamori.archivetune.di.CanvasCache
-import moe.rukamori.archivetune.di.DownloadCache
-import moe.rukamori.archivetune.di.PlayerCache
-import moe.rukamori.archivetune.download.DownloadUtil
-import moe.rukamori.archivetune.ui.player.CanvasArtworkPlaybackCache
-import moe.rukamori.archivetune.utils.ArtworkStorage
-import moe.rukamori.archivetune.utils.PreferenceStore
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.constants.GitHubContributorsEtagKey
+import re.muwmix.yuma.constants.GitHubContributorsJsonKey
+import re.muwmix.yuma.constants.GitHubContributorsLastCheckedAtKey
+import re.muwmix.yuma.constants.GitHubTranslationContributorsJsonKey
+import re.muwmix.yuma.constants.GitHubTranslationContributorsLastCheckedAtKey
+import re.muwmix.yuma.constants.StorageFolderDisplayNameKey
+import re.muwmix.yuma.constants.StorageFolderIdKey
+import re.muwmix.yuma.constants.StorageFolderPathKey
+import re.muwmix.yuma.constants.StorageFolderTreeUriKey
+import re.muwmix.yuma.di.CanvasCache
+import re.muwmix.yuma.di.DownloadCache
+import re.muwmix.yuma.di.PlayerCache
+import re.muwmix.yuma.download.DownloadUtil
+import re.muwmix.yuma.ui.player.CanvasArtworkPlaybackCache
+import re.muwmix.yuma.utils.ArtworkStorage
+import re.muwmix.yuma.utils.PreferenceStore
+import re.muwmix.yuma.utils.dataStore
 import java.io.File
 import javax.inject.Inject
 

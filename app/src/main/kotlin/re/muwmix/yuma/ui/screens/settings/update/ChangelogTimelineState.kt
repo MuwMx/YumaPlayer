@@ -4,16 +4,16 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.UpdateChannel
-import moe.rukamori.archivetune.utils.ReleaseInfo
-import moe.rukamori.archivetune.utils.ReleaseNotes
-import moe.rukamori.archivetune.utils.ReleaseNotesParser
-import moe.rukamori.archivetune.utils.ReleaseNotesSummary
-import moe.rukamori.archivetune.utils.Updater
+import re.muwmix.yuma.constants.UpdateChannel
+import re.muwmix.yuma.utils.ReleaseInfo
+import re.muwmix.yuma.utils.ReleaseNotes
+import re.muwmix.yuma.utils.ReleaseNotesParser
+import re.muwmix.yuma.utils.ReleaseNotesSummary
+import re.muwmix.yuma.utils.Updater
 
 internal data class ChangelogRelease(
     val info: ReleaseInfo,

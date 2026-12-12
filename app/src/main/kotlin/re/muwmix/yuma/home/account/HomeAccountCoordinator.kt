@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.home.account
+package re.muwmix.yuma.home.account
 
 import android.content.Context
 import androidx.compose.ui.graphics.Color
@@ -25,29 +25,29 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.app.init.SplashGate
-import moe.rukamori.archivetune.auth.SwitchSavedYouTubeAccountUseCase
-import moe.rukamori.archivetune.constants.AccountChannelHandleKey
-import moe.rukamori.archivetune.constants.AccountEmailKey
-import moe.rukamori.archivetune.constants.AccountNameKey
-import moe.rukamori.archivetune.constants.DataSyncIdKey
-import moe.rukamori.archivetune.constants.InnerTubeCookieKey
-import moe.rukamori.archivetune.constants.YtmSyncKey
-import moe.rukamori.archivetune.home.state.AccountChannelCollection
-import moe.rukamori.archivetune.home.state.AccountChannelUiModel
-import moe.rukamori.archivetune.home.state.AccountChannelsState
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.AccountChannel
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.innertube.models.withHighResAvatar
-import moe.rukamori.archivetune.innertube.utils.completed
-import moe.rukamori.archivetune.innertube.utils.hasYouTubeLoginCookie
-import moe.rukamori.archivetune.utils.SavedAccount
-import moe.rukamori.archivetune.utils.SyncUtils
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
-import moe.rukamori.archivetune.utils.reportException
-import moe.rukamori.archivetune.utils.toPlaybackAuthState
+import re.muwmix.yuma.app.init.SplashGate
+import re.muwmix.yuma.auth.SwitchSavedYouTubeAccountUseCase
+import re.muwmix.yuma.constants.AccountChannelHandleKey
+import re.muwmix.yuma.constants.AccountEmailKey
+import re.muwmix.yuma.constants.AccountNameKey
+import re.muwmix.yuma.constants.DataSyncIdKey
+import re.muwmix.yuma.constants.InnerTubeCookieKey
+import re.muwmix.yuma.constants.YtmSyncKey
+import re.muwmix.yuma.home.state.AccountChannelCollection
+import re.muwmix.yuma.home.state.AccountChannelUiModel
+import re.muwmix.yuma.home.state.AccountChannelsState
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.AccountChannel
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.models.withHighResAvatar
+import re.muwmix.yuma.innertube.utils.completed
+import re.muwmix.yuma.innertube.utils.hasYouTubeLoginCookie
+import re.muwmix.yuma.utils.SavedAccount
+import re.muwmix.yuma.utils.SyncUtils
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.reportException
+import re.muwmix.yuma.utils.toPlaybackAuthState
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton

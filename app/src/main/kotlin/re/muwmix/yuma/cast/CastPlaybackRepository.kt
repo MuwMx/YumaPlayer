@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.cast
+package re.muwmix.yuma.cast
 
 import android.content.Context
 import androidx.media3.common.MediaItem

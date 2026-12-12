@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.queue
+package re.muwmix.yuma.playback.queue
 
 import androidx.media3.common.MediaItem
 import kotlinx.coroutines.CoroutineScope
@@ -13,9 +13,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.extensions.SilentHandler
-import moe.rukamori.archivetune.playback.queues.hasBlockedArtist
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.extensions.SilentHandler
+import re.muwmix.yuma.playback.queues.hasBlockedArtist
 
 internal class BlockedArtistEvictor(
     private val scope: CoroutineScope,

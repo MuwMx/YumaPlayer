@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.data.repository
+package re.muwmix.yuma.data.repository
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
@@ -13,17 +13,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.AppFontPreference
-import moe.rukamori.archivetune.constants.LastDarkMutedColorKey
-import moe.rukamori.archivetune.constants.LastGradientColorKey
-import moe.rukamori.archivetune.constants.LastVibrantColorKey
-import moe.rukamori.archivetune.constants.LyricsRomanizeChineseKey
-import moe.rukamori.archivetune.constants.LyricsRomanizeHindiKey
-import moe.rukamori.archivetune.constants.LyricsRomanizeJapaneseKey
-import moe.rukamori.archivetune.constants.LyricsRomanizeKoreanKey
-import moe.rukamori.archivetune.constants.LyricsRomanizeOtherLanguagesKey
-import moe.rukamori.archivetune.lyrics.language.LyricsRomanizationPreferences
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.constants.AppFontPreference
+import re.muwmix.yuma.constants.LastDarkMutedColorKey
+import re.muwmix.yuma.constants.LastGradientColorKey
+import re.muwmix.yuma.constants.LastVibrantColorKey
+import re.muwmix.yuma.constants.LyricsRomanizeChineseKey
+import re.muwmix.yuma.constants.LyricsRomanizeHindiKey
+import re.muwmix.yuma.constants.LyricsRomanizeJapaneseKey
+import re.muwmix.yuma.constants.LyricsRomanizeKoreanKey
+import re.muwmix.yuma.constants.LyricsRomanizeOtherLanguagesKey
+import re.muwmix.yuma.lyrics.language.LyricsRomanizationPreferences
+import re.muwmix.yuma.utils.dataStore
 import javax.inject.Inject
 import javax.inject.Singleton
 

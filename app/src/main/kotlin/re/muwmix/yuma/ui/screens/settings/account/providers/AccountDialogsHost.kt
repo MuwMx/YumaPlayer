@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.account.providers
+package re.muwmix.yuma.ui.screens.settings.account.providers
 
 import androidx.compose.runtime.Composable
-import moe.rukamori.archivetune.ui.screens.settings.AccountDialogsActions
-import moe.rukamori.archivetune.ui.screens.settings.AccountDialogsState
+import re.muwmix.yuma.ui.screens.settings.AccountDialogsActions
+import re.muwmix.yuma.ui.screens.settings.AccountDialogsState
 
 @Composable
 internal fun AccountDialogsHost(

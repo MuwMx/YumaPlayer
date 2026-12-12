@@ -3,7 +3,7 @@
  *  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import android.annotation.SuppressLint
 import com.google.android.material.color.utilities.Hct

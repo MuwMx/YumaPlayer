@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playlisttags
+package re.muwmix.yuma.playlisttags
 
 import com.google.common.collect.ImmutableList
 import kotlinx.coroutines.flow.update
-import moe.rukamori.archivetune.db.entities.TagEntity
+import re.muwmix.yuma.db.entities.TagEntity
 
 internal fun PlaylistTagsViewModel.handleOpenCreateEditor() {
     editor.value =

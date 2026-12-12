@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui
+package re.muwmix.yuma.ui
 
 import androidx.compose.runtime.Immutable
 import androidx.media3.common.C
@@ -20,18 +20,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import moe.rukamori.archivetune.db.entities.LyricsEntity
-import moe.rukamori.archivetune.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
-import moe.rukamori.archivetune.lyrics.parsing.LrcParser
-import moe.rukamori.archivetune.lyrics.model.LyricsEntry
-import moe.rukamori.archivetune.lyrics.LyricsHelper
-import moe.rukamori.archivetune.lyrics.language.LyricsRomanizationPreferences
-import moe.rukamori.archivetune.lyrics.language.LyricsTranslationUseCase
-import moe.rukamori.archivetune.lyrics.language.Romanizer
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.repository.LyricsRepository
-import moe.rukamori.archivetune.ui.state.PlayerUiState
+import re.muwmix.yuma.db.entities.LyricsEntity
+import re.muwmix.yuma.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
+import re.muwmix.yuma.lyrics.parsing.LrcParser
+import re.muwmix.yuma.lyrics.model.LyricsEntry
+import re.muwmix.yuma.lyrics.LyricsHelper
+import re.muwmix.yuma.lyrics.language.LyricsRomanizationPreferences
+import re.muwmix.yuma.lyrics.language.LyricsTranslationUseCase
+import re.muwmix.yuma.lyrics.language.Romanizer
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.repository.LyricsRepository
+import re.muwmix.yuma.ui.state.PlayerUiState
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
 

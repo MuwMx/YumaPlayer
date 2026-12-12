@@ -2,18 +2,18 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.host
+package re.muwmix.yuma.ui.player.host
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.constants.FloatingToolbarBottomPadding
-import moe.rukamori.archivetune.constants.FloatingToolbarHeight
-import moe.rukamori.archivetune.constants.FloatingToolbarHorizontalPadding
-import moe.rukamori.archivetune.constants.MiniPlayerBottomSpacing
-import moe.rukamori.archivetune.constants.MiniPlayerHeight
-import moe.rukamori.archivetune.constants.MiniPlayerOnlyOffset
-import moe.rukamori.archivetune.constants.MiniPlayerWithNavBarOffset
-import moe.rukamori.archivetune.constants.NavigationBarMaxWidth
+import re.muwmix.yuma.constants.FloatingToolbarBottomPadding
+import re.muwmix.yuma.constants.FloatingToolbarHeight
+import re.muwmix.yuma.constants.FloatingToolbarHorizontalPadding
+import re.muwmix.yuma.constants.MiniPlayerBottomSpacing
+import re.muwmix.yuma.constants.MiniPlayerHeight
+import re.muwmix.yuma.constants.MiniPlayerOnlyOffset
+import re.muwmix.yuma.constants.MiniPlayerWithNavBarOffset
+import re.muwmix.yuma.constants.NavigationBarMaxWidth
 
 internal object PlayerDockGeometry {
     val miniPlayerHeight: Dp = MiniPlayerHeight

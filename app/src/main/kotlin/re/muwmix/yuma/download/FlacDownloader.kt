@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.download
+package re.muwmix.yuma.download
 
 import android.content.Context
 import android.net.Uri
@@ -18,9 +18,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.DownloadLocationUriKey
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.getAsync
+import re.muwmix.yuma.constants.DownloadLocationUriKey
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.getAsync
 import java.io.File
 
 object FlacDownloader {
@@ -94,7 +94,7 @@ object FlacDownloader {
             }
             if (deleted) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(context, context.getString(moe.rukamori.archivetune.R.string.flac_download_deleted, targetPath), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(re.muwmix.yuma.R.string.flac_download_deleted, targetPath), Toast.LENGTH_SHORT).show()
                 }
             }
         }

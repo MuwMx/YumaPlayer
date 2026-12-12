@@ -6,7 +6,7 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.menu
+package re.muwmix.yuma.ui.menu
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -28,29 +28,29 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.main.LocalDownloadUtil
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.main.LocalSyncUtils
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.SpeedDialSongIdsKey
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.db.entities.PlaylistSong
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.ui.component.AssignTagsDialog
-import moe.rukamori.archivetune.ui.component.EditPlaylistDialog
-import moe.rukamori.archivetune.ui.menu.playlist.PlaylistMenuContent
-import moe.rukamori.archivetune.ui.menu.playlist.PlaylistMenuDeleteDialog
-import moe.rukamori.archivetune.ui.menu.playlist.PlaylistMenuHeader
-import moe.rukamori.archivetune.ui.menu.playlist.PlaylistMenuHideDialog
-import moe.rukamori.archivetune.ui.menu.playlist.PlaylistMenuRemoveDownloadDialog
-import moe.rukamori.archivetune.ui.menu.playlist.PlaylistSyncProgressUi
-import moe.rukamori.archivetune.ui.menu.playlist.startPlaylistSyncToYouTube
-import moe.rukamori.archivetune.utils.SpeedDialPin
-import moe.rukamori.archivetune.utils.SpeedDialPinType
-import moe.rukamori.archivetune.utils.parseSpeedDialPins
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.main.LocalDownloadUtil
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.main.LocalSyncUtils
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.SpeedDialSongIdsKey
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.PlaylistSong
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.ui.component.AssignTagsDialog
+import re.muwmix.yuma.ui.component.EditPlaylistDialog
+import re.muwmix.yuma.ui.menu.playlist.PlaylistMenuContent
+import re.muwmix.yuma.ui.menu.playlist.PlaylistMenuDeleteDialog
+import re.muwmix.yuma.ui.menu.playlist.PlaylistMenuHeader
+import re.muwmix.yuma.ui.menu.playlist.PlaylistMenuHideDialog
+import re.muwmix.yuma.ui.menu.playlist.PlaylistMenuRemoveDownloadDialog
+import re.muwmix.yuma.ui.menu.playlist.PlaylistSyncProgressUi
+import re.muwmix.yuma.ui.menu.playlist.startPlaylistSyncToYouTube
+import re.muwmix.yuma.utils.SpeedDialPin
+import re.muwmix.yuma.utils.SpeedDialPinType
+import re.muwmix.yuma.utils.parseSpeedDialPins
+import re.muwmix.yuma.utils.rememberPreference
 import java.time.LocalDateTime
 
 @Composable

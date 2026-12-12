@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.spotify.models.SpotifyTrack
 
 open class SpotifyLikedSongsQueue(
     title: String? = null,

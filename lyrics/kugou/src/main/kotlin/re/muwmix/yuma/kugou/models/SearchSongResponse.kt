@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.kugou.models
+package re.muwmix.yuma.kugou.models
 
 import kotlinx.serialization.Serializable
 

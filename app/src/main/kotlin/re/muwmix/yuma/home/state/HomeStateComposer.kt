@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.home.state
+package re.muwmix.yuma.home.state
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
@@ -14,13 +14,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.stateIn
-import moe.rukamori.archivetune.db.entities.LocalItem
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.home.HomePresentationPreferences
-import moe.rukamori.archivetune.home.HomeScreenState
-import moe.rukamori.archivetune.innertube.models.PlaylistItem
-import moe.rukamori.archivetune.innertube.pages.HomePage
-import moe.rukamori.archivetune.models.SimilarRecommendation
+import re.muwmix.yuma.db.entities.LocalItem
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.home.HomePresentationPreferences
+import re.muwmix.yuma.home.HomeScreenState
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.pages.HomePage
+import re.muwmix.yuma.models.SimilarRecommendation
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 

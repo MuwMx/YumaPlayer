@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.flaccore.ratelimit
+package re.muwmix.yuma.flaccore.ratelimit
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import moe.rukamori.archivetune.flaccore.FlacLogger
-import moe.rukamori.archivetune.flaccore.model.RateLimitState
+import re.muwmix.yuma.flaccore.FlacLogger
+import re.muwmix.yuma.flaccore.model.RateLimitState
 
 /**
  * Per-source token bucket with exponential backoff and circuit breaker.

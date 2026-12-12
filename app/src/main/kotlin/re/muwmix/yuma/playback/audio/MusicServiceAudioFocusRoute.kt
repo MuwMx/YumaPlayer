@@ -3,11 +3,11 @@
  * ArchiveTune (2026) | Original work by © Rukamori
  * GPL-3.0 License | Contributors: see git history
  */
-package moe.rukamori.archivetune.playback.audio
+package re.muwmix.yuma.playback.audio
 
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.PlaybackConstants
-import moe.rukamori.archivetune.playback.crossfade.cancelCrossfade
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.PlaybackConstants
+import re.muwmix.yuma.playback.crossfade.cancelCrossfade
 
 import android.database.ContentObserver
 import android.media.AudioManager
@@ -16,7 +16,7 @@ import androidx.media3.common.Player
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.utils.reportException
 import timber.log.Timber
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -189,14 +189,14 @@ internal fun MusicService.showDeviceMutePlaybackNotice() {
     val now = android.os.SystemClock.elapsedRealtime()
     if (now - lastDeviceMutePlaybackNoticeAtElapsedMs < AudioPolicyConstants.DEVICE_MUTE_PLAYBACK_NOTICE_INTERVAL_MS) return
     lastDeviceMutePlaybackNoticeAtElapsedMs = now
-    scope.launch(moe.rukamori.archivetune.extensions.SilentHandler) {
-        android.widget.Toast.makeText(this@showDeviceMutePlaybackNotice, moe.rukamori.archivetune.R.string.device_volume_zero_playback_paused, android.widget.Toast.LENGTH_SHORT).show()
+    scope.launch(re.muwmix.yuma.extensions.SilentHandler) {
+        android.widget.Toast.makeText(this@showDeviceMutePlaybackNotice, re.muwmix.yuma.R.string.device_volume_zero_playback_paused, android.widget.Toast.LENGTH_SHORT).show()
     }
 }
 
 internal fun MusicService.isTogetherGuestSession(): Boolean {
-    val joined = togetherSessionState.value as? moe.rukamori.archivetune.together.TogetherSessionState.Joined
-    return joined?.role is moe.rukamori.archivetune.together.TogetherRole.Guest
+    val joined = togetherSessionState.value as? re.muwmix.yuma.together.TogetherSessionState.Joined
+    return joined?.role is re.muwmix.yuma.together.TogetherRole.Guest
 }
 
 internal fun MusicService.ensureAudiblePlaybackVolume(reason: String) {

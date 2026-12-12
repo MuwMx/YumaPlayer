@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.recovery
+package re.muwmix.yuma.playback.recovery
 
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
@@ -13,13 +13,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.spotify.SpotifyPlaceholders
-import moe.rukamori.archivetune.utils.StreamClientUtils
-import moe.rukamori.archivetune.utils.YTPlayerUtils
-import moe.rukamori.archivetune.utils.isLocalMediaId
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.R
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
+import re.muwmix.yuma.utils.StreamClientUtils
+import re.muwmix.yuma.utils.YTPlayerUtils
+import re.muwmix.yuma.utils.isLocalMediaId
+import re.muwmix.yuma.utils.reportException
 import timber.log.Timber
 
 class StreamErrorRouter(
@@ -78,7 +78,7 @@ class StreamErrorRouter(
             } else if (isConnectionError) {
                 cacheOps.invalidatePlaybackUrlCache(currentMediaId)
                 scope.launch(Dispatchers.IO) {
-                    cacheOps.playerCache.removeResource(moe.rukamori.archivetune.playback.engine.ytStreamCacheKey(currentMediaId))
+                    cacheOps.playerCache.removeResource(re.muwmix.yuma.playback.engine.ytStreamCacheKey(currentMediaId))
                 }
                 if (networkStallReviver.forceRevivePlayback()) return RecoveryDecision.Retry
             }
@@ -97,8 +97,8 @@ class StreamErrorRouter(
         }
 
         if (classifiers.hasLoginRequiredException(error)) {
-            if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                moe.rukamori.archivetune.playback.PlaybackTiming.log(
+            if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                re.muwmix.yuma.playback.PlaybackTiming.log(
                     "LOGIN_REQUIRED_MEDIA3_HANDLER",
                     mediaId = currentMediaId,
                     extra = "code=${error.errorCode}",

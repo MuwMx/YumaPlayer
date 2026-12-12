@@ -7,17 +7,17 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback.automix
+package re.muwmix.yuma.playback.automix
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import moe.rukamori.archivetune.audiodsp.CrossfadeConstants
-import moe.rukamori.archivetune.audiodsp.FALL
-import moe.rukamori.archivetune.audiodsp.RISE
-import moe.rukamori.archivetune.audiodsp.boundedFoldMs
-import moe.rukamori.archivetune.audiodsp.fadeProgress
-import moe.rukamori.archivetune.audiodsp.outgoingMidDuckGain
+import re.muwmix.yuma.audiodsp.CrossfadeConstants
+import re.muwmix.yuma.audiodsp.FALL
+import re.muwmix.yuma.audiodsp.RISE
+import re.muwmix.yuma.audiodsp.boundedFoldMs
+import re.muwmix.yuma.audiodsp.fadeProgress
+import re.muwmix.yuma.audiodsp.outgoingMidDuckGain
 
 class CrossfadeFoldTest {
 

@@ -4,19 +4,19 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils.resolver.fetcher
+package re.muwmix.yuma.utils.resolver.fetcher
 
-import moe.rukamori.archivetune.constants.AudioQuality
-import moe.rukamori.archivetune.innertube.PlaybackAuthState
-import moe.rukamori.archivetune.innertube.models.YouTubeClient
-import moe.rukamori.archivetune.innertube.models.response.PlayerResponse
-import moe.rukamori.archivetune.utils.StreamClientUtils
-import moe.rukamori.archivetune.utils.StreamUrlCache
-import moe.rukamori.archivetune.utils.YTPlayerUtils.PlaybackData
-import moe.rukamori.archivetune.utils.resolver.PlaybackClientSelector
-import moe.rukamori.archivetune.utils.resolver.PlaybackFormatSelector
-import moe.rukamori.archivetune.utils.resolver.PinnedStreamFormat
-import moe.rukamori.archivetune.utils.resolver.PlaybackStreamUrlDecipher
+import re.muwmix.yuma.constants.AudioQuality
+import re.muwmix.yuma.innertube.PlaybackAuthState
+import re.muwmix.yuma.innertube.models.YouTubeClient
+import re.muwmix.yuma.innertube.models.response.PlayerResponse
+import re.muwmix.yuma.utils.StreamClientUtils
+import re.muwmix.yuma.utils.StreamUrlCache
+import re.muwmix.yuma.utils.YTPlayerUtils.PlaybackData
+import re.muwmix.yuma.utils.resolver.PlaybackClientSelector
+import re.muwmix.yuma.utils.resolver.PlaybackFormatSelector
+import re.muwmix.yuma.utils.resolver.PinnedStreamFormat
+import re.muwmix.yuma.utils.resolver.PlaybackStreamUrlDecipher
 import timber.log.Timber
 
 internal data class ResolvedStreamCandidate(
@@ -52,8 +52,8 @@ internal object PlaybackCandidateUrlResolver {
             )
 
         if (candidates.isEmpty()) {
-            if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                moe.rukamori.archivetune.playback.PlaybackTiming.log(
+            if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                re.muwmix.yuma.playback.PlaybackTiming.log(
                     "STREAM_CLIENT_FAILED",
                     attemptId = fetchAttemptId,
                     mediaId = videoId,
@@ -91,8 +91,8 @@ internal object PlaybackCandidateUrlResolver {
                 audioQuality,
                 candidates.size,
             )
-            if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                moe.rukamori.archivetune.playback.PlaybackTiming.log(
+            if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                re.muwmix.yuma.playback.PlaybackTiming.log(
                     "STREAM_CLIENT_FAILED",
                     attemptId = fetchAttemptId,
                     mediaId = videoId,
@@ -103,8 +103,8 @@ internal object PlaybackCandidateUrlResolver {
             return null
         }
 
-        if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-            moe.rukamori.archivetune.playback.PlaybackTiming.log(
+        if (re.muwmix.yuma.BuildConfig.DEBUG) {
+            re.muwmix.yuma.playback.PlaybackTiming.log(
                 "STREAM_CLIENT_SUCCESS",
                 attemptId = fetchAttemptId,
                 mediaId = videoId,
@@ -158,8 +158,8 @@ internal object PlaybackCandidateUrlResolver {
 
         Timber.tag(TAG).i("Successfully obtained playback data with format: ${format.mimeType}, bitrate: ${format.bitrate}")
 
-        if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-            moe.rukamori.archivetune.playback.PlaybackTiming.log(
+        if (re.muwmix.yuma.BuildConfig.DEBUG) {
+            re.muwmix.yuma.playback.PlaybackTiming.log(
                 "FINAL_CLIENT_USED",
                 attemptId = fetchAttemptId,
                 mediaId = videoId,

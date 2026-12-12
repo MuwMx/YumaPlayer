@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings
+package re.muwmix.yuma.ui.screens.settings
 
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -17,8 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.BuildConfig
-import moe.rukamori.archivetune.R
+import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.R
 
 @Composable
 fun buildSettingsGroups(

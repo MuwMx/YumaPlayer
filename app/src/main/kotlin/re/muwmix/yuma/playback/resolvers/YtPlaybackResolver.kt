@@ -4,17 +4,17 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.resolvers
+package re.muwmix.yuma.playback.resolvers
 
 import androidx.media3.common.PlaybackException
 import androidx.media3.datasource.DataSpec
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AudioQuality
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.utils.YTPlayerUtils
-import moe.rukamori.archivetune.utils.retryWithoutPlaybackLoginContext
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AudioQuality
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.utils.YTPlayerUtils
+import re.muwmix.yuma.utils.retryWithoutPlaybackLoginContext
 import timber.log.Timber
 
 internal fun MusicService.resolveYtPlaybackResponse(

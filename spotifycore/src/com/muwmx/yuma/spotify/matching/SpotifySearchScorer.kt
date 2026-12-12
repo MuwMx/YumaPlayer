@@ -2,9 +2,9 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.spotify.matching
+package re.muwmix.yuma.spotify.matching
 
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import re.muwmix.yuma.spotify.models.SpotifyTrack
 import kotlin.math.abs
 
 data class TrackQuery(

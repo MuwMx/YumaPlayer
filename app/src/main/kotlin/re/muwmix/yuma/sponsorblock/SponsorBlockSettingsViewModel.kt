@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.sponsorblock
+package re.muwmix.yuma.sponsorblock
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
@@ -18,15 +18,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.sponsorblock.ObserveSponsorBlockSettingsUseCase
-import moe.rukamori.archivetune.sponsorblock.SetSponsorBlockApiUrlUseCase
-import moe.rukamori.archivetune.sponsorblock.SetSponsorBlockCategoriesUseCase
-import moe.rukamori.archivetune.sponsorblock.SetSponsorBlockEnabledUseCase
-import moe.rukamori.archivetune.sponsorblock.SponsorBlockCategory
-import moe.rukamori.archivetune.sponsorblock.SponsorBlockSettings
-import moe.rukamori.archivetune.sponsorblock.ValidateSponsorBlockApiUrlUseCase
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.R
+import re.muwmix.yuma.sponsorblock.ObserveSponsorBlockSettingsUseCase
+import re.muwmix.yuma.sponsorblock.SetSponsorBlockApiUrlUseCase
+import re.muwmix.yuma.sponsorblock.SetSponsorBlockCategoriesUseCase
+import re.muwmix.yuma.sponsorblock.SetSponsorBlockEnabledUseCase
+import re.muwmix.yuma.sponsorblock.SponsorBlockCategory
+import re.muwmix.yuma.sponsorblock.SponsorBlockSettings
+import re.muwmix.yuma.sponsorblock.ValidateSponsorBlockApiUrlUseCase
+import re.muwmix.yuma.utils.reportException
 import javax.inject.Inject
 
 sealed interface SponsorBlockSettingsScreenState {

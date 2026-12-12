@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-import moe.rukamori.archivetune.betterlyrics.TTMLParser
+import re.muwmix.yuma.betterlyrics.TTMLParser
 
 fun main(args: Array<String>) {
     val ttml =

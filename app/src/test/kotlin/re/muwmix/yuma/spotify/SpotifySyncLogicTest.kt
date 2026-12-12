@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
-import moe.rukamori.archivetune.db.entities.PlaylistEntity
-import moe.rukamori.archivetune.utils.likedSongTimestamp
+import re.muwmix.yuma.db.entities.PlaylistEntity
+import re.muwmix.yuma.utils.likedSongTimestamp
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
@@ -64,7 +64,7 @@ class SpotifySyncLogicTest {
         assertNotNull("PlaylistEntity should have spotifyId field", spotifyIdField)
         
         // Check @Entity annotation via source file since Room annotations have CLASS retention
-        val sourceFile = File("src/main/kotlin/moe/rukamori/archivetune/db/entities/PlaylistEntity.kt")
+        val sourceFile = File("src/main/kotlin/re/muwmix/yuma/db/entities/PlaylistEntity.kt")
         if (sourceFile.exists()) {
             val content = sourceFile.readText()
             assertTrue("PlaylistEntity should have @Entity annotation with spotifyId index", 

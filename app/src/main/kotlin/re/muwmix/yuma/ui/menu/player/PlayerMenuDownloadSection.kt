@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.menu.player
+package re.muwmix.yuma.ui.menu.player
 
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -32,11 +32,11 @@ import androidx.core.net.toUri
 import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.ExoDownloadService
-import moe.rukamori.archivetune.ui.component.MenuSurfaceSection
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.ExoDownloadService
+import re.muwmix.yuma.ui.component.MenuSurfaceSection
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

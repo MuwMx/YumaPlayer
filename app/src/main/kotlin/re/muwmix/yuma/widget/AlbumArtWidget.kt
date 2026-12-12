@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.widget
+package re.muwmix.yuma.widget
 
 import android.content.Context
 import android.os.Build
@@ -39,7 +39,7 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import moe.rukamori.archivetune.R
+import re.muwmix.yuma.R
 
 class AlbumArtWidget : GlanceAppWidget() {
     override val stateDefinition = PreferencesGlanceStateDefinition

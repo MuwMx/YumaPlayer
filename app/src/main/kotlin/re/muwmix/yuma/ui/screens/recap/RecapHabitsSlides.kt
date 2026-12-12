@@ -1,6 +1,6 @@
 // YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
 
-package moe.rukamori.archivetune.ui.screens.recap
+package re.muwmix.yuma.ui.screens.recap
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
@@ -45,8 +45,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.ui.component.BlurEffectCache
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.BlurEffectCache
 import java.text.NumberFormat
 import java.time.Month
 import java.time.format.DateTimeFormatter

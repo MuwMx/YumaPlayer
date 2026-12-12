@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils.resolver
+package re.muwmix.yuma.utils.resolver
 
-import moe.rukamori.archivetune.innertube.PlaybackAuthState
-import moe.rukamori.archivetune.innertube.models.YouTubeClient
-import moe.rukamori.archivetune.innertube.models.response.PlayerResponse
-import moe.rukamori.archivetune.innertube.pages.NewPipeUtils
-import moe.rukamori.archivetune.utils.StreamClientUtils
-import moe.rukamori.archivetune.utils.isJavaScriptPlayerExtractorFailure
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.innertube.PlaybackAuthState
+import re.muwmix.yuma.innertube.models.YouTubeClient
+import re.muwmix.yuma.innertube.models.response.PlayerResponse
+import re.muwmix.yuma.innertube.pages.NewPipeUtils
+import re.muwmix.yuma.utils.StreamClientUtils
+import re.muwmix.yuma.utils.isJavaScriptPlayerExtractorFailure
+import re.muwmix.yuma.utils.reportException
 import timber.log.Timber
 
 object PlaybackStreamUrlDecipher {

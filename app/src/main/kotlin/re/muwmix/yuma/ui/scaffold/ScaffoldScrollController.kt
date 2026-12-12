@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.scaffold
+package re.muwmix.yuma.ui.scaffold
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -21,11 +21,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
-import moe.rukamori.archivetune.ui.component.BottomSheetState
-import moe.rukamori.archivetune.ui.screens.Screens
-import moe.rukamori.archivetune.ui.screens.search.OnlineSearchResultRoutePrefix
-import moe.rukamori.archivetune.ui.utils.appBarScrollBehavior
-import moe.rukamori.archivetune.ui.utils.resetHeightOffset
+import re.muwmix.yuma.ui.component.BottomSheetState
+import re.muwmix.yuma.ui.screens.Screens
+import re.muwmix.yuma.ui.screens.search.OnlineSearchResultRoutePrefix
+import re.muwmix.yuma.ui.utils.appBarScrollBehavior
+import re.muwmix.yuma.ui.utils.resetHeightOffset
 
 @Stable
 internal interface HeaderScrollConnection : NestedScrollConnection {

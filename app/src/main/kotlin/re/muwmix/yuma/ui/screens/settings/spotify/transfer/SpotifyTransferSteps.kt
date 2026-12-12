@@ -5,7 +5,7 @@
 
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
-package moe.rukamori.archivetune.ui.screens.settings.spotify.transfer
+package re.muwmix.yuma.ui.screens.settings.spotify.transfer
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -50,24 +50,24 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.component.glass.glassRoot
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.spotify.transfer.SpotifyTransferUiState
-import moe.rukamori.archivetune.spotify.transfer.SpotifyTransferViewModel
-import moe.rukamori.archivetune.spotify.transfer.TransferMatchStatus
-import moe.rukamori.archivetune.spotify.transfer.TransferPlaylistOption
-import moe.rukamori.archivetune.spotify.transfer.TransferReviewFilter
-import moe.rukamori.archivetune.spotify.transfer.TransferSummary
-import moe.rukamori.archivetune.spotify.transfer.TransferTrackItem
-import moe.rukamori.archivetune.ui.component.YumaChip
-import moe.rukamori.archivetune.ui.component.YumaTrackRow
-import moe.rukamori.archivetune.ui.component.YumaTrackRowStyle
-import moe.rukamori.archivetune.ui.screens.settings.components.segmentedSettingsItemShape
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.yumaClickable
-import moe.rukamori.archivetune.ui.theme.yumaGlassCard
-import moe.rukamori.archivetune.ui.theme.yumaSegmentPosition
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.glassRoot
+import re.muwmix.yuma.R
+import re.muwmix.yuma.spotify.transfer.SpotifyTransferUiState
+import re.muwmix.yuma.spotify.transfer.SpotifyTransferViewModel
+import re.muwmix.yuma.spotify.transfer.TransferMatchStatus
+import re.muwmix.yuma.spotify.transfer.TransferPlaylistOption
+import re.muwmix.yuma.spotify.transfer.TransferReviewFilter
+import re.muwmix.yuma.spotify.transfer.TransferSummary
+import re.muwmix.yuma.spotify.transfer.TransferTrackItem
+import re.muwmix.yuma.ui.component.YumaChip
+import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.component.YumaTrackRowStyle
+import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 
 @Composable

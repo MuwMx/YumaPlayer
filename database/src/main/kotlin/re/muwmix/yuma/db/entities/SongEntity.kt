@@ -4,14 +4,14 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.db.entities
+package re.muwmix.yuma.db.entities
 
 import androidx.compose.runtime.Immutable
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import moe.rukamori.archivetune.constants.LikeSource
+import re.muwmix.yuma.constants.LikeSource
 import java.time.LocalDateTime
 
 @Immutable

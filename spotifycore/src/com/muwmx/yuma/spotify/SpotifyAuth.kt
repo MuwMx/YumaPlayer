@@ -4,14 +4,14 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.spotify.auth.SpotifyTotpGenerator
-import moe.rukamori.archivetune.spotify.models.SpotifyInternalToken
+import re.muwmix.yuma.spotify.auth.SpotifyTotpGenerator
+import re.muwmix.yuma.spotify.models.SpotifyInternalToken
 
 object SpotifyAuth {
     private const val TOKEN_URL = "https://open.spotify.com/api/token"

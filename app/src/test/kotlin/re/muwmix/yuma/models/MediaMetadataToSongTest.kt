@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.models
+package re.muwmix.yuma.models
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

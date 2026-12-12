@@ -1,9 +1,9 @@
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
-import moe.rukamori.archivetune.spotify.net.SpotifyGqlPayloadBuilder
+import re.muwmix.yuma.spotify.net.SpotifyGqlPayloadBuilder
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -9,7 +9,7 @@
     androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
 )
 
-package moe.rukamori.archivetune.ui.screens.musicrecognition
+package re.muwmix.yuma.ui.screens.musicrecognition
 
 import android.Manifest
 import android.content.Intent
@@ -28,10 +28,10 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import moe.rukamori.archivetune.ui.haptics.rememberYumaHaptics
-import moe.rukamori.archivetune.ui.screens.search.onlineSearchResultRoute
-import moe.rukamori.archivetune.musicrecognition.MusicRecognitionEvent
-import moe.rukamori.archivetune.musicrecognition.MusicRecognitionViewModel
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.screens.search.onlineSearchResultRoute
+import re.muwmix.yuma.musicrecognition.MusicRecognitionEvent
+import re.muwmix.yuma.musicrecognition.MusicRecognitionViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

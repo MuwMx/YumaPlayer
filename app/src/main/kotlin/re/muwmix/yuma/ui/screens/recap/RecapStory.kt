@@ -13,7 +13,7 @@
 // gets an enter and exit 0..1 and lays itself out from those. All of it is read in draw/layer
 // lambdas, so a running story redraws without recomposing.
 
-package moe.rukamori.archivetune.ui.screens.recap
+package re.muwmix.yuma.ui.screens.recap
 
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
@@ -79,9 +79,9 @@ import coil3.request.ImageRequest
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.system.setStatusBarsHidden
-import moe.rukamori.archivetune.ui.utils.resize
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.system.setStatusBarsHidden
+import re.muwmix.yuma.ui.utils.resize
 import kotlin.math.abs
 import kotlin.math.max
 import androidx.compose.ui.MotionDurationScale

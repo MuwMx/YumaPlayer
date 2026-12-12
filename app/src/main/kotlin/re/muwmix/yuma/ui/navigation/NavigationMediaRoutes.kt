@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.navigation
+package re.muwmix.yuma.ui.navigation
 
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -12,20 +12,20 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
-import moe.rukamori.archivetune.ui.screens.album.AlbumScreen
-import moe.rukamori.archivetune.ui.screens.album.SpotifyAlbumScreen
-import moe.rukamori.archivetune.ui.screens.artist.ArtistAlbumsScreen
-import moe.rukamori.archivetune.ui.screens.artist.ArtistItemsScreen
-import moe.rukamori.archivetune.ui.screens.artist.ArtistScreen
-import moe.rukamori.archivetune.ui.screens.artist.ArtistSongsScreen
-import moe.rukamori.archivetune.ui.screens.browse.YouTubeBrowseScreen
-import moe.rukamori.archivetune.ui.screens.library.SpotifyLikedSongsScreen
-import moe.rukamori.archivetune.ui.screens.playlist.AutoPlaylistScreen
-import moe.rukamori.archivetune.ui.screens.playlist.CachePlaylistScreen
-import moe.rukamori.archivetune.ui.screens.playlist.LocalPlaylistScreen
-import moe.rukamori.archivetune.ui.screens.playlist.OnlinePlaylistScreen
-import moe.rukamori.archivetune.ui.screens.playlist.SpotifyPlaylistScreen
-import moe.rukamori.archivetune.ui.screens.playlist.TopPlaylistScreen
+import re.muwmix.yuma.ui.screens.album.AlbumScreen
+import re.muwmix.yuma.ui.screens.album.SpotifyAlbumScreen
+import re.muwmix.yuma.ui.screens.artist.ArtistAlbumsScreen
+import re.muwmix.yuma.ui.screens.artist.ArtistItemsScreen
+import re.muwmix.yuma.ui.screens.artist.ArtistScreen
+import re.muwmix.yuma.ui.screens.artist.ArtistSongsScreen
+import re.muwmix.yuma.ui.screens.browse.YouTubeBrowseScreen
+import re.muwmix.yuma.ui.screens.library.SpotifyLikedSongsScreen
+import re.muwmix.yuma.ui.screens.playlist.AutoPlaylistScreen
+import re.muwmix.yuma.ui.screens.playlist.CachePlaylistScreen
+import re.muwmix.yuma.ui.screens.playlist.LocalPlaylistScreen
+import re.muwmix.yuma.ui.screens.playlist.OnlinePlaylistScreen
+import re.muwmix.yuma.ui.screens.playlist.SpotifyPlaylistScreen
+import re.muwmix.yuma.ui.screens.playlist.TopPlaylistScreen
 
 private val ArtworkDetailPrefixes = listOf(
     "album/",

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.network
+package re.muwmix.yuma.network
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow

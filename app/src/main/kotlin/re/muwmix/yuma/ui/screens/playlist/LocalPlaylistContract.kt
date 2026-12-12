@@ -4,13 +4,13 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.playlist
+package re.muwmix.yuma.ui.screens.playlist
 
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.constants.PlaylistSongSortType
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.db.entities.PlaylistSong
-import moe.rukamori.archivetune.models.PlaylistSuggestion
+import re.muwmix.yuma.constants.PlaylistSongSortType
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.PlaylistSong
+import re.muwmix.yuma.models.PlaylistSuggestion
 
 internal const val LOCAL_PLAYLIST_KEY_HEADER = "header"
 internal const val LOCAL_PLAYLIST_KEY_SORT_HEADER = "sort_header"

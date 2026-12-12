@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.home.quickpicks
+package re.muwmix.yuma.home.quickpicks
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -25,13 +25,13 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.QuickPicks
-import moe.rukamori.archivetune.constants.QuickPicksKey
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.extensions.toEnum
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.constants.QuickPicks
+import re.muwmix.yuma.constants.QuickPicksKey
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.extensions.toEnum
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.reportException
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)

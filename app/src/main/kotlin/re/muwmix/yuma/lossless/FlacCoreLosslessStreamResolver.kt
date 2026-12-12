@@ -2,14 +2,14 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.lossless
+package re.muwmix.yuma.lossless
 
-import moe.rukamori.archivetune.constants.FlacQuality
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.flaccore.streaming.FlacStreamRegistry
-import moe.rukamori.archivetune.flaccore.model.TrackQuery
-import moe.rukamori.archivetune.playback.resolvers.LosslessStreamResolver
-import moe.rukamori.archivetune.playback.resolvers.StreamUrl
+import re.muwmix.yuma.constants.FlacQuality
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.flaccore.streaming.FlacStreamRegistry
+import re.muwmix.yuma.flaccore.model.TrackQuery
+import re.muwmix.yuma.playback.resolvers.LosslessStreamResolver
+import re.muwmix.yuma.playback.resolvers.StreamUrl
 import javax.inject.Inject
 import javax.inject.Singleton
 

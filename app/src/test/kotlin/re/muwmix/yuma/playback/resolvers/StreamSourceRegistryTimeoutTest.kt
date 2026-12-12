@@ -1,9 +1,9 @@
-package moe.rukamori.archivetune.playback.resolvers
+package re.muwmix.yuma.playback.resolvers
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
-import moe.rukamori.archivetune.flaccore.streaming.FlacStreamRegistry
-import moe.rukamori.archivetune.flaccore.model.TrackQuery
+import re.muwmix.yuma.flaccore.streaming.FlacStreamRegistry
+import re.muwmix.yuma.flaccore.model.TrackQuery
 import org.junit.Assert.assertNull
 import org.junit.Test
 

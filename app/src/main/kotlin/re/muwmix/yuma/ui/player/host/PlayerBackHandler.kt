@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.player.host
+package re.muwmix.yuma.ui.player.host
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -13,7 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import moe.rukamori.archivetune.ui.PlayerViewModel
+import re.muwmix.yuma.ui.PlayerViewModel
 
 @Composable
 internal fun PlayerBackHandler(

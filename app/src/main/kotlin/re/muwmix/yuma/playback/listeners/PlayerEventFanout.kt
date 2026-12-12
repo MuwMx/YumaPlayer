@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.listeners
+package re.muwmix.yuma.playback.listeners
 
 import android.os.SystemClock
 import androidx.annotation.OptIn
@@ -27,13 +27,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.PersistentQueueKey
-import moe.rukamori.archivetune.extensions.SilentHandler
-import moe.rukamori.archivetune.extensions.currentMetadata
-import moe.rukamori.archivetune.playback.listeners.MusicServicePlayerListeners
-import moe.rukamori.archivetune.together.TogetherRole
-import moe.rukamori.archivetune.together.TogetherSessionState
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.constants.PersistentQueueKey
+import re.muwmix.yuma.extensions.SilentHandler
+import re.muwmix.yuma.extensions.currentMetadata
+import re.muwmix.yuma.playback.listeners.MusicServicePlayerListeners
+import re.muwmix.yuma.together.TogetherRole
+import re.muwmix.yuma.together.TogetherSessionState
+import re.muwmix.yuma.utils.get
 
 @OptIn(UnstableApi::class)
 internal class PlayerEventFanout(

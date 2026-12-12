@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.flaccore.qbdlx
+package re.muwmix.yuma.flaccore.qbdlx
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

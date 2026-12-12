@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import android.content.Context
 import androidx.compose.runtime.Composable
@@ -30,11 +30,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import moe.rukamori.archivetune.constants.HISTORY_DURATION_LEGACY_FLOAT_KEY
-import moe.rukamori.archivetune.constants.HISTORY_DURATION_MAX
-import moe.rukamori.archivetune.constants.HISTORY_DURATION_MIN
-import moe.rukamori.archivetune.constants.HistoryDuration
-import moe.rukamori.archivetune.extensions.toEnum
+import re.muwmix.yuma.constants.HISTORY_DURATION_LEGACY_FLOAT_KEY
+import re.muwmix.yuma.constants.HISTORY_DURATION_MAX
+import re.muwmix.yuma.constants.HISTORY_DURATION_MIN
+import re.muwmix.yuma.constants.HistoryDuration
+import re.muwmix.yuma.extensions.toEnum
 import kotlin.properties.ReadOnlyProperty
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(

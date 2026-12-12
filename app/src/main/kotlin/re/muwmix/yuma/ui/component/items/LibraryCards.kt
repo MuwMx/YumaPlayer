@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
@@ -54,13 +54,13 @@ import coil3.request.allowHardware
 import coil3.toBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.entities.Album
-import moe.rukamori.archivetune.db.entities.Artist
-import moe.rukamori.archivetune.db.entities.Playlist
-import moe.rukamori.archivetune.ui.theme.PlayerColorExtractor
-import moe.rukamori.archivetune.ui.theme.extractThemeColor
-import moe.rukamori.archivetune.utils.joinByBullet
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.entities.Album
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.ui.theme.PlayerColorExtractor
+import re.muwmix.yuma.ui.theme.extractThemeColor
+import re.muwmix.yuma.utils.joinByBullet
 
 private val LibraryCardThumbnailSize = 72.dp
 private val LibraryCardGlowElevation = 34.dp

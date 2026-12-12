@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -15,12 +15,12 @@ import io.ktor.client.request.headers
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
-import moe.rukamori.archivetune.App
-import moe.rukamori.archivetune.BuildConfig
-import moe.rukamori.archivetune.constants.GitHubReleasesEtagKey
-import moe.rukamori.archivetune.constants.GitHubReleasesFingerprintKey
-import moe.rukamori.archivetune.constants.GitHubReleasesJsonKey
-import moe.rukamori.archivetune.constants.GitHubReleasesLastCheckedAtKey
+import re.muwmix.yuma.App
+import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.constants.GitHubReleasesEtagKey
+import re.muwmix.yuma.constants.GitHubReleasesFingerprintKey
+import re.muwmix.yuma.constants.GitHubReleasesJsonKey
+import re.muwmix.yuma.constants.GitHubReleasesLastCheckedAtKey
 import org.json.JSONArray
 import org.json.JSONObject
 

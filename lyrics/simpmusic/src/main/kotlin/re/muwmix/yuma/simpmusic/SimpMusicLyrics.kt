@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.simpmusic
+package re.muwmix.yuma.simpmusic
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -18,8 +18,8 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.simpmusic.models.LyricsData
-import moe.rukamori.archivetune.simpmusic.models.SimpMusicApiResponse
+import re.muwmix.yuma.simpmusic.models.LyricsData
+import re.muwmix.yuma.simpmusic.models.SimpMusicApiResponse
 import kotlin.math.abs
 
 object SimpMusicLyrics {

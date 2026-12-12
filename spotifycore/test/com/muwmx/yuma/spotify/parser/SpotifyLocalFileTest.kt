@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.spotify.parser
+package re.muwmix.yuma.spotify.parser
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

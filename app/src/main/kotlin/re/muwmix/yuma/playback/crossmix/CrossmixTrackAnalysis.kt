@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.crossmix
+package re.muwmix.yuma.playback.crossmix
 
-import moe.rukamori.archivetune.audiodsp.TrackAnalysisResult
+import re.muwmix.yuma.audiodsp.TrackAnalysisResult
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.abs

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.browse
+package re.muwmix.yuma.innertube.browse
 
 import io.ktor.client.request.get
 import io.ktor.client.request.headers
@@ -12,16 +12,16 @@ import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
-import moe.rukamori.archivetune.innertube.models.YouTubeClient
-import moe.rukamori.archivetune.innertube.models.YouTubeLocale
-import moe.rukamori.archivetune.innertube.models.body.BrowseBody
-import moe.rukamori.archivetune.innertube.models.body.GetQueueBody
-import moe.rukamori.archivetune.innertube.models.body.GetSearchSuggestionsBody
-import moe.rukamori.archivetune.innertube.models.body.GetTranscriptBody
-import moe.rukamori.archivetune.innertube.models.body.NextBody
-import moe.rukamori.archivetune.innertube.models.body.SearchBody
-import moe.rukamori.archivetune.innertube.network.InnerTubeHttp
-import moe.rukamori.archivetune.innertube.network.PlaybackAuthState
+import re.muwmix.yuma.innertube.models.YouTubeClient
+import re.muwmix.yuma.innertube.models.YouTubeLocale
+import re.muwmix.yuma.innertube.models.body.BrowseBody
+import re.muwmix.yuma.innertube.models.body.GetQueueBody
+import re.muwmix.yuma.innertube.models.body.GetSearchSuggestionsBody
+import re.muwmix.yuma.innertube.models.body.GetTranscriptBody
+import re.muwmix.yuma.innertube.models.body.NextBody
+import re.muwmix.yuma.innertube.models.body.SearchBody
+import re.muwmix.yuma.innertube.network.InnerTubeHttp
+import re.muwmix.yuma.innertube.network.PlaybackAuthState
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 

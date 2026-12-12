@@ -4,12 +4,12 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import android.graphics.Bitmap
 import kotlin.math.max
 import kotlin.math.roundToInt
-import moe.rukamori.archivetune.core.common.math.stackBlurPixels
+import re.muwmix.yuma.core.common.math.stackBlurPixels
 
 object ImageBlurUtils {
     /**

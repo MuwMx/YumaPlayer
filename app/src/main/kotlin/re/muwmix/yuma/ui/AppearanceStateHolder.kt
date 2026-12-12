@@ -2,15 +2,15 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui
+package re.muwmix.yuma.ui
 
 import android.graphics.Color
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.data.repository.SettingsRepository
-import moe.rukamori.archivetune.ui.state.PlayerUiState
+import re.muwmix.yuma.data.repository.SettingsRepository
+import re.muwmix.yuma.ui.state.PlayerUiState
 
 class AppearanceStateHolder(
     private val coroutineScope: CoroutineScope,

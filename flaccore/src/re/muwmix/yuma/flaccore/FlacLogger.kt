@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.flaccore
+package re.muwmix.yuma.flaccore
 
 import java.util.logging.Level
 import java.util.logging.Logger

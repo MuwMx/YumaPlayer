@@ -5,9 +5,9 @@
  */
 @file:Suppress("DEPRECATION")
 
-package moe.rukamori.archivetune.playback.session
+package re.muwmix.yuma.playback.session
 
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.playback.MusicService
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -20,22 +20,22 @@ import androidx.core.app.NotificationCompat
 import androidx.media3.common.Player
 import androidx.media3.session.CommandButton
 import androidx.media3.session.MediaSession
-import moe.rukamori.archivetune.MainActivity
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.MediaSessionConstants.CommandToggleLike
-import moe.rukamori.archivetune.constants.MediaSessionConstants.CommandToggleRepeatMode
-import moe.rukamori.archivetune.constants.MediaSessionConstants.CommandToggleShuffle
-import moe.rukamori.archivetune.constants.MediaSessionConstants.CommandToggleStartRadio
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.MainActivity
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.MediaSessionConstants.CommandToggleLike
+import re.muwmix.yuma.constants.MediaSessionConstants.CommandToggleRepeatMode
+import re.muwmix.yuma.constants.MediaSessionConstants.CommandToggleShuffle
+import re.muwmix.yuma.constants.MediaSessionConstants.CommandToggleStartRadio
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.utils.reportException
 import timber.log.Timber
 
 internal object MusicServiceNotification {
     const val CHANNEL_ID = "music_channel_01"
     const val ACTION_MEDIA_NOTIFICATION_DISMISSED =
-        "moe.rukamori.archivetune.action.MEDIA_NOTIFICATION_DISMISSED"
+        "re.muwmix.yuma.action.MEDIA_NOTIFICATION_DISMISSED"
     const val EXTRA_MEDIA_NOTIFICATION_DELETE_INTENT =
-        "moe.rukamori.archivetune.extra.MEDIA_NOTIFICATION_DELETE_INTENT"
+        "re.muwmix.yuma.extra.MEDIA_NOTIFICATION_DELETE_INTENT"
     const val NOTIFICATION_ID = 888
     const val TOGETHER_NOTIFICATION_CHANNEL_ID = "together_room_events"
     const val TOGETHER_PARTICIPANT_NOTIFICATION_ID = 891

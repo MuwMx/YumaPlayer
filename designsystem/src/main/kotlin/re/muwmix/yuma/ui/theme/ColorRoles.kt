@@ -4,7 +4,7 @@
 
 @file:SuppressLint("RestrictedApi")
 
-package moe.rukamori.archivetune.ui.theme
+package re.muwmix.yuma.ui.theme
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
@@ -17,26 +17,26 @@ import com.google.android.material.color.utilities.Hct
 import com.google.android.material.color.utilities.MaterialDynamicColors
 import com.google.android.material.color.utilities.QuantizerCelebi
 import com.google.android.material.color.utilities.SchemeFidelity
-import moe.rukamori.archivetune.core.common.math.ACCURATE_CHROMA_ABOVE_WEIGHT
-import moe.rukamori.archivetune.core.common.math.ACCURATE_CHROMA_BELOW_WEIGHT
-import moe.rukamori.archivetune.core.common.math.ACCURATE_CUTOFF_CHROMA
-import moe.rukamori.archivetune.core.common.math.ACCURATE_FIDELITY_HUE_WINDOW
-import moe.rukamori.archivetune.core.common.math.ACCURATE_LOCAL_REFINEMENT_BLEND_RATIO
-import moe.rukamori.archivetune.core.common.math.ACCURATE_LOCAL_REFINEMENT_HUE_WINDOW
-import moe.rukamori.archivetune.core.common.math.ACCURATE_REPRESENTATIVE_BLEND_RATIO
-import moe.rukamori.archivetune.core.common.math.ACCURATE_REPRESENTATIVE_PIXEL_CHROMA_THRESHOLD
-import moe.rukamori.archivetune.core.common.math.MIN_REFINEMENT_PIXEL_RATIO
-import moe.rukamori.archivetune.core.common.math.MIN_REPRESENTATIVE_PIXEL_RATIO
-import moe.rukamori.archivetune.core.common.math.calculateExcessChromaPenalty
-import moe.rukamori.archivetune.core.common.math.calculateHueExcitedProportions
-import moe.rukamori.archivetune.core.common.math.calculateMonetScore
-import moe.rukamori.archivetune.core.common.math.calculateRefinementPixelWeight
-import moe.rukamori.archivetune.core.common.math.calculateRepresentativeFidelityScore
-import moe.rukamori.archivetune.core.common.math.calculateRepresentativePixelWeight
-import moe.rukamori.archivetune.core.common.math.differenceDegrees
-import moe.rukamori.archivetune.core.common.math.isVisiblePixel
-import moe.rukamori.archivetune.core.common.math.packArgb
-import moe.rukamori.archivetune.core.common.math.sanitizeDegreesInt
+import re.muwmix.yuma.core.common.math.ACCURATE_CHROMA_ABOVE_WEIGHT
+import re.muwmix.yuma.core.common.math.ACCURATE_CHROMA_BELOW_WEIGHT
+import re.muwmix.yuma.core.common.math.ACCURATE_CUTOFF_CHROMA
+import re.muwmix.yuma.core.common.math.ACCURATE_FIDELITY_HUE_WINDOW
+import re.muwmix.yuma.core.common.math.ACCURATE_LOCAL_REFINEMENT_BLEND_RATIO
+import re.muwmix.yuma.core.common.math.ACCURATE_LOCAL_REFINEMENT_HUE_WINDOW
+import re.muwmix.yuma.core.common.math.ACCURATE_REPRESENTATIVE_BLEND_RATIO
+import re.muwmix.yuma.core.common.math.ACCURATE_REPRESENTATIVE_PIXEL_CHROMA_THRESHOLD
+import re.muwmix.yuma.core.common.math.MIN_REFINEMENT_PIXEL_RATIO
+import re.muwmix.yuma.core.common.math.MIN_REPRESENTATIVE_PIXEL_RATIO
+import re.muwmix.yuma.core.common.math.calculateExcessChromaPenalty
+import re.muwmix.yuma.core.common.math.calculateHueExcitedProportions
+import re.muwmix.yuma.core.common.math.calculateMonetScore
+import re.muwmix.yuma.core.common.math.calculateRefinementPixelWeight
+import re.muwmix.yuma.core.common.math.calculateRepresentativeFidelityScore
+import re.muwmix.yuma.core.common.math.calculateRepresentativePixelWeight
+import re.muwmix.yuma.core.common.math.differenceDegrees
+import re.muwmix.yuma.core.common.math.isVisiblePixel
+import re.muwmix.yuma.core.common.math.packArgb
+import re.muwmix.yuma.core.common.math.sanitizeDegreesInt
 import kotlin.collections.iterator
 import kotlin.math.floor
 import kotlin.math.max
@@ -299,13 +299,13 @@ private fun refineSeedColorArgb(candidateArgb: Int, pixels: IntArray, representa
 }
 
 private fun blendArgb(firstArgb: Int, secondArgb: Int, ratio: Float): Int =
-    moe.rukamori.archivetune.core.common.math.blendArgb(firstArgb, secondArgb, ratio)
+    re.muwmix.yuma.core.common.math.blendArgb(firstArgb, secondArgb, ratio)
 
 private fun lerpDouble(start: Double, stop: Double, fraction: Double): Double =
-    moe.rukamori.archivetune.core.common.math.lerpDouble(start, stop, fraction)
+    re.muwmix.yuma.core.common.math.lerpDouble(start, stop, fraction)
 
 private fun averageColorArgb(pixels: IntArray): Int =
-    moe.rukamori.archivetune.core.common.math.averageColorArgb(pixels)
+    re.muwmix.yuma.core.common.math.averageColorArgb(pixels)
 
 // Конвертер DynamicScheme в Compose ColorScheme через токенизатор MaterialDynamicColors
 private fun DynamicScheme.toComposeColorScheme(): ColorScheme {

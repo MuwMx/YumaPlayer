@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.news
+package re.muwmix.yuma.ui.screens.news
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
@@ -19,10 +19,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.constants.NewsLastReadTimestampKey
-import moe.rukamori.archivetune.models.NewsItem
-import moe.rukamori.archivetune.repository.NewsRepository
-import moe.rukamori.archivetune.utils.dataStore
+import re.muwmix.yuma.constants.NewsLastReadTimestampKey
+import re.muwmix.yuma.models.NewsItem
+import re.muwmix.yuma.repository.NewsRepository
+import re.muwmix.yuma.utils.dataStore
 import javax.inject.Inject
 
 sealed interface NewsUiState {

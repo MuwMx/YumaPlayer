@@ -2,9 +2,9 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.playback.resolvers
+package re.muwmix.yuma.playback.resolvers
 
-import moe.rukamori.archivetune.innertube.PlaybackAuthState
+import re.muwmix.yuma.innertube.PlaybackAuthState
 import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException

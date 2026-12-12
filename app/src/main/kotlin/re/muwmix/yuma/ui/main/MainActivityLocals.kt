@@ -2,17 +2,17 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.main
+package re.muwmix.yuma.ui.main
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.staticCompositionLocalOf
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.download.DownloadUtil
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.utils.SyncUtils
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.download.DownloadUtil
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.utils.SyncUtils
 
-const val ACTION_SEARCH = "moe.rukamori.archivetune.action.SEARCH"
-const val ACTION_LIBRARY = "moe.rukamori.archivetune.action.LIBRARY"
+const val ACTION_SEARCH = "re.muwmix.yuma.action.SEARCH"
+const val ACTION_LIBRARY = "re.muwmix.yuma.action.LIBRARY"
 
 val LocalDatabase = staticCompositionLocalOf<MusicDatabase> { error("No database provided") }
 val LocalPlayerConnection =

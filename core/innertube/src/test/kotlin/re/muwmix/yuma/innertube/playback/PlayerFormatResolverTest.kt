@@ -4,10 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.innertube.playback
+package re.muwmix.yuma.innertube.playback
 
-import moe.rukamori.archivetune.innertube.models.response.PlayerResponse.StreamingData
-import moe.rukamori.archivetune.innertube.models.response.PlayerResponse.StreamingData.Format
+import re.muwmix.yuma.innertube.models.response.PlayerResponse.StreamingData
+import re.muwmix.yuma.innertube.models.response.PlayerResponse.StreamingData.Format
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

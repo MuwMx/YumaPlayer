@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.appicon
+package re.muwmix.yuma.appicon
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -20,10 +20,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.appicon.AppIconCatalog
-import moe.rukamori.archivetune.appicon.LoadAppIconsUseCase
-import moe.rukamori.archivetune.appicon.SelectAppIconUseCase
+import re.muwmix.yuma.R
+import re.muwmix.yuma.appicon.AppIconCatalog
+import re.muwmix.yuma.appicon.LoadAppIconsUseCase
+import re.muwmix.yuma.appicon.SelectAppIconUseCase
 import javax.inject.Inject
 
 sealed interface IconScreenState {

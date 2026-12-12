@@ -1,4 +1,4 @@
-package moe.rukamori.archivetune.ui
+package re.muwmix.yuma.ui
 
 import android.app.Application
 import io.mockk.coEvery
@@ -11,15 +11,15 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.LyricsEntity
-import moe.rukamori.archivetune.lyrics.LyricsHelper
-import moe.rukamori.archivetune.lyrics.language.LyricsRomanizationPreferences
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.playback.host.PlayerConnectionHolder
-import moe.rukamori.archivetune.ui.state.PlayerUiState
-import moe.rukamori.archivetune.data.repository.SettingsRepository
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.LyricsEntity
+import re.muwmix.yuma.lyrics.LyricsHelper
+import re.muwmix.yuma.lyrics.language.LyricsRomanizationPreferences
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.playback.host.PlayerConnectionHolder
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.data.repository.SettingsRepository
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -78,7 +78,7 @@ class StaticLyricsTest {
         every { settingsRepository.isShowCodecInfoEnabled() } returns false
         every { settingsRepository.isAlbumCoverGlowEnabled() } returns false
         every { settingsRepository.isFirstLaunch() } returns false
-        every { settingsRepository.lyricsRomanizationPrefsFlow } returns MutableStateFlow(moe.rukamori.archivetune.lyrics.language.LyricsRomanizationPreferences())
+        every { settingsRepository.lyricsRomanizationPrefsFlow } returns MutableStateFlow(re.muwmix.yuma.lyrics.language.LyricsRomanizationPreferences())
 
         viewModel =
             PlayerViewModel(

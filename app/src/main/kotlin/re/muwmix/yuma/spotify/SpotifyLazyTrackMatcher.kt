@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.spotify
+package re.muwmix.yuma.spotify
 
 import androidx.media3.common.MediaItem
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.spotify.models.SpotifyTrack
 
 internal object SpotifyQueuePolicy {
     const val SOURCE_PAGE_SIZE = 50

@@ -1,12 +1,12 @@
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
-import moe.rukamori.archivetune.ui.haptics.NoOpYumaHaptics
-import moe.rukamori.archivetune.ui.screens.Screens
+import re.muwmix.yuma.ui.haptics.NoOpYumaHaptics
+import re.muwmix.yuma.ui.screens.Screens
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

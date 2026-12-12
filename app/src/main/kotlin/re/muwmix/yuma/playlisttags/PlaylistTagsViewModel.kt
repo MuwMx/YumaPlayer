@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playlisttags
+package re.muwmix.yuma.playlisttags
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,14 +23,14 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.playlisttags.AddTagsToPlaylistsUseCase
-import moe.rukamori.archivetune.playlisttags.CreatePlaylistTagUseCase
-import moe.rukamori.archivetune.playlisttags.DeletePlaylistTagUseCase
-import moe.rukamori.archivetune.playlisttags.ObservePlaylistTagsUseCase
-import moe.rukamori.archivetune.playlisttags.SavePlaylistTagsUseCase
-import moe.rukamori.archivetune.playlisttags.UpdatePlaylistTagColorUseCase
-import moe.rukamori.archivetune.playlisttags.UpdatePlaylistTagUseCase
+import re.muwmix.yuma.R
+import re.muwmix.yuma.playlisttags.AddTagsToPlaylistsUseCase
+import re.muwmix.yuma.playlisttags.CreatePlaylistTagUseCase
+import re.muwmix.yuma.playlisttags.DeletePlaylistTagUseCase
+import re.muwmix.yuma.playlisttags.ObservePlaylistTagsUseCase
+import re.muwmix.yuma.playlisttags.SavePlaylistTagsUseCase
+import re.muwmix.yuma.playlisttags.UpdatePlaylistTagColorUseCase
+import re.muwmix.yuma.playlisttags.UpdatePlaylistTagUseCase
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)

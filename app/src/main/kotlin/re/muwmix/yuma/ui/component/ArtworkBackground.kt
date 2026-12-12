@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import android.util.LruCache
 import androidx.compose.animation.animateColorAsState
@@ -36,9 +36,9 @@ import coil3.toBitmap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.ui.theme.extractSeedColor
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.ui.theme.extractSeedColor
+import re.muwmix.yuma.utils.reportException
 
 val LocalArtworkSurfaceColor = compositionLocalOf<State<Color>?> { null }
 val LocalArtworkAccentColor = compositionLocalOf<State<Color>?> { null }

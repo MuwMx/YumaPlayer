@@ -7,12 +7,12 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback.automix
+package re.muwmix.yuma.playback.automix
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import moe.rukamori.archivetune.audiodsp.CrossfadeConstants
-import moe.rukamori.archivetune.playback.PlaybackConstants
+import re.muwmix.yuma.audiodsp.CrossfadeConstants
+import re.muwmix.yuma.playback.PlaybackConstants
 
 class CrossfadePrimeLeadTest {
 

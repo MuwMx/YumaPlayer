@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.home
+package re.muwmix.yuma.ui.screens.home
 
 import androidx.compose.foundation.lazy.LazyListScope
-import moe.rukamori.archivetune.home.HomeAction
-import moe.rukamori.archivetune.home.HomeUiState
+import re.muwmix.yuma.home.HomeAction
+import re.muwmix.yuma.home.HomeUiState
 
 internal fun LazyListScope.homeCategoryChipsSection(
     uiState: HomeUiState,

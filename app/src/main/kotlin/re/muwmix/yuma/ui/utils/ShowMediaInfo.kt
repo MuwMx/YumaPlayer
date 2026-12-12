@@ -10,7 +10,7 @@
     ExperimentalMaterial3ExpressiveApi::class,
 )
 
-package moe.rukamori.archivetune.ui.utils
+package re.muwmix.yuma.ui.utils
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -81,24 +81,24 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.flow.flowOf
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.MediaInfo
-import moe.rukamori.archivetune.playback.resolvers.formatForSource
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.MediaInfo
+import re.muwmix.yuma.playback.resolvers.formatForSource
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
-import moe.rukamori.archivetune.ui.component.LocalBottomSheetPageState
-import moe.rukamori.archivetune.ui.component.YumaPopupSheet
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.theme.LocalArchiveTuneFontFamily
-import moe.rukamori.archivetune.utils.makeTimeString
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.ui.component.LocalBottomSheetPageState
+import re.muwmix.yuma.ui.component.YumaPopupSheet
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.theme.LocalArchiveTuneFontFamily
+import re.muwmix.yuma.utils.makeTimeString
+import re.muwmix.yuma.utils.reportException
 
 private enum class MediaInfoTab(
     @StringRes val labelRes: Int,

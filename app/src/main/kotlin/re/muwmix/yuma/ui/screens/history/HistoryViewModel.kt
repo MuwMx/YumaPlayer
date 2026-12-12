@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.history
+package re.muwmix.yuma.ui.screens.history
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -18,11 +18,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.constants.HistorySource
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.pages.HistoryPage
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.constants.HistorySource
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.pages.HistoryPage
+import re.muwmix.yuma.utils.reportException
 import timber.log.Timber
 import java.time.DayOfWeek
 import java.time.LocalDate

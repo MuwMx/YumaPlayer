@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback
+package re.muwmix.yuma.playback
 
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -18,11 +18,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.playback.engine.getOrCreateStreamPrefetcher
-import moe.rukamori.archivetune.playback.service.resolvePlaybackDataSpec
-import moe.rukamori.archivetune.spotify.MatchPriority
-import moe.rukamori.archivetune.spotify.SpotifyPlaceholders
-import moe.rukamori.archivetune.utils.isLocalMediaId
+import re.muwmix.yuma.playback.engine.getOrCreateStreamPrefetcher
+import re.muwmix.yuma.playback.service.resolvePlaybackDataSpec
+import re.muwmix.yuma.spotify.MatchPriority
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
+import re.muwmix.yuma.utils.isLocalMediaId
 import timber.log.Timber
 import java.util.concurrent.ConcurrentHashMap
 

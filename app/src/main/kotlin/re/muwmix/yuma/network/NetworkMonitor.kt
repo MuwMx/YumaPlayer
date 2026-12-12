@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.network
+package re.muwmix.yuma.network
 
 import android.content.Context
 import android.net.ConnectivityManager

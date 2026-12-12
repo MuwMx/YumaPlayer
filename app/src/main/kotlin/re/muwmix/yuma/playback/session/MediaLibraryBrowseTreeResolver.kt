@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.session
+package re.muwmix.yuma.playback.session
 
 import android.content.Context
 import androidx.core.net.toUri
@@ -24,18 +24,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.guava.future
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.HideYtmLikedSongsKey
-import moe.rukamori.archivetune.constants.LikeSource
-import moe.rukamori.archivetune.constants.PlaylistSortType
-import moe.rukamori.archivetune.constants.SongSortType
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.PlaylistEntity
-import moe.rukamori.archivetune.download.DownloadUtil
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryHomeBrowseResolver
-import moe.rukamori.archivetune.playback.session.browse.MediaLibraryPlaylistBrowseResolver
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.getAsync
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.HideYtmLikedSongsKey
+import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.constants.PlaylistSortType
+import re.muwmix.yuma.constants.SongSortType
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.PlaylistEntity
+import re.muwmix.yuma.download.DownloadUtil
+import re.muwmix.yuma.playback.session.browse.MediaLibraryHomeBrowseResolver
+import re.muwmix.yuma.playback.session.browse.MediaLibraryPlaylistBrowseResolver
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.getAsync
 import javax.inject.Inject
 
 internal class MediaLibraryBrowseTreeResolver

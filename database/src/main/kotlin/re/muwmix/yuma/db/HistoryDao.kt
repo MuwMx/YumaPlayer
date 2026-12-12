@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.db
+package re.muwmix.yuma.db
 
 import androidx.compose.runtime.Immutable
 import androidx.room.Dao
@@ -15,15 +15,15 @@ import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import moe.rukamori.archivetune.db.entities.Event
-import moe.rukamori.archivetune.db.entities.EventWithSong
-import moe.rukamori.archivetune.db.entities.LibraryTopMixEntity
-import moe.rukamori.archivetune.db.entities.LibraryTopMixSongMap
-import moe.rukamori.archivetune.db.entities.ListeningBySlot
-import moe.rukamori.archivetune.db.entities.ListeningTotals
-import moe.rukamori.archivetune.db.entities.PlayCountEntity
-import moe.rukamori.archivetune.db.entities.SearchHistory
-import moe.rukamori.archivetune.db.entities.Song
+import re.muwmix.yuma.db.entities.Event
+import re.muwmix.yuma.db.entities.EventWithSong
+import re.muwmix.yuma.db.entities.LibraryTopMixEntity
+import re.muwmix.yuma.db.entities.LibraryTopMixSongMap
+import re.muwmix.yuma.db.entities.ListeningBySlot
+import re.muwmix.yuma.db.entities.ListeningTotals
+import re.muwmix.yuma.db.entities.PlayCountEntity
+import re.muwmix.yuma.db.entities.SearchHistory
+import re.muwmix.yuma.db.entities.Song
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 

@@ -4,14 +4,14 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.audio
+package re.muwmix.yuma.playback.audio
 
-import moe.rukamori.archivetune.audiodsp.AudioFxConfigProvider
-import moe.rukamori.archivetune.audiodsp.EightDParams
-import moe.rukamori.archivetune.audiodsp.LoudnessParams
-import moe.rukamori.archivetune.audiodsp.ReverbParams
-import moe.rukamori.archivetune.audiodsp.SpatialParams
-import moe.rukamori.archivetune.audiodsp.StageParams
+import re.muwmix.yuma.audiodsp.AudioFxConfigProvider
+import re.muwmix.yuma.audiodsp.EightDParams
+import re.muwmix.yuma.audiodsp.LoudnessParams
+import re.muwmix.yuma.audiodsp.ReverbParams
+import re.muwmix.yuma.audiodsp.SpatialParams
+import re.muwmix.yuma.audiodsp.StageParams
 import javax.inject.Inject
 import javax.inject.Singleton
 

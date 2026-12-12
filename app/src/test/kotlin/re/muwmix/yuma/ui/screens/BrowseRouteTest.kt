@@ -1,8 +1,8 @@
-package moe.rukamori.archivetune.ui.screens
+package re.muwmix.yuma.ui.screens
 
-import moe.rukamori.archivetune.innertube.models.BrowseEndpoint
-import moe.rukamori.archivetune.ui.navigation.buildBrowseRoute
-import moe.rukamori.archivetune.ui.screens.home.resolveHomeSectionRoute
+import re.muwmix.yuma.innertube.models.BrowseEndpoint
+import re.muwmix.yuma.ui.navigation.buildBrowseRoute
+import re.muwmix.yuma.ui.screens.home.resolveHomeSectionRoute
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

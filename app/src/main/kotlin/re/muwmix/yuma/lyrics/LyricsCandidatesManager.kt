@@ -4,20 +4,20 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.lyrics
+package re.muwmix.yuma.lyrics
 
 import androidx.collection.LruCache
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.withTimeoutOrNull
-import moe.rukamori.archivetune.constants.PreferredLyricsProvider
-import moe.rukamori.archivetune.db.entities.LyricsEntity
-import moe.rukamori.archivetune.lyrics.parsing.LrcParser
-import moe.rukamori.archivetune.lyrics.providers.BetterLyricsProvider
-import moe.rukamori.archivetune.lyrics.providers.KuGouLyricsProvider
-import moe.rukamori.archivetune.lyrics.providers.LrcLibLyricsProvider
-import moe.rukamori.archivetune.lyrics.providers.SimpMusicLyricsProvider
-import moe.rukamori.archivetune.lyrics.providers.UnisonLyricsProvider
-import moe.rukamori.archivetune.lyrics.providers.YouLyPlusLyricsProvider
+import re.muwmix.yuma.constants.PreferredLyricsProvider
+import re.muwmix.yuma.db.entities.LyricsEntity
+import re.muwmix.yuma.lyrics.parsing.LrcParser
+import re.muwmix.yuma.lyrics.providers.BetterLyricsProvider
+import re.muwmix.yuma.lyrics.providers.KuGouLyricsProvider
+import re.muwmix.yuma.lyrics.providers.LrcLibLyricsProvider
+import re.muwmix.yuma.lyrics.providers.SimpMusicLyricsProvider
+import re.muwmix.yuma.lyrics.providers.UnisonLyricsProvider
+import re.muwmix.yuma.lyrics.providers.YouLyPlusLyricsProvider
 
 enum class LyricsSyncKind {
     NONE,

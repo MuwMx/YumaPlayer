@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.downloads
+package re.muwmix.yuma.downloads
 
 import android.os.SystemClock
 import androidx.compose.runtime.Immutable
@@ -11,10 +11,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.download.DownloadFailureReason
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.models.toMediaMetadata
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.download.DownloadFailureReason
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.models.toMediaMetadata
 import javax.inject.Inject
 import kotlin.math.roundToInt
 

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.discord
+package re.muwmix.yuma.playback.discord
 
 internal object DiscordConstants {
     const val DISCORD_SYNC_TAG = "DiscordSync"

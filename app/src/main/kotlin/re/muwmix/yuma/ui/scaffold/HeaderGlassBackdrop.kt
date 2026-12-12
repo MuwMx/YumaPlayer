@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.scaffold
+package re.muwmix.yuma.ui.scaffold
 
 import android.os.Build
 import androidx.compose.foundation.background
@@ -19,17 +19,17 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
-import moe.rukamori.archivetune.LocalAnimationsDisabled
-import moe.rukamori.archivetune.constants.AppBarHeight
-import moe.rukamori.archivetune.constants.BlurNavBarKey
-import moe.rukamori.archivetune.constants.DisableBlurKey
-import moe.rukamori.archivetune.constants.PureBlackKey
-import moe.rukamori.archivetune.ui.component.glass.GlassFadeDirection
-import moe.rukamori.archivetune.ui.component.glass.GlassState
-import moe.rukamori.archivetune.ui.component.glass.ProgressiveGlassBackground
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
-import moe.rukamori.archivetune.ui.theme.YdsInsets
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.constants.AppBarHeight
+import re.muwmix.yuma.constants.BlurNavBarKey
+import re.muwmix.yuma.constants.DisableBlurKey
+import re.muwmix.yuma.constants.PureBlackKey
+import re.muwmix.yuma.ui.component.glass.GlassFadeDirection
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.ProgressiveGlassBackground
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.YdsInsets
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 fun HeaderGlassBackdrop(

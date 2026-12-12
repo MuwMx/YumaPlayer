@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.utils
+package re.muwmix.yuma.ui.utils
 
 import android.content.Context
 import androidx.compose.runtime.Immutable
@@ -17,8 +17,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.playback.ExoDownloadService
-import moe.rukamori.archivetune.spotify.SpotifyPlaceholders
+import re.muwmix.yuma.playback.ExoDownloadService
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
 
 @Immutable
 sealed interface HeaderDownloadState {

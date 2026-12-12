@@ -1,6 +1,6 @@
 /* YumaPlayer (2026) | Original work by MuwMix | GPL-3.0 License */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -48,11 +48,11 @@ import kotlin.math.min
 import kotlin.math.sign
 import kotlin.random.Random
 import kotlinx.coroutines.isActive
-import moe.rukamori.archivetune.ui.haptics.LocalYumaHaptics
-import moe.rukamori.archivetune.ui.theme.LocalDisableAnimations
-import moe.rukamori.archivetune.ui.theme.TestThemeWrapper
-import moe.rukamori.archivetune.ui.theme.ThemePreviews
-import moe.rukamori.archivetune.ui.theme.YumaMotion
+import re.muwmix.yuma.ui.haptics.LocalYumaHaptics
+import re.muwmix.yuma.ui.theme.LocalDisableAnimations
+import re.muwmix.yuma.ui.theme.TestThemeWrapper
+import re.muwmix.yuma.ui.theme.ThemePreviews
+import re.muwmix.yuma.ui.theme.YumaMotion
 
 private val SliderHeight = 40.dp
 private val TrackHeight = 8.dp

@@ -4,15 +4,15 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.models
+package re.muwmix.yuma.models
 
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_OMV
-import moe.rukamori.archivetune.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_UGC
-import moe.rukamori.archivetune.ui.utils.resize
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_OMV
+import re.muwmix.yuma.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_UGC
+import re.muwmix.yuma.ui.utils.resize
 import java.io.Serializable
 import java.time.LocalDateTime
 
@@ -76,14 +76,14 @@ fun MediaMetadata.toSong() =
     Song(
         song = toSongEntity(),
         artists = artists.map {
-            moe.rukamori.archivetune.db.entities.ArtistEntity(
-                id = it.id ?: moe.rukamori.archivetune.db.entities.ArtistEntity.generateArtistId(),
+            re.muwmix.yuma.db.entities.ArtistEntity(
+                id = it.id ?: re.muwmix.yuma.db.entities.ArtistEntity.generateArtistId(),
                 name = it.name,
                 thumbnailUrl = it.thumbnailUrl,
             )
         },
         album = album?.let {
-            moe.rukamori.archivetune.db.entities.AlbumEntity(
+            re.muwmix.yuma.db.entities.AlbumEntity(
                 id = it.id,
                 title = it.title,
                 songCount = 0,

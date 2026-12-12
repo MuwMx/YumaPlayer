@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.playlist.spotify
+package re.muwmix.yuma.ui.screens.playlist.spotify
 
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -13,18 +13,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import moe.rukamori.archivetune.constants.SwipeToSongKey
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.spotify.SpotifyMapper
-import moe.rukamori.archivetune.spotify.models.SpotifyTrack
-import moe.rukamori.archivetune.ui.component.SwipeToSongBox
-import moe.rukamori.archivetune.ui.component.YumaTrackRow
-import moe.rukamori.archivetune.ui.main.LocalDatabase
-import moe.rukamori.archivetune.ui.main.LocalPlayerConnection
-import moe.rukamori.archivetune.ui.menu.enqueueSpotifyTrack
-import moe.rukamori.archivetune.ui.screens.playlist.isResolvedAs
-import moe.rukamori.archivetune.utils.isTrackLiked
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.constants.SwipeToSongKey
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.spotify.SpotifyMapper
+import re.muwmix.yuma.spotify.models.SpotifyTrack
+import re.muwmix.yuma.ui.component.SwipeToSongBox
+import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.menu.enqueueSpotifyTrack
+import re.muwmix.yuma.ui.screens.playlist.isResolvedAs
+import re.muwmix.yuma.utils.isTrackLiked
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 internal fun SpotifyPlaylistTrackRow(

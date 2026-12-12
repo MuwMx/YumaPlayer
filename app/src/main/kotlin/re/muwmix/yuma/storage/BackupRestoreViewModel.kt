@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.storage
+package re.muwmix.yuma.storage
 
 import android.content.Context
 import android.content.Intent
@@ -32,23 +32,23 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.MainActivity
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.SpotifyConnectedKey
-import moe.rukamori.archivetune.db.InternalDatabase
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.ArtistEntity
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.extensions.div
-import moe.rukamori.archivetune.extensions.zipInputStream
-import moe.rukamori.archivetune.extensions.zipOutputStream
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.queue.QueuePersistenceStore.Companion.PERSISTENT_QUEUE_FILE
-import moe.rukamori.archivetune.spotify.auth.SpotifySessionVault
-import moe.rukamori.archivetune.spotify.auth.SpotifyStoredCredential
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.MainActivity
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.SpotifyConnectedKey
+import re.muwmix.yuma.db.InternalDatabase
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.ArtistEntity
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.extensions.div
+import re.muwmix.yuma.extensions.zipInputStream
+import re.muwmix.yuma.extensions.zipOutputStream
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.queue.QueuePersistenceStore.Companion.PERSISTENT_QUEUE_FILE
+import re.muwmix.yuma.spotify.auth.SpotifySessionVault
+import re.muwmix.yuma.spotify.auth.SpotifyStoredCredential
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.reportException
 import org.json.JSONException
 import org.json.JSONObject
 import org.xmlpull.v1.XmlPullParser

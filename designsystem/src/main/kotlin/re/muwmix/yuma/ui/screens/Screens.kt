@@ -4,12 +4,12 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens
+package re.muwmix.yuma.ui.screens
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.designsystem.R
+import re.muwmix.yuma.designsystem.R
 
 @Immutable
 sealed class Screens(

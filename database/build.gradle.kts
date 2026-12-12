@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "moe.rukamori.archivetune.database"
+    namespace = "re.muwmix.yuma.database"
     compileSdk = 37
 
     defaultConfig {

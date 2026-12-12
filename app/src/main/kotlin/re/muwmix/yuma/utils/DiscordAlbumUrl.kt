@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
-import moe.rukamori.archivetune.db.entities.Song
+import re.muwmix.yuma.db.entities.Song
 
 internal fun Song.discordAlbumMusicUrl(): String? =
     if (song.isLocal || song.id.isLocalMediaId()) {

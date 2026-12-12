@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.account
+package re.muwmix.yuma.ui.screens.settings.account
 
 sealed interface AccountStatus {
     data object Loading : AccountStatus

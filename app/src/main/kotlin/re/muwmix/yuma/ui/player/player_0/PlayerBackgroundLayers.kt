@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.player.player_0
+package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -35,12 +35,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import kotlin.math.abs
-import moe.rukamori.archivetune.ui.component.LikeBurstState
-import moe.rukamori.archivetune.ui.player.ambient.AmbientBackdrop
-import moe.rukamori.archivetune.ui.player.ambient.FollowPicture
-import moe.rukamori.archivetune.ui.player.ambient.rememberAmbientColors
-import moe.rukamori.archivetune.ui.player.player_0.buttons.PlayerAction
-import moe.rukamori.archivetune.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.component.LikeBurstState
+import re.muwmix.yuma.ui.player.ambient.AmbientBackdrop
+import re.muwmix.yuma.ui.player.ambient.FollowPicture
+import re.muwmix.yuma.ui.player.ambient.rememberAmbientColors
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.state.PlayerUiState
 
 @Composable
 fun PlayerBackgroundLayers(

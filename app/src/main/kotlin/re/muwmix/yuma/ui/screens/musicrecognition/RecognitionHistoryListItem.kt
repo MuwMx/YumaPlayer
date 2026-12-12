@@ -9,7 +9,7 @@
     androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
 )
 
-package moe.rukamori.archivetune.ui.screens.musicrecognition
+package re.muwmix.yuma.ui.screens.musicrecognition
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,8 +45,8 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.musicrecognition.RecognitionHistoryItemUiModel
+import re.muwmix.yuma.R
+import re.muwmix.yuma.musicrecognition.RecognitionHistoryItemUiModel
 
 @Composable
 internal fun RecognitionHistoryListItem(

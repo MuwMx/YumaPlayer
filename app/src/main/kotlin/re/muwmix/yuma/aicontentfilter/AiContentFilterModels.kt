@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.aicontentfilter
+package re.muwmix.yuma.aicontentfilter
 
 import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable

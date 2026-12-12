@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.playlist
+package re.muwmix.yuma.ui.screens.playlist
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
@@ -13,8 +13,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.download.DownloadUtil
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.download.DownloadUtil
 
 @Composable
 fun OnlinePlaylistContinuationEffect(

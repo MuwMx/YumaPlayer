@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.home
+package re.muwmix.yuma.ui.screens.home
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -28,7 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

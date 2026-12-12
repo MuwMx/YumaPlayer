@@ -3,10 +3,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.audio
+package re.muwmix.yuma.playback.audio
 
 import androidx.compose.runtime.Immutable
-import moe.rukamori.archivetune.playback.audio.pass.AudioPass
+import re.muwmix.yuma.playback.audio.pass.AudioPass
 
 @Immutable
 data class AudioSignalPathState(

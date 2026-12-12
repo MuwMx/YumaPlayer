@@ -4,9 +4,9 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.discord
+package re.muwmix.yuma.playback.discord
 
-import moe.rukamori.archivetune.playback.discord.*
+import re.muwmix.yuma.playback.discord.*
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -19,18 +19,18 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
-import moe.rukamori.archivetune.constants.DiscordShowWhenPausedKey
-import moe.rukamori.archivetune.constants.DiscordTokenKey
-import moe.rukamori.archivetune.constants.EnableDiscordRPCKey
-import moe.rukamori.archivetune.playback.discord.DiscordPresenceDecision
-import moe.rukamori.archivetune.playback.discord.DiscordPresenceInputs
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.discord.PausedPresenceGate
-import moe.rukamori.archivetune.playback.discord.derivePlaybackSemanticState
-import moe.rukamori.archivetune.playback.discord.deriveRawDiscordPresenceDecision
-import moe.rukamori.archivetune.playback.discord.resolveDiscordPresenceDecision
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.get
+import re.muwmix.yuma.constants.DiscordShowWhenPausedKey
+import re.muwmix.yuma.constants.DiscordTokenKey
+import re.muwmix.yuma.constants.EnableDiscordRPCKey
+import re.muwmix.yuma.playback.discord.DiscordPresenceDecision
+import re.muwmix.yuma.playback.discord.DiscordPresenceInputs
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.discord.PausedPresenceGate
+import re.muwmix.yuma.playback.discord.derivePlaybackSemanticState
+import re.muwmix.yuma.playback.discord.deriveRawDiscordPresenceDecision
+import re.muwmix.yuma.playback.discord.resolveDiscordPresenceDecision
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
 import timber.log.Timber
 import java.util.concurrent.atomic.AtomicLong
 

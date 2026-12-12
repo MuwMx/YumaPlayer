@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.audio
+package re.muwmix.yuma.playback.audio
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -21,25 +21,25 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.audiodsp.AudioLabEqPreset
-import moe.rukamori.archivetune.audiodsp.AudioLabEqSettings
-import moe.rukamori.archivetune.audiodsp.AudioLabSoundProfiles
-import moe.rukamori.archivetune.audiodsp.AudioLabState
-import moe.rukamori.archivetune.audiodsp.EightDParams
-import moe.rukamori.archivetune.audiodsp.LoudnessParams
-import moe.rukamori.archivetune.audiodsp.ReverbParams
-import moe.rukamori.archivetune.audiodsp.SpatialParams
-import moe.rukamori.archivetune.audiodsp.StageListener
-import moe.rukamori.archivetune.audiodsp.StageNativeConstants
-import moe.rukamori.archivetune.audiodsp.StageObject
-import moe.rukamori.archivetune.audiodsp.StageParams
-import moe.rukamori.archivetune.audiodsp.StagePreset
-import moe.rukamori.archivetune.audiodsp.StagePresets
-import moe.rukamori.archivetune.audiodsp.StageSettings
-import moe.rukamori.archivetune.audiodsp.StageSource
-import moe.rukamori.archivetune.audiodsp.StageSpeakers
-import moe.rukamori.archivetune.constants.AudioLabStateJsonKey
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.audiodsp.AudioLabEqPreset
+import re.muwmix.yuma.audiodsp.AudioLabEqSettings
+import re.muwmix.yuma.audiodsp.AudioLabSoundProfiles
+import re.muwmix.yuma.audiodsp.AudioLabState
+import re.muwmix.yuma.audiodsp.EightDParams
+import re.muwmix.yuma.audiodsp.LoudnessParams
+import re.muwmix.yuma.audiodsp.ReverbParams
+import re.muwmix.yuma.audiodsp.SpatialParams
+import re.muwmix.yuma.audiodsp.StageListener
+import re.muwmix.yuma.audiodsp.StageNativeConstants
+import re.muwmix.yuma.audiodsp.StageObject
+import re.muwmix.yuma.audiodsp.StageParams
+import re.muwmix.yuma.audiodsp.StagePreset
+import re.muwmix.yuma.audiodsp.StagePresets
+import re.muwmix.yuma.audiodsp.StageSettings
+import re.muwmix.yuma.audiodsp.StageSource
+import re.muwmix.yuma.audiodsp.StageSpeakers
+import re.muwmix.yuma.constants.AudioLabStateJsonKey
+import re.muwmix.yuma.utils.reportException
 import javax.inject.Inject
 import javax.inject.Singleton
 

@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.playback.audio
+package re.muwmix.yuma.playback.audio
 
 internal object AudioPolicyConstants {
     const val AUDIO_EFFECT_INITIALIZATION_MAX_ATTEMPTS = 4

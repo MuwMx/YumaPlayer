@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.component
+package re.muwmix.yuma.ui.component
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
@@ -45,11 +45,11 @@ import androidx.compose.ui.zIndex
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.CropThumbnailToSquareKey
-import moe.rukamori.archivetune.constants.ListThumbnailSize
-import moe.rukamori.archivetune.ui.utils.resize
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.CropThumbnailToSquareKey
+import re.muwmix.yuma.constants.ListThumbnailSize
+import re.muwmix.yuma.ui.utils.resize
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 fun ItemThumbnail(

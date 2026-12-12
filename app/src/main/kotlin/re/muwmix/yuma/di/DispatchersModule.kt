@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.di
+package re.muwmix.yuma.di
 
 import dagger.Module
 import dagger.Provides

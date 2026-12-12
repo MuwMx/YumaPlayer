@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.album
+package re.muwmix.yuma.ui.screens.album
 
 import android.content.Context
 import androidx.compose.foundation.layout.padding
@@ -18,24 +18,24 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Album
-import moe.rukamori.archivetune.db.entities.AlbumWithSongs
-import moe.rukamori.archivetune.download.DownloadUtil
-import moe.rukamori.archivetune.playback.PlayerConnection
-import moe.rukamori.archivetune.playback.queues.LocalAlbumRadio
-import moe.rukamori.archivetune.ui.component.IconButton
-import moe.rukamori.archivetune.ui.component.MenuState
-import moe.rukamori.archivetune.ui.component.YumaBackButton
-import moe.rukamori.archivetune.ui.component.YumaTopBarTitle
-import moe.rukamori.archivetune.ui.menu.AlbumMenu
-import moe.rukamori.archivetune.ui.menu.SelectionSongMenu
-import moe.rukamori.archivetune.ui.utils.HeaderDownloadItem
-import moe.rukamori.archivetune.ui.utils.HeaderDownloadState
-import moe.rukamori.archivetune.ui.utils.backToMain
-import moe.rukamori.archivetune.ui.utils.sendAddMissingDownloads
-import moe.rukamori.archivetune.ui.utils.sendRemoveDownloads
+import re.muwmix.yuma.R
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Album
+import re.muwmix.yuma.db.entities.AlbumWithSongs
+import re.muwmix.yuma.download.DownloadUtil
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.playback.queues.LocalAlbumRadio
+import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.YumaBackButton
+import re.muwmix.yuma.ui.component.YumaTopBarTitle
+import re.muwmix.yuma.ui.menu.AlbumMenu
+import re.muwmix.yuma.ui.menu.SelectionSongMenu
+import re.muwmix.yuma.ui.utils.HeaderDownloadItem
+import re.muwmix.yuma.ui.utils.HeaderDownloadState
+import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.ui.utils.sendAddMissingDownloads
+import re.muwmix.yuma.ui.utils.sendRemoveDownloads
 
 @Composable
 fun AlbumEffects(
@@ -81,9 +81,9 @@ fun rememberAlbumActions(
             AlbumActions(
                 onPlay = {
                     val mediaId = currentAlbumWithSongs.songs.firstOrNull()?.id
-                    if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                        val attemptId = moe.rukamori.archivetune.playback.PlaybackTiming.markClick(mediaId)
-                        moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                    if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                        val attemptId = re.muwmix.yuma.playback.PlaybackTiming.markClick(mediaId)
+                        re.muwmix.yuma.playback.PlaybackTiming.log(
                             "TRACK_CLICKED", attemptId = attemptId, mediaId = mediaId, extra = "src=albumPlay",
                         )
                     }
@@ -94,9 +94,9 @@ fun rememberAlbumActions(
                 onShuffle = {
                     val shuffled = currentAlbumWithSongs.songs.shuffled()
                     val mediaId = shuffled.firstOrNull()?.id
-                    if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                        val attemptId = moe.rukamori.archivetune.playback.PlaybackTiming.markClick(mediaId)
-                        moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                    if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                        val attemptId = re.muwmix.yuma.playback.PlaybackTiming.markClick(mediaId)
+                        re.muwmix.yuma.playback.PlaybackTiming.log(
                             "TRACK_CLICKED", attemptId = attemptId, mediaId = mediaId, extra = "src=albumShuffle",
                         )
                     }
@@ -106,9 +106,9 @@ fun rememberAlbumActions(
                 },
                 onSongClick = { index ->
                     val mediaId = currentAlbumWithSongs.songs.getOrNull(index)?.id
-                    if (moe.rukamori.archivetune.BuildConfig.DEBUG) {
-                        val attemptId = moe.rukamori.archivetune.playback.PlaybackTiming.markClick(mediaId)
-                        moe.rukamori.archivetune.playback.PlaybackTiming.log(
+                    if (re.muwmix.yuma.BuildConfig.DEBUG) {
+                        val attemptId = re.muwmix.yuma.playback.PlaybackTiming.markClick(mediaId)
+                        re.muwmix.yuma.playback.PlaybackTiming.log(
                             "TRACK_CLICKED", attemptId = attemptId, mediaId = mediaId, extra = "src=albumSong index=$index",
                         )
                     }

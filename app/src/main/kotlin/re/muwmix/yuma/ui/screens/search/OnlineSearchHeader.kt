@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.search
+package re.muwmix.yuma.ui.screens.search
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,17 +30,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.AppBarHeight
-import moe.rukamori.archivetune.constants.OnlineSearchEngine
-import moe.rukamori.archivetune.innertube.SearchFilter
-import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_ALBUM
-import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_ARTIST
-import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_COMMUNITY_PLAYLIST
-import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_FEATURED_PLAYLIST
-import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_SONG
-import moe.rukamori.archivetune.innertube.SearchFilter.Companion.FILTER_VIDEO
-import moe.rukamori.archivetune.ui.component.YumaChip
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AppBarHeight
+import re.muwmix.yuma.constants.OnlineSearchEngine
+import re.muwmix.yuma.innertube.SearchFilter
+import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_ALBUM
+import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_ARTIST
+import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_COMMUNITY_PLAYLIST
+import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_FEATURED_PLAYLIST
+import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_SONG
+import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_VIDEO
+import re.muwmix.yuma.ui.component.YumaChip
 
 @Composable
 fun SearchFilterHeader(

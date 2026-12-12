@@ -11,22 +11,22 @@
  * (at your option) any later version.
  */
 
-package moe.rukamori.archivetune.playback.crossfade
+package re.muwmix.yuma.playback.crossfade
 
-import moe.rukamori.archivetune.playback.PlaybackConstants
+import re.muwmix.yuma.playback.PlaybackConstants
 
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import kotlin.math.roundToLong
-import moe.rukamori.archivetune.audiodsp.AutomixPlan
-import moe.rukamori.archivetune.audiodsp.CrossfadeTarget
-import moe.rukamori.archivetune.audiodsp.TrackAnalysisResult
-import moe.rukamori.archivetune.audiodsp.TransitionPlanner
-import moe.rukamori.archivetune.audiodsp.advanceCueForElapsed
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.crossfadePlanGeneration
-import moe.rukamori.archivetune.playback.crossfade.isGaplessAlbumTransition
+import re.muwmix.yuma.audiodsp.AutomixPlan
+import re.muwmix.yuma.audiodsp.CrossfadeTarget
+import re.muwmix.yuma.audiodsp.TrackAnalysisResult
+import re.muwmix.yuma.audiodsp.TransitionPlanner
+import re.muwmix.yuma.audiodsp.advanceCueForElapsed
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.crossfadePlanGeneration
+import re.muwmix.yuma.playback.crossfade.isGaplessAlbumTransition
 import timber.log.Timber
 
 internal fun MusicService.isPlanGenerationCurrent(

@@ -2,10 +2,10 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.playback.engine
+package re.muwmix.yuma.playback.engine
 
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.playback.service.resolvePlaybackDataSpec
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.service.resolvePlaybackDataSpec
 
 import android.media.MediaCodecList
 import android.net.Uri
@@ -19,9 +19,9 @@ import androidx.media3.datasource.cache.CacheDataSource.FLAG_IGNORE_CACHE_ON_ERR
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.extractor.DefaultExtractorsFactory
-import moe.rukamori.archivetune.playback.engine.ResolvedUrlRoutingDataSource
-import moe.rukamori.archivetune.playback.engine.SchemeRoutingDataSource
-import moe.rukamori.archivetune.utils.isLowDataModeActive
+import re.muwmix.yuma.playback.engine.ResolvedUrlRoutingDataSource
+import re.muwmix.yuma.playback.engine.SchemeRoutingDataSource
+import re.muwmix.yuma.utils.isLowDataModeActive
 import java.util.Locale
 
 internal fun MusicService.createPlayerCacheDataSourceFactory(cacheWriteEnabled: Boolean): CacheDataSource.Factory =

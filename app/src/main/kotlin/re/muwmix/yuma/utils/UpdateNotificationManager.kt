@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.utils
+package re.muwmix.yuma.utils
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -27,15 +27,15 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.BuildConfig
-import moe.rukamori.archivetune.MainActivity
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.EnableUpdateNotificationKey
-import moe.rukamori.archivetune.constants.LastNotifiedVersionKey
-import moe.rukamori.archivetune.constants.LastUpdateCheckKey
-import moe.rukamori.archivetune.constants.UpdateChannel
-import moe.rukamori.archivetune.constants.UpdateChannelKey
-import moe.rukamori.archivetune.defaultUpdateChannel
+import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.MainActivity
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.EnableUpdateNotificationKey
+import re.muwmix.yuma.constants.LastNotifiedVersionKey
+import re.muwmix.yuma.constants.LastUpdateCheckKey
+import re.muwmix.yuma.constants.UpdateChannel
+import re.muwmix.yuma.constants.UpdateChannelKey
+import re.muwmix.yuma.defaultUpdateChannel
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
 

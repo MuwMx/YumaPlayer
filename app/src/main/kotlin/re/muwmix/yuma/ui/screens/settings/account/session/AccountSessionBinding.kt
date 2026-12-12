@@ -4,36 +4,36 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.settings.account.session
+package re.muwmix.yuma.ui.screens.settings.account.session
 
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import moe.rukamori.archivetune.constants.AccountChannelHandleKey
-import moe.rukamori.archivetune.constants.AccountEmailKey
-import moe.rukamori.archivetune.constants.AccountNameKey
-import moe.rukamori.archivetune.constants.DataSyncIdKey
-import moe.rukamori.archivetune.constants.ForceSyncOnAccountSwitchKey
-import moe.rukamori.archivetune.constants.HideYtmLikedSongsKey
-import moe.rukamori.archivetune.constants.InnerTubeCookieKey
-import moe.rukamori.archivetune.constants.SavedAccountsKey
-import moe.rukamori.archivetune.constants.SelectedYtmPlaylistsKey
-import moe.rukamori.archivetune.constants.ServerQueueSyncKey
-import moe.rukamori.archivetune.constants.ShowSpotifyPlaylistsKey
-import moe.rukamori.archivetune.constants.SpotifySyncLikesKey
-import moe.rukamori.archivetune.constants.UseLoginForBrowse
-import moe.rukamori.archivetune.constants.UseSpotifyHomeKey
-import moe.rukamori.archivetune.constants.VisitorDataKey
-import moe.rukamori.archivetune.constants.YtmSyncKey
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.utils.hasYouTubeLoginCookie
-import moe.rukamori.archivetune.utils.PreferenceStore
-import moe.rukamori.archivetune.utils.SavedAccountCollection
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.decodeSavedAccounts
-import moe.rukamori.archivetune.utils.putLegacyPoToken
-import moe.rukamori.archivetune.utils.rememberPreference
+import re.muwmix.yuma.constants.AccountChannelHandleKey
+import re.muwmix.yuma.constants.AccountEmailKey
+import re.muwmix.yuma.constants.AccountNameKey
+import re.muwmix.yuma.constants.DataSyncIdKey
+import re.muwmix.yuma.constants.ForceSyncOnAccountSwitchKey
+import re.muwmix.yuma.constants.HideYtmLikedSongsKey
+import re.muwmix.yuma.constants.InnerTubeCookieKey
+import re.muwmix.yuma.constants.SavedAccountsKey
+import re.muwmix.yuma.constants.SelectedYtmPlaylistsKey
+import re.muwmix.yuma.constants.ServerQueueSyncKey
+import re.muwmix.yuma.constants.ShowSpotifyPlaylistsKey
+import re.muwmix.yuma.constants.SpotifySyncLikesKey
+import re.muwmix.yuma.constants.UseLoginForBrowse
+import re.muwmix.yuma.constants.UseSpotifyHomeKey
+import re.muwmix.yuma.constants.VisitorDataKey
+import re.muwmix.yuma.constants.YtmSyncKey
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.utils.hasYouTubeLoginCookie
+import re.muwmix.yuma.utils.PreferenceStore
+import re.muwmix.yuma.utils.SavedAccountCollection
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.decodeSavedAccounts
+import re.muwmix.yuma.utils.putLegacyPoToken
+import re.muwmix.yuma.utils.rememberPreference
 
 internal class AccountSessionData(
     val accountNamePref: String,

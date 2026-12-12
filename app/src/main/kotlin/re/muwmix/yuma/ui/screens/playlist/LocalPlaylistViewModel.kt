@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.playlist
+package re.muwmix.yuma.ui.screens.playlist
 
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
@@ -35,30 +35,30 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.HideExplicitKey
-import moe.rukamori.archivetune.constants.HideVideoKey
-import moe.rukamori.archivetune.constants.PlaylistSongSortType
-import moe.rukamori.archivetune.constants.PlaylistSuggestionSource
-import moe.rukamori.archivetune.constants.PlaylistSuggestionSourceKey
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.PlaylistSong
-import moe.rukamori.archivetune.extensions.filterBlockedArtists
-import moe.rukamori.archivetune.extensions.reversed
-import moe.rukamori.archivetune.extensions.toEnum
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.innertube.models.SongItem
-import moe.rukamori.archivetune.innertube.models.YTItem
-import moe.rukamori.archivetune.innertube.models.filterExplicit
-import moe.rukamori.archivetune.innertube.models.filterVideo
-import moe.rukamori.archivetune.models.PlaylistSuggestion
-import moe.rukamori.archivetune.models.PlaylistSuggestionPage
-import moe.rukamori.archivetune.models.PlaylistSuggestionQuery
-import moe.rukamori.archivetune.models.toMediaMetadata
-import moe.rukamori.archivetune.utils.PlaylistSuggestionQueryBuilder
-import moe.rukamori.archivetune.utils.SyncUtils
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.reportException
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.HideExplicitKey
+import re.muwmix.yuma.constants.HideVideoKey
+import re.muwmix.yuma.constants.PlaylistSongSortType
+import re.muwmix.yuma.constants.PlaylistSuggestionSource
+import re.muwmix.yuma.constants.PlaylistSuggestionSourceKey
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.PlaylistSong
+import re.muwmix.yuma.extensions.filterBlockedArtists
+import re.muwmix.yuma.extensions.reversed
+import re.muwmix.yuma.extensions.toEnum
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.YTItem
+import re.muwmix.yuma.innertube.models.filterExplicit
+import re.muwmix.yuma.innertube.models.filterVideo
+import re.muwmix.yuma.models.PlaylistSuggestion
+import re.muwmix.yuma.models.PlaylistSuggestionPage
+import re.muwmix.yuma.models.PlaylistSuggestionQuery
+import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.utils.PlaylistSuggestionQueryBuilder
+import re.muwmix.yuma.utils.SyncUtils
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.reportException
 import java.text.Collator
 import java.util.Locale
 import javax.inject.Inject
@@ -424,7 +424,7 @@ class LocalPlaylistViewModel
         }
 
         suspend fun addSongToPlaylist(
-            song: moe.rukamori.archivetune.innertube.models.SongItem,
+            song: re.muwmix.yuma.innertube.models.SongItem,
             browseId: String?,
         ): Boolean {
             return try {
@@ -444,9 +444,9 @@ class LocalPlaylistViewModel
                         if (p == null) {
                             // If not found, we can't add to it.
                             // This might happen if it's a special playlist that hasn't been created yet.
-                            if (playlistId == moe.rukamori.archivetune.db.entities.PlaylistEntity.LIKED_PLAYLIST_ID) {
+                            if (playlistId == re.muwmix.yuma.db.entities.PlaylistEntity.LIKED_PLAYLIST_ID) {
                                 insert(
-                                    moe.rukamori.archivetune.db.entities.PlaylistEntity(
+                                    re.muwmix.yuma.db.entities.PlaylistEntity(
                                         id = playlistId,
                                         name = context.getString(R.string.liked_songs),
                                         isEditable = false,
@@ -465,7 +465,7 @@ class LocalPlaylistViewModel
                         val maxPosition = maxPlaylistSongPosition(playlistId)
                         val position = (maxPosition ?: -1) + 1
                         insert(
-                            moe.rukamori.archivetune.db.entities.PlaylistSongMap(
+                            re.muwmix.yuma.db.entities.PlaylistSongMap(
                                 songId = song.id,
                                 playlistId = playlistId,
                                 position = position,

@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.playback.resolvers
+package re.muwmix.yuma.playback.resolvers
 
 import androidx.core.net.toUri
 import androidx.media3.common.PlaybackException
@@ -10,12 +10,12 @@ import androidx.media3.datasource.DataSpec
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.innertube.YouTube
-import moe.rukamori.archivetune.moriextractor.ArchiveTuneExtractorException
-import moe.rukamori.archivetune.playback.MusicService
-import moe.rukamori.archivetune.utils.AuthScopedCacheValue
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.moriextractor.ArchiveTuneExtractorException
+import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.utils.AuthScopedCacheValue
 
 internal const val ArchiveTuneExtractorCacheFingerprintPrefix = "archivetune_extractor:"
 internal const val ArchiveTuneExtractorCacheTtlMs = 5 * 60 * 1000L

@@ -4,17 +4,17 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.widget
+package re.muwmix.yuma.widget
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.db.MusicDatabase
-import moe.rukamori.archivetune.db.entities.Artist
-import moe.rukamori.archivetune.db.entities.LibraryTopMixEntity
-import moe.rukamori.archivetune.db.entities.ListeningTotals
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.db.entities.SongWithStats
+import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.db.entities.LibraryTopMixEntity
+import re.muwmix.yuma.db.entities.ListeningTotals
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongWithStats
 import java.time.Duration
 import javax.inject.Inject
 

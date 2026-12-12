@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.db
+package re.muwmix.yuma.db
 
 import androidx.room.Dao
 import androidx.room.Delete
@@ -18,18 +18,18 @@ import androidx.room.Update
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import moe.rukamori.archivetune.constants.ArtistSongSortType
-import moe.rukamori.archivetune.constants.LikeSource
-import moe.rukamori.archivetune.constants.SongSortType
-import moe.rukamori.archivetune.db.entities.Album
-import moe.rukamori.archivetune.db.entities.Artist
-import moe.rukamori.archivetune.db.entities.RelatedSongMap
-import moe.rukamori.archivetune.db.entities.SetVideoIdEntity
-import moe.rukamori.archivetune.db.entities.Song
-import moe.rukamori.archivetune.db.entities.SongArtistMap
-import moe.rukamori.archivetune.db.entities.SongEntity
-import moe.rukamori.archivetune.db.entities.SongWithStats
-import moe.rukamori.archivetune.extensions.reversed
+import re.muwmix.yuma.constants.ArtistSongSortType
+import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.constants.SongSortType
+import re.muwmix.yuma.db.entities.Album
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.db.entities.RelatedSongMap
+import re.muwmix.yuma.db.entities.SetVideoIdEntity
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongArtistMap
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.db.entities.SongWithStats
+import re.muwmix.yuma.extensions.reversed
 import java.text.Collator
 import java.time.LocalDateTime
 import java.time.ZoneOffset

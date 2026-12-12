@@ -2,7 +2,7 @@
  * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
-package moe.rukamori.archivetune.ui.scaffold
+package re.muwmix.yuma.ui.scaffold
 
 import android.app.Activity
 import android.content.Intent
@@ -31,18 +31,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.delay
-import moe.rukamori.archivetune.ui.main.ACTION_SEARCH
-import moe.rukamori.archivetune.constants.SearchSource
-import moe.rukamori.archivetune.constants.SearchSourceKey
-import moe.rukamori.archivetune.ui.PlayerViewModel
-import moe.rukamori.archivetune.ui.screens.Screens
-import moe.rukamori.archivetune.ui.screens.search.OnlineSearchResultArgument
-import moe.rukamori.archivetune.ui.screens.search.OnlineSearchResultRoutePrefix
-import moe.rukamori.archivetune.ui.screens.search.decodeOnlineSearchQuery
-import moe.rukamori.archivetune.ui.screens.search.onlineSearchResultRoute
-import moe.rukamori.archivetune.utils.rememberEnumPreference
-import moe.rukamori.archivetune.ui.screens.search.OnlineSearchSort
-import moe.rukamori.archivetune.ui.screens.search.OnlineSearchViewModel
+import re.muwmix.yuma.ui.main.ACTION_SEARCH
+import re.muwmix.yuma.constants.SearchSource
+import re.muwmix.yuma.constants.SearchSourceKey
+import re.muwmix.yuma.ui.PlayerViewModel
+import re.muwmix.yuma.ui.screens.Screens
+import re.muwmix.yuma.ui.screens.search.OnlineSearchResultArgument
+import re.muwmix.yuma.ui.screens.search.OnlineSearchResultRoutePrefix
+import re.muwmix.yuma.ui.screens.search.decodeOnlineSearchQuery
+import re.muwmix.yuma.ui.screens.search.onlineSearchResultRoute
+import re.muwmix.yuma.utils.rememberEnumPreference
+import re.muwmix.yuma.ui.screens.search.OnlineSearchSort
+import re.muwmix.yuma.ui.screens.search.OnlineSearchViewModel
 
 @Stable
 class ScaffoldSearchState(

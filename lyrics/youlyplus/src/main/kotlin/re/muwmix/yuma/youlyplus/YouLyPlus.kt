@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.youlyplus
+package re.muwmix.yuma.youlyplus
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -18,9 +18,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.Json
-import moe.rukamori.archivetune.youlyplus.models.YouLyPlusLine
-import moe.rukamori.archivetune.youlyplus.models.YouLyPlusLyricsResponse
-import moe.rukamori.archivetune.youlyplus.models.YouLyPlusTtmlResponse
+import re.muwmix.yuma.youlyplus.models.YouLyPlusLine
+import re.muwmix.yuma.youlyplus.models.YouLyPlusLyricsResponse
+import re.muwmix.yuma.youlyplus.models.YouLyPlusTtmlResponse
 import java.util.Locale
 
 object YouLyPlus {

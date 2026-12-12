@@ -4,7 +4,7 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.library.local
+package re.muwmix.yuma.ui.screens.library.local
 
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -27,8 +27,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import moe.rukamori.archivetune.localmedia.LocalSongScanConfig
-import moe.rukamori.archivetune.ui.settings.SettingsDimensions
+import re.muwmix.yuma.localmedia.LocalSongScanConfig
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 @Composable
 internal fun ScanSheetInfoRow(

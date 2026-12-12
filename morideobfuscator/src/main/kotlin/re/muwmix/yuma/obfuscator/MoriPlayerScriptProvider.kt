@@ -5,7 +5,7 @@
  * GPL-3.0 License | Contributors: see git history
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
  */
-package moe.rukamori.archivetune.obfuscator
+package re.muwmix.yuma.obfuscator
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -13,8 +13,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import moe.rukamori.archivetune.cipher.PlayerScriptProvider
-import moe.rukamori.archivetune.cipher.RawPlayerScript
+import re.muwmix.yuma.cipher.PlayerScriptProvider
+import re.muwmix.yuma.cipher.RawPlayerScript
 import java.io.File
 import java.net.Proxy
 

@@ -4,11 +4,11 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-package moe.rukamori.archivetune.ui.screens.audiolab.stage
+package re.muwmix.yuma.ui.screens.audiolab.stage
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
-import moe.rukamori.archivetune.audiodsp.StageBox
+import re.muwmix.yuma.audiodsp.StageBox
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos

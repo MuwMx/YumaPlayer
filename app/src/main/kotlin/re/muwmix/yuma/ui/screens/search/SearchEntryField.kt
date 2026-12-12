@@ -5,7 +5,7 @@
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
  */
 
-package moe.rukamori.archivetune.ui.screens.search
+package re.muwmix.yuma.ui.screens.search
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -36,12 +36,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import moe.rukamori.archivetune.R
-import moe.rukamori.archivetune.search.SearchDiscoveryUiModel
-import moe.rukamori.archivetune.ui.screens.moodandgenres.MoodAndGenresButton
-import moe.rukamori.archivetune.ui.screens.moodandgenres.MoodAndGenresButtonHeight
-import moe.rukamori.archivetune.ui.navigation.buildYouTubeBrowseRoute
-import moe.rukamori.archivetune.ui.screens.search.SearchDiscoveryTab
+import re.muwmix.yuma.R
+import re.muwmix.yuma.search.SearchDiscoveryUiModel
+import re.muwmix.yuma.ui.screens.moodandgenres.MoodAndGenresButton
+import re.muwmix.yuma.ui.screens.moodandgenres.MoodAndGenresButtonHeight
+import re.muwmix.yuma.ui.navigation.buildYouTubeBrowseRoute
+import re.muwmix.yuma.ui.screens.search.SearchDiscoveryTab
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -3,21 +3,21 @@
  * ArchiveTune (2026) | Original work by © Rukamori
  * GPL-3.0 License | Contributors: see git history
  */
-package moe.rukamori.archivetune.playback.engine
+package re.muwmix.yuma.playback.engine
 
-import moe.rukamori.archivetune.playback.MusicService
+import re.muwmix.yuma.playback.MusicService
 
 import android.content.Context
 import androidx.media3.common.MediaItem
-import moe.rukamori.archivetune.constants.PlaybackSource
-import moe.rukamori.archivetune.db.entities.FormatEntity
-import moe.rukamori.archivetune.models.MediaMetadata
-import moe.rukamori.archivetune.playback.crossfade.isSourceFullyCached
-import moe.rukamori.archivetune.playback.crossfade.isTrackFullyCached
-import moe.rukamori.archivetune.playback.crossfade.kickOffTrackAnalysis
-import moe.rukamori.archivetune.playback.resolvers.pinnedStreamFormat
-import moe.rukamori.archivetune.utils.dataStore
-import moe.rukamori.archivetune.utils.isLowDataModeActive
+import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.db.entities.FormatEntity
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.crossfade.isSourceFullyCached
+import re.muwmix.yuma.playback.crossfade.isTrackFullyCached
+import re.muwmix.yuma.playback.crossfade.kickOffTrackAnalysis
+import re.muwmix.yuma.playback.resolvers.pinnedStreamFormat
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.isLowDataModeActive
 
 internal fun MusicService.getOrCreateStreamPrefetcher(): StreamPrefetcher {
     streamPrefetcher?.let { return it }
