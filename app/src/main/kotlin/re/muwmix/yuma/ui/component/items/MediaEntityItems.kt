@@ -38,6 +38,7 @@ import re.muwmix.yuma.ui.main.LocalDownloadUtil
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.GridThumbnailHeight
+import re.muwmix.yuma.constants.HomeShelfThumbnailCornerRadius
 import re.muwmix.yuma.constants.ListThumbnailSize
 import re.muwmix.yuma.constants.YumaThumbnailCornerRadius
 import re.muwmix.yuma.db.entities.Album
@@ -232,7 +233,7 @@ fun AlbumGridItem(
     isPlaying: Boolean = false,
     fillMaxWidth: Boolean = false,
     thumbnailHeight: Dp = GridThumbnailHeight,
-    thumbnailCornerRadius: Dp = YumaThumbnailCornerRadius,
+    thumbnailCornerRadius: Dp = HomeShelfThumbnailCornerRadius,
 ) = GridItem(
     title = {
         MarqueeText(
@@ -298,7 +299,7 @@ fun LocalAlbumsGrid(
             thumbnailUrl = thumbnailUrl,
             isActive = isActive,
             isPlaying = isPlaying,
-            shape = RoundedCornerShape(YumaThumbnailCornerRadius),
+            shape = RoundedCornerShape(HomeShelfThumbnailCornerRadius),
             modifier = if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier,
             showCenterPlay = false,
             playButtonVisible = true,

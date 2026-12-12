@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.HomeShelfThumbnailCornerRadius
 import re.muwmix.yuma.constants.ListThumbnailSize
 import re.muwmix.yuma.constants.YumaThumbnailCornerRadius
 import re.muwmix.yuma.db.entities.Playlist
@@ -153,7 +154,7 @@ fun PlaylistGridItem(
                     )
                 }
             },
-            shape = RoundedCornerShape(YumaThumbnailCornerRadius),
+            shape = RoundedCornerShape(HomeShelfThumbnailCornerRadius),
         )
     },
     fillMaxWidth = fillMaxWidth,
@@ -179,7 +180,7 @@ fun LocalSongsGrid(
             thumbnailUrl = thumbnailUrl,
             isActive = isActive,
             isPlaying = isPlaying,
-            shape = RoundedCornerShape(YumaThumbnailCornerRadius),
+            shape = RoundedCornerShape(HomeShelfThumbnailCornerRadius),
             modifier = if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier,
             showCenterPlay = true,
             playButtonVisible = false,

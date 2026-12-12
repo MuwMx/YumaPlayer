@@ -32,6 +32,7 @@ import re.muwmix.yuma.ui.main.LocalDatabase
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.GridThumbnailHeight
+import re.muwmix.yuma.constants.HomeShelfThumbnailCornerRadius
 import re.muwmix.yuma.constants.ListThumbnailSize
 import re.muwmix.yuma.constants.SwipeToSongKey
 import re.muwmix.yuma.constants.YumaThumbnailCornerRadius
@@ -79,7 +80,7 @@ fun SongGridItem(
     isPlaying: Boolean = false,
     fillMaxWidth: Boolean = false,
     thumbnailHeight: Dp = GridThumbnailHeight,
-    thumbnailCornerRadius: Dp = YumaThumbnailCornerRadius,
+    thumbnailCornerRadius: Dp = HomeShelfThumbnailCornerRadius,
 ) = GridItem(
     title = {
         MarqueeText(
@@ -294,7 +295,7 @@ fun YouTubeGridItem(
     isPlaying: Boolean = false,
     fillMaxWidth: Boolean = false,
     thumbnailHeight: Dp = GridThumbnailHeight,
-    thumbnailCornerRadius: Dp = YumaThumbnailCornerRadius,
+    thumbnailCornerRadius: Dp = HomeShelfThumbnailCornerRadius,
     onPlayClick: (() -> Unit)? = null,
 ) = GridItem(
     title = {

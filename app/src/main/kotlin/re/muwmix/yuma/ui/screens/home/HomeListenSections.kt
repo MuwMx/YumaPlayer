@@ -10,33 +10,34 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.width
 import re.muwmix.yuma.ui.theme.YdsInsets
+import androidx.compose.foundation.lazy.LazyListPrefetchStrategy
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.navigation.NavController
 import kotlin.math.min
 import kotlinx.coroutines.CoroutineScope
-import re.muwmix.yuma.R
-import re.muwmix.yuma.constants.GridThumbnailHeight
 import re.muwmix.yuma.constants.ListItemHeight
 import re.muwmix.yuma.db.entities.Album
 import re.muwmix.yuma.db.entities.Artist
@@ -74,25 +75,18 @@ fun KeepListeningSection(
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val cardWidth = HomeLayoutConfig.cardWidth(maxWidth)
         val artistSize = HomeLayoutConfig.artistSize(maxWidth)
-        val rows = if (keepListening.size > 6) 2 else 1
-        val gridHeight =
-            (
-                cardWidth +
-                    with(LocalDensity.current) {
-                        MaterialTheme.typography.bodyLarge.lineHeight
-                            .toDp() * 2 +
-                            MaterialTheme.typography.bodyMedium.lineHeight
-                                .toDp() * 2
-                    }
-            ) * rows
+        val horizontalInsets = YdsInsets.stableSystemBars.only(WindowInsetsSides.Horizontal).asPaddingValues()
+        val layoutDirection = LocalLayoutDirection.current
+        val startPadding = horizontalInsets.calculateStartPadding(layoutDirection) + HomeLayoutConfig.shelfHorizontalPadding
+        val endPadding = horizontalInsets.calculateEndPadding(layoutDirection) + HomeLayoutConfig.shelfHorizontalPadding
+        val listState = rememberLazyListState(
+            prefetchStrategy = remember { LazyListPrefetchStrategy(nestedPrefetchItemCount = 4) },
+        )
 
-        LazyHorizontalGrid(
-            state = rememberLazyGridState(),
-            rows = GridCells.Fixed(rows),
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .height(gridHeight),
+        LazyRow(
+            state = listState,
+            contentPadding = PaddingValues(start = startPadding, end = endPadding),
+            horizontalArrangement = Arrangement.spacedBy(HomeLayoutConfig.shelfSpacing),
         ) {
             itemsIndexed(
                 items = keepListening,
