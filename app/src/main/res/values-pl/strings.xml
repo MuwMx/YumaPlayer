@@ -781,4 +781,6 @@
     <string name="enable_kugou">Włącz dostawcę tekstu KuGou</string>
     <string name="preload_queue_lyrics">Wstępnie ładuj teksty z kolejki</string>
     <string name="queue_lyrics_preload_count">Liczba piosenek to wstępnego załadowania</string>
+    <string name="display">Wyświetlanie</string>
+    <string name="romanization">Romanizacja</string>
 </resources>
