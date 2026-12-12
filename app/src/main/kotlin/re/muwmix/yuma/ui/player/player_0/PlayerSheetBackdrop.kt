@@ -84,6 +84,7 @@ internal fun PlayerSheetGlassUnderlay(
         state = glassState,
         pureBlack = pureBlack,
         tintColor = tintColor,
+        tintAlpha = if (pureBlack) 0.78f else 0.48f,
         foundationColor = foundationColor,
         modifier = modifier,
     )

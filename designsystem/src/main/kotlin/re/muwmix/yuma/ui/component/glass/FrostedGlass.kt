@@ -15,6 +15,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.ShaderBrush
@@ -31,9 +32,6 @@ val GlassChromeColor = Color(0xFF131313)
 const val GlassChromeBlurRadius = 48f
 
 private const val FrostTintAlpha = 0.78f
-private const val ChromeOutlineWidthPx = 2f
-private val ChromeOutlineColor = Color.White.copy(alpha = 0.05f)
-private val ChromeOutlineStroke = Stroke(ChromeOutlineWidthPx)
 
 val ChromeShadow = Shadow(radius = 6.3.dp, color = Color.Black.copy(alpha = 0.12f), spread = 2.dp)
 val ChromeHighlightColor = Color.White.copy(alpha = 0.1f)
@@ -61,6 +59,7 @@ fun FrostedChromeGlass(
     state: GlassState?,
     pureBlack: Boolean,
     tintColor: Color? = null,
+    tintAlpha: Float = FrostTintAlpha,
     foundationColor: Color? = null,
     accentWash: (() -> Color)? = null,
     modifier: Modifier = Modifier,
@@ -84,7 +83,7 @@ fun FrostedChromeGlass(
         GlassPillBackground(
             state = state,
             blurRadius = { GlassChromeBlurRadius },
-            tint = resolvedTint.copy(alpha = FrostTintAlpha),
+            tint = resolvedTint.copy(alpha = tintAlpha),
             foundationColor = resolvedFoundation,
             accentWash = accentWash,
             tileMode = Shader.TileMode.CLAMP,
@@ -100,13 +99,25 @@ fun DrawScope.drawChromeOutline(
     cornerRadius: Float,
     alpha: Float = 1f,
 ) {
-    val half = ChromeOutlineWidthPx / 2f
+    val strokeWidth = 1.dp.toPx()
+    val inset = strokeWidth / 2f
+    val sheenBrush = Brush.verticalGradient(
+        colors = listOf(
+            Color.White.copy(alpha = 0.18f * alpha),
+            Color.White.copy(alpha = 0.06f * alpha),
+            Color.White.copy(alpha = 0.04f * alpha),
+        ),
+        startY = topLeft.y,
+        endY = topLeft.y + size.height,
+    )
     drawRoundRect(
-        color = ChromeOutlineColor,
-        topLeft = Offset(topLeft.x + half, topLeft.y + half),
-        size = Size(size.width - ChromeOutlineWidthPx, size.height - ChromeOutlineWidthPx),
-        cornerRadius = CornerRadius((cornerRadius - half).coerceAtLeast(0f)),
-        style = ChromeOutlineStroke,
-        alpha = alpha,
+        brush = sheenBrush,
+        topLeft = Offset(topLeft.x + inset, topLeft.y + inset),
+        size = Size(
+            (size.width - strokeWidth).coerceAtLeast(0f),
+            (size.height - strokeWidth).coerceAtLeast(0f),
+        ),
+        cornerRadius = CornerRadius((cornerRadius - inset).coerceAtLeast(0f)),
+        style = Stroke(width = strokeWidth),
     )
 }
