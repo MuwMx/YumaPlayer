@@ -19,11 +19,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -38,6 +40,7 @@ import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.constants.AppLanguageKey
 import re.muwmix.yuma.constants.SYSTEM_DEFAULT
 import re.muwmix.yuma.ui.ParsedLyricsState
+import re.muwmix.yuma.ui.component.LocalMenuState
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.component.shareLyricsAsText
 import re.muwmix.yuma.utils.rememberPreference
@@ -225,14 +228,47 @@ fun LyricsEnhanced(
         modifier = modifier,
     )
 
-    if (selectionState.isSelectionModeActive && selectionState.selectionLines.isNotEmpty()) {
-        LyricsSelectionBottomSheet(
-            lines = selectionState.selectionLines,
-            selectedLineKeys = selectionState.selectedLineKeySet,
-            onToggleLine = selectionState.toggleSelectedLine,
-            onDismissRequest = selectionState.dismissSelection,
-            onShareSelected = selectionState.shareSelectedLyrics,
-        )
+    val menuState = LocalMenuState.current
+    var wasMenuShownForSelection by remember { mutableStateOf(false) }
+    val latestSelectionState by rememberUpdatedState(selectionState)
+
+    val shouldShowSelectionSheet = selectionState.isSelectionModeActive && selectionState.selectionLines.isNotEmpty()
+    LaunchedEffect(shouldShowSelectionSheet) {
+        if (shouldShowSelectionSheet) {
+            wasMenuShownForSelection = true
+            menuState.show {
+                val currentState = latestSelectionState
+                LyricsSelectionSheetContent(
+                    lines = currentState.selectionLines,
+                    selectedLineKeys = currentState.selectedLineKeySet,
+                    onToggleLine = currentState.toggleSelectedLine,
+                    onDismissRequest = currentState.dismissSelection,
+                    onShareSelected = currentState.shareSelectedLyrics,
+                )
+            }
+        } else if (wasMenuShownForSelection) {
+            wasMenuShownForSelection = false
+            if (menuState.isVisible) {
+                menuState.dismiss()
+            }
+        }
+    }
+
+    LaunchedEffect(menuState.isVisible) {
+        if (!menuState.isVisible && wasMenuShownForSelection) {
+            wasMenuShownForSelection = false
+            if (selectionState.isSelectionModeActive) {
+                selectionState.dismissSelection()
+            }
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            if (wasMenuShownForSelection) {
+                menuState.dismiss()
+            }
+        }
     }
 
     LyricsShareChoiceDialog(
