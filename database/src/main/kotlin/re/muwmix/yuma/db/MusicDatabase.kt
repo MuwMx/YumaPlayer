@@ -505,20 +505,25 @@ abstract class InternalDatabase : RoomDatabase() {
 private class DatabaseCallback : RoomDatabase.Callback() {
     override fun onOpen(db: SupportSQLiteDatabase) {
         super.onOpen(db)
-        java.util.concurrent.Executors.newSingleThreadExecutor().execute {
-            try {
-                db.query("PRAGMA busy_timeout = 60000").close()
-                db.query("PRAGMA cache_size = -16000").close()
-                db.query("PRAGMA wal_autocheckpoint = 1000").close()
-                db.query("PRAGMA synchronous = NORMAL").close()
-                db.query("PRAGMA temp_store = MEMORY").close()
-                db.query("PRAGMA mmap_size = 268435456").close()
+        val executor = java.util.concurrent.Executors.newSingleThreadExecutor()
+        try {
+            executor.execute {
+                try {
+                    db.query("PRAGMA busy_timeout = 60000").close()
+                    db.query("PRAGMA cache_size = -16000").close()
+                    db.query("PRAGMA wal_autocheckpoint = 1000").close()
+                    db.query("PRAGMA synchronous = NORMAL").close()
+                    db.query("PRAGMA temp_store = MEMORY").close()
+                    db.query("PRAGMA mmap_size = 268435456").close()
 
-                cleanupDuplicatePlaylistsOnOpen(db)
-                ensurePlaylistBrowseIdIndex(db)
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to set PRAGMA settings", e)
+                    cleanupDuplicatePlaylistsOnOpen(db)
+                    ensurePlaylistBrowseIdIndex(db)
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to set PRAGMA settings", e)
+                }
             }
+        } finally {
+            executor.shutdown()
         }
     }
 

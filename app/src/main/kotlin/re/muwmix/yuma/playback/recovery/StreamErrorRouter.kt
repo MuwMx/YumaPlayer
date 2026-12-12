@@ -80,7 +80,9 @@ class StreamErrorRouter(
                 scope.launch(Dispatchers.IO) {
                     cacheOps.playerCache.removeResource(re.muwmix.yuma.playback.engine.ytStreamCacheKey(currentMediaId))
                 }
-                if (networkStallReviver.forceRevivePlayback()) return RecoveryDecision.Retry
+                if (playerActions.registerRetryAttempt(currentMediaId) && networkStallReviver.forceRevivePlayback()) {
+                    return RecoveryDecision.Retry
+                }
             }
         }
 

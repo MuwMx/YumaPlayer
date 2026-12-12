@@ -102,8 +102,10 @@ class TogetherClient(
     clientId: String = UUID.randomUUID().toString(),
     private val bearerToken: String? = null,
 ) {
-    private val client =
-        HttpClient(OkHttp) {
+    private var client: HttpClient? = null
+
+    private fun getOrCreateClient(): HttpClient =
+        client ?: HttpClient(OkHttp) {
             engine {
                 config {
                     connectTimeout(15, TimeUnit.SECONDS)
@@ -116,7 +118,7 @@ class TogetherClient(
             install(WebSockets) {
                 pingIntervalMillis = 25_000
             }
-        }
+        }.also { client = it }
 
     private val scope = CoroutineScope(externalScope.coroutineContext + SupervisorJob())
 
@@ -148,7 +150,7 @@ class TogetherClient(
             var lastError: Throwable? = null
             for (candidate in urls) {
                 try {
-                    client.webSocket(
+                    getOrCreateClient().webSocket(
                         urlString = candidate,
                         request = {
                             if (token != null) header("Authorization", "Bearer $token")
@@ -195,7 +197,7 @@ class TogetherClient(
             var lastError: Throwable? = null
             for (candidate in urls) {
                 try {
-                    client.webSocket(
+                    getOrCreateClient().webSocket(
                         urlString = candidate,
                         request = {
                             if (token != null) header("Authorization", "Bearer $token")
@@ -280,6 +282,8 @@ class TogetherClient(
         loopJob = null
         runCatching { session?.close(CloseReason(CloseReason.Codes.NORMAL, "Disconnect")) }
         session = null
+        runCatching { client?.close() }
+        client = null
         selfParticipantId = null
         _state.value = TogetherClientState.Idle
     }
