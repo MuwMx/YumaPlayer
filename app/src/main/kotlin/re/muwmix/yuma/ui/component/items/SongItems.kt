@@ -79,6 +79,7 @@ fun SongGridItem(
     isPlaying: Boolean = false,
     fillMaxWidth: Boolean = false,
     thumbnailHeight: Dp = GridThumbnailHeight,
+    thumbnailCornerRadius: Dp = YumaThumbnailCornerRadius,
 ) = GridItem(
     title = {
         MarqueeText(
@@ -103,7 +104,7 @@ fun SongGridItem(
     },
     badges = badges,
     thumbnailContent = {
-        val shape = RoundedCornerShape(YumaThumbnailCornerRadius)
+        val shape = RoundedCornerShape(thumbnailCornerRadius)
         ItemThumbnail(
             thumbnailUrl = song.song.thumbnailUrl,
             isActive = isActive,
@@ -293,6 +294,7 @@ fun YouTubeGridItem(
     isPlaying: Boolean = false,
     fillMaxWidth: Boolean = false,
     thumbnailHeight: Dp = GridThumbnailHeight,
+    thumbnailCornerRadius: Dp = YumaThumbnailCornerRadius,
     onPlayClick: (() -> Unit)? = null,
 ) = GridItem(
     title = {
@@ -325,7 +327,7 @@ fun YouTubeGridItem(
     thumbnailContent = {
         val database = LocalDatabase.current
         val playerConnection = LocalPlayerConnection.current
-        val shape = if (item is ArtistItem) CircleShape else RoundedCornerShape(YumaThumbnailCornerRadius)
+        val shape = if (item is ArtistItem) CircleShape else RoundedCornerShape(thumbnailCornerRadius)
 
         ItemThumbnail(
             thumbnailUrl = item.thumbnail,

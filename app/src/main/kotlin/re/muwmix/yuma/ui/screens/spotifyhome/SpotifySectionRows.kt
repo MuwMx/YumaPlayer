@@ -20,9 +20,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.HomeShelfThumbnailCornerRadius
 import re.muwmix.yuma.innertube.models.AlbumItem
 import re.muwmix.yuma.innertube.models.Artist
 import re.muwmix.yuma.innertube.models.PlaylistItem
@@ -49,8 +50,11 @@ import re.muwmix.yuma.spotify.models.SpotifyArtist
 import re.muwmix.yuma.spotify.models.SpotifyPlaylist
 import re.muwmix.yuma.spotify.models.SpotifyTrack
 import re.muwmix.yuma.utils.isTrackLiked
+import re.muwmix.yuma.ui.component.RevealSeenState
 import re.muwmix.yuma.ui.component.YouTubeGridItem
 import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.component.rememberRevealSeenState
+import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.theme.coverBorder
 import re.muwmix.yuma.ui.theme.scrollCurveItem
@@ -83,6 +87,7 @@ internal fun SpotifyTrackSectionRow(
     likedKeys: Set<String> = emptySet(),
     onToggleLike: ((SpotifyTrack) -> Unit)? = null,
     onTrackLongClick: ((SpotifyTrack) -> Unit)? = null,
+    revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
     LazyHorizontalGrid(
         state = rememberLazyGridState(),
@@ -92,16 +97,21 @@ internal fun SpotifyTrackSectionRow(
             .fillMaxWidth()
             .height(64.dp * 4)
     ) {
-        items(
+        gridItemsIndexed(
             items = tracks,
-            key = { "spotify_track_${it.id}" },
-            contentType = { "spotify_track" }
-        ) { track ->
+            key = { _, track -> "spotify_track_${track.id}" },
+            contentType = { _, _ -> "spotify_track" }
+        ) { index, track ->
             Box(
                 contentAlignment = Alignment.CenterStart,
                 modifier = Modifier
                     .fillMaxHeight()
-                    .width(horizontalItemWidth),
+                    .width(horizontalItemWidth)
+                    .revealOnAppear(
+                        key = "spotify_track_${track.id}_$index",
+                        seenState = revealSeenState,
+                        delayMillis = minOf(index, 4) * 60,
+                    ),
             ) {
                 val isLiked = remember(track, likedKeys) { likedKeys.isTrackLiked(track) }
                 val openTrackMenu = onTrackLongClick?.let { cb -> { cb(track) } }
@@ -131,17 +141,18 @@ internal fun SpotifyArtistSectionRow(
     onArtistClick: (SpotifyArtist) -> Unit,
     modifier: Modifier = Modifier,
     onArtistLongClick: ((SpotifyArtist) -> Unit)? = null,
+    revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(15.dp),
         modifier = modifier,
     ) {
-        items(
+        itemsIndexed(
             items = artists,
-            key = { "spotify_artist_${it.id}" },
-            contentType = { "spotify_artist" }
-        ) { artist ->
+            key = { _, artist -> "spotify_artist_${artist.id}" },
+            contentType = { _, _ -> "spotify_artist" }
+        ) { index, artist ->
             val thumbnail = remember(artist.id) {
                 SpotifyMapper.getArtistThumbnail(artist)
             }
@@ -150,6 +161,11 @@ internal fun SpotifyArtistSectionRow(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .width(140.dp)
+                    .revealOnAppear(
+                        key = "spotify_artist_${artist.id}_$index",
+                        seenState = revealSeenState,
+                        delayMillis = minOf(index, 4) * 60,
+                    )
                     .scrollCurveItem()
                     .containerTransformSource(
                         key = "artist-${artist.id}",
@@ -190,17 +206,18 @@ internal fun SpotifyAlbumSectionRow(
     onPlayAlbum: (SpotifyAlbum) -> Unit,
     modifier: Modifier = Modifier,
     onAlbumLongClick: ((SpotifyAlbum) -> Unit)? = null,
+    revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(15.dp),
         modifier = modifier,
     ) {
-        items(
+        itemsIndexed(
             items = albums,
-            key = { "spotify_album_${it.id}" },
-            contentType = { "spotify_album" }
-        ) { album ->
+            key = { _, album -> "spotify_album_${album.id}" },
+            contentType = { _, _ -> "spotify_album" }
+        ) { index, album ->
             val albumItem = remember(album.id) {
                 AlbumItem(
                     browseId = album.id,
@@ -215,9 +232,15 @@ internal fun SpotifyAlbumSectionRow(
                 isActive = false,
                 isPlaying = false,
                 fillMaxWidth = true,
+                thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
                 onPlayClick = { onPlayAlbum(album) },
                 modifier = Modifier
                     .width(150.dp)
+                    .revealOnAppear(
+                        key = "spotify_album_${album.id}_$index",
+                        seenState = revealSeenState,
+                        delayMillis = minOf(index, 4) * 60,
+                    )
                     .containerTransformSource(
                         key = "album-${album.id}",
                         coverUrl = albumItem.thumbnail,
@@ -239,17 +262,18 @@ internal fun SpotifyPlaylistSectionRow(
     onPlayPlaylist: (SpotifyPlaylist) -> Unit,
     modifier: Modifier = Modifier,
     onPlaylistLongClick: ((SpotifyPlaylist) -> Unit)? = null,
+    revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(15.dp),
         modifier = modifier,
     ) {
-        items(
+        itemsIndexed(
             items = playlists,
-            key = { "spotify_playlist_${it.id}" },
-            contentType = { "spotify_playlist" }
-        ) { playlist ->
+            key = { _, playlist -> "spotify_playlist_${playlist.id}" },
+            contentType = { _, _ -> "spotify_playlist" }
+        ) { index, playlist ->
             val playlistItem = remember(playlist.id) {
                 PlaylistItem(
                     id = playlist.id,
@@ -267,9 +291,15 @@ internal fun SpotifyPlaylistSectionRow(
                 isActive = false,
                 isPlaying = false,
                 fillMaxWidth = true,
+                thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
                 onPlayClick = { onPlayPlaylist(playlist) },
                 modifier = Modifier
                     .width(150.dp)
+                    .revealOnAppear(
+                        key = "spotify_playlist_${playlist.id}_$index",
+                        seenState = revealSeenState,
+                        delayMillis = minOf(index, 4) * 60,
+                    )
                     .containerTransformSource(
                         key = "playlist-${playlist.id}",
                         coverUrl = playlistItem.thumbnail,

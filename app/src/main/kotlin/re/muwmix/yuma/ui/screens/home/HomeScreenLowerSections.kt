@@ -41,6 +41,7 @@ import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.ui.component.ExpressivePullToRefreshBox
 import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.RevealSeenState
 import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
 
 internal val HomeFeedMaxWidth = 1_200.dp
@@ -54,6 +55,7 @@ internal data class HomeFeedMediaContext(
     val playerConnection: PlayerConnection,
     val menuState: MenuState,
     val scope: CoroutineScope,
+    val revealSeenState: RevealSeenState,
 )
 
 @OptIn(
@@ -121,6 +123,7 @@ internal fun LazyListScope.homeSimilarRecommendationsSection(
                 playerConnection = mediaContext.playerConnection,
                 menuState = mediaContext.menuState,
                 scope = mediaContext.scope,
+                revealSeenState = mediaContext.revealSeenState,
                 modifier = Modifier.animateItem(),
             )
         }
@@ -160,6 +163,7 @@ internal fun LazyListScope.homeRemoteSections(
                 playerConnection = mediaContext.playerConnection,
                 menuState = mediaContext.menuState,
                 scope = mediaContext.scope,
+                revealSeenState = mediaContext.revealSeenState,
                 modifier = Modifier.animateItem(),
             )
         }

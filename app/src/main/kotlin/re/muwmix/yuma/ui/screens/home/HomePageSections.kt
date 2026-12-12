@@ -40,6 +40,9 @@ import re.muwmix.yuma.innertube.pages.HomePage
 import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.RevealSeenState
+import re.muwmix.yuma.ui.component.rememberRevealSeenState
+import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.screens.Screens
 import re.muwmix.yuma.ui.navigation.buildBrowseRoute
 
@@ -54,6 +57,7 @@ fun HomePageSectionContent(
     menuState: MenuState,
     scope: CoroutineScope,
     modifier: Modifier = Modifier,
+    revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
     if (section.featuredCards.isNotEmpty()) {
         CommunityPlaylistSection(
@@ -66,6 +70,7 @@ fun HomePageSectionContent(
                     playerConnection = playerConnection,
                     menuState = menuState,
                     scope = scope,
+                    revealSeenState = revealSeenState,
                 ),
             modifier = modifier,
         )
@@ -106,6 +111,11 @@ fun HomePageSectionContent(
                     sectionTitle = section.title,
                     cardWidth = cardWidth,
                     artistSize = artistSize,
+                    modifier = Modifier.revealOnAppear(
+                        key = "remote_${section.endpoint?.browseId ?: section.title}_${item.id}_$index",
+                        seenState = revealSeenState,
+                        delayMillis = minOf(index, 4) * 60,
+                    ),
                 )
             }
         }

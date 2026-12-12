@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
 import re.muwmix.yuma.constants.GridThumbnailHeight
+import re.muwmix.yuma.constants.HomeShelfThumbnailCornerRadius
 import re.muwmix.yuma.db.entities.Album
 import re.muwmix.yuma.db.entities.Artist
 import re.muwmix.yuma.db.entities.LocalItem
@@ -77,6 +78,7 @@ internal fun YouTubeGridItemWrapper(
         coroutineScope = scope,
         thumbnailRatio = 1f,
         thumbnailHeight = thumbnailHeight,
+        thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
         modifier =
             modifier
                 .containerTransformSource(
@@ -176,6 +178,7 @@ internal fun LocalGridItem(
             SongGridItem(
                 song = item,
                 thumbnailHeight = cardWidth,
+                thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
                 modifier =
                     modifier
                         .fillMaxWidth()
@@ -212,6 +215,7 @@ internal fun LocalGridItem(
                 isPlaying = isPlaying(),
                 coroutineScope = scope,
                 thumbnailHeight = cardWidth,
+                thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
                 modifier =
                     modifier
                         .fillMaxWidth()

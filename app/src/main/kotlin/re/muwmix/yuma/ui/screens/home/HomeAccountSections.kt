@@ -55,6 +55,9 @@ import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.models.SimilarRecommendation
 import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.RevealSeenState
+import re.muwmix.yuma.ui.component.rememberRevealSeenState
+import re.muwmix.yuma.ui.component.revealOnAppear
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -67,6 +70,7 @@ fun AccountPlaylistsSection(
     menuState: MenuState,
     scope: CoroutineScope,
     modifier: Modifier = Modifier,
+    revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
     val distinctPlaylists = remember(accountPlaylists) { accountPlaylists.distinctBy { it.id } }
 
@@ -101,6 +105,11 @@ fun AccountPlaylistsSection(
                     scope = scope,
                     cardWidth = cardWidth,
                     artistSize = artistSize,
+                    modifier = Modifier.revealOnAppear(
+                        key = "account_playlist_${item.id}_$index",
+                        seenState = revealSeenState,
+                        delayMillis = minOf(index, 4) * 60,
+                    ),
                 )
             }
         }
@@ -118,6 +127,7 @@ fun SimilarRecommendationsSection(
     menuState: MenuState,
     scope: CoroutineScope,
     modifier: Modifier = Modifier,
+    revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val cardWidth = HomeLayoutConfig.cardWidth(maxWidth)
@@ -153,6 +163,11 @@ fun SimilarRecommendationsSection(
                     sectionTitle = recommendation.title.title,
                     cardWidth = cardWidth,
                     artistSize = artistSize,
+                    modifier = Modifier.revealOnAppear(
+                        key = "similar_${recommendation.title.id}_${item.id}_$index",
+                        seenState = revealSeenState,
+                        delayMillis = minOf(index, 4) * 60,
+                    ),
                 )
             }
         }

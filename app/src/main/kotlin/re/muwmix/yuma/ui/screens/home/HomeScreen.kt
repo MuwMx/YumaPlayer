@@ -31,6 +31,7 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.home.HomeAction
 import re.muwmix.yuma.home.HomeScreenState
 import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.rememberRevealSeenState
 import re.muwmix.yuma.ui.screens.home.HomeContent
 import re.muwmix.yuma.ui.screens.home.HomeStatePane
 import re.muwmix.yuma.home.HomeViewModel
@@ -53,6 +54,7 @@ fun HomeScreen(
 
     val lazyListState = rememberLazyListState()
     val forgottenFavoritesGridState = rememberLazyGridState()
+    val revealSeenState = rememberRevealSeenState()
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
     val homeBackStackEntry = remember(lifecycleOwner, navController) {
@@ -157,6 +159,7 @@ fun HomeScreen(
                     scope = scope,
                     lazyListState = lazyListState,
                     forgottenFavoritesGridState = forgottenFavoritesGridState,
+                    revealSeenState = revealSeenState,
                     onAction = viewModel::onAction,
                     headerScrollConnection = headerScrollConnection,
                 )

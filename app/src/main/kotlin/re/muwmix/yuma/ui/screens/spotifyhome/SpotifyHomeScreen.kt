@@ -61,6 +61,7 @@ import re.muwmix.yuma.utils.rememberPreference
 import re.muwmix.yuma.utils.reportException
 import re.muwmix.yuma.ui.component.ExpressivePullToRefreshBox
 import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.rememberRevealSeenState
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.SpotifyAlbumMenu
 import re.muwmix.yuma.ui.menu.SpotifyArtistMenu
@@ -102,6 +103,7 @@ fun SpotifyHomeScreen(
     val screenState by viewModel.screenState.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val lazyListState = rememberLazyListState()
+    val revealSeenState = rememberRevealSeenState()
     val (spotifyAccountName) = rememberPreference(SpotifyAccountNameKey, "")
     val (spotifyAvatarUrl) = rememberPreference(SpotifyAccountAvatarUrlKey, "")
     val currentYear = remember { LocalDate.now().year }
@@ -369,6 +371,7 @@ fun SpotifyHomeScreen(
                                                     )
                                                 }
                                             },
+                                            revealSeenState = revealSeenState,
                                             modifier = Modifier.animateItem()
                                         )
                                     }
@@ -387,6 +390,7 @@ fun SpotifyHomeScreen(
                                                     )
                                                 }
                                             },
+                                            revealSeenState = revealSeenState,
                                             modifier = Modifier.animateItem()
                                         )
                                     }
@@ -406,6 +410,7 @@ fun SpotifyHomeScreen(
                                                     )
                                                 }
                                             },
+                                            revealSeenState = revealSeenState,
                                             modifier = Modifier.animateItem()
                                         )
                                     }
@@ -427,6 +432,7 @@ fun SpotifyHomeScreen(
                                                     )
                                                 }
                                             },
+                                            revealSeenState = revealSeenState,
                                             modifier = Modifier.animateItem()
                                         )
                                     }

@@ -51,7 +51,10 @@ import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.playback.queues.ListQueue
 import re.muwmix.yuma.playback.queues.YouTubeQueue
 import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.RevealSeenState
 import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.component.rememberRevealSeenState
+import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.SongMenu
 
@@ -66,6 +69,7 @@ fun KeepListeningSection(
     menuState: MenuState,
     scope: CoroutineScope,
     modifier: Modifier = Modifier,
+    revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val cardWidth = HomeLayoutConfig.cardWidth(maxWidth)
@@ -90,9 +94,9 @@ fun KeepListeningSection(
                     .fillMaxWidth()
                     .height(gridHeight),
         ) {
-            items(
+            itemsIndexed(
                 items = keepListening,
-                key = { item ->
+                key = { _, item ->
                     when (item) {
                         is Song -> "song_${item.id}"
                         is Album -> "album_${item.id}"
@@ -100,8 +104,14 @@ fun KeepListeningSection(
                         is Playlist -> "playlist_${item.id}"
                     }
                 },
-                contentType = { item -> item::class },
-            ) { item ->
+                contentType = { _, item -> item::class },
+            ) { index, item ->
+                val itemKey = when (item) {
+                    is Song -> "song_${item.id}"
+                    is Album -> "album_${item.id}"
+                    is Artist -> "artist_${item.id}"
+                    is Playlist -> "playlist_${item.id}"
+                }
                 LocalGridItem(
                     item = item,
                     mediaMetadata = mediaMetadata,
@@ -112,6 +122,11 @@ fun KeepListeningSection(
                     scope = scope,
                     cardWidth = cardWidth,
                     artistSize = artistSize,
+                    modifier = Modifier.revealOnAppear(
+                        key = "keep_listening_${itemKey}_$index",
+                        seenState = revealSeenState,
+                        delayMillis = minOf(index, 4) * 60,
+                    ),
                 )
             }
         }

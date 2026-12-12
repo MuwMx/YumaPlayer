@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 
 object HomeLayoutConfig {
-    val shelfSpacing: Dp = 10.dp
+    val shelfSpacing: Dp = 15.dp
     val shelfHorizontalPadding: Dp = 16.dp
 
     fun cardWidth(availableWidth: Dp): Dp {

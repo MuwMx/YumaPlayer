@@ -232,6 +232,7 @@ fun AlbumGridItem(
     isPlaying: Boolean = false,
     fillMaxWidth: Boolean = false,
     thumbnailHeight: Dp = GridThumbnailHeight,
+    thumbnailCornerRadius: Dp = YumaThumbnailCornerRadius,
 ) = GridItem(
     title = {
         MarqueeText(
@@ -258,7 +259,7 @@ fun AlbumGridItem(
             thumbnailUrl = album.album.thumbnailUrl,
             isActive = isActive,
             isPlaying = isPlaying,
-            shape = RoundedCornerShape(YumaThumbnailCornerRadius),
+            shape = RoundedCornerShape(thumbnailCornerRadius),
         )
 
         AlbumPlayButton(

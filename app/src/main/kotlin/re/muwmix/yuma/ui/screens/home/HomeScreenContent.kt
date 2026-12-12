@@ -45,6 +45,7 @@ import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.ui.component.ExpressivePullToRefreshBox
 import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.RevealSeenState
 import re.muwmix.yuma.ui.component.carousel.LocalHeroScrollProgress
 import re.muwmix.yuma.ui.main.LocalDatabase
 import re.muwmix.yuma.ui.scaffold.BindHeaderScroll
@@ -72,6 +73,7 @@ internal fun HomeContent(
     scope: CoroutineScope,
     lazyListState: LazyListState,
     forgottenFavoritesGridState: LazyGridState,
+    revealSeenState: RevealSeenState,
     onAction: (HomeAction) -> Unit,
     modifier: Modifier = Modifier,
     headerScrollConnection: NestedScrollConnection? = null,
@@ -114,7 +116,7 @@ internal fun HomeContent(
                     }
 
                 val mediaContext =
-                    remember(mediaMetadata, isPlaying, navController, playerConnection, menuState, scope) {
+                    remember(mediaMetadata, isPlaying, navController, playerConnection, menuState, scope, revealSeenState) {
                         HomeFeedMediaContext(
                             mediaMetadata = mediaMetadata,
                             isPlaying = isPlaying,
@@ -122,6 +124,7 @@ internal fun HomeContent(
                             playerConnection = playerConnection,
                             menuState = menuState,
                             scope = scope,
+                            revealSeenState = revealSeenState,
                         )
                     }
 
@@ -283,6 +286,7 @@ internal fun HomeContent(
                                     playerConnection = playerConnection,
                                     menuState = menuState,
                                     scope = scope,
+                                    revealSeenState = revealSeenState,
                                     modifier = Modifier.animateItem(),
                                 )
                             }
@@ -313,6 +317,7 @@ internal fun HomeContent(
                                         playerConnection = playerConnection,
                                         menuState = menuState,
                                         scope = scope,
+                                        revealSeenState = revealSeenState,
                                     )
                                 }
                             }
