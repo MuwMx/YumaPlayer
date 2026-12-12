@@ -57,7 +57,7 @@ internal fun BoxScope.NavigationToolbarBridge(
         glassState = glassState,
         blurNavBar = blurNavBar,
         blurRadius = blurRadius,
-        showBorder = !isMiniPlayerActive || playerExpansionAnimatable.value >= SettingsDimensions.FullyExpandedThreshold,
+        showBorder = true,
         blurEnabled = bottomNavigationBarHeight != 0.dp &&
             playerExpansionAnimatable.value < bottomNavigationBarHeight.coerceAtMost(navVisibleHeight) / navVisibleHeight,
         visibilityFactor = scrollVisibilityFactor * (1f - playerExpansionAnimatable.value.coerceIn(0f, 1f)),

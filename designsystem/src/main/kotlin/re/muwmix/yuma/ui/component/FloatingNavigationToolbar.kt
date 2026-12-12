@@ -4,7 +4,6 @@
 
 package re.muwmix.yuma.ui.component
 
-import android.graphics.Shader
 import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -24,7 +23,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -36,12 +38,12 @@ import re.muwmix.yuma.constants.NavigationBarHideOffsetY
 import re.muwmix.yuma.constants.NavigationBarInnerPaddingHorizontal
 import re.muwmix.yuma.constants.NavigationBarOverflowPaddingHorizontal
 import re.muwmix.yuma.constants.NavigationBarVisibilityDurationMs
-import re.muwmix.yuma.ui.component.glass.GlassPillBackground
+import re.muwmix.yuma.ui.component.glass.FrostedChromeGlass
 import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.drawChromeOutline
 import re.muwmix.yuma.ui.haptics.LocalYumaHaptics
 import re.muwmix.yuma.ui.screens.Screens
 import re.muwmix.yuma.ui.settings.SettingsDimensions
-import re.muwmix.yuma.ui.theme.glassStroke
 
 internal object NavBarColors {
     @Composable
@@ -80,7 +82,6 @@ fun FloatingNavigationToolbar(
     val containerColor = NavBarColors.container(pureBlack)
     val fallbackContainerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh
 
-    val fixedTintAlpha = if (pureBlack) SettingsDimensions.HazePureBlackTintAlpha else SettingsDimensions.HazeDefaultTintAlpha
     val isGlassActive = glassState != null && blurNavBar && blurEnabled
 
     val shadowPaint = rememberNavigationShadowPaint()
@@ -145,31 +146,28 @@ fun FloatingNavigationToolbar(
                     Modifier.background(fallbackContainerColor)
                 },
             )
-            .then(
+            .drawWithContent {
+                drawContent()
                 if (showBorder) {
-                    Modifier.glassStroke(
-                        shape = capsuleShape,
-                        strokeWidth = SettingsDimensions.GlassBorderThickness,
-                        topAlpha = SettingsDimensions.GlassBorderTopAlpha,
-                        bottomAlpha = SettingsDimensions.GlassBorderBottomAlpha,
-                        topColor = Color.White,
-                        bottomColor = Color.Black,
+                    val cornerRadiusPx = when (val outline = capsuleShape.createOutline(size, layoutDirection, this)) {
+                        is Outline.Rounded -> outline.roundRect.topLeftCornerRadius.x
+                        else -> NavigationBarCornerRadius.toPx()
+                    }
+                    drawChromeOutline(
+                        topLeft = Offset.Zero,
+                        size = size,
+                        cornerRadius = cornerRadiusPx,
                     )
-                } else {
-                    Modifier
-                },
-            ),
+                }
+            },
         contentAlignment = Alignment.Center,
     ) {
         if (isGlassActive) {
-            GlassPillBackground(
+            FrostedChromeGlass(
                 state = glassState,
-                blurRadius = { SettingsDimensions.BlurRadiusDefault },
-                tint = containerColor.copy(alpha = fixedTintAlpha),
+                pureBlack = pureBlack,
+                tintColor = containerColor,
                 foundationColor = containerColor,
-                shape = capsuleShape,
-                tileMode = Shader.TileMode.CLAMP,
-                bleed = true,
                 modifier = Modifier.matchParentSize(),
             )
         }

@@ -6,10 +6,8 @@
 
 package re.muwmix.yuma.ui.player.player_0
 
-import android.graphics.Shader
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -28,14 +26,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.constants.BlurNavBarKey
 import re.muwmix.yuma.constants.DisableBlurKey
-import re.muwmix.yuma.ui.component.glass.GlassPillBackground
+import re.muwmix.yuma.ui.component.glass.FrostedChromeGlass
 import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.drawChromeOutline
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.utils.rememberPreference
 
@@ -80,16 +78,13 @@ internal fun PlayerSheetGlassUnderlay(
         else if (gradientColor != 0) Color(gradientColor)
         else defaultContainer
     }
-    val fixedTintAlpha = if (pureBlack) SettingsDimensions.HazePureBlackTintAlpha else SettingsDimensions.HazeDefaultTintAlpha
     val foundationColor = if (pureBlack) Color.Black else defaultContainer
 
-    GlassPillBackground(
+    FrostedChromeGlass(
         state = glassState,
-        blurRadius = { SettingsDimensions.BlurRadiusDefault },
-        tint = tintColor.copy(alpha = fixedTintAlpha),
+        pureBlack = pureBlack,
+        tintColor = tintColor,
         foundationColor = foundationColor,
-        tileMode = Shader.TileMode.CLAMP,
-        bleed = true,
         modifier = modifier,
     )
 }
@@ -130,13 +125,6 @@ internal fun Modifier.playerSheetGlassBorder(
     expansionFractionProvider: () -> Float,
     density: Density,
 ): Modifier = this.drawWithCache {
-    val strokeWidthPx = SettingsDimensions.GlassBorderThickness.toPx()
-    val halfStroke = strokeWidthPx / 2f
-    val borderBrush = Brush.verticalGradient(
-        0.0f to Color.White.copy(alpha = SettingsDimensions.GlassBorderTopAlpha),
-        1.0f to Color.Black.copy(alpha = SettingsDimensions.GlassBorderBottomAlpha)
-    )
-
     onDrawWithContent {
         val fraction = expansionFractionProvider()
         drawContent()
@@ -147,13 +135,11 @@ internal fun Modifier.playerSheetGlassBorder(
                 val radiusPx = with(density) {
                     androidx.compose.ui.unit.lerp(32.dp, 0.dp, fraction.coerceIn(0f, 1f)).toPx()
                 }
-                drawRoundRect(
-                    brush = borderBrush,
+                drawChromeOutline(
+                    topLeft = Offset.Zero,
+                    size = size,
+                    cornerRadius = radiusPx,
                     alpha = borderFade,
-                    topLeft = Offset(halfStroke, halfStroke),
-                    size = Size(size.width - strokeWidthPx, size.height - strokeWidthPx),
-                    cornerRadius = CornerRadius(radiusPx, radiusPx),
-                    style = Stroke(width = strokeWidthPx)
                 )
             }
         }

@@ -60,29 +60,32 @@ private val FrostGrainBrush: ShaderBrush by lazy {
 fun FrostedChromeGlass(
     state: GlassState?,
     pureBlack: Boolean,
+    tintColor: Color? = null,
+    foundationColor: Color? = null,
     accentWash: (() -> Color)? = null,
     modifier: Modifier = Modifier,
 ) {
     val config = LocalGlassConfig.current
-    val color = if (pureBlack) Color.Black else GlassChromeColor
+    val defaultColor = if (pureBlack) Color.Black else GlassChromeColor
+    val resolvedTint = tintColor ?: defaultColor
+    val resolvedFoundation = foundationColor ?: defaultColor
 
-    if (config.disableBlur) {
-        Box(modifier = modifier.fillMaxSize().background(color))
+    if (config.disableBlur || config.blurStrengthPx <= 0f) {
+        Box(modifier = modifier.fillMaxSize().background(resolvedFoundation))
         return
     }
 
-    val grain = config.quality == GlassBlurQuality.HIGH
     Box(
         modifier = modifier.drawWithContent {
             drawContent()
-            if (grain) drawRect(brush = FrostGrainBrush, alpha = FrostGrainAlpha)
+            drawRect(brush = FrostGrainBrush, alpha = FrostGrainAlpha)
         },
     ) {
         GlassPillBackground(
             state = state,
             blurRadius = { GlassChromeBlurRadius },
-            tint = color.copy(alpha = FrostTintAlpha),
-            foundationColor = color,
+            tint = resolvedTint.copy(alpha = FrostTintAlpha),
+            foundationColor = resolvedFoundation,
             accentWash = accentWash,
             tileMode = Shader.TileMode.CLAMP,
             bleed = true,
