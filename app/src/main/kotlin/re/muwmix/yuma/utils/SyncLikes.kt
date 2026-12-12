@@ -19,12 +19,14 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.InnerTubeCookieKey
 import re.muwmix.yuma.constants.LikeSource
 import re.muwmix.yuma.constants.SpotifyConnectedKey
 import re.muwmix.yuma.constants.SpotifySyncLikesKey
 import re.muwmix.yuma.constants.UseSpotifyHomeKey
 import re.muwmix.yuma.db.entities.SongEntity
 import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.utils.hasYouTubeLoginCookie
 import re.muwmix.yuma.spotify.SpotifySync
 import timber.log.Timber
 import java.util.concurrent.ConcurrentHashMap
@@ -71,7 +73,8 @@ constructor(
                             )
                         } else if (s.likedSpotify && (prefs[UseSpotifyHomeKey] == true || prefs[SpotifyConnectedKey] == true)) {
                             Timber.w("Skipping Spotify like sync for %s - Sync Spotify Likes is disabled", s.id)
-                            if (shownSpotifySyncHint.compareAndSet(false, true)) {
+                            val isYouTubeLoggedIn = hasYouTubeLoginCookie(prefs[InnerTubeCookieKey])
+                            if (!isYouTubeLoggedIn && shownSpotifySyncHint.compareAndSet(false, true)) {
                                 withContext(Dispatchers.Main) {
                                     Toast.makeText(
                                         state.context,

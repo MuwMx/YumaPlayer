@@ -65,10 +65,14 @@ class QobuzLoginClient(
     suspend fun login(email: String, password: String): QobuzLoginResult = withContext(Dispatchers.IO) {
         val trimmedEmail = email.trim()
         if (trimmedEmail.isEmpty() || password.isEmpty()) {
+            logger.w("user/login outcome=InvalidCredentials (empty input)")
             return@withContext QobuzLoginResult.InvalidCredentials
         }
         val creds = runCatching { webCredentials.fetch() }.getOrNull()
-            ?: return@withContext QobuzLoginResult.Error
+            ?: run {
+                logger.w("user/login outcome=Error (webCredentials unavailable)")
+                return@withContext QobuzLoginResult.Error
+            }
 
         val url = "$baseUrl/api.json/0.2/user/login".toHttpUrl().newBuilder()
             .addQueryParameter("email", trimmedEmail)
@@ -87,21 +91,26 @@ class QobuzLoginClient(
         runCatching {
             httpClient.newCall(req).execute().use { resp ->
                 val body = resp.body.string()
-                if (!resp.isSuccessful) {
-                    logger.w("user/login failed with status=${resp.code}")
-                }
-                classify(resp.code, body, creds)
+                val result = classify(resp.code, body, creds)
+                logOutcome("user/login", resp.code, result)
+                result
             }
         }.getOrElse { e ->
-            logger.w("user/login error: ${e::class.simpleName}")
+            logger.w("user/login error: ${e::class.simpleName} outcome=Error")
             QobuzLoginResult.Error
         }
     }
 
     suspend fun loginWithToken(token: String): QobuzLoginResult = withContext(Dispatchers.IO) {
-        val cleaned = cleanToken(token) ?: return@withContext QobuzLoginResult.InvalidCredentials
+        val cleaned = cleanToken(token) ?: run {
+            logger.w("user/get outcome=InvalidCredentials (invalid token format)")
+            return@withContext QobuzLoginResult.InvalidCredentials
+        }
         val creds = runCatching { webCredentials.fetch() }.getOrNull()
-            ?: return@withContext QobuzLoginResult.Error
+            ?: run {
+                logger.w("user/get outcome=Error (webCredentials unavailable)")
+                return@withContext QobuzLoginResult.Error
+            }
 
         val url = "$baseUrl/api.json/0.2/user/get".toHttpUrl().newBuilder()
             .addQueryParameter("app_id", creds.appId)
@@ -119,13 +128,12 @@ class QobuzLoginClient(
         runCatching {
             httpClient.newCall(req).execute().use { resp ->
                 val body = resp.body.string()
-                if (!resp.isSuccessful) {
-                    logger.w("user/get failed with status=${resp.code}")
-                }
-                classifyToken(resp.code, body, cleaned, creds)
+                val result = classifyToken(resp.code, body, cleaned, creds)
+                logOutcome("user/get", resp.code, result)
+                result
             }
         }.getOrElse { e ->
-            logger.w("user/get error: ${e::class.simpleName}")
+            logger.w("user/get error: ${e::class.simpleName} outcome=Error")
             QobuzLoginResult.Error
         }
     }
@@ -186,6 +194,17 @@ class QobuzLoginClient(
         }
         val sub = user.subscription
         return sub == null || sub is JsonNull
+    }
+
+    private fun logOutcome(endpoint: String, statusCode: Int, result: QobuzLoginResult) {
+        val outcome = when (result) {
+            is QobuzLoginResult.Success -> "Success"
+            QobuzLoginResult.InvalidCredentials -> "InvalidCredentials"
+            QobuzLoginResult.FreeAccount -> "FreeAccount"
+            QobuzLoginResult.Error -> "Error"
+        }
+        val msg = "$endpoint status=$statusCode outcome=$outcome"
+        if (result is QobuzLoginResult.Success) logger.i(msg) else logger.w(msg)
     }
 
     private fun md5(input: String): String =
