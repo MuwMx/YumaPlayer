@@ -32,8 +32,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -77,6 +75,12 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
 private const val BackwardPreloadThreshold = 2
+
+private val QueueItemScaleAnimationSpec =
+    spring<Float>(
+        dampingRatio = Spring.DampingRatioNoBouncy,
+        stiffness = Spring.StiffnessMediumLow,
+    )
 
 internal val Timeline.Window.queueItemKey: Long
     get() =
@@ -225,7 +229,6 @@ fun QueueScreen(
         }
     }
 
-    val fadeHeight = 24.dp
     val darkScheme = remember { darkColorScheme() }
     val yumaColors = remember(darkScheme) { darkYumaColorScheme(darkScheme) }
     val queueScrollCurveViewport = rememberScrollCurveViewport()
@@ -235,9 +238,6 @@ fun QueueScreen(
             LocalYumaColors provides yumaColors,
             LocalScrollCurveViewport provides queueScrollCurveViewport,
         ) {
-            val surfaceColor = MaterialTheme.colorScheme.surface
-
-
             Box(modifier = modifier.fillMaxSize().scrollCurveViewport(queueScrollCurveViewport)) {
                 LazyColumn(
                     state = lazyListState,
@@ -257,11 +257,7 @@ fun QueueScreen(
             ) { isDragging ->
                 val scale by animateFloatAsState(
                     targetValue = if (isDragging) 1.02f else 1f,
-                    animationSpec =
-                        spring(
-                            dampingRatio = Spring.DampingRatioNoBouncy,
-                            stiffness = Spring.StiffnessMediumLow,
-                        ),
+                    animationSpec = QueueItemScaleAnimationSpec,
                     label = "queueItemScale",
                 )
 
