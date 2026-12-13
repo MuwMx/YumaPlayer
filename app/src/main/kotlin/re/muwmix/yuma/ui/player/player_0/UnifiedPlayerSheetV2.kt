@@ -192,14 +192,20 @@ fun UnifiedPlayerSheetV2(
         }
         val canPlaySharedCanvas by remember(
             state.isPlaying,
+            state.isBlurBackgroundEnabled,
+            state.isLiveBackgroundEnabled,
             canvasState.isCanvasEnabled,
             canvasState.artwork,
         ) {
             derivedStateOf {
+                val hasBackdropEffect = state.isBlurBackgroundEnabled || state.isLiveBackgroundEnabled
                 state.isPlaying &&
-                    canvasState.isCanvasEnabled &&
-                    canvasState.artwork != null &&
-                    motionScope.expansionFraction.value > 0.05f
+                        canvasState.isCanvasEnabled &&
+                        canvasState.artwork != null &&
+                        motionScope.expansionFraction.value > 0.05f &&
+                        (hasBackdropEffect ||
+                                (motionScope.lyricsFractionProvider() < 0.05f &&
+                                        motionScope.queueFractionProvider() <= 0.80f))
             }
         }
         val sharedCanvasController = if (isCanvasHostActive) {

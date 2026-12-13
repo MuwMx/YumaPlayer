@@ -38,6 +38,7 @@ import kotlinx.coroutines.withContext
 import re.muwmix.yuma.ui.player.ambient.extractAmbientTones
 import re.muwmix.yuma.ui.player.canvas.playback.CanvasPlaybackController
 import re.muwmix.yuma.ui.player.canvas.playback.rememberCanvasPlaybackController
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val SampleSize = 32
 private const val SampleIntervalMs = 1_500L
@@ -89,11 +90,15 @@ internal fun CanvasArtworkPlayer(
             }
         }
         layout?.let { applyVideoSize(it, player.videoSize) }
-        activeSurface?.takeIf { it.isValid }?.let { player.setVideoSurface(it) }
+        activeSurface?.takeIf { it.isValid }?.let {
+            player.setVideoSurface(it)
+            controller.onSurfaceAttached()
+        }
         player.addListener(listener)
         onDispose {
             player.removeListener(listener)
             activeSurface?.let { player.clearVideoSurface(it) }
+            controller.onSurfaceDetached()
         }
     }
 
@@ -111,8 +116,8 @@ internal fun CanvasArtworkPlayer(
                     currentOnFrameColors?.invoke(tones)
                 }
                 if (!isPlaying) break
-                delay(SampleIntervalMs)
-            } while (isPlaying && isActive)
+                delay(SampleIntervalMs.milliseconds)
+            } while (isActive)
         } finally {
             sampler.recycle()
         }
@@ -148,6 +153,7 @@ internal fun CanvasArtworkPlayer(
                         val surface = Surface(surfaceTexture)
                         activeSurface = surface
                         currentPlayer.setVideoSurface(surface)
+                        controller.onSurfaceAttached()
                     }
 
                     override fun onSurfaceTextureSizeChanged(
@@ -162,6 +168,7 @@ internal fun CanvasArtworkPlayer(
                         if (surface != null) {
                             currentPlayer.clearVideoSurface(surface)
                             surface.release()
+                            controller.onSurfaceDetached()
                         }
                         return true
                     }

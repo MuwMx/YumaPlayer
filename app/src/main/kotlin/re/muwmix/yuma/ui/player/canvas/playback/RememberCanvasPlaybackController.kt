@@ -137,12 +137,13 @@ internal fun rememberCanvasPlaybackController(
         )
     }
 
+    val currentIsPlaying by rememberUpdatedState(isPlaying)
     DisposableEffect(controller, primary, fallback) {
         val detach =
             controller.attachListener(
                 primary = primary,
                 fallback = fallback,
-                isPlayingProvider = { isPlaying },
+                isPlayingProvider = { currentIsPlaying },
                 isStartedProvider = { lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) },
             )
         onDispose {

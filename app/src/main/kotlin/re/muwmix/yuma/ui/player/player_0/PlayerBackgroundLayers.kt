@@ -78,8 +78,9 @@ fun PlayerBackgroundLayers(
                 currentExpansionProvider() > 0.05f
         }
     }
+    val hasAnyBackdropEffect = state.isBlurBackgroundEnabled || state.isLiveBackgroundEnabled
     val isCanvasVideoReady = sharedCanvasController?.isVideoReady == true
-    val isLiveCanvasReady = isCanvasActive && isCanvasVideoReady
+    val isLiveCanvasReady = hasAnyBackdropEffect && isCanvasActive && isCanvasVideoReady
     val effectiveLiveBackground = state.isLiveBackgroundEnabled || isLiveCanvasReady
     val currentEffectiveLiveBackground by rememberUpdatedState(effectiveLiveBackground)
 
@@ -161,13 +162,14 @@ fun PlayerBackgroundLayers(
 
     val canvasGlassState = LocalCanvasGlassState.current
     val glassConfig = LocalGlassConfig.current
-    val isCanvasBlurMode = (state.isBlurBackgroundEnabled || effectiveLiveBackground) &&
-        !glassConfig.disableBlur &&
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-        canvasGlassState != null
+    val isFullScreenCanvasBackdrop = state.isImmersiveEnabled || coverMorphState != null
+    val isCanvasBlurMode = hasAnyBackdropEffect &&
+            !glassConfig.disableBlur &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            canvasGlassState != null
 
     val canvasMirrorVideoAlpha by animateFloatAsState(
-        targetValue = if (isCanvasBlurMode && isCanvasActive && isCanvasVideoReady) 1f else 0f,
+        targetValue = if (isCanvasBlurMode && isCanvasActive && isCanvasVideoReady && isFullScreenCanvasBackdrop) 1f else 0f,
         animationSpec = tween(durationMillis = 650),
         label = "CanvasLiveBlurAlpha",
     )
@@ -265,7 +267,7 @@ fun PlayerBackgroundLayers(
         if (isCanvasBlurMode) {
             CanvasLiveBlurLayer(
                 canvasGlassState = canvasGlassState,
-                wanted = isCanvasActive,
+                wanted = isCanvasActive && isFullScreenCanvasBackdrop,
                 isVideoReady = isCanvasVideoReady,
                 expansionFractionProvider = expansionFractionProvider,
                 overlayFractionProvider = { maxOf(currentLyricsProvider(), currentQueueProvider()) },
@@ -346,7 +348,7 @@ fun PlayerBackgroundLayers(
             }
         }
 
-        if (state.isImmersiveEnabled && shouldRenderHeavyBackground) {
+        if (state.isImmersiveEnabled) {
             Spacer(
                 modifier = Modifier
                     .fillMaxSize()

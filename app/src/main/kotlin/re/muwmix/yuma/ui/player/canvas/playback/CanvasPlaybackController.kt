@@ -54,6 +54,20 @@ internal class CanvasPlaybackController(
         }
     }
 
+    fun onSurfaceDetached() {
+        if (isVideoReady) {
+            isVideoReady = false
+            onReadyChange(false)
+        }
+    }
+
+    fun onSurfaceAttached() {
+        val activePlayer = player ?: return
+        if (currentUrl != null && !isVideoReady) {
+            activePlayer.prepare()
+        }
+    }
+
     fun syncPlayback(
         isPlaying: Boolean,
         isStarted: Boolean,
