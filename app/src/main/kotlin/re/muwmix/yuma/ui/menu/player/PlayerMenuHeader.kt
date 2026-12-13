@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -35,6 +34,7 @@ import coil3.compose.AsyncImage
 import re.muwmix.yuma.R
 import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 @Composable
 internal fun PlayerMenuHeader(
@@ -42,10 +42,10 @@ internal fun PlayerMenuHeader(
     nowPlayingTitle: String,
     nowPlayingSubtitle: String,
 ) {
-    Surface(
-        shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth(),
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .yumaGlassCard(shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius)),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

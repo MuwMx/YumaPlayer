@@ -137,11 +137,6 @@ fun Modifier.pseudoGlass(
 ): Modifier = this
     .clip(shape)
     .background(pseudoBlur.backgroundColor, shape)
-    .border(
-        width = pseudoBlur.strokeWidth,
-        color = pseudoBlur.borderColor,
-        shape = shape
-    )
 
 @Composable
 fun Modifier.pseudoGlass(

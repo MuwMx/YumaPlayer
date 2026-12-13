@@ -33,7 +33,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -53,7 +52,6 @@ import re.muwmix.yuma.ui.component.YumaPopupSheet
 @Composable
 internal fun RecognitionHistoryBottomSheet(
     state: RecognitionHistorySheetUiState,
-    @Suppress("UNUSED_PARAMETER") sheetState: SheetState,
     onDismiss: () -> Unit,
     onQueryChange: (String) -> Unit,
     onSearch: (String) -> Unit,

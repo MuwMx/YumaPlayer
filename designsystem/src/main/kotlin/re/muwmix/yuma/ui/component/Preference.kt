@@ -8,18 +8,12 @@
 
 package re.muwmix.yuma.ui.component
 
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,7 +39,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.SegmentedButton
@@ -56,7 +49,6 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -79,7 +71,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -123,15 +114,8 @@ private val PreferenceEntryHorizontalPadding = SettingsDimensions.RowHorizontalP
 private val PreferenceEntryVerticalPadding = SettingsDimensions.RowVerticalPadding
 
 @Composable
-fun rememberPreferenceIconShape(key: Any? = LocalPreferenceItemIndex.current): Shape {
-    val seed = kotlin.math.abs(key?.hashCode() ?: 0)
-    return when (seed % 4) {
-        0 -> MaterialShapes.Ghostish.toShape()
-        1 -> MaterialShapes.Clover4Leaf.toShape()
-        2 -> MaterialShapes.Cookie9Sided.toShape()
-        else -> MaterialShapes.Pill.toShape()
-    }
-}
+fun rememberPreferenceIconShape(key: Any? = LocalPreferenceItemIndex.current): Shape =
+    remember(key) { RoundedCornerShape(SettingsDimensions.RadiusM) }
 
 private fun segmentedPreferenceItemShape(
     index: Int,
@@ -194,14 +178,6 @@ fun PreferenceEntry(
     showChevron: Boolean = false,
     shape: Shape? = null,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed && isEnabled && onClick != null) 0.96f else 1f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium),
-        label = "prefScale",
-    )
-
     val colors = LocalYumaColors.current
     val isInGroup = LocalPreferenceInGroup.current
     val groupPosition = LocalPreferenceGroupPosition.current
@@ -217,10 +193,18 @@ fun PreferenceEntry(
     val boxModifier = modifier
         .fillMaxWidth()
         .scrollCurveItem()
-        .graphicsLayer {
-            scaleX = scale
-            scaleY = scale
-        }
+        .then(
+            if (isEnabled && onClick != null) {
+                Modifier
+                    .focusable()
+                    .yumaClickable(
+                        pressedScale = 0.985f,
+                        onClick = onClick,
+                    )
+            } else {
+                Modifier
+            }
+        )
         .yumaGlassCard(
             shape = resolvedShape,
             backgroundColor = colors.glassBackground,
@@ -228,19 +212,6 @@ fun PreferenceEntry(
             position = segmentPosition,
         )
         .clip(resolvedShape)
-        .then(
-            if (isEnabled && onClick != null) {
-                Modifier
-                    .focusable()
-                    .clickable(
-                        interactionSource = interactionSource,
-                        indication = null,
-                        onClick = onClick
-                    )
-            } else {
-                Modifier
-            }
-        )
         .alpha(if (isEnabled) 1f else 0.5f)
 
     Box(modifier = boxModifier) {
@@ -580,7 +551,7 @@ fun PreferenceSelectionOption(
         modifier =
             modifier
                 .fillMaxWidth()
-                .yumaClickable(pressedScale = 0.96f, onClick = onClick)
+                .yumaClickable(pressedScale = 0.985f, onClick = onClick)
                 .yumaGlassCard(
                     shape = shape,
                     backgroundColor = backgroundColor,

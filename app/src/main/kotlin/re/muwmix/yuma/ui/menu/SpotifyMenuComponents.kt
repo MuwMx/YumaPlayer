@@ -7,6 +7,7 @@ package re.muwmix.yuma.ui.menu
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -18,7 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -33,6 +33,7 @@ import re.muwmix.yuma.spotify.SpotifyLibraryRepository
 import re.muwmix.yuma.spotify.auth.SpotifyAuthManager
 import re.muwmix.yuma.ui.component.ItemThumbnail
 import re.muwmix.yuma.ui.component.ListItem
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.utils.resize
 
 
@@ -63,10 +64,10 @@ internal fun SpotifyMenuHeader(
     isCircular: Boolean = false,
     trailingContent: @Composable () -> Unit = {},
 ) {
-    Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth(),
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .yumaGlassCard(shape = RoundedCornerShape(28.dp)),
     ) {
         ListItem(
             title = title,

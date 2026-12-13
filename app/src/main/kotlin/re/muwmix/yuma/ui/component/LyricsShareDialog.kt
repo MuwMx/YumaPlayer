@@ -50,7 +50,6 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
@@ -690,7 +689,7 @@ private fun ControlsSection(
                                 )
                             }
                             Spacer(modifier = Modifier.width(16.dp))
-                            Switch(
+                            YumaGooSwitch(
                                 checked = options.showArtwork,
                                 onCheckedChange = { onOptionsChange(options.copy(showArtwork = it)) },
                             )

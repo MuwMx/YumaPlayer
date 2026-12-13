@@ -7,7 +7,21 @@
 package re.muwmix.yuma
 
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.staticCompositionLocalOf
+
+enum class AnimationLevel {
+    FULL,
+    REDUCED,
+    OFF,
+}
+
+enum class SettingsLayout {
+    LIST,
+    BENTO,
+}
 
 val LocalAnimationsDisabled = compositionLocalOf { false }
+val LocalAnimationLevel = staticCompositionLocalOf { AnimationLevel.FULL }
+val LocalSettingsLayout = staticCompositionLocalOf { SettingsLayout.LIST }
 val LocalMarqueeEnabled = compositionLocalOf { true }
 val LocalBlurDisabled = compositionLocalOf { false }

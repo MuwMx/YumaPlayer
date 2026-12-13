@@ -6,14 +6,13 @@
 
 package re.muwmix.yuma.ui.menu.youtube.playlist
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -32,6 +31,8 @@ import re.muwmix.yuma.innertube.models.SongItem
 import re.muwmix.yuma.innertube.utils.completed
 import re.muwmix.yuma.models.toMediaMetadata
 import re.muwmix.yuma.ui.component.YouTubeListItem
+import re.muwmix.yuma.ui.component.YumaIconButton
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 @Composable
 internal fun YouTubePlaylistMenuHeader(
@@ -41,17 +42,17 @@ internal fun YouTubePlaylistMenuHeader(
     database: MusicDatabase,
     coroutineScope: CoroutineScope,
 ) {
-    Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth(),
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .yumaGlassCard(shape = RoundedCornerShape(28.dp)),
     ) {
         YouTubeListItem(
             item = playlist,
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
             trailingContent = {
                 if (playlist.id != "LM" && !playlist.isEditable) {
-                    IconButton(
+                    YumaIconButton(
                         onClick = {
                             if (dbPlaylist?.playlist == null) {
                                 coroutineScope.launch(Dispatchers.IO) {

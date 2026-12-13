@@ -5,11 +5,7 @@
 package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -36,7 +31,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import re.muwmix.yuma.R
-import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 
 import re.muwmix.yuma.ui.component.LikeBurstState
@@ -47,6 +41,7 @@ import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalArchiveTuneFontFamily
 import re.muwmix.yuma.ui.theme.SoftTextShadow
+import re.muwmix.yuma.ui.theme.yumaClickable
 
 @Composable
 fun PlayerMetadata(
@@ -62,7 +57,6 @@ fun PlayerMetadata(
     likeEnabled: Boolean = true,
     likeBurst: LikeBurstState? = null,
 ) {
-    val haptics = rememberYumaHaptics()
     val gradientEdgeColor = Color.Black
     Row(
         modifier = modifier
@@ -78,36 +72,17 @@ fun PlayerMetadata(
         ) {
             // Клик по треку -> Открыть альбом
             var lastTrackClickTime by remember { mutableLongStateOf(0L) }
-            val trackInteraction = remember { MutableInteractionSource() }
-            val isTrackPressed by trackInteraction.collectIsPressedAsState()
-            val trackScale by animateFloatAsState(
-                targetValue = if (isTrackPressed) 0.97f else 1f,
-                animationSpec = tween(120),
-                label = "TrackClickBounce"
-            )
 
             Box(
                 modifier = Modifier
-                    .graphicsLayer {
-                        scaleX = if (enabled) trackScale else 1f
-                        scaleY = if (enabled) trackScale else 1f
-                        transformOrigin = TransformOrigin(0f, 0.5f)
-                    }
-                    .clip(RoundedCornerShape(4.dp))
-                    .then(
-                        if (enabled) {
-                            Modifier.clickable(
-                                interactionSource = trackInteraction,
-                                indication = null
-                            ) {
+                    .yumaClickable(enabled = enabled, pressedScale = 0.97f) {
                         val now = System.currentTimeMillis()
                         if (now - lastTrackClickTime > 450L) {
                             lastTrackClickTime = now
                             onAction(PlayerAction.OpenAlbum)
                         }
                     }
-                } else Modifier
-            )
+                    .clip(RoundedCornerShape(4.dp))
             ) {
                 MarqueeText(
                     text = title,
@@ -126,37 +101,18 @@ fun PlayerMetadata(
 
             // Клик по артисту -> Открыть артиста
             var lastArtistClickTime by remember { mutableLongStateOf(0L) }
-            val artistInteraction = remember { MutableInteractionSource() }
-            val isArtistPressed by artistInteraction.collectIsPressedAsState()
-            val artistScale by animateFloatAsState(
-                targetValue = if (isArtistPressed) 0.97f else 1f,
-                animationSpec = tween(120),
-                label = "ArtistClickBounce"
-            )
 
             Box(
                 modifier = Modifier
                     .padding(top = 2.dp)
-                    .graphicsLayer {
-                        scaleX = if (enabled) artistScale else 1f
-                        scaleY = if (enabled) artistScale else 1f
-                        transformOrigin = TransformOrigin(0f, 0.5f)
-                    }
-                    .clip(RoundedCornerShape(4.dp))
-                    .then(
-                        if (enabled) {
-                            Modifier.clickable(
-                                interactionSource = artistInteraction,
-                                indication = null
-                            ) {
+                    .yumaClickable(enabled = enabled, pressedScale = 0.97f) {
                         val now = System.currentTimeMillis()
                         if (now - lastArtistClickTime > 450L) {
                             lastArtistClickTime = now
                             onAction(PlayerAction.OpenArtist)
                         }
                     }
-                } else Modifier
-            )
+                    .clip(RoundedCornerShape(4.dp))
             ) {
                 MarqueeText(
                     text = artist,
@@ -186,13 +142,6 @@ fun PlayerMetadata(
                 label = "MetadataHeartColor"
             )
 
-            val interactionSource = remember { MutableInteractionSource() }
-            val isPressed by interactionSource.collectIsPressedAsState()
-            val scale by animateFloatAsState(
-                targetValue = if (isPressed) 0.85f else 1f,
-                label = "LikeBounce"
-            )
-
             val resolvedLikeEnabled = enabled && likeEnabled
 
             Box(
@@ -201,20 +150,12 @@ fun PlayerMetadata(
                     .size(48.dp)
                     .likeButtonTarget(likeBurst, LikeSlot.PLAYER)
                     .graphicsLayer {
-                        scaleX = if (resolvedLikeEnabled) scale else 1f
-                        scaleY = if (resolvedLikeEnabled) scale else 1f
                         if (likeFractionProvider != null) {
                             val p = (likeFractionProvider.invoke() / 0.45f).coerceIn(0f, 1f)
                             alpha = (1f - p).coerceIn(0f, 1f)
                         }
                     }
-                    .clip(CircleShape)
-                    .then(
-                        if (resolvedLikeEnabled) {
-                            Modifier.clickable(
-                                interactionSource = interactionSource,
-                                indication = null
-                            ) {
+                    .yumaClickable(enabled = resolvedLikeEnabled, pressedScale = 0.85f) {
                         val now = System.currentTimeMillis()
                         if (now - lastLikeClickTime > 450L) {
                             lastLikeClickTime = now
@@ -227,8 +168,7 @@ fun PlayerMetadata(
                             }
                         }
                     }
-                } else Modifier
-            ),
+                    .clip(CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -241,37 +181,19 @@ fun PlayerMetadata(
 
             if (state.isImmersiveEnabled) {
                 var lastMoreClickTime by remember { mutableLongStateOf(0L) }
-                val moreInteractionSource = remember { MutableInteractionSource() }
-                val isMorePressed by moreInteractionSource.collectIsPressedAsState()
-                val moreScale by animateFloatAsState(
-                    targetValue = if (isMorePressed) 0.85f else 1f,
-                    label = "MetadataMoreBounce"
-                )
 
                 Box(
                     modifier = Modifier
                         .padding(start = 4.dp)
                         .size(48.dp)
-                        .graphicsLayer {
-                            scaleX = if (enabled) moreScale else 1f
-                            scaleY = if (enabled) moreScale else 1f
-                        }
-                        .clip(CircleShape)
-                        .then(
-                            if (enabled) {
-                                Modifier.clickable(
-                                    interactionSource = moreInteractionSource,
-                                    indication = null
-                                ) {
+                        .yumaClickable(enabled = enabled, pressedScale = 0.85f) {
                             val now = System.currentTimeMillis()
                             if (now - lastMoreClickTime > 450L) {
                                 lastMoreClickTime = now
-                                haptics.click()
                                 onMoreClick()
                             }
                         }
-                    } else Modifier
-                ),
+                        .clip(CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(

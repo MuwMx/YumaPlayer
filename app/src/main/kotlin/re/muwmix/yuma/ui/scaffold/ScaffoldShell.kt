@@ -34,10 +34,14 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.valentinilk.shimmer.LocalShimmerTheme
+import re.muwmix.yuma.AnimationLevel
+import re.muwmix.yuma.LocalAnimationLevel
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.LocalBlurDisabled
 import re.muwmix.yuma.LocalMarqueeEnabled
 import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.LocalSettingsLayout
+import re.muwmix.yuma.SettingsLayout
 import re.muwmix.yuma.constants.CropThumbnailToSquareKey
 import re.muwmix.yuma.constants.DisableBlurKey
 import re.muwmix.yuma.constants.HomeBackgroundStyle
@@ -102,6 +106,8 @@ fun ScaffoldShell(
     playerExpansionFraction: () -> Float = { 0f },
     onExpansionFraction: (() -> Float) -> Unit,
     disableAnimations: Boolean,
+    animationLevel: AnimationLevel = AnimationLevel.FULL,
+    settingsLayout: SettingsLayout = SettingsLayout.LIST,
     marqueeEnabled: Boolean = true,
     scrollCurveEnabled: Boolean = true,
     splashEnabled: Boolean,
@@ -170,6 +176,8 @@ fun ScaffoldShell(
             LocalYumaHaptics provides appState.yumaHaptics,
             LocalHapticFeedback provides appState.customHaptic,
             LocalAnimationsDisabled provides disableAnimations,
+            LocalAnimationLevel provides animationLevel,
+            LocalSettingsLayout provides settingsLayout,
             LocalPureBlack provides pureBlack,
             LocalSwipeToSong provides swipeToSongEnabled,
             LocalCropThumbnailToSquare provides cropThumbnailToSquare,

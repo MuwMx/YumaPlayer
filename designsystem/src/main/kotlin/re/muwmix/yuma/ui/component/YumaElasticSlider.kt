@@ -49,18 +49,13 @@ import kotlin.math.sign
 import kotlin.random.Random
 import kotlinx.coroutines.isActive
 import re.muwmix.yuma.ui.haptics.LocalYumaHaptics
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalDisableAnimations
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
 import re.muwmix.yuma.ui.theme.YumaMotion
 
-private val SliderHeight = 40.dp
-private val TrackHeight = 8.dp
-private val ThumbRadius = 11.dp
-private val ThumbInnerRadius = 4.dp
-private val MaxStretch = 12.dp
 private const val StardustCount = 16
-private const val DisabledAlpha = 0.38f
 
 private class StardustParticle(var normX: Float, var normY: Float, val vx: Float, val vy: Float, val radiusScale: Float, val alpha: Float)
 
@@ -135,7 +130,7 @@ fun YumaElasticSlider(
                 val raw = x / w
                 val bounded = raw.coerceIn(0f, 1f)
                 val over = if (raw < 0f) raw else if (raw > 1f) raw - 1f else 0f
-                stretchTargetPx = sign(over) * min(MaxStretch.toPx(), abs(over) * 0.45f * w)
+                stretchTargetPx = sign(over) * min(SettingsDimensions.SliderMaxStretch.toPx(), abs(over) * 0.45f * w)
                 val crossed = (prevBounded > 0f && bounded == 0f) ||
                     (prevBounded < 1f && bounded == 1f) ||
                     (prevBounded < 0.5f && bounded >= 0.5f) ||
@@ -156,7 +151,7 @@ fun YumaElasticSlider(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(SliderHeight)
+            .height(SettingsDimensions.SliderHeight)
             .onSizeChanged { widthPx = it.width }
             .semantics(mergeDescendants = true) {
                 if (!enabled) disabled()
@@ -173,17 +168,17 @@ fun YumaElasticSlider(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    val maxStretchPx = MaxStretch.toPx().coerceAtLeast(1f)
+                    val maxStretchPx = SettingsDimensions.SliderMaxStretch.toPx().coerceAtLeast(1f)
                     val stretchRatio = (abs(animatedStretchPx) / maxStretchPx).coerceIn(0f, 1f)
                     translationX = animatedStretchPx
                     scaleX = 1f + stretchRatio * 0.05f
                     transformOrigin = TransformOrigin(if (animatedStretchPx < 0f) 1f else 0f, 0.5f)
                 }
                 .drawWithCache {
-                    val trackHeightPx = TrackHeight.toPx()
+                    val trackHeightPx = SettingsDimensions.SliderTrackHeight.toPx()
                     val trackRadius = CornerRadius(trackHeightPx / 2f)
-                    val thumbRadiusPx = ThumbRadius.toPx()
-                    val thumbInnerPx = ThumbInnerRadius.toPx()
+                    val thumbRadiusPx = SettingsDimensions.SliderThumbRadius.toPx()
+                    val thumbInnerPx = SettingsDimensions.SliderThumbInnerRadius.toPx()
                     val dotBaseRadiusPx = 1.6.dp.toPx()
                     val usableWidth = (size.width - thumbRadiusPx * 2f).coerceAtLeast(1f)
                     val trackLeft = thumbRadiusPx
@@ -197,7 +192,7 @@ fun YumaElasticSlider(
                     onDrawBehind {
                         @Suppress("UNUSED_EXPRESSION")
                         particleFrame
-                        val alphaMul = if (enabled) 1f else DisabledAlpha
+                        val alphaMul = if (enabled) 1f else SettingsDimensions.SliderDisabledAlpha
                         val filledWidth = usableWidth * displayFraction.coerceIn(0f, 1f)
                         val thumbX = trackLeft + filledWidth
                         drawRoundRect(

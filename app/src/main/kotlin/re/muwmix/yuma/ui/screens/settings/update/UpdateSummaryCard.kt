@@ -29,10 +29,10 @@ import coil3.compose.AsyncImage
 import coil3.request.crossfade
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.UpdateChannel
-import re.muwmix.yuma.ui.settings.SettingsAnimations
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
-import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -125,10 +125,35 @@ internal fun UpdateSummaryCard(
                         }
                     }
                 } else {
-                    InteractiveChip(label = stringResource(R.string.download_apk), iconResId = R.drawable.download, onClick = onDownloadApk, enabled = isDownloadReady, modifier = Modifier.fillMaxWidth())
-                    InteractiveChip(label = stringResource(R.string.check_again), iconResId = R.drawable.sync, onClick = onCheckForUpdate, modifier = Modifier.fillMaxWidth())
-                    InteractiveChip(label = stringResource(R.string.view_changelog), iconResId = R.drawable.update, onClick = onOpenChangelog, modifier = Modifier.fillMaxWidth())
-                    InteractiveChip(label = stringResource(R.string.all_releases_github), iconResId = R.drawable.ic_github, onClick = onOpenAllReleases, modifier = Modifier.fillMaxWidth())
+                    UpdateActionButton(
+                        label = stringResource(R.string.download_apk),
+                        iconResId = R.drawable.download,
+                        variant = YumaButtonVariant.Primary,
+                        onClick = onDownloadApk,
+                        enabled = isDownloadReady,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    UpdateActionButton(
+                        label = stringResource(R.string.check_again),
+                        iconResId = R.drawable.sync,
+                        variant = YumaButtonVariant.Secondary,
+                        onClick = onCheckForUpdate,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    UpdateActionButton(
+                        label = stringResource(R.string.view_changelog),
+                        iconResId = R.drawable.update,
+                        variant = YumaButtonVariant.Secondary,
+                        onClick = onOpenChangelog,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    UpdateActionButton(
+                        label = stringResource(R.string.all_releases_github),
+                        iconResId = R.drawable.ic_github,
+                        variant = YumaButtonVariant.Secondary,
+                        onClick = onOpenAllReleases,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
         }
@@ -155,35 +180,30 @@ internal fun StatusBadgeChip(
 }
 
 @Composable
-internal fun InteractiveChip(
+private fun UpdateActionButton(
     label: String,
-    iconResId: Int,
+    @DrawableRes iconResId: Int,
+    variant: YumaButtonVariant,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val colors = LocalYumaColors.current
-    val shape = RoundedCornerShape(16.dp)
-    val contentAlpha = if (enabled) 1f else 0.38f
-
-    Box(
-        modifier = modifier
-            .yumaClickable(enabled = enabled, pressedScale = SettingsAnimations.PressScale, onClick = onClick)
-            .yumaGlassCard(
-                shape = shape,
-                backgroundColor = if (enabled) colors.glassBackground else colors.glassBackground.copy(alpha = colors.glassBackground.alpha * 0.4f),
-                borderColor = if (enabled) colors.glassBorder else colors.glassBorder.copy(alpha = colors.glassBorder.alpha * 0.4f),
-                strokeWidth = SettingsDimensions.GlassBorderThickness,
-            ),
+    YumaButton(
+        onClick = onClick,
+        modifier = modifier,
+        variant = variant,
+        enabled = enabled,
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            Icon(painter = painterResource(iconResId), contentDescription = null, tint = MaterialTheme.colorScheme.primary.copy(alpha = contentAlpha), modifier = Modifier.size(18.dp))
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(text = label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
+        Icon(
+            painter = painterResource(iconResId),
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+        )
+        Text(
+            text = label,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

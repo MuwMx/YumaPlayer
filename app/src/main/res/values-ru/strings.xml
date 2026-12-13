@@ -724,6 +724,10 @@
     <string name="no_matching_playlists">Нет подходящих плейлистов</string>
     <string name="disable_animations">Отключить анимации</string>
     <string name="disable_animations_desc">Отключить большинство анимаций в приложении. Рекомендовано для слабых устройств</string>
+    <string name="animation_level">Уровень анимаций</string>
+    <string name="animation_level_full">Полный</string>
+    <string name="animation_level_reduced">Уменьшенный</string>
+    <string name="animation_level_off">Выключены</string>
     <string name="splash_overlay_enabled">Анимация заставки</string>
     <string name="splash_overlay_enabled_desc">Показывать анимированный сплэш при запуске приложения</string>
     <string name="splash_shape_preference">Форма созвездия</string>

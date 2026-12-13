@@ -29,8 +29,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
-import re.muwmix.yuma.ui.utils.bounceClick
 import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.yumaClickable
 
 // ─── Design tokens (tweak everything from here) ──────────────────────────────
 private val SideBoxNormal   = 36.dp
@@ -75,12 +75,12 @@ fun MiniPlayerButtons(
         Box(
             modifier = Modifier
                 .size(sideBoxSize)
-                .background(Color.White.copy(alpha = SideBgAlpha), CircleShape)
-                .border(1.dp, Color.White.copy(alpha = SideBorderAlpha), CircleShape)
-                .clip(CircleShape)
-                .bounceClick(pressedScale = PressedScale) {
+                .yumaClickable(pressedScale = PressedScale) {
                     onAction(PlayerAction.Previous())
-                },
+                }
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = SideBgAlpha), CircleShape)
+                .border(1.dp, Color.White.copy(alpha = SideBorderAlpha), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Image(
@@ -96,12 +96,12 @@ fun MiniPlayerButtons(
         Box(
             modifier = Modifier
                 .size(centerBoxSize)
-                .background(Color.White.copy(alpha = CenterBgAlpha), CircleShape)
-                .border(1.dp, Color.White.copy(alpha = CenterBorderAlpha), CircleShape)
-                .clip(CircleShape)
-                .bounceClick(pressedScale = PressedScale) {
+                .yumaClickable(pressedScale = PressedScale) {
                     onAction(PlayerAction.PlayPause)
-                },
+                }
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = CenterBgAlpha), CircleShape)
+                .border(1.dp, Color.White.copy(alpha = CenterBorderAlpha), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Image(
@@ -118,12 +118,12 @@ fun MiniPlayerButtons(
         Box(
             modifier = Modifier
                 .size(sideBoxSize)
-                .background(Color.White.copy(alpha = SideBgAlpha), CircleShape)
-                .border(1.dp, Color.White.copy(alpha = SideBorderAlpha), CircleShape)
-                .clip(CircleShape)
-                .bounceClick(pressedScale = PressedScale) {
+                .yumaClickable(pressedScale = PressedScale) {
                     onAction(PlayerAction.Next)
-                },
+                }
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = SideBgAlpha), CircleShape)
+                .border(1.dp, Color.White.copy(alpha = SideBorderAlpha), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Image(

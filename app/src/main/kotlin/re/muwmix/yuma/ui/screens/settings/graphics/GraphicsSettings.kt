@@ -44,7 +44,9 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import java.util.Locale
 import kotlin.math.roundToInt
+import re.muwmix.yuma.AnimationLevel
 import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AnimationLevelKey
 import re.muwmix.yuma.constants.BlurNavBarKey
 import re.muwmix.yuma.constants.BlurRadiusKey
 import re.muwmix.yuma.constants.DisableAnimationsKey
@@ -56,6 +58,7 @@ import re.muwmix.yuma.constants.HomeBackgroundParallaxStrengthKey
 import re.muwmix.yuma.constants.HomeBackgroundStyle
 import re.muwmix.yuma.constants.HomeBackgroundStyleKey
 import re.muwmix.yuma.constants.RandomHomeBackgroundOnStartupKey
+import re.muwmix.yuma.ui.component.EnumListPreference
 import re.muwmix.yuma.ui.component.PreferenceGroup
 import re.muwmix.yuma.ui.component.SwitchPreference
 import re.muwmix.yuma.ui.screens.settings.ApplyRefreshRate
@@ -90,6 +93,14 @@ fun GraphicsSettings(navController: NavController) {
     val (forceHighRefreshRate, onForceHighRefreshRateChange) = rememberPreference(ForceHighRefreshRateKey, defaultValue = false)
     val (disablePlayerCoverAnimations, onDisablePlayerCoverAnimationsChange) = rememberPreference(DisablePlayerCoverAnimationsKey, defaultValue = false)
     val (disableAnimations, onDisableAnimationsChange) = rememberPreference(DisableAnimationsKey, defaultValue = defaultDisableAnimations)
+    val defaultAnimationLevel = if (disableAnimations) AnimationLevel.OFF else AnimationLevel.FULL
+    val (animationLevel, onAnimationLevelPrefChange) = rememberEnumPreference(AnimationLevelKey, defaultValue = defaultAnimationLevel)
+    val onAnimationLevelChange: (AnimationLevel) -> Unit = remember(onAnimationLevelPrefChange, onDisableAnimationsChange) {
+        { level ->
+            onAnimationLevelPrefChange(level)
+            onDisableAnimationsChange(level == AnimationLevel.OFF)
+        }
+    }
 
     val supportedHighestFps = rememberSupportedHighestFps()
     val isHighRefreshRateSupported = supportedHighestFps > GraphicsContract.HIGH_REFRESH_RATE_THRESHOLD_FPS
@@ -107,10 +118,10 @@ fun GraphicsSettings(navController: NavController) {
         isHighRefreshRateSupported = isHighRefreshRateSupported,
         supportedHighestFps = supportedHighestFps,
         disablePlayerCoverAnimations = disablePlayerCoverAnimations,
-        disableAnimations = disableAnimations,
+        animationLevel = animationLevel,
     )
 
-    val actions = remember(navController) {
+    val actions = remember(navController, onAnimationLevelChange) {
         GraphicsSettingsUiActions(
             onNavigateUp = navController::navigateUp,
             onNavigateHome = navController::backToMain,
@@ -123,7 +134,7 @@ fun GraphicsSettings(navController: NavController) {
             onHomeBackgroundBrightnessChange = onHomeBackgroundBrightnessChange,
             onForceHighRefreshRateChange = onForceHighRefreshRateChange,
             onDisablePlayerCoverAnimationsChange = onDisablePlayerCoverAnimationsChange,
-            onDisableAnimationsChange = onDisableAnimationsChange,
+            onAnimationLevelChange = onAnimationLevelChange,
         )
     }
 
@@ -142,7 +153,7 @@ internal fun GraphicsSettingsScreen(
         state.homeBackgroundStyle,
         state.homeBackgroundParallaxEnabled,
         state.forceHighRefreshRate,
-        state.disableAnimations,
+        state.animationLevel,
     ) {
         calculateGpuLoad(state)
     }
@@ -242,12 +253,18 @@ internal fun GraphicsSettingsScreen(
                     )
                 }
                 item {
-                    SwitchPreference(
-                        title = { Text(stringResource(R.string.disable_animations)) },
-                        description = stringResource(R.string.disable_animations_desc),
+                    EnumListPreference(
+                        title = { Text(stringResource(R.string.animation_level)) },
                         icon = { Icon(painterResource(R.drawable.animation), null, modifier = Modifier.size(24.dp)) },
-                        checked = state.disableAnimations,
-                        onCheckedChange = actions.onDisableAnimationsChange,
+                        selectedValue = state.animationLevel,
+                        onValueSelected = actions.onAnimationLevelChange,
+                        valueText = { level ->
+                            when (level) {
+                                AnimationLevel.FULL -> stringResource(R.string.animation_level_full)
+                                AnimationLevel.REDUCED -> stringResource(R.string.animation_level_reduced)
+                                AnimationLevel.OFF -> stringResource(R.string.animation_level_off)
+                            }
+                        },
                     )
                 }
                 item {
@@ -288,8 +305,14 @@ internal fun calculateGpuLoad(state: GraphicsSettingsUiState): Float {
         score += GraphicsContract.HIGH_REFRESH_RATE_SCORE
     }
 
-    if (state.disableAnimations) {
-        score = (score - GraphicsContract.DISABLE_ANIMATIONS_SCORE_REDUCTION).coerceAtLeast(0f)
+    when (state.animationLevel) {
+        AnimationLevel.OFF -> {
+            score = (score - GraphicsContract.DISABLE_ANIMATIONS_SCORE_REDUCTION).coerceAtLeast(0f)
+        }
+        AnimationLevel.REDUCED -> {
+            score = (score - GraphicsContract.DISABLE_ANIMATIONS_SCORE_REDUCTION / 2f).coerceAtLeast(0f)
+        }
+        AnimationLevel.FULL -> Unit
     }
 
     return (score / GraphicsContract.MAX_GPU_SCORE).coerceIn(0f, 1f)

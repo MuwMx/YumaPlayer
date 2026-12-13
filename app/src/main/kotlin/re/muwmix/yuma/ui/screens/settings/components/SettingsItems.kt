@@ -6,12 +6,8 @@
 
 package re.muwmix.yuma.ui.screens.settings.components
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,13 +29,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -48,10 +42,10 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.MarqueeText
 import re.muwmix.yuma.ui.component.rememberPreferenceIconShape
 import re.muwmix.yuma.ui.screens.settings.SettingsItem
-import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.scrollCurveItem
+import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
@@ -62,21 +56,13 @@ fun SettingsRow(
     modifier: Modifier = Modifier,
 ) {
     val effectiveAccent = if (item.accentColor.isSpecified) item.accentColor else MaterialTheme.colorScheme.primary
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) SettingsAnimations.PressScale else 1f,
-        animationSpec = SettingsAnimations.pressSpring(),
-        label = "rowScale",
-    )
 
     Column(modifier = modifier) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .graphicsLayer { scaleX = scale; scaleY = scale }
                 .focusable()
-                .clickable(interactionSource = interactionSource, indication = null, onClick = item.onClick)
+                .yumaClickable(pressedScale = 0.985f, onClick = item.onClick)
                 .padding(horizontal = SettingsDimensions.RowHorizontalPadding, vertical = SettingsDimensions.RowVerticalPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -186,24 +172,16 @@ fun SettingsSegmentedItem(
     val iconContentColor = if (iconContentCandidate.isSpecified) iconContentCandidate else MaterialTheme.colorScheme.surface
     val shape = remember(index, count) { segmentedSettingsItemShape(index, count) }
     val position = remember(index, count) { yumaSegmentPosition(index, count) }
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) SettingsAnimations.PressScale else 1f,
-        animationSpec = SettingsAnimations.pressSpring(),
-        label = "settingsSegmentScale",
-    )
 
     val colors = LocalYumaColors.current
     Box(
         modifier = modifier
             .fillMaxWidth()
             .scrollCurveItem()
-            .graphicsLayer { scaleX = scale; scaleY = scale }
-            .yumaGlassCard(shape = shape, backgroundColor = colors.glassBackground, borderColor = colors.glassBorder, position = position)
-            .clip(shape)
             .focusable()
-            .clickable(interactionSource = interactionSource, indication = null, onClick = item.onClick),
+            .yumaClickable(pressedScale = 0.985f, onClick = item.onClick)
+            .yumaGlassCard(shape = shape, backgroundColor = colors.glassBackground, borderColor = colors.glassBorder, position = position)
+            .clip(shape),
     ) {
         Row(
             modifier = Modifier

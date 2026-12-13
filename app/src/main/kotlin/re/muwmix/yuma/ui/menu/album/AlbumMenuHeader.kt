@@ -8,9 +8,11 @@ package re.muwmix.yuma.ui.menu.album
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -28,26 +30,34 @@ import re.muwmix.yuma.ui.component.AlbumListItem
 import re.muwmix.yuma.ui.component.MenuSurfaceSection
 import re.muwmix.yuma.ui.component.NewAction
 import re.muwmix.yuma.ui.component.NewActionGrid
+import re.muwmix.yuma.ui.component.YumaIconButton
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 @Composable
 internal fun AlbumMenuHeader(
     album: Album,
     onToggleBookmark: () -> Unit,
 ) {
-    AlbumListItem(
-        album = album,
-        showLikedIcon = false,
-        badges = {},
-        trailingContent = {
-            IconButton(onClick = onToggleBookmark) {
-                Icon(
-                    painter = painterResource(if (album.album.bookmarkedAt != null) R.drawable.favorite else R.drawable.favorite_border),
-                    tint = if (album.album.bookmarkedAt != null) MaterialTheme.colorScheme.error else LocalContentColor.current,
-                    contentDescription = null,
-                )
-            }
-        },
-    )
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .yumaGlassCard(shape = RoundedCornerShape(28.dp)),
+    ) {
+        AlbumListItem(
+            album = album,
+            showLikedIcon = false,
+            badges = {},
+            trailingContent = {
+                YumaIconButton(onClick = onToggleBookmark) {
+                    Icon(
+                        painter = painterResource(if (album.album.bookmarkedAt != null) R.drawable.favorite else R.drawable.favorite_border),
+                        tint = if (album.album.bookmarkedAt != null) MaterialTheme.colorScheme.error else LocalContentColor.current,
+                        contentDescription = null,
+                    )
+                }
+            },
+        )
+    }
 }
 
 @Composable

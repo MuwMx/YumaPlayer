@@ -247,6 +247,12 @@ object SettingsDimensions {
     val DialogContentPadding = 24.dp
     val DialogBorderWidth = 0.5.dp
     const val DialogBorderAlpha = 0.45f
+
+    // -- Button (YDS) ------------------------------------------------------
+    val ButtonHeight = 48.dp
+    val ButtonCornerRadius = 16.dp
+    val ButtonHorizontalPadding = 20.dp
+    val ButtonVerticalPadding = 12.dp
 }
 
 object SettingsAnimations {

@@ -8,15 +8,14 @@ package re.muwmix.yuma.ui.menu.playlist
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -34,6 +33,8 @@ import re.muwmix.yuma.ui.component.MenuSurfaceSection
 import re.muwmix.yuma.ui.component.NewAction
 import re.muwmix.yuma.ui.component.NewActionGrid
 import re.muwmix.yuma.ui.component.PlaylistListItem
+import re.muwmix.yuma.ui.component.YumaIconButton
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 @Composable
 internal fun PlaylistMenuHeader(
@@ -41,17 +42,17 @@ internal fun PlaylistMenuHeader(
     dbPlaylist: Playlist?,
     database: MusicDatabase,
 ) {
-    Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth(),
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .yumaGlassCard(shape = RoundedCornerShape(28.dp)),
     ) {
         PlaylistListItem(
             playlist = playlist,
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
             trailingContent = {
                 if (playlist.playlist.isEditable != true) {
-                    IconButton(
+                    YumaIconButton(
                         onClick = {
                             database.query {
                                 dbPlaylist?.playlist?.toggleLike()?.let { update(it) }

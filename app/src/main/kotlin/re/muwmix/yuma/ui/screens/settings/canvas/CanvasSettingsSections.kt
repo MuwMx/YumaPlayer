@@ -9,6 +9,7 @@ package re.muwmix.yuma.ui.screens.settings.canvas
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
@@ -27,6 +28,8 @@ import re.muwmix.yuma.ui.component.PreferenceEntry
 import re.muwmix.yuma.ui.component.PreferenceGroup
 import re.muwmix.yuma.ui.component.PreferenceGroupScope
 import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.utils.formatFileSize
 
@@ -89,20 +92,6 @@ internal fun CanvasHealthSection(
     val spotifyTitle = stringResource(R.string.canvas_spotify)
 
     PreferenceGroup(title = stringResource(R.string.canvas_provider_health)) {
-        item {
-            PreferenceEntry(
-                title = { Text(stringResource(R.string.refresh)) },
-                icon = { Icon(painterResource(R.drawable.sync), null, modifier = Modifier.size(SettingsDimensions.RowIconSize)) },
-                trailingContent = {
-                    if (health.checking) {
-                        CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                    }
-                },
-                onClick = onRefresh,
-                isEnabled = !health.checking && !isBusy,
-            )
-        }
-
         if (selectedSource.accepts(CanvasSource.SPOTIFY)) {
             canvasHealthItem(
                 title = spotifyTitle,
@@ -134,6 +123,28 @@ internal fun CanvasHealthSection(
                 iconRes = R.drawable.music_note,
             )
         }
+    }
+
+    Spacer(modifier = Modifier.height(SettingsDimensions.SpaceS))
+
+    YumaButton(
+        onClick = onRefresh,
+        variant = YumaButtonVariant.Secondary,
+        enabled = !health.checking && !isBusy,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = SettingsDimensions.SegmentedGroupHorizontalPadding),
+    ) {
+        if (health.checking) {
+            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+        } else {
+            Icon(
+                painter = painterResource(R.drawable.sync),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        Text(text = stringResource(R.string.refresh))
     }
 }
 
@@ -208,15 +219,24 @@ internal fun CanvasCacheSection(
                 },
             )
         }
+    }
 
-        item {
-            PreferenceEntry(
-                title = { Text(stringResource(R.string.clear_canvas_cache)) },
-                icon = { Icon(painterResource(R.drawable.delete), null, modifier = Modifier.size(SettingsDimensions.RowIconSize)) },
-                onClick = onClearClick,
-                isEnabled = !isBusy,
-            )
-        }
+    Spacer(modifier = Modifier.height(SettingsDimensions.SpaceS))
+
+    YumaButton(
+        onClick = onClearClick,
+        variant = YumaButtonVariant.Destructive,
+        enabled = !isBusy,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = SettingsDimensions.SegmentedGroupHorizontalPadding),
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.delete),
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+        )
+        Text(text = stringResource(R.string.clear_canvas_cache))
     }
 }
 

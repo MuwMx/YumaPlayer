@@ -10,6 +10,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import kotlin.math.roundToInt
+import re.muwmix.yuma.AnimationLevel
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.HomeBackgroundStyle
 import re.muwmix.yuma.ui.settings.SettingsDimensions
@@ -82,7 +83,7 @@ data class GraphicsSettingsUiState(
     val isHighRefreshRateSupported: Boolean = false,
     val supportedHighestFps: Float = 60f,
     val disablePlayerCoverAnimations: Boolean = false,
-    val disableAnimations: Boolean = false,
+    val animationLevel: AnimationLevel = AnimationLevel.FULL,
 )
 
 @Immutable
@@ -98,5 +99,5 @@ data class GraphicsSettingsUiActions(
     val onHomeBackgroundBrightnessChange: (Float) -> Unit = {},
     val onForceHighRefreshRateChange: (Boolean) -> Unit = {},
     val onDisablePlayerCoverAnimationsChange: (Boolean) -> Unit = {},
-    val onDisableAnimationsChange: (Boolean) -> Unit = {},
+    val onAnimationLevelChange: (AnimationLevel) -> Unit = {},
 )

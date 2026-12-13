@@ -64,7 +64,7 @@ import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.darkYumaColorScheme
 import re.muwmix.yuma.ui.theme.glassBorder
 import re.muwmix.yuma.ui.theme.transparentIconShadow
-import re.muwmix.yuma.ui.utils.bounceClick
+import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.utils.rememberPreference
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -178,7 +178,7 @@ fun LyricsContentCard(
 
                         Box(
                             modifier = Modifier
-                                .bounceClick(pressedScale = 0.90f) {
+                                .yumaClickable(pressedScale = 0.90f) {
                                     onAction(PlayerAction.Previous())
                                 }
                                 .size(48.dp)
@@ -196,7 +196,7 @@ fun LyricsContentCard(
 
                         Box(
                             modifier = Modifier
-                                .bounceClick(pressedScale = 0.92f) {
+                                .yumaClickable(pressedScale = 0.92f) {
                                     if (!state.isLoading) onAction(PlayerAction.PlayPause)
                                 }
                                 .size(68.dp)
@@ -224,7 +224,7 @@ fun LyricsContentCard(
 
                         Box(
                             modifier = Modifier
-                                .bounceClick(pressedScale = 0.90f) {
+                                .yumaClickable(pressedScale = 0.90f) {
                                     onAction(PlayerAction.Next)
                                 }
                                 .size(48.dp)

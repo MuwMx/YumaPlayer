@@ -43,10 +43,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
-import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.state.PlayerUiState
-import re.muwmix.yuma.ui.utils.bounceClick
+import re.muwmix.yuma.ui.theme.yumaClickable
 
 private val ContainerHorizontalPad = 0.dp
 
@@ -76,8 +75,6 @@ fun PlayerTransportControls(
     isLarge: Boolean = true,
     enabled: Boolean = true,
 ) {
-    val haptics = rememberYumaHaptics()
-
     val animatedAccentColor by animateColorAsState(
         targetValue = vibrantColor,
         animationSpec = tween(500),
@@ -122,8 +119,7 @@ fun PlayerTransportControls(
             // Shuffle
             Box(
                 modifier = Modifier
-                    .bounceClick(pressedScale = 0.90f, enabled = enabled) {
-                        haptics.click()
+                    .yumaClickable(enabled = enabled, pressedScale = 0.90f) {
                         onAction(PlayerAction.Shuffle)
                     }
                     .size(OuterButtonSize)
@@ -165,8 +161,7 @@ fun PlayerTransportControls(
                 // Previous
                 Box(
                     modifier = Modifier
-                        .bounceClick(pressedScale = 0.90f, enabled = enabled) {
-                            haptics.click()
+                        .yumaClickable(enabled = enabled, pressedScale = 0.90f) {
                             onAction(PlayerAction.Previous())
                         }
                         .size(SkipButtonSize)
@@ -184,9 +179,8 @@ fun PlayerTransportControls(
                 // Play / Pause
                 Box(
                     modifier = Modifier
-                        .bounceClick(pressedScale = 0.92f, enabled = enabled) {
+                        .yumaClickable(enabled = enabled, pressedScale = 0.92f) {
                             if (!state.isLoading) {
-                                haptics.click()
                                 onAction(PlayerAction.PlayPause)
                             }
                         }
@@ -215,8 +209,7 @@ fun PlayerTransportControls(
                 // Next
                 Box(
                     modifier = Modifier
-                        .bounceClick(pressedScale = 0.90f, enabled = enabled) {
-                            haptics.click()
+                        .yumaClickable(enabled = enabled, pressedScale = 0.90f) {
                             onAction(PlayerAction.Next)
                         }
                         .size(SkipButtonSize)
@@ -237,8 +230,7 @@ fun PlayerTransportControls(
             // Repeat
             Box(
                 modifier = Modifier
-                    .bounceClick(pressedScale = 0.90f, enabled = enabled) {
-                        haptics.click()
+                    .yumaClickable(enabled = enabled, pressedScale = 0.90f) {
                         onAction(PlayerAction.Repeat)
                     }
                     .size(OuterButtonSize)

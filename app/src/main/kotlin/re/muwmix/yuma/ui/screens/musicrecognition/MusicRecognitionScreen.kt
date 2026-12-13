@@ -17,8 +17,6 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,7 +31,6 @@ import re.muwmix.yuma.ui.screens.search.onlineSearchResultRoute
 import re.muwmix.yuma.musicrecognition.MusicRecognitionEvent
 import re.muwmix.yuma.musicrecognition.MusicRecognitionViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MusicRecognitionScreen(
     navController: NavHostController,
@@ -43,7 +40,6 @@ fun MusicRecognitionScreen(
     val haptics = rememberYumaHaptics()
     val screenState by viewModel.screenState.collectAsStateWithLifecycle()
     val historySheetState by viewModel.historySheetState.collectAsStateWithLifecycle()
-    val modalSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val onNavigateBack =
         remember(navController) {
             {
@@ -113,7 +109,6 @@ fun MusicRecognitionScreen(
     if (historySheetState.visible) {
         RecognitionHistoryBottomSheet(
             state = historySheetState,
-            sheetState = modalSheetState,
             onDismiss = onHistoryDismiss,
             onQueryChange = onHistoryQueryChange,
             onSearch = onSearch,

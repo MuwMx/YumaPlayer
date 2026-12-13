@@ -9,7 +9,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
@@ -32,11 +32,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,9 +48,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -59,9 +64,12 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import re.muwmix.yuma.AnimationLevel
+import re.muwmix.yuma.LocalAnimationLevel
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalDisableAnimations
 import re.muwmix.yuma.ui.theme.LocalScrollCurveSpec
+import re.muwmix.yuma.ui.theme.LocalYumaColors
 
 object YumaSheetTokens {
     const val MaxHeightFraction = 0.86f
@@ -72,7 +80,9 @@ object YumaSheetTokens {
     val ContentBottomPadding = 20.dp
     val HandleWidth = 40.dp
     val HandleHeight = 4.dp
-    val HandleBottomPadding = 12.dp
+    val HandleCanvasHeight = 10.dp
+    val HandleMaxBend = 3.5.dp
+    val HandleBottomPadding = 10.dp
     val DismissExtraClearance = 24.dp
     const val ScrimMaxAlpha = 0.55f
     const val DismissDragFraction = 0.35f
@@ -86,8 +96,8 @@ fun YumaPopupSheet(
     visible: Boolean,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
-    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    containerColor: Color = Color.Unspecified,
+    contentColor: Color = Color.Unspecified,
     showDragHandle: Boolean = true,
     onProgressProviderChanged: (((() -> Float)) -> Unit)? = null,
     onDismissFinished: (() -> Unit)? = null,
@@ -110,6 +120,7 @@ fun YumaPopupSheet(
 
     var sheetHeightPx by remember { mutableFloatStateOf(0f) }
     var hasInitializedEnter by remember { mutableStateOf(false) }
+    var isUserDragging by remember { mutableStateOf(false) }
     val offsetY = remember { Animatable(0f) }
 
     val progressProvider: () -> Float = remember {
@@ -143,6 +154,7 @@ fun YumaPopupSheet(
             }
             offsetY.animateTo(0f, animSpec)
         } else {
+            isUserDragging = false
             if (sheetHeightPx > 0f && hasInitializedEnter) {
                 offsetY.animateTo(offscreenY, animSpec)
             }
@@ -184,6 +196,7 @@ fun YumaPopupSheet(
                 }
                 val newOffset = (offsetY.value + available.y).coerceAtLeast(0f)
                 val consumedY = newOffset - offsetY.value
+                isUserDragging = newOffset > 0f
                 scope.launch { offsetY.snapTo(newOffset) }
                 return Offset(0f, consumedY)
             }
@@ -198,17 +211,20 @@ fun YumaPopupSheet(
                 }
                 val newOffset = (offsetY.value + available.y).coerceAtLeast(0f)
                 val consumedY = newOffset - offsetY.value
+                isUserDragging = true
                 scope.launch { offsetY.snapTo(newOffset) }
                 return Offset(0f, consumedY)
             }
 
             override suspend fun onPreFling(available: Velocity): Velocity {
+                isUserDragging = false
                 if (!visible || offsetY.value <= 0f) return Velocity.Zero
                 settleOrDismiss(available.y)
                 return Velocity(0f, available.y)
             }
 
             override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                isUserDragging = false
                 if (!visible || offsetY.value <= 0f) return Velocity.Zero
                 settleOrDismiss(available.y)
                 return Velocity(0f, available.y)
@@ -242,8 +258,26 @@ fun YumaPopupSheet(
                 maxHeight * YumaSheetTokens.MaxHeightFraction,
                 (maxHeight - statusBarTop - YumaSheetTokens.TopClearance).coerceAtLeast(120.dp),
             )
+            val baseYumaColors = LocalYumaColors.current
+            val resolvedContainerColor = if (containerColor.isSpecified) {
+                containerColor
+            } else {
+                baseYumaColors.sheetBackground
+            }
+            val resolvedContentColor = if (contentColor.isSpecified) {
+                contentColor
+            } else {
+                baseYumaColors.textPrimary
+            }
+            val sheetYumaColors = remember(baseYumaColors) {
+                baseYumaColors.copy(
+                    glassBackground = baseYumaColors.sheetSurfaceElevated,
+                    cardBackgroundOpaque = baseYumaColors.sheetSurfaceElevated,
+                )
+            }
+            val sheetShape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius)
 
-            Surface(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .imePadding()
@@ -273,7 +307,13 @@ fun YumaPopupSheet(
                                 offsetY.snapTo((offsetY.value + delta).coerceAtLeast(0f))
                             }
                         },
+                        onDragStarted = {
+                            if (visible && sheetHeightPx > 0f) {
+                                isUserDragging = true
+                            }
+                        },
                         onDragStopped = { velocity ->
+                            isUserDragging = false
                             settleOrDismiss(velocity)
                         },
                     )
@@ -281,16 +321,10 @@ fun YumaPopupSheet(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
                         onClick = {},
-                    ),
-                shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius),
-                color = containerColor,
-                contentColor = contentColor,
-                border = BorderStroke(
-                    width = SettingsDimensions.GlassBorderThickness,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-                ),
-                tonalElevation = 6.dp,
-                shadowElevation = 10.dp,
+                    )
+                    .shadow(elevation = 10.dp, shape = sheetShape, clip = false)
+                    .clip(sheetShape)
+                    .background(resolvedContainerColor, sheetShape),
             ) {
                 Column(
                     modifier = Modifier
@@ -303,24 +337,58 @@ fun YumaPopupSheet(
                         ),
                 ) {
                     if (showDragHandle) {
-                        Box(
+                        val handleColor = baseYumaColors.textSecondary.copy(alpha = 0.55f)
+                        val animationLevel = LocalAnimationLevel.current
+                        val handlePath = remember { Path() }
+                        Canvas(
                             modifier = Modifier
                                 .align(Alignment.CenterHorizontally)
                                 .padding(bottom = YumaSheetTokens.HandleBottomPadding)
                                 .size(
                                     width = YumaSheetTokens.HandleWidth,
-                                    height = YumaSheetTokens.HandleHeight,
-                                )
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)),
+                                    height = YumaSheetTokens.HandleCanvasHeight,
+                                ),
+                        ) {
+                            val strokeWidthPx = YumaSheetTokens.HandleHeight.toPx()
+                            val halfStroke = strokeWidthPx / 2f
+                            val dragDown = if (animationLevel == AnimationLevel.OFF || !isUserDragging || sheetHeightPx <= 0f) {
+                                0f
+                            } else {
+                                (offsetY.value / (sheetHeightPx * YumaSheetTokens.DismissDragFraction)).coerceIn(0f, 1f)
+                            }
+                            val maxBendPx = YumaSheetTokens.HandleMaxBend.toPx()
+                                .coerceAtMost((size.height - strokeWidthPx).coerceAtLeast(0f))
+                            val bendPx = maxBendPx * dragDown
+                            val centerY = size.height / 2f
+                            val edgeY = centerY - bendPx * 0.4f
+                            val midY = centerY + bendPx * 0.6f
+
+                            handlePath.reset()
+                            handlePath.moveTo(halfStroke, edgeY)
+                            handlePath.lineTo(size.width / 2f, midY)
+                            handlePath.lineTo(size.width - halfStroke, edgeY)
+                            drawPath(
+                                path = handlePath,
+                                color = handleColor,
+                                style = Stroke(
+                                    width = strokeWidthPx,
+                                    cap = StrokeCap.Round,
+                                    join = StrokeJoin.Round,
+                                ),
+                            )
+                        }
+                    }
+                    CompositionLocalProvider(
+                        LocalYumaColors provides sheetYumaColors,
+                        LocalContentColor provides resolvedContentColor,
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f, fill = false),
+                            content = content,
                         )
                     }
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f, fill = false),
-                        content = content,
-                    )
                 }
             }
         }

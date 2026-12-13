@@ -13,12 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -40,6 +38,8 @@ import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.db.entities.SongEntity
 import re.muwmix.yuma.innertube.models.SongItem
 import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.ui.component.YumaIconButton
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.utils.SyncUtils
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.makeTimeString
@@ -52,10 +52,10 @@ internal fun YouTubeSongMenuHeader(
     syncUtils: SyncUtils,
 ) {
     val context = LocalContext.current
-    Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth(),
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .yumaGlassCard(shape = RoundedCornerShape(28.dp)),
     ) {
         ListItem(
             headlineContent = {
@@ -94,7 +94,7 @@ internal fun YouTubeSongMenuHeader(
                 }
             },
             trailingContent = {
-                IconButton(
+                YumaIconButton(
                     onClick = {
                         database.transaction {
                             val updatedSong: SongEntity

@@ -10,7 +10,6 @@ import android.content.Context
 import android.widget.Toast
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.painterResource
@@ -30,6 +29,7 @@ import re.muwmix.yuma.innertube.utils.completed
 import re.muwmix.yuma.models.toMediaMetadata
 import re.muwmix.yuma.utils.SyncUtils
 import re.muwmix.yuma.ui.component.NewMenuItem
+import re.muwmix.yuma.ui.component.YumaGooSwitch
 
 @Composable
 internal fun YouTubePlaylistSyncItem(
@@ -53,7 +53,7 @@ internal fun YouTubePlaylistSyncItem(
         },
         trailingContent = {
             val checked = dbPlaylist?.playlist?.isAutoSync ?: false
-            Switch(
+            YumaGooSwitch(
                 checked = checked,
                 onCheckedChange = { newValue ->
                     coroutineScope.launch(Dispatchers.IO) {

@@ -4,15 +4,10 @@
 
 package re.muwmix.yuma.ui.player.player_0.buttons
 
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,6 +34,7 @@ import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalArchiveTuneFontFamily
+import re.muwmix.yuma.ui.theme.yumaClickable
 
 @Composable
 fun PlayerToolbar(
@@ -58,22 +54,6 @@ fun PlayerToolbar(
     val isImmersiveOrBlur = (state.isImmersiveEnabled || state.isBlurBackgroundEnabled) && !state.isLyricsVisible
     val buttonBackground = if (isImmersiveOrBlur) Color.Black.copy(alpha = 0.2f) else Color.Transparent
     val buttonBorderColor = if (isImmersiveOrBlur) Color.White.copy(alpha = 0.08f) else Color.Transparent
-
-    val collapseInteractionSource = remember { MutableInteractionSource() }
-    val collapsePressed by collapseInteractionSource.collectIsPressedAsState()
-    val collapseScale by animateFloatAsState(
-        targetValue = if (collapsePressed) 0.92f else 1f,
-        animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium),
-        label = "CollapseButtonBounce"
-    )
-
-    val moreInteractionSource = remember { MutableInteractionSource() }
-    val morePressed by moreInteractionSource.collectIsPressedAsState()
-    val moreScale by animateFloatAsState(
-        targetValue = if (morePressed) 0.92f else 1f,
-        animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium),
-        label = "MoreButtonBounce"
-    )
 
     Box(
         modifier = modifier
@@ -145,25 +125,13 @@ fun PlayerToolbar(
 
                 Box(
                     modifier = Modifier
-                        .graphicsLayer {
-                            scaleX = if (enabled) moreScale else 1f
-                            scaleY = if (enabled) moreScale else 1f
-                        }
                         .size(40.dp)
+                        .yumaClickable(enabled = enabled, pressedScale = 0.92f) {
+                            onMoreClick()
+                        }
                         .clip(RoundedCornerShape(50))
                         .background(buttonBackground)
-                        .border(1.dp, buttonBorderColor, RoundedCornerShape(50))
-                        .then(
-                            if (enabled) {
-                                Modifier.clickable(
-                                    interactionSource = moreInteractionSource,
-                                    indication = null
-                                ) {
-                                    haptics.click()
-                                    onMoreClick()
-                                }
-                            } else Modifier
-                        ),
+                        .border(1.dp, buttonBorderColor, RoundedCornerShape(50)),
                     contentAlignment = Alignment.Center
                 ) {
                     Box(modifier = Modifier.size(24.dp)) {
@@ -190,25 +158,13 @@ fun PlayerToolbar(
                 modifier = Modifier
                     .align(Alignment.CenterStart)
                     .padding(start = 0.dp, top = 0.dp)
-                    .graphicsLayer {
-                        scaleX = if (enabled) collapseScale else 1f
-                        scaleY = if (enabled) collapseScale else 1f
-                    }
                     .size(40.dp)
+                    .yumaClickable(enabled = enabled, pressedScale = 0.92f) {
+                        onCollapseClick()
+                    }
                     .clip(RoundedCornerShape(50))
                     .background(buttonBackground)
-                    .border(1.dp, buttonBorderColor, RoundedCornerShape(50))
-                    .then(
-                        if (enabled) {
-                            Modifier.clickable(
-                                interactionSource = collapseInteractionSource,
-                                indication = null
-                            ) {
-                                haptics.click()
-                                onCollapseClick()
-                            }
-                        } else Modifier
-                    ),
+                    .border(1.dp, buttonBorderColor, RoundedCornerShape(50)),
                 contentAlignment = Alignment.Center
             ) {
                 Image(
@@ -238,36 +194,16 @@ fun SleepTimerTopBadge(
         "%02d:%02d".format(m, s)
     }
 
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed && enabled) 0.90f else 1f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium),
-        label = "BadgeBounce"
-    )
-
     val badgeColor = Color(state.vibrantColor)
 
     Box(
         modifier = modifier
             .minimumInteractiveComponentSize()
-            .then(
-                if (enabled) {
-                    Modifier.clickable(
-                        interactionSource = interactionSource,
-                        indication = null,
-                        onClick = onClick
-                    )
-                } else Modifier
-            ),
+            .yumaClickable(enabled = enabled, pressedScale = 0.90f, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Row(
             modifier = Modifier
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                }
                 .clip(CircleShape)
                 .background(badgeColor.copy(alpha = 0.15f))
                 .border(1.dp, badgeColor.copy(alpha = 0.3f), CircleShape)

@@ -21,7 +21,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,6 +40,8 @@ import re.muwmix.yuma.BuildConfig
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.UpdateChannel
 import re.muwmix.yuma.ui.component.YumaAlertDialog
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import kotlin.math.roundToInt
 
 @Composable
@@ -188,8 +189,9 @@ internal fun UpdateUpToDateDialog(
         },
         confirmButton = {
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                OutlinedButton(
+                YumaButton(
                     onClick = onDismiss,
+                    variant = YumaButtonVariant.Secondary,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(stringResource(android.R.string.ok))

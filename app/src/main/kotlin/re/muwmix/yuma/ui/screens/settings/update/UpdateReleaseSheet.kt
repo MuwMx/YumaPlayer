@@ -6,8 +6,6 @@
 
 package re.muwmix.yuma.ui.screens.settings
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
@@ -38,10 +36,11 @@ import coil3.request.crossfade
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.MarkdownText
 import re.muwmix.yuma.ui.component.SineWaveLine
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.component.YumaMascot
 import re.muwmix.yuma.ui.component.YumaMood
 import re.muwmix.yuma.ui.component.YumaPopupSheet
-import re.muwmix.yuma.ui.theme.yumaClickable
 
 @Composable
 fun UpdateReleaseSheet(
@@ -177,22 +176,15 @@ internal fun ColumnScope.UpdateReleaseSheetContent(
     } else {
         stringResource(R.string.download)
     }
-    val buttonShape = RoundedCornerShape(16.dp)
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .yumaClickable(pressedScale = 0.96f, onClick = onDownloadOrInstall)
-            .clip(buttonShape)
-            .background(MaterialTheme.colorScheme.primary)
-            .padding(horizontal = 20.dp, vertical = 14.dp),
-        contentAlignment = Alignment.Center,
+    YumaButton(
+        onClick = onDownloadOrInstall,
+        variant = YumaButtonVariant.Primary,
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
             text = updateButtonText,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onPrimary,
-            style = MaterialTheme.typography.labelLarge,
         )
     }
 }

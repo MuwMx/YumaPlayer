@@ -8,13 +8,8 @@ package re.muwmix.yuma.ui.player.lyrics_0
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +40,7 @@ import re.muwmix.yuma.ui.player.player_0.CapsuleDefaults
 import re.muwmix.yuma.ui.player.player_0.OverlayCapsuleShell
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.SoftTextShadow
+import re.muwmix.yuma.ui.theme.yumaClickable
 
 @Composable
 fun LyricsHeader(
@@ -56,15 +51,6 @@ fun LyricsHeader(
     modifier: Modifier = Modifier,
     isVisible: Boolean = true
 ) {
-    // Пружинные отскоки кнопок
-    val closeInteractionSource = remember { MutableInteractionSource() }
-    val closePressed by closeInteractionSource.collectIsPressedAsState()
-    val closeScale by animateFloatAsState(if (closePressed) 0.92f else 1f, spring(dampingRatio = 0.5f))
-
-    val moreInteractionSource = remember { MutableInteractionSource() }
-    val morePressed by moreInteractionSource.collectIsPressedAsState()
-    val moreScale by animateFloatAsState(if (morePressed) 0.92f else 1f, spring(dampingRatio = 0.5f))
-
     // Изолированная анимация вращения пластинки
     val rotation = remember { Animatable(0f) }
     val isAudible = state.isPlaying && state.isReady
@@ -94,10 +80,9 @@ fun LyricsHeader(
         ) {
             Box(
                 modifier = Modifier
-                    .graphicsLayer { scaleX = closeScale; scaleY = closeScale }
                     .size(40.dp)
-                    .clip(CircleShape)
-                    .clickable(interactionSource = closeInteractionSource, indication = null) { onCloseClick() },
+                    .yumaClickable(pressedScale = 0.92f) { onCloseClick() }
+                    .clip(CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Image(painter = painterResource(id = R.drawable.ic_collapse), contentDescription = stringResource(R.string.collapse), modifier = Modifier.size(20.dp))
@@ -166,10 +151,9 @@ fun LyricsHeader(
 
             Box(
                 modifier = Modifier
-                    .graphicsLayer { scaleX = moreScale; scaleY = moreScale }
                     .size(40.dp)
-                    .clip(CircleShape)
-                    .clickable(interactionSource = moreInteractionSource, indication = null) { onMoreClick() },
+                    .yumaClickable(pressedScale = 0.92f) { onMoreClick() }
+                    .clip(CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Image(painter = painterResource(id = R.drawable.ic_more), contentDescription = stringResource(R.string.more_label), modifier = Modifier.size(20.dp))

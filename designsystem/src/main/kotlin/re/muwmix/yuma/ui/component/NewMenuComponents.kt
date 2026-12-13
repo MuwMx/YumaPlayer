@@ -8,6 +8,7 @@
 
 package re.muwmix.yuma.ui.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,25 +16,28 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.LocalMarqueeEnabled
@@ -50,46 +54,64 @@ fun NewActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    isPrimary: Boolean = false,
     backgroundColor: Color = Color.Unspecified,
     contentColor: Color = Color.Unspecified,
 ) {
     val colors = LocalYumaColors.current
-    val containerColor = if (backgroundColor.isSpecified) backgroundColor else MaterialTheme.colorScheme.surfaceContainerHighest
-    val actionContentColor = if (contentColor.isSpecified) contentColor else colors.textPrimary
+    val baseContainerColor = when {
+        backgroundColor.isSpecified -> backgroundColor
+        isPrimary -> colors.chipSelectedBackground
+        else -> colors.buttonSecondary
+    }
+    val baseContentColor = when {
+        contentColor.isSpecified -> contentColor
+        isPrimary -> colors.chipSelectedContent
+        else -> colors.textPrimary
+    }
+    val containerColor = if (enabled) {
+        baseContainerColor
+    } else {
+        baseContainerColor.copy(alpha = baseContainerColor.alpha * SettingsDimensions.AlphaDisabled)
+    }
+    val actionContentColor = if (enabled) {
+        baseContentColor
+    } else {
+        baseContentColor.copy(alpha = baseContentColor.alpha * SettingsDimensions.AlphaDisabled)
+    }
+    val capsuleShape = CircleShape
 
     Box(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = 84.dp)
+                .defaultMinSize(minHeight = 46.dp)
                 .yumaClickable(enabled = enabled, pressedScale = 0.96f, onClick = onClick)
-                .yumaGlassCard(
-                    shape = RoundedCornerShape(14.dp),
-                    backgroundColor = containerColor,
-                    borderColor = Color.Transparent,
-                )
-                .padding(horizontal = 10.dp, vertical = 10.dp),
+                .clip(capsuleShape)
+                .background(containerColor, capsuleShape)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Column(
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(18.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                icon()
+                CompositionLocalProvider(LocalContentColor provides actionContentColor) {
+                    icon()
+                }
             }
 
             Text(
                 text = text,
                 style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 color = actionContentColor,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = if (LocalMarqueeEnabled.current) Modifier.basicMarquee() else Modifier,
             )
@@ -122,17 +144,16 @@ fun NewMenuItem(
     val position = remember(index, count) { yumaSegmentPosition(index, count) }
     val colors = LocalYumaColors.current
     val isLast = index == count - 1
+    val itemBackgroundColor = colors.sheetSurfaceElevated
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(bottom = if (isLast) 0.dp else SettingsDimensions.SegmentedItemGap)
-            .yumaClickable(enabled = enabled && onClick != null, pressedScale = 0.96f, onClick = onClick ?: {})
+            .yumaClickable(enabled = enabled && onClick != null, pressedScale = 0.985f, onClick = onClick ?: {})
             .yumaGlassCard(
                 shape = shape,
-                backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                borderColor = colors.glassBorder.copy(alpha = 0.35f),
-                strokeWidth = SettingsDimensions.GlassBorderThickness,
+                backgroundColor = itemBackgroundColor,
                 position = position,
             )
             .padding(horizontal = 18.dp, vertical = 14.dp)
@@ -202,43 +223,32 @@ fun NewActionGrid(
 ) {
     if (actions.isEmpty()) return
 
-    val colors = LocalYumaColors.current
     val columnCount = columns.coerceAtLeast(1)
     val rows = actions.chunked(columnCount)
 
-    Box(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
-                    backgroundColor = colors.glassBackground,
-                    borderColor = colors.glassBorder,
-                    strokeWidth = SettingsDimensions.GlassBorderThickness,
-                )
-                .padding(horizontal = 12.dp, vertical = 12.dp),
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            rows.forEach { row ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    row.forEach { action ->
-                        NewActionButton(
-                            icon = action.icon,
-                            text = action.text,
-                            onClick = action.onClick,
-                            modifier = Modifier.weight(1f),
-                            enabled = action.enabled,
-                            backgroundColor = action.backgroundColor,
-                            contentColor = action.contentColor,
-                        )
-                    }
+        rows.forEach { row ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                row.forEach { action ->
+                    NewActionButton(
+                        icon = action.icon,
+                        text = action.text,
+                        onClick = action.onClick,
+                        modifier = Modifier.weight(1f),
+                        enabled = action.enabled,
+                        isPrimary = action.isPrimary,
+                        backgroundColor = action.backgroundColor,
+                        contentColor = action.contentColor,
+                    )
+                }
 
+                if (rows.size > 1) {
                     repeat(columnCount - row.size) {
                         Spacer(modifier = Modifier.weight(1f))
                     }
@@ -253,6 +263,7 @@ data class NewAction(
     val text: String,
     val onClick: () -> Unit,
     val enabled: Boolean = true,
+    val isPrimary: Boolean = false,
     val backgroundColor: Color = Color.Unspecified,
     val contentColor: Color = Color.Unspecified,
 )
@@ -284,7 +295,7 @@ fun NewIconButton(
     contentColor: Color = Color.Unspecified,
 ) {
     val colors = LocalYumaColors.current
-    val containerColor = if (backgroundColor.isSpecified) backgroundColor else colors.glassBorder.copy(alpha = 0.10f)
+    val containerColor = if (backgroundColor.isSpecified) backgroundColor else colors.buttonSecondary
     val iconContentColor = if (contentColor.isSpecified) contentColor else colors.textPrimary
 
     Box(
@@ -294,11 +305,12 @@ fun NewIconButton(
             .yumaGlassCard(
                 shape = RoundedCornerShape(12.dp),
                 backgroundColor = containerColor,
-                borderColor = Color.Transparent,
             ),
         contentAlignment = Alignment.Center
     ) {
-        icon()
+        CompositionLocalProvider(LocalContentColor provides iconContentColor) {
+            icon()
+        }
     }
 }
 
