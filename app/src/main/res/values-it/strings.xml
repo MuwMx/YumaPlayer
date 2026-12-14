@@ -1105,7 +1105,7 @@
     <string name="spotify_new_releases">Nuove Uscite</string>
     <string name="home_switch_to_yt">Apri YouTube Music</string>
     <string name="spotify_integration">Spotify</string>
-    <string name="spotify_sync_likes">Sincronizza Spotify</string>
+    <string name="spotify_sync_likes">Sincronizza i Like su Spotify</string>
     <string name="spotify_sync_likes_desc">Mostra playlist con i like di Spotify</string>
     <string name="spotify_sp_dc">sp_dc</string>
     <string name="spotify_login_via_token">Login con token</string>
@@ -2496,4 +2496,13 @@
     <string name="hero_label_yearly_rewrap">Recap annuale</string>
     <string name="hero_action_open_recap">Apri recap</string>
     <string name="hero_action_view">Visualizza</string>
+    <string name="spotify_sync_likes_disabled_hint">Abilita \"Sincronizza i Like su Spotify\" nelle Impostazioni per salvare i like su Spotify</string>
+    <string name="qobuz_email">Email</string>
+    <string name="qobuz_password">Password</string>
+    <string name="qobuz_connect">Connetti</string>
+    <string name="qobuz_disconnect">Disconnetti</string>
+    <string name="qobuz_connected_as">Connesso come %1$s</string>
+    <string name="qobuz_login_invalid">Email o password errate</string>
+    <string name="qobuz_login_free">È richiesto un abbonamento a pagamento a Qobuz</string>
+    <string name="qobuz_login_error">Impossibile accedere a Qobuz</string>
 </resources>
