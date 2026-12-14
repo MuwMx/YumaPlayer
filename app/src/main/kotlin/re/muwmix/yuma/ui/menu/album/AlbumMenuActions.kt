@@ -6,9 +6,13 @@
 
 package re.muwmix.yuma.ui.menu.album
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import re.muwmix.yuma.R
@@ -19,9 +23,8 @@ import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.playback.queues.ListQueue
 import re.muwmix.yuma.ui.component.MenuSurfaceSection
 import re.muwmix.yuma.ui.component.NewMenuItem
-import re.muwmix.yuma.ui.menu.MenuUnifiedGlassBlock
-import re.muwmix.yuma.ui.menu.MenuUnifiedGlassDivider
-import re.muwmix.yuma.ui.menu.MenuUnifiedGlassRow
+import re.muwmix.yuma.ui.menu.MenuSegmentedGlassRow
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 @Composable
 internal fun AlbumMenuSecondaryNavigationSection(
@@ -30,21 +33,28 @@ internal fun AlbumMenuSecondaryNavigationSection(
     onViewArtist: () -> Unit,
     onRefetch: () -> Unit,
 ) {
-    MenuUnifiedGlassBlock {
-        MenuUnifiedGlassRow(
+    val itemCount = if (!isLocalAlbum) 2 else 1
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
+    ) {
+        MenuSegmentedGlassRow(
             title = stringResource(R.string.view_artist),
             iconResId = R.drawable.artist,
             onClick = onViewArtist,
+            index = 0,
+            count = itemCount,
         )
 
         if (!isLocalAlbum) {
-            MenuUnifiedGlassDivider()
-            MenuUnifiedGlassRow(
+            MenuSegmentedGlassRow(
                 title = stringResource(R.string.refetch),
                 iconResId = R.drawable.sync,
                 iconRotationZ = rotationAnimation,
                 showArrow = false,
                 onClick = onRefetch,
+                index = 1,
+                count = itemCount,
             )
         }
     }

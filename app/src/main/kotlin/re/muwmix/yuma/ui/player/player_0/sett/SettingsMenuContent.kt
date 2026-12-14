@@ -23,7 +23,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,8 +30,6 @@ import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.SpeedDialSongIdsKey
-import re.muwmix.yuma.ui.component.YumaButton
-import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.main.LocalSnackbarHostState
 import re.muwmix.yuma.ui.menu.rememberCastPlayerMenuAction
@@ -210,54 +207,118 @@ fun SettingsMenuContent(
             }
         }
 
-        // Middle: Unified glass container block for navigation rows
-        val castAction = rememberCastPlayerMenuAction()
-        UnifiedGlassMenuBlock {
-            UnifiedGlassMenuRow(
-                title = stringResource(R.string.start_radio_title),
-                subtitle = stringResource(R.string.start_radio_desc),
-                iconResId = R.drawable.radio,
-                onClick = { onAction(PlayerAction.StartRadio) },
-            )
-            UnifiedGlassMenuDivider()
-            UnifiedGlassMenuRow(
-                title = stringResource(R.string.add_to_playlist_title),
-                subtitle = stringResource(R.string.add_to_playlist_desc),
-                iconResId = R.drawable.playlist_add,
-                onClick = onOpenAddToPlaylist,
-                showArrow = true,
-            )
-            UnifiedGlassMenuDivider()
-            UnifiedGlassMenuRow(
-                title = stringResource(R.string.download),
-                subtitle = stringResource(R.string.save_track_offline),
-                iconResId = R.drawable.download,
-                onClick = onNavigateToDownload,
-                showArrow = true,
-            )
-            UnifiedGlassMenuDivider()
-            UnifiedGlassMenuRow(
-                title = stringResource(R.string.track_details),
-                subtitle = stringResource(R.string.track_details_desc),
-                iconResId = R.drawable.ic_about,
-                onClick = onNavigateToDetails,
-                showArrow = true,
+        // Immediately below: compact horizontal row of 4 quick-action buttons (Share, Dislike, Download, Pin)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+        ) {
+            MenuQuickActionButton(
+                text = stringResource(R.string.share),
+                icon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_share),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                },
+                onClick = { onAction(PlayerAction.Share) },
+                modifier = Modifier.weight(1f),
             )
 
-            if (castAction != null) {
-                UnifiedGlassMenuDivider()
-                UnifiedGlassMenuRow(
-                    title = castAction.text,
-                    subtitle = stringResource(R.string.stream_to_chromecast),
-                    leadingContent = castAction.icon,
-                    onClick = castAction.onClick,
-                    showArrow = true,
+            if (hasDislikeRow) {
+                MenuQuickActionButton(
+                    text = stringResource(if (isDisliked) R.string.remove_dislike else R.string.dislike),
+                    icon = {
+                        Icon(
+                            imageVector = if (isDisliked) Icons.Rounded.ThumbDown else Icons.Outlined.ThumbDown,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    },
+                    isActive = isDisliked,
+                    activeColor = vibrantColor,
+                    onClick = {
+                        val targetDisliked = !isDisliked
+                        playerConnection.setDislike(songId, targetDisliked)
+                        onDismissRequest()
+                        if (targetDisliked) {
+                            showDislikeUndoSnackbar(
+                                scope = snackbarScope,
+                                snackbarHostState = snackbarHostState,
+                                message = dislikedTrackText,
+                                undoLabel = undoText,
+                                onUndo = { playerConnection.setDislike(songId, false) },
+                            )
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
                 )
             }
 
+            MenuQuickActionButton(
+                text = stringResource(R.string.download),
+                icon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.download),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                },
+                onClick = onNavigateToDownload,
+                modifier = Modifier.weight(1f),
+            )
+
+            MenuQuickActionButton(
+                text = stringResource(if (isPinned) R.string.unpin_track else R.string.pin_track),
+                icon = {
+                    Icon(
+                        painter = painterResource(id = if (isPinned) R.drawable.bookmark_filled else R.drawable.bookmark),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                },
+                isActive = isPinned,
+                activeColor = vibrantColor,
+                onClick = {
+                    val updated = toggleSpeedDialPin(speedDialPins, songPin)
+                    onSpeedDialSongIdsChange(serializeSpeedDialPins(updated))
+                },
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        // Below that: segmented navigation list
+        val castAction = rememberCastPlayerMenuAction()
+        val navItemCount =
+            3 +
+                (if (hasArtistId) 1 else 0) +
+                (if (hasAlbumId) 1 else 0) +
+                (if (playerConnection != null && primaryArtist != null) 1 else 0) +
+                (if (castAction != null) 1 else 0)
+        var navIndex = 0
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
+        ) {
+            SegmentedGlassMenuRow(
+                title = stringResource(R.string.start_radio_title),
+                iconResId = R.drawable.radio,
+                onClick = { onAction(PlayerAction.StartRadio) },
+                index = navIndex++,
+                count = navItemCount,
+            )
+            SegmentedGlassMenuRow(
+                title = stringResource(R.string.add_to_playlist_title),
+                iconResId = R.drawable.playlist_add,
+                onClick = onOpenAddToPlaylist,
+                showArrow = true,
+                index = navIndex++,
+                count = navItemCount,
+            )
+
             if (hasArtistId) {
-                UnifiedGlassMenuDivider()
-                UnifiedGlassMenuRow(
+                SegmentedGlassMenuRow(
                     title = stringResource(R.string.view_artist),
                     subtitle = state.artist,
                     iconResId = R.drawable.artist,
@@ -266,12 +327,13 @@ fun SettingsMenuContent(
                         onAction(PlayerAction.OpenArtist)
                     },
                     showArrow = true,
+                    index = navIndex++,
+                    count = navItemCount,
                 )
             }
 
             if (hasAlbumId) {
-                UnifiedGlassMenuDivider()
-                UnifiedGlassMenuRow(
+                SegmentedGlassMenuRow(
                     title = stringResource(R.string.view_album),
                     subtitle = state.album.orEmpty(),
                     iconResId = R.drawable.album,
@@ -280,25 +342,22 @@ fun SettingsMenuContent(
                         onAction(PlayerAction.OpenAlbum)
                     },
                     showArrow = true,
+                    index = navIndex++,
+                    count = navItemCount,
                 )
             }
 
-            UnifiedGlassMenuDivider()
-            UnifiedGlassMenuRow(
-                title = if (isPinned) stringResource(R.string.unpin_track) else stringResource(R.string.pin_track),
-                subtitle = if (isPinned) stringResource(R.string.remove_from_speed_dial_title) else stringResource(R.string.pin_to_speed_dial_title),
-                iconResId = if (isPinned) R.drawable.bookmark_filled else R.drawable.bookmark,
-                isActive = isPinned,
-                activeIconTint = vibrantColor,
-                onClick = {
-                    val updated = toggleSpeedDialPin(speedDialPins, songPin)
-                    onSpeedDialSongIdsChange(serializeSpeedDialPins(updated))
-                },
+            SegmentedGlassMenuRow(
+                title = stringResource(R.string.track_details),
+                iconResId = R.drawable.ic_about,
+                onClick = onNavigateToDetails,
+                showArrow = true,
+                index = navIndex++,
+                count = navItemCount,
             )
 
             if (playerConnection != null && primaryArtist != null) {
-                UnifiedGlassMenuDivider()
-                UnifiedGlassMenuRow(
+                SegmentedGlassMenuRow(
                     title = stringResource(if (isMarkedAi) R.string.ai_content_filter_unmark_artist else R.string.ai_content_filter_mark_artist),
                     subtitle = primaryArtist.second,
                     iconResId = if (isMarkedAi) R.drawable.block else R.drawable.auto_awesome,
@@ -324,64 +383,20 @@ fun SettingsMenuContent(
                             )
                         }
                     },
-                )
-            }
-        }
-
-        // Bottom: 2 compact action buttons (Share, Dislike)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
-        ) {
-            YumaButton(
-                onClick = { onAction(PlayerAction.Share) },
-                variant = YumaButtonVariant.Secondary,
-                modifier = Modifier.weight(1f),
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_share),
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Text(
-                    text = stringResource(R.string.share),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    index = navIndex++,
+                    count = navItemCount,
                 )
             }
 
-            if (hasDislikeRow) {
-                YumaButton(
-                    onClick = {
-                        val targetDisliked = !isDisliked
-                        playerConnection.setDislike(songId, targetDisliked)
-                        onDismissRequest()
-                        if (targetDisliked) {
-                            showDislikeUndoSnackbar(
-                                scope = snackbarScope,
-                                snackbarHostState = snackbarHostState,
-                                message = dislikedTrackText,
-                                undoLabel = undoText,
-                                onUndo = { playerConnection.setDislike(songId, false) },
-                            )
-                        }
-                    },
-                    variant = YumaButtonVariant.Secondary,
-                    containerColor = if (isDisliked) vibrantColor.copy(alpha = 0.2f) else Color.Unspecified,
-                    contentColor = if (isDisliked) vibrantColor else Color.Unspecified,
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Icon(
-                        imageVector = if (isDisliked) Icons.Rounded.ThumbDown else Icons.Outlined.ThumbDown,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Text(
-                        text = stringResource(if (isDisliked) R.string.remove_dislike else R.string.dislike),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+            if (castAction != null) {
+                SegmentedGlassMenuRow(
+                    title = castAction.text,
+                    leadingContent = castAction.icon,
+                    onClick = castAction.onClick,
+                    showArrow = true,
+                    index = navIndex,
+                    count = navItemCount,
+                )
             }
         }
     }

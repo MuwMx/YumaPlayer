@@ -92,7 +92,7 @@ fun darkYumaColorScheme(
     }
     return YumaColorScheme(
         glassBackground = matteFill.copy(alpha = if (pureBlack) 0.72f else 0.68f),
-        glassBorder = matteBorder,
+        glassBorder = matteBorder.copy(alpha = if (pureBlack) 0.18f else 0.22f),
         cardBackgroundOpaque = matteFill,
         sheetBackground = sheetBg,
         sheetSurfaceElevated = sheetElevated,

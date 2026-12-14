@@ -4,11 +4,9 @@
 
 package re.muwmix.yuma.ui.menu
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,6 +41,7 @@ import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 @Composable
 internal fun MenuPlayNextButton(
@@ -161,52 +160,41 @@ internal fun MenuSecondaryGlassTile(
 }
 
 @Composable
-internal fun MenuUnifiedGlassBlock(
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val colors = LocalYumaColors.current
-    val shape = remember { RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge) }
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .yumaGlassCard(
-                shape = shape,
-                backgroundColor = colors.glassBackground,
-                borderColor = colors.glassBorder.copy(alpha = 0.35f),
-                strokeWidth = SettingsDimensions.GlassBorderThickness,
-            )
-            .clip(shape),
-        content = content,
-    )
-}
-
-@Composable
-internal fun MenuUnifiedGlassDivider(modifier: Modifier = Modifier) {
-    val colors = LocalYumaColors.current
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(0.5.dp)
-            .background(colors.glassBorder.copy(alpha = 0.25f)),
-    )
-}
-
-@Composable
-internal fun MenuUnifiedGlassRow(
+internal fun MenuSegmentedGlassRow(
     title: String,
     iconResId: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     iconRotationZ: Float = 0f,
     showArrow: Boolean = true,
+    index: Int = 0,
+    count: Int = 1,
 ) {
+    val shape = remember(index, count) {
+        val large = SettingsDimensions.SegmentedCornerLarge
+        val small = SettingsDimensions.SegmentedCornerSmall
+        when {
+            count <= 1 -> RoundedCornerShape(large)
+            index == 0 -> RoundedCornerShape(topStart = large, topEnd = large, bottomEnd = small, bottomStart = small)
+            index == count - 1 -> RoundedCornerShape(topStart = small, topEnd = small, bottomEnd = large, bottomStart = large)
+            else -> RoundedCornerShape(small)
+        }
+    }
+    val position = remember(index, count) { yumaSegmentPosition(index, count) }
     val colors = LocalYumaColors.current
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .yumaClickable(pressedScale = 0.98f, onClick = onClick)
+            .yumaGlassCard(
+                shape = shape,
+                backgroundColor = colors.glassBackground,
+                borderColor = colors.glassBorder.copy(alpha = 0.35f),
+                strokeWidth = SettingsDimensions.GlassBorderThickness,
+                position = position,
+            )
+            .clip(shape)
             .padding(horizontal = SettingsDimensions.SpaceM, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

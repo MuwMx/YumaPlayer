@@ -8,6 +8,9 @@ package re.muwmix.yuma.ui.menu.song
 
 import android.content.Context
 import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.rounded.ThumbDown
@@ -44,9 +47,8 @@ import re.muwmix.yuma.ui.component.NewMenuItem
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.main.LocalSnackbarHostState
 import re.muwmix.yuma.ui.main.LocalSyncUtils
-import re.muwmix.yuma.ui.menu.MenuUnifiedGlassBlock
-import re.muwmix.yuma.ui.menu.MenuUnifiedGlassDivider
-import re.muwmix.yuma.ui.menu.MenuUnifiedGlassRow
+import re.muwmix.yuma.ui.menu.MenuSegmentedGlassRow
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.utils.ShowMediaInfoContent
 import re.muwmix.yuma.ui.utils.isArtistInMarkedList
 import re.muwmix.yuma.ui.utils.showDislikeUndoSnackbar
@@ -265,8 +267,13 @@ internal fun SongMenuSecondaryNavigationSection(
         }
     }
 
-    MenuUnifiedGlassBlock {
-        MenuUnifiedGlassRow(
+    val itemCount = 2 + (if (albumId != null) 1 else 0) + (if (!isLocalSong) 1 else 0)
+    var rowIndex = 0
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
+    ) {
+        MenuSegmentedGlassRow(
             title = stringResource(R.string.view_artist),
             iconResId = R.drawable.artist,
             onClick = {
@@ -277,11 +284,12 @@ internal fun SongMenuSecondaryNavigationSection(
                     onShowSelectArtistDialog()
                 }
             },
+            index = rowIndex++,
+            count = itemCount,
         )
 
         if (albumId != null) {
-            MenuUnifiedGlassDivider()
-            MenuUnifiedGlassRow(
+            MenuSegmentedGlassRow(
                 title = stringResource(R.string.view_album),
                 iconResId = R.drawable.album,
                 onClick = {
@@ -302,11 +310,12 @@ internal fun SongMenuSecondaryNavigationSection(
                         }
                     }
                 },
+                index = rowIndex++,
+                count = itemCount,
             )
         }
 
-        MenuUnifiedGlassDivider()
-        MenuUnifiedGlassRow(
+        MenuSegmentedGlassRow(
             title = stringResource(R.string.details),
             iconResId = R.drawable.ic_about,
             onClick = {
@@ -317,11 +326,12 @@ internal fun SongMenuSecondaryNavigationSection(
                     )
                 }
             },
+            index = rowIndex++,
+            count = itemCount,
         )
 
         if (!isLocalSong) {
-            MenuUnifiedGlassDivider()
-            MenuUnifiedGlassRow(
+            MenuSegmentedGlassRow(
                 title = stringResource(R.string.refetch),
                 iconResId = R.drawable.sync,
                 iconRotationZ = rotationAnimation,
@@ -339,6 +349,8 @@ internal fun SongMenuSecondaryNavigationSection(
                         }
                     }
                 },
+                index = rowIndex,
+                count = itemCount,
             )
         }
     }

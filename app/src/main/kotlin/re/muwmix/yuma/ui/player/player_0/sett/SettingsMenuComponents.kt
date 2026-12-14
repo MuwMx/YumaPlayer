@@ -4,13 +4,14 @@
 
 package re.muwmix.yuma.ui.player.player_0.sett
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -243,55 +244,96 @@ internal fun MiniBentoTile(
 }
 
 @Composable
-internal fun UnifiedGlassMenuBlock(
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val colors = LocalYumaColors.current
-    val shape = remember { RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge) }
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .yumaGlassCard(
-                shape = shape,
-                backgroundColor = colors.glassBackground,
-                borderColor = colors.glassBorder.copy(alpha = 0.35f),
-                strokeWidth = SettingsDimensions.GlassBorderThickness,
-            )
-            .clip(shape),
-        content = content,
-    )
-}
-
-@Composable
-internal fun UnifiedGlassMenuDivider(modifier: Modifier = Modifier) {
-    val colors = LocalYumaColors.current
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(0.5.dp)
-            .background(colors.glassBorder.copy(alpha = 0.25f)),
-    )
-}
-
-@Composable
-internal fun UnifiedGlassMenuRow(
-    title: String,
-    subtitle: String,
+internal fun MenuQuickActionButton(
+    text: String,
+    icon: @Composable () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isActive: Boolean = false,
+    activeColor: Color = Color.Unspecified,
+) {
+    val colors = LocalYumaColors.current
+    val shape = remember { RoundedCornerShape(SettingsDimensions.RadiusL) }
+    val resolvedAccent = if (activeColor.isSpecified) activeColor else colors.textPrimary
+    val backgroundColor = if (isActive) resolvedAccent.copy(alpha = 0.18f) else colors.glassBackground
+    val borderColor = if (isActive) resolvedAccent.copy(alpha = 0.35f) else colors.glassBorder.copy(alpha = 0.35f)
+    val contentColor = if (isActive) resolvedAccent else colors.textPrimary
+
+    Column(
+        modifier = modifier
+            .yumaClickable(pressedScale = 0.96f, onClick = onClick)
+            .yumaGlassCard(
+                shape = shape,
+                backgroundColor = backgroundColor,
+                borderColor = borderColor,
+                strokeWidth = SettingsDimensions.GlassBorderThickness,
+            )
+            .clip(shape)
+            .padding(horizontal = 6.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Box(
+            modifier = Modifier.size(20.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            CompositionLocalProvider(LocalContentColor provides contentColor) {
+                icon()
+            }
+        }
+        Text(
+            text = text,
+            color = contentColor,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+internal fun SegmentedGlassMenuRow(
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
     iconResId: Int? = null,
     leadingContent: (@Composable () -> Unit)? = null,
     showArrow: Boolean = false,
     isActive: Boolean = false,
     activeIconTint: Color = LocalYumaColors.current.textPrimary,
+    index: Int = 0,
+    count: Int = 1,
 ) {
+    val shape = remember(index, count) {
+        val large = SettingsDimensions.SegmentedCornerLarge
+        val small = SettingsDimensions.SegmentedCornerSmall
+        when {
+            count <= 1 -> RoundedCornerShape(large)
+            index == 0 -> RoundedCornerShape(topStart = large, topEnd = large, bottomEnd = small, bottomStart = small)
+            index == count - 1 -> RoundedCornerShape(topStart = small, topEnd = small, bottomEnd = large, bottomStart = large)
+            else -> RoundedCornerShape(small)
+        }
+    }
+    val position = remember(index, count) { yumaSegmentPosition(index, count) }
     val colors = LocalYumaColors.current
+    val containerBg = if (isActive) activeIconTint.copy(alpha = 0.15f) else colors.glassBackground
+    val borderColor = if (isActive) activeIconTint.copy(alpha = 0.3f) else colors.glassBorder.copy(alpha = 0.35f)
+
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .yumaClickable(pressedScale = 0.98f, onClick = onClick)
+            .yumaGlassCard(
+                shape = shape,
+                backgroundColor = containerBg,
+                borderColor = borderColor,
+                strokeWidth = SettingsDimensions.GlassBorderThickness,
+                position = position,
+            )
+            .clip(shape)
             .padding(horizontal = SettingsDimensions.SpaceM, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -322,15 +364,17 @@ internal fun UnifiedGlassMenuRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(modifier = Modifier.height(1.dp))
-            Text(
-                text = subtitle,
-                color = colors.textSecondary,
-                fontSize = 11.sp,
-                lineHeight = 13.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (!subtitle.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(1.dp))
+                Text(
+                    text = subtitle,
+                    color = colors.textSecondary,
+                    fontSize = 11.sp,
+                    lineHeight = 13.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         if (showArrow) {
             Spacer(modifier = Modifier.width(6.dp))

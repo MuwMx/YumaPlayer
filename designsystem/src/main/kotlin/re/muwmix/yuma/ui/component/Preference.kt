@@ -203,20 +203,13 @@ fun PreferenceEntry(
                 Modifier
             }
         )
-        .then(
-            if (!isInGroup) {
-                Modifier
-                    .yumaGlassCard(
-                        shape = resolvedShape,
-                        backgroundColor = colors.glassBackground,
-                        borderColor = colors.glassBorder,
-                        position = segmentPosition,
-                    )
-                    .clip(resolvedShape)
-            } else {
-                Modifier
-            }
+        .yumaGlassCard(
+            shape = resolvedShape,
+            backgroundColor = colors.glassBackground,
+            borderColor = colors.glassBorder,
+            position = segmentPosition,
         )
+        .clip(resolvedShape)
         .alpha(if (isEnabled) 1f else 0.5f)
 
     Box(modifier = boxModifier) {
@@ -1098,9 +1091,6 @@ fun PreferenceGroup(
 
     if (itemCount == 0) return
 
-    val colors = LocalYumaColors.current
-    val groupShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
-
     Column(modifier = modifier) {
         if (title != null) {
             PreferenceGroupTitle(
@@ -1109,14 +1099,10 @@ fun PreferenceGroup(
         }
 
         Column(
+            verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = horizontalPadding)
-                .yumaGlassCard(
-                    shape = groupShape,
-                    backgroundColor = colors.glassBackground,
-                    borderColor = colors.glassBorder,
-                ),
+                .padding(horizontal = horizontalPadding),
         ) {
             scope.items.forEachIndexed { index, itemContent ->
                 val position =
@@ -1132,13 +1118,6 @@ fun PreferenceGroup(
                     LocalPreferenceItemIndex provides index,
                 ) {
                     itemContent()
-                }
-                if (index < itemCount - 1) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = SettingsDimensions.SegmentedItemPaddingHorizontal),
-                        thickness = SettingsDimensions.DividerThickness,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.10f),
-                    )
                 }
             }
         }

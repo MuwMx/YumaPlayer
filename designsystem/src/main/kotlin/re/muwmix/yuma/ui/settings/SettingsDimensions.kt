@@ -77,10 +77,10 @@ object SettingsDimensions {
 
     // -- Segmented groups (settings list) ----------------------------------
     val SegmentedGroupHorizontalPadding = 16.dp
-    val SegmentedItemGap = 1.5.dp
+    val SegmentedItemGap = 3.dp
     val SegmentGap = SegmentedItemGap
     val SegmentedCornerLarge = 22.dp
-    val SegmentedCornerSmall = 5.dp
+    val SegmentedCornerSmall = 6.dp
     val SegmentedItemMinHeight = 72.dp
     val SegmentedItemPaddingHorizontal = 18.dp
     val SegmentedItemPaddingVertical = 12.dp
@@ -144,7 +144,7 @@ object SettingsDimensions {
 
     // -- Yuma glass preferences --------------------------------------------
     val GlassCornerRadius = 18.dp
-    val GlassBorderThickness = 0.75.dp
+    val GlassBorderThickness = 0.7.dp
     val CoverBorderThickness = 1.dp
     const val CoverBorderAlpha = 0.14f
     val GlassStartColor = Color(0x1AFFFFFF)
