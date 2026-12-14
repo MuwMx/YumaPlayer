@@ -6,6 +6,7 @@
 
 package re.muwmix.yuma.flaccore.monochrome
 
+import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -34,6 +35,7 @@ sealed interface MonochromeResolveResult {
 class MonochromeSource(
     private val servers: MonochromeServers,
     private val httpClient: MonoHttpClient,
+    private val sessionProvider: MonochromeSessionProvider? = null,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     private val matches = ConcurrentHashMap<String, CatalogTrack>()
@@ -67,6 +69,11 @@ class MonochromeSource(
                 return MonochromeResolveResult.Unavailable(reason)
             }
             if (!response.ok) {
+                if (response.code == 429) {
+                    val retrySec = response.header("Retry-After")?.toLongOrNull()?.coerceIn(1L, 10L) ?: 2L
+                    delay(retrySec * 1000L)
+                    return MonochromeResolveResult.Unavailable("${server.name} rate limited (429)")
+                }
                 val reason = "${server.name} answered ${response.code}"
                 servers.markDown(server.url, reason)
                 return MonochromeResolveResult.Unavailable(reason)
@@ -96,16 +103,58 @@ class MonochromeSource(
     }
 
     private suspend fun open(server: MonochromeServers.Server, id: String): OpenedStream? = when (server.kind) {
-        MonochromeServers.Kind.Streamer -> {
-            val url = "${server.url}/track/$id"
-            val resp = httpClient.get(url, streamHeaders + HeadRange)
-            if (resp.ok && resp.bytes != null) OpenedStream(url, resp.bytes) else null
-        }
+        MonochromeServers.Kind.Streamer -> openStreamer(server, id)
         MonochromeServers.Kind.Relay -> {
             val resp = httpClient.get("${server.url}/s/${enc(id)}?q=flac", relayHeaders + HeadRange)
             val link = resp.header("X-Relay-Stream")?.takeIf { it.startsWith("${originOf(server.url)}/") }
             if (resp.ok && link != null && resp.bytes != null) OpenedStream(link, resp.bytes) else null
         }
+    }
+
+    private suspend fun openStreamer(server: MonochromeServers.Server, id: String): OpenedStream? {
+        val isMonochromeProtected = server.url.contains("monochrome.st", ignoreCase = true)
+        var session = if (isMonochromeProtected) sessionProvider?.getSession(forceRefresh = false) else null
+        var renewed = false
+
+        val candidateBases = if (isMonochromeProtected) {
+            listOf(
+                "$ApiV2Root/listen/${enc(id)}?q=lossless",
+                "$ApiV2Root/listen/${enc(id)}?q=lossless&n=1",
+                "${server.url}/track/$id",
+            )
+        } else {
+            listOf("${server.url}/track/$id")
+        }
+
+        var idx = 0
+        while (idx < candidateBases.size) {
+            val base = candidateBases[idx]
+            val url = appendSession(base, session)
+            val resp = runCatching { httpClient.get(url, streamHeaders + HeadRange) }.getOrNull()
+            if (resp != null && resp.ok && resp.bytes != null && FlacStreamInfo.parse(resp.bytes) != null) {
+                return OpenedStream(url, resp.bytes)
+            }
+            if (resp?.code == 401 && isMonochromeProtected && sessionProvider != null && !renewed) {
+                renewed = true
+                sessionProvider.invalidateSession()
+                session = sessionProvider.getSession(forceRefresh = true)
+                if (!session.isNullOrBlank()) {
+                    continue
+                }
+            }
+            if (resp?.code == 429) {
+                val retrySec = resp.header("Retry-After")?.toLongOrNull()?.coerceIn(1L, 12L) ?: 3L
+                delay(retrySec * 1000L)
+            }
+            idx++
+        }
+        return null
+    }
+
+    private fun appendSession(url: String, session: String?): String {
+        if (session.isNullOrBlank()) return url
+        val sep = if ('?' in url) '&' else '?'
+        return "$url${sep}s=${enc(session)}"
     }
 
     private fun searchRequest(
@@ -170,6 +219,7 @@ class MonochromeSource(
 
     companion object {
         const val MissMemoryMs = 30L * 60 * 1000
+        private const val ApiV2Root = "https://apiv2.monochrome.st"
         private const val SearchLimit = 8
         private const val UserAgent =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
