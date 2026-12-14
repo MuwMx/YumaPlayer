@@ -114,6 +114,63 @@ internal fun buildAppendShuffleOrder(
     return DefaultShuffleOrder(shuffled, randomSeed)
 }
 
+/**
+ * Rebuilds the shuffle order after [prependedCount] items were inserted at index 0.
+ * The current timeline shifts by [prependedCount], so every old index moves by that
+ * amount. Mirrors [buildAppendShuffleOrder]: the already-played prefix stays first,
+ * and the new items join the shuffled pool of unplayed items.
+ */
+@OptIn(UnstableApi::class)
+internal fun buildPrependShuffleOrder(
+    timeline: Timeline,
+    prependedCount: Int,
+    currentWindowIndex: Int = C.INDEX_UNSET,
+    randomSeed: Long = System.currentTimeMillis(),
+): DefaultShuffleOrder? {
+    if (prependedCount <= 0 || timeline.isEmpty) return null
+    val playOrder = mutableListOf<Int>()
+    var index = timeline.getFirstWindowIndex(true)
+    while (index != C.INDEX_UNSET) {
+        playOrder += index
+        index = timeline.getNextWindowIndex(index, REPEAT_MODE_OFF, true)
+    }
+    val currentPosInPlayOrder = if (currentWindowIndex != C.INDEX_UNSET) {
+        playOrder.indexOf(currentWindowIndex)
+    } else {
+        -1
+    }
+
+    Timber.tag("ShuffleDiag").d(
+        "buildPrependShuffleOrder: prependedCount=$prependedCount, currentPosInPlayOrder=$currentPosInPlayOrder"
+    )
+
+    val preservedCount = if (currentPosInPlayOrder in playOrder.indices) currentPosInPlayOrder + 1 else 0
+    val preserved = playOrder.subList(0, preservedCount).map { it + prependedCount }
+    val unplayed = playOrder.subList(preservedCount, playOrder.size).map { it + prependedCount }
+
+    val toShuffle = IntArray(unplayed.size + prependedCount) { pos ->
+        if (pos < unplayed.size) unplayed[pos] else pos - unplayed.size
+    }
+
+    val rnd = kotlin.random.Random(randomSeed)
+    for (i in toShuffle.size - 1 downTo 1) {
+        val j = rnd.nextInt(i + 1)
+        val temp = toShuffle[i]
+        toShuffle[i] = toShuffle[j]
+        toShuffle[j] = temp
+    }
+
+    val shuffled = IntArray(preserved.size + toShuffle.size)
+    for (i in preserved.indices) {
+        shuffled[i] = preserved[i]
+    }
+    for (i in toShuffle.indices) {
+        shuffled[preserved.size + i] = toShuffle[i]
+    }
+
+    return DefaultShuffleOrder(shuffled, randomSeed)
+}
+
 @OptIn(UnstableApi::class)
 internal fun buildMovedShuffleOrder(
     timeline: Timeline,
