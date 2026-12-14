@@ -122,6 +122,13 @@ class PrecisionSink(
         }
         if (!processing) return super.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
 
+        val existingPending = pending
+        if (existingPending != null && existingPending.hasRemaining() && pendingSource !== buffer) {
+            if (!super.handleBuffer(existingPending, presentationTimeUs, encodedAccessUnitCount)) return false
+            pending = null
+            pendingSource = null
+        }
+
         if (pending == null || pendingSource !== buffer) {
             pending = rework(buffer, inputFormat!!)
             pendingSource = buffer

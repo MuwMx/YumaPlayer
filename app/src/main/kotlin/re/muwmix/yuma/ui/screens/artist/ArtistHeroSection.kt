@@ -19,7 +19,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,21 +27,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -74,7 +67,6 @@ import re.muwmix.yuma.ui.component.rememberArtworkPlayButtonColors
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
-import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.utils.resize
@@ -160,15 +152,10 @@ fun ArtistHeroContent(
             stringResource(
                 if (isSubscribed) R.string.subscribed else R.string.subscribe,
             )
-        val subscribeBg =
-            if (isSubscribed) {
-                artworkAccent?.copy(alpha = 0.24f) ?: MaterialTheme.colorScheme.primaryContainer
-            } else {
-                yumaColors.artworkGlassBackground
-            }
+        val subscribeBg = yumaColors.artworkGlassBackground
         val subscribeFg =
             if (isSubscribed) {
-                artworkAccent ?: MaterialTheme.colorScheme.onPrimaryContainer
+                artworkAccent ?: MaterialTheme.colorScheme.primary
             } else {
                 MaterialTheme.colorScheme.onSurface
             }
@@ -384,64 +371,6 @@ fun ArtistHeroContent(
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
-            }
-        }
-
-        // Artist Description (compact expandable card)
-        val description = artistPage?.description
-        if (!description.isNullOrBlank()) {
-            var isExpanded by rememberSaveable { mutableStateOf(false) }
-            val bioShape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius)
-
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = SettingsDimensions.SpaceS)
-                        .yumaClickable(
-                            pressedScale = SettingsAnimations.PressScale,
-                            onClick = { isExpanded = !isExpanded },
-                        )
-                        .yumaGlassCard(
-                            shape = bioShape,
-                            backgroundColor = yumaColors.glassBackground,
-                            borderColor = yumaColors.glassBorder,
-                            position = YumaSegmentPosition.Single,
-                        )
-                        .clip(bioShape)
-                        .animateContentSize()
-                        .padding(horizontal = SettingsDimensions.SpaceM, vertical = SettingsDimensions.SpaceM),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(R.string.about),
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Icon(
-                        painter = painterResource(id = R.drawable.expand_more),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier =
-                            Modifier
-                                .size(18.dp)
-                                .graphicsLayer { rotationZ = if (isExpanded) 180f else 0f },
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Text(
-                    text = description,
-                    style = if (isExpanded) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = if (isExpanded) Int.MAX_VALUE else 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
             }
         }
     }

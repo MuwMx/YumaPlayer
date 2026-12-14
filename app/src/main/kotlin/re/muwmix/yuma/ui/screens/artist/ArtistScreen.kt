@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.systemBars
@@ -47,6 +48,7 @@ import re.muwmix.yuma.ui.component.glass.rememberGlassState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import kotlinx.coroutines.launch
 import re.muwmix.yuma.ui.main.LocalDatabase
 import re.muwmix.yuma.LocalPlayerAwareWindowInsets
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
@@ -199,6 +201,31 @@ fun ArtistScreen(
                         )
                     }
 
+                    item(key = ARTIST_KEY_HERO_PAGER, contentType = "hero_pager") {
+                        ArtistHeroPagerSection(
+                            artistPage = uiState.artistPage,
+                            artistName =
+                                uiState.artistPage?.artist?.title
+                                    ?: uiState.libraryArtist?.artist?.name,
+                            playerConnection = playerConnection,
+                            onAboutClick = {
+                                val aboutIndex =
+                                    artistAboutItemIndex(
+                                        artistPage = uiState.artistPage,
+                                        showLocal = uiState.showLocal,
+                                        librarySongs = uiState.librarySongs,
+                                        libraryAlbums = uiState.libraryAlbums,
+                                        hideExplicit = hideExplicit,
+                                    )
+                                val maxIndex = (lazyListState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)
+                                coroutineScope.launch {
+                                    lazyListState.animateScrollToItem(aboutIndex.coerceIn(0, maxIndex))
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+
                     if (uiState.showLocal) {
                         artistLibrarySections(
                             artistId = viewModel.artistId,
@@ -228,6 +255,19 @@ fun ArtistScreen(
                             coroutineScope = coroutineScope,
                             revealSeenState = revealSeenState,
                         )
+                    }
+
+                    val aboutArtistPage = uiState.artistPage
+                    val aboutDescription = aboutArtistPage?.description?.takeIf { it.isNotBlank() }
+                    val aboutArtistName =
+                        aboutArtistPage?.artist?.title ?: uiState.libraryArtist?.artist?.name
+                    if (aboutArtistPage != null && aboutDescription != null) {
+                        item(key = ARTIST_KEY_ABOUT, contentType = "about") {
+                            ArtistAboutSection(
+                                description = aboutDescription,
+                                artistName = aboutArtistName,
+                            )
+                        }
                     }
 
                     item {

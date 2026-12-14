@@ -34,8 +34,7 @@ data class SearchSummaryPage(
         if (enabled) {
             SearchSummaryPage(
                 summaries.mapNotNull { s ->
-                    SearchSummary(
-                        title = s.title,
+                    s.copy(
                         items =
                             s.items.filterExplicit().ifEmpty {
                                 return@mapNotNull null
@@ -51,10 +50,7 @@ data class SearchSummaryPage(
         if (enabled) {
             SearchSummaryPage(
                 summaries.mapNotNull { s ->
-                    SearchSummary(
-                        title = s.title,
-                        items = s.items.filterVideo().ifEmpty { return@mapNotNull null },
-                    )
+                    s.copy(items = s.items.filterVideo().ifEmpty { return@mapNotNull null })
                 },
             )
         } else {

@@ -22,6 +22,8 @@ import re.muwmix.yuma.ui.screens.artist.ArtistBlockState
 
 internal const val ARTIST_KEY_SHIMMER = "shimmer"
 internal const val ARTIST_KEY_HEADER = "header"
+internal const val ARTIST_KEY_HERO_PAGER = "hero_pager"
+internal const val ARTIST_KEY_ABOUT = "about"
 
 @Immutable
 data class ArtistUiState(

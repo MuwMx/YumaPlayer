@@ -5,13 +5,18 @@
 package re.muwmix.yuma.ui.screens.search
 
 import android.content.Context
+import android.graphics.Shader
+import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,9 +25,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +42,9 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -42,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.palette.graphics.Palette
+import coil3.compose.AsyncImage
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
@@ -73,8 +84,10 @@ import re.muwmix.yuma.ui.menu.YouTubePlaylistMenu
 import re.muwmix.yuma.ui.menu.YouTubeSongMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.makeTimeString
 
@@ -91,12 +104,51 @@ internal fun OnlineSearchTopResultCard(
     haptics: YumaHaptics = rememberYumaHaptics(),
 ) {
     val context = LocalContext.current
+    val useBlurredBackground = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val hasBlurredBackground = useBlurredBackground && !item.thumbnail.isNullOrBlank()
+    val isArtist = item is ArtistItem
     val fallbackGlow = MaterialTheme.colorScheme.primary
     var extractedGlow by remember(item.thumbnail) { mutableStateOf<Color?>(null) }
 
-    LaunchedEffect(item.thumbnail) {
-        extractedGlow = extractTopResultGlowColor(context, item.thumbnail)
+    LaunchedEffect(item.thumbnail, useBlurredBackground) {
+        extractedGlow =
+            if (useBlurredBackground) {
+                null
+            } else {
+                extractTopResultGlowColor(context, item.thumbnail)
+            }
     }
+
+    val blurredBackgroundEffect =
+        remember {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                android.graphics.RenderEffect
+                    .createBlurEffect(70f, 70f, Shader.TileMode.CLAMP)
+                    .asComposeRenderEffect()
+            } else {
+                null
+            }
+        }
+    val blurredBackgroundRequest =
+        remember(context, item.thumbnail) {
+            val thumbnailUrl = item.thumbnail?.resize(256, 256)
+            ImageRequest
+                .Builder(context)
+                .data(thumbnailUrl)
+                .size(256, 256)
+                .allowHardware(true)
+                .build()
+        }
+    val titleColor =
+        if (hasBlurredBackground) Color.White else MaterialTheme.colorScheme.onSurface
+    val subtitleColor =
+        if (hasBlurredBackground) {
+            Color.White.copy(alpha = 0.82f)
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        }
+    val overflowTint =
+        if (hasBlurredBackground) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
 
     val glowColor by animateColorAsState(
         targetValue = extractedGlow ?: fallbackGlow,
@@ -195,7 +247,39 @@ internal fun OnlineSearchTopResultCard(
         }
 
     val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
-    val thumbShape = if (item is ArtistItem) CircleShape else RoundedCornerShape(YumaThumbnailCornerRadius)
+    val thumbShape = if (isArtist) CircleShape else RoundedCornerShape(YumaThumbnailCornerRadius)
+    val thumbSize = if (isArtist) 72.dp else 64.dp
+
+    val paletteGlowModifier =
+        if (useBlurredBackground) {
+            Modifier
+        } else {
+            Modifier.drawWithCache {
+                val radialGlow =
+                    Brush.radialGradient(
+                        colors =
+                            listOf(
+                                glowColor.copy(alpha = 0.28f),
+                                glowColor.copy(alpha = 0.10f),
+                                Color.Transparent,
+                            ),
+                        center = Offset(size.width * 0.16f, size.height * 0.5f),
+                        radius = size.maxDimension * 0.8f,
+                    )
+                val ambientWash =
+                    Brush.horizontalGradient(
+                        colors =
+                            listOf(
+                                glowColor.copy(alpha = 0.12f),
+                                Color.Transparent,
+                            ),
+                    )
+                onDrawBehind {
+                    drawRect(brush = ambientWash)
+                    drawRect(brush = radialGlow)
+                }
+            }
+        }
 
     Box(
         modifier =
@@ -219,32 +303,44 @@ internal fun OnlineSearchTopResultCard(
                 )
                 .yumaGlassCard(shape = cardShape)
                 .clip(cardShape)
-                .drawWithCache {
-                    val radialGlow =
-                        Brush.radialGradient(
-                            colors =
-                                listOf(
-                                    glowColor.copy(alpha = 0.28f),
-                                    glowColor.copy(alpha = 0.10f),
-                                    Color.Transparent,
-                                ),
-                            center = Offset(size.width * 0.16f, size.height * 0.5f),
-                            radius = size.maxDimension * 0.8f,
-                        )
-                    val ambientWash =
-                        Brush.horizontalGradient(
-                            colors =
-                                listOf(
-                                    glowColor.copy(alpha = 0.12f),
-                                    Color.Transparent,
-                                ),
-                        )
-                    onDrawBehind {
-                        drawRect(brush = ambientWash)
-                        drawRect(brush = radialGlow)
-                    }
-                },
+                .then(paletteGlowModifier),
     ) {
+        if (hasBlurredBackground) {
+            AsyncImage(
+                model = blurredBackgroundRequest,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            alpha = 0.55f
+                            renderEffect = blurredBackgroundEffect
+                        },
+            )
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                0f to Color.Black.copy(alpha = 0.35f),
+                                0.55f to Color.Black.copy(alpha = 0.62f),
+                                1f to Color.Black.copy(alpha = 0.88f),
+                            ),
+                        ),
+            )
+            Box(
+                modifier =
+                    Modifier
+                        .matchParentSize()
+                        .border(
+                            width = SettingsDimensions.GlassBorderThickness,
+                            color = LocalYumaColors.current.glassBorder,
+                            shape = cardShape,
+                        ),
+            )
+        }
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier =
@@ -257,7 +353,7 @@ internal fun OnlineSearchTopResultCard(
                 isActive = isActive,
                 isPlaying = isPlaying,
                 shape = thumbShape,
-                modifier = Modifier.size(64.dp),
+                modifier = Modifier.size(thumbSize),
             )
             Spacer(Modifier.width(14.dp))
             Column(
@@ -268,7 +364,7 @@ internal fun OnlineSearchTopResultCard(
                     text = item.title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = titleColor,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -278,13 +374,15 @@ internal fun OnlineSearchTopResultCard(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         if (item.explicit) {
-                            ItemExplicitBadge()
+                            CompositionLocalProvider(LocalContentColor provides subtitleColor) {
+                                ItemExplicitBadge()
+                            }
                         }
                         if (!subtitle.isNullOrBlank()) {
                             Text(
                                 text = subtitle,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = subtitleColor,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -296,7 +394,7 @@ internal fun OnlineSearchTopResultCard(
                 Icon(
                     painter = painterResource(R.drawable.more_vert),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = overflowTint,
                 )
             }
         }
