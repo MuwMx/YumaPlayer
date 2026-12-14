@@ -16,7 +16,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -26,6 +25,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
 
@@ -49,7 +49,7 @@ fun YumaAlertDialog(
                 .widthIn(max = SettingsDimensions.DialogMaxWidth)
                 .fillMaxWidth(),
             shape = RoundedCornerShape(SettingsDimensions.DialogCornerRadius),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            color = LocalYumaColors.current.cardBackgroundOpaque,
             border = BorderStroke(
                 width = SettingsDimensions.DialogBorderWidth,
                 color = MaterialTheme.colorScheme.outlineVariant.copy(
@@ -131,12 +131,18 @@ private fun YumaAlertDialogPreview() {
             title = { Text("Delete playlist?") },
             text = { Text("This action cannot be undone.") },
             dismissButton = {
-                TextButton(onClick = {}) {
+                YumaButton(
+                    onClick = {},
+                    variant = YumaButtonVariant.Secondary,
+                ) {
                     Text("Cancel")
                 }
             },
             confirmButton = {
-                TextButton(onClick = {}) {
+                YumaButton(
+                    onClick = {},
+                    variant = YumaButtonVariant.Destructive,
+                ) {
                     Text("Delete")
                 }
             },

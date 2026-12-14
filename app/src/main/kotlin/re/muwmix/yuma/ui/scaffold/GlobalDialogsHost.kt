@@ -21,15 +21,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -82,6 +79,9 @@ import re.muwmix.yuma.ui.component.LocalBottomSheetPageState
 import re.muwmix.yuma.ui.component.LocalMenuState
 import re.muwmix.yuma.ui.component.NetworkStatusBanner
 import re.muwmix.yuma.ui.component.StarDialog
+import re.muwmix.yuma.ui.component.YumaAlertDialog
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.main.LocalDownloadUtil
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.menu.YouTubeSongMenu
@@ -452,7 +452,7 @@ private fun BackupRestoreFromIntentDialog(
     val context = LocalContext.current
     var selected by remember { mutableStateOf(BackupCategory.entries.toSet()) }
 
-    AlertDialog(
+    YumaAlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(painterResource(R.drawable.restore), null) },
         title = { Text(stringResource(R.string.restore_options_title)) },
@@ -519,21 +519,21 @@ private fun BackupRestoreFromIntentDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            YumaButton(
                 onClick = {
                     onDismiss()
                     viewModel.restore(context, uri, selected)
                 },
                 enabled = selected.isNotEmpty(),
-                shapes = ButtonDefaults.shapes(),
+                variant = YumaButtonVariant.Primary,
             ) {
                 Text(stringResource(R.string.action_restore))
             }
         },
         dismissButton = {
-            TextButton(
+            YumaButton(
                 onClick = onDismiss,
-                shapes = ButtonDefaults.shapes(),
+                variant = YumaButtonVariant.Ghost,
             ) {
                 Text(stringResource(android.R.string.cancel))
             }

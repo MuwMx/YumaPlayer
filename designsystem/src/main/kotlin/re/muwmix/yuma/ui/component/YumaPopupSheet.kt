@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -48,8 +49,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -57,6 +60,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -276,6 +280,9 @@ fun YumaPopupSheet(
                 )
             }
             val sheetShape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius)
+            val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+            val topGlowAlpha = if (isDark) 0.14f else 0.09f
+            val primaryGlowColor = MaterialTheme.colorScheme.primary
 
             Box(
                 modifier = Modifier
@@ -324,7 +331,18 @@ fun YumaPopupSheet(
                     )
                     .shadow(elevation = 10.dp, shape = sheetShape, clip = false)
                     .clip(sheetShape)
-                    .background(resolvedContainerColor, sheetShape),
+                    .background(resolvedContainerColor, sheetShape)
+                    .drawWithCache {
+                        val glowBrush = Brush.verticalGradient(
+                            0.0f to primaryGlowColor.copy(alpha = topGlowAlpha),
+                            0.5f to Color.Transparent,
+                            startY = 0f,
+                            endY = size.height,
+                        )
+                        onDrawBehind {
+                            drawRect(brush = glowBrush)
+                        }
+                    },
             ) {
                 Column(
                     modifier = Modifier

@@ -13,10 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,6 +22,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.YumaAlertDialog
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 
 @Composable
 internal fun StatsYearPickerDialog(
@@ -32,14 +33,10 @@ internal fun StatsYearPickerDialog(
     onSelectYear: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    YumaAlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(
-                text = stringResource(R.string.year_in_music),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-            )
+            Text(text = stringResource(R.string.year_in_music))
         },
         text = {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -75,7 +72,10 @@ internal fun StatsYearPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            YumaButton(
+                onClick = onDismiss,
+                variant = YumaButtonVariant.Primary,
+            ) {
                 Text(text = stringResource(R.string.dismiss))
             }
         },

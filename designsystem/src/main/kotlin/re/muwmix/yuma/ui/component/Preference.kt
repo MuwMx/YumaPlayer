@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,11 +45,8 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -550,9 +548,9 @@ fun PreferenceSelectionOption(
         if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
 
     val backgroundColor =
-        if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else colors.glassBackground
+        if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.24f) else colors.glassBackground
     val borderColor =
-        if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f) else colors.glassBorder
+        if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f) else colors.glassBorder
 
     Box(
         modifier =
@@ -602,12 +600,21 @@ fun PreferenceSelectionOption(
 
             if (selected) {
                 Spacer(Modifier.width(SettingsDimensions.BottomSheetOptionIconSpacing))
-                Icon(
-                    painter = painterResource(R.drawable.check),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(SettingsDimensions.BottomSheetOptionIconSize),
-                )
+                Box(
+                    modifier =
+                        Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.check),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
             }
         }
     }
@@ -855,25 +862,11 @@ fun SliderPreference(
 
                     Spacer(Modifier.height(16.dp))
 
-                    val sliderState =
-                        rememberSliderState(
-                            value = sliderValue,
-                            steps = 10,
-                            valueRange = HISTORY_DURATION_RANGE,
-                            onValueChangeFinished = {},
-                        )
-                    sliderState.onValueChange = { sliderValue = it }
-                    sliderState.value = sliderValue
-
-                    Slider(
-                        state = sliderState,
+                    YumaElasticSlider(
+                        value = sliderValue,
+                        onValueChange = { sliderValue = it },
+                        valueRange = HISTORY_DURATION_RANGE,
                         modifier = Modifier.fillMaxWidth(),
-                        track = {
-                            SliderDefaults.Track(
-                                sliderState = sliderState,
-                                trackCornerSize = 12.dp,
-                            )
-                        },
                     )
                 }
             },
@@ -968,25 +961,11 @@ fun CrossfadeSliderPreference(
 
                     Spacer(Modifier.height(16.dp))
 
-                    val crossfadeSliderState =
-                        rememberSliderState(
-                            value = sliderValue,
-                            steps = CROSSFADE_SLIDER_STEPS,
-                            valueRange = CROSSFADE_SLIDER_RANGE,
-                            onValueChangeFinished = {},
-                        )
-                    crossfadeSliderState.onValueChange = { sliderValue = it.coerceIn(CROSSFADE_SLIDER_RANGE) }
-                    crossfadeSliderState.value = sliderValue
-
-                    Slider(
-                        state = crossfadeSliderState,
+                    YumaElasticSlider(
+                        value = sliderValue,
+                        onValueChange = { sliderValue = snapToStep(it) },
+                        valueRange = CROSSFADE_SLIDER_RANGE,
                         modifier = Modifier.fillMaxWidth(),
-                        track = {
-                            SliderDefaults.Track(
-                                sliderState = crossfadeSliderState,
-                                trackCornerSize = 12.dp,
-                            )
-                        },
                     )
                 }
             },
@@ -1071,27 +1050,13 @@ fun NumberPickerPreference(
 
                     Spacer(Modifier.height(16.dp))
 
-                    val pickerSliderState =
-                        rememberSliderState(
-                            value = sliderValue,
-                            steps = (maxValue - minValue - 1).coerceAtLeast(0),
-                            valueRange = minValue.toFloat()..maxValue.toFloat(),
-                            onValueChangeFinished = {},
-                        )
-                    pickerSliderState.onValueChange = {
-                        sliderValue = it.coerceIn(minValue.toFloat(), maxValue.toFloat())
-                    }
-                    pickerSliderState.value = sliderValue
-
-                    Slider(
-                        state = pickerSliderState,
-                        modifier = Modifier.fillMaxWidth(),
-                        track = {
-                            SliderDefaults.Track(
-                                sliderState = pickerSliderState,
-                                trackCornerSize = 12.dp,
-                            )
+                    YumaElasticSlider(
+                        value = sliderValue,
+                        onValueChange = {
+                            sliderValue = it.roundToInt().coerceIn(minValue, maxValue).toFloat()
                         },
+                        valueRange = minValue.toFloat()..maxValue.toFloat(),
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             },

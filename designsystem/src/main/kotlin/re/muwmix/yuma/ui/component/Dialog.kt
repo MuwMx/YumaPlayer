@@ -33,7 +33,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialogDefaults
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -43,7 +42,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -72,7 +70,7 @@ import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.delay
 import re.muwmix.yuma.designsystem.R
 import re.muwmix.yuma.ui.settings.SettingsDimensions
-import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.LocalYumaColors
 
 @Composable
 fun DefaultDialog(
@@ -101,7 +99,7 @@ fun DefaultDialog(
             Surface(
                 modifier = Modifier.heightIn(max = maxHeight),
                 shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius),
-                color = AlertDialogDefaults.containerColor,
+                color = LocalYumaColors.current.cardBackgroundOpaque,
                 border = BorderStroke(
                     width = SettingsDimensions.GlassBorderThickness,
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
@@ -156,7 +154,7 @@ fun DefaultDialog(
                         Spacer(Modifier.height(24.dp))
 
                         FlowRow(
-                            horizontalArrangement = Arrangement.End,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                             modifier = Modifier.fillMaxWidth(),
                         ) flowRowScope@{
                             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
@@ -201,7 +199,7 @@ fun ActionPromptDialog(
             Surface(
                 modifier = Modifier.heightIn(max = maxHeight),
                 shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius),
-                color = AlertDialogDefaults.containerColor,
+                color = LocalYumaColors.current.cardBackgroundOpaque,
                 border = BorderStroke(
                     width = SettingsDimensions.GlassBorderThickness,
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
@@ -231,15 +229,15 @@ fun ActionPromptDialog(
                     }
 
                     Row(
-                        horizontalArrangement = Arrangement.End,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         if (onReset != null) {
                             Row(modifier = Modifier.weight(1f)) {
-                                TextButton(
+                                YumaButton(
                                     onClick = { onReset() },
-                                    shapes = ButtonDefaults.shapes(),
-                                    modifier = Modifier.yumaClickable(pressedScale = 0.96f, onClick = { onReset() }),
+                                    variant = YumaButtonVariant.Secondary,
                                 ) {
                                     Text(stringResource(R.string.reset))
                                 }
@@ -247,19 +245,17 @@ fun ActionPromptDialog(
                         }
 
                         if (onCancel != null) {
-                            TextButton(
+                            YumaButton(
                                 onClick = { onCancel() },
-                                shapes = ButtonDefaults.shapes(),
-                                modifier = Modifier.yumaClickable(pressedScale = 0.96f, onClick = { onCancel() }),
+                                variant = YumaButtonVariant.Secondary,
                             ) {
                                 Text(stringResource(android.R.string.cancel))
                             }
                         }
 
-                        TextButton(
+                        YumaButton(
                             onClick = { onConfirm() },
-                            shapes = ButtonDefaults.shapes(),
-                            modifier = Modifier.yumaClickable(pressedScale = 0.96f, onClick = { onConfirm() }),
+                            variant = YumaButtonVariant.Primary,
                         ) {
                             Text(stringResource(android.R.string.ok))
                         }
@@ -292,7 +288,7 @@ fun ListDialog(
             Surface(
                 modifier = Modifier.heightIn(max = maxHeight),
                 shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius),
-                color = AlertDialogDefaults.containerColor,
+                color = LocalYumaColors.current.cardBackgroundOpaque,
                 border = BorderStroke(
                     width = SettingsDimensions.GlassBorderThickness,
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
@@ -368,10 +364,9 @@ fun TextFieldDialog(
         title = title,
         contentScrollable = true,
         buttons = {
-            TextButton(
+            YumaButton(
                 onClick = onDismiss,
-                shapes = ButtonDefaults.shapes(),
-                modifier = Modifier.yumaClickable(pressedScale = 0.96f, onClick = onDismiss),
+                variant = YumaButtonVariant.Secondary,
             ) {
                 Text(text = stringResource(android.R.string.cancel))
             }
@@ -380,8 +375,9 @@ fun TextFieldDialog(
                 textFields?.all { isInputValid(it.second.text) }
                     ?: isInputValid(legacyFieldState.value.text)
 
-            TextButton(
+            YumaButton(
                 enabled = isValid,
+                variant = YumaButtonVariant.Primary,
                 onClick = {
                     if (textFields != null && onDoneMultiple != null) {
                         onDoneMultiple(textFields.map { it.second.text })
@@ -390,19 +386,6 @@ fun TextFieldDialog(
                     }
                     onDismiss()
                 },
-                shapes = ButtonDefaults.shapes(),
-                modifier = Modifier.yumaClickable(
-                    enabled = isValid,
-                    pressedScale = 0.96f,
-                    onClick = {
-                        if (textFields != null && onDoneMultiple != null) {
-                            onDoneMultiple(textFields.map { it.second.text })
-                        } else {
-                            onDone(legacyFieldState.value.text)
-                        }
-                        onDismiss()
-                    },
-                ),
             ) {
                 Text(text = stringResource(android.R.string.ok))
             }
@@ -491,30 +474,20 @@ fun EditPlaylistDialog(
         title = { Text(text = stringResource(R.string.edit_playlist)) },
         contentScrollable = true,
         buttons = {
-            TextButton(
+            YumaButton(
                 onClick = onDismiss,
-                shapes = ButtonDefaults.shapes(),
-                modifier = Modifier.yumaClickable(pressedScale = 0.96f, onClick = onDismiss),
+                variant = YumaButtonVariant.Secondary,
             ) {
                 Text(text = stringResource(android.R.string.cancel))
             }
-            TextButton(
+            YumaButton(
                 enabled = canSave,
+                variant = YumaButtonVariant.Primary,
                 onClick = {
                     keyboardController?.hide()
                     onSave(nameField.text.trim())
                     onDismiss()
                 },
-                shapes = ButtonDefaults.shapes(),
-                modifier = Modifier.yumaClickable(
-                    enabled = canSave,
-                    pressedScale = 0.96f,
-                    onClick = {
-                        keyboardController?.hide()
-                        onSave(nameField.text.trim())
-                        onDismiss()
-                    },
-                ),
             ) {
                 Text(text = stringResource(R.string.save))
             }

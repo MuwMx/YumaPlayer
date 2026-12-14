@@ -19,19 +19,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.SpeedDialSongIdsKey
-import re.muwmix.yuma.ui.component.NewAction
-import re.muwmix.yuma.ui.component.NewActionGrid
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.main.LocalSnackbarHostState
 import re.muwmix.yuma.ui.menu.rememberCastPlayerMenuAction
@@ -101,11 +102,13 @@ fun SettingsMenuContent(
             }
         }
     }
-    val hasMarkAiAction = playerConnection != null && primaryArtist != null
     val isMarkedAi = primaryArtist != null && isArtistInMarkedList(markedAiArtists, primaryArtist.first, primaryArtist.second)
     val markedArtistText = primaryArtist?.let { stringResource(R.string.ai_content_filter_artist_marked, it.second) }.orEmpty()
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceM),
+    ) {
         val colors = LocalYumaColors.current
         val sleepTimerText by remember(state.sleepTimerRemainingSeconds) {
             derivedStateOf {
@@ -119,86 +122,19 @@ fun SettingsMenuContent(
         }
         val vibrantColor = Color(state.vibrantColor)
         val isSleepTimerActive = sleepTimerText != null
-        val sleepTimerContentColor = if (isSleepTimerActive) {
-            if (vibrantColor.luminance() > 0.5f) Color.Black else Color.White
-        } else {
-            colors.textPrimary
-        }
-
-        val quickActions = buildList {
-            add(
-                NewAction(
-                    icon = {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_share),
-                            contentDescription = stringResource(R.string.share),
-                            tint = colors.textPrimary.copy(alpha = SettingsDimensions.YumaRowIconAlpha),
-                            modifier = Modifier.size(24.dp),
-                        )
-                    },
-                    text = stringResource(R.string.share),
-                    onClick = { onAction(PlayerAction.Share) },
-                )
-            )
-            add(
-                NewAction(
-                    icon = {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_sleep_timer),
-                            contentDescription = stringResource(R.string.sleep_timer_title),
-                            tint = if (isSleepTimerActive) sleepTimerContentColor else colors.textPrimary.copy(alpha = SettingsDimensions.YumaRowIconAlpha),
-                            modifier = Modifier.size(24.dp),
-                        )
-                    },
-                    text = sleepTimerText ?: stringResource(R.string.sleep_timer_title),
-                    onClick = onNavigateToSleepTimer,
-                    backgroundColor = if (isSleepTimerActive) vibrantColor else Color.Unspecified,
-                    contentColor = if (isSleepTimerActive) sleepTimerContentColor else Color.Unspecified,
-                )
-            )
-            if (hasDislikeRow) {
-                add(
-                    NewAction(
-                        icon = {
-                            Icon(
-                                imageVector = if (isDisliked) Icons.Rounded.ThumbDown else Icons.Outlined.ThumbDown,
-                                contentDescription = stringResource(if (isDisliked) R.string.remove_dislike else R.string.dislike),
-                                tint = if (isDisliked) vibrantColor else colors.textPrimary.copy(alpha = SettingsDimensions.YumaRowIconAlpha),
-                                modifier = Modifier.size(24.dp),
-                            )
-                        },
-                        text = stringResource(if (isDisliked) R.string.remove_dislike else R.string.dislike),
-                        onClick = {
-                            val targetDisliked = !isDisliked
-                            playerConnection.setDislike(songId, targetDisliked)
-                            onDismissRequest()
-                            if (targetDisliked) {
-                                showDislikeUndoSnackbar(
-                                    scope = snackbarScope,
-                                    snackbarHostState = snackbarHostState,
-                                    message = dislikedTrackText,
-                                    undoLabel = undoText,
-                                    onUndo = { playerConnection.setDislike(songId, false) },
-                                )
-                            }
-                        },
-                        contentColor = if (isDisliked) vibrantColor else Color.Unspecified,
-                    )
-                )
+        val currentSpeed = playerConnection?.player?.playbackParameters?.speed ?: 1f
+        val speedStatusText = remember(currentSpeed) {
+            if (currentSpeed == 1f) {
+                "1.0x"
+            } else {
+                String.format(Locale.US, "%.2gx", currentSpeed)
             }
         }
-
-        NewActionGrid(
-            actions = quickActions,
-            columns = quickActions.size.coerceAtLeast(1),
-            modifier = Modifier.padding(bottom = SettingsDimensions.SpaceL),
-        )
 
         if (updateState is UpdateState.SoftUpdate) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 10.dp)
                     .yumaClickable(pressedScale = 0.96f) {
                         uriHandler.openUri(updateState.updateUrl)
                     }
@@ -227,195 +163,226 @@ fun SettingsMenuContent(
             }
         }
 
+        // Top: 2x2 mini-Bento grid (Sleep, Equalizer, Speed, Visuals)
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+            ) {
+                MiniBentoTile(
+                    iconResId = R.drawable.ic_sleep_timer,
+                    title = stringResource(R.string.sleep_timer_title),
+                    statusLabel = sleepTimerText ?: stringResource(R.string.disabled),
+                    onClick = onNavigateToSleepTimer,
+                    isActive = isSleepTimerActive,
+                    activeColor = vibrantColor,
+                    modifier = Modifier.weight(1f),
+                )
+                MiniBentoTile(
+                    iconResId = R.drawable.equalizer,
+                    title = stringResource(R.string.equalizer),
+                    statusLabel = stringResource(R.string.system_audio_effects),
+                    onClick = onOpenEqualizer,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+            ) {
+                MiniBentoTile(
+                    iconResId = R.drawable.speed,
+                    title = stringResource(R.string.playback_speed_label),
+                    statusLabel = speedStatusText,
+                    onClick = onOpenPlaybackSpeed,
+                    modifier = Modifier.weight(1f),
+                )
+                MiniBentoTile(
+                    iconResId = R.drawable.ic_palette,
+                    title = stringResource(R.string.interface_and_visuals),
+                    statusLabel = stringResource(R.string.interface_and_visuals_desc),
+                    onClick = onNavigateToCustomization,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+
+        // Middle: Unified glass container block for navigation rows
         val castAction = rememberCastPlayerMenuAction()
-        val hasCast = castAction != null
-
-        val totalRowCount = 8 +
-            (if (hasCast) 1 else 0) +
-            (if (hasArtistId) 1 else 0) +
-            (if (hasAlbumId) 1 else 0) +
-            (if (hasMarkAiAction) 1 else 0)
-        var currentRow = 0
-
-        Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
-
-        CompactMenuRow(
-            title = stringResource(R.string.interface_and_visuals),
-            subtitle = stringResource(R.string.interface_and_visuals_desc),
-            iconResId = R.drawable.ic_palette,
-            onClick = onNavigateToCustomization,
-            showArrow = true,
-            index = currentRow++,
-            count = totalRowCount,
-        )
-
-        Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
-
-        CompactMenuRow(
-            title = stringResource(R.string.start_radio_title),
-            subtitle = stringResource(R.string.start_radio_desc),
-            iconResId = R.drawable.radio,
-            onClick = { onAction(PlayerAction.StartRadio) },
-            index = currentRow++,
-            count = totalRowCount,
-        )
-
-        Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
-
-        CompactMenuRow(
-            title = stringResource(R.string.add_to_playlist_title),
-            subtitle = stringResource(R.string.add_to_playlist_desc),
-            iconResId = R.drawable.playlist_add,
-            onClick = onOpenAddToPlaylist,
-            showArrow = true,
-            index = currentRow++,
-            count = totalRowCount,
-        )
-
-        Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
-
-        if (castAction != null) {
-            CompactMenuRow(
-                title = castAction.text,
-                subtitle = stringResource(R.string.stream_to_chromecast),
-                leadingContent = castAction.icon,
-                onClick = castAction.onClick,
+        UnifiedGlassMenuBlock {
+            UnifiedGlassMenuRow(
+                title = stringResource(R.string.start_radio_title),
+                subtitle = stringResource(R.string.start_radio_desc),
+                iconResId = R.drawable.radio,
+                onClick = { onAction(PlayerAction.StartRadio) },
+            )
+            UnifiedGlassMenuDivider()
+            UnifiedGlassMenuRow(
+                title = stringResource(R.string.add_to_playlist_title),
+                subtitle = stringResource(R.string.add_to_playlist_desc),
+                iconResId = R.drawable.playlist_add,
+                onClick = onOpenAddToPlaylist,
                 showArrow = true,
-                index = currentRow++,
-                count = totalRowCount,
+            )
+            UnifiedGlassMenuDivider()
+            UnifiedGlassMenuRow(
+                title = stringResource(R.string.download),
+                subtitle = stringResource(R.string.save_track_offline),
+                iconResId = R.drawable.download,
+                onClick = onNavigateToDownload,
+                showArrow = true,
+            )
+            UnifiedGlassMenuDivider()
+            UnifiedGlassMenuRow(
+                title = stringResource(R.string.track_details),
+                subtitle = stringResource(R.string.track_details_desc),
+                iconResId = R.drawable.ic_about,
+                onClick = onNavigateToDetails,
+                showArrow = true,
             )
 
-            Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
+            if (castAction != null) {
+                UnifiedGlassMenuDivider()
+                UnifiedGlassMenuRow(
+                    title = castAction.text,
+                    subtitle = stringResource(R.string.stream_to_chromecast),
+                    leadingContent = castAction.icon,
+                    onClick = castAction.onClick,
+                    showArrow = true,
+                )
+            }
+
+            if (hasArtistId) {
+                UnifiedGlassMenuDivider()
+                UnifiedGlassMenuRow(
+                    title = stringResource(R.string.view_artist),
+                    subtitle = state.artist,
+                    iconResId = R.drawable.artist,
+                    onClick = {
+                        onDismissRequest()
+                        onAction(PlayerAction.OpenArtist)
+                    },
+                    showArrow = true,
+                )
+            }
+
+            if (hasAlbumId) {
+                UnifiedGlassMenuDivider()
+                UnifiedGlassMenuRow(
+                    title = stringResource(R.string.view_album),
+                    subtitle = state.album.orEmpty(),
+                    iconResId = R.drawable.album,
+                    onClick = {
+                        onDismissRequest()
+                        onAction(PlayerAction.OpenAlbum)
+                    },
+                    showArrow = true,
+                )
+            }
+
+            UnifiedGlassMenuDivider()
+            UnifiedGlassMenuRow(
+                title = if (isPinned) stringResource(R.string.unpin_track) else stringResource(R.string.pin_track),
+                subtitle = if (isPinned) stringResource(R.string.remove_from_speed_dial_title) else stringResource(R.string.pin_to_speed_dial_title),
+                iconResId = if (isPinned) R.drawable.bookmark_filled else R.drawable.bookmark,
+                isActive = isPinned,
+                activeIconTint = vibrantColor,
+                onClick = {
+                    val updated = toggleSpeedDialPin(speedDialPins, songPin)
+                    onSpeedDialSongIdsChange(serializeSpeedDialPins(updated))
+                },
+            )
+
+            if (playerConnection != null && primaryArtist != null) {
+                UnifiedGlassMenuDivider()
+                UnifiedGlassMenuRow(
+                    title = stringResource(if (isMarkedAi) R.string.ai_content_filter_unmark_artist else R.string.ai_content_filter_mark_artist),
+                    subtitle = primaryArtist.second,
+                    iconResId = if (isMarkedAi) R.drawable.block else R.drawable.auto_awesome,
+                    isActive = isMarkedAi,
+                    activeIconTint = vibrantColor,
+                    onClick = {
+                        val targetMarked = !isMarkedAi
+                        if (targetMarked) {
+                            playerConnection.markArtistAsAi(primaryArtist.first, primaryArtist.second)
+                        } else {
+                            playerConnection.unmarkArtistAsAi(primaryArtist.first, primaryArtist.second)
+                        }
+                        onDismissRequest()
+                        if (targetMarked) {
+                            showDislikeUndoSnackbar(
+                                scope = snackbarScope,
+                                snackbarHostState = snackbarHostState,
+                                message = markedArtistText,
+                                undoLabel = undoText,
+                                onUndo = {
+                                    playerConnection.unmarkArtistAsAi(primaryArtist.first, primaryArtist.second)
+                                },
+                            )
+                        }
+                    },
+                )
+            }
         }
 
-        CompactMenuRow(
-            title = stringResource(R.string.download),
-            subtitle = stringResource(R.string.save_track_offline),
-            iconResId = R.drawable.download,
-            onClick = onNavigateToDownload,
-            showArrow = true,
-            index = currentRow++,
-            count = totalRowCount,
-        )
+        // Bottom: 2 compact action buttons (Share, Dislike)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+        ) {
+            YumaButton(
+                onClick = { onAction(PlayerAction.Share) },
+                variant = YumaButtonVariant.Secondary,
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_share),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = stringResource(R.string.share),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
 
-        Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
-
-        CompactMenuRow(
-            title = stringResource(R.string.track_details),
-            subtitle = stringResource(R.string.track_details_desc),
-            iconResId = R.drawable.ic_about,
-            onClick = onNavigateToDetails,
-            showArrow = true,
-            index = currentRow++,
-            count = totalRowCount,
-        )
-
-        Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
-
-        if (hasArtistId) {
-            CompactMenuRow(
-                title = stringResource(R.string.view_artist),
-                subtitle = state.artist,
-                iconResId = R.drawable.artist,
-                onClick = {
-                    onDismissRequest()
-                    onAction(PlayerAction.OpenArtist)
-                },
-                showArrow = true,
-                index = currentRow++,
-                count = totalRowCount,
-            )
-
-            Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
-        }
-
-        if (hasAlbumId) {
-            CompactMenuRow(
-                title = stringResource(R.string.view_album),
-                subtitle = state.album.orEmpty(),
-                iconResId = R.drawable.album,
-                onClick = {
-                    onDismissRequest()
-                    onAction(PlayerAction.OpenAlbum)
-                },
-                showArrow = true,
-                index = currentRow++,
-                count = totalRowCount,
-            )
-
-            Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
-        }
-
-        CompactMenuRow(
-            title = stringResource(R.string.equalizer),
-            subtitle = stringResource(R.string.system_audio_effects),
-            iconResId = R.drawable.equalizer,
-            onClick = onOpenEqualizer,
-            showArrow = true,
-            index = currentRow++,
-            count = totalRowCount,
-        )
-
-        Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
-
-        CompactMenuRow(
-            title = stringResource(R.string.playback_speed_label),
-            subtitle = stringResource(R.string.playback_speed_desc),
-            iconResId = R.drawable.speed,
-            onClick = onOpenPlaybackSpeed,
-            showArrow = true,
-            index = currentRow++,
-            count = totalRowCount,
-        )
-
-        Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
-
-        CompactMenuRow(
-            title = if (isPinned) stringResource(R.string.unpin_track) else stringResource(R.string.pin_track),
-            subtitle = if (isPinned) stringResource(R.string.remove_from_speed_dial_title) else stringResource(R.string.pin_to_speed_dial_title),
-            iconResId = if (isPinned) R.drawable.bookmark_filled else R.drawable.bookmark,
-            isActive = isPinned,
-            activeIconTint = Color(state.vibrantColor),
-            onClick = {
-                val updated = toggleSpeedDialPin(speedDialPins, songPin)
-                onSpeedDialSongIdsChange(serializeSpeedDialPins(updated))
-            },
-            index = currentRow++,
-            count = totalRowCount,
-        )
-
-        if (playerConnection != null && primaryArtist != null) {
-            Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
-
-            CompactMenuRow(
-                title = stringResource(if (isMarkedAi) R.string.ai_content_filter_unmark_artist else R.string.ai_content_filter_mark_artist),
-                subtitle = primaryArtist.second,
-                iconResId = if (isMarkedAi) R.drawable.block else R.drawable.auto_awesome,
-                isActive = isMarkedAi,
-                activeIconTint = Color(state.vibrantColor),
-                onClick = {
-                    val targetMarked = !isMarkedAi
-                    if (targetMarked) {
-                        playerConnection.markArtistAsAi(primaryArtist.first, primaryArtist.second)
-                    } else {
-                        playerConnection.unmarkArtistAsAi(primaryArtist.first, primaryArtist.second)
-                    }
-                    onDismissRequest()
-                    if (targetMarked) {
-                        showDislikeUndoSnackbar(
-                            scope = snackbarScope,
-                            snackbarHostState = snackbarHostState,
-                            message = markedArtistText,
-                            undoLabel = undoText,
-                            onUndo = {
-                                playerConnection.unmarkArtistAsAi(primaryArtist.first, primaryArtist.second)
-                            },
-                        )
-                    }
-                },
-                index = currentRow++,
-                count = totalRowCount,
-            )
+            if (hasDislikeRow) {
+                YumaButton(
+                    onClick = {
+                        val targetDisliked = !isDisliked
+                        playerConnection.setDislike(songId, targetDisliked)
+                        onDismissRequest()
+                        if (targetDisliked) {
+                            showDislikeUndoSnackbar(
+                                scope = snackbarScope,
+                                snackbarHostState = snackbarHostState,
+                                message = dislikedTrackText,
+                                undoLabel = undoText,
+                                onUndo = { playerConnection.setDislike(songId, false) },
+                            )
+                        }
+                    },
+                    variant = YumaButtonVariant.Secondary,
+                    containerColor = if (isDisliked) vibrantColor.copy(alpha = 0.2f) else Color.Unspecified,
+                    contentColor = if (isDisliked) vibrantColor else Color.Unspecified,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(
+                        imageVector = if (isDisliked) Icons.Rounded.ThumbDown else Icons.Outlined.ThumbDown,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        text = stringResource(if (isDisliked) R.string.remove_dislike else R.string.dislike),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
     }
 }

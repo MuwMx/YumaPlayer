@@ -4,75 +4,106 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package re.muwmix.yuma.ui.menu.album
 
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularWavyProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.media3.exoplayer.offline.Download.STATE_COMPLETED
-import androidx.media3.exoplayer.offline.Download.STATE_DOWNLOADING
-import androidx.media3.exoplayer.offline.Download.STATE_QUEUED
 import re.muwmix.yuma.R
+import re.muwmix.yuma.db.entities.Album
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.playback.queues.ListQueue
 import re.muwmix.yuma.ui.component.MenuSurfaceSection
 import re.muwmix.yuma.ui.component.NewMenuItem
+import re.muwmix.yuma.ui.menu.MenuUnifiedGlassBlock
+import re.muwmix.yuma.ui.menu.MenuUnifiedGlassDivider
+import re.muwmix.yuma.ui.menu.MenuUnifiedGlassRow
 
 @Composable
-internal fun AlbumMenuPrimaryActions(
-    isInSpeedDial: Boolean,
-    onPlayNext: () -> Unit,
-    onAddToQueue: () -> Unit,
-    onAddToPlaylist: () -> Unit,
-    onToggleSpeedDial: () -> Unit,
+internal fun AlbumMenuSecondaryNavigationSection(
+    isLocalAlbum: Boolean,
+    rotationAnimation: Float,
+    onViewArtist: () -> Unit,
+    onRefetch: () -> Unit,
 ) {
-    val actionCount = 4
+    MenuUnifiedGlassBlock {
+        MenuUnifiedGlassRow(
+            title = stringResource(R.string.view_artist),
+            iconResId = R.drawable.artist,
+            onClick = onViewArtist,
+        )
+
+        if (!isLocalAlbum) {
+            MenuUnifiedGlassDivider()
+            MenuUnifiedGlassRow(
+                title = stringResource(R.string.refetch),
+                iconResId = R.drawable.sync,
+                iconRotationZ = rotationAnimation,
+                showArrow = false,
+                onClick = onRefetch,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun AlbumMenuPlaybackAndPinSection(
+    album: Album,
+    songs: List<Song>,
+    isInSpeedDial: Boolean,
+    playerConnection: PlayerConnection,
+    onToggleSpeedDial: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val actionCount = 3
     MenuSurfaceSection {
         NewMenuItem(
-            headlineContent = { Text(text = stringResource(R.string.play_next)) },
+            headlineContent = { Text(text = stringResource(R.string.play)) },
             leadingContent = {
                 Icon(
-                    painter = painterResource(R.drawable.playlist_play),
+                    painter = painterResource(R.drawable.play),
                     contentDescription = null,
                 )
             },
-            onClick = onPlayNext,
+            onClick = {
+                onDismiss()
+                if (songs.isNotEmpty()) {
+                    playerConnection.playQueue(
+                        ListQueue(
+                            title = album.album.title,
+                            items = songs.map(Song::toMediaItem),
+                        ),
+                    )
+                }
+            },
             index = 0,
             count = actionCount,
         )
 
         NewMenuItem(
-            headlineContent = { Text(text = stringResource(R.string.add_to_queue)) },
+            headlineContent = { Text(text = stringResource(R.string.shuffle)) },
             leadingContent = {
                 Icon(
-                    painter = painterResource(R.drawable.queue_music),
+                    painter = painterResource(R.drawable.shuffle),
                     contentDescription = null,
                 )
             },
-            onClick = onAddToQueue,
+            onClick = {
+                onDismiss()
+                if (songs.isNotEmpty()) {
+                    playerConnection.playQueue(
+                        ListQueue(
+                            title = album.album.title,
+                            items = songs.shuffled().map(Song::toMediaItem),
+                        ),
+                    )
+                }
+            },
             index = 1,
-            count = actionCount,
-        )
-
-        NewMenuItem(
-            headlineContent = { Text(text = stringResource(R.string.add_to_playlist)) },
-            leadingContent = {
-                Icon(
-                    painter = painterResource(R.drawable.playlist_add),
-                    contentDescription = null,
-                )
-            },
-            onClick = onAddToPlaylist,
-            index = 2,
             count = actionCount,
         )
 
@@ -96,109 +127,8 @@ internal fun AlbumMenuPrimaryActions(
                 )
             },
             onClick = onToggleSpeedDial,
-            index = 3,
+            index = 2,
             count = actionCount,
         )
-    }
-}
-
-@Composable
-internal fun AlbumMenuDownloadSection(
-    downloadState: Int,
-    onRemoveDownload: () -> Unit,
-    onDownload: () -> Unit,
-) {
-    MenuSurfaceSection {
-        when (downloadState) {
-            STATE_COMPLETED -> {
-                NewMenuItem(
-                    headlineContent = {
-                        Text(
-                            text = stringResource(R.string.remove_download),
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    },
-                    leadingContent = {
-                        Icon(
-                            painter = painterResource(R.drawable.offline),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                        )
-                    },
-                    onClick = onRemoveDownload,
-                    index = 0,
-                    count = 1,
-                )
-            }
-
-            STATE_QUEUED, STATE_DOWNLOADING -> {
-                NewMenuItem(
-                    headlineContent = { Text(text = stringResource(R.string.downloading)) },
-                    leadingContent = {
-                        CircularWavyProgressIndicator(
-                            modifier = Modifier.size(24.dp),
-                        )
-                    },
-                    onClick = onRemoveDownload,
-                    index = 0,
-                    count = 1,
-                )
-            }
-
-            else -> {
-                NewMenuItem(
-                    headlineContent = { Text(text = stringResource(R.string.action_download)) },
-                    leadingContent = {
-                        Icon(
-                            painter = painterResource(R.drawable.download),
-                            contentDescription = null,
-                        )
-                    },
-                    onClick = onDownload,
-                    index = 0,
-                    count = 1,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-internal fun AlbumMenuArtistAndSyncSection(
-    isLocalAlbum: Boolean,
-    rotationAnimation: Float,
-    onViewArtist: () -> Unit,
-    onRefetch: () -> Unit,
-) {
-    val navItemCount = if (!isLocalAlbum) 2 else 1
-    MenuSurfaceSection {
-        NewMenuItem(
-            headlineContent = { Text(text = stringResource(R.string.view_artist)) },
-            leadingContent = {
-                Icon(
-                    painter = painterResource(R.drawable.artist),
-                    contentDescription = null,
-                )
-            },
-            onClick = onViewArtist,
-            index = 0,
-            count = navItemCount,
-        )
-
-        if (!isLocalAlbum) {
-            NewMenuItem(
-                headlineContent = { Text(text = stringResource(R.string.refetch)) },
-                leadingContent = {
-                    Icon(
-                        painter = painterResource(R.drawable.sync),
-                        contentDescription = null,
-                        modifier = Modifier.graphicsLayer(rotationZ = rotationAnimation),
-                    )
-                },
-                onClick = onRefetch,
-                index = 1,
-                count = navItemCount,
-            )
-        }
     }
 }

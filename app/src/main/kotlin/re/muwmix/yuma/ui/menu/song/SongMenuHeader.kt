@@ -11,7 +11,6 @@ import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -22,22 +21,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
+import androidx.media3.exoplayer.offline.Download
+import androidx.media3.exoplayer.offline.DownloadRequest
+import androidx.media3.exoplayer.offline.DownloadService
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.LikeSource
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.extensions.toMediaItem
-import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.playback.ExoDownloadService
 import re.muwmix.yuma.playback.PlayerConnection
-import re.muwmix.yuma.utils.SyncUtils
-import re.muwmix.yuma.playback.queues.YouTubeQueue
-import re.muwmix.yuma.ui.component.MenuSurfaceSection
-import re.muwmix.yuma.ui.component.NewAction
-import re.muwmix.yuma.ui.component.NewActionGrid
 import re.muwmix.yuma.ui.component.YumaIconButton
 import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.menu.MenuSecondaryTileGrid
+import re.muwmix.yuma.ui.menu.MenuSecondaryTileItem
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.utils.LikeSourceResolver
+import re.muwmix.yuma.utils.SyncUtils
 import re.muwmix.yuma.utils.shareLocalAudio
 
 @Composable
@@ -80,152 +81,112 @@ internal fun SongMenuHeader(
 }
 
 @Composable
-internal fun SongMenuActionGrid(
+internal fun SongMenuBentoTileGrid(
     song: Song,
     isLocalSong: Boolean,
+    download: Download?,
     playerConnection: PlayerConnection,
     context: Context,
     onDismiss: () -> Unit,
     onShowChoosePlaylistDialog: () -> Unit,
-    onShowEditDialog: () -> Unit,
 ) {
-    val startRadioText = stringResource(R.string.start_radio)
-    val playNextText = stringResource(R.string.play_next)
     val addToQueueText = stringResource(R.string.add_to_queue)
     val addToPlaylistText = stringResource(R.string.add_to_playlist)
     val shareText = stringResource(R.string.share)
-    val editText = stringResource(R.string.edit)
+    val downloadText = when (download?.state) {
+        Download.STATE_COMPLETED -> stringResource(R.string.remove_download)
+        Download.STATE_QUEUED, Download.STATE_DOWNLOADING -> stringResource(R.string.downloading)
+        else -> stringResource(R.string.action_download)
+    }
 
-    val primaryActions =
+    val tileItems =
         remember(
             song,
-            startRadioText,
-            playNextText,
+            isLocalSong,
+            download?.state,
             addToQueueText,
             addToPlaylistText,
+            downloadText,
             shareText,
-            editText,
-            isLocalSong,
             context,
             onDismiss,
             playerConnection,
+            onShowChoosePlaylistDialog,
         ) {
-            buildList {
-                if (!isLocalSong) {
-                    add(
-                        NewAction(
-                            icon = {
-                                Icon(
-                                    painter = painterResource(R.drawable.radio),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(28.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            listOf(
+                MenuSecondaryTileItem(
+                    iconResId = R.drawable.queue_music,
+                    text = addToQueueText,
+                    onClick = {
+                        onDismiss()
+                        playerConnection.addToQueue(song.toMediaItem())
+                    },
+                ),
+                MenuSecondaryTileItem(
+                    iconResId = R.drawable.playlist_add,
+                    text = addToPlaylistText,
+                    onClick = onShowChoosePlaylistDialog,
+                ),
+                MenuSecondaryTileItem(
+                    iconResId = if (download?.state == Download.STATE_COMPLETED) R.drawable.offline else R.drawable.download,
+                    text = downloadText,
+                    enabled = !isLocalSong,
+                    isLoading = !isLocalSong && (download?.state == Download.STATE_QUEUED || download?.state == Download.STATE_DOWNLOADING),
+                    isError = !isLocalSong && download?.state == Download.STATE_COMPLETED,
+                    onClick = {
+                        when (download?.state) {
+                            Download.STATE_COMPLETED,
+                            Download.STATE_QUEUED,
+                            Download.STATE_DOWNLOADING,
+                            -> {
+                                DownloadService.sendRemoveDownload(
+                                    context,
+                                    ExoDownloadService::class.java,
+                                    song.id,
+                                    false,
                                 )
-                            },
-                            text = startRadioText,
-                            onClick = {
-                                onDismiss()
-                                playerConnection.playQueue(YouTubeQueue.radio(song.toMediaMetadata()))
-                            },
-                        ),
-                    )
-                }
-                add(
-                    NewAction(
-                        icon = {
-                            Icon(
-                                painter = painterResource(R.drawable.playlist_play),
-                                contentDescription = null,
-                                modifier = Modifier.size(28.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                        text = playNextText,
-                        onClick = {
-                            onDismiss()
-                            playerConnection.playNext(song.toMediaItem())
-                        },
-                    ),
-                )
-                add(
-                    NewAction(
-                        icon = {
-                            Icon(
-                                painter = painterResource(R.drawable.queue_music),
-                                contentDescription = null,
-                                modifier = Modifier.size(28.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                        text = addToQueueText,
-                        onClick = {
-                            onDismiss()
-                            playerConnection.addToQueue(song.toMediaItem())
-                        },
-                    ),
-                )
-                add(
-                    NewAction(
-                        icon = {
-                            Icon(
-                                painter = painterResource(R.drawable.playlist_add),
-                                contentDescription = null,
-                                modifier = Modifier.size(28.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                        text = addToPlaylistText,
-                        onClick = onShowChoosePlaylistDialog,
-                    ),
-                )
-                add(
-                    NewAction(
-                        icon = {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_share),
-                                contentDescription = null,
-                                modifier = Modifier.size(28.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                        text = shareText,
-                        onClick = {
-                            onDismiss()
-                            if (isLocalSong) {
-                                shareLocalAudio(context, song.id, song.format?.mimeType)
-                            } else {
-                                val intent =
-                                    Intent().apply {
-                                        action = Intent.ACTION_SEND
-                                        type = "text/plain"
-                                        putExtra(
-                                            Intent.EXTRA_TEXT,
-                                            "https://music.youtube.com/watch?v=${song.id}",
-                                        )
-                                    }
-                                context.startActivity(Intent.createChooser(intent, null))
                             }
-                        },
-                    ),
-                )
-                add(
-                    NewAction(
-                        icon = {
-                            Icon(
-                                painter = painterResource(R.drawable.edit),
-                                contentDescription = null,
-                                modifier = Modifier.size(28.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                        text = editText,
-                        onClick = onShowEditDialog,
-                    ),
-                )
-            }
+
+                            else -> {
+                                val downloadRequest =
+                                    DownloadRequest
+                                        .Builder(song.id, song.id.toUri())
+                                        .setCustomCacheKey(song.id)
+                                        .setData(song.song.title.toByteArray())
+                                        .build()
+                                DownloadService.sendAddDownload(
+                                    context,
+                                    ExoDownloadService::class.java,
+                                    downloadRequest,
+                                    false,
+                                )
+                            }
+                        }
+                    },
+                ),
+                MenuSecondaryTileItem(
+                    iconResId = R.drawable.ic_share,
+                    text = shareText,
+                    onClick = {
+                        onDismiss()
+                        if (isLocalSong) {
+                            shareLocalAudio(context, song.id, song.format?.mimeType)
+                        } else {
+                            val intent =
+                                Intent().apply {
+                                    action = Intent.ACTION_SEND
+                                    type = "text/plain"
+                                    putExtra(
+                                        Intent.EXTRA_TEXT,
+                                        "https://music.youtube.com/watch?v=${song.id}",
+                                    )
+                                }
+                            context.startActivity(Intent.createChooser(intent, null))
+                        }
+                    },
+                ),
+            )
         }
 
-    MenuSurfaceSection {
-        NewActionGrid(actions = primaryActions)
-    }
+    MenuSecondaryTileGrid(items = tileItems)
 }

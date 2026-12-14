@@ -12,12 +12,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -28,8 +25,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import androidx.media3.common.PlaybackParameters
+import re.muwmix.yuma.ui.component.YumaAlertDialog
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.menu.tempo.PitchControls
@@ -73,28 +72,27 @@ fun TempoPitchDialog(onDismiss: () -> Unit) {
             }
         }
 
-    AlertDialog(
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+    YumaAlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(stringResource(R.string.tempo_and_pitch))
         },
         dismissButton = {
-            TextButton(
+            YumaButton(
                 onClick = {
                     tempo = 1f
                     pitch = 1f
                     applyPlaybackParameters(tempo, pitch)
                 },
-                shapes = ButtonDefaults.shapes(),
+                variant = YumaButtonVariant.Ghost,
             ) {
                 Text(stringResource(R.string.reset))
             }
         },
         confirmButton = {
-            TextButton(
+            YumaButton(
                 onClick = onDismiss,
-                shapes = ButtonDefaults.shapes(),
+                variant = YumaButtonVariant.Primary,
             ) {
                 Text(stringResource(android.R.string.ok))
             }
@@ -105,7 +103,7 @@ fun TempoPitchDialog(onDismiss: () -> Unit) {
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 12.dp),
+                        .padding(vertical = 4.dp),
             ) {
                 TempoControls(
                     tempo = tempo,

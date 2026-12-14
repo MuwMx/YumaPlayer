@@ -24,9 +24,11 @@ import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.db.entities.Event
 import re.muwmix.yuma.db.entities.PlaylistSong
 import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.extensions.toMediaItem
 import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.ui.component.BottomSheetPageState
 import re.muwmix.yuma.ui.component.MenuSurfaceSection
+import re.muwmix.yuma.ui.menu.MenuPlayNextButton
 import re.muwmix.yuma.utils.SpeedDialPin
 import re.muwmix.yuma.ui.screens.playlist.CachePlaylistViewModel
 import re.muwmix.yuma.utils.rememberCanDownloadFlac
@@ -62,7 +64,8 @@ internal fun SongMenuContent(
     onRotateRefetch: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val showMutationSection = event != null || playlistSong != null || isFromCache || !isLocalSong
+    val hasExtraDownloads = !isLocalSong && (canDownloadFlac || externalDownloaderEnabled)
+    val showMutationSection = event != null || playlistSong != null || isFromCache || hasExtraDownloads
 
     LazyColumn(
         contentPadding =
@@ -78,14 +81,63 @@ internal fun SongMenuContent(
         }
 
         item {
-            SongMenuActionGrid(
+            MenuPlayNextButton(
+                onClick = {
+                    onDismiss()
+                    playerConnection.playNext(song.toMediaItem())
+                },
+            )
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+
+        item {
+            SongMenuBentoTileGrid(
                 song = song,
                 isLocalSong = isLocalSong,
+                download = download,
                 playerConnection = playerConnection,
                 context = context,
                 onDismiss = onDismiss,
                 onShowChoosePlaylistDialog = onShowChoosePlaylistDialog,
+            )
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+
+        item {
+            SongMenuSecondaryNavigationSection(
+                song = song,
+                isLocalSong = isLocalSong,
+                splitArtists = splitArtists,
+                albumId = song.song.albumId,
+                albumTitle = song.album?.title ?: song.song.albumName,
+                rotationAnimation = rotationAnimation,
+                database = database,
+                coroutineScope = coroutineScope,
+                context = context,
+                navController = navController,
+                onRotateRefetch = onRotateRefetch,
+                onDismiss = onDismiss,
+                onShowSelectArtistDialog = onShowSelectArtistDialog,
+            )
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+
+        item {
+            SongMenuQuickToolsSection(
+                song = song,
+                isLocalSong = isLocalSong,
+                playerConnection = playerConnection,
                 onShowEditDialog = onShowEditDialog,
+                onDismiss = onDismiss,
             )
         }
 
@@ -117,14 +169,13 @@ internal fun SongMenuContent(
                         (if (playlistSong != null) 1 else 0) +
                         (if (isFromCache) 1 else 0) +
                         (if (!isLocalSong) {
-                            1 + (if (canDownloadFlac) 1 else 0) + (if (externalDownloaderEnabled) 1 else 0)
+                            (if (canDownloadFlac) 1 else 0) + (if (externalDownloaderEnabled) 1 else 0)
                         } else 0)
 
                 val eventIndex = 0
                 val playlistSongIndex = if (event != null) 1 else 0
                 val cacheIndex = (if (event != null) 1 else 0) + (if (playlistSong != null) 1 else 0)
-                val downloadIndex = cacheIndex + (if (isFromCache) 1 else 0)
-                val flacIndex = downloadIndex + 1
+                val flacIndex = cacheIndex + (if (isFromCache) 1 else 0)
                 val externalDownloaderIndex = flacIndex + (if (canDownloadFlac) 1 else 0)
 
                 MenuSurfaceSection {
@@ -161,14 +212,12 @@ internal fun SongMenuContent(
                         )
                     }
 
-                    if (!isLocalSong) {
+                    if (hasExtraDownloads) {
                         SongMenuDownloadItems(
                             song = song,
-                            download = download,
                             canDownloadFlac = canDownloadFlac,
                             externalDownloaderEnabled = externalDownloaderEnabled,
                             externalDownloaderPackage = externalDownloaderPackage,
-                            downloadIndex = downloadIndex,
                             flacIndex = flacIndex,
                             externalDownloaderIndex = externalDownloaderIndex,
                             mutationItemCount = mutationItemCount,
@@ -178,41 +227,6 @@ internal fun SongMenuContent(
                     }
                 }
             }
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(12.dp))
-        }
-
-        item {
-            SongMenuArtistAndAlbumSection(
-                songId = song.id,
-                splitArtists = splitArtists,
-                albumId = song.song.albumId,
-                albumTitle = song.album?.title ?: song.song.albumName,
-                database = database,
-                context = context,
-                navController = navController,
-                onDismiss = onDismiss,
-                onShowSelectArtistDialog = onShowSelectArtistDialog,
-            )
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(12.dp))
-        }
-
-        item {
-            SongMenuRefetchAndDetailsSection(
-                song = song,
-                isLocalSong = isLocalSong,
-                rotationAnimation = rotationAnimation,
-                database = database,
-                coroutineScope = coroutineScope,
-                bottomSheetPageState = bottomSheetPageState,
-                onRotateRefetch = onRotateRefetch,
-                onDismiss = onDismiss,
-            )
         }
     }
 }

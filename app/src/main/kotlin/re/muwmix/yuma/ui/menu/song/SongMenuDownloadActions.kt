@@ -24,112 +24,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
-import androidx.media3.exoplayer.offline.Download
-import androidx.media3.exoplayer.offline.DownloadRequest
-import androidx.media3.exoplayer.offline.DownloadService
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import re.muwmix.yuma.R
 import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.download.FlacDownloader
-import re.muwmix.yuma.playback.ExoDownloadService
 import re.muwmix.yuma.ui.component.NewMenuItem
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SongMenuDownloadItems(
     song: Song,
-    download: Download?,
     canDownloadFlac: Boolean,
     externalDownloaderEnabled: Boolean,
     externalDownloaderPackage: String,
-    downloadIndex: Int,
     flacIndex: Int,
     externalDownloaderIndex: Int,
     mutationItemCount: Int,
     context: Context,
     onDismiss: () -> Unit,
 ) {
-    when (download?.state) {
-        Download.STATE_COMPLETED -> {
-            NewMenuItem(
-                headlineContent = {
-                    Text(
-                        text = stringResource(R.string.remove_download),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                },
-                leadingContent = {
-                    Icon(
-                        painter = painterResource(R.drawable.offline),
-                        tint = MaterialTheme.colorScheme.error,
-                        contentDescription = null,
-                    )
-                },
-                onClick = {
-                    DownloadService.sendRemoveDownload(
-                        context,
-                        ExoDownloadService::class.java,
-                        song.id,
-                        false,
-                    )
-                },
-                index = downloadIndex,
-                count = mutationItemCount,
-            )
-        }
-
-        Download.STATE_QUEUED, Download.STATE_DOWNLOADING -> {
-            NewMenuItem(
-                headlineContent = { Text(text = stringResource(R.string.downloading)) },
-                leadingContent = {
-                    CircularWavyProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                    )
-                },
-                onClick = {
-                    DownloadService.sendRemoveDownload(
-                        context,
-                        ExoDownloadService::class.java,
-                        song.id,
-                        false,
-                    )
-                },
-                index = downloadIndex,
-                count = mutationItemCount,
-            )
-        }
-
-        else -> {
-            NewMenuItem(
-                headlineContent = { Text(text = stringResource(R.string.action_download)) },
-                leadingContent = {
-                    Icon(
-                        painter = painterResource(R.drawable.download),
-                        contentDescription = null,
-                    )
-                },
-                onClick = {
-                    val downloadRequest =
-                        DownloadRequest
-                            .Builder(song.id, song.id.toUri())
-                            .setCustomCacheKey(song.id)
-                            .setData(song.song.title.toByteArray())
-                            .build()
-                    DownloadService.sendAddDownload(
-                        context,
-                        ExoDownloadService::class.java,
-                        downloadRequest,
-                        false,
-                    )
-                },
-                index = downloadIndex,
-                count = mutationItemCount,
-            )
-        }
-    }
-
     if (canDownloadFlac) {
         val flacWorkInfos by WorkManager.getInstance(context)
             .getWorkInfosForUniqueWorkFlow("flac_download_${song.id}")

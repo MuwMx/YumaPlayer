@@ -21,6 +21,7 @@ import re.muwmix.yuma.db.entities.Album
 import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.extensions.toMediaItem
 import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.menu.MenuPlayNextButton
 
 @Composable
 internal fun AlbumMenuContent(
@@ -51,12 +52,29 @@ internal fun AlbumMenuContent(
             ),
     ) {
         item {
-            AlbumMenuActionGrid(
+            MenuPlayNextButton(
+                onClick = {
+                    onDismiss()
+                    playerConnection.playNext(songs.map { it.toMediaItem() })
+                },
+            )
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+
+        item {
+            AlbumMenuBentoTileGrid(
                 album = album,
                 songs = songs,
                 isLocalAlbum = isLocalAlbum,
+                downloadState = downloadState,
                 playerConnection = playerConnection,
                 context = context,
+                onAddToPlaylist = onAddToPlaylist,
+                onRemoveDownload = onRemoveDownload,
+                onDownload = onDownload,
                 onDismiss = onDismiss,
             )
         }
@@ -66,33 +84,12 @@ internal fun AlbumMenuContent(
         }
 
         item {
-            AlbumMenuPrimaryActions(
-                isInSpeedDial = isInSpeedDial,
-                onPlayNext = {
-                    onDismiss()
-                    playerConnection.playNext(songs.map { it.toMediaItem() })
-                },
-                onAddToQueue = {
-                    onDismiss()
-                    playerConnection.addToQueue(songs.map { it.toMediaItem() })
-                },
-                onAddToPlaylist = onAddToPlaylist,
-                onToggleSpeedDial = onToggleSpeedDial,
+            AlbumMenuSecondaryNavigationSection(
+                isLocalAlbum = isLocalAlbum,
+                rotationAnimation = rotationAnimation,
+                onViewArtist = onViewArtist,
+                onRefetch = onRefetch,
             )
-        }
-
-        if (!isLocalAlbum) {
-            item {
-                Spacer(modifier = Modifier.height(12.dp))
-            }
-
-            item {
-                AlbumMenuDownloadSection(
-                    downloadState = downloadState,
-                    onRemoveDownload = onRemoveDownload,
-                    onDownload = onDownload,
-                )
-            }
         }
 
         item {
@@ -100,11 +97,13 @@ internal fun AlbumMenuContent(
         }
 
         item {
-            AlbumMenuArtistAndSyncSection(
-                isLocalAlbum = isLocalAlbum,
-                rotationAnimation = rotationAnimation,
-                onViewArtist = onViewArtist,
-                onRefetch = onRefetch,
+            AlbumMenuPlaybackAndPinSection(
+                album = album,
+                songs = songs,
+                isInSpeedDial = isInSpeedDial,
+                playerConnection = playerConnection,
+                onToggleSpeedDial = onToggleSpeedDial,
+                onDismiss = onDismiss,
             )
         }
     }

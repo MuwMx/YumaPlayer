@@ -34,6 +34,8 @@ import re.muwmix.yuma.db.entities.ArtistEntity
 import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.innertube.YouTube
 import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.playback.queues.YouTubeQueue
 import re.muwmix.yuma.spotify.SpotifyPageTargets
 import re.muwmix.yuma.ui.component.BottomSheetPageState
 import re.muwmix.yuma.ui.component.LocalMenuState
@@ -42,6 +44,9 @@ import re.muwmix.yuma.ui.component.NewMenuItem
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.main.LocalSnackbarHostState
 import re.muwmix.yuma.ui.main.LocalSyncUtils
+import re.muwmix.yuma.ui.menu.MenuUnifiedGlassBlock
+import re.muwmix.yuma.ui.menu.MenuUnifiedGlassDivider
+import re.muwmix.yuma.ui.menu.MenuUnifiedGlassRow
 import re.muwmix.yuma.ui.utils.ShowMediaInfoContent
 import re.muwmix.yuma.ui.utils.isArtistInMarkedList
 import re.muwmix.yuma.ui.utils.showDislikeUndoSnackbar
@@ -234,62 +239,56 @@ internal fun SongMenuLibraryAndSpeedDialSection(
 }
 
 @Composable
-internal fun SongMenuArtistAndAlbumSection(
-    songId: String,
+internal fun SongMenuSecondaryNavigationSection(
+    song: Song,
+    isLocalSong: Boolean,
     splitArtists: List<SongMenuSplitArtist>,
     albumId: String?,
     albumTitle: String?,
+    rotationAnimation: Float,
     database: MusicDatabase,
+    coroutineScope: CoroutineScope,
     context: Context,
     navController: NavController,
+    onRotateRefetch: () -> Unit,
     onDismiss: () -> Unit,
     onShowSelectArtistDialog: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    LaunchedEffect(songId) {
+    val menuState = LocalMenuState.current
+    LaunchedEffect(song.id) {
         splitArtists.mapNotNull { it.originalArtist }.take(4).forEach { artist ->
-            launch { SpotifyPageTargets.artistId(songId, artist.id, artist.name, database) }
+            launch { SpotifyPageTargets.artistId(song.id, artist.id, artist.name, database) }
         }
         if (albumId != null) {
-            launch { SpotifyPageTargets.albumId(songId, albumId, albumTitle, splitArtists.firstOrNull()?.name, database) }
+            launch { SpotifyPageTargets.albumId(song.id, albumId, albumTitle, splitArtists.firstOrNull()?.name, database) }
         }
     }
-    val navItemCount = 1 + (if (albumId != null) 1 else 0)
-    MenuSurfaceSection {
-        NewMenuItem(
-            headlineContent = { Text(text = stringResource(R.string.view_artist)) },
-            leadingContent = {
-                Icon(
-                    painter = painterResource(R.drawable.artist),
-                    contentDescription = null,
-                )
-            },
+
+    MenuUnifiedGlassBlock {
+        MenuUnifiedGlassRow(
+            title = stringResource(R.string.view_artist),
+            iconResId = R.drawable.artist,
             onClick = {
                 val artist = splitArtists.singleOrNull()?.originalArtist
                 if (artist != null) {
-                    openArtistPage(scope, context, database, navController, songId, artist, onOpened = onDismiss)
+                    openArtistPage(scope, context, database, navController, song.id, artist, onOpened = onDismiss)
                 } else {
                     onShowSelectArtistDialog()
                 }
             },
-            index = 0,
-            count = navItemCount,
         )
 
         if (albumId != null) {
-            NewMenuItem(
-                headlineContent = { Text(text = stringResource(R.string.view_album)) },
-                leadingContent = {
-                    Icon(
-                        painter = painterResource(R.drawable.album),
-                        contentDescription = null,
-                    )
-                },
+            MenuUnifiedGlassDivider()
+            MenuUnifiedGlassRow(
+                title = stringResource(R.string.view_album),
+                iconResId = R.drawable.album,
                 onClick = {
                     scope.launch {
                         val target =
                             SpotifyPageTargets.albumId(
-                                songId = songId,
+                                songId = song.id,
                                 albumId = albumId,
                                 albumTitle = albumTitle,
                                 artistName = splitArtists.firstOrNull()?.name,
@@ -303,10 +302,87 @@ internal fun SongMenuArtistAndAlbumSection(
                         }
                     }
                 },
-                index = 1,
-                count = navItemCount,
             )
         }
+
+        MenuUnifiedGlassDivider()
+        MenuUnifiedGlassRow(
+            title = stringResource(R.string.details),
+            iconResId = R.drawable.ic_about,
+            onClick = {
+                menuState.show {
+                    ShowMediaInfoContent(
+                        videoId = song.id,
+                        onDismiss = { menuState.dismiss() },
+                    )
+                }
+            },
+        )
+
+        if (!isLocalSong) {
+            MenuUnifiedGlassDivider()
+            MenuUnifiedGlassRow(
+                title = stringResource(R.string.refetch),
+                iconResId = R.drawable.sync,
+                iconRotationZ = rotationAnimation,
+                showArrow = false,
+                onClick = {
+                    onRotateRefetch()
+                    coroutineScope.launch(Dispatchers.IO) {
+                        YouTube.queue(listOf(song.id)).onSuccess {
+                            val newSong = it.firstOrNull()
+                            if (newSong != null) {
+                                database.transaction {
+                                    update(song, newSong.toMediaMetadata())
+                                }
+                            }
+                        }
+                    }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+internal fun SongMenuQuickToolsSection(
+    song: Song,
+    isLocalSong: Boolean,
+    playerConnection: PlayerConnection,
+    onShowEditDialog: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val itemCount = if (!isLocalSong) 2 else 1
+    MenuSurfaceSection {
+        if (!isLocalSong) {
+            NewMenuItem(
+                headlineContent = { Text(text = stringResource(R.string.start_radio)) },
+                leadingContent = {
+                    Icon(
+                        painter = painterResource(R.drawable.radio),
+                        contentDescription = null,
+                    )
+                },
+                onClick = {
+                    onDismiss()
+                    playerConnection.playQueue(YouTubeQueue.radio(song.toMediaMetadata()))
+                },
+                index = 0,
+                count = itemCount,
+            )
+        }
+        NewMenuItem(
+            headlineContent = { Text(text = stringResource(R.string.edit)) },
+            leadingContent = {
+                Icon(
+                    painter = painterResource(R.drawable.edit),
+                    contentDescription = null,
+                )
+            },
+            onClick = onShowEditDialog,
+            index = if (!isLocalSong) 1 else 0,
+            count = itemCount,
+        )
     }
 }
 
@@ -327,69 +403,5 @@ internal fun openArtistPage(
             navController.navigate("artist/$target")
             onOpened()
         }
-    }
-}
-
-@Composable
-internal fun SongMenuRefetchAndDetailsSection(
-    song: Song,
-    isLocalSong: Boolean,
-    rotationAnimation: Float,
-    database: MusicDatabase,
-    coroutineScope: CoroutineScope,
-    bottomSheetPageState: BottomSheetPageState,
-    onRotateRefetch: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val menuState = LocalMenuState.current
-    val infoItemCount = (if (!isLocalSong) 1 else 0) + 1
-    MenuSurfaceSection {
-        if (!isLocalSong) {
-            NewMenuItem(
-                headlineContent = { Text(text = stringResource(R.string.refetch)) },
-                leadingContent = {
-                    Icon(
-                        painter = painterResource(R.drawable.sync),
-                        contentDescription = null,
-                        modifier = Modifier.graphicsLayer(rotationZ = rotationAnimation),
-                    )
-                },
-                onClick = {
-                    onRotateRefetch()
-                    coroutineScope.launch(Dispatchers.IO) {
-                        YouTube.queue(listOf(song.id)).onSuccess {
-                            val newSong = it.firstOrNull()
-                            if (newSong != null) {
-                                database.transaction {
-                                    update(song, newSong.toMediaMetadata())
-                                }
-                            }
-                        }
-                    }
-                },
-                index = 0,
-                count = infoItemCount,
-            )
-        }
-
-        NewMenuItem(
-            headlineContent = { Text(text = stringResource(R.string.details)) },
-            leadingContent = {
-                Icon(
-                    painter = painterResource(R.drawable.ic_about),
-                    contentDescription = null,
-                )
-            },
-            onClick = {
-                menuState.show {
-                    ShowMediaInfoContent(
-                        videoId = song.id,
-                        onDismiss = { menuState.dismiss() },
-                    )
-                }
-            },
-            index = if (!isLocalSong) 1 else 0,
-            count = infoItemCount,
-        )
     }
 }
