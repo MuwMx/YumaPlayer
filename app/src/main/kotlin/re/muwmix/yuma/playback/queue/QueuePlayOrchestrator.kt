@@ -32,7 +32,6 @@ import re.muwmix.yuma.constants.HideExplicitKey
 import re.muwmix.yuma.constants.HideVideoKey
 import re.muwmix.yuma.constants.PermanentShuffleKey
 import re.muwmix.yuma.extensions.SilentHandler
-import re.muwmix.yuma.extensions.metadata
 import re.muwmix.yuma.extensions.toMediaItem
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.playback.queues.SpotifyQueue
@@ -154,7 +153,9 @@ internal class QueuePlayOrchestrator(
         val queue = getActiveQueue()
         // Radio and automix streams generate pages endlessly. Expanding them
         // would never terminate, and they already grow the queue on their own.
-        if (queue.isAutomaticStream) return
+        // isNextPageAutomatic also covers the album radio queues, which keep
+        // isAutomaticStream false but paginate a radio continuation forever.
+        if (queue.isAutomaticStream || queue.isNextPageAutomatic) return
         val spotifyQueue = queue as? SpotifyQueue
         val hasForwardWork = queue.hasNextPage() || queue.hasPendingContextItems
         val hasBackwardWork = spotifyQueue?.hasPreviousPage() == true
@@ -188,10 +189,10 @@ internal class QueuePlayOrchestrator(
                 continue
             }
             if (!queue.hasNextPage() && !queue.hasPendingContextItems) return
-            val batch =
+            val rawBatch =
                 try {
                     withContext(ioDispatcher) {
-                        queue.nextPage().filterForShuffleExpansion(queue)
+                        queue.nextPage()
                     }
                 } catch (e: CancellationException) {
                     throw e
@@ -200,12 +201,15 @@ internal class QueuePlayOrchestrator(
                     return
                 }
             if (!isShuffleExpansionAlive(queue, generation)) return
-            if (batch.isEmpty()) {
+            if (rawBatch.isEmpty()) {
                 emptyBatches++
                 if (emptyBatches >= MAX_EMPTY_SHUFFLE_EXPANSION_BATCHES) return
                 continue
             }
             emptyBatches = 0
+            val batch = rawBatch.filterForShuffleExpansion()
+            if (!isShuffleExpansionAlive(queue, generation)) return
+            if (batch.isEmpty()) continue
             appendBatchForShuffleExpansion(batch)
         }
     }
@@ -231,14 +235,17 @@ internal class QueuePlayOrchestrator(
                     return
                 }
             if (page.generation != spotifyQueue.contextGeneration) return
-            val items = page.items.filterForShuffleExpansion(queue)
-            if (!isShuffleExpansionAlive(queue, generation)) return
-            if (items.isEmpty()) {
+            if (page.items.isEmpty()) {
                 emptyBatches++
                 if (emptyBatches >= MAX_EMPTY_SHUFFLE_EXPANSION_BATCHES) return
                 continue
             }
             emptyBatches = 0
+            val items = page.items.filterForShuffleExpansion()
+            if (!isShuffleExpansionAlive(queue, generation)) return
+            if (items.isEmpty()) continue
+            val wasEndedBeforeAdd =
+                delegate.getPlaybackState() == Player.STATE_ENDED && delegate.isPlayWhenReady()
             val shuffleOrder =
                 buildPrependShuffleOrder(
                     timeline = delegate.getCurrentTimeline(),
@@ -247,6 +254,11 @@ internal class QueuePlayOrchestrator(
                 )
             delegate.addMediaItems(0, items)
             shuffleOrder?.let(delegate::setShuffleOrder)
+            if (wasEndedBeforeAdd) {
+                delegate.seekToNext()
+                delegate.prepare()
+                delegate.setPlayWhenReady(true)
+            }
         }
     }
 
@@ -278,7 +290,7 @@ internal class QueuePlayOrchestrator(
         }
     }
 
-    private suspend fun List<MediaItem>.filterForShuffleExpansion(queue: Queue): List<MediaItem> {
+    private suspend fun List<MediaItem>.filterForShuffleExpansion(): List<MediaItem> {
         val blockedIds = database?.getBlockedArtistIds()?.toSet().orEmpty()
         val blockedNames =
             database
@@ -287,26 +299,9 @@ internal class QueuePlayOrchestrator(
                 ?.filter { it.isNotBlank() }
                 ?.toSet()
                 .orEmpty()
-        val aiPolicy =
-            if (queue.isNextPageAutomatic && loadAiContentFilterPolicy != null && filterAiContent != null) {
-                loadAiContentFilterPolicy()
-            } else {
-                null
-            }
         return filterExplicit(dataStore.get(HideExplicitKey, false))
             .filterVideo(dataStore.get(HideVideoKey, false))
             .filterBlockedArtists(blockedIds, blockedNames)
-            .let { items ->
-                val aiFilter = filterAiContent
-                if (aiPolicy != null && aiFilter != null) {
-                    items.filter { item ->
-                        val metadata = item.metadata
-                        metadata == null || !aiFilter.matchesMediaMetadata(metadata, aiPolicy)
-                    }
-                } else {
-                    items
-                }
-            }
     }
 
     fun playQueue(queue: Queue, playWhenReady: Boolean = true) {

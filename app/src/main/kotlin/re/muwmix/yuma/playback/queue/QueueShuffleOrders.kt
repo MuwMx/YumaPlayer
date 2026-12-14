@@ -95,23 +95,7 @@ internal fun buildAppendShuffleOrder(
         if (pos < unplayed.size) unplayed[pos] else existing + (pos - unplayed.size)
     }
 
-    val rnd = kotlin.random.Random(randomSeed)
-    for (i in toShuffle.size - 1 downTo 1) {
-        val j = rnd.nextInt(i + 1)
-        val temp = toShuffle[i]
-        toShuffle[i] = toShuffle[j]
-        toShuffle[j] = temp
-    }
-
-    val shuffled = IntArray(preserved.size + toShuffle.size)
-    for (i in preserved.indices) {
-        shuffled[i] = preserved[i]
-    }
-    for (i in toShuffle.indices) {
-        shuffled[preserved.size + i] = toShuffle[i]
-    }
-
-    return DefaultShuffleOrder(shuffled, randomSeed)
+    return assembleShuffledOrder(preserved, toShuffle, randomSeed)
 }
 
 /**
@@ -152,6 +136,19 @@ internal fun buildPrependShuffleOrder(
         if (pos < unplayed.size) unplayed[pos] else pos - unplayed.size
     }
 
+    return assembleShuffledOrder(preserved, toShuffle, randomSeed)
+}
+
+/**
+ * Shuffles [toShuffle] in place with Fisher-Yates and places it after [preserved].
+ * Shared by the append and prepend builders so the shuffle math stays in one place.
+ */
+@OptIn(UnstableApi::class)
+private fun assembleShuffledOrder(
+    preserved: List<Int>,
+    toShuffle: IntArray,
+    randomSeed: Long,
+): DefaultShuffleOrder {
     val rnd = kotlin.random.Random(randomSeed)
     for (i in toShuffle.size - 1 downTo 1) {
         val j = rnd.nextInt(i + 1)
