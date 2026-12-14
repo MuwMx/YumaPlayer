@@ -194,6 +194,7 @@ object YouTube : YouTubeSearchFacade by SearchClient, YouTubePlayerFacade by Pla
     suspend fun accountInfo(): Result<AccountInfo> = AuthSessionStore.accountInfo()
     suspend fun accountChannels(): Result<List<AccountChannel>> = AuthSessionStore.accountChannels()
     suspend fun accountDataSyncId(): Result<String> = AuthSessionStore.accountDataSyncId()
+    suspend fun accountBanner(channelHandle: String): Result<String?> = AuthSessionStore.accountBanner(channelHandle)
 
     typealias SearchFilter = re.muwmix.yuma.innertube.SearchFilter
     typealias LibraryFilter = re.muwmix.yuma.innertube.LibraryFilter

@@ -137,6 +137,7 @@ constructor(
 
     val accountName: StateFlow<String> = accountCoordinator.accountName
     val accountImageUrl: StateFlow<String?> = accountCoordinator.accountImageUrl
+    val accountBannerUrl: StateFlow<String?> = accountCoordinator.accountBannerUrl
     val accountChannelsState: StateFlow<AccountChannelsState> = accountCoordinator.accountChannelsState
     val accountAccentColor: StateFlow<Color?> = accountCoordinator.accountAccentColor
 

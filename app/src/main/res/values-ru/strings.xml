@@ -561,6 +561,9 @@
     <string name="about">О приложении</string>
     <string name="settings_player_subtitle">Качество аудио, кроссфейд и эквалайзер</string>
     <string name="settings_section_account">Учётная запись и интеграции</string>
+    <string name="settings_manage_account">Управление аккаунтом</string>
+    <string name="settings_sign_in">Войти</string>
+    <string name="settings_sign_in_sync_library">Войдите, чтобы синхронизировать медиатеку</string>
     <string name="settings_section_appearance">Интерфейс и внешний вид</string>
     <string name="settings_section_network">Сеть и сервисы</string>
     <string name="settings_section_about">О системе и приложении</string>

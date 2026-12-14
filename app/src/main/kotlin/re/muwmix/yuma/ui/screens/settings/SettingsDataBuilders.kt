@@ -28,22 +28,12 @@ fun buildSettingsGroups(
     context: Context,
 ): List<SettingsGroup> =
     buildList {
-        // Группа 1: Учётная запись и интеграции (2 элемента)
+        // Группа 1: Учётная запись и интеграции (1 элемент)
         add(
             SettingsGroup(
                 title = stringResource(R.string.settings_section_account),
                 items =
                     listOf(
-                        SettingsItem(
-                            key = "account",
-                            icon = painterResource(R.drawable.account),
-                            iconRes = R.drawable.account,
-                            title = stringResource(R.string.account),
-                            subtitle = stringResource(R.string.settings_account_subtitle),
-                            accentColor = MaterialTheme.colorScheme.primary,
-                            transformKey = "settings-account",
-                            onClick = { navController.navigate("settings/account") },
-                        ),
                         SettingsItem(
                             key = "ai_integration",
                             icon = painterResource(R.drawable.ai),

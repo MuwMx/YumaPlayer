@@ -66,6 +66,9 @@ class HomeAccountCoordinator
         private val _accountImageUrl = MutableStateFlow<String?>(null)
         val accountImageUrl: StateFlow<String?> = _accountImageUrl.asStateFlow()
 
+        private val _accountBannerUrl = MutableStateFlow<String?>(null)
+        val accountBannerUrl: StateFlow<String?> = _accountBannerUrl.asStateFlow()
+
         private val _accountChannelsState = MutableStateFlow<AccountChannelsState>(AccountChannelsState.Empty)
         val accountChannelsState: StateFlow<AccountChannelsState> = _accountChannelsState.asStateFlow()
 
@@ -78,6 +81,7 @@ class HomeAccountCoordinator
         fun clearAccountData() {
             _accountName.value = ""
             _accountImageUrl.value = null
+            _accountBannerUrl.value = null
             _accountPlaylists.value = null
             _accountChannelsState.value = AccountChannelsState.Empty
             accentColorObserver.clear()
@@ -96,6 +100,7 @@ class HomeAccountCoordinator
             withContext(Dispatchers.IO) {
                 _accountName.value = ""
                 _accountImageUrl.value = null
+                _accountBannerUrl.value = null
                 _accountChannelsState.value = AccountChannelsState.Loading
 
                 try {
@@ -104,6 +109,18 @@ class HomeAccountCoordinator
                         .onSuccess { info ->
                             _accountName.value = info.name
                             _accountImageUrl.value = info.thumbnailUrl?.withHighResAvatar()
+                            info.channelHandle?.takeIf { it.isNotBlank() }?.let { handle ->
+                                launch(Dispatchers.IO) {
+                                    YouTube
+                                        .accountBanner(handle)
+                                        .onSuccess { bannerUrl ->
+                                            _accountBannerUrl.value = bannerUrl
+                                        }.onFailure { error ->
+                                            if (error is CancellationException) throw error
+                                            Timber.w(error, "Failed to fetch account banner")
+                                        }
+                                }
+                            }
                         }.onFailure { error ->
                             Timber.w(error, "Failed to fetch account info")
                         }

@@ -41,6 +41,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import re.muwmix.yuma.AnimationLevel
 import re.muwmix.yuma.BuildConfig
@@ -48,10 +50,17 @@ import re.muwmix.yuma.LocalAnimationLevel
 import re.muwmix.yuma.LocalSettingsLayout
 import re.muwmix.yuma.R
 import re.muwmix.yuma.SettingsLayout
+import re.muwmix.yuma.constants.AccountChannelHandleKey
+import re.muwmix.yuma.constants.AccountEmailKey
+import re.muwmix.yuma.constants.AccountNameKey
+import re.muwmix.yuma.constants.InnerTubeCookieKey
 import re.muwmix.yuma.constants.SettingsLayoutKey
+import re.muwmix.yuma.home.HomeViewModel
+import re.muwmix.yuma.innertube.utils.hasYouTubeLoginCookie
 import re.muwmix.yuma.ui.screens.settings.components.SettingsBentoGrid
 import re.muwmix.yuma.ui.screens.settings.components.SettingsLayoutToggle
 import re.muwmix.yuma.ui.screens.settings.components.SettingsPermissionBanner
+import re.muwmix.yuma.ui.screens.settings.components.SettingsProfileCard
 import re.muwmix.yuma.ui.screens.settings.components.SettingsSectionLabel
 import re.muwmix.yuma.ui.screens.settings.components.SettingsSegmentedItem
 import re.muwmix.yuma.ui.screens.settings.components.SettingsUpdateBanner
@@ -65,6 +74,7 @@ import re.muwmix.yuma.ui.theme.ThemePreviews
 import re.muwmix.yuma.ui.utils.backToMain
 import re.muwmix.yuma.utils.Updater
 import re.muwmix.yuma.utils.rememberEnumPreference
+import re.muwmix.yuma.utils.rememberPreference
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -131,6 +141,16 @@ fun SettingsScreen(
         SettingsLayoutKey,
         defaultValue = LocalSettingsLayout.current,
     )
+    val homeViewModel: HomeViewModel = hiltViewModel()
+    val homeAccountName by homeViewModel.accountName.collectAsStateWithLifecycle()
+    val accountImageUrl by homeViewModel.accountImageUrl.collectAsStateWithLifecycle()
+    val accountBannerUrl by homeViewModel.accountBannerUrl.collectAsStateWithLifecycle()
+    val (accountNamePref, _) = rememberPreference(AccountNameKey, "")
+    val (accountEmail, _) = rememberPreference(AccountEmailKey, "")
+    val (accountChannelHandle, _) = rememberPreference(AccountChannelHandleKey, "")
+    val (innerTubeCookie, _) = rememberPreference(InnerTubeCookieKey, "")
+    val isLoggedIn = remember(innerTubeCookie) { hasYouTubeLoginCookie(innerTubeCookie) }
+    val resolvedAccountName = homeAccountName.ifBlank { accountNamePref }
     val settingsGroups = buildSettingsGroups(navController, isAndroid12OrLater, hasUpdate, context)
 
     YumaSettingsScaffold(
@@ -196,6 +216,20 @@ fun SettingsScreen(
                         .padding(bottom = SettingsDimensions.SectionSpacing),
             )
         }
+
+        SettingsProfileCard(
+            accountName = resolvedAccountName,
+            accountHandle = accountChannelHandle,
+            accountEmail = accountEmail,
+            avatarUrl = accountImageUrl,
+            bannerUrl = accountBannerUrl,
+            isLoggedIn = isLoggedIn,
+            onClick = { navController.navigate("settings/account") },
+            modifier =
+                Modifier
+                    .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
+                    .padding(bottom = SettingsDimensions.SectionSpacing),
+        )
 
         SharedTransitionLayout {
             val layoutSharedScope = this

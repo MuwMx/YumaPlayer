@@ -109,6 +109,37 @@ internal fun JsonElement?.thumbnailUrl(): String? {
         ?.let { url -> if (url.startsWith("//")) "https:$url" else url }
 }
 
+internal fun JsonElement?.imageSourcesUrl(): String? {
+    val sources = this?.jsonArrayOrNull() ?: return null
+    return sources
+        .asSequence()
+        .mapNotNull { source ->
+            source
+                .jsonObjectOrNull()
+                ?.get("url")
+                ?.jsonPrimitiveOrNull()
+                ?.contentOrNull
+                ?.trim()
+                ?.takeIf(String::isNotBlank)
+        }.lastOrNull()
+        ?.let { url -> if (url.startsWith("//")) "https:$url" else url }
+}
+
+internal fun JsonElement.extractChannelBannerUrl(): String? {
+    objectsNamed("imageBannerViewModel")
+        .firstOrNull()
+        ?.get("image")
+        ?.jsonObjectOrNull()
+        ?.get("sources")
+        ?.imageSourcesUrl()
+        ?.let { return it }
+
+    val legacyHeader = objectsNamed("c4TabbedHeaderRenderer").firstOrNull() ?: return null
+    return legacyHeader["banner"]?.thumbnailUrl()
+        ?: legacyHeader["tvBanner"]?.thumbnailUrl()
+        ?: legacyHeader["mobileBanner"]?.thumbnailUrl()
+}
+
 internal fun JsonElement.findDelegationValue(): String? {
     val directKeys =
         setOf(

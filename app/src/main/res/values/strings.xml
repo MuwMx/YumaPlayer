@@ -1855,6 +1855,9 @@
     <string name="settings_updates_subtitle">Version, release notes, and update channel</string>
     <string name="settings_about_subtitle">App info, licenses, and contributors</string>
     <string name="settings_account_subtitle">Sign in and manage account sync</string>
+    <string name="settings_manage_account">Manage account</string>
+    <string name="settings_sign_in">Sign in</string>
+    <string name="settings_sign_in_sync_library">Sign in to sync your library</string>
     <string name="settings_stats_title">Listening Stats</string>
     <string name="settings_stats_subtitle">Your top songs, artists, and playback history</string>
     <string name="similar_content">Similar content</string>
