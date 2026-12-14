@@ -3,19 +3,16 @@
 package re.muwmix.yuma.ui.screens.settings.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,10 +36,15 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.navigation.ContainerBoundsTransform
+import re.muwmix.yuma.ui.navigation.LocalNavAnimatedContentScope
+import re.muwmix.yuma.ui.navigation.LocalSharedTransitionScope
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.screens.settings.account.header.ActiveBackOrbitRing
 import re.muwmix.yuma.ui.screens.settings.account.header.ActiveFrontOrbitRing
+import re.muwmix.yuma.ui.screens.settings.account.header.ProfileHeroAvatar
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
@@ -61,7 +63,47 @@ fun SettingsProfileCard(
     val yumaColors = LocalYumaColors.current
     val disableAnimations = LocalAnimationsDisabled.current
     val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
-    val pillShape = RoundedCornerShape(50)
+    val sharedTransitionScope = LocalSharedTransitionScope.current
+    val navAnimatedContentScope = LocalNavAnimatedContentScope.current
+    val avatarSharedModifier =
+        if (sharedTransitionScope != null && navAnimatedContentScope != null) {
+            with(sharedTransitionScope) {
+                Modifier.sharedElement(
+                    sharedContentState = rememberSharedContentState(key = "account-avatar"),
+                    animatedVisibilityScope = navAnimatedContentScope,
+                    boundsTransform = ContainerBoundsTransform,
+                    zIndexInOverlay = 1f,
+                )
+            }
+        } else {
+            Modifier
+        }
+    val nameSharedModifier =
+        if (sharedTransitionScope != null && navAnimatedContentScope != null) {
+            with(sharedTransitionScope) {
+                Modifier.sharedBounds(
+                    sharedContentState = rememberSharedContentState(key = "account-name"),
+                    animatedVisibilityScope = navAnimatedContentScope,
+                    boundsTransform = ContainerBoundsTransform,
+                    zIndexInOverlay = 1f,
+                )
+            }
+        } else {
+            Modifier
+        }
+    val handleSharedModifier =
+        if (sharedTransitionScope != null && navAnimatedContentScope != null) {
+            with(sharedTransitionScope) {
+                Modifier.sharedBounds(
+                    sharedContentState = rememberSharedContentState(key = "account-handle"),
+                    animatedVisibilityScope = navAnimatedContentScope,
+                    boundsTransform = ContainerBoundsTransform,
+                    zIndexInOverlay = 1f,
+                )
+            }
+        } else {
+            Modifier
+        }
 
     val titleText =
         if (isLoggedIn) {
@@ -103,7 +145,7 @@ fun SettingsProfileCard(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .height(112.dp),
+                        .height(148.dp),
             ) {
                 if (isLoggedIn && !bannerUrl.isNullOrBlank()) {
                     AsyncImage(
@@ -120,7 +162,7 @@ fun SettingsProfileCard(
                                         brush =
                                             Brush.verticalGradient(
                                                 0f to Color.Black,
-                                                0.45f to Color.Black,
+                                                0.50f to Color.Black,
                                                 1f to Color.Transparent,
                                             ),
                                         blendMode = BlendMode.DstIn,
@@ -145,115 +187,66 @@ fun SettingsProfileCard(
                 }
             }
 
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .offset(x = (-10).dp, y = (-2).dp)
+                        .size(140.dp)
+                        .then(avatarSharedModifier),
+                contentAlignment = Alignment.Center,
+            ) {
+                ActiveBackOrbitRing(
+                    isPaused = disableAnimations,
+                )
+
+                ProfileHeroAvatar(
+                    avatarUrl = if (isLoggedIn) avatarUrl else null,
+                    onAvatarBlurred = {},
+                )
+
+                ActiveFrontOrbitRing(
+                    isPaused = disableAnimations,
+                )
+            }
+
             Row(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(start = 16.dp, end = 16.dp, top = 70.dp),
-                verticalAlignment = Alignment.Bottom,
+                        .padding(start = 16.dp, end = 16.dp, top = 128.dp, bottom = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    modifier = Modifier.size(84.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    ActiveBackOrbitRing(
-                        isPaused = disableAnimations,
-                        modifier = Modifier.graphicsLayer { alpha = 0.55f },
-                    )
-
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(84.dp)
-                                .clip(CircleShape)
-                                .background(yumaColors.glassBackground)
-                                .border(1.dp, yumaColors.glassBorder, CircleShape)
-                                .padding(3.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (isLoggedIn && !avatarUrl.isNullOrBlank()) {
-                            AsyncImage(
-                                model = avatarUrl,
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        } else {
-                            Icon(
-                                painter = painterResource(R.drawable.person),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(34.dp),
-                            )
-                        }
-                    }
-
-                    ActiveFrontOrbitRing(
-                        isPaused = disableAnimations,
-                        modifier = Modifier.graphicsLayer { alpha = 0.55f },
-                    )
-                }
-
-                Spacer(modifier = Modifier.weight(1f))
-
-                Row(
-                    modifier =
-                        Modifier
-                            .heightIn(min = 38.dp)
-                            .clip(pillShape)
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(
-                        text =
-                            stringResource(
-                                if (isLoggedIn) {
-                                    R.string.settings_manage_account
-                                } else {
-                                    R.string.settings_sign_in
-                                },
-                            ),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary,
+                        text = titleText,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontFamily = LocalAccentFontFamily.current,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.then(nameSharedModifier),
                     )
-                    Icon(
-                        painter = painterResource(R.drawable.ic_arrow_right),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp),
+                    Text(
+                        text = secondaryText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.then(handleSharedModifier),
                     )
                 }
+                Icon(
+                    painter = painterResource(R.drawable.ic_arrow_right),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    modifier = Modifier.size(20.dp),
+                )
             }
-        }
-
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                text = titleText,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = secondaryText,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
     }
 }

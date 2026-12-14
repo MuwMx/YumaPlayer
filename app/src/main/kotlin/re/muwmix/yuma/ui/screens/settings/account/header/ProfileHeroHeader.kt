@@ -38,6 +38,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.navigation.ContainerBoundsTransform
+import re.muwmix.yuma.ui.navigation.LocalNavAnimatedContentScope
+import re.muwmix.yuma.ui.navigation.LocalSharedTransitionScope
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.utils.LocalPlayerIsExpanded
 
@@ -72,6 +76,48 @@ fun ProfileHeroHeader(
 
     val shouldPauseAnimation = !isEffectActive || !isLifecycleResumed || isPlayerExpanded || !isViewportVisible
 
+    val sharedTransitionScope = LocalSharedTransitionScope.current
+    val navAnimatedContentScope = LocalNavAnimatedContentScope.current
+    val avatarSharedModifier =
+        if (sharedTransitionScope != null && navAnimatedContentScope != null) {
+            with(sharedTransitionScope) {
+                Modifier.sharedElement(
+                    sharedContentState = rememberSharedContentState(key = "account-avatar"),
+                    animatedVisibilityScope = navAnimatedContentScope,
+                    boundsTransform = ContainerBoundsTransform,
+                    zIndexInOverlay = 1f,
+                )
+            }
+        } else {
+            Modifier
+        }
+    val nameSharedModifier =
+        if (sharedTransitionScope != null && navAnimatedContentScope != null) {
+            with(sharedTransitionScope) {
+                Modifier.sharedBounds(
+                    sharedContentState = rememberSharedContentState(key = "account-name"),
+                    animatedVisibilityScope = navAnimatedContentScope,
+                    boundsTransform = ContainerBoundsTransform,
+                    zIndexInOverlay = 1f,
+                )
+            }
+        } else {
+            Modifier
+        }
+    val handleSharedModifier =
+        if (sharedTransitionScope != null && navAnimatedContentScope != null) {
+            with(sharedTransitionScope) {
+                Modifier.sharedBounds(
+                    sharedContentState = rememberSharedContentState(key = "account-handle"),
+                    animatedVisibilityScope = navAnimatedContentScope,
+                    boundsTransform = ContainerBoundsTransform,
+                    zIndexInOverlay = 1f,
+                )
+            }
+        } else {
+            Modifier
+        }
+
     val resolvedActionLabel = actionLabel ?: if (isLoggedIn) {
         stringResource(R.string.settings)
     } else {
@@ -99,7 +145,7 @@ fun ProfileHeroHeader(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
-                modifier = Modifier.size(140.dp),
+                modifier = Modifier.size(140.dp).then(avatarSharedModifier),
                 contentAlignment = Alignment.Center
             ) {
                 ActiveBackOrbitRing(isPaused = shouldPauseAnimation)
@@ -119,9 +165,10 @@ fun ProfileHeroHeader(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 ),
+                fontFamily = LocalAccentFontFamily.current,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 0.dp)
+                modifier = Modifier.padding(top = 0.dp).then(nameSharedModifier)
             )
 
             if (!handle.isNullOrBlank()) {
@@ -132,7 +179,7 @@ fun ProfileHeroHeader(
                     ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 2.dp)
+                    modifier = Modifier.padding(top = 2.dp).then(handleSharedModifier)
                 )
             }
 
