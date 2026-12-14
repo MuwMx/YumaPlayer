@@ -89,7 +89,7 @@ fun GraphicsSettings(navController: NavController) {
     val (randomHomeBackgroundOnStartup, onRandomHomeBackgroundOnStartupChange) = rememberPreference(RandomHomeBackgroundOnStartupKey, defaultValue = false)
     val (homeBackgroundParallaxEnabled, onHomeBackgroundParallaxEnabledChange) = rememberPreference(HomeBackgroundParallaxEnabledKey, defaultValue = true)
     val (homeBackgroundParallaxStrength, onHomeBackgroundParallaxStrengthChange) = rememberPreference(HomeBackgroundParallaxStrengthKey, defaultValue = 0.6f)
-    val (homeBackgroundBrightness, onHomeBackgroundBrightnessChange) = rememberPreference(HomeBackgroundBrightnessKey, defaultValue = 1f)
+    val (homeBackgroundBrightness, onHomeBackgroundBrightnessChange) = rememberPreference(HomeBackgroundBrightnessKey, defaultValue = 0.5f)
     val (forceHighRefreshRate, onForceHighRefreshRateChange) = rememberPreference(ForceHighRefreshRateKey, defaultValue = false)
     val (disablePlayerCoverAnimations, onDisablePlayerCoverAnimationsChange) = rememberPreference(DisablePlayerCoverAnimationsKey, defaultValue = false)
     val (disableAnimations, onDisableAnimationsChange) = rememberPreference(DisableAnimationsKey, defaultValue = defaultDisableAnimations)

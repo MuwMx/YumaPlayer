@@ -46,7 +46,7 @@ fun lightYumaColorScheme(
     val sheetElevated = lerp(colorScheme.surfaceContainerHigh, colorScheme.primary, 0.08f)
     val secondaryBtn = lerp(colorScheme.surfaceContainerHighest, colorScheme.primary, 0.08f)
     return YumaColorScheme(
-        glassBackground = matteFill,
+        glassBackground = matteFill.copy(alpha = 0.80f),
         glassBorder = matteBorder,
         cardBackgroundOpaque = matteFill,
         sheetBackground = sheetBg,
@@ -76,14 +76,14 @@ fun darkYumaColorScheme(
     val matteFill = lerp(baseFill, colorScheme.primary, if (pureBlack) 0.10f else 0.08f)
     val matteBorder = lerp(baseBorder, colorScheme.primary, 0.35f)
     val sheetBg = if (pureBlack) {
-        lerp(Color(0xFF101012), colorScheme.primary, 0.06f)
+        lerp(Color(0xFF101012), colorScheme.primary, 0.11f)
     } else {
-        lerp(colorScheme.surfaceContainerLow, colorScheme.primary, 0.06f)
+        lerp(colorScheme.surfaceContainerLow, colorScheme.primary, 0.11f)
     }
     val sheetElevated = if (pureBlack) {
-        lerp(Color(0xFF1A1A1E), colorScheme.primary, 0.10f)
+        lerp(Color(0xFF1A1A1E), colorScheme.primary, 0.15f)
     } else {
-        lerp(colorScheme.surfaceContainerHigh, colorScheme.primary, 0.09f)
+        lerp(colorScheme.surfaceContainerHigh, colorScheme.primary, 0.15f)
     }
     val secondaryBtn = if (pureBlack) {
         lerp(Color(0xFF1C1C20), colorScheme.primary, 0.08f)
@@ -91,7 +91,7 @@ fun darkYumaColorScheme(
         lerp(colorScheme.surfaceContainerHighest, colorScheme.primary, 0.08f)
     }
     return YumaColorScheme(
-        glassBackground = matteFill,
+        glassBackground = matteFill.copy(alpha = if (pureBlack) 0.72f else 0.68f),
         glassBorder = matteBorder,
         cardBackgroundOpaque = matteFill,
         sheetBackground = sheetBg,

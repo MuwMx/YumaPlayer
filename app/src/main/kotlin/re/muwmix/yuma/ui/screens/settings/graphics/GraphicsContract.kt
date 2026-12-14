@@ -78,7 +78,7 @@ data class GraphicsSettingsUiState(
     val randomHomeBackgroundOnStartup: Boolean = false,
     val homeBackgroundParallaxEnabled: Boolean = true,
     val homeBackgroundParallaxStrength: Float = 0.6f,
-    val homeBackgroundBrightness: Float = 1f,
+    val homeBackgroundBrightness: Float = 0.5f,
     val forceHighRefreshRate: Boolean = false,
     val isHighRefreshRateSupported: Boolean = false,
     val supportedHighestFps: Float = 60f,

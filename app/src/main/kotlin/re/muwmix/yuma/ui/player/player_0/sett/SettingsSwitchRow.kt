@@ -6,7 +6,6 @@ package re.muwmix.yuma.ui.player.player_0.sett
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -53,7 +52,7 @@ fun SettingsSwitchRow(
             .yumaClickable(pressedScale = 0.96f, onClick = { onCheckedChange(!checked) })
             .yumaGlassCard(
                 shape = shape,
-                backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                backgroundColor = colors.glassBackground,
                 borderColor = colors.glassBorder.copy(alpha = 0.35f),
                 strokeWidth = SettingsDimensions.GlassBorderThickness,
                 position = position,

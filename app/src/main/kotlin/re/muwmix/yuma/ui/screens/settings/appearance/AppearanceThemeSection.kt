@@ -17,13 +17,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.AppFontPreference
+import re.muwmix.yuma.constants.HomeBackgroundStyle
+import re.muwmix.yuma.constants.PlayerBackgroundStyle
+import re.muwmix.yuma.constants.PlayerDesignStyle
 import re.muwmix.yuma.constants.SliderStyle
 import re.muwmix.yuma.constants.SplashShapePreference
+import re.muwmix.yuma.constants.ThumbnailCornerRadius
 import re.muwmix.yuma.ui.component.EnumListPreference
 import re.muwmix.yuma.ui.component.ListPreference
 import re.muwmix.yuma.ui.component.PreferenceEntry
 import re.muwmix.yuma.ui.component.PreferenceGroup
 import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 @Composable
 fun AppearanceThemeSection(
@@ -57,6 +62,12 @@ fun AppearanceThemeSection(
         onDotMatrixAccentsChange = actions.onDotMatrixAccentsChange,
         sliderStyle = state.sliderStyle,
         onSliderStyleChange = actions.onSliderStyleChange,
+        thumbnailCornerRadius = state.thumbnailCornerRadius,
+        playerBackgroundStyle = state.playerBackgroundStyle,
+        playerDesignStyle = state.playerDesignStyle,
+        blurRadius = state.blurRadius,
+        disableBlur = state.disableBlur,
+        homeBackgroundStyle = state.homeBackgroundStyle,
         modifier = modifier,
     )
 }
@@ -89,6 +100,12 @@ fun AppearanceThemeSection(
     sliderStyle: SliderStyle,
     onSliderStyleChange: (SliderStyle) -> Unit,
     modifier: Modifier = Modifier,
+    thumbnailCornerRadius: Float = ThumbnailCornerRadius.value,
+    playerBackgroundStyle: PlayerBackgroundStyle = PlayerBackgroundStyle.DEFAULT,
+    playerDesignStyle: PlayerDesignStyle = PlayerDesignStyle.V4,
+    blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
+    disableBlur: Boolean = false,
+    homeBackgroundStyle: HomeBackgroundStyle = HomeBackgroundStyle.TONAL,
 ) {
     PreferenceGroup(
         title = stringResource(R.string.theme),

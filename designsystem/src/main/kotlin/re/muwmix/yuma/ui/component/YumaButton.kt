@@ -97,6 +97,7 @@ fun YumaButton(
             .semantics { role = Role.Button }
             .yumaClickable(
                 enabled = enabled,
+                pressedScale = 1f,
                 onLongClick = onLongClick,
                 onClick = onClick,
             )
@@ -147,6 +148,7 @@ fun YumaIconButton(
             .semantics { role = Role.Button }
             .yumaClickable(
                 enabled = enabled,
+                pressedScale = 1f,
                 onLongClick = onLongClick,
                 onClick = onClick,
             )

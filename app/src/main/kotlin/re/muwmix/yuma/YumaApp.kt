@@ -130,7 +130,7 @@ fun YumaApp(
     val disableAnimations = animationLevel == AnimationLevel.OFF
     val settingsLayout by rememberEnumPreference(
         SettingsLayoutKey,
-        defaultValue = SettingsLayout.LIST,
+        defaultValue = SettingsLayout.BENTO,
     )
     val marqueeEnabled by rememberPreference(
         MarqueeEnabledKey,
@@ -150,7 +150,7 @@ fun YumaApp(
     val homeBackgroundStyle by
     rememberEnumPreference(
         HomeBackgroundStyleKey,
-        HomeBackgroundStyle.TONAL,
+        HomeBackgroundStyle.PIXEL_SNOW,
     )
 
     val randomHomeBackgroundOnStartup by
@@ -177,7 +177,7 @@ fun YumaApp(
         defaultValue = true,
     )
     val homeBackgroundParallaxStrength by rememberPreference(HomeBackgroundParallaxStrengthKey, defaultValue = 0.6f)
-    val homeBackgroundBrightness by rememberPreference(HomeBackgroundBrightnessKey, defaultValue = 1f)
+    val homeBackgroundBrightness by rememberPreference(HomeBackgroundBrightnessKey, defaultValue = 0.5f)
     val fontPreference by rememberEnumPreference(FontPreferenceKey, defaultValue = AppFontPreference.DEFAULT)
     val customFontUri by rememberPreference(CustomFontUriKey, defaultValue = "")
     val dotMatrixAccents by rememberPreference(DotMatrixAccentsKey, defaultValue = true)
@@ -191,7 +191,7 @@ fun YumaApp(
     val pureBlack = pureBlackEnabled && useDarkTheme
     val ambientCanvasPresetName by rememberPreference(
         AmbientCanvasPresetKey,
-        defaultValue = YumaCanvasPreset.None.name,
+        defaultValue = YumaCanvasPreset.PixelSnow.name,
     )
     val ambientCanvasPreset = remember(ambientCanvasPresetName) {
         YumaCanvasPreset.entries.firstOrNull { it.name == ambientCanvasPresetName } ?: YumaCanvasPreset.None

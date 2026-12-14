@@ -4,7 +4,10 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(
+    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalSharedTransitionApi::class,
+)
 
 package re.muwmix.yuma.ui.screens.settings
 
@@ -13,6 +16,16 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -29,20 +42,29 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
+import re.muwmix.yuma.AnimationLevel
 import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.LocalAnimationLevel
+import re.muwmix.yuma.LocalSettingsLayout
 import re.muwmix.yuma.R
-import re.muwmix.yuma.ui.state.UpdateState
-import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
-import re.muwmix.yuma.ui.theme.TestThemeWrapper
-import re.muwmix.yuma.ui.theme.ThemePreviews
-import re.muwmix.yuma.ui.utils.backToMain
+import re.muwmix.yuma.SettingsLayout
+import re.muwmix.yuma.constants.SettingsLayoutKey
+import re.muwmix.yuma.ui.screens.settings.components.SettingsBentoGrid
+import re.muwmix.yuma.ui.screens.settings.components.SettingsLayoutToggle
 import re.muwmix.yuma.ui.screens.settings.components.SettingsPermissionBanner
 import re.muwmix.yuma.ui.screens.settings.components.SettingsSectionLabel
 import re.muwmix.yuma.ui.screens.settings.components.SettingsSegmentedItem
 import re.muwmix.yuma.ui.screens.settings.components.SettingsUpdateBanner
 import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
+import re.muwmix.yuma.ui.screens.settings.components.settingsLayoutMorphElement
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.state.UpdateState
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.ui.theme.TestThemeWrapper
+import re.muwmix.yuma.ui.theme.ThemePreviews
+import re.muwmix.yuma.ui.utils.backToMain
 import re.muwmix.yuma.utils.Updater
+import re.muwmix.yuma.utils.rememberEnumPreference
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -104,6 +126,11 @@ fun SettingsScreen(
 
     val shouldShowPermissionHint = !isStorageGranted || !isNotificationGranted
     var isUpdateDismissed by remember { mutableStateOf(false) }
+    val animationLevel = LocalAnimationLevel.current
+    val (settingsLayout, onSettingsLayoutChange) = rememberEnumPreference(
+        SettingsLayoutKey,
+        defaultValue = LocalSettingsLayout.current,
+    )
     val settingsGroups = buildSettingsGroups(navController, isAndroid12OrLater, hasUpdate, context)
 
     YumaSettingsScaffold(
@@ -115,6 +142,13 @@ fun SettingsScreen(
         },
         onBackClick = navController::navigateUp,
         onBackLongClick = navController::backToMain,
+        actions = {
+            SettingsLayoutToggle(
+                selectedLayout = settingsLayout,
+                animationLevel = animationLevel,
+                onLayoutChange = onSettingsLayoutChange,
+            )
+        },
         scrollable = true,
     ) {
         if (hasUpdate && !isUpdateDismissed) {
@@ -163,34 +197,69 @@ fun SettingsScreen(
             )
         }
 
-        settingsGroups.forEachIndexed { groupIndex, group ->
-            SettingsSectionLabel(
-                text = group.title,
-                modifier = Modifier
-                    .padding(
-                        top = if (groupIndex == 0) 0.dp else SettingsDimensions.SectionSpacing,
-                        bottom = SettingsDimensions.SectionHeaderBottomPadding
-                    )
-                    .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding),
-            )
+        SharedTransitionLayout {
+            val layoutSharedScope = this
+            AnimatedContent(
+                targetState = settingsLayout,
+                transitionSpec = {
+                    when (animationLevel) {
+                        AnimationLevel.OFF -> EnterTransition.None togetherWith ExitTransition.None
+                        AnimationLevel.REDUCED -> EnterTransition.None togetherWith fadeOut(tween(100))
+                        AnimationLevel.FULL -> EnterTransition.None togetherWith fadeOut(tween(120))
+                    }
+                },
+                label = "settingsLayoutMorph",
+            ) { targetLayout ->
+                val layoutAnimScope = this
+                when (targetLayout) {
+                    SettingsLayout.LIST -> {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            settingsGroups.forEachIndexed { groupIndex, group ->
+                                SettingsSectionLabel(
+                                    text = group.title,
+                                    modifier = Modifier
+                                        .padding(
+                                            top = if (groupIndex == 0) 0.dp else SettingsDimensions.SectionSpacing,
+                                            bottom = SettingsDimensions.SectionHeaderBottomPadding,
+                                        )
+                                        .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding),
+                                )
 
-            group.items.forEachIndexed { index, settingsItem ->
-                SettingsSegmentedItem(
-                    item = settingsItem,
-                    index = index,
-                    count = group.items.size,
-                    modifier =
-                        Modifier
-                            .padding(horizontal = SettingsDimensions.SegmentedGroupHorizontalPadding)
-                            .padding(
-                                bottom =
-                                    if (index < group.items.lastIndex) {
-                                        SettingsDimensions.SegmentedItemGap
-                                    } else {
-                                        0.dp
-                                    },
-                            ),
-                )
+                                group.items.forEachIndexed { index, settingsItem ->
+                                    SettingsSegmentedItem(
+                                        item = settingsItem,
+                                        index = index,
+                                        count = group.items.size,
+                                        modifier = Modifier
+                                            .padding(horizontal = SettingsDimensions.SegmentedGroupHorizontalPadding)
+                                            .padding(
+                                                bottom = if (index < group.items.lastIndex) {
+                                                    SettingsDimensions.SegmentedItemGap
+                                                } else {
+                                                    0.dp
+                                                },
+                                            )
+                                            .settingsLayoutMorphElement(
+                                                itemKey = settingsItem.key,
+                                                sharedTransitionScope = layoutSharedScope,
+                                                animatedVisibilityScope = layoutAnimScope,
+                                                animationLevel = animationLevel,
+                                            ),
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    SettingsLayout.BENTO -> {
+                        SettingsBentoGrid(
+                            groups = settingsGroups,
+                            sharedTransitionScope = layoutSharedScope,
+                            animatedVisibilityScope = layoutAnimScope,
+                            animationLevel = animationLevel,
+                        )
+                    }
+                }
             }
         }
     }

@@ -52,7 +52,7 @@ fun CompactMenuRow(
     }
     val position = remember(index, count) { yumaSegmentPosition(index, count) }
     val colors = LocalYumaColors.current
-    val containerBg = if (isActive) activeIconTint.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceContainerHigh
+    val containerBg = if (isActive) activeIconTint.copy(alpha = 0.15f) else colors.glassBackground
 
     Box(
         modifier = modifier

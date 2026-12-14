@@ -221,7 +221,7 @@ internal fun YumaCollapsingScaffoldInternal(
         val collapsedY = statusBarTopPx + (appBarHeightPx - titleHeightPx) / 2f
 
         val expandedHeaderHeightPx = topBarHeightPx + titleSlotHeightPx + subHeaderHeightPx
-        val collapsedBackdropHeightPx = topBarHeightPx + subHeaderHeightPx
+        val collapsedBackdropHeightPx = topBarHeightPx + subHeaderHeightPx + with(density) { 4.dp.roundToPx() }
         val expandedHeaderHeightDp = with(density) { expandedHeaderHeightPx.toDp() }
         val collapsedBackdropHeightDp = with(density) { collapsedBackdropHeightPx.toDp() }
 

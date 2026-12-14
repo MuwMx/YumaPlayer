@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import re.muwmix.yuma.ui.haptics.LocalYumaHaptics
@@ -137,6 +138,13 @@ fun Modifier.pseudoGlass(
 ): Modifier = this
     .clip(shape)
     .background(pseudoBlur.backgroundColor, shape)
+    .then(
+        if (pseudoBlur.strokeWidth > 0.dp && pseudoBlur.borderColor.alpha > 0f) {
+            Modifier.border(pseudoBlur.strokeWidth, pseudoBlur.borderColor, shape)
+        } else {
+            Modifier
+        }
+    )
 
 @Composable
 fun Modifier.pseudoGlass(
