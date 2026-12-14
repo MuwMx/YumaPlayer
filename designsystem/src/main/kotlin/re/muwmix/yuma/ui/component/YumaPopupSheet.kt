@@ -71,8 +71,6 @@ import kotlinx.coroutines.launch
 import re.muwmix.yuma.AnimationLevel
 import re.muwmix.yuma.LocalAnimationLevel
 import re.muwmix.yuma.ui.settings.SettingsDimensions
-import re.muwmix.yuma.ui.theme.LocalDisableAnimations
-import re.muwmix.yuma.ui.theme.LocalScrollCurveSpec
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 
 object YumaSheetTokens {
@@ -117,8 +115,6 @@ fun YumaPopupSheet(
     val scope = rememberCoroutineScope()
 
     val density = LocalDensity.current
-    val scrollCurveSpec = LocalScrollCurveSpec.current
-    val disableAnimations = LocalDisableAnimations.current
     val navBarBottomPx = WindowInsets.navigationBars.getBottom(density).toFloat()
     val extraClearancePx = with(density) { YumaSheetTokens.DismissExtraClearance.toPx() }
 
@@ -299,12 +295,6 @@ fun YumaPopupSheet(
                             offsetY.value
                         }
                     }
-                    .sheetBottomBend(
-                        translationYPx = {
-                            if (!hasInitializedEnter && visible) SheetOffscreenFallbackPx else offsetY.value
-                        },
-                        enabled = scrollCurveSpec.enabled && !disableAnimations,
-                    )
                     .nestedScroll(nestedScrollConnection)
                     .draggable(
                         orientation = Orientation.Vertical,
