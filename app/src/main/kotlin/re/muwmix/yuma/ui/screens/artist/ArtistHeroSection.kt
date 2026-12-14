@@ -17,18 +17,19 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,7 +43,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -56,6 +62,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import re.muwmix.yuma.ui.main.LocalDatabase
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.R
@@ -69,27 +76,62 @@ import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.playback.queues.ListQueue
 import re.muwmix.yuma.playback.queues.YouTubeQueue
 import re.muwmix.yuma.ui.component.HeaderType
-import re.muwmix.yuma.ui.component.YumaMorphingHeader
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.utils.resize
 
 @Composable
 fun ArtistMorphingHeader(
     imageUrl: String?,
     collapseFraction: Float,
     modifier: Modifier = Modifier,
-    disableBlur: Boolean = false,
+    @Suppress("UNUSED_PARAMETER") disableBlur: Boolean = false,
 ) {
     if (imageUrl != null) {
-        YumaMorphingHeader(
-            imageUrl = imageUrl,
-            collapseFraction = collapseFraction,
-            type = HeaderType.ARTIST,
-            modifier = modifier,
-            disableBlur = disableBlur,
-        )
+        val density = LocalDensity.current
+        val screenWidthPx = LocalWindowInfo.current.containerSize.width.toFloat()
+        val screenWidthDp = with(density) { screenWidthPx.toDp() }
+        val expandedHeightDp = screenWidthDp * HeaderType.ARTIST.heightRatio
+        val backgroundColor = MaterialTheme.colorScheme.background
+        val fraction = collapseFraction.coerceIn(0f, 1f)
+
+        Box(
+            modifier =
+                modifier
+                    .fillMaxWidth()
+                    .height(expandedHeightDp)
+                    .graphicsLayer {
+                        alpha = (1f - fraction * 1.15f).coerceIn(0f, 1f)
+                        translationY = -fraction * size.height * 0.25f
+                    },
+        ) {
+            AsyncImage(
+                model = imageUrl.resize(1080, 1080, smartCrop = false),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.Center,
+                modifier = Modifier.fillMaxSize(),
+            )
+
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                0.0f to backgroundColor.copy(alpha = 0.20f),
+                                0.35f to Color.Transparent,
+                                0.62f to backgroundColor.copy(alpha = 0.45f),
+                                0.85f to backgroundColor.copy(alpha = 0.88f),
+                                1.0f to backgroundColor,
+                            ),
+                        ),
+            )
+        }
     }
 }
 
@@ -129,41 +171,62 @@ fun ArtistHeroContent(
             modifier = Modifier.padding(horizontal = 24.dp),
         )
 
-        // Artist Description (expandable)
+        // Artist Description (compact expandable card)
         val description = artistPage?.description
         if (!description.isNullOrBlank()) {
             var isExpanded by rememberSaveable { mutableStateOf(false) }
-            val maxLines = if (isExpanded) Int.MAX_VALUE else 4
+            val yumaColors = LocalYumaColors.current
+            val bioShape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius)
 
             Column(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 8.dp)
-                        .combinedClickable(
+                        .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding, vertical = SettingsDimensions.SpaceS)
+                        .yumaClickable(
+                            pressedScale = SettingsAnimations.PressScale,
                             onClick = { isExpanded = !isExpanded },
-                            onLongClick = {},
-                        ),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                        )
+                        .yumaGlassCard(
+                            shape = bioShape,
+                            backgroundColor = yumaColors.glassBackground,
+                            borderColor = yumaColors.glassBorder,
+                            position = YumaSegmentPosition.Single,
+                        )
+                        .clip(bioShape)
+                        .animateContentSize()
+                        .padding(horizontal = SettingsDimensions.SpaceM, vertical = SettingsDimensions.SpaceM),
             ) {
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    maxLines = maxLines,
-                    overflow = TextOverflow.Ellipsis,
-                )
-
-                if (!isExpanded) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
-                        text = stringResource(R.string.more),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(top = 4.dp),
+                        text = stringResource(R.string.about),
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Icon(
+                        painter = painterResource(id = R.drawable.expand_more),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier =
+                            Modifier
+                                .size(18.dp)
+                                .graphicsLayer { rotationZ = if (isExpanded) 180f else 0f },
                     )
                 }
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = description,
+                    style = if (isExpanded) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = if (isExpanded) Int.MAX_VALUE else 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
 

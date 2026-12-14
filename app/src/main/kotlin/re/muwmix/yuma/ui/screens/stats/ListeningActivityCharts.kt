@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.db.entities.ListeningBySlot
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 @Composable
@@ -154,7 +155,8 @@ internal fun ListeningByHourChart(
                 if (peakLabel != null) {
                     Text(
                         text = stringResource(R.string.stats_peak_hour, peakLabel),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontFamily = LocalAccentFontFamily.current,
                         color = primaryColor,
                     )
                 }

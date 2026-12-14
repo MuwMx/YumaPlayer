@@ -110,6 +110,7 @@ data class AccountSettingsUiActions(
     val onSaveAccount: () -> Unit = {},
     val onSwitchAccount: (SavedAccount) -> Unit = {},
     val onSwitchAccountChannel: (AccountChannelUiModel) -> Unit = {},
+    val onRetryAccountChannels: () -> Unit = {},
     val onRemoveAccount: (SavedAccount) -> Unit = {},
     val onAddAnotherAccount: () -> Unit = {},
     val onUseLoginForBrowseChange: (Boolean) -> Unit = {},

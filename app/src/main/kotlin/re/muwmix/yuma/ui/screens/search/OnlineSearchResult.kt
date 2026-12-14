@@ -468,9 +468,25 @@ fun OnlineSearchResult(
                         itemsIndexed(
                             items = viewModel.sortedItems(summary.items, searchSort),
                             key = { itemIndex, item -> "${summary.title}/${item.id}/$itemIndex" },
-                            contentType = { _, _ -> "search_result" },
-                        ) { _, item ->
-                            ytItemContent(item)
+                            contentType = { itemIndex, _ ->
+                                if (summary.isTopResults && itemIndex == 0) "top_result_card" else "search_result"
+                            },
+                        ) { itemIndex, item ->
+                            if (summary.isTopResults && itemIndex == 0) {
+                                OnlineSearchTopResultCard(
+                                    item = item,
+                                    navController = navController,
+                                    playerConnection = playerConnection,
+                                    isPlaying = isPlaying,
+                                    mediaMetadata = mediaMetadata,
+                                    coroutineScope = coroutineScope,
+                                    menuState = menuState,
+                                    haptics = haptics,
+                                    modifier = Modifier.animateItem(),
+                                )
+                            } else {
+                                ytItemContent(item)
+                            }
                         }
 
                         item(

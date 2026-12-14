@@ -144,6 +144,7 @@ fun AccountSettings(
             onSaveAccount = actions.saveCurrentAccount,
             onSwitchAccount = actions.switchToAccount,
             onSwitchAccountChannel = actions.switchToAccountChannel,
+            onRetryAccountChannels = actions.retryAccountChannels,
             onRemoveAccount = actions.removeAccount,
             onAddAnotherAccount = {
                 val isSaved = session.savedAccounts.accounts.any { it.innerTubeCookie == session.innerTubeCookie }
@@ -188,6 +189,7 @@ fun AccountSettings(
                 modals.dismissAccountMenu()
                 uiActions.onSwitchAccountChannel(channel)
             },
+            onRetryAccountChannels = uiActions.onRetryAccountChannels,
             savedAccounts = uiState.savedAccounts,
             activeInnerTubeCookie = uiState.activeInnerTubeCookie,
             onRemoveAccount = uiActions.onRemoveAccount,

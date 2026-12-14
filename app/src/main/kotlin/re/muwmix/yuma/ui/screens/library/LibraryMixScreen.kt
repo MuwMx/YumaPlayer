@@ -60,6 +60,9 @@ fun LibraryMixScreen(
     val database = LocalDatabase.current
 
     val likedSongsCount by database.likedSongsCount(LikeSource.YTM).collectAsState(initial = 0)
+    val downloadedSongsCount by viewModel.downloadedSongsCount.collectAsStateWithLifecycle()
+    val cachedSongsCount by viewModel.cachedSongsCount.collectAsStateWithLifecycle()
+    val localSongsCount by viewModel.localSongsCount.collectAsStateWithLifecycle()
 
     val artists by viewModel.artists.collectAsStateWithLifecycle()
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
@@ -107,6 +110,9 @@ fun LibraryMixScreen(
         ) {
             shortcutsSection(
                 likedSongsCount = likedSongsCount,
+                downloadedSongsCount = downloadedSongsCount,
+                cachedSongsCount = cachedSongsCount,
+                localSongsCount = localSongsCount,
                 onOpenLiked = { navController.navigate("auto_playlist/liked") },
                 onOpenDownloads = { navController.navigate("auto_playlist/downloaded") },
                 onOpenCache = { navController.navigate("cache_playlist/cached") },

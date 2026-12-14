@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.db.entities.Artist
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.utils.makeTimeString
 
@@ -181,7 +182,8 @@ internal fun SegmentedArtistChart(
                 val context = LocalContext.current
                 Text(
                     text = makeTimeString(displayTotalTime, context) ?: "-",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontFamily = LocalAccentFontFamily.current,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                 )

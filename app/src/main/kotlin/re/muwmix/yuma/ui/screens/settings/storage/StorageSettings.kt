@@ -15,10 +15,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -63,6 +66,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -97,7 +101,13 @@ import re.muwmix.yuma.ui.component.IconButton
 import re.muwmix.yuma.ui.component.ListPreference
 import re.muwmix.yuma.ui.component.PreferenceEntry
 import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.PreferenceGroupTitle
 import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.player.CanvasArtworkPlaybackCache
 import re.muwmix.yuma.ui.utils.backToMain
 import re.muwmix.yuma.ui.utils.formatFileSize
@@ -334,6 +344,15 @@ fun StorageSettings(
             )
         },
     ) {
+        StorageBreakdownCard(
+            downloadBytes = downloadCacheSize,
+            songCacheBytes = playerCacheSize,
+            imageCacheBytes = imageCacheSize,
+            canvasCacheBytes = canvasCacheBytes,
+        )
+
+        Spacer(modifier = Modifier.height(SettingsDimensions.SectionSpacing))
+
         StorageFolderSection(
                 state = screenState,
                 smartTrimmer = smartTrimmer,
@@ -342,21 +361,17 @@ fun StorageSettings(
                 onSelectFolder = viewModel::openStorageLocationPicker,
             )
 
-            PreferenceGroup(title = stringResource(R.string.downloaded_songs)) {
-                item {
-                    PreferenceEntry(
-                        title = { Text(stringResource(R.string.clear_all_downloads)) },
-                        description = stringResource(R.string.size_used, formatFileSize(downloadCacheSize)),
-                        icon = {
-                            Icon(
-                                painter = painterResource(R.drawable.download),
-                                contentDescription = null,
-                            )
-                        },
-                        onClick = { clearDownloads = true },
-                    )
-                }
-            }
+            PreferenceGroupTitle(title = stringResource(R.string.downloaded_songs))
+            StorageClearButton(
+                label = if (downloadCacheSize > 0L) {
+                    "${stringResource(R.string.clear_all_downloads)} (${formatFileSize(downloadCacheSize)})"
+                } else {
+                    stringResource(R.string.clear_all_downloads)
+                },
+                enabled = downloadCacheSize > 0L && !isCacheClearInProgress,
+                onClick = { clearDownloads = true },
+            )
+            Spacer(modifier = Modifier.height(SettingsDimensions.SectionSpacing))
 
             if (clearDownloads) {
                 ActionPromptDialog(
@@ -408,13 +423,14 @@ fun StorageSettings(
                 item(visible = maxSongCacheSize > 0) {
                     CacheUsagePreference(progress = playerCacheProgress)
                 }
-                item {
-                    PreferenceEntry(
-                        title = { Text(stringResource(R.string.clear_song_cache)) },
-                        onClick = { clearCacheDialog = true },
-                    )
-                }
             }
+            Spacer(modifier = Modifier.height(SettingsDimensions.SpaceS))
+            StorageClearButton(
+                label = stringResource(R.string.clear_song_cache),
+                enabled = playerCacheSize > 0L && !isCacheClearInProgress,
+                onClick = { clearCacheDialog = true },
+            )
+            Spacer(modifier = Modifier.height(SettingsDimensions.SectionSpacing))
 
             if (clearCacheDialog) {
                 ActionPromptDialog(
@@ -474,13 +490,14 @@ fun StorageSettings(
                 item(visible = maxImageCacheSize > 0) {
                     CacheUsagePreference(progress = imageCacheProgress)
                 }
-                item {
-                    PreferenceEntry(
-                        title = { Text(stringResource(R.string.clear_image_cache)) },
-                        onClick = { clearImageCacheDialog = true },
-                    )
-                }
             }
+            Spacer(modifier = Modifier.height(SettingsDimensions.SpaceS))
+            StorageClearButton(
+                label = stringResource(R.string.clear_image_cache),
+                enabled = imageCacheSize > 0L && !isCacheClearInProgress,
+                onClick = { clearImageCacheDialog = true },
+            )
+            Spacer(modifier = Modifier.height(SettingsDimensions.SectionSpacing))
 
             if (clearImageCacheDialog) {
                 ActionPromptDialog(
@@ -540,13 +557,13 @@ fun StorageSettings(
                 item(visible = maxCanvasCacheSize > 0) {
                     CacheUsagePreference(progress = canvasCacheProgress)
                 }
-                item {
-                    PreferenceEntry(
-                        title = { Text(stringResource(R.string.clear_canvas_cache)) },
-                        onClick = { clearCanvasCacheDialog = true },
-                    )
-                }
             }
+            Spacer(modifier = Modifier.height(SettingsDimensions.SpaceS))
+            StorageClearButton(
+                label = stringResource(R.string.clear_canvas_cache),
+                enabled = canvasCacheBytes > 0L && !isCacheClearInProgress,
+                onClick = { clearCanvasCacheDialog = true },
+            )
 
             if (clearCanvasCacheDialog) {
                 ActionPromptDialog(
@@ -930,6 +947,153 @@ private fun CacheUsagePreference(progress: Float) {
             }
         },
     )
+}
+
+@Composable
+private fun StorageClearButton(
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    YumaButton(
+        onClick = onClick,
+        variant = YumaButtonVariant.Destructive,
+        enabled = enabled,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = SettingsDimensions.SegmentedGroupHorizontalPadding),
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.delete),
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+        )
+        Text(text = label)
+    }
+}
+
+private data class StorageBreakdownSegment(
+    val label: String,
+    val bytes: Long,
+    val color: Color,
+)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StorageBreakdownCard(
+    downloadBytes: Long,
+    songCacheBytes: Long,
+    imageCacheBytes: Long,
+    canvasCacheBytes: Long,
+) {
+    val colors = LocalYumaColors.current
+    val shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
+    val totalBytes = downloadBytes + songCacheBytes + imageCacheBytes + canvasCacheBytes
+    val segments = listOf(
+        StorageBreakdownSegment(
+            label = stringResource(R.string.downloaded_songs),
+            bytes = downloadBytes,
+            color = MaterialTheme.colorScheme.primary,
+        ),
+        StorageBreakdownSegment(
+            label = stringResource(R.string.song_cache),
+            bytes = songCacheBytes,
+            color = MaterialTheme.colorScheme.secondary,
+        ),
+        StorageBreakdownSegment(
+            label = stringResource(R.string.image_cache),
+            bytes = imageCacheBytes,
+            color = MaterialTheme.colorScheme.tertiary,
+        ),
+        StorageBreakdownSegment(
+            label = stringResource(R.string.canvas_cache),
+            bytes = canvasCacheBytes,
+            color = MaterialTheme.colorScheme.primary.copy(alpha = SettingsDimensions.AlphaLow),
+        ),
+    )
+    val activeSegments = segments.filter { it.bytes > 0L }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = SettingsDimensions.SegmentedGroupHorizontalPadding)
+            .yumaGlassCard(
+                shape = shape,
+                backgroundColor = colors.glassBackground,
+                borderColor = colors.glassBorder,
+                position = YumaSegmentPosition.Single,
+            )
+            .clip(shape)
+            .padding(SettingsDimensions.SpaceL),
+        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceM),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.storage),
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = colors.textPrimary,
+            )
+            Text(
+                text = formatFileSize(totalBytes),
+                style = MaterialTheme.typography.labelLarge,
+                color = colors.textSecondary,
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(10.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+        ) {
+            if (totalBytes > 0L && activeSegments.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    activeSegments.forEach { segment ->
+                        val fraction = (segment.bytes.toFloat() / totalBytes.toFloat()).coerceAtLeast(0.02f)
+                        Box(
+                            modifier = Modifier
+                                .weight(fraction)
+                                .fillMaxHeight()
+                                .background(segment.color),
+                        )
+                    }
+                }
+            }
+        }
+
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceM),
+            verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceXS),
+        ) {
+            segments.forEach { segment ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(segment.color),
+                    )
+                    Text(
+                        text = "${segment.label}: ${formatFileSize(segment.bytes)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
+                    )
+                }
+            }
+        }
+    }
 }
 
 private const val StorageRefreshIntervalMillis = 500L

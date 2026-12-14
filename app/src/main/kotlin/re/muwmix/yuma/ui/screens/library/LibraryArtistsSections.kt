@@ -427,7 +427,6 @@ fun ArtistGridCard(
     onPlayClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val yumaColors = LocalYumaColors.current
     val artist = artistWrapper.artist
 
     Row(
@@ -445,14 +444,8 @@ fun ArtistGridCard(
                     onClick = onClick,
                     onLongClick = onLongClick,
                 )
-                .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
-                    backgroundColor = yumaColors.glassBackground,
-                    borderColor = yumaColors.glassBorder,
-                    position = YumaSegmentPosition.Single,
-                )
                 .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius))
-                .padding(10.dp),
+                .padding(horizontal = SettingsDimensions.SpaceS, vertical = SettingsDimensions.SpaceS),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(

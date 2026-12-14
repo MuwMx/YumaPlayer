@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.home.state.AccountChannelUiModel
 import re.muwmix.yuma.home.state.AccountChannelsState
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
@@ -43,6 +45,7 @@ internal fun AccountChannelsSection(
     onSwitchAccountChannel: (AccountChannelUiModel) -> Unit,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    onRetry: () -> Unit = {},
 ) {
     when (accountChannelsState) {
         is AccountChannelsState.Loading -> {
@@ -60,12 +63,24 @@ internal fun AccountChannelsSection(
         }
 
         is AccountChannelsState.Error -> {
-            Text(
-                text = accountChannelsState.message,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-                modifier = modifier.padding(horizontal = 4.dp),
-            )
+            Column(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+            ) {
+                Text(
+                    text = accountChannelsState.message.ifBlank { stringResource(R.string.error_unknown) },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                YumaButton(
+                    onClick = onRetry,
+                    variant = YumaButtonVariant.Secondary,
+                ) {
+                    Text(text = stringResource(R.string.retry))
+                }
+            }
         }
 
         is AccountChannelsState.Success -> {

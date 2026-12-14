@@ -32,6 +32,7 @@ fun ProfileAccountMenu(
     isLoggedIn: Boolean,
     onSaveAccount: () -> Unit,
     onAddAnotherAccount: () -> Unit,
+    onRetryAccountChannels: () -> Unit = {},
     onLogout: () -> Unit = {},
     onBrowserLogin: () -> Unit = {},
     onAdvancedLogin: () -> Unit = {},
@@ -47,6 +48,7 @@ fun ProfileAccountMenu(
                 activeDataSyncId = activeDataSyncId,
                 onSwitchAccountChannel = onSwitchAccountChannel,
                 onDismissRequest = onDismissRequest,
+                onRetry = onRetryAccountChannels,
             )
         }
 

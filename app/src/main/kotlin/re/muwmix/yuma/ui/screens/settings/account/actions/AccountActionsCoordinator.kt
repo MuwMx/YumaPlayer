@@ -13,6 +13,7 @@ import re.muwmix.yuma.ui.screens.settings.account.session.AccountSessionData
 import re.muwmix.yuma.utils.SavedAccount
 import re.muwmix.yuma.utils.decodeSavedAccounts
 import re.muwmix.yuma.utils.encodeSavedAccounts
+import re.muwmix.yuma.home.HomeAction
 import re.muwmix.yuma.home.HomeViewModel
 import java.util.UUID
 
@@ -20,6 +21,7 @@ internal class AccountActionHandlers(
     val saveCurrentAccount: () -> Unit,
     val switchToAccount: (SavedAccount) -> Unit,
     val switchToAccountChannel: (AccountChannelUiModel) -> Unit,
+    val retryAccountChannels: () -> Unit,
     val removeAccount: (SavedAccount) -> Unit,
     val logoutCurrentAccount: () -> Unit,
 )
@@ -57,6 +59,10 @@ internal fun createAccountActionHandlers(
         viewModel.switchToAccountChannel(channel = channel, forceSyncOnSwitch = session.forceSyncOnAccountSwitch)
     }
 
+    val retryAccountChannels: () -> Unit = {
+        viewModel.onAction(HomeAction.Refresh)
+    }
+
     val removeAccount: (SavedAccount) -> Unit = { account ->
         val existing = decodeSavedAccounts(session.savedAccountsJson)
         session.onSavedAccountsJsonChange(encodeSavedAccounts(existing.filter { it.id != account.id }))
@@ -71,6 +77,7 @@ internal fun createAccountActionHandlers(
         saveCurrentAccount = saveCurrentAccount,
         switchToAccount = switchToAccount,
         switchToAccountChannel = switchToAccountChannel,
+        retryAccountChannels = retryAccountChannels,
         removeAccount = removeAccount,
         logoutCurrentAccount = logoutCurrentAccount,
     )

@@ -57,9 +57,7 @@ fun HeaderGlassBackdrop(
         glassState != null
 
     val statusBarTop = with(LocalDensity.current) { YdsInsets.stableSystemBars.getTop(this).toDp() }
-    val baseHeight = height ?: (AppBarHeight + statusBarTop)
-    val effectiveHeight = baseHeight + SettingsDimensions.HeaderFadeFeather
-    val solidEndFraction = (baseHeight / effectiveHeight).coerceIn(0.5f, 0.95f)
+    val effectiveHeight = (height ?: (AppBarHeight + statusBarTop)) + SettingsDimensions.HeaderFadeFeather
 
     val effectiveSurfaceColor = if (effectivePureBlack) Color.Black else surfaceColor
 
@@ -72,11 +70,7 @@ fun HeaderGlassBackdrop(
                 alpha = if (hasCollapsibleHeader) {
                     smoothstep(0.70f, 0.95f, p)
                 } else {
-                    if (isBlurActive || !alwaysShowFallback) {
-                        smoothstep(0f, 0.25f, p)
-                    } else {
-                        1f
-                    }
+                    if (isBlurActive || !alwaysShowFallback) p else 1f
                 }
             },
     ) {
@@ -94,10 +88,12 @@ fun HeaderGlassBackdrop(
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            0.0f to effectiveSurfaceColor.copy(alpha = 0.90f),
-                            (solidEndFraction * 0.75f) to effectiveSurfaceColor.copy(alpha = 0.85f),
-                            solidEndFraction to effectiveSurfaceColor.copy(alpha = 0.65f),
-                            1.0f to Color.Transparent,
+                            listOf(
+                                effectiveSurfaceColor.copy(alpha = 0.75f),
+                                effectiveSurfaceColor.copy(alpha = 0.50f),
+                                effectiveSurfaceColor.copy(alpha = 0.20f),
+                                Color.Transparent,
+                            ),
                         ),
                     ),
             )
@@ -107,9 +103,12 @@ fun HeaderGlassBackdrop(
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            0.0f to effectiveSurfaceColor.copy(alpha = 0.98f),
-                            solidEndFraction to effectiveSurfaceColor.copy(alpha = 0.92f),
-                            1.0f to Color.Transparent,
+                            listOf(
+                                effectiveSurfaceColor.copy(alpha = 0.95f),
+                                effectiveSurfaceColor.copy(alpha = 0.85f),
+                                effectiveSurfaceColor.copy(alpha = 0.6f),
+                                Color.Transparent,
+                            ),
                         ),
                     ),
             )

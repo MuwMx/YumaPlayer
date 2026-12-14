@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.media3.datasource.cache.Cache
 import androidx.media3.exoplayer.offline.Download
 import com.google.common.collect.ImmutableList
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -86,6 +87,8 @@ import re.muwmix.yuma.library.RefreshLibraryTopMixesUseCase
 import re.muwmix.yuma.library.TopMixGenerationFailure
 import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.models.toMediaMetadata
+import re.muwmix.yuma.di.DownloadCache
+import re.muwmix.yuma.di.PlayerCache
 import re.muwmix.yuma.download.DownloadUtil
 import re.muwmix.yuma.spotify.Spotify
 import re.muwmix.yuma.spotify.SpotifyLibraryRepository
@@ -520,9 +523,40 @@ class LibraryMixViewModel
         @ApplicationContext private val context: Context,
         private val database: MusicDatabase,
         private val syncUtils: SyncUtils,
+        private val downloadUtil: DownloadUtil,
+        @PlayerCache private val playerCache: Cache,
+        @DownloadCache private val downloadCache: Cache,
         observeLibraryTopMixes: ObserveLibraryTopMixesUseCase,
         private val refreshLibraryTopMixes: RefreshLibraryTopMixesUseCase,
     ) : ViewModel() {
+        val downloadedSongsCount =
+            downloadUtil.completedDownloadIds
+                .map { it.size }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+        val localSongsCount =
+            database
+                .localSongs()
+                .map { it.size }
+                .flowOn(Dispatchers.IO)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+        val cachedSongsCount =
+            downloadUtil.completedDownloadIds
+                .map { completedIds ->
+                    val allKeys = playerCache.keys + downloadCache.keys
+                    allKeys
+                        .asSequence()
+                        .map { key ->
+                            key
+                                .substringAfter("stream_v2_yt_")
+                                .substringAfter("stream_v2_flac_")
+                                .substringBefore('_')
+                        }.filter { it.isNotBlank() && it !in completedIds }
+                        .distinct()
+                        .count()
+                }.flowOn(Dispatchers.IO)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
         private val _isRefreshing = MutableStateFlow(false)
         val isRefreshing = _isRefreshing.asStateFlow()
         private val _isTopMixRefreshing = MutableStateFlow(false)

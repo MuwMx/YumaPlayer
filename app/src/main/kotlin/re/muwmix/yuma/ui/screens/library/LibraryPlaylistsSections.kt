@@ -577,11 +577,10 @@ fun PlaylistListCard(
     onPlay: () -> Unit,
     onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
-    position: YumaSegmentPosition = YumaSegmentPosition.Single,
+    @Suppress("UNUSED_PARAMETER") position: YumaSegmentPosition = YumaSegmentPosition.Single,
     showDragHandle: Boolean = false,
     dragHandleModifier: Modifier = Modifier,
 ) {
-    val yumaColors = LocalYumaColors.current
     val hiddenAlpha = if (playlist.playlist.isHidden) 0.45f else 1f
     val isOnlinePlaylist =
         !playlist.playlist.isEditable &&
@@ -600,7 +599,7 @@ fun PlaylistListCard(
                 .fillMaxWidth()
                 .containerTransformSource(
                     key = transformKey,
-                    cornerRadius = SettingsDimensions.LibrarySheetRadius,
+                    cornerRadius = SettingsDimensions.LibraryCardRadius,
                     coverUrl = playlist.thumbnails.getOrNull(0),
                 )
                 .graphicsLayer {
@@ -610,14 +609,8 @@ fun PlaylistListCard(
                     pressedScale = SettingsAnimations.PressScale,
                     onClick = onClick,
                 )
-                .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.LibrarySheetRadius),
-                    backgroundColor = yumaColors.glassBackground,
-                    borderColor = yumaColors.glassBorder,
-                    position = position,
-                )
-                .clip(RoundedCornerShape(SettingsDimensions.LibrarySheetRadius))
-                .padding(SettingsDimensions.SpaceM),
+                .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius))
+                .padding(horizontal = SettingsDimensions.SpaceS, vertical = SettingsDimensions.SpaceS),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(

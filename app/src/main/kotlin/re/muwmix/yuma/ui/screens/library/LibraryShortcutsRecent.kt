@@ -45,6 +45,9 @@ import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 fun LazyListScope.shortcutsSection(
     likedSongsCount: Int,
+    downloadedSongsCount: Int,
+    cachedSongsCount: Int,
+    localSongsCount: Int,
     onOpenLiked: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenCache: () -> Unit,
@@ -65,6 +68,7 @@ fun LazyListScope.shortcutsSection(
                 ShortcutCard(
                     title = stringResource(R.string.liked_songs),
                     countText = pluralStringResource(R.plurals.n_track, likedSongsCount, likedSongsCount),
+                    count = likedSongsCount,
                     iconRes = R.drawable.favorite,
                     containerColor = MaterialTheme.colorScheme.errorContainer,
                     iconColor = MaterialTheme.colorScheme.error,
@@ -76,6 +80,7 @@ fun LazyListScope.shortcutsSection(
                 ShortcutCard(
                     title = stringResource(R.string.offline_shortcut),
                     countText = stringResource(R.string.downloaded_desc),
+                    count = downloadedSongsCount,
                     iconRes = R.drawable.offline,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     iconColor = MaterialTheme.colorScheme.primary,
@@ -92,6 +97,7 @@ fun LazyListScope.shortcutsSection(
                 ShortcutCard(
                     title = stringResource(R.string.cached),
                     countText = stringResource(R.string.instant_playback),
+                    count = cachedSongsCount,
                     iconRes = R.drawable.cached,
                     containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                     iconColor = MaterialTheme.colorScheme.tertiary,
@@ -103,6 +109,7 @@ fun LazyListScope.shortcutsSection(
                 ShortcutCard(
                     title = stringResource(R.string.local_files),
                     countText = stringResource(R.string.on_device),
+                    count = localSongsCount,
                     iconRes = R.drawable.snippet_folder,
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
                     iconColor = MaterialTheme.colorScheme.secondary,

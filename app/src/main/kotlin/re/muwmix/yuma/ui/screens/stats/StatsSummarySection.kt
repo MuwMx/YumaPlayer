@@ -9,14 +9,18 @@ package re.muwmix.yuma.ui.screens.stats
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -25,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.db.entities.ListeningSummary
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.utils.makeTimeString
 
@@ -35,86 +40,105 @@ internal fun StatsSummarySection(
 ) {
     if (summary.totalPlayCount == 0) return
 
+    val context = LocalContext.current
+    val totalTimeText = makeTimeString(summary.totalTimeListened, context) ?: "-"
+
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .yumaGlassCard(shape = RoundedCornerShape(SettingsDimensions.GroupCardCornerRadius)),
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.stats_total_time_listened),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.secondary,
-                )
-                val context = LocalContext.current
-                Text(
-                    text = makeTimeString(summary.totalTimeListened, context) ?: "-",
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
+            StatBentoCard(
+                label = stringResource(R.string.stats_total_time_listened),
+                value = totalTimeText,
+                isPrimary = true,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+            )
+            StatBentoCard(
+                label = stringResource(R.string.stats_total_plays),
+                value = summary.totalPlayCount.toString(),
+                isPrimary = false,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+            )
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            StatMetricCard(
-                label = stringResource(R.string.stats_total_plays),
-                value = summary.totalPlayCount.toString(),
-                modifier = Modifier.weight(1f),
-            )
-            StatMetricCard(
+            StatBentoCard(
                 label = stringResource(R.string.stats_unique_songs),
                 value = summary.uniqueSongsCount.toString(),
-                modifier = Modifier.weight(1f),
+                isPrimary = false,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
             )
-            StatMetricCard(
+            StatBentoCard(
                 label = stringResource(R.string.stats_unique_artists),
                 value = summary.uniqueArtistsCount.toString(),
-                modifier = Modifier.weight(1f),
+                isPrimary = false,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
             )
         }
     }
 }
 
 @Composable
-private fun StatMetricCard(
+private fun StatBentoCard(
     label: String,
     value: String,
+    isPrimary: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
     Box(
-        modifier = modifier
-            .yumaGlassCard(shape = RoundedCornerShape(SettingsDimensions.GroupCardCornerRadius)),
+        modifier =
+            modifier
+                .yumaGlassCard(shape = cardShape)
+                .clip(cardShape),
     ) {
         Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(
                 text = value,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.headlineMedium,
+                fontFamily = LocalAccentFontFamily.current,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
+                color = if (isPrimary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
