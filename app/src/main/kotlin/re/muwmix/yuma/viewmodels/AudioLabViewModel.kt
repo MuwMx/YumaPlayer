@@ -21,6 +21,7 @@ import re.muwmix.yuma.audiodsp.StagePreset
 import re.muwmix.yuma.audiodsp.StageSettings
 import re.muwmix.yuma.audiodsp.StageSource
 import re.muwmix.yuma.audiodsp.StageSpeakers
+import re.muwmix.yuma.playback.EqProfile
 import re.muwmix.yuma.playback.audio.AudioFxService
 import re.muwmix.yuma.playback.audio.AudioLabStore
 import javax.inject.Inject
@@ -58,6 +59,22 @@ class AudioLabViewModel @Inject constructor(
 
     fun resetEq() {
         store.resetEq()
+    }
+
+    fun saveCustomEqPreset(name: String): AudioLabEqPreset? {
+        return store.saveCustomEqPreset(name)
+    }
+
+    fun deleteCustomEqPreset(id: String) {
+        store.deleteCustomEqPreset(id)
+    }
+
+    fun applyCustomEqPreset(preset: AudioLabEqPreset) {
+        store.applyCustomEqPreset(preset)
+    }
+
+    fun importEqPresets(profiles: List<EqProfile>): Int {
+        return store.importEqPresets(profiles)
     }
 
     fun updateReverb(transform: (ReverbParams) -> ReverbParams) {

@@ -38,8 +38,12 @@ import re.muwmix.yuma.audiodsp.StagePresets
 import re.muwmix.yuma.audiodsp.StageSettings
 import re.muwmix.yuma.audiodsp.StageSource
 import re.muwmix.yuma.audiodsp.StageSpeakers
+import re.muwmix.yuma.playback.EqProfile
+import re.muwmix.yuma.playback.toAudioLabEqPreset
 import re.muwmix.yuma.constants.AudioLabStateJsonKey
 import re.muwmix.yuma.utils.reportException
+import java.util.UUID
+import kotlin.math.roundToInt
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -105,6 +109,10 @@ class AudioLabStore @Inject constructor(
         audioFxService.stage = state.stage.toParams(speaker = false)
     }
 
+    fun reapplyToDsp() {
+        pushToDsp(_state.value)
+    }
+
     fun setBypassed(bypassed: Boolean) {
         _bypassed.value = bypassed
         pushToDsp(_state.value)
@@ -158,6 +166,102 @@ class AudioLabStore @Inject constructor(
             current.copy(eq = current.eq.copy(bandGainsDb = bands, presetId = "custom"))
         }
         pushToDsp(_state.value)
+    }
+
+    fun saveCustomEqPreset(name: String): AudioLabEqPreset? {
+        val trimmed = name.trim()
+        if (trimmed.isBlank()) return null
+        val preset = AudioLabEqPreset(
+            id = UUID.randomUUID().toString(),
+            name = trimmed,
+            gainsDb = normalizeBandGainsDb(_state.value.eq.bandGainsDb),
+            preampDb = _state.value.eq.preampDb.coerceIn(-12f, 12f),
+        )
+        _state.update { current ->
+            current.copy(
+                customEqPresets = (current.customEqPresets.filterNot { it.id == preset.id } + preset)
+                    .distinctBy { it.id }
+                    .sortedBy { it.name.lowercase() },
+                eq = current.eq.copy(
+                    enabled = true,
+                    presetId = preset.id,
+                    preampDb = preset.preampDb,
+                    bandGainsDb = preset.gainsDb,
+                ),
+            )
+        }
+        pushToDsp(_state.value)
+        return preset
+    }
+
+    fun deleteCustomEqPreset(id: String) {
+        var removed = false
+        _state.update { current ->
+            if (current.customEqPresets.none { it.id == id }) return@update current
+            removed = true
+            current.copy(
+                customEqPresets = current.customEqPresets.filterNot { it.id == id },
+                eq = if (current.eq.presetId == id) {
+                    current.eq.copy(presetId = "custom")
+                } else {
+                    current.eq
+                },
+            )
+        }
+        if (removed) pushToDsp(_state.value)
+    }
+
+    fun applyCustomEqPreset(preset: AudioLabEqPreset) {
+        val normalized = preset.normalized()
+        _state.update { current ->
+            val known = current.customEqPresets.firstOrNull { it.id == normalized.id } ?: normalized
+            current.copy(
+                customEqPresets = if (current.customEqPresets.any { it.id == known.id }) {
+                    current.customEqPresets
+                } else {
+                    (current.customEqPresets + known).sortedBy { it.name.lowercase() }
+                },
+                eq = current.eq.copy(
+                    enabled = true,
+                    presetId = known.id,
+                    preampDb = known.preampDb,
+                    bandGainsDb = known.gainsDb,
+                ),
+            )
+        }
+        pushToDsp(_state.value)
+    }
+
+    fun importEqPresets(profiles: List<EqProfile>): Int {
+        if (profiles.isEmpty()) return 0
+        val existingIds = _state.value.customEqPresets.map { it.id }.toMutableSet()
+        val imported = mutableListOf<AudioLabEqPreset>()
+        profiles.forEach { profile ->
+            val converted = profile.toAudioLabEqPreset().normalized()
+            val finalId = if (converted.id.isBlank() || !existingIds.add(converted.id)) {
+                generateSequence { UUID.randomUUID().toString() }.first { existingIds.add(it) }
+            } else {
+                converted.id
+            }
+            imported.add(converted.copy(id = finalId))
+        }
+        if (imported.isEmpty()) return 0
+        val first = imported.first()
+        _state.update { current ->
+            current.copy(
+                customEqPresets = (current.customEqPresets + imported)
+                    .distinctBy { it.id }
+                    .sortedBy { it.name.lowercase() },
+                eq = current.eq.copy(
+                    enabled = true,
+                    presetId = first.id,
+                    preampDb = first.preampDb,
+                    bandGainsDb = first.gainsDb,
+                ),
+            )
+        }
+        pushToDsp(_state.value)
+        return imported.size
     }
 
     fun resetEq() {
@@ -288,4 +392,18 @@ class AudioLabStore @Inject constructor(
         _state.value = AudioLabState()
         pushToDsp(_state.value)
     }
+
+    private fun normalizeBandGainsDb(gainsDb: List<Float>): List<Float> {
+        val clamped = gainsDb.map { it.coerceIn(-12f, 12f) }
+        if (clamped.size == 10) return clamped
+        val levelsMb = clamped.map { (it * 100f).roundToInt() }
+        return re.muwmix.yuma.playback.resampleLevelsByIndex(levelsMb, 10)
+            .map { (it / 100f).coerceIn(-12f, 12f) }
+    }
+
+    private fun AudioLabEqPreset.normalized(): AudioLabEqPreset = copy(
+        name = name.trim().ifBlank { "Custom" },
+        gainsDb = normalizeBandGainsDb(gainsDb),
+        preampDb = preampDb.coerceIn(-12f, 12f),
+    )
 }

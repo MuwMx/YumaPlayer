@@ -6,6 +6,7 @@
 
 package re.muwmix.yuma.playback.audio
 
+import re.muwmix.yuma.audiodsp.AudioLabEqPreset
 import re.muwmix.yuma.audiodsp.AudioLabEqSettings
 import re.muwmix.yuma.audiodsp.AudioLabState
 import re.muwmix.yuma.audiodsp.EightDParams
@@ -35,6 +36,19 @@ internal object AudioLabStateCodec {
         state.eq.bandGainsDb.forEach { bandsArr.put(it.toDouble()) }
         eqObj.put("bandGainsDb", bandsArr)
         root.put("eq", eqObj)
+
+        val customEqArr = JSONArray()
+        state.customEqPresets.forEach { preset ->
+            val p = JSONObject()
+            p.put("id", preset.id)
+            p.put("name", preset.name)
+            p.put("preampDb", preset.preampDb.toDouble())
+            val gainsArr = JSONArray()
+            preset.gainsDb.forEach { gainsArr.put(it.toDouble()) }
+            p.put("bandGainsDb", gainsArr)
+            customEqArr.put(p)
+        }
+        root.put("customEqPresets", customEqArr)
 
         val revObj = JSONObject()
         revObj.put("enabled", state.reverb.enabled)
@@ -227,7 +241,34 @@ internal object AudioLabStateCodec {
                 )
             } else StageSettings()
 
+            val customEqPresets = mutableListOf<AudioLabEqPreset>()
+            val customEqArr = root.optJSONArray("customEqPresets")
+            if (customEqArr != null) {
+                for (i in 0 until customEqArr.length()) {
+                    val p = customEqArr.optJSONObject(i) ?: continue
+                    val gains = mutableListOf<Float>()
+                    val gainsArr = p.optJSONArray("bandGainsDb")
+                    if (gainsArr != null) {
+                        for (j in 0 until gainsArr.length()) {
+                            gains.add(gainsArr.optDouble(j, 0.0).toFloat().coerceIn(-12f, 12f))
+                        }
+                    }
+                    while (gains.size < 10) gains.add(0f)
+                    val presetId = p.optString("id").trim()
+                    if (presetId.isBlank()) continue
+                    customEqPresets.add(
+                        AudioLabEqPreset(
+                            id = presetId,
+                            name = p.optString("name").trim().ifBlank { "Custom" },
+                            gainsDb = gains.take(10),
+                            preampDb = p.optDouble("preampDb", 0.0).toFloat().coerceIn(-12f, 12f),
+                        ),
+                    )
+                }
+            }
+
             AudioLabState(
+                customEqPresets = customEqPresets.distinctBy { it.id },
                 eq = eq,
                 reverb = reverb,
                 loudness = loudness,

@@ -1370,6 +1370,7 @@ class MusicService :
             audioPass = audioPass,
             crossmixProcessor = crossmixProcessor,
             streamInspector = streamInspector,
+            isEqualizerActive = { isEqualizerServiceActive },
         )
     }
 

@@ -46,6 +46,14 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
     fun applyProfile(parametricEQ: ParametricEQ) {
         design = parametricEQ
         designVersion++
+        Timber.tag("CustomEqualizer").d(
+            "applyProfile: version=%d enabled=true bands=%d preamp=%.2f sampleRate=%d channels=%d",
+            designVersion,
+            parametricEQ.bands.size,
+            parametricEQ.preamp,
+            sampleRate,
+            channels,
+        )
     }
 
     fun disable() {
@@ -170,6 +178,15 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
     private fun syncDesign() {
         if (builtVersion == designVersion) return
         builtVersion = designVersion
+        Timber.tag("CustomEqualizer").d(
+            "syncDesign: version=%d enabled=%s bands=%d preamp=%.2f sampleRate=%d channels=%d",
+            designVersion,
+            design != null,
+            design?.bands?.size ?: 0,
+            design?.preamp ?: 0.0,
+            sampleRate,
+            channels,
+        )
         val next = design?.let { FilterBank.build(it, sampleRate, channels) }
         if (snapNextDesign || sampleRate <= 0) {
             bank = next

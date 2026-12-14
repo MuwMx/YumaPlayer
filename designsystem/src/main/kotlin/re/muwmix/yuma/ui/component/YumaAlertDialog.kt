@@ -49,13 +49,12 @@ fun YumaAlertDialog(
                 .widthIn(max = SettingsDimensions.DialogMaxWidth)
                 .fillMaxWidth(),
             shape = RoundedCornerShape(SettingsDimensions.DialogCornerRadius),
-            color = LocalYumaColors.current.cardBackgroundOpaque,
+            color = LocalYumaColors.current.sheetBackground,
             border = BorderStroke(
-                width = SettingsDimensions.DialogBorderWidth,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(
-                    alpha = SettingsDimensions.DialogBorderAlpha,
-                ),
+                width = SettingsDimensions.GlassBorderThickness,
+                color = LocalYumaColors.current.glassBorder,
             ),
+            tonalElevation = 0.dp,
         ) {
             Column(
                 modifier = Modifier.padding(SettingsDimensions.DialogContentPadding),

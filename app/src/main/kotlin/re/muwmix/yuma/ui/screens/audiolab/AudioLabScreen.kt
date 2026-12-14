@@ -175,7 +175,9 @@ fun AudioLabScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SectionSpacing),
             ) {
-                val eqPresetName = AudioLabEqPresets.byId(state.eq.presetId)?.name ?: stringResource(R.string.custom)
+                val eqPresetName = AudioLabEqPresets.byId(state.eq.presetId)?.name
+                    ?: state.customEqPresets.firstOrNull { it.id == state.eq.presetId }?.name
+                    ?: stringResource(R.string.custom)
                 SummarySketchCard(
                     title = stringResource(R.string.audio_lab_eq_title),
                     subtitle = if (state.eq.enabled) eqPresetName else stringResource(R.string.disabled),

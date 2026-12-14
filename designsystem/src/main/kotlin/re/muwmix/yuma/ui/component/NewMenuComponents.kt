@@ -8,7 +8,6 @@
 
 package re.muwmix.yuma.ui.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalContentColor
@@ -79,7 +77,7 @@ fun NewActionButton(
     } else {
         baseContentColor.copy(alpha = baseContentColor.alpha * SettingsDimensions.AlphaDisabled)
     }
-    val capsuleShape = CircleShape
+    val buttonShape = RoundedCornerShape(SettingsDimensions.RadiusL)
 
     Box(
         modifier =
@@ -87,8 +85,12 @@ fun NewActionButton(
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = 46.dp)
                 .yumaClickable(enabled = enabled, pressedScale = 0.96f, onClick = onClick)
-                .clip(capsuleShape)
-                .background(containerColor, capsuleShape)
+                .yumaGlassCard(
+                    shape = buttonShape,
+                    backgroundColor = containerColor,
+                    borderColor = colors.glassBorder,
+                )
+                .clip(buttonShape)
                 .padding(horizontal = 8.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {

@@ -581,6 +581,7 @@ fun PlaylistListCard(
     showDragHandle: Boolean = false,
     dragHandleModifier: Modifier = Modifier,
 ) {
+    val yumaColors = LocalYumaColors.current
     val hiddenAlpha = if (playlist.playlist.isHidden) 0.45f else 1f
     val isOnlinePlaylist =
         !playlist.playlist.isEditable &&
@@ -608,6 +609,11 @@ fun PlaylistListCard(
                 .yumaClickable(
                     pressedScale = SettingsAnimations.PressScale,
                     onClick = onClick,
+                )
+                .yumaGlassCard(
+                    shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
+                    backgroundColor = yumaColors.glassBackground,
+                    borderColor = yumaColors.glassBorder,
                 )
                 .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius))
                 .padding(horizontal = SettingsDimensions.SpaceS, vertical = SettingsDimensions.SpaceS),

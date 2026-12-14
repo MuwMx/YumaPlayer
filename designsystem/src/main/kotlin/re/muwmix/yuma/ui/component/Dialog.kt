@@ -98,13 +98,13 @@ fun DefaultDialog(
         ) {
             Surface(
                 modifier = Modifier.heightIn(max = maxHeight),
-                shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius),
-                color = LocalYumaColors.current.cardBackgroundOpaque,
+                shape = RoundedCornerShape(SettingsDimensions.DialogCornerRadius),
+                color = LocalYumaColors.current.sheetBackground,
                 border = BorderStroke(
                     width = SettingsDimensions.GlassBorderThickness,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                    color = LocalYumaColors.current.glassBorder,
                 ),
-                tonalElevation = AlertDialogDefaults.TonalElevation,
+                tonalElevation = 0.dp,
             ) {
                 Column(
                     modifier = modifier.padding(24.dp),
@@ -198,13 +198,13 @@ fun ActionPromptDialog(
         ) {
             Surface(
                 modifier = Modifier.heightIn(max = maxHeight),
-                shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius),
-                color = LocalYumaColors.current.cardBackgroundOpaque,
+                shape = RoundedCornerShape(SettingsDimensions.DialogCornerRadius),
+                color = LocalYumaColors.current.sheetBackground,
                 border = BorderStroke(
                     width = SettingsDimensions.GlassBorderThickness,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                    color = LocalYumaColors.current.glassBorder,
                 ),
-                tonalElevation = AlertDialogDefaults.TonalElevation,
+                tonalElevation = 0.dp,
             ) {
                 Column(
                     modifier = Modifier.padding(24.dp),
@@ -287,13 +287,13 @@ fun ListDialog(
         ) {
             Surface(
                 modifier = Modifier.heightIn(max = maxHeight),
-                shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius),
-                color = LocalYumaColors.current.cardBackgroundOpaque,
+                shape = RoundedCornerShape(SettingsDimensions.DialogCornerRadius),
+                color = LocalYumaColors.current.sheetBackground,
                 border = BorderStroke(
                     width = SettingsDimensions.GlassBorderThickness,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                    color = LocalYumaColors.current.glassBorder,
                 ),
-                tonalElevation = AlertDialogDefaults.TonalElevation,
+                tonalElevation = 0.dp,
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,

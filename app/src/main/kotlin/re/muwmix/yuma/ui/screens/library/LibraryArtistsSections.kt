@@ -423,6 +423,7 @@ fun ArtistGridCard(
     onPlayClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val yumaColors = LocalYumaColors.current
     val artist = artistWrapper.artist
 
     Row(
@@ -439,6 +440,11 @@ fun ArtistGridCard(
                     pressedScale = SettingsAnimations.PressScale,
                     onClick = onClick,
                     onLongClick = onLongClick,
+                )
+                .yumaGlassCard(
+                    shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
+                    backgroundColor = yumaColors.glassBackground,
+                    borderColor = yumaColors.glassBorder,
                 )
                 .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius))
                 .padding(horizontal = SettingsDimensions.SpaceS, vertical = SettingsDimensions.SpaceS),

@@ -51,6 +51,8 @@ class EqualizerService @Inject constructor() {
     fun release() {
         current = null
         _isActiveFlow.value = false
-        audioProcessors.clear()
+        // Processors stay registered: release() also runs on audio-session close,
+        // while the live sink chain still owns them, so apply() must keep reaching
+        // them after the session reopens.
     }
 }

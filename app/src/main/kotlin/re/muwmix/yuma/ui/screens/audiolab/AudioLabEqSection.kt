@@ -8,8 +8,9 @@ package re.muwmix.yuma.ui.screens.audiolab
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +18,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -50,8 +53,16 @@ internal fun AudioLabEqSection(
     onPreampChange: (Float) -> Unit,
     onBandGainChange: (Int, Float) -> Unit,
     onReset: () -> Unit,
+    customPresets: List<AudioLabEqPreset> = emptyList(),
+    onCustomPresetSelected: (AudioLabEqPreset) -> Unit = onPresetSelected,
+    onSaveProfileClick: () -> Unit = {},
+    onExportClick: () -> Unit = {},
+    onImportClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val builtinIds = AudioLabEqPresets.All.map { it.id }.toSet()
+    val customIds = customPresets.map { it.id }.toSet()
+    val allPresets = AudioLabEqPresets.All + customPresets.filterNot { it.id in builtinIds }
     PreferenceGroup(
         title = stringResource(R.string.audio_lab_eq_title),
         modifier = modifier.animateContentSize(SettingsAnimations.resizeSpring()),
@@ -71,10 +82,16 @@ internal fun AudioLabEqSection(
             ListPreference(
                 title = { Text(stringResource(R.string.audio_lab_eq_preset)) },
                 icon = { Icon(painterResource(R.drawable.tune), null) },
-                selectedValue = AudioLabEqPresets.byId(eq.presetId) ?: AudioLabEqPresets.Flat,
-                values = AudioLabEqPresets.All,
+                selectedValue = allPresets.firstOrNull { it.id == eq.presetId } ?: AudioLabEqPresets.Flat,
+                values = allPresets,
                 valueText = { preset -> eqPresetLabel(preset) },
-                onValueSelected = onPresetSelected,
+                onValueSelected = { preset ->
+                    if (preset.id in customIds) {
+                        onCustomPresetSelected(preset)
+                    } else {
+                        onPresetSelected(preset)
+                    }
+                },
             )
         }
         item(visible = eq.enabled) {
@@ -99,6 +116,27 @@ internal fun AudioLabEqSection(
                 onClick = onReset,
             )
         }
+        item(visible = eq.enabled) {
+            PreferenceEntry(
+                title = { Text(stringResource(R.string.eq_save_profile)) },
+                icon = { Icon(painterResource(R.drawable.bookmark), null) },
+                onClick = onSaveProfileClick,
+            )
+        }
+        item(visible = eq.enabled) {
+            PreferenceEntry(
+                title = { Text(stringResource(R.string.eq_export)) },
+                icon = { Icon(painterResource(R.drawable.download), null) },
+                onClick = onExportClick,
+            )
+        }
+        item(visible = eq.enabled) {
+            PreferenceEntry(
+                title = { Text(stringResource(R.string.eq_import)) },
+                icon = { Icon(painterResource(R.drawable.playlist_import), null) },
+                onClick = onImportClick,
+            )
+        }
     }
 }
 
@@ -116,20 +154,21 @@ private fun EqBandsCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = SettingsDimensions.RowTextSpacing),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                    .horizontalScroll(rememberScrollState())
+                    .padding(top = SettingsDimensions.RowTextSpacing, end = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 StandardEqFrequencies.forEachIndexed { index, freq ->
                     val gain = bandGainsDb.getOrElse(index) { 0f }.coerceIn(-12f, 12f)
                     val label = if (freq >= 1000) "${freq / 1000}k" else "$freq"
                     Column(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.width(42.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Canvas(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(110.dp)
+                                .height(128.dp)
                                 .pointerInput(index) {
                                     detectTapGestures { offset ->
                                         val norm = (1f - offset.y / size.height).coerceIn(0f, 1f)
@@ -137,7 +176,7 @@ private fun EqBandsCard(
                                     }
                                 }
                                 .pointerInput(index) {
-                                    detectDragGestures { change, _ ->
+                                    detectVerticalDragGestures { change, _ ->
                                         change.consume()
                                         val norm = (1f - change.position.y / size.height).coerceIn(0f, 1f)
                                         onBandGainChange(index, (norm * 24f - 12f).coerceIn(-12f, 12f))
@@ -145,8 +184,8 @@ private fun EqBandsCard(
                                 },
                         ) {
                             val cx = size.width * 0.5f
-                            val top = 8.dp.toPx()
-                            val bottom = size.height - 8.dp.toPx()
+                            val top = 12.dp.toPx()
+                            val bottom = size.height - 12.dp.toPx()
                             val midY = (top + bottom) * 0.5f
                             val norm = ((gain + 12f) / 24f).coerceIn(0f, 1f)
                             val thumbY = bottom - norm * (bottom - top)
@@ -154,18 +193,18 @@ private fun EqBandsCard(
                                 color = trackColor,
                                 start = Offset(cx, top),
                                 end = Offset(cx, bottom),
-                                strokeWidth = 3.dp.toPx(),
+                                strokeWidth = 6.dp.toPx(),
                                 cap = StrokeCap.Round,
                             )
                             drawLine(
                                 color = primary,
                                 start = Offset(cx, midY),
                                 end = Offset(cx, thumbY),
-                                strokeWidth = 3.dp.toPx(),
+                                strokeWidth = 6.dp.toPx(),
                                 cap = StrokeCap.Round,
                             )
-                            drawCircle(color = surfaceColor, radius = 6.dp.toPx(), center = Offset(cx, thumbY))
-                            drawCircle(color = primary, radius = 4.5.dp.toPx(), center = Offset(cx, thumbY))
+                            drawCircle(color = surfaceColor, radius = 10.dp.toPx(), center = Offset(cx, thumbY))
+                            drawCircle(color = primary, radius = 7.dp.toPx(), center = Offset(cx, thumbY))
                         }
                         Spacer(Modifier.height(SettingsDimensions.RowTextSpacing))
                         Text(

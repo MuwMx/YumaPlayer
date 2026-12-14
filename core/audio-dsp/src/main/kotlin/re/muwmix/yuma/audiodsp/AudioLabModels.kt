@@ -123,6 +123,7 @@ object AudioLabEqPresets {
 }
 
 data class AudioLabState(
+    val customEqPresets: List<AudioLabEqPreset> = emptyList(),
     val eq: AudioLabEqSettings = AudioLabEqSettings(),
     val reverb: ReverbParams = ReverbParams(),
     val loudness: LoudnessParams = LoudnessParams(),

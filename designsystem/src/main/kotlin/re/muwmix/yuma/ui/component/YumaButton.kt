@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
@@ -97,7 +98,7 @@ fun YumaButton(
             .semantics { role = Role.Button }
             .yumaClickable(
                 enabled = enabled,
-                pressedScale = 1f,
+                pressedScale = SettingsAnimations.PressScale,
                 onLongClick = onLongClick,
                 onClick = onClick,
             )
@@ -148,7 +149,7 @@ fun YumaIconButton(
             .semantics { role = Role.Button }
             .yumaClickable(
                 enabled = enabled,
-                pressedScale = 1f,
+                pressedScale = SettingsAnimations.PressScale,
                 onLongClick = onLongClick,
                 onClick = onClick,
             )

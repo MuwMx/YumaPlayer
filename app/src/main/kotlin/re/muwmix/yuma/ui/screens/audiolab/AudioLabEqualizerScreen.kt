@@ -25,7 +25,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -45,6 +49,9 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.audiodsp.AudioLabEqSettings
 import re.muwmix.yuma.audiodsp.ResponseCurve
 import re.muwmix.yuma.audiodsp.StandardEqFrequencies
+import re.muwmix.yuma.playback.EqProfilesPayload
+import re.muwmix.yuma.playback.toEqProfile
+import re.muwmix.yuma.ui.component.TextFieldDialog
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
@@ -67,6 +74,35 @@ fun AudioLabEqualizerScreen(
 
     ListenToAudioTap(active = isPlaying)
 
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    var showSaveProfileDialog by rememberSaveable { mutableStateOf(false) }
+    var pendingExportJson by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val exportLauncher = rememberAudioLabEqExportLauncher(
+        pendingJsonProvider = { pendingExportJson },
+        onClearPendingJson = { pendingExportJson = null },
+        coroutineScope = coroutineScope,
+        context = context,
+    )
+    val importLauncher = rememberAudioLabEqImportLauncher(
+        coroutineScope = coroutineScope,
+        context = context,
+        existingIdsProvider = { state.customEqPresets.map { it.id }.toSet() },
+        onImported = { profiles -> viewModel.importEqPresets(profiles) },
+    )
+
+    if (showSaveProfileDialog) {
+        TextFieldDialog(
+            title = { Text(text = stringResource(R.string.eq_save_profile)) },
+            placeholder = { Text(text = stringResource(R.string.eq_profile_name)) },
+            onDone = { name ->
+                viewModel.saveCustomEqPreset(name)
+            },
+            onDismiss = { showSaveProfileDialog = false },
+        )
+    }
+
     YumaSettingsScaffold(
         title = { Text(stringResource(R.string.audio_lab_eq_title)) },
         onBackClick = { navController.navigateUp() },
@@ -87,11 +123,21 @@ fun AudioLabEqualizerScreen(
             onPreampChange = viewModel::setEqPreamp,
             onBandGainChange = viewModel::setEqBandGain,
             onReset = viewModel::resetEq,
+            customPresets = state.customEqPresets,
+            onCustomPresetSelected = viewModel::applyCustomEqPreset,
+            onSaveProfileClick = { showSaveProfileDialog = true },
+            onExportClick = {
+                val activeName = state.customEqPresets.firstOrNull { it.id == state.eq.presetId }?.name
+                    ?: state.eq.presetId.ifBlank { "Custom" }
+                val profile = state.eq.toEqProfile(id = state.eq.presetId.ifBlank { "custom" }, name = activeName)
+                pendingExportJson = encodeEqProfilesPayload(EqProfilesPayload(listOf(profile)))
+                exportLauncher.launch("equalizer-eq.json")
+            },
+            onImportClick = { importLauncher.launch(arrayOf("application/json")) },
         )
 
         Spacer(Modifier.height(SettingsDimensions.SectionSpacing))
 
-        val context = LocalContext.current
         val activityResultLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
 
         YumaButton(

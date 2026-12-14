@@ -169,6 +169,7 @@ internal fun MusicService.openAudioEffectSession() {
     if (sessionId <= 0) return
     isAudioEffectSessionOpened = true
     openedAudioSessionId = sessionId
+    audioLabStore.reapplyToDsp()
     ensureAudioEffects(sessionId)
     sendOpenAudioEffectSessionBroadcast(sessionId)
 }

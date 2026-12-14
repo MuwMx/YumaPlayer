@@ -709,6 +709,9 @@
     <string name="eq_import_failed">Invalid profile data</string>
     <string name="eq_imported_profile">Imported</string>
     <string name="eq_import_success">Imported %1$d profiles</string>
+    <string name="eq_export">Export</string>
+    <string name="eq_export_success">Equalizer profile exported</string>
+    <string name="eq_export_failed">Failed to export equalizer profile</string>
     <string name="eq_bands">Bands</string>
     <string name="eq_output_gain">Output gain</string>
     <string name="eq_bass_boost">Bass boost</string>
