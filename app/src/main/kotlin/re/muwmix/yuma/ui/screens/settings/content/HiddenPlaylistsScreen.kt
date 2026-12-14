@@ -22,7 +22,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilledTonalButton
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -168,8 +169,9 @@ private fun HiddenPlaylistCard(
 
         Spacer(modifier = Modifier.width(8.dp))
 
-        FilledTonalButton(
+        YumaButton(
             onClick = onUnhide,
+            variant = YumaButtonVariant.Secondary,
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
         ) {
             Icon(

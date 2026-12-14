@@ -19,12 +19,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.FilledTonalButton
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import re.muwmix.yuma.ui.component.YumaTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -120,8 +121,9 @@ internal fun MonochromeConfigSheet(
                     },
                     icon = { Icon(painterResource(R.drawable.cached), null) },
                     trailingContent = {
-                        FilledTonalButton(
+                        YumaButton(
                             onClick = onTestClick,
+                            variant = YumaButtonVariant.Secondary,
                             enabled = !isProbing,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                             modifier = Modifier.height(32.dp),
@@ -150,7 +152,7 @@ internal fun MonochromeConfigSheet(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OutlinedTextField(
+            YumaTextField(
                 value = draftUrl,
                 onValueChange = {
                     draftUrl = it

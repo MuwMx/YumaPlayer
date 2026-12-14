@@ -25,8 +25,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -324,7 +324,10 @@ fun LazyListScope.onlinePlaylistErrorItem(
                 )
                 if (error != null) {
                     Spacer(modifier = Modifier.height(16.dp))
-                    Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
+                    YumaButton(
+                        onClick = onRetry,
+                        variant = YumaButtonVariant.Primary,
+                    ) {
                         Text(stringResource(R.string.retry))
                     }
                 }

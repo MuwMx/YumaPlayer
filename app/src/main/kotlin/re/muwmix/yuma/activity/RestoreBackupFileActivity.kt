@@ -23,12 +23,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import re.muwmix.yuma.ui.component.YumaCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -299,10 +299,10 @@ private fun RestoreOptionsDialog(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Checkbox(
+                    YumaCheckbox(
                         checked = isChecked,
                         onCheckedChange = { checked ->
-                            if (!isAvailable) return@Checkbox
+                            if (!isAvailable) return@YumaCheckbox
                             onSelectionChanged(if (checked) selected + category else selected - category)
                         },
                         enabled = isAvailable,

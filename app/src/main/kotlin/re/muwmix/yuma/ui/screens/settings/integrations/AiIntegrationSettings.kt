@@ -52,7 +52,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import re.muwmix.yuma.ui.component.YumaTextField
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
@@ -365,7 +365,7 @@ private fun ApiKeyDialog(
             )
         },
     ) {
-        OutlinedTextField(
+        YumaTextField(
             value = field,
             onValueChange = { field = it },
             singleLine = true,

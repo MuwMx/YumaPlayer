@@ -17,14 +17,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -33,33 +31,14 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
-import androidx.palette.graphics.Palette
-import coil3.imageLoader
-import coil3.request.ImageRequest
-import coil3.request.allowHardware
-import coil3.size.Size
-import coil3.toBitmap
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import re.muwmix.yuma.R
 import re.muwmix.yuma.db.entities.Album
 import re.muwmix.yuma.db.entities.Artist
@@ -70,7 +49,6 @@ import re.muwmix.yuma.ui.component.shimmer.ButtonPlaceholder
 import re.muwmix.yuma.ui.component.shimmer.ListItemPlaceHolder
 import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
 import re.muwmix.yuma.ui.component.shimmer.TextPlaceholder
-import re.muwmix.yuma.ui.theme.PlayerColorExtractor
 import re.muwmix.yuma.ui.screens.artist.ArtistAction
 import re.muwmix.yuma.ui.screens.artist.ArtistBlockState
 import re.muwmix.yuma.ui.screens.artist.ArtistEvent
@@ -166,185 +144,6 @@ fun ArtistEffects(
 
     LaunchedEffect(libraryArtist) {
         onShowLocalChange(libraryArtist?.artist?.isLocal == true)
-    }
-}
-
-@Composable
-fun rememberArtistGradientState(
-    thumbnailUrl: String?,
-    context: Context,
-    fallbackColor: Int,
-    lazyListState: LazyListState,
-): Pair<List<Color>, Float> {
-    var gradientColors by remember { mutableStateOf<List<Color>>(emptyList()) }
-
-    LaunchedEffect(thumbnailUrl) {
-        if (thumbnailUrl != null) {
-            val request =
-                ImageRequest
-                    .Builder(context)
-                    .data(thumbnailUrl)
-                    .size(Size(PlayerColorExtractor.Config.IMAGE_SIZE, PlayerColorExtractor.Config.IMAGE_SIZE))
-                    .allowHardware(false)
-                    .build()
-
-            val result =
-                runCatching {
-                    context.imageLoader.execute(request)
-                }.getOrNull()
-
-            if (result != null) {
-                val bitmap = result.image?.toBitmap()
-                if (bitmap != null) {
-                    val palette =
-                        withContext(Dispatchers.Default) {
-                            Palette
-                                .from(bitmap)
-                                .maximumColorCount(PlayerColorExtractor.Config.MAX_COLOR_COUNT)
-                                .resizeBitmapArea(PlayerColorExtractor.Config.BITMAP_AREA)
-                                .generate()
-                        }
-
-                    val extractedColors =
-                        PlayerColorExtractor.extractGradientColors(
-                            palette = palette,
-                            fallbackColor = fallbackColor,
-                        )
-                    gradientColors = extractedColors
-                }
-            }
-        } else {
-            gradientColors = emptyList()
-        }
-    }
-
-    val gradientAlpha by remember {
-        derivedStateOf {
-            if (lazyListState.firstVisibleItemIndex == 0) {
-                val offset = lazyListState.firstVisibleItemScrollOffset
-                (1f - (offset / 800f)).coerceIn(0f, 1f)
-            } else {
-                0f
-            }
-        }
-    }
-
-    return gradientColors to gradientAlpha
-}
-
-@Composable
-fun ArtistGradientBackground(
-    gradientColors: List<Color>,
-    gradientAlpha: Float,
-    @Suppress("UNUSED_PARAMETER") surfaceColor: Color,
-    modifier: Modifier = Modifier,
-) {
-    if (gradientColors.isNotEmpty() && gradientAlpha > 0f) {
-        Box(
-            modifier =
-                modifier
-                    .fillMaxWidth()
-                    .fillMaxSize(0.65f)
-                    .zIndex(-1f)
-                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                    .drawWithCache {
-                        val width = size.width
-                        val height = size.height
-
-                        val brushes =
-                            if (gradientColors.size >= 3) {
-                                val c0 = gradientColors[0]
-                                val c1 = gradientColors[1]
-                                val c2 = gradientColors[2]
-                                val c3 = gradientColors.getOrElse(3) { c0 }
-                                val c4 = gradientColors.getOrElse(4) { c1 }
-                                listOf(
-                                    Brush.radialGradient(
-                                        colors =
-                                            listOf(
-                                                c0.copy(alpha = gradientAlpha * 0.72f),
-                                                c0.copy(alpha = gradientAlpha * 0.4f),
-                                                Color.Transparent,
-                                            ),
-                                        center = Offset(width * 0.5f, height * 0.2f),
-                                        radius = width * 0.7f,
-                                    ),
-                                    Brush.radialGradient(
-                                        colors =
-                                            listOf(
-                                                c1.copy(alpha = gradientAlpha * 0.56f),
-                                                c1.copy(alpha = gradientAlpha * 0.3f),
-                                                Color.Transparent,
-                                            ),
-                                        center = Offset(width * 0.15f, height * 0.35f),
-                                        radius = width * 0.6f,
-                                    ),
-                                    Brush.radialGradient(
-                                        colors =
-                                            listOf(
-                                                c2.copy(alpha = gradientAlpha * 0.52f),
-                                                c2.copy(alpha = gradientAlpha * 0.26f),
-                                                Color.Transparent,
-                                            ),
-                                        center = Offset(width * 0.85f, height * 0.45f),
-                                        radius = width * 0.65f,
-                                    ),
-                                    Brush.radialGradient(
-                                        colors =
-                                            listOf(
-                                                c3.copy(alpha = gradientAlpha * 0.34f),
-                                                c3.copy(alpha = gradientAlpha * 0.18f),
-                                                Color.Transparent,
-                                            ),
-                                        center = Offset(width * 0.35f, height * 0.6f),
-                                        radius = width * 0.8f,
-                                    ),
-                                    Brush.radialGradient(
-                                        colors =
-                                            listOf(
-                                                c4.copy(alpha = gradientAlpha * 0.28f),
-                                                c4.copy(alpha = gradientAlpha * 0.14f),
-                                                Color.Transparent,
-                                            ),
-                                        center = Offset(width * 0.55f, height * 0.85f),
-                                        radius = width * 0.95f,
-                                    ),
-                                )
-                            } else if (gradientColors.isNotEmpty()) {
-                                listOf(
-                                    Brush.radialGradient(
-                                        colors =
-                                            listOf(
-                                                gradientColors[0].copy(alpha = gradientAlpha * 0.6f),
-                                                gradientColors[0].copy(alpha = gradientAlpha * 0.3f),
-                                                Color.Transparent,
-                                            ),
-                                        center = Offset(width * 0.5f, height * 0.3f),
-                                        radius = width * 0.8f,
-                                    ),
-                                )
-                            } else {
-                                emptyList()
-                            }
-
-                        val fadeMaskBrush =
-                            Brush.verticalGradient(
-                                0.0f to Color.White,
-                                0.70f to Color.White,
-                                1.0f to Color.Transparent,
-                            )
-
-                        onDrawBehind {
-                            brushes.forEach { brush ->
-                                drawRect(brush = brush)
-                            }
-                            drawRect(
-                                brush = fadeMaskBrush,
-                                blendMode = BlendMode.DstIn,
-                            )
-                        }
-                    },
-        )
     }
 }
 

@@ -6,25 +6,22 @@
 
 package re.muwmix.yuma.ui.screens.artist
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -38,25 +35,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import re.muwmix.yuma.ui.component.glass.GlassState
 import re.muwmix.yuma.ui.component.glass.glassRoot
 import re.muwmix.yuma.ui.component.glass.rememberGlassState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import re.muwmix.yuma.ui.main.LocalDatabase
-import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.LocalPlayerAwareWindowInsets
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.R
@@ -67,13 +58,18 @@ import re.muwmix.yuma.ui.component.HeaderType
 import re.muwmix.yuma.ui.screens.album.AlbumErrorContent
 import re.muwmix.yuma.ui.component.HideOnScrollFAB
 import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.component.ImmersiveArtworkTokens
 import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.ProvideArtworkSurface
+import re.muwmix.yuma.ui.component.YumaTopBarTitle
+import re.muwmix.yuma.ui.component.artworkBackground
 import re.muwmix.yuma.ui.component.asScrollContract
-import re.muwmix.yuma.ui.component.rememberArtistCollapseFraction
+import re.muwmix.yuma.ui.component.rememberArtworkBackground
 import re.muwmix.yuma.ui.component.rememberRevealSeenState
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.navigation.containerTransformCover
 import re.muwmix.yuma.ui.scaffold.HeaderGlassBackdrop
+import re.muwmix.yuma.ui.scaffold.rememberHeaderScrollProgress
 import re.muwmix.yuma.utils.rememberPreference
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -135,23 +131,26 @@ fun ArtistScreen(
 
     val fallbackCover = remember(viewModel.artistId) { containerTransformCover("artist-${viewModel.artistId}") }
     val thumbnail = uiState.artistPage?.artist?.thumbnail ?: uiState.libraryArtist?.artist?.thumbnailUrl ?: fallbackCover
-    val (gradientColors, gradientAlpha) =
-        rememberArtistGradientState(
-            thumbnailUrl = thumbnail,
-            context = context,
-            fallbackColor = MaterialTheme.colorScheme.surface.toArgb(),
-            lazyListState = lazyListState,
-        )
+    val hasHeader = uiState.showLocal || uiState.artistPage != null
+    val hasArtworkBackdrop = hasHeader && !thumbnail.isNullOrBlank()
 
-    val transparentAppBar by remember {
-        derivedStateOf {
-            lazyListState.firstVisibleItemIndex == 0 && lazyListState.firstVisibleItemScrollOffset < 100
-        }
-    }
-
-    val collapseFraction by rememberArtistCollapseFraction(
+    val headerProgress = rememberHeaderScrollProgress(
         lazyListState = lazyListState,
+        hasCollapsibleHeader = hasArtworkBackdrop,
+        collapseDistance = ImmersiveArtworkTokens.BackdropHeight,
+        standardThreshold = 48.dp,
     )
+
+    val playerAwareInsets = LocalPlayerAwareWindowInsets.current
+    val contentInsets = if (hasArtworkBackdrop) {
+        playerAwareInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+    } else {
+        playerAwareInsets
+    }
+    val contentPadding = contentInsets.asPaddingValues()
+
+    val showTopBarTitle by remember { derivedStateOf { lazyListState.firstVisibleItemIndex > 0 } }
+    val artworkBackground = rememberArtworkBackground(thumbnail)
     val fabGlassState = rememberGlassState()
     val revealSeenState = rememberRevealSeenState()
 
@@ -159,116 +158,106 @@ fun ArtistScreen(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(Color.Transparent),
+                .artworkBackground(artworkBackground),
     ) {
-        ArtistGradientBackground(
-            gradientColors = gradientColors,
-            gradientAlpha = gradientAlpha,
-            surfaceColor = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.align(Alignment.TopCenter),
-        )
-
-        ArtistMorphingHeader(
-            imageUrl = thumbnail,
-            collapseFraction = collapseFraction,
-            disableBlur = disableBlur,
-        )
-
-        LazyColumn(
-            state = lazyListState,
-            contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .glassRoot(fabGlassState),
-        ) {
-            if (uiState.artistPage == null && !uiState.showLocal && viewModel.loadFailed) {
-                item(key = "artist_error") {
-                    AlbumErrorContent(
-                        isNotFound = false,
-                        topPadding = topPadding,
-                        onRetry = viewModel::fetchArtistsFromYTM,
-                    )
-                }
-            } else if (uiState.artistPage == null && !uiState.showLocal) {
-                artistShimmerItem(
-                    expandedHeight = expandedHeight,
-                    topPadding = topPadding,
-                )
-            } else {
-                item(key = ARTIST_KEY_HEADER, contentType = "header") {
-                    ArtistHeroContent(
-                        artistPage = uiState.artistPage,
-                        libraryArtist = uiState.libraryArtist,
-                        librarySongs = uiState.librarySongs,
-                        libraryAlbums = uiState.libraryAlbums,
-                        showLocal = uiState.showLocal,
+        ProvideArtworkSurface(artworkBackground) {
+            LazyColumn(
+                state = lazyListState,
+                contentPadding = contentPadding,
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .glassRoot(fabGlassState),
+            ) {
+                if (uiState.artistPage == null && !uiState.showLocal && viewModel.loadFailed) {
+                    item(key = "artist_error") {
+                        AlbumErrorContent(
+                            isNotFound = false,
+                            topPadding = topPadding,
+                            onRetry = viewModel::fetchArtistsFromYTM,
+                        )
+                    }
+                } else if (uiState.artistPage == null && !uiState.showLocal) {
+                    artistShimmerItem(
                         expandedHeight = expandedHeight,
                         topPadding = topPadding,
-                        playerConnection = playerConnection,
-                        database = database,
-                    )
-                }
-
-                if (uiState.showLocal) {
-                    artistLibrarySections(
-                        artistId = viewModel.artistId,
-                        libraryArtist = uiState.libraryArtist,
-                        librarySongs = uiState.librarySongs,
-                        libraryAlbums = uiState.libraryAlbums,
-                        hideExplicit = hideExplicit,
-                        navController = navController,
-                        playerConnection = playerConnection,
-                        mediaMetadata = mediaMetadata,
-                        isPlaying = isPlaying,
-                        menuState = menuState,
-                        haptics = haptics,
-                        coroutineScope = coroutineScope,
-                        revealSeenState = revealSeenState,
                     )
                 } else {
-                    artistOnlineSections(
-                        artistPage = uiState.artistPage,
-                        artistId = viewModel.artistId,
-                        navController = navController,
-                        playerConnection = playerConnection,
-                        mediaMetadata = mediaMetadata,
-                        isPlaying = isPlaying,
-                        menuState = menuState,
-                        haptics = haptics,
-                        coroutineScope = coroutineScope,
-                        revealSeenState = revealSeenState,
-                    )
-                }
+                    item(key = ARTIST_KEY_HEADER, contentType = "header") {
+                        ArtistHeroContent(
+                            artistPage = uiState.artistPage,
+                            libraryArtist = uiState.libraryArtist,
+                            librarySongs = uiState.librarySongs,
+                            libraryAlbums = uiState.libraryAlbums,
+                            showLocal = uiState.showLocal,
+                            thumbnailUrl = thumbnail,
+                            systemBarsTopPadding = systemBarsTopPadding,
+                            headerProgress = headerProgress,
+                            disableBlur = disableBlur,
+                            playerConnection = playerConnection,
+                            database = database,
+                        )
+                    }
 
-                item {
-                    Spacer(modifier = Modifier.height(16.dp))
+                    if (uiState.showLocal) {
+                        artistLibrarySections(
+                            artistId = viewModel.artistId,
+                            libraryArtist = uiState.libraryArtist,
+                            librarySongs = uiState.librarySongs,
+                            libraryAlbums = uiState.libraryAlbums,
+                            hideExplicit = hideExplicit,
+                            navController = navController,
+                            playerConnection = playerConnection,
+                            mediaMetadata = mediaMetadata,
+                            isPlaying = isPlaying,
+                            menuState = menuState,
+                            haptics = haptics,
+                            coroutineScope = coroutineScope,
+                            revealSeenState = revealSeenState,
+                        )
+                    } else {
+                        artistOnlineSections(
+                            artistPage = uiState.artistPage,
+                            artistId = viewModel.artistId,
+                            navController = navController,
+                            playerConnection = playerConnection,
+                            mediaMetadata = mediaMetadata,
+                            isPlaying = isPlaying,
+                            menuState = menuState,
+                            haptics = haptics,
+                            coroutineScope = coroutineScope,
+                            revealSeenState = revealSeenState,
+                        )
+                    }
+
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
                 }
             }
-        }
 
-        HeaderGlassBackdrop(
-            progress = { collapseFraction },
-            hasCollapsibleHeader = true,
-            glassState = fabGlassState,
-            alwaysShowFallback = true,
-            modifier = Modifier.align(Alignment.TopCenter),
-        )
+            HeaderGlassBackdrop(
+                progress = headerProgress,
+                hasCollapsibleHeader = hasArtworkBackdrop,
+                glassState = fabGlassState,
+                alwaysShowFallback = true,
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
 
-        TopAppBar(
-            modifier = Modifier.align(Alignment.TopCenter),
-            colors =
-                TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
-                    scrolledContainerColor = Color.Transparent,
-                ),
-            scrollBehavior = null,
-            title = {
-                re.muwmix.yuma.ui.component.YumaTopBarTitle(
-                    visible = !transparentAppBar,
-                    text = uiState.artistPage?.artist?.title ?: uiState.libraryArtist?.artist?.name ?: "",
-                )
-            },
+            TopAppBar(
+                modifier = Modifier.align(Alignment.TopCenter),
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
+                    ),
+                scrollBehavior = null,
+                title = {
+                    YumaTopBarTitle(
+                        visible = showTopBarTitle,
+                        text = uiState.artistPage?.artist?.title ?: uiState.libraryArtist?.artist?.name ?: "",
+                    )
+                },
             navigationIcon = {
                 TopAppBarBackButton(navController = navController)
             },
@@ -291,24 +280,25 @@ fun ArtistScreen(
             },
         )
 
-        HideOnScrollFAB(
-            visible = uiState.librarySongs.isNotEmpty() && uiState.libraryArtist?.artist?.isLocal != true,
-            scrollContract = lazyListState.asScrollContract(),
-            icon = if (showLocal) R.drawable.language else R.drawable.library_music,
-            label = if (showLocal) stringResource(R.string.together_online) else stringResource(R.string.filter_library),
-            glassState = fabGlassState,
-            onClick = {
-                showLocal = showLocal.not()
-                if (!showLocal && uiState.artistPage == null) viewModel.fetchArtistsFromYTM()
-            },
-        )
+            HideOnScrollFAB(
+                visible = uiState.librarySongs.isNotEmpty() && uiState.libraryArtist?.artist?.isLocal != true,
+                scrollContract = lazyListState.asScrollContract(),
+                icon = if (showLocal) R.drawable.language else R.drawable.library_music,
+                label = if (showLocal) stringResource(R.string.together_online) else stringResource(R.string.filter_library),
+                glassState = fabGlassState,
+                onClick = {
+                    showLocal = showLocal.not()
+                    if (!showLocal && uiState.artistPage == null) viewModel.fetchArtistsFromYTM()
+                },
+            )
 
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier =
-                Modifier
-                    .windowInsetsPadding(LocalPlayerAwareWindowInsets.current)
-                    .align(Alignment.BottomCenter),
-        )
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier =
+                    Modifier
+                        .windowInsetsPadding(LocalPlayerAwareWindowInsets.current)
+                        .align(Alignment.BottomCenter),
+            )
+        }
     }
 }

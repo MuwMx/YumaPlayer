@@ -21,8 +21,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -171,15 +171,13 @@ internal fun MostPlayedAlbumSpotlightCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val mostPlayedAlbum: MostPlayedAlbumUiModel? = album
-                Button(
+                YumaButton(
                     onClick = onPlayAll,
+                    variant = YumaButtonVariant.Primary,
                     enabled = mostPlayedAlbum != null,
                     shape = CircleShape,
-                    colors =
-                        ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        ),
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     contentPadding = PaddingValues(horizontal = SettingsDimensions.ScreenHorizontalPadding, vertical = 8.dp),
                     modifier = Modifier.height(SettingsDimensions.LibraryChipHeight),
                 ) {

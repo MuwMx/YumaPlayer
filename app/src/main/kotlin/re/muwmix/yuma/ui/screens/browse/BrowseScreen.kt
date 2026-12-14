@@ -18,7 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.Button
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -169,7 +170,10 @@ fun BrowseScreen(
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(SettingsDimensions.SectionSpacing))
-                Button(onClick = viewModel::retry) {
+                YumaButton(
+                    onClick = viewModel::retry,
+                    variant = YumaButtonVariant.Primary,
+                ) {
                     Text(stringResource(R.string.retry))
                 }
             }

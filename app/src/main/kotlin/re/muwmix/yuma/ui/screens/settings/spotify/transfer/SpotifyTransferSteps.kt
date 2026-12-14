@@ -34,7 +34,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import re.muwmix.yuma.ui.component.YumaTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -96,7 +96,7 @@ internal fun SelectSourceContent(
                 subtitle = stringResource(R.string.spotify_transfer_link_hint),
                 iconResId = R.drawable.link,
             ) {
-                OutlinedTextField(
+                YumaTextField(
                     value = uiState.playlistUrlInput,
                     onValueChange = onUrlChange,
                     modifier = Modifier.fillMaxWidth(),
@@ -106,7 +106,6 @@ internal fun SelectSourceContent(
                     },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { onStartFromUrl() }),
-                    shape = RoundedCornerShape(SettingsDimensions.GroupCardCornerRadius),
                 )
 
                 if (!uiState.errorMessage.isNullOrBlank()) {

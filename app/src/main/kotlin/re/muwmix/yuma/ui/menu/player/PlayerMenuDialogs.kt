@@ -7,10 +7,7 @@
 package re.muwmix.yuma.ui.menu.player
 
 import android.content.Context
-import android.content.Intent
-import android.media.audiofx.AudioEffect
 import android.widget.Toast
-import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -41,12 +38,10 @@ import kotlinx.coroutines.launch
 import re.muwmix.yuma.R
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.models.MediaMetadata
-import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.spotify.SpotifyPageTargets
 import re.muwmix.yuma.ui.component.BottomSheetState
 import re.muwmix.yuma.ui.component.ListDialog
 import re.muwmix.yuma.ui.menu.AddToPlaylistDialog
-import re.muwmix.yuma.ui.menu.EqualizerDialog
 
 internal data class PlayerMenuSplitArtist(
     val name: String,
@@ -205,38 +200,4 @@ internal fun PlayerMenuSelectArtistDialog(
             )
         }
     }
-}
-
-@Composable
-internal fun PlayerMenuEqualizerDialog(
-    isVisible: Boolean,
-    playerConnection: PlayerConnection,
-    context: Context,
-    activityResultLauncher: ActivityResultLauncher<Intent>,
-    onDismiss: () -> Unit,
-) {
-    if (!isVisible) return
-    EqualizerDialog(
-        onDismiss = onDismiss,
-        openSystemEqualizer = {
-            try {
-                val intent =
-                    Intent(AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL).apply {
-                        putExtra(
-                            AudioEffect.EXTRA_AUDIO_SESSION,
-                            playerConnection.localPlayer.audioSessionId,
-                        )
-                        putExtra(AudioEffect.EXTRA_PACKAGE_NAME, context.packageName)
-                        putExtra(AudioEffect.EXTRA_CONTENT_TYPE, AudioEffect.CONTENT_TYPE_MUSIC)
-                    }
-                if (intent.resolveActivity(context.packageManager) != null) {
-                    activityResultLauncher.launch(intent)
-                } else {
-                    Toast.makeText(context, context.getString(R.string.system_equalizer_not_found), Toast.LENGTH_SHORT).show()
-                }
-            } catch (_: Exception) {
-                Toast.makeText(context, context.getString(R.string.system_equalizer_not_found), Toast.LENGTH_SHORT).show()
-            }
-        },
-    )
 }

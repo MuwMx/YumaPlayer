@@ -41,6 +41,7 @@ import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.MarqueeText
 import re.muwmix.yuma.ui.component.rememberPreferenceIconShape
+import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.screens.settings.SettingsItem
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
@@ -62,6 +63,10 @@ fun SettingsRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .focusable()
+                .containerTransformSource(
+                    key = item.transformKey,
+                    cornerRadius = SettingsDimensions.GroupCardCornerRadius,
+                )
                 .yumaClickable(pressedScale = 0.985f, onClick = item.onClick)
                 .padding(horizontal = SettingsDimensions.RowHorizontalPadding, vertical = SettingsDimensions.RowVerticalPadding),
             verticalAlignment = Alignment.CenterVertically,
@@ -179,6 +184,10 @@ fun SettingsSegmentedItem(
             .fillMaxWidth()
             .scrollCurveItem()
             .focusable()
+            .containerTransformSource(
+                key = item.transformKey,
+                cornerRadius = SettingsDimensions.SegmentedCornerLarge,
+            )
             .yumaClickable(pressedScale = 0.985f, onClick = item.onClick)
             .yumaGlassCard(shape = shape, backgroundColor = colors.glassBackground, borderColor = colors.glassBorder, position = position)
             .clip(shape),

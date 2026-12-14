@@ -284,7 +284,7 @@ private fun SettingsBentoTile(
             .clip(shape),
     ) {
         Icon(
-            painter = item.icon,
+            painter = item.iconRes?.let { painterResource(id = it) } ?: item.icon,
             contentDescription = null,
             tint = effectiveAccent.copy(alpha = 0.20f),
             modifier = Modifier

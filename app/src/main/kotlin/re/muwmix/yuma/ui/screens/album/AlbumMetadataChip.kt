@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import re.muwmix.yuma.ui.component.YumaRollingText
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.yumaGlassCard
@@ -31,6 +32,7 @@ internal fun MetadataChip(
     icon: Int,
     text: String,
     modifier: Modifier = Modifier,
+    useRollingText: Boolean = false,
 ) {
     val chipShape = remember { RoundedCornerShape(SettingsDimensions.LibraryCardRadius) }
     val yumaColors = LocalYumaColors.current
@@ -54,11 +56,20 @@ internal fun MetadataChip(
             modifier = Modifier.size(16.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-        )
+        if (useRollingText) {
+            YumaRollingText(
+                text = text,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        } else {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
     }
 }

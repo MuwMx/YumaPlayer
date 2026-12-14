@@ -129,6 +129,10 @@ internal fun ScopedPlayerSheet(
                     playerViewModel.requestSheetCollapse()
                     navController.navigate(action.route)
                 }
+                is PlayerAction.OpenEqualizer -> {
+                    playerViewModel.requestSheetCollapse()
+                    navController.navigate("settings/audio_lab/equalizer")
+                }
                 else -> playerViewModel.handleAction(action)
             }
         },

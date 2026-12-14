@@ -5,10 +5,7 @@
 package re.muwmix.yuma.ui.player.player_0
 
 import android.content.Intent
-import android.media.audiofx.AudioEffect
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,7 +20,6 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.extensions.metadata
 import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.ui.menu.AddToPlaylistDialog
-import re.muwmix.yuma.ui.menu.EqualizerDialog
 import re.muwmix.yuma.ui.menu.TempoPitchDialog
 import re.muwmix.yuma.ui.player.PlaybackErrorDialog
 import re.muwmix.yuma.ui.player.PlaybackErrorKind
@@ -60,9 +56,7 @@ internal fun PlayerSheetDialogs(
         ?: remember { mutableStateOf<MediaMetadata?>(null) }
     val hasArtistId = mediaMetadata?.artists?.firstOrNull()?.id?.isNotBlank() == true
     val hasAlbumId = mediaMetadata?.album?.id?.isNotBlank() == true
-    val activityResultLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
 
-    var showEqualizerDialog by remember { mutableStateOf(false) }
     var showPitchTempoDialog by remember { mutableStateOf(false) }
     var showAddToPlaylistDialog by remember { mutableStateOf(false) }
     var showQueueAddToPlaylistDialog by remember { mutableStateOf(false) }
@@ -129,7 +123,7 @@ internal fun PlayerSheetDialogs(
         onImmersiveChanged = onImmersiveChanged,
         onOpenEqualizer = {
             onDismissSettingsMenu()
-            showEqualizerDialog = true
+            onAction(PlayerAction.OpenEqualizer)
         },
         onOpenPlaybackSpeed = {
             onDismissSettingsMenu()
@@ -143,30 +137,6 @@ internal fun PlayerSheetDialogs(
         hasAlbumId = hasAlbumId,
         onAction = onAction
     )
-
-    if (showEqualizerDialog) {
-        EqualizerDialog(
-            onDismiss = { showEqualizerDialog = false },
-            openSystemEqualizer = {
-                try {
-                    val intent = Intent(AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL).apply {
-                        playerConnection?.localPlayer?.audioSessionId?.let { extra ->
-                            putExtra(AudioEffect.EXTRA_AUDIO_SESSION, extra)
-                        }
-                        putExtra(AudioEffect.EXTRA_PACKAGE_NAME, context.packageName)
-                        putExtra(AudioEffect.EXTRA_CONTENT_TYPE, AudioEffect.CONTENT_TYPE_MUSIC)
-                    }
-                    if (intent.resolveActivity(context.packageManager) != null) {
-                        activityResultLauncher.launch(intent)
-                    } else {
-                        Toast.makeText(context, context.getString(R.string.system_equalizer_not_found), Toast.LENGTH_SHORT).show()
-                    }
-                } catch (_: Exception) {
-                    Toast.makeText(context, context.getString(R.string.system_equalizer_not_found), Toast.LENGTH_SHORT).show()
-                }
-            }
-        )
-    }
 
     if (showPitchTempoDialog) {
         TempoPitchDialog(onDismiss = { showPitchTempoDialog = false })

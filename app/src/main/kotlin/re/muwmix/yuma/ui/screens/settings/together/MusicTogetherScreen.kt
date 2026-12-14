@@ -43,19 +43,19 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularWavyProgressIndicator
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
+import re.muwmix.yuma.ui.component.YumaCheckbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import re.muwmix.yuma.ui.component.YumaTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -537,9 +537,9 @@ private fun StatusCard(
                     )
                 }
                 if (status.canLeave) {
-                    FilledTonalButton(
+                    YumaButton(
                         onClick = onLeave,
-                        shapes = ButtonDefaults.shapes(),
+                        variant = YumaButtonVariant.Secondary,
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.leave),
@@ -602,9 +602,9 @@ private fun SessionShareCard(
                 overflow = TextOverflow.Ellipsis,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(MusicTogetherSpacing.xs)) {
-                FilledTonalButton(
+                YumaButton(
                     onClick = { onCopy(sessionShare.labelResId, sessionShare.value) },
-                    shapes = ButtonDefaults.shapes(),
+                    variant = YumaButtonVariant.Secondary,
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.copy),
@@ -784,11 +784,11 @@ private fun HostControlsCard(
                 onCheckedChange = viewModel::setRequireHostApprovalToJoin,
             )
         }
-        Button(
+        YumaButton(
+            variant = YumaButtonVariant.Primary,
             enabled = host.startEnabled,
             onClick = viewModel::startSession,
             modifier = Modifier.fillMaxWidth(),
-            shapes = ButtonDefaults.shapes(),
         ) {
             if (host.loading) {
                 CircularWavyProgressIndicator(
@@ -864,11 +864,11 @@ private fun JoinControlsCard(
                 onClick = if (!join.disabled && !join.joining && !join.joined && !join.waitingApproval) viewModel::openJoinDialog else null,
             )
         }
-        FilledTonalButton(
+        YumaButton(
+            variant = YumaButtonVariant.Secondary,
             enabled = join.canJoin,
             onClick = viewModel::joinSession,
             modifier = Modifier.fillMaxWidth(),
-            shapes = ButtonDefaults.shapes(),
         ) {
             when {
                 join.joining -> {
@@ -1466,7 +1466,7 @@ private fun WelcomeDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(MusicTogetherSpacing.xs),
                 ) {
-                    Checkbox(
+                    YumaCheckbox(
                         checked = dontShowAgain,
                         onCheckedChange = null,
                     )
@@ -1478,9 +1478,9 @@ private fun WelcomeDialog(
             }
         },
         confirmButton = {
-            Button(
+            YumaButton(
                 onClick = onGotIt,
-                shapes = ButtonDefaults.shapes(),
+                variant = YumaButtonVariant.Primary,
             ) {
                 Icon(
                     painter = painterResource(R.drawable.check),
@@ -1539,7 +1539,7 @@ private fun OnlineServersDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                OutlinedTextField(
+                YumaTextField(
                     value = value,
                     onValueChange = onValueChange,
                     modifier = Modifier.fillMaxWidth(),
@@ -1560,9 +1560,9 @@ private fun OnlineServersDialog(
             }
         },
         confirmButton = {
-            Button(
+            YumaButton(
                 onClick = onConfirm,
-                shapes = ButtonDefaults.shapes(),
+                variant = YumaButtonVariant.Primary,
             ) {
                 Text(text = stringResource(android.R.string.ok))
             }
@@ -1596,15 +1596,9 @@ private fun ConfirmParticipantDialog(
             )
         },
         confirmButton = {
-            Button(
+            YumaButton(
                 onClick = onConfirm,
-                colors =
-                    if (destructive) {
-                        ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                    } else {
-                        ButtonDefaults.buttonColors()
-                    },
-                shapes = ButtonDefaults.shapes(),
+                variant = if (destructive) YumaButtonVariant.Destructive else YumaButtonVariant.Primary,
             ) {
                 Text(text = stringResource(confirmResId))
             }

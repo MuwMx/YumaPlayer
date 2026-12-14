@@ -22,12 +22,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import re.muwmix.yuma.ui.component.YumaTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -264,7 +264,7 @@ private fun SpotifyLoginFormContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
-                OutlinedTextField(
+                YumaTextField(
                     value = otpCode,
                     onValueChange = { value ->
                         otpCode = value.filter { it in '0'..'9' }.take(step.codeLength)
@@ -272,17 +272,17 @@ private fun SpotifyLoginFormContent(
                     label = { Text(stringResource(R.string.spotify_login_code_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
-                    shape = RoundedCornerShape(SettingsDimensions.RadiusL),
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                Button(
+                YumaButton(
                     onClick = {
                         autofillManager?.cancel()
                         focusManager.clearFocus()
                         onSubmitOtpCode(otpCode)
                         otpCode = ""
                     },
+                    variant = YumaButtonVariant.Primary,
                     enabled = otpCode.length == step.codeLength,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(SettingsDimensions.RadiusL),
@@ -308,7 +308,7 @@ private fun SpotifyLoginFormContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
-                OutlinedTextField(
+                YumaTextField(
                     value = identifier,
                     onValueChange = { identifier = it },
                     label = {
@@ -321,7 +321,6 @@ private fun SpotifyLoginFormContent(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     enabled = !isWorking,
                     singleLine = true,
-                    shape = RoundedCornerShape(SettingsDimensions.RadiusL),
                     modifier =
                         Modifier
                             .fillMaxWidth()
@@ -331,7 +330,7 @@ private fun SpotifyLoginFormContent(
                 )
 
                 if (passwordMode) {
-                    OutlinedTextField(
+                    YumaTextField(
                         value = password,
                         onValueChange = { password = it },
                         label = { Text(stringResource(R.string.spotify_login_password_label)) },
@@ -339,7 +338,6 @@ private fun SpotifyLoginFormContent(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         enabled = !isWorking,
                         singleLine = true,
-                        shape = RoundedCornerShape(SettingsDimensions.RadiusL),
                         modifier =
                             Modifier
                                 .fillMaxWidth()
@@ -349,7 +347,7 @@ private fun SpotifyLoginFormContent(
                     )
                 }
 
-                Button(
+                YumaButton(
                     onClick = {
                         if (!passwordMode) autofillManager?.cancel()
                         focusManager.clearFocus()
@@ -360,6 +358,7 @@ private fun SpotifyLoginFormContent(
                         }
                         password = ""
                     },
+                    variant = YumaButtonVariant.Primary,
                     enabled = !isWorking && identifier.isNotBlank() && (!passwordMode || password.isNotEmpty()),
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(SettingsDimensions.RadiusL),
@@ -381,12 +380,13 @@ private fun SpotifyLoginFormContent(
                     }
                 }
 
-                OutlinedButton(
+                YumaButton(
                     onClick = {
                         autofillManager?.cancel()
                         focusManager.clearFocus()
                         showGoogleSignIn = true
                     },
+                    variant = YumaButtonVariant.Secondary,
                     enabled = !isWorking,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(SettingsDimensions.RadiusL),

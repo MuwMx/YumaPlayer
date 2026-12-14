@@ -13,10 +13,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import re.muwmix.yuma.ui.component.YumaTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -60,10 +61,11 @@ internal fun LyricsMenuEdit(
             modifier = Modifier.padding(start = 4.dp, bottom = 16.dp)
         )
 
-        OutlinedTextField(
+        YumaTextField(
             value = state.lyricsEditText,
             onValueChange = { onAction(PlayerAction.UpdateLyricsEditText(it)) },
             textStyle = TextStyle(color = Color.White, fontSize = 14.sp, fontFamily = font),
+            shape = RoundedCornerShape(14.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(280.dp)
@@ -71,6 +73,8 @@ internal fun LyricsMenuEdit(
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Color(state.vibrantColor),
                 unfocusedBorderColor = Color.White.copy(alpha = 0.2f),
+                focusedContainerColor = Color.White.copy(alpha = 0.06f),
+                unfocusedContainerColor = Color.White.copy(alpha = 0.06f),
             )
         )
 

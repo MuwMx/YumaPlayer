@@ -125,6 +125,7 @@ import re.muwmix.yuma.constants.HiFiResamplerKey
 import re.muwmix.yuma.constants.PlaybackSource
 import re.muwmix.yuma.constants.PlayerStreamClient
 import re.muwmix.yuma.constants.PreferUsbDacKey
+import re.muwmix.yuma.constants.SkipSilenceKey
 import re.muwmix.yuma.constants.TransitionMode
 import re.muwmix.yuma.constants.TransitionModeKey
 import re.muwmix.yuma.constants.UsbPassthroughKey
@@ -942,6 +943,9 @@ class MusicService :
 
         scope.launch {
             equalizerService.isActiveFlow.collect {
+                val offloadEnabled = dataStore.get(AudioOffload, false)
+                val skipSilenceEnabled = dataStore.get(SkipSilenceKey, false)
+                updateAudioOffload(offloadEnabled && !skipSilenceEnabled)
                 applyEqSettings(desiredEqSettings.value)
             }
         }
@@ -1320,7 +1324,7 @@ class MusicService :
 
     override fun updateAudioOffload(enabled: Boolean) {
         val passEngaged = audioPass.engaged
-        playerEngineHolder.updateAudioOffload(enabled, crossfadeEnabled, passEngaged)
+        playerEngineHolder.updateAudioOffload(enabled, crossfadeEnabled, passEngaged, isEqualizerServiceActive)
     }
 
     internal fun updateWakeLock() = serviceLifecycle.updateWakeLock()

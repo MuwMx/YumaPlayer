@@ -24,8 +24,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import re.muwmix.yuma.ui.component.YumaTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -267,21 +266,13 @@ internal fun CreatePlaylistSheetContent(
             )
         }
 
-        OutlinedTextField(
+        YumaTextField(
             value = textFieldValue,
             onValueChange = { textFieldValue = it },
             placeholder = { Text(text = stringResource(R.string.playlist_name)) },
             singleLine = true,
-            shape = RoundedCornerShape(16.dp),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { submitCreate() }),
-            colors =
-                OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = yumaColors.glassBorder,
-                    focusedContainerColor = yumaColors.glassBackground,
-                    unfocusedContainerColor = yumaColors.glassBackground,
-                ),
             modifier =
                 Modifier
                     .fillMaxWidth()

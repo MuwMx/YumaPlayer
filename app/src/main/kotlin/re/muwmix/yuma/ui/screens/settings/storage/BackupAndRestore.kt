@@ -26,8 +26,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import re.muwmix.yuma.ui.component.YumaCheckbox
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -473,7 +473,7 @@ private fun BackupOptionsDialog(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Checkbox(
+                    YumaCheckbox(
                         checked = isChecked,
                         onCheckedChange = { checked ->
                             selected = if (checked) selected + category else selected - category

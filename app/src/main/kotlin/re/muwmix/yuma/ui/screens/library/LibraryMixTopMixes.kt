@@ -23,9 +23,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -206,12 +206,16 @@ private fun TopMixesEmptySection(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (reason == LibraryTopMixEmptyReason.AI_NOT_CONFIGURED) {
-                    Button(onClick = onConfigureAi) {
+                    YumaButton(
+                        onClick = onConfigureAi,
+                        variant = YumaButtonVariant.Primary,
+                    ) {
                         Text(text = stringResource(R.string.library_top_mixes_configure_ai))
                     }
                 } else {
-                    FilledTonalButton(
+                    YumaButton(
                         onClick = onRefresh,
+                        variant = YumaButtonVariant.Secondary,
                         enabled = !isRefreshing,
                     ) {
                         Text(text = stringResource(R.string.library_top_mixes_refresh))

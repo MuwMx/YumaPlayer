@@ -19,10 +19,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,15 +85,17 @@ fun PassBlockersOfferSheet(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Button(
+            YumaButton(
                 onClick = onTurnOff,
+                variant = YumaButtonVariant.Primary,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(SettingsDimensions.GlassCornerRadius),
             ) {
                 Text(stringResource(R.string.audiopass_blockers_button))
             }
-            OutlinedButton(
+            YumaButton(
                 onClick = onDismiss,
+                variant = YumaButtonVariant.Secondary,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(SettingsDimensions.GlassCornerRadius),
             ) {

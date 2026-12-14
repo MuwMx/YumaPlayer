@@ -29,8 +29,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
+import re.muwmix.yuma.ui.component.YumaTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -283,14 +284,17 @@ private fun LastFmSettingsSuccess(
                 icon = { Icon(painterResource(R.drawable.token), null) },
                 trailingContent = {
                     if (model.isLoggedIn) {
-                        OutlinedButton(onClick = onLogout, shapes = ButtonDefaults.shapes()) {
+                        YumaButton(
+                            onClick = onLogout,
+                            variant = YumaButtonVariant.Secondary,
+                        ) {
                             Text(stringResource(R.string.action_logout))
                         }
                     } else {
-                        OutlinedButton(
+                        YumaButton(
                             onClick = onOpenLoginDialog,
+                            variant = YumaButtonVariant.Secondary,
                             enabled = model.canLogin,
-                            shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(stringResource(R.string.action_login))
                         }
@@ -369,7 +373,7 @@ private fun LastFmLoginDialog(
         title = { Text(stringResource(R.string.login)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
+                YumaTextField(
                     value = dialog.username,
                     onValueChange = onUsernameChange,
                     label = { Text(stringResource(R.string.username)) },
@@ -377,7 +381,7 @@ private fun LastFmLoginDialog(
                     enabled = !dialog.isLoggingIn,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
+                YumaTextField(
                     value = dialog.password,
                     onValueChange = onPasswordChange,
                     label = { Text(stringResource(R.string.password)) },
@@ -493,7 +497,7 @@ private fun LastFmServiceEditorDialog(
                 }
 
                 if (editor.showCustomEndpoint) {
-                    OutlinedTextField(
+                    YumaTextField(
                         value = editor.customEndpoint,
                         onValueChange = onCustomEndpointChange,
                         label = { Text(stringResource(R.string.lastfm_custom_endpoint)) },
@@ -505,7 +509,7 @@ private fun LastFmServiceEditorDialog(
                 }
 
                 if (editor.showApiCredentials) {
-                    OutlinedTextField(
+                    YumaTextField(
                         value = editor.apiKeyOverride,
                         onValueChange = onApiKeyOverrideChange,
                         label = { Text(stringResource(R.string.lastfm_api_key_override)) },
@@ -513,7 +517,7 @@ private fun LastFmServiceEditorDialog(
                         enabled = !editor.isSaving,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    OutlinedTextField(
+                    YumaTextField(
                         value = editor.secretOverride,
                         onValueChange = onSecretOverrideChange,
                         label = { Text(stringResource(R.string.lastfm_secret_override)) },

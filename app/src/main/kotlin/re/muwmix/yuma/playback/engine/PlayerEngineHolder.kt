@@ -206,8 +206,13 @@ class PlayerEngineHolder {
 
     private var lastEffectiveOffloadEnabled: Boolean? = null
 
-    fun updateAudioOffload(enabled: Boolean, crossfadeEnabled: Boolean, passEngaged: Boolean = false) {
-        val effectiveEnabled = enabled && !crossfadeEnabled && !passEngaged
+    fun updateAudioOffload(
+        enabled: Boolean,
+        crossfadeEnabled: Boolean,
+        passEngaged: Boolean = false,
+        dspEqActive: Boolean = false,
+    ) {
+        val effectiveEnabled = enabled && !crossfadeEnabled && !passEngaged && !dspEqActive
         if (lastEffectiveOffloadEnabled == effectiveEnabled) return
         lastEffectiveOffloadEnabled = effectiveEnabled
         runCatching {

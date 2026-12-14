@@ -30,8 +30,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -183,9 +183,9 @@ fun NewReleaseScreen(
                                 textAlign = TextAlign.Center,
                             )
                             Spacer(Modifier.height(24.dp))
-                            Button(
+                            YumaButton(
                                 onClick = viewModel::retry,
-                                shapes = ButtonDefaults.shapes(),
+                                variant = YumaButtonVariant.Primary,
                             ) {
                                 Text(stringResource(R.string.retry))
                             }
@@ -210,9 +210,9 @@ fun NewReleaseScreen(
                                 textAlign = TextAlign.Center,
                             )
                             Spacer(Modifier.height(24.dp))
-                            Button(
+                            YumaButton(
                                 onClick = viewModel::retry,
-                                shapes = ButtonDefaults.shapes(),
+                                variant = YumaButtonVariant.Primary,
                             ) {
                                 Text(stringResource(R.string.refresh))
                             }

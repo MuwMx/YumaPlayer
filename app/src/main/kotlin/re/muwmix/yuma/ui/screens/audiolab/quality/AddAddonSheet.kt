@@ -21,11 +21,12 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import re.muwmix.yuma.ui.component.YumaTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -86,7 +87,7 @@ internal fun AddAddonSheet(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Top,
         ) {
-            OutlinedTextField(
+            YumaTextField(
                 value = urlInput,
                 onValueChange = {
                     urlInput = it
@@ -106,8 +107,9 @@ internal fun AddAddonSheet(
                 keyboardActions = KeyboardActions(onDone = { if (!state.isLoading) submitUrl() }),
             )
             Spacer(Modifier.width(8.dp))
-            FilledTonalButton(
+            YumaButton(
                 onClick = submitUrl,
+                variant = YumaButtonVariant.Secondary,
                 enabled = !state.isLoading && urlInput.isNotBlank(),
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 modifier = Modifier

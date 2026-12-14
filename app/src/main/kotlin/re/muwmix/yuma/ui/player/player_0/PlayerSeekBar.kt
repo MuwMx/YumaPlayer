@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 import re.muwmix.yuma.R
 import re.muwmix.yuma.playback.TransitionMarker
+import re.muwmix.yuma.ui.component.YumaRollingText
 import re.muwmix.yuma.ui.player.player_0.buttons.SleepTimerTopBadge
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
@@ -187,7 +188,7 @@ fun PlayerSeekBar(
                     alpha = if (offset > 0.5f) ((offset - 0.5f) / 0.5f) else 0f
                 }
         ) {
-            Text(
+            YumaRollingText(
                 text = currentSecText,
                 color = Color(0x80FFFFFF),
                 fontFamily = LocalAccentFontFamily.current,
@@ -269,7 +270,7 @@ fun PlayerSeekBar(
                     }
             }
 
-            Text(
+            YumaRollingText(
                 text = durationSecText,
                 color = Color(0x80FFFFFF),
                 fontFamily = LocalAccentFontFamily.current,

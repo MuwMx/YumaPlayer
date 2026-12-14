@@ -40,8 +40,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import re.muwmix.yuma.ui.component.YumaTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -394,19 +393,11 @@ internal fun UnifiedAddToPlaylistSheetContent(
                     }
 
                                 AnimatedVisibility(visible = showSearchField) {
-                                    OutlinedTextField(
+                                    YumaTextField(
                                         value = searchQuery,
                                         onValueChange = { searchQuery = it },
                                         placeholder = { Text(text = stringResource(R.string.search)) },
                                         singleLine = true,
-                                        shape = RoundedCornerShape(16.dp),
-                                        colors =
-                                            OutlinedTextFieldDefaults.colors(
-                                                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                                unfocusedBorderColor = yumaColors.glassBorder,
-                                                focusedContainerColor = yumaColors.glassBackground,
-                                                unfocusedContainerColor = yumaColors.glassBackground,
-                                            ),
                                         modifier = Modifier.fillMaxWidth(),
                                     )
                                 }

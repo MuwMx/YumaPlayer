@@ -8,6 +8,11 @@
 
 package re.muwmix.yuma.ui.screens.audiolab
 
+import android.content.Intent
+import android.media.audiofx.AudioEffect
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -30,6 +35,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -39,6 +45,8 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.audiodsp.AudioLabEqSettings
 import re.muwmix.yuma.audiodsp.ResponseCurve
 import re.muwmix.yuma.audiodsp.StandardEqFrequencies
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
 import re.muwmix.yuma.ui.settings.SettingsDimensions
@@ -80,6 +88,46 @@ fun AudioLabEqualizerScreen(
             onBandGainChange = viewModel::setEqBandGain,
             onReset = viewModel::resetEq,
         )
+
+        Spacer(Modifier.height(SettingsDimensions.SectionSpacing))
+
+        val context = LocalContext.current
+        val activityResultLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
+
+        YumaButton(
+            onClick = {
+                try {
+                    val intent = Intent(AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL).apply {
+                        playerConnection?.localPlayer?.audioSessionId?.let { sessionId ->
+                            putExtra(AudioEffect.EXTRA_AUDIO_SESSION, sessionId)
+                        }
+                        putExtra(AudioEffect.EXTRA_PACKAGE_NAME, context.packageName)
+                        putExtra(AudioEffect.EXTRA_CONTENT_TYPE, AudioEffect.CONTENT_TYPE_MUSIC)
+                    }
+                    if (intent.resolveActivity(context.packageManager) != null) {
+                        activityResultLauncher.launch(intent)
+                    } else {
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.system_equalizer_not_found),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                } catch (_: Exception) {
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.system_equalizer_not_found),
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            },
+            variant = YumaButtonVariant.Secondary,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding),
+        ) {
+            Text(stringResource(R.string.eq_open_system_equalizer))
+        }
     }
 }
 

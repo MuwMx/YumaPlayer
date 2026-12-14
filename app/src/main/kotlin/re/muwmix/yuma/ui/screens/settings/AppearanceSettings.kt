@@ -21,17 +21,25 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.AppFontPreference
+import re.muwmix.yuma.constants.BlurRadiusKey
 import re.muwmix.yuma.constants.ChipSortTypeKey
 import re.muwmix.yuma.constants.CustomFontNameKey
 import re.muwmix.yuma.constants.CustomFontUriKey
 import re.muwmix.yuma.constants.DarkModeKey
 import re.muwmix.yuma.constants.DefaultOpenTabKey
+import re.muwmix.yuma.constants.DisableBlurKey
 import re.muwmix.yuma.constants.DotMatrixAccentsKey
 import re.muwmix.yuma.constants.DynamicThemeKey
 import re.muwmix.yuma.constants.FontPreferenceKey
 import re.muwmix.yuma.constants.HeroCarouselRichCardsKey
+import re.muwmix.yuma.constants.HomeBackgroundStyle
+import re.muwmix.yuma.constants.HomeBackgroundStyleKey
 import re.muwmix.yuma.constants.LibraryFilter
 import re.muwmix.yuma.constants.MarqueeEnabledKey
+import re.muwmix.yuma.constants.PlayerBackgroundStyle
+import re.muwmix.yuma.constants.PlayerBackgroundStyleKey
+import re.muwmix.yuma.constants.PlayerDesignStyle
+import re.muwmix.yuma.constants.PlayerDesignStyleKey
 import re.muwmix.yuma.constants.PureBlackKey
 import re.muwmix.yuma.constants.QuickPicksDisplayMode
 import re.muwmix.yuma.constants.QuickPicksDisplayModeKey
@@ -47,7 +55,10 @@ import re.muwmix.yuma.constants.SplashOverlayEnabledKey
 import re.muwmix.yuma.constants.SplashShapePreference
 import re.muwmix.yuma.constants.SplashShapePreferenceKey
 import re.muwmix.yuma.constants.SwipeToSongKey
+import re.muwmix.yuma.constants.ThumbnailCornerRadius
+import re.muwmix.yuma.constants.ThumbnailCornerRadiusKey
 import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.CustomFontLoader
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
@@ -148,6 +159,36 @@ fun AppearanceSettings(navController: NavController) {
             ScreenOrientationKey,
             defaultValue = ScreenOrientation.AUTO,
         )
+    val (thumbnailCornerRadius) =
+        rememberPreference(
+            ThumbnailCornerRadiusKey,
+            defaultValue = ThumbnailCornerRadius.value,
+        )
+    val (playerBackgroundStyle) =
+        rememberEnumPreference(
+            PlayerBackgroundStyleKey,
+            defaultValue = PlayerBackgroundStyle.DEFAULT,
+        )
+    val (playerDesignStyle) =
+        rememberEnumPreference(
+            PlayerDesignStyleKey,
+            defaultValue = PlayerDesignStyle.V4,
+        )
+    val (blurRadius) =
+        rememberPreference(
+            BlurRadiusKey,
+            defaultValue = SettingsDimensions.BlurRadiusDefault,
+        )
+    val (disableBlur) =
+        rememberPreference(
+            DisableBlurKey,
+            defaultValue = false,
+        )
+    val (homeBackgroundStyle) =
+        rememberEnumPreference(
+            HomeBackgroundStyleKey,
+            defaultValue = HomeBackgroundStyle.TONAL,
+        )
 
     val coroutineScope = rememberCoroutineScope()
     val fontPickerLauncher =
@@ -214,6 +255,12 @@ fun AppearanceSettings(navController: NavController) {
             marqueeEnabled = marqueeEnabled,
             scrollCurveEnabled = scrollCurveEnabled,
             screenOrientation = screenOrientation,
+            thumbnailCornerRadius = thumbnailCornerRadius,
+            playerBackgroundStyle = playerBackgroundStyle,
+            playerDesignStyle = playerDesignStyle,
+            blurRadius = blurRadius,
+            disableBlur = disableBlur,
+            homeBackgroundStyle = homeBackgroundStyle,
         )
 
     val actions =

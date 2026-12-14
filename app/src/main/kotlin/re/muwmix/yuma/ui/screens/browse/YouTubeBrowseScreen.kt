@@ -34,7 +34,8 @@ import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -166,7 +167,10 @@ fun YouTubeBrowseScreen(
                             textAlign = TextAlign.Center,
                         )
                         Spacer(modifier = Modifier.height(16.dp))
-                        Button(onClick = viewModel::retry) {
+                        YumaButton(
+                            onClick = viewModel::retry,
+                            variant = YumaButtonVariant.Primary,
+                        ) {
                             Text(stringResource(R.string.retry))
                         }
                     }
@@ -185,7 +189,10 @@ fun YouTubeBrowseScreen(
                             textAlign = TextAlign.Center,
                         )
                         Spacer(modifier = Modifier.height(16.dp))
-                        Button(onClick = viewModel::retry) {
+                        YumaButton(
+                            onClick = viewModel::retry,
+                            variant = YumaButtonVariant.Primary,
+                        ) {
                             Text(stringResource(R.string.retry))
                         }
                     }

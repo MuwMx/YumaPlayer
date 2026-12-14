@@ -4,6 +4,16 @@
 
 package re.muwmix.yuma.ui.player.player_0.buttons
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,15 +29,19 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import re.muwmix.yuma.AnimationLevel
+import re.muwmix.yuma.LocalAnimationLevel
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.yumaClickable
@@ -92,7 +106,6 @@ fun MiniPlayerButtons(
         }
 
         // ── Play / Pause ──────────────────────────────────────────────────────
-        val playPauseIcon = if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow
         Box(
             modifier = Modifier
                 .size(centerBoxSize)
@@ -104,14 +117,60 @@ fun MiniPlayerButtons(
                 .border(1.dp, Color.White.copy(alpha = CenterBorderAlpha), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Image(
-                painter = rememberVectorPainter(playPauseIcon),
-                contentDescription = stringResource(R.string.play_pause),
-                modifier = Modifier
-                    .size(centerIconSize)
-                    .offset(x = playOffset),
-                colorFilter = ColorFilter.tint(Color.White),
-            )
+            val animationLevel = LocalAnimationLevel.current
+            if (animationLevel == AnimationLevel.OFF) {
+                val playPauseIcon = if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow
+                Image(
+                    painter = rememberVectorPainter(playPauseIcon),
+                    contentDescription = stringResource(R.string.play_pause),
+                    modifier = Modifier
+                        .size(centerIconSize)
+                        .offset(x = playOffset),
+                    colorFilter = ColorFilter.tint(Color.White),
+                )
+            } else {
+                AnimatedContent(
+                    targetState = state.isPlaying,
+                    transitionSpec = {
+                        if (animationLevel == AnimationLevel.REDUCED) {
+                            fadeIn(tween(120)) togetherWith fadeOut(tween(100))
+                        } else {
+                            (fadeIn(tween(180)) + scaleIn(
+                                initialScale = 0.72f,
+                                animationSpec = spring(
+                                    dampingRatio = 0.7f,
+                                    stiffness = 400f,
+                                ),
+                            )) togetherWith (fadeOut(tween(120)) + scaleOut(targetScale = 0.72f))
+                        }
+                    },
+                    label = "MiniPlayPause",
+                ) { playing ->
+                    val icon = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow
+                    val offset = if (!playing && isLarge) PlayOffsetLarge else 0.dp
+                    val iconRotation by transition.animateFloat(
+                        transitionSpec = { tween(180) },
+                        label = "MiniPlayPauseRotation",
+                    ) { enterExitState ->
+                        if (animationLevel == AnimationLevel.REDUCED || enterExitState == EnterExitState.Visible) {
+                            0f
+                        } else if (playing) {
+                            -18f
+                        } else {
+                            18f
+                        }
+                    }
+                    Image(
+                        painter = rememberVectorPainter(icon),
+                        contentDescription = stringResource(R.string.play_pause),
+                        modifier = Modifier
+                            .size(centerIconSize)
+                            .offset(x = offset)
+                            .graphicsLayer { rotationZ = iconRotation },
+                        colorFilter = ColorFilter.tint(Color.White),
+                    )
+                }
+            }
         }
 
         // ── Next ──────────────────────────────────────────────────────────────

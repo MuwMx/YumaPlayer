@@ -6,6 +6,7 @@
 
 package re.muwmix.yuma.ui.screens.settings
 
+import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
@@ -29,11 +30,13 @@ data class SettingsGroup(
 data class SettingsItem(
     val key: String,
     val icon: Painter,
+    @DrawableRes val iconRes: Int? = null,
     val title: String,
     val subtitle: String? = null,
     val badge: String? = null,
     val showUpdateIndicator: Boolean = false,
     val accentColor: Color = Color.Unspecified,
     val keywords: List<String> = emptyList(),
+    val transformKey: String? = null,
     val onClick: () -> Unit,
 )

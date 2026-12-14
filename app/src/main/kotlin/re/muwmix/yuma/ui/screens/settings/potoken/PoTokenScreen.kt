@@ -42,8 +42,8 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.Alignment
@@ -51,8 +51,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import re.muwmix.yuma.ui.component.YumaTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import re.muwmix.yuma.ui.component.YumaAlertDialog
@@ -415,36 +414,24 @@ fun PoTokenScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            OutlinedTextField(
+            YumaTextField(
                 value = sourceUrl,
                 onValueChange = onSourceUrlChange,
                 label = { Text(stringResource(R.string.source_url)) },
                 placeholder = { Text(stringResource(R.string.source_url_placeholder)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
-                colors =
-                    OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                        focusedLabelColor = MaterialTheme.colorScheme.primary,
-                    ),
-                shape = MaterialTheme.shapes.medium,
             )
 
             Spacer(Modifier.height(16.dp))
 
-            Button(
+            YumaButton(
                 onClick = {
                     showRegenerateSheet = false
                     launchExtraction()
                 },
+                variant = YumaButtonVariant.Primary,
                 modifier = Modifier.fillMaxWidth(),
-                colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
-                shapes = ButtonDefaults.shapes(),
             ) {
                 Text(stringResource(R.string.regenerate_token))
             }

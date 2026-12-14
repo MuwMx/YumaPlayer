@@ -8,11 +8,16 @@ package re.muwmix.yuma.ui.screens.settings
 
 import androidx.compose.runtime.Immutable
 import re.muwmix.yuma.constants.AppFontPreference
+import re.muwmix.yuma.constants.HomeBackgroundStyle
 import re.muwmix.yuma.constants.LibraryFilter
+import re.muwmix.yuma.constants.PlayerBackgroundStyle
+import re.muwmix.yuma.constants.PlayerDesignStyle
 import re.muwmix.yuma.constants.QuickPicksDisplayMode
 import re.muwmix.yuma.constants.ScreenOrientation
 import re.muwmix.yuma.constants.SliderStyle
 import re.muwmix.yuma.constants.SplashShapePreference
+import re.muwmix.yuma.constants.ThumbnailCornerRadius
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 internal object AppearanceContract {
     const val HIGH_REFRESH_RATE_THRESHOLD_FPS = 60.5f
@@ -64,6 +69,12 @@ data class AppearanceSettingsUiState(
     val marqueeEnabled: Boolean = true,
     val scrollCurveEnabled: Boolean = true,
     val screenOrientation: ScreenOrientation = ScreenOrientation.AUTO,
+    val thumbnailCornerRadius: Float = ThumbnailCornerRadius.value,
+    val playerBackgroundStyle: PlayerBackgroundStyle = PlayerBackgroundStyle.DEFAULT,
+    val playerDesignStyle: PlayerDesignStyle = PlayerDesignStyle.V4,
+    val blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
+    val disableBlur: Boolean = false,
+    val homeBackgroundStyle: HomeBackgroundStyle = HomeBackgroundStyle.TONAL,
 )
 
 typealias AppearanceUiState = AppearanceSettingsUiState

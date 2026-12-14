@@ -8,7 +8,8 @@ package re.muwmix.yuma.ui.screens.audiolab.quality
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.FilledTonalButton
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -161,8 +162,9 @@ internal fun AddonConfigSheet(
                         }
                     },
                     trailingContent = {
-                        FilledTonalButton(
+                        YumaButton(
                             onClick = onTestAddon,
+                            variant = YumaButtonVariant.Secondary,
                             enabled = probeState !is AddonProbeUiState.Checking,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                             modifier = Modifier.height(32.dp),

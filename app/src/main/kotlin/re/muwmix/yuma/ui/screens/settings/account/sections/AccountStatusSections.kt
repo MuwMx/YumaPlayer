@@ -22,8 +22,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -113,14 +113,11 @@ internal fun UpdateBannerStrip(
                 )
             }
 
-            FilledTonalButton(
+            YumaButton(
                 onClick = onClick,
-                colors =
-                    ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.14f),
-                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                    ),
-                shapes = ButtonDefaults.shapes(),
+                variant = YumaButtonVariant.Secondary,
+                containerColor = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.14f),
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
             ) {
                 Text(
                     text = stringResource(R.string.update_text),

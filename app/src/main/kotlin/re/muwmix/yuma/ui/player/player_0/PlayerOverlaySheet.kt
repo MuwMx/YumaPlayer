@@ -6,6 +6,7 @@
 
 package re.muwmix.yuma.ui.player.player_0
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -16,16 +17,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
+import re.muwmix.yuma.AnimationLevel
+import re.muwmix.yuma.LocalAnimationLevel
 import re.muwmix.yuma.ui.player.player_0.scoped.SheetVerticalDragGestureHandler
 import re.muwmix.yuma.ui.player.player_0.scoped.playerSheetVerticalDragGesture
 import re.muwmix.yuma.ui.settings.SettingsDimensions
@@ -104,11 +109,40 @@ internal fun PlayerOverlaySheet(
                         ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(width = 36.dp, height = 4.dp)
-                            .background(Color.White.copy(alpha = 0.40f), RoundedCornerShape(2.dp))
-                    )
+                    val animationLevel = LocalAnimationLevel.current
+                    val handlePath = remember { Path() }
+                    val handleColor = Color.White.copy(alpha = 0.40f)
+                    Canvas(
+                        modifier = Modifier.size(width = 36.dp, height = 10.dp),
+                    ) {
+                        val strokeWidthPx = 4.dp.toPx()
+                        val halfStroke = strokeWidthPx / 2f
+                        val dragDown = if (animationLevel == AnimationLevel.OFF) {
+                            0f
+                        } else {
+                            (1f - fractionProvider().coerceIn(0f, 1f)).coerceIn(0f, 1f)
+                        }
+                        val maxBendPx = 3.5.dp.toPx()
+                            .coerceAtMost((size.height - strokeWidthPx).coerceAtLeast(0f))
+                        val bendPx = maxBendPx * dragDown
+                        val centerY = size.height / 2f
+                        val edgeY = centerY - bendPx * 0.4f
+                        val midY = centerY + bendPx * 0.6f
+
+                        handlePath.reset()
+                        handlePath.moveTo(halfStroke, edgeY)
+                        handlePath.lineTo(size.width / 2f, midY)
+                        handlePath.lineTo(size.width - halfStroke, edgeY)
+                        drawPath(
+                            path = handlePath,
+                            color = handleColor,
+                            style = Stroke(
+                                width = strokeWidthPx,
+                                cap = StrokeCap.Round,
+                                join = StrokeJoin.Round,
+                            ),
+                        )
+                    }
                 }
             }
         }

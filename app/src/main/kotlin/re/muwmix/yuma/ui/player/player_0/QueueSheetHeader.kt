@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.ui.component.YumaRollingText
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.state.PlayerUiState
@@ -156,7 +157,7 @@ internal fun QueueSheetHeader(
                         Modifier
                     }
                 )
-                Text(
+                YumaRollingText(
                     text = subtitle,
                     color = Color(0xD9FFFFFF),
                     fontSize = 12.sp,

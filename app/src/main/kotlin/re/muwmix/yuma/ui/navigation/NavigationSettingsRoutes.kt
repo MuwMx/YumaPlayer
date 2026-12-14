@@ -10,7 +10,6 @@ import android.net.Uri
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
-import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import re.muwmix.yuma.constants.UpdateChannel
 import re.muwmix.yuma.defaultUpdateChannel
@@ -56,98 +55,98 @@ internal fun NavGraphBuilder.settingsNavigationRoutes(
     navController: NavHostController,
     updateState: UpdateState,
 ) {
-    composable("settings/account") {
+    yumaComposable("settings/account") {
         AccountSettings(navController, updateState)
     }
-    composable("settings/hidden_playlists") {
+    yumaComposable("settings/hidden_playlists") {
         HiddenPlaylistsScreen(navController)
     }
-    composable("settings/appearance") {
+    yumaComposable("settings/appearance") {
         AppearanceSettings(navController)
     }
-    composable(GraphicsContract.GRAPHICS_SETTINGS_ROUTE) {
+    yumaComposable(GraphicsContract.GRAPHICS_SETTINGS_ROUTE) {
         GraphicsSettings(navController)
     }
-    composable(AppearanceContract.CANVAS_ROUTE) {
+    yumaComposable(AppearanceContract.CANVAS_ROUTE) {
         re.muwmix.yuma.ui.screens.settings.canvas.CanvasSettings(navController)
     }
-    composable("settings/appearance/icon") {
+    yumaComposable("settings/appearance/icon") {
         IconScreen(navController)
     }
-    composable("settings/appearance/palette_picker") {
+    yumaComposable("settings/appearance/palette_picker") {
         PalettePickerScreen(navController)
     }
-    composable("settings/appearance/theme_creator") {
+    yumaComposable("settings/appearance/theme_creator") {
         ThemeCreatorScreen(navController)
     }
-    composable("settings/content") {
+    yumaComposable("settings/content") {
         ContentSettings(navController)
     }
-    composable("settings/player") {
+    yumaComposable("settings/player") {
         PlayerSettings(navController)
     }
-    composable("settings/audio_lab") {
+    yumaComposable("settings/audio_lab") {
         AudioLabScreen(navController = navController)
     }
-    composable("settings/audio_lab/equalizer") {
+    yumaComposable("settings/audio_lab/equalizer") {
         AudioLabEqualizerScreen(navController = navController)
     }
-    composable("settings/audio_lab/fx") {
+    yumaComposable("settings/audio_lab/fx") {
         AudioFxScreen(navController = navController)
     }
-    composable("settings/audio_lab/stage") {
+    yumaComposable("settings/audio_lab/stage") {
         StageScreen(navController = navController)
     }
-    composable("settings/audio_lab/quality") {
+    yumaComposable("settings/audio_lab/quality") {
         AudioQualitySourcesScreen(navController = navController)
     }
-    composable("settings/audio_lab/pass") {
+    yumaComposable("settings/audio_lab/pass") {
         AudioPassScreen(navController = navController)
     }
-    composable("settings/audio_lab/transitions") {
+    yumaComposable("settings/audio_lab/transitions") {
         TransitionsScreen(navController = navController)
     }
-    composable("settings/lyrics") {
+    yumaComposable("settings/lyrics") {
         LyricsSettings(navController)
     }
-    composable("settings/internet") {
+    yumaComposable("settings/internet") {
         InternetSettings(navController)
     }
-    composable("settings/storage") {
+    yumaComposable("settings/storage") {
         StorageSettings(navController)
     }
-    composable("settings/privacy") {
+    yumaComposable("settings/privacy") {
         PrivacySettings(navController)
     }
-    composable("settings/backup_restore") {
+    yumaComposable("settings/backup_restore") {
         BackupAndRestore(navController)
     }
-    composable("settings/discord") {
+    yumaComposable("settings/discord") {
         DiscordSettings(navController)
     }
-    composable("settings/integration") {
+    yumaComposable("settings/integration") {
         IntegrationScreen(navController)
     }
-    composable("settings/spotify/transfer") {
+    yumaComposable("settings/spotify/transfer") {
         SpotifyTransferScreen(navController)
     }
-    composable("settings/ai_integration") {
+    yumaComposable("settings/ai_integration") {
         AiIntegrationSettings(navController)
     }
-    composable("settings/music_together") {
+    yumaComposable("settings/music_together") {
         MusicTogetherScreen(navController)
     }
-    composable("settings/lastfm") {
+    yumaComposable("settings/lastfm") {
         LastFMSettings(navController)
     }
-    composable("settings/discord/experimental") {
+    yumaComposable("settings/discord/experimental") {
         re.muwmix.yuma.ui.screens.settings
             .DiscordExperimental(navController)
     }
-    composable("settings/misc") {
+    yumaComposable("settings/misc") {
         DebugSettings(navController)
     }
-    composable(
+    yumaComposable(
         route = "settings/changelog?channel={channel}",
         arguments =
             listOf(
@@ -165,13 +164,13 @@ internal fun NavGraphBuilder.settingsNavigationRoutes(
             } ?: defaultUpdateChannel
         ChangelogScreen(navController, channel = channel)
     }
-    composable("settings/about") {
+    yumaComposable("settings/about") {
         AboutScreen(navController)
     }
-    composable("settings/po_token") {
+    yumaComposable("settings/po_token") {
         PoTokenScreen(navController)
     }
-    composable(
+    yumaComposable(
         route = "$LOGIN_ROUTE?$LOGIN_URL_ARGUMENT={$LOGIN_URL_ARGUMENT}",
         arguments =
             listOf(

@@ -19,8 +19,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -106,17 +106,15 @@ fun SettingsPermissionBanner(
 
             Spacer(modifier = Modifier.width(SettingsDimensions.BannerTextSpacing))
 
-            Button(
+            YumaButton(
                 onClick = onRequestPermission,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.secondaryContainer,
-                ),
+                variant = YumaButtonVariant.Primary,
+                containerColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                contentColor = MaterialTheme.colorScheme.secondaryContainer,
                 contentPadding = PaddingValues(
                     horizontal = SettingsDimensions.BannerButtonPaddingH,
                     vertical = SettingsDimensions.BannerButtonPaddingV,
                 ),
-                shapes = ButtonDefaults.shapes(),
             ) {
                 Text(
                     text = stringResource(R.string.allow),

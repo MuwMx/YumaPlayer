@@ -340,6 +340,12 @@ fun Modifier.containerTransformTarget(
 
 internal fun containerTransformKeyForEntry(entry: NavBackStackEntry): String? {
     val route = entry.destination.route?.substringBefore('?') ?: return null
+    if (route.startsWith("settings/")) {
+        val normalized = route.removePrefix("settings/").trim('/').replace('/', '-')
+        if (normalized.isNotEmpty()) {
+            return "settings-$normalized"
+        }
+    }
     val args = entry.arguments ?: return null
     return when (route) {
         "album/{albumId}",

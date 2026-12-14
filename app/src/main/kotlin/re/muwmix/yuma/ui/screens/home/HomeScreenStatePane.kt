@@ -17,7 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -72,7 +73,10 @@ internal fun HomeStatePane(
                 }
                 if (actionResId != null && onAction != null) {
                     Spacer(Modifier.height(20.dp))
-                    FilledTonalButton(onClick = onAction) {
+                    YumaButton(
+                        onClick = onAction,
+                        variant = YumaButtonVariant.Secondary,
+                    ) {
                         Text(stringResource(actionResId))
                     }
                 }

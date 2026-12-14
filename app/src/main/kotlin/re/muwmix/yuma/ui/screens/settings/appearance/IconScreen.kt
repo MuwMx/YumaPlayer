@@ -41,21 +41,21 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import re.muwmix.yuma.ui.component.YumaRadioButton
 import re.muwmix.yuma.ui.component.YumaCollapsingScaffold
 import re.muwmix.yuma.ui.component.rememberCollapseProgress
 import re.muwmix.yuma.ui.screens.settings.components.playerAwareBottomInset
@@ -489,7 +489,7 @@ private fun AppIconRow(
             if (isApplying) {
                 LoadingIndicator(modifier = Modifier.size(32.dp))
             } else {
-                RadioButton(
+                YumaRadioButton(
                     selected = icon.isSelected,
                     onClick = null,
                     enabled = enabled,
@@ -720,9 +720,9 @@ private fun IconScreenMessage(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (action != null) {
-            FilledTonalButton(
+            YumaButton(
                 onClick = action,
-                shapes = ButtonDefaults.shapes(),
+                variant = YumaButtonVariant.Secondary,
             ) {
                 Text(text = stringResource(R.string.retry))
             }

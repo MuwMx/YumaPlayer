@@ -29,6 +29,7 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.drop
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.LocalPlayerAwareWindowInsets
 import re.muwmix.yuma.R
 import re.muwmix.yuma.extensions.togglePlayPause
 import re.muwmix.yuma.innertube.models.*
@@ -173,8 +174,9 @@ fun OnlineSearchScreen(
                 PaddingValues(
                     top = 12.dp,
                     bottom =
-                        WindowInsets.systemBars
+                        LocalPlayerAwareWindowInsets.current
                             .only(WindowInsetsSides.Bottom)
+                            .union(WindowInsets.ime.only(WindowInsetsSides.Bottom))
                             .asPaddingValues()
                             .calculateBottomPadding(),
                 ),

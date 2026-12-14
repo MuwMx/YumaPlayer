@@ -39,8 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -823,10 +821,10 @@ private fun StorageLocationPickerSheet(
                 }
             }
 
-            Button(
+            YumaButton(
                 onClick = onConfirm,
+                variant = YumaButtonVariant.Primary,
                 enabled = canApplySelection,
-                shapes = ButtonDefaults.shapes(),
                 contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
                 modifier =
                     Modifier

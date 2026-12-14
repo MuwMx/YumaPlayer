@@ -24,7 +24,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Button
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -187,7 +188,10 @@ fun ChartsScreen(
                             textAlign = TextAlign.Center,
                         )
                         Spacer(modifier = Modifier.height(16.dp))
-                        Button(onClick = viewModel::retry) {
+                        YumaButton(
+                            onClick = viewModel::retry,
+                            variant = YumaButtonVariant.Primary,
+                        ) {
                             Text(stringResource(R.string.retry))
                         }
                     }
@@ -210,7 +214,10 @@ fun ChartsScreen(
                             textAlign = TextAlign.Center,
                         )
                         Spacer(modifier = Modifier.height(16.dp))
-                        Button(onClick = viewModel::retry) {
+                        YumaButton(
+                            onClick = viewModel::retry,
+                            variant = YumaButtonVariant.Primary,
+                        ) {
                             Text(stringResource(R.string.retry))
                         }
                     }

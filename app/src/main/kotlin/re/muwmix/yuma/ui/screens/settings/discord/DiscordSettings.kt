@@ -19,6 +19,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -465,7 +467,8 @@ fun DiscordSettings(navController: NavController) {
                                         modifier = Modifier.size(28.dp),
                                     )
                                 } else {
-                                    OutlinedButton(
+                                    YumaButton(
+                                        variant = YumaButtonVariant.Secondary,
                                         enabled = discordRPC && isLoggedIn,
                                         onClick = {
                                             coroutineScope.launch {
@@ -483,7 +486,6 @@ fun DiscordSettings(navController: NavController) {
                                                 )
                                             }
                                         },
-                                        shapes = ButtonDefaults.shapes(),
                                     ) {
                                         Text(stringResource(R.string.refresh))
                                     }
@@ -1189,7 +1191,8 @@ fun RichPresence(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     AnimatedVisibility(visible = button1Enabled && button1Label.isNotBlank()) {
-                        Button(
+                        YumaButton(
+                            variant = YumaButtonVariant.Primary,
                             enabled = !resolvedButton1Url.isNullOrBlank(),
                             onClick = {
                                 resolvedButton1Url?.let {
@@ -1197,14 +1200,14 @@ fun RichPresence(
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(button1Label)
                         }
                     }
 
                     AnimatedVisibility(visible = button2Enabled && button2Label.isNotBlank()) {
-                        Button(
+                        YumaButton(
+                            variant = YumaButtonVariant.Primary,
                             enabled = !resolvedButton2Url.isNullOrBlank(),
                             onClick = {
                                 resolvedButton2Url?.let {
@@ -1212,7 +1215,6 @@ fun RichPresence(
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(button2Label)
                         }

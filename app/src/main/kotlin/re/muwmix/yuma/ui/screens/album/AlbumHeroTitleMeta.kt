@@ -132,6 +132,7 @@ internal fun AlbumHeroTitleMeta(
                         songCount,
                         songCount,
                     ),
+                useRollingText = true,
             )
 
             val totalDuration = albumWithSongs.songs.sumOf { it.song.duration }
