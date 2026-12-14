@@ -4,23 +4,17 @@
 
 package re.muwmix.yuma.ui.screens.search
 
-import android.content.Context
-import android.graphics.Shader
-import android.os.Build
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -30,20 +24,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -51,17 +38,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import androidx.palette.graphics.Palette
 import coil3.compose.AsyncImage
-import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
-import coil3.toBitmap
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import re.muwmix.yuma.R
-import re.muwmix.yuma.constants.YumaThumbnailCornerRadius
 import re.muwmix.yuma.extensions.togglePlayPause
 import re.muwmix.yuma.innertube.models.AlbumItem
 import re.muwmix.yuma.innertube.models.ArtistItem
@@ -86,7 +67,6 @@ import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.yumaClickable
-import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.makeTimeString
@@ -104,31 +84,9 @@ internal fun OnlineSearchTopResultCard(
     haptics: YumaHaptics = rememberYumaHaptics(),
 ) {
     val context = LocalContext.current
-    val useBlurredBackground = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val hasBlurredBackground = useBlurredBackground && !item.thumbnail.isNullOrBlank()
     val isArtist = item is ArtistItem
-    val fallbackGlow = MaterialTheme.colorScheme.primary
-    var extractedGlow by remember(item.thumbnail) { mutableStateOf<Color?>(null) }
+    val hasThumbnail = !item.thumbnail.isNullOrBlank()
 
-    LaunchedEffect(item.thumbnail, useBlurredBackground) {
-        extractedGlow =
-            if (useBlurredBackground) {
-                null
-            } else {
-                extractTopResultGlowColor(context, item.thumbnail)
-            }
-    }
-
-    val blurredBackgroundEffect =
-        remember {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                android.graphics.RenderEffect
-                    .createBlurEffect(70f, 70f, Shader.TileMode.CLAMP)
-                    .asComposeRenderEffect()
-            } else {
-                null
-            }
-        }
     val blurredBackgroundRequest =
         remember(context, item.thumbnail) {
             val thumbnailUrl = item.thumbnail?.resize(256, 256)
@@ -139,22 +97,6 @@ internal fun OnlineSearchTopResultCard(
                 .allowHardware(true)
                 .build()
         }
-    val titleColor =
-        if (hasBlurredBackground) Color.White else MaterialTheme.colorScheme.onSurface
-    val subtitleColor =
-        if (hasBlurredBackground) {
-            Color.White.copy(alpha = 0.82f)
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        }
-    val overflowTint =
-        if (hasBlurredBackground) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
-
-    val glowColor by animateColorAsState(
-        targetValue = extractedGlow ?: fallbackGlow,
-        animationSpec = tween(durationMillis = 320),
-        label = "topResultGlow",
-    )
 
     val longClick: () -> Unit = {
         haptics.longPress()
@@ -247,45 +189,15 @@ internal fun OnlineSearchTopResultCard(
         }
 
     val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
-    val thumbShape = if (isArtist) CircleShape else RoundedCornerShape(YumaThumbnailCornerRadius)
-    val thumbSize = if (isArtist) 72.dp else 64.dp
-
-    val paletteGlowModifier =
-        if (useBlurredBackground) {
-            Modifier
-        } else {
-            Modifier.drawWithCache {
-                val radialGlow =
-                    Brush.radialGradient(
-                        colors =
-                            listOf(
-                                glowColor.copy(alpha = 0.28f),
-                                glowColor.copy(alpha = 0.10f),
-                                Color.Transparent,
-                            ),
-                        center = Offset(size.width * 0.16f, size.height * 0.5f),
-                        radius = size.maxDimension * 0.8f,
-                    )
-                val ambientWash =
-                    Brush.horizontalGradient(
-                        colors =
-                            listOf(
-                                glowColor.copy(alpha = 0.12f),
-                                Color.Transparent,
-                            ),
-                    )
-                onDrawBehind {
-                    drawRect(brush = ambientWash)
-                    drawRect(brush = radialGlow)
-                }
-            }
-        }
+    val thumbShape = if (isArtist) CircleShape else RoundedCornerShape(14.dp)
+    val glassBorder = LocalYumaColors.current.glassBorder
 
     Box(
         modifier =
             modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 4.dp)
+                .height(196.dp)
                 .containerTransformSource(
                     key =
                         when (item) {
@@ -301,11 +213,15 @@ internal fun OnlineSearchTopResultCard(
                     onClick = onClick,
                     onLongClick = longClick,
                 )
-                .yumaGlassCard(shape = cardShape)
                 .clip(cardShape)
-                .then(paletteGlowModifier),
+                .border(
+                    width = SettingsDimensions.GlassBorderThickness,
+                    color = glassBorder,
+                    shape = cardShape,
+                )
+                .background(LocalYumaColors.current.glassBackground, cardShape),
     ) {
-        if (hasBlurredBackground) {
+        if (hasThumbnail) {
             AsyncImage(
                 model = blurredBackgroundRequest,
                 contentDescription = null,
@@ -313,59 +229,75 @@ internal fun OnlineSearchTopResultCard(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .graphicsLayer {
-                            alpha = 0.55f
-                            renderEffect = blurredBackgroundEffect
-                        },
-            )
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                0f to Color.Black.copy(alpha = 0.35f),
-                                0.55f to Color.Black.copy(alpha = 0.62f),
-                                1f to Color.Black.copy(alpha = 0.88f),
-                            ),
-                        ),
-            )
-            Box(
-                modifier =
-                    Modifier
-                        .matchParentSize()
-                        .border(
-                            width = SettingsDimensions.GlassBorderThickness,
-                            color = LocalYumaColors.current.glassBorder,
-                            shape = cardShape,
-                        ),
+                        .blur(24.dp),
             )
         }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        Box(
             modifier =
                 Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.45f)),
+        )
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.Transparent,
+                                Color.Black.copy(alpha = 0.85f),
+                            ),
+                        ),
+                    ),
+        )
+        Box(
+            modifier =
+                Modifier
+                    .matchParentSize()
+                    .border(
+                        width = SettingsDimensions.GlassBorderThickness,
+                        color = glassBorder,
+                        shape = cardShape,
+                    ),
+        )
+        Column(
+            verticalArrangement = Arrangement.SpaceBetween,
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
         ) {
-            ItemThumbnail(
-                thumbnailUrl = item.thumbnail,
-                isActive = isActive,
-                isPlaying = isPlaying,
-                shape = thumbShape,
-                modifier = Modifier.size(thumbSize),
-            )
-            Spacer(Modifier.width(14.dp))
+            Row(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                ItemThumbnail(
+                    thumbnailUrl = item.thumbnail,
+                    isActive = isActive,
+                    isPlaying = isPlaying,
+                    shape = thumbShape,
+                    modifier = Modifier.size(88.dp),
+                )
+                IconButton(onClick = longClick) {
+                    Icon(
+                        painter = painterResource(R.drawable.more_vert),
+                        contentDescription = null,
+                        tint = Color.White,
+                    )
+                }
+            }
             Column(
-                verticalArrangement = Arrangement.spacedBy(3.dp),
-                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
                     text = item.title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = titleColor,
-                    maxLines = 2,
+                    color = Color.White,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (!subtitle.isNullOrBlank() || item.explicit) {
@@ -374,7 +306,9 @@ internal fun OnlineSearchTopResultCard(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         if (item.explicit) {
-                            CompositionLocalProvider(LocalContentColor provides subtitleColor) {
+                            CompositionLocalProvider(
+                                LocalContentColor provides Color.White.copy(alpha = 0.7f),
+                            ) {
                                 ItemExplicitBadge()
                             }
                         }
@@ -382,49 +316,15 @@ internal fun OnlineSearchTopResultCard(
                             Text(
                                 text = subtitle,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = subtitleColor,
+                                color = Color.White.copy(alpha = 0.7f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
                             )
                         }
                     }
                 }
             }
-            IconButton(onClick = longClick) {
-                Icon(
-                    painter = painterResource(R.drawable.more_vert),
-                    contentDescription = null,
-                    tint = overflowTint,
-                )
-            }
         }
-    }
-}
-
-private suspend fun extractTopResultGlowColor(
-    context: Context,
-    url: String?,
-): Color? {
-    if (url.isNullOrBlank()) return null
-    val bitmap =
-        withContext(Dispatchers.IO) {
-            val request =
-                ImageRequest.Builder(context)
-                    .data(url)
-                    .size(64)
-                    .allowHardware(false)
-                    .build()
-            context.imageLoader.execute(request).image?.toBitmap()
-        } ?: return null
-
-    return withContext(Dispatchers.Default) {
-        val palette = Palette.from(bitmap).maximumColorCount(12).generate()
-        val swatch =
-            palette.vibrantSwatch
-                ?: palette.lightVibrantSwatch
-                ?: palette.dominantSwatch
-                ?: palette.mutedSwatch
-                ?: return@withContext null
-        Color(swatch.rgb)
     }
 }
