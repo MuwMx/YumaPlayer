@@ -563,6 +563,8 @@
     <string name="home_background_parallax">Parallax</string>
     <string name="home_background_parallax_strength">Parallax strength</string>
     <string name="home_background_brightness">Brightness</string>
+    <string name="home_background_dot_grid_wave">Dot grid wave</string>
+    <string name="home_background_dot_grid_wave_desc">Animate dots with a calm diagonal wave</string>
     <string name="force_high_refresh_rate">Force high refresh rate</string>
     <string name="max_supported_refresh_rate">Max supported: %1$d Hz</string>
     <string name="blur_intensity">Blur intensity</string>

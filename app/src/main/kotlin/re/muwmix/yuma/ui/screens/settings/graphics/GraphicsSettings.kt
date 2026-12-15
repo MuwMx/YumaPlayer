@@ -51,6 +51,7 @@ import re.muwmix.yuma.constants.BlurNavBarKey
 import re.muwmix.yuma.constants.BlurRadiusKey
 import re.muwmix.yuma.constants.DisableAnimationsKey
 import re.muwmix.yuma.constants.DisablePlayerCoverAnimationsKey
+import re.muwmix.yuma.constants.DotGridWaveKey
 import re.muwmix.yuma.constants.ForceHighRefreshRateKey
 import re.muwmix.yuma.constants.HomeBackgroundBrightnessKey
 import re.muwmix.yuma.constants.HomeBackgroundParallaxEnabledKey
@@ -85,11 +86,12 @@ fun GraphicsSettings(navController: NavController) {
 
     val (blurNavBar, onBlurNavBarChange) = rememberPreference(BlurNavBarKey, defaultValue = true)
     val (blurRadius, onBlurRadiusChange) = rememberPreference(BlurRadiusKey, defaultValue = SettingsDimensions.BlurRadiusDefault)
-    val (homeBackgroundStyle, onHomeBackgroundStyleChange) = rememberEnumPreference(HomeBackgroundStyleKey, defaultValue = HomeBackgroundStyle.TONAL)
+    val (homeBackgroundStyle, onHomeBackgroundStyleChange) = rememberEnumPreference(HomeBackgroundStyleKey, defaultValue = HomeBackgroundStyle.PIXEL_SNOW)
     val (randomHomeBackgroundOnStartup, onRandomHomeBackgroundOnStartupChange) = rememberPreference(RandomHomeBackgroundOnStartupKey, defaultValue = false)
     val (homeBackgroundParallaxEnabled, onHomeBackgroundParallaxEnabledChange) = rememberPreference(HomeBackgroundParallaxEnabledKey, defaultValue = true)
     val (homeBackgroundParallaxStrength, onHomeBackgroundParallaxStrengthChange) = rememberPreference(HomeBackgroundParallaxStrengthKey, defaultValue = 0.6f)
     val (homeBackgroundBrightness, onHomeBackgroundBrightnessChange) = rememberPreference(HomeBackgroundBrightnessKey, defaultValue = 0.5f)
+    val (homeBackgroundDotGridWave, onHomeBackgroundDotGridWaveChange) = rememberPreference(DotGridWaveKey, defaultValue = false)
     val (forceHighRefreshRate, onForceHighRefreshRateChange) = rememberPreference(ForceHighRefreshRateKey, defaultValue = false)
     val (disablePlayerCoverAnimations, onDisablePlayerCoverAnimationsChange) = rememberPreference(DisablePlayerCoverAnimationsKey, defaultValue = false)
     val (disableAnimations, onDisableAnimationsChange) = rememberPreference(DisableAnimationsKey, defaultValue = defaultDisableAnimations)
@@ -114,6 +116,7 @@ fun GraphicsSettings(navController: NavController) {
         homeBackgroundParallaxEnabled = homeBackgroundParallaxEnabled,
         homeBackgroundParallaxStrength = homeBackgroundParallaxStrength,
         homeBackgroundBrightness = homeBackgroundBrightness,
+        homeBackgroundDotGridWave = homeBackgroundDotGridWave,
         forceHighRefreshRate = forceHighRefreshRate,
         isHighRefreshRateSupported = isHighRefreshRateSupported,
         supportedHighestFps = supportedHighestFps,
@@ -132,6 +135,7 @@ fun GraphicsSettings(navController: NavController) {
             onHomeBackgroundParallaxEnabledChange = onHomeBackgroundParallaxEnabledChange,
             onHomeBackgroundParallaxStrengthChange = onHomeBackgroundParallaxStrengthChange,
             onHomeBackgroundBrightnessChange = onHomeBackgroundBrightnessChange,
+            onHomeBackgroundDotGridWaveChange = onHomeBackgroundDotGridWaveChange,
             onForceHighRefreshRateChange = onForceHighRefreshRateChange,
             onDisablePlayerCoverAnimationsChange = onDisablePlayerCoverAnimationsChange,
             onAnimationLevelChange = onAnimationLevelChange,
@@ -152,6 +156,7 @@ internal fun GraphicsSettingsScreen(
         state.blurRadius,
         state.homeBackgroundStyle,
         state.homeBackgroundParallaxEnabled,
+        state.homeBackgroundDotGridWave,
         state.forceHighRefreshRate,
         state.animationLevel,
     ) {
@@ -239,6 +244,15 @@ internal fun GraphicsSettingsScreen(
                         valueText = { brightness -> "${(brightness * 100).roundToInt()}%" },
                     )
                 }
+                item(visible = state.homeBackgroundStyle == HomeBackgroundStyle.DOT_GRID) {
+                    SwitchPreference(
+                        title = { Text(stringResource(R.string.home_background_dot_grid_wave)) },
+                        description = stringResource(R.string.home_background_dot_grid_wave_desc),
+                        icon = { Icon(painterResource(R.drawable.waves), null, modifier = Modifier.size(24.dp)) },
+                        checked = state.homeBackgroundDotGridWave,
+                        onCheckedChange = actions.onHomeBackgroundDotGridWaveChange,
+                    )
+                }
             }
 
             PreferenceGroup(title = stringResource(R.string.settings_graphics_performance_group)) {
@@ -299,6 +313,9 @@ internal fun calculateGpuLoad(state: GraphicsSettingsUiState): Float {
     }
     if (bgScore > 0f) {
         score += bgScore + if (state.homeBackgroundParallaxEnabled) 15f else 0f
+    }
+    if (state.homeBackgroundStyle == HomeBackgroundStyle.DOT_GRID && state.homeBackgroundDotGridWave) {
+        score += 10f
     }
 
     if (state.forceHighRefreshRate) {

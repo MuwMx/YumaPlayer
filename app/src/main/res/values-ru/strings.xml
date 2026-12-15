@@ -958,6 +958,8 @@
     <string name="update_download_telegram">Нажмите, чтобы скачать из Telegram</string>
     <string name="edit_lyrics_desc">Вручную изменить строки текста этого трека</string>
     <string name="home_background_brightness">Яркость</string>
+    <string name="home_background_dot_grid_wave">Волна в сетке точек</string>
+    <string name="home_background_dot_grid_wave_desc">Анимировать точки спокойной диагональной волной</string>
     <string name="no_saved_accounts">Сохранённых аккаунтов пока нет</string>
     <string name="add_to_playlist_title">Добавить в плейлист</string>
     <string name="recent_requests">Недавние запросы</string>

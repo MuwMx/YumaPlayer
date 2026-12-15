@@ -25,10 +25,11 @@ import re.muwmix.yuma.ui.component.YumaAmbientCanvas
 import re.muwmix.yuma.ui.component.YumaCanvasPreset
 
 data class HomeBackgroundSettings(
-    val style: HomeBackgroundStyle = HomeBackgroundStyle.TONAL,
+    val style: HomeBackgroundStyle = HomeBackgroundStyle.PIXEL_SNOW,
     val parallaxEnabled: Boolean = true,
     val parallaxSensitivity: Float = 0.6f,
-    val brightness: Float = 1f,
+    val brightness: Float = 0.5f,
+    val dotGridWave: Boolean = false,
 )
 
 val LocalHomeBackgroundStyle = compositionLocalOf { HomeBackgroundSettings() }
@@ -138,6 +139,8 @@ fun ScreenBackground(modifier: Modifier = Modifier, isVisible: Boolean = true) {
                     pureBlack = MaterialTheme.colorScheme.background == Color.Black,
                     isObscured = !isVisible,
                     modifier = Modifier.fillMaxSize(),
+                    brightness = homeBackground.brightness,
+                    dotGridWave = homeBackground.dotGridWave,
                 )
             }
         }

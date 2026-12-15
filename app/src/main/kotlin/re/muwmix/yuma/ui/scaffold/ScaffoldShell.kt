@@ -113,11 +113,11 @@ fun ScaffoldShell(
     splashEnabled: Boolean,
     useDarkTheme: Boolean,
     pureBlack: Boolean,
-    hasAmbientCanvas: Boolean = false,
     homeBackgroundStyle: HomeBackgroundStyle,
     homeBackgroundParallaxEnabled: Boolean,
     homeBackgroundParallaxStrength: Float,
     homeBackgroundBrightness: Float,
+    homeBackgroundDotGridWave: Boolean = false,
     contentAlpha: () -> Float,
     contentMounted: Boolean,
     contentVisible: Boolean,
@@ -133,11 +133,7 @@ fun ScaffoldShell(
     onResetAodLaunchRequestCount: () -> Unit,
     onHandleIntent: (Intent?, NavHostController) -> Unit,
 ) {
-    val rootBackgroundColor = when {
-        hasAmbientCanvas -> Color.Transparent
-        pureBlack -> Color.Black
-        else -> MaterialTheme.colorScheme.surface
-    }
+    val rootBackgroundColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
     BoxWithConstraints(
         modifier = Modifier.fillMaxSize().background(rootBackgroundColor),
     ) {
@@ -186,7 +182,13 @@ fun ScaffoldShell(
             LocalMarqueeEnabled provides marqueeEnabled,
             LocalScrollCurveSpec provides scrollCurveSpec,
             LocalScrollCurveViewport provides scrollCurveViewport,
-            LocalHomeBackgroundStyle provides HomeBackgroundSettings(homeBackgroundStyle, homeBackgroundParallaxEnabled, homeBackgroundParallaxStrength, homeBackgroundBrightness),
+            LocalHomeBackgroundStyle provides HomeBackgroundSettings(
+                style = homeBackgroundStyle,
+                parallaxEnabled = homeBackgroundParallaxEnabled,
+                parallaxSensitivity = homeBackgroundParallaxStrength,
+                brightness = homeBackgroundBrightness,
+                dotGridWave = homeBackgroundDotGridWave,
+            ),
             LocalDatabase provides database,
             LocalContentColor provides if (pureBlack) Color.White else contentColorFor(MaterialTheme.colorScheme.surface),
             LocalPlayerConnection provides playerConnection,

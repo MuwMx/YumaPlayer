@@ -104,6 +104,7 @@ val RandomHomeBackgroundOnStartupKey = booleanPreferencesKey("randomHomeBackgrou
 val HomeBackgroundParallaxEnabledKey = booleanPreferencesKey("homeBackgroundParallaxEnabled")
 val HomeBackgroundParallaxStrengthKey = floatPreferencesKey("homeBackgroundParallaxStrength")
 val HomeBackgroundBrightnessKey = floatPreferencesKey("homeBackgroundBrightness")
+val DotGridWaveKey = booleanPreferencesKey("dot_grid_wave")
 val GraphicsPresetAppliedKey = booleanPreferencesKey("graphicsPresetApplied")
 val RecapDismissedYearKey = intPreferencesKey("recapDismissedYear")
 
@@ -972,7 +973,5 @@ val SponsorBlockCategoriesKey = stringSetPreferencesKey("sponsorBlockCategories"
 val SponsorBlockApiUrlKey = stringPreferencesKey("sponsorBlockApiUrl")
 
 val AddonRepositoriesKey = stringPreferencesKey("addonRepositories")
-
-val AmbientCanvasPresetKey = stringPreferencesKey("ambientCanvasPreset")
 
 val DislikedSongIdsKey = stringSetPreferencesKey("dislikedSongIds")
