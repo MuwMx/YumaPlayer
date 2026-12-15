@@ -20,15 +20,20 @@ class MonochromeStreamResolver(
 
     suspend fun resolve(query: TrackQuery, requestedQuality: Int): FlacStreamUrl? {
         if (!config.monochromeEnabled()) {
-            logger.d("monochrome disabled in config")
+            logger.i("resolve skipped: monochrome disabled in config for '${query.title}'")
             return null
         }
+        logger.i("resolve start for '${query.title}' by '${query.artist}' quality=$requestedQuality")
         val result = source.resolve(query)
         return when (result) {
             is MonochromeResolveResult.Found -> {
                 val now = System.currentTimeMillis()
                 val expiresAtMs = now + DEFAULT_TTL_MS
-                logger.d("resolved origin=$ORIGIN expiresInSec=${DEFAULT_TTL_MS / 1000}")
+                logger.i(
+                    "stream opened origin=$ORIGIN for '${query.title}' " +
+                        "matched='${result.matched.title}' by '${result.matched.artist}' " +
+                        "expiresInSec=${DEFAULT_TTL_MS / 1000}"
+                )
                 FlacStreamUrl(
                     url = result.url,
                     expiresAtMs = expiresAtMs,
@@ -41,7 +46,7 @@ class MonochromeStreamResolver(
                 )
             }
             is MonochromeResolveResult.NotFound -> {
-                logger.d("not found: ${result.reason}")
+                logger.w("no match for '${query.title}': ${result.reason}")
                 null
             }
             is MonochromeResolveResult.Unavailable -> {
