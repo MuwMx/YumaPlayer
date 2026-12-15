@@ -50,7 +50,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -58,10 +57,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -464,61 +459,47 @@ private fun <T> PreferenceSelectionBottomSheet(
     onDismiss: () -> Unit,
     onValueSelected: (T) -> Unit,
 ) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties =
-            DialogProperties(
-                usePlatformDefaultWidth = false,
-                decorFitsSystemWindows = false,
-            ),
+    YumaPopupSheet(
+        visible = true,
+        onDismiss = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect {
-            dialogWindow?.setDimAmount(0f)
-        }
-
-        YumaPopupSheet(
-            visible = true,
-            onDismiss = onDismiss,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ProvideTextStyle(
+            MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
         ) {
-            ProvideTextStyle(
-                MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-            ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = SettingsDimensions.BottomSheetTitleBottomPadding),
-                ) {
-                    title()
-                }
-            }
-
-            LazyColumn(
+            Box(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .heightIn(max = SettingsDimensions.BottomSheetListMaxHeight),
+                        .padding(bottom = SettingsDimensions.BottomSheetTitleBottomPadding),
             ) {
-                itemsIndexed(
-                    items = values,
-                    key = { index, value -> preferenceOptionKey(index, value) },
-                    contentType = { _, _ -> "preference_option" },
-                ) { index, value ->
-                    val shape = segmentedPreferenceItemShape(index, values.size)
-                    val position = yumaSegmentPosition(index, values.size)
-                    val isLast = index == values.lastIndex
-                    PreferenceSelectionOption(
-                        text = valueText(value),
-                        description = valueDescription?.invoke(value),
-                        selected = value == selectedValue,
-                        shape = shape,
-                        position = position,
-                        modifier = Modifier.padding(bottom = if (isLast) 0.dp else SettingsDimensions.SegmentedItemGap),
-                        onClick = { onValueSelected(value) },
-                    )
-                }
+                title()
+            }
+        }
+
+        LazyColumn(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = SettingsDimensions.BottomSheetListMaxHeight),
+        ) {
+            itemsIndexed(
+                items = values,
+                key = { index, value -> preferenceOptionKey(index, value) },
+                contentType = { _, _ -> "preference_option" },
+            ) { index, value ->
+                val shape = segmentedPreferenceItemShape(index, values.size)
+                val position = yumaSegmentPosition(index, values.size)
+                val isLast = index == values.lastIndex
+                PreferenceSelectionOption(
+                    text = valueText(value),
+                    description = valueDescription?.invoke(value),
+                    selected = value == selectedValue,
+                    shape = shape,
+                    position = position,
+                    modifier = Modifier.padding(bottom = if (isLast) 0.dp else SettingsDimensions.SegmentedItemGap),
+                    onClick = { onValueSelected(value) },
+                )
             }
         }
     }

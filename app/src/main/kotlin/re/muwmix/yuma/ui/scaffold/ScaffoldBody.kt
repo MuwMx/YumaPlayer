@@ -12,6 +12,7 @@ import androidx.navigation.NavHostController
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.constants.UpdateChannel
 import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.LocalYumaPopupSheetHost
 import re.muwmix.yuma.ui.component.sheet.yumaSheetBackdropRecession
 import re.muwmix.yuma.ui.navigation.NavigationHost
 import re.muwmix.yuma.ui.screens.recap.RecapTransitionState
@@ -27,6 +28,7 @@ internal fun ScaffoldBody(
     disableAnimations: Boolean = LocalAnimationsDisabled.current,
 ) {
     val menuState = LocalMenuState.current
+    val popupSheetHost = LocalYumaPopupSheetHost.current
 
     NavigationHost(
         navController = navController,
@@ -42,8 +44,10 @@ internal fun ScaffoldBody(
                 progressProvider = {
                     val playerProgress = if (disableAnimations) 0f else playerExpansionFraction().coerceIn(0f, 1f)
                     val menuProgress = if (disableAnimations) 0f else menuState.progressProvider().coerceIn(0f, 1f)
+                    val popupProgress =
+                        if (disableAnimations) 0f else (popupSheetHost?.progressProvider?.invoke() ?: 0f).coerceIn(0f, 1f)
                     val recapProgress = if (disableAnimations) 0f else RecapTransitionState.backdropProgress.coerceIn(0f, 1f)
-                    maxOf(playerProgress, menuProgress, recapProgress)
+                    maxOf(playerProgress, menuProgress, popupProgress, recapProgress)
                 },
                 alphaProvider = {
                     val playerProgress = if (disableAnimations) 0f else playerExpansionFraction().coerceIn(0f, 1f)

@@ -58,7 +58,10 @@ import re.muwmix.yuma.ui.PlayerViewModel
 import re.muwmix.yuma.ui.component.BottomSheetPageState
 import re.muwmix.yuma.ui.component.LocalBottomSheetPageState
 import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.LocalYumaPopupSheetHost
 import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.YumaPopupSheetHost
+import re.muwmix.yuma.ui.component.YumaPopupSheetHostState
 import re.muwmix.yuma.ui.component.glass.GlassConfig
 import re.muwmix.yuma.ui.component.glass.LocalGlassConfig
 import re.muwmix.yuma.ui.component.glass.LocalGlassState
@@ -165,6 +168,7 @@ fun ScaffoldShell(
         }
 
         val snackbarHostState = remember { SnackbarHostState() }
+        val popupSheetHost = remember { YumaPopupSheetHostState() }
         val scrollCurveSpec = remember(scrollCurveEnabled) { ScrollCurveSpec(enabled = scrollCurveEnabled) }
         val scrollCurveViewport = rememberScrollCurveViewport()
 
@@ -199,6 +203,7 @@ fun ScaffoldShell(
             LocalSnackbarHostState provides snackbarHostState,
             LocalBottomSheetPageState provides bottomSheetPageState,
             LocalMenuState provides menuState,
+            LocalYumaPopupSheetHost provides popupSheetHost,
             LocalGlobalVisibility provides isHomeScreenVisible,
             LocalPlayerIsExpanded provides appState.playerBottomSheetState.isExpanded,
             LocalAppContentObscured provides isAppContentObscuredState,
@@ -295,6 +300,10 @@ fun ScaffoldShell(
                             onExpansionFraction = onExpansionFraction,
                             scrollVisibilityFactor = barScrollVisibility.scrollVisibilityFactor,
                         )
+
+                        CompositionLocalProvider(LocalGlassState provides scaffoldGlassState.effectiveGlassState) {
+                            YumaPopupSheetHost(state = popupSheetHost, modifier = Modifier.fillMaxSize())
+                        }
 
                         GlobalDialogsHost(
                             navController = navController,
