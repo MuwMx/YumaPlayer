@@ -1869,7 +1869,7 @@
     <string name="stats_total_time_listened">Tempo di Ascolto Totale</string>
     <string name="stats_total_plays">Riproduzioni Totali</string>
     <string name="stats_listening_by_day">Ascolti per Giorno</string>
-    <string name="stats_listening_by_hour">Ascolti per Ora</string>
+    <string name="stats_listening_by_hour">Ascolti per Orario</string>
     <string name="stats_peak_hour">Più attivo: %s</string>
     <string name="day_sun">Dom</string>
     <string name="day_mon">Lun</string>
