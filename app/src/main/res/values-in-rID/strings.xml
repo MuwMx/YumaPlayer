@@ -2469,4 +2469,14 @@
     <string name="qobuz_login_free">Diperlukan langganan Qobuz berbayar</string>
     <string name="qobuz_login_error">Tidak dapat login ke Qobuz</string>
     <string name="spotify_sync_likes_disabled_hint">Aktifkan \"Sinkronkan lagu yang disukai dari Spotify\" di Setelan untuk menyimpan suka ke Spotify</string>
+    <string name="settings_sign_in">Login</string>
+    <string name="animation_level_off">Nonaktif</string>
+    <string name="eq_export">Ekspor</string>
+    <string name="animation_level">Level animasi</string>
+    <string name="animation_level_full">Penuh</string>
+    <string name="animation_level_reduced">Dikurangi</string>
+    <string name="eq_export_success">Profil equalizer diekspor</string>
+    <string name="eq_export_failed">Gagal mengekspor profil equalizer</string>
+    <string name="settings_manage_account">Kelola akun</string>
+    <string name="settings_sign_in_sync_library">Login untuk menyinkronkan koleksi Anda</string>
 </resources>
