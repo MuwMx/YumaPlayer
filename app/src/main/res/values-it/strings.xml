@@ -155,7 +155,7 @@
     <string name="playlist_synced">Playlist sincronizzata</string>
     <string name="undo">Annulla</string>
     <string name="lyrics_not_found">Testo non trovato</string>
-    <string name="sleep_timer">Timer Spegnimento</string>
+    <string name="sleep_timer">Timer</string>
     <string name="end_of_song">Fine del brano</string>
     <plurals name="minute">
         <item quantity="one">1 minuto</item>
@@ -1153,10 +1153,10 @@
     <string name="pin_track">Metti pin al Brano</string>
     <string name="remove_from_speed_dial_title">Rimuovi da Riproduzione Veloce</string>
     <string name="pin_to_speed_dial_title">Aggiungi a Riproduzione Veloce</string>
-    <string name="sleep_timer_title">Timer Spegnimento</string>
+    <string name="sleep_timer_title">Timer di Spegnimento</string>
     <string name="minutes_unit">minuti</string>
-    <string name="stop_timer">Ferma Timer</string>
-    <string name="start_timer">Avvia Timer</string>
+    <string name="stop_timer">Ferma il Timer</string>
+    <string name="start_timer">Avvia il Timer</string>
     <string name="customization">Personalizzazione</string>
     <string name="theme_blur_desc">Attuale: Sfocatura\nEffetto di sfocatura ad alta performance.</string>
     <string name="lossless_flac">FLAC Lossless</string>
@@ -2505,4 +2505,14 @@
     <string name="qobuz_login_invalid">Email o password errate</string>
     <string name="qobuz_login_free">È richiesto un abbonamento a pagamento a Qobuz</string>
     <string name="qobuz_login_error">Impossibile accedere a Qobuz</string>
+    <string name="animation_level">Livello di animazione</string>
+    <string name="animation_level_full">Completo</string>
+    <string name="animation_level_reduced">Ridotto</string>
+    <string name="animation_level_off">Spento</string>
+    <string name="eq_export">Esporta</string>
+    <string name="eq_export_success">Profilo Equalizzatore esportato</string>
+    <string name="eq_export_failed">Impossibile esportare il profilo Equalizzatore</string>
+    <string name="settings_manage_account">Gestisci account</string>
+    <string name="settings_sign_in">Accedi</string>
+    <string name="settings_sign_in_sync_library">Accedi per sincronizzare la libreria</string>
 </resources>
