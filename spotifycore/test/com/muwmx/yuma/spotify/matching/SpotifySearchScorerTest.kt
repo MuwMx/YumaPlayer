@@ -340,4 +340,63 @@ class SpotifySearchScorerTest {
         val decision = scorer.pick(query, listOf(plainSlowed, superSlowed, matching))
         assertEquals("ultra-slowed", decision.accepted?.id)
     }
+
+    @Test
+    fun `pickGeneric handles null duration without throwing`() {
+        val query = TrackQuery(artist = "Artist", title = "Song", durationMs = null)
+        val candidate = SpotifyTrack(id = "t1", name = "Song", artists = listOf(SpotifySimpleArtist(name = "Artist")), durationMs = 200_000)
+
+        val decision =
+            scorer.pickGeneric(
+                query,
+                listOf(candidate),
+                titleOf = { it.name },
+                artistsOf = { it.artists.map { artist -> artist.name } },
+                durationMsOf = { it.durationMs.toLong() },
+            )
+        assertNull(decision.accepted)
+    }
+
+    @Test
+    fun `pickGeneric handles zero duration and empty candidates`() {
+        val query = TrackQuery(artist = "Artist", title = "Song", durationMs = 0L)
+        val candidate = SpotifyTrack(id = "t1", name = "Song", artists = listOf(SpotifySimpleArtist(name = "Artist")), durationMs = 0)
+
+        assertNull(
+            scorer.pickGeneric(
+                query,
+                emptyList<SpotifyTrack>(),
+                titleOf = { it.name },
+                artistsOf = { it.artists.map { artist -> artist.name } },
+                durationMsOf = { it.durationMs.toLong() },
+            ).accepted,
+        )
+
+        val decision =
+            scorer.pickGeneric(
+                query,
+                listOf(candidate),
+                titleOf = { it.name },
+                artistsOf = { it.artists.map { artist -> artist.name } },
+                durationMsOf = { it.durationMs.toLong() },
+            )
+        assertNull(decision.accepted)
+    }
+
+    @Test
+    fun `pickGeneric handles missing artist metadata and duration tolerance`() {
+        val query = TrackQuery(artist = "", title = "Unique Instrumental", durationMs = 200_000L)
+        val withinTolerance = SpotifyTrack(id = "close", name = "Unique Instrumental", artists = emptyList(), durationMs = 202_000)
+        val outOfTolerance = SpotifyTrack(id = "far", name = "Unique Instrumental", artists = emptyList(), durationMs = 260_000)
+
+        val decision =
+            scorer.pickGeneric(
+                query,
+                listOf(outOfTolerance, withinTolerance),
+                titleOf = { it.name },
+                artistsOf = { it.artists.map { artist -> artist.name } },
+                durationMsOf = { it.durationMs.toLong() },
+            )
+        assertNull(decision.accepted)
+    }
 }

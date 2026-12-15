@@ -489,8 +489,12 @@ abstract class InternalDatabase : RoomDatabase() {
 
                 db = build()
                 runCatching { db.openHelper.writableDatabase }.getOrElse { openError ->
-                    Log.e(TAG, "Database still failed to open after schema repair=$repaired, recreating database", openError)
+                    Log.e(TAG, "Database still failed to open after schema repair=$repaired, attempting backup before recreate", openError)
                     runCatching { db.close() }
+                    val backedUp = backupCorruptDatabase(context, DB_NAME)
+                    if (!backedUp) {
+                        Log.w(TAG, "Corrupt database backup failed for $DB_NAME, proceeding to recreate database")
+                    }
                     runCatching { context.deleteDatabase(DB_NAME) }
                     db = build()
                     db.openHelper.writableDatabase
@@ -1221,6 +1225,64 @@ private val MIGRATION_35_36 =
             )
         }
     }
+
+private fun backupCorruptDatabase(
+    context: Context,
+    dbName: String,
+): Boolean =
+    runCatching {
+        val dbFile = context.getDatabasePath(dbName)
+        backupCorruptDatabaseFiles(dbFile)
+    }.onFailure { e ->
+        Log.e(TAG, "Failed to back up corrupt database", e)
+    }.getOrDefault(false)
+
+internal fun backupCorruptDatabaseFiles(dbFile: java.io.File): Boolean {
+    if (!dbFile.exists() || !dbFile.isFile) return false
+    val parent = dbFile.parentFile ?: return false
+    val dbName = dbFile.name
+    val timestamp = System.currentTimeMillis()
+    val suffixes = listOf("", "-wal", "-shm")
+    var suffixIndex = 0
+    var backupBase = java.io.File(parent, "$dbName.corrupt.$timestamp")
+    while (suffixes.any { s ->
+            java.io.File(parent, "${backupBase.name}$s").exists() ||
+                java.io.File(parent, "${backupBase.name}.tmp$s").exists()
+        }
+    ) {
+        suffixIndex++
+        backupBase = java.io.File(parent, "$dbName.corrupt.$timestamp.$suffixIndex")
+    }
+
+    val stagedFiles = mutableListOf<Pair<java.io.File, java.io.File>>()
+    val finalizedFiles = mutableListOf<java.io.File>()
+    return try {
+        for (suffix in suffixes) {
+            val src = java.io.File(parent, "$dbName$suffix")
+            if (!src.exists()) continue
+            val tmp = java.io.File(parent, "${backupBase.name}.tmp$suffix")
+            val dst = java.io.File(parent, "${backupBase.name}$suffix")
+            src.copyTo(tmp, overwrite = true)
+            if (!tmp.exists() || tmp.length() != src.length()) {
+                throw java.io.IOException("Backup size mismatch for ${src.name}")
+            }
+            stagedFiles.add(tmp to dst)
+        }
+        if (stagedFiles.isEmpty()) return false
+        for ((tmp, dst) in stagedFiles) {
+            if (!tmp.renameTo(dst)) {
+                throw java.io.IOException("Failed to finalize backup file ${dst.name}")
+            }
+            finalizedFiles.add(dst)
+        }
+        true
+    } catch (e: Throwable) {
+        Log.e(TAG, "Corrupt database backup failed; cleaning up partial backup files", e)
+        stagedFiles.forEach { (tmp, _) -> runCatching { tmp.delete() } }
+        finalizedFiles.forEach { dst -> runCatching { dst.delete() } }
+        false
+    }
+}
 
 private val MIGRATION_38_39 =
     object : Migration(38, 39) {
