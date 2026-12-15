@@ -18,7 +18,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -64,7 +67,8 @@ fun SettingsMenuContent(
     onDismissRequest: () -> Unit,
     hasArtistId: Boolean,
     hasAlbumId: Boolean,
-    onAction: (PlayerAction) -> Unit
+    onAction: (PlayerAction) -> Unit,
+    onVisualsTileBoundsChanged: (Rect) -> Unit = {}
 ) {
     val uriHandler = LocalUriHandler.current
 
@@ -202,7 +206,11 @@ fun SettingsMenuContent(
                     title = stringResource(R.string.interface_and_visuals),
                     statusLabel = stringResource(R.string.interface_and_visuals_desc),
                     onClick = onNavigateToCustomization,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .onGloballyPositioned {
+                            if (it.isAttached) onVisualsTileBoundsChanged(it.boundsInWindow())
+                        },
                 )
             }
         }

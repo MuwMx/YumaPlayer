@@ -15,6 +15,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -61,6 +62,7 @@ internal fun UnifiedPlayerSheetLayers(
     dragHandler: SheetVerticalDragGestureHandler? = null,
     onBadgeClick: () -> Unit = {},
     canvasState: PlayerCanvasState = rememberPlayerCanvasState(state.trackUrl, state.title, state.artist),
+    onMoreButtonBoundsChanged: (Rect) -> Unit = {},
 ) {
     val density = LocalDensity.current.density
 
@@ -170,6 +172,7 @@ internal fun UnifiedPlayerSheetLayers(
                         isVisible = isFullPlayerVisible,
                         likeBurst = likeBurst,
                         onBadgeClick = onBadgeClick,
+                        onMoreButtonBoundsChanged = onMoreButtonBoundsChanged,
                     )
                 }
 

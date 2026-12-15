@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -60,6 +61,7 @@ fun FullPlayer(
     isVisible: Boolean = true,
     likeBurst: LikeBurstState? = null,
     onBadgeClick: () -> Unit = {},
+    onMoreButtonBoundsChanged: (Rect) -> Unit = {},
 ) {
     val motionState = rememberFullPlayerMotionState(
         state = state,
@@ -114,6 +116,7 @@ fun FullPlayer(
                             toolbarTopInRoot = top
                             toolbarBottomInRoot = bottom
                         },
+                        onMoreButtonBoundsChanged = onMoreButtonBoundsChanged,
                     )
                 },
                 cover = {
@@ -152,6 +155,7 @@ fun FullPlayer(
                         toolbarBottomInRootPx = toolbarBottomInRoot,
                         rootCoordinates = rootCoordinates,
                         onBadgeClick = onBadgeClick,
+                        onMoreButtonBoundsChanged = onMoreButtonBoundsChanged,
                     )
                 },
                 inlineLyrics = {

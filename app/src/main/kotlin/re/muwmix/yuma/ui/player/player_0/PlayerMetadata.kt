@@ -23,6 +23,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -56,6 +59,7 @@ fun PlayerMetadata(
     likeFractionProvider: (() -> Float)? = null,
     likeEnabled: Boolean = true,
     likeBurst: LikeBurstState? = null,
+    onMoreButtonBoundsChanged: (Rect) -> Unit = {},
 ) {
     val gradientEdgeColor = Color.Black
     Row(
@@ -186,6 +190,9 @@ fun PlayerMetadata(
                     modifier = Modifier
                         .padding(start = 4.dp)
                         .size(48.dp)
+                        .onGloballyPositioned {
+                            if (it.isAttached) onMoreButtonBoundsChanged(it.boundsInRoot())
+                        }
                         .yumaClickable(enabled = enabled, pressedScale = 0.85f) {
                             val now = System.currentTimeMillis()
                             if (now - lastMoreClickTime > 450L) {

@@ -49,6 +49,8 @@ internal fun PlayerSheetDialogs(
     showSettingsMenu: Boolean,
     menuInitialScreen: PlayerMenuScreen,
     onDismissSettingsMenu: () -> Unit,
+    tutorialActive: Boolean = false,
+    onTutorialFinish: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val playerConnection = LocalPlayerConnection.current
@@ -135,7 +137,9 @@ internal fun PlayerSheetDialogs(
         },
         hasArtistId = hasArtistId,
         hasAlbumId = hasAlbumId,
-        onAction = onAction
+        onAction = onAction,
+        tutorialActive = tutorialActive,
+        onTutorialFinish = onTutorialFinish
     )
 
     if (showPitchTempoDialog) {

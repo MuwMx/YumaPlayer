@@ -4,6 +4,7 @@
 
 package re.muwmix.yuma.ui.player.player_0.sett
 
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -24,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import re.muwmix.yuma.LocalMarqueeEnabled
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
@@ -197,6 +199,7 @@ internal fun MiniBentoTile(
     } else {
         colors.textSecondary
     }
+    val marqueeEnabled = LocalMarqueeEnabled.current
 
     Column(
         modifier = modifier
@@ -230,6 +233,7 @@ internal fun MiniBentoTile(
                 fontSize = 11.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                modifier = if (marqueeEnabled) Modifier.basicMarquee() else Modifier,
             )
         }
         Text(
@@ -239,6 +243,7 @@ internal fun MiniBentoTile(
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            modifier = if (marqueeEnabled) Modifier.basicMarquee() else Modifier,
         )
     }
 }

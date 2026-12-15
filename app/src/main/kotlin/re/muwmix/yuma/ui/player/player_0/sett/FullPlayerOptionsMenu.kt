@@ -12,6 +12,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,6 +25,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
+import kotlinx.coroutines.delay
+import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.SpotlightTutorialOverlay
 import re.muwmix.yuma.ui.component.YumaPopupSheet
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.settings.SettingsDimensions
@@ -48,13 +61,28 @@ fun FullPlayerOptionsMenu(
     hasArtistId: Boolean = false,
     hasAlbumId: Boolean = false,
     modifier: Modifier = Modifier,
-    initialScreen: PlayerMenuScreen = PlayerMenuScreen.SETTINGS
+    initialScreen: PlayerMenuScreen = PlayerMenuScreen.SETTINGS,
+    tutorialActive: Boolean = false,
+    onTutorialFinish: () -> Unit = {}
 ) {
     var currentScreen by remember { mutableStateOf(initialScreen) }
+    var visualsTileBounds by remember { mutableStateOf<Rect?>(null) }
+    var showVisualsTutorial by remember { mutableStateOf(false) }
 
     LaunchedEffect(expanded, initialScreen) {
         if (expanded) {
             currentScreen = initialScreen
+        } else {
+            visualsTileBounds = null
+        }
+    }
+
+    LaunchedEffect(expanded, tutorialActive, currentScreen) {
+        if (expanded && tutorialActive && currentScreen == PlayerMenuScreen.SETTINGS) {
+            delay(550)
+            showVisualsTutorial = true
+        } else {
+            showVisualsTutorial = false
         }
     }
 
@@ -66,24 +94,27 @@ fun FullPlayerOptionsMenu(
             currentScreen = initialScreen
         },
     ) {
-        BackHandler(enabled = expanded && currentScreen != PlayerMenuScreen.SETTINGS) {
-            currentScreen = PlayerMenuScreen.SETTINGS
-        }
-
-        AnimatedContent(
-            targetState = currentScreen,
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f, fill = false),
-            transitionSpec = {
-                if (targetState != PlayerMenuScreen.SETTINGS) {
-                    (slideInHorizontally { it } + fadeIn()) togetherWith (slideOutHorizontally { -it } + fadeOut())
-                } else {
-                    (slideInHorizontally { -it } + fadeIn()) togetherWith (slideOutHorizontally { it } + fadeOut())
-                }.using(SizeTransform(clip = true))
-            },
-            label = "MenuScreenTransition"
-        ) { screen ->
+                .weight(1f, fill = false)
+        ) {
+            BackHandler(enabled = expanded && currentScreen != PlayerMenuScreen.SETTINGS) {
+                currentScreen = PlayerMenuScreen.SETTINGS
+            }
+
+            AnimatedContent(
+                targetState = currentScreen,
+                modifier = Modifier.fillMaxWidth(),
+                transitionSpec = {
+                    if (targetState != PlayerMenuScreen.SETTINGS) {
+                        (slideInHorizontally { it } + fadeIn()) togetherWith (slideOutHorizontally { -it } + fadeOut())
+                    } else {
+                        (slideInHorizontally { -it } + fadeIn()) togetherWith (slideOutHorizontally { it } + fadeOut())
+                    }.using(SizeTransform(clip = true))
+                },
+                label = "MenuScreenTransition"
+            ) { screen ->
             when (screen) {
                 PlayerMenuScreen.SETTINGS -> {
                     Column(
@@ -105,7 +136,8 @@ fun FullPlayerOptionsMenu(
                             onDismissRequest = onDismissRequest,
                             hasArtistId = hasArtistId,
                             hasAlbumId = hasAlbumId,
-                            onAction = onAction
+                            onAction = onAction,
+                            onVisualsTileBoundsChanged = { visualsTileBounds = it }
                         )
                     }
                 }
@@ -174,6 +206,37 @@ fun FullPlayerOptionsMenu(
                     }
                 }
             }
+            }
+        }
+    }
+
+    if (expanded && showVisualsTutorial && visualsTileBounds != null) {
+        val popupPositionProvider = remember {
+            object : PopupPositionProvider {
+                override fun calculatePosition(
+                    anchorBounds: IntRect,
+                    windowSize: IntSize,
+                    layoutDirection: LayoutDirection,
+                    popupContentSize: IntSize,
+                ): IntOffset = IntOffset.Zero
+            }
+        }
+        Popup(
+            popupPositionProvider = popupPositionProvider,
+            onDismissRequest = onTutorialFinish,
+            properties = PopupProperties(focusable = true, clippingEnabled = false),
+        ) {
+            SpotlightTutorialOverlay(
+                targetBounds = visualsTileBounds,
+                cornerRadius = SettingsDimensions.RadiusL,
+                title = stringResource(R.string.full_player_tutorial_visuals_title),
+                description = stringResource(R.string.full_player_tutorial_visuals_desc),
+                onTargetClick = {
+                    onTutorialFinish()
+                    currentScreen = PlayerMenuScreen.CUSTOMIZATION
+                },
+                onDismiss = onTutorialFinish,
+            )
         }
     }
 }

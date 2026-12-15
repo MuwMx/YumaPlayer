@@ -20,6 +20,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -48,6 +51,7 @@ fun PlayerToolbar(
     enabled: Boolean = true,
     colorScheme: ColorScheme = MaterialTheme.colorScheme,
     onAction: (PlayerAction) -> Unit = {},
+    onMoreButtonBoundsChanged: (Rect) -> Unit = {},
 ) {
     val haptics = rememberYumaHaptics()
 
@@ -126,6 +130,9 @@ fun PlayerToolbar(
                 Box(
                     modifier = Modifier
                         .size(40.dp)
+                        .onGloballyPositioned {
+                            if (it.isAttached) onMoreButtonBoundsChanged(it.boundsInRoot())
+                        }
                         .yumaClickable(enabled = enabled, pressedScale = 0.92f) {
                             onMoreClick()
                         }

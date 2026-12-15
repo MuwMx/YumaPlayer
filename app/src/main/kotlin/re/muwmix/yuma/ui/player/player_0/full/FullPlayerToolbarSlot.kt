@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -36,6 +37,7 @@ internal fun FullPlayerToolbarSlot(
     onPositionedInRoot: (top: Float, bottom: Float) -> Unit,
     modifier: Modifier = Modifier,
     onAction: (PlayerAction) -> Unit = {},
+    onMoreButtonBoundsChanged: (Rect) -> Unit = {},
 ) {
     val isToolbarInteractive by remember(queueFractionProvider) {
         derivedStateOf { queueFractionProvider() < 0.94f }
@@ -48,6 +50,7 @@ internal fun FullPlayerToolbarSlot(
         onMoreClick = { onOpenSettingsMenu(PlayerMenuScreen.SETTINGS) },
         onTimerBadgeClick = { onOpenSettingsMenu(PlayerMenuScreen.SLEEP_TIMER) },
         onAction = onAction,
+        onMoreButtonBoundsChanged = onMoreButtonBoundsChanged,
         hasUpdate = updateState is UpdateState.SoftUpdate,
         enabled = isToolbarInteractive,
         modifier = modifier

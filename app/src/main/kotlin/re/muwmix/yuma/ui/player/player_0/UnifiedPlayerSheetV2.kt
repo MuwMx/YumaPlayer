@@ -27,19 +27,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import re.muwmix.yuma.constants.BlurNavBarKey
 import re.muwmix.yuma.constants.DisableBlurKey
+import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.EnableHapticFeedbackKey
+import re.muwmix.yuma.constants.FullPlayerTutorialCompletedKey
 import re.muwmix.yuma.playback.audio.AudioSignalPathState
 import re.muwmix.yuma.ui.component.LikeBurstOverlay
 import re.muwmix.yuma.ui.component.LikeBurstState
+import re.muwmix.yuma.ui.component.SpotlightTutorialOverlay
 import re.muwmix.yuma.ui.component.glass.GlassState
 import re.muwmix.yuma.ui.component.glass.glassRoot
 import re.muwmix.yuma.ui.component.glass.rememberGlassState
@@ -89,6 +98,7 @@ fun UnifiedPlayerSheetV2(
     val (hapticFeedbackEnabled) = rememberPreference(EnableHapticFeedbackKey, true)
     val (blurNavBar) = rememberPreference(BlurNavBarKey, defaultValue = true)
     val (disableBlur) = rememberPreference(DisableBlurKey, defaultValue = false)
+    val (tutorialCompleted, setTutorialCompleted) = rememberPreference(FullPlayerTutorialCompletedKey, false)
     val overlayGlassState = rememberGlassState()
 
     var isLyricsMenuVisible by remember { mutableStateOf(false) }
@@ -96,6 +106,9 @@ fun UnifiedPlayerSheetV2(
     var showSettingsMenu by remember { mutableStateOf(false) }
     var showSignalPathOverlay by remember { mutableStateOf(false) }
     var menuInitialScreen by remember { mutableStateOf(PlayerMenuScreen.SETTINGS) }
+    var moreButtonBounds by remember { mutableStateOf<Rect?>(null) }
+    var showMoreTutorial by remember { mutableStateOf(false) }
+    var sheetRootOffset by remember { mutableStateOf(Offset.Zero) }
     val likeBurstState = remember { LikeBurstState() }
     val carousel = rememberSongCarousel(
         queueState = queueState,
@@ -104,7 +117,11 @@ fun UnifiedPlayerSheetV2(
     )
 
     BoxWithConstraints(
-        modifier = modifier.fillMaxSize()
+        modifier = modifier
+            .fillMaxSize()
+            .onGloballyPositioned {
+                if (it.isAttached) sheetRootOffset = it.positionInRoot()
+            }
     ) {
         val collapsedHorizontalInset = remember(maxWidth, useRail) {
             PlayerDockGeometry.collapsedHorizontalInset(
@@ -126,6 +143,19 @@ fun UnifiedPlayerSheetV2(
             onOpenQueue = onOpenQueue,
             onCloseQueueClick = onCloseQueueClick,
         )
+
+        val isExpandedForTutorial by remember(motionScope) {
+            derivedStateOf { motionScope.expansionFraction.value > 0.95f }
+        }
+
+        LaunchedEffect(tutorialCompleted, showSettingsMenu, isExpandedForTutorial) {
+            if (!tutorialCompleted && !showSettingsMenu && isExpandedForTutorial) {
+                delay(300)
+                showMoreTutorial = true
+            } else {
+                showMoreTutorial = false
+            }
+        }
 
         BackHandler(enabled = showSignalPathOverlay) {
             showSignalPathOverlay = false
@@ -302,6 +332,9 @@ fun UnifiedPlayerSheetV2(
                                 dragHandler = gestures.dragHandler,
                                 onBadgeClick = { showSignalPathOverlay = !showSignalPathOverlay },
                                 canvasState = canvasState,
+                                onMoreButtonBoundsChanged = { rect ->
+                                    if (isExpandedForTutorial) moreButtonBounds = rect
+                                },
                             )
                         }
 
@@ -329,7 +362,9 @@ fun UnifiedPlayerSheetV2(
             onDismissQueueMenu = { isQueueMenuVisible = false },
             showSettingsMenu = showSettingsMenu,
             menuInitialScreen = menuInitialScreen,
-            onDismissSettingsMenu = { showSettingsMenu = false }
+            onDismissSettingsMenu = { showSettingsMenu = false },
+            tutorialActive = !tutorialCompleted,
+            onTutorialFinish = { setTutorialCompleted(true) }
         )
 
         AudioSignalPathOverlay(
@@ -341,5 +376,23 @@ fun UnifiedPlayerSheetV2(
             blurRadius = blurRadius,
             onDismiss = { showSignalPathOverlay = false },
         )
+
+        if (showMoreTutorial && moreButtonBounds != null) {
+            val bounds = moreButtonBounds!!
+            val localBounds = Rect(
+                offset = Offset(bounds.left - sheetRootOffset.x, bounds.top - sheetRootOffset.y),
+                size = bounds.size,
+            )
+            SpotlightTutorialOverlay(
+                targetBounds = localBounds,
+                title = stringResource(R.string.full_player_tutorial_more_title),
+                description = stringResource(R.string.full_player_tutorial_more_desc),
+                onTargetClick = {
+                    menuInitialScreen = PlayerMenuScreen.SETTINGS
+                    showSettingsMenu = true
+                },
+                onDismiss = { setTutorialCompleted(true) },
+            )
+        }
     }
 }
