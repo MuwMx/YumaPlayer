@@ -167,8 +167,16 @@ internal class QueuePlayOrchestrator(
         val job =
             scope.launch(SilentHandler) {
                 try {
-                    expandForwardForShuffle(queue, generation)
-                    expandBackwardForShuffle(queue, generation)
+                    val blockedIds = database?.getBlockedArtistIds()?.toSet().orEmpty()
+                    val blockedNames =
+                        database
+                            ?.getBlockedArtistNames()
+                            ?.map { it.trim().lowercase() }
+                            ?.filter { it.isNotBlank() }
+                            ?.toSet()
+                            .orEmpty()
+                    expandForwardForShuffle(queue, generation, blockedIds, blockedNames)
+                    expandBackwardForShuffle(queue, generation, blockedIds, blockedNames)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -182,7 +190,12 @@ internal class QueuePlayOrchestrator(
         shuffleExpansionJob = job
     }
 
-    private suspend fun expandForwardForShuffle(queue: Queue, generation: Long) {
+    private suspend fun expandForwardForShuffle(
+        queue: Queue,
+        generation: Long,
+        blockedIds: Set<String>,
+        blockedNames: Set<String>,
+    ) {
         var emptyBatches = 0
         while (coroutineContext.isActive && isShuffleExpansionAlive(queue, generation)) {
             if (isInitializingQueue) {
@@ -201,21 +214,29 @@ internal class QueuePlayOrchestrator(
                     Timber.tag("ShuffleExpansion").w(e, "nextPage failed during shuffle expansion")
                     return
                 }
-            if (!isShuffleExpansionAlive(queue, generation)) return
+            // The fetch already advanced the queue cursor. Drop the batch only
+            // when the queue itself changed. Otherwise keep it in normal order,
+            // even when shuffle was turned off during the fetch.
+            if (!isSameQueueForExpansion(queue, generation)) return
             if (rawBatch.isEmpty()) {
                 emptyBatches++
                 if (emptyBatches >= MAX_EMPTY_SHUFFLE_EXPANSION_BATCHES) return
                 continue
             }
             emptyBatches = 0
-            val batch = rawBatch.filterForShuffleExpansion()
-            if (!isShuffleExpansionAlive(queue, generation)) return
+            val batch = rawBatch.filterForShuffleExpansion(blockedIds, blockedNames)
+            if (!isSameQueueForExpansion(queue, generation)) return
             if (batch.isEmpty()) continue
             appendBatchForShuffleExpansion(batch)
         }
     }
 
-    private suspend fun expandBackwardForShuffle(queue: Queue, generation: Long) {
+    private suspend fun expandBackwardForShuffle(
+        queue: Queue,
+        generation: Long,
+        blockedIds: Set<String>,
+        blockedNames: Set<String>,
+    ) {
         val spotifyQueue = queue as? SpotifyQueue ?: return
         var emptyBatches = 0
         while (coroutineContext.isActive && isShuffleExpansionAlive(queue, generation)) {
@@ -236,23 +257,30 @@ internal class QueuePlayOrchestrator(
                     return
                 }
             if (page.generation != spotifyQueue.contextGeneration) return
+            // Same rule as forward expansion: the fetch already advanced the
+            // matcher cursor, so keep the batch unless the queue changed.
+            if (!isSameQueueForExpansion(queue, generation)) return
             if (page.items.isEmpty()) {
                 emptyBatches++
                 if (emptyBatches >= MAX_EMPTY_SHUFFLE_EXPANSION_BATCHES) return
                 continue
             }
             emptyBatches = 0
-            val items = page.items.filterForShuffleExpansion()
-            if (!isShuffleExpansionAlive(queue, generation)) return
+            val items = page.items.filterForShuffleExpansion(blockedIds, blockedNames)
+            if (!isSameQueueForExpansion(queue, generation)) return
             if (items.isEmpty()) continue
             val wasEndedBeforeAdd =
                 delegate.getPlaybackState() == Player.STATE_ENDED && delegate.isPlayWhenReady()
             val shuffleOrder =
-                buildPrependShuffleOrder(
-                    timeline = delegate.getCurrentTimeline(),
-                    prependedCount = items.size,
-                    currentWindowIndex = delegate.getCurrentMediaItemIndex(),
-                )
+                if (delegate.isShuffleModeEnabled()) {
+                    buildPrependShuffleOrder(
+                        timeline = delegate.getCurrentTimeline(),
+                        prependedCount = items.size,
+                        currentWindowIndex = delegate.getCurrentMediaItemIndex(),
+                    )
+                } else {
+                    null
+                }
             delegate.addMediaItems(0, items)
             shuffleOrder?.let(delegate::setShuffleOrder)
             if (wasEndedBeforeAdd) {
@@ -263,9 +291,11 @@ internal class QueuePlayOrchestrator(
         }
     }
 
+    private fun isSameQueueForExpansion(queue: Queue, generation: Long): Boolean =
+        generation == playGeneration && getActiveQueue() === queue
+
     private fun isShuffleExpansionAlive(queue: Queue, generation: Long): Boolean =
-        generation == playGeneration &&
-            getActiveQueue() === queue &&
+        isSameQueueForExpansion(queue, generation) &&
             delegate.isShuffleModeEnabled() &&
             delegate.getPlaybackState() != Player.STATE_IDLE
 
@@ -291,19 +321,13 @@ internal class QueuePlayOrchestrator(
         }
     }
 
-    private suspend fun List<MediaItem>.filterForShuffleExpansion(): List<MediaItem> {
-        val blockedIds = database?.getBlockedArtistIds()?.toSet().orEmpty()
-        val blockedNames =
-            database
-                ?.getBlockedArtistNames()
-                ?.map { it.trim().lowercase() }
-                ?.filter { it.isNotBlank() }
-                ?.toSet()
-                .orEmpty()
-        return filterExplicit(dataStore.get(HideExplicitKey, false))
+    private suspend fun List<MediaItem>.filterForShuffleExpansion(
+        blockedIds: Set<String>,
+        blockedNames: Set<String>,
+    ): List<MediaItem> =
+        filterExplicit(dataStore.get(HideExplicitKey, false))
             .filterVideo(dataStore.get(HideVideoKey, false))
             .filterBlockedArtists(blockedIds, blockedNames)
-    }
 
     fun playQueue(queue: Queue, playWhenReady: Boolean = true) {
         if (delegate.gatePlayQueue(queue, playWhenReady)) return
