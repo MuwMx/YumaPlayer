@@ -38,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -99,176 +100,181 @@ internal fun CommunityPlaylistSection(
     val songsById = remember(section.items) {
         section.items.filterIsInstance<SongItem>().associateBy(SongItem::id)
     }
-    val pagerState = rememberPagerState(pageCount = { section.featuredCards.size })
+    val cards = remember(section) { section.featuredCards }
+    val cardIds = remember(cards) { cards.map { it.id } }
     val coroutineScope = rememberCoroutineScope()
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier.fillMaxWidth(),
     ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val horizontalPadding = ((maxWidth - CommunityCardWidth) / 2f).coerceAtLeast(0.dp)
+        key(cardIds) {
+            val pagerState = rememberPagerState(pageCount = { cards.size })
 
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .width(CommunityCardWidth * 0.9f)
-                    .height(22.dp)
-                    .drawBehind {
-                        val center = Offset(size.width / 2f, size.height / 2f)
-                        val radius = size.width / 2f
-                        val scaleY = if (size.width > 0f) size.height / size.width else 1f
-                        scale(scaleX = 1f, scaleY = scaleY, pivot = center) {
-                            drawCircle(
-                                brush = Brush.radialGradient(
-                                    0.0f to Color.Black.copy(alpha = 0.45f),
-                                    0.6f to Color.Black.copy(alpha = 0.16f),
-                                    1.0f to Color.Transparent,
-                                    center = center,
-                                    radius = radius,
-                                ),
-                                radius = radius,
-                                center = center,
-                            )
-                        }
-                    },
-            )
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val horizontalPadding = ((maxWidth - CommunityCardWidth) / 2f).coerceAtLeast(0.dp)
 
-            HorizontalPager(
-                state = pagerState,
-                pageSize = PageSize.Fixed(CommunityCardWidth),
-                pageSpacing = CommunityPageSpacing,
-                contentPadding = PaddingValues(horizontal = horizontalPadding),
-                flingBehavior = PagerDefaults.flingBehavior(
-                    state = pagerState,
-                    pagerSnapDistance = PagerSnapDistance.atMost(1),
-                ),
-                key = { index -> section.featuredCards[index].id },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 10.dp),
-            ) { page ->
-                val card = section.featuredCards[page]
-                val songs = remember(card.itemIds, songsById) {
-                    card.itemIds.mapNotNull(songsById::get).take(3)
-                }
-                val playlist = remember(card) { card.toPlaylistItem() }
-                val openPlaylist = remember(playlist.id, mediaContext.navController) {
-                    { mediaContext.navController.navigate("online_playlist/${playlist.id}") }
-                }
-                val sequentialEndpoint = remember(card.playEndpoint, card.id) {
-                    card.playEndpoint ?: WatchEndpoint(playlistId = card.id)
-                }
-                val playPlaylist = remember(sequentialEndpoint, mediaContext.playerConnection) {
-                    { mediaContext.playerConnection.playQueue(YouTubeQueue.playlist(sequentialEndpoint)) }
-                }
-                val secondaryEndpoint = card.radioEndpoint ?: card.shuffleEndpoint
-                val playSecondary = remember(secondaryEndpoint, mediaContext.playerConnection) {
-                    secondaryEndpoint?.let { endpoint ->
-                        { mediaContext.playerConnection.playQueue(YouTubeQueue.playlist(endpoint)) }
-                    }
-                }
-                val showPlaylistMenu = remember(playlist, songs, mediaContext.menuState, mediaContext.scope) {
-                    {
-                        mediaContext.menuState.show {
-                            YouTubePlaylistMenu(
-                                playlist = playlist,
-                                songs = songs,
-                                coroutineScope = mediaContext.scope,
-                                onDismiss = mediaContext.menuState::dismiss,
-                            )
-                        }
-                    }
-                }
-                val onPlaySong: (SongItem, Int) -> Unit = remember(card.id, mediaContext.playerConnection, mediaContext.mediaMetadata) {
-                    { song, index ->
-                        if (song.id == mediaContext.mediaMetadata()?.id) {
-                            mediaContext.playerConnection.player.togglePlayPause()
-                        } else {
-                            val songEndpoint = song.endpoint?.let { endpoint ->
-                                endpoint.copy(playlistId = endpoint.playlistId ?: card.id, index = endpoint.index ?: index)
-                            } ?: WatchEndpoint(videoId = song.id, playlistId = card.id, index = index)
-                            mediaContext.playerConnection.playQueue(YouTubeQueue.playlist(songEndpoint))
-                        }
-                    }
-                }
-                val onSongMenu: (SongItem) -> Unit = remember(mediaContext.menuState, mediaContext.navController) {
-                    { song ->
-                        mediaContext.menuState.show {
-                            YouTubeSongMenu(
-                                song = song,
-                                navController = mediaContext.navController,
-                                onDismiss = mediaContext.menuState::dismiss,
-                            )
-                        }
-                    }
-                }
-
-                Box(
-                    modifier = Modifier.graphicsLayer {
-                        val pageOffset = (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
-                        val absOffset = abs(pageOffset).coerceIn(0f, 1f)
-                        cameraDistance = 14f * density
-                        rotationY = if (absOffset < 0.01f) 0f else (pageOffset * -22f).coerceIn(-28f, 28f)
-                        val scale = lerp(0.88f, 1f, 1f - absOffset)
-                        scaleX = scale
-                        scaleY = scale
-                        alpha = lerp(0.62f, 1f, 1f - absOffset)
-                    },
-                ) {
-                    CommunityPlaylistCard(
-                        card = card,
-                        songs = songs,
-                        isPlaying = mediaContext.isPlaying(),
-                        activeSongId = mediaContext.mediaMetadata()?.id,
-                        isFront = page == pagerState.currentPage,
-                        onOpen = openPlaylist,
-                        onPlay = playPlaylist,
-                        onSecondaryPlay = playSecondary,
-                        isSecondaryRadio = card.radioEndpoint != null,
-                        onMore = showPlaylistMenu,
-                        onPlaySong = onPlaySong,
-                        onSongMenu = onSongMenu,
-                    )
-                }
-            }
-        }
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(top = 12.dp),
-        ) {
-            repeat(section.featuredCards.size) { index ->
-                val isSelected = index == pagerState.currentPage
-                val dotWidth by animateDpAsState(
-                    targetValue = if (isSelected) 20.dp else 7.dp,
-                    animationSpec = tween(durationMillis = 220),
-                    label = "communityDotWidth",
-                )
-                val dotColor by animateColorAsState(
-                    targetValue = if (isSelected) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.22f)
-                    },
-                    animationSpec = tween(durationMillis = 220),
-                    label = "communityDotColor",
-                )
                 Box(
                     modifier = Modifier
-                        .height(6.dp)
-                        .width(dotWidth)
-                        .yumaClickable(
-                            onClick = {
-                                coroutineScope.launch {
-                                    pagerState.animateScrollToPage(index)
-                                }
-                            },
-                        )
-                        .clip(CircleShape)
-                        .background(dotColor, CircleShape),
+                        .align(Alignment.BottomCenter)
+                        .width(CommunityCardWidth * 0.9f)
+                        .height(22.dp)
+                        .drawBehind {
+                            val center = Offset(size.width / 2f, size.height / 2f)
+                            val radius = size.width / 2f
+                            val scaleY = if (size.width > 0f) size.height / size.width else 1f
+                            scale(scaleX = 1f, scaleY = scaleY, pivot = center) {
+                                drawCircle(
+                                    brush = Brush.radialGradient(
+                                        0.0f to Color.Black.copy(alpha = 0.45f),
+                                        0.6f to Color.Black.copy(alpha = 0.16f),
+                                        1.0f to Color.Transparent,
+                                        center = center,
+                                        radius = radius,
+                                    ),
+                                    radius = radius,
+                                    center = center,
+                                )
+                            }
+                        },
                 )
+
+                HorizontalPager(
+                    state = pagerState,
+                    pageSize = PageSize.Fixed(CommunityCardWidth),
+                    pageSpacing = CommunityPageSpacing,
+                    contentPadding = PaddingValues(horizontal = horizontalPadding),
+                    flingBehavior = PagerDefaults.flingBehavior(
+                        state = pagerState,
+                        pagerSnapDistance = PagerSnapDistance.atMost(1),
+                    ),
+                    key = { index -> cards.getOrNull(index)?.id ?: "community_fallback_$index" },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 10.dp),
+                ) { page ->
+                    val card = cards.getOrNull(page) ?: return@HorizontalPager
+                    val songs = remember(card.itemIds, songsById) {
+                        card.itemIds.mapNotNull(songsById::get).take(3)
+                    }
+                    val playlist = remember(card) { card.toPlaylistItem() }
+                    val openPlaylist = remember(playlist.id, mediaContext.navController) {
+                        { mediaContext.navController.navigate("online_playlist/${playlist.id}") }
+                    }
+                    val sequentialEndpoint = remember(card.playEndpoint, card.id) {
+                        card.playEndpoint ?: WatchEndpoint(playlistId = card.id)
+                    }
+                    val playPlaylist = remember(sequentialEndpoint, mediaContext.playerConnection) {
+                        { mediaContext.playerConnection.playQueue(YouTubeQueue.playlist(sequentialEndpoint)) }
+                    }
+                    val secondaryEndpoint = card.radioEndpoint ?: card.shuffleEndpoint
+                    val playSecondary = remember(secondaryEndpoint, mediaContext.playerConnection) {
+                        secondaryEndpoint?.let { endpoint ->
+                            { mediaContext.playerConnection.playQueue(YouTubeQueue.playlist(endpoint)) }
+                        }
+                    }
+                    val showPlaylistMenu = remember(playlist, songs, mediaContext.menuState, mediaContext.scope) {
+                        {
+                            mediaContext.menuState.show {
+                                YouTubePlaylistMenu(
+                                    playlist = playlist,
+                                    songs = songs,
+                                    coroutineScope = mediaContext.scope,
+                                    onDismiss = mediaContext.menuState::dismiss,
+                                )
+                            }
+                        }
+                    }
+                    val onPlaySong: (SongItem, Int) -> Unit = remember(card.id, mediaContext.playerConnection, mediaContext.mediaMetadata) {
+                        { song, index ->
+                            if (song.id == mediaContext.mediaMetadata()?.id) {
+                                mediaContext.playerConnection.player.togglePlayPause()
+                            } else {
+                                val songEndpoint = song.endpoint?.let { endpoint ->
+                                    endpoint.copy(playlistId = endpoint.playlistId ?: card.id, index = endpoint.index ?: index)
+                                } ?: WatchEndpoint(videoId = song.id, playlistId = card.id, index = index)
+                                mediaContext.playerConnection.playQueue(YouTubeQueue.playlist(songEndpoint))
+                            }
+                        }
+                    }
+                    val onSongMenu: (SongItem) -> Unit = remember(mediaContext.menuState, mediaContext.navController) {
+                        { song ->
+                            mediaContext.menuState.show {
+                                YouTubeSongMenu(
+                                    song = song,
+                                    navController = mediaContext.navController,
+                                    onDismiss = mediaContext.menuState::dismiss,
+                                )
+                            }
+                        }
+                    }
+
+                    Box(
+                        modifier = Modifier.graphicsLayer {
+                            val pageOffset = (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
+                            val absOffset = abs(pageOffset).coerceIn(0f, 1f)
+                            cameraDistance = 14f * density
+                            rotationY = if (absOffset < 0.01f) 0f else (pageOffset * -22f).coerceIn(-28f, 28f)
+                            val scale = lerp(0.88f, 1f, 1f - absOffset)
+                            scaleX = scale
+                            scaleY = scale
+                            alpha = lerp(0.62f, 1f, 1f - absOffset)
+                        },
+                    ) {
+                        CommunityPlaylistCard(
+                            card = card,
+                            songs = songs,
+                            isPlaying = mediaContext.isPlaying(),
+                            activeSongId = mediaContext.mediaMetadata()?.id,
+                            isFront = page == pagerState.currentPage,
+                            onOpen = openPlaylist,
+                            onPlay = playPlaylist,
+                            onSecondaryPlay = playSecondary,
+                            isSecondaryRadio = card.radioEndpoint != null,
+                            onMore = showPlaylistMenu,
+                            onPlaySong = onPlaySong,
+                            onSongMenu = onSongMenu,
+                        )
+                    }
+                }
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(top = 12.dp),
+            ) {
+                repeat(cards.size) { index ->
+                    val isSelected = index == pagerState.currentPage
+                    val dotWidth by animateDpAsState(
+                        targetValue = if (isSelected) 20.dp else 7.dp,
+                        animationSpec = tween(durationMillis = 220),
+                        label = "communityDotWidth",
+                    )
+                    val dotColor by animateColorAsState(
+                        targetValue = if (isSelected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.22f)
+                        },
+                        animationSpec = tween(durationMillis = 220),
+                        label = "communityDotColor",
+                    )
+                    Box(
+                        modifier = Modifier
+                            .height(6.dp)
+                            .width(dotWidth)
+                            .yumaClickable(
+                                onClick = {
+                                    coroutineScope.launch {
+                                        pagerState.animateScrollToPage(index)
+                                    }
+                                },
+                            )
+                            .clip(CircleShape)
+                            .background(dotColor, CircleShape),
+                    )
+                }
             }
         }
     }
