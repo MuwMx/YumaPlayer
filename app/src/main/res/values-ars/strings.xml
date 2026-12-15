@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="community_label_markers">
+        <item>сообществ</item>
+        <item>спільнот</item>
+    </string-array>
+    <string-array name="user_playlist_markers">
+        <item>пользовател</item>
+        <item>користувач</item>
+    </string-array>
+</resources>
