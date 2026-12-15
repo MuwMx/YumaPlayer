@@ -13,7 +13,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -187,13 +186,12 @@ fun PreferenceEntry(
         .fillMaxWidth()
         .scrollCurveItem()
         .then(
-            if (isEnabled && onClick != null) {
-                Modifier
-                    .focusable()
-                    .yumaClickable(
-                        pressedScale = 0.985f,
-                        onClick = onClick,
-                    )
+            if (onClick != null) {
+                Modifier.yumaClickable(
+                    enabled = isEnabled,
+                    pressedScale = 0.985f,
+                    onClick = onClick,
+                )
             } else {
                 Modifier
             }

@@ -216,7 +216,7 @@ fun Modifier.yumaClickable(
         }
     }
 
-    if (disableAnimations || !enabled) {
+    if (disableAnimations) {
         return if (onLongClick != null) {
             this.combinedClickable(
                 interactionSource = interactionSource,
@@ -240,6 +240,7 @@ fun Modifier.yumaClickable(
         interactionSource = interactionSource,
         pressedScale = pressedScale,
         immediatePress = immediatePress,
+        enabled = enabled,
     )
 
     return if (onLongClick != null) {
@@ -309,10 +310,11 @@ private fun Modifier.yumaPressScale(
     interactionSource: MutableInteractionSource,
     pressedScale: Float,
     immediatePress: Boolean,
+    enabled: Boolean = true,
 ): Modifier {
     var isImmediatePressed by remember { mutableStateOf(false) }
     val interactionPressed by interactionSource.collectIsPressedAsState()
-    val isPressed = if (immediatePress) isImmediatePressed else interactionPressed
+    val isPressed = enabled && if (immediatePress) isImmediatePressed else interactionPressed
 
     val scale by animateFloatAsState(
         targetValue = if (isPressed) pressedScale else 1f,
@@ -325,7 +327,8 @@ private fun Modifier.yumaPressScale(
     )
 
     val pressModifier = if (immediatePress) {
-        this.pointerInput(Unit) {
+        this.pointerInput(enabled) {
+            if (!enabled) return@pointerInput
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
                 isImmediatePressed = true

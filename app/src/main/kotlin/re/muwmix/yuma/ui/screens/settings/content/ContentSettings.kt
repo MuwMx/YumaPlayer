@@ -224,7 +224,7 @@ private fun ContentSettingsContent(
                 )
             }
 
-            item {
+            item(visible = aiFilterState.settings.enabled) {
                 SwitchPreference(
                     title = { Text(stringResource(R.string.ai_content_filter_moderate)) },
                     description = stringResource(R.string.ai_content_filter_moderate_summary),
