@@ -5,6 +5,7 @@
 
 package re.muwmix.yuma.utils
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import re.muwmix.yuma.constants.EnableLosslessKey
 import re.muwmix.yuma.constants.EnableMonochromeKey
@@ -15,6 +16,7 @@ import re.muwmix.yuma.constants.QobuzAppIdKey
 import re.muwmix.yuma.constants.QobuzAppSecretKey
 import re.muwmix.yuma.constants.QobuzConnectedEmailKey
 import re.muwmix.yuma.constants.QobuzUserAuthTokenKey
+import re.muwmix.yuma.extensions.toEnum
 
 @Composable
 fun rememberCanDownloadFlac(): Boolean {
@@ -32,5 +34,19 @@ fun rememberCanDownloadFlac(): Boolean {
         qobuzUserAuthToken.isNotBlank()
 
     val hasQobuz = enableQobuz && (hasManualTriple || qobuzConnectedEmail.isNotBlank())
-    return (enableLossless || playbackSource == PlaybackSource.FLAC) && (enableMonochrome || hasQobuz)
+    return isLosslessEnabled(enableLossless, playbackSource) && (enableMonochrome || hasQobuz)
+}
+
+fun isLosslessEnabled(
+    enableLossless: Boolean,
+    playbackSource: PlaybackSource,
+): Boolean = enableLossless || playbackSource == PlaybackSource.FLAC
+
+suspend fun Context.isLosslessEnabled(): Boolean {
+    val enableLossless = dataStore.getAsync(EnableLosslessKey, false)
+    val playbackSource =
+        dataStore
+            .getAsync(PlaybackSourceKey, PlaybackSource.YT_MUSIC.name)
+            .toEnum(PlaybackSource.YT_MUSIC)
+    return isLosslessEnabled(enableLossless, playbackSource)
 }

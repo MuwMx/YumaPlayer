@@ -18,9 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.MainActivity
-import re.muwmix.yuma.constants.AudioQuality
 import re.muwmix.yuma.constants.AutoSkipNextOnErrorKey
-import re.muwmix.yuma.constants.FlacQuality
 import re.muwmix.yuma.constants.MaxSongCacheSizeKey
 import re.muwmix.yuma.constants.PlaybackSource
 import re.muwmix.yuma.constants.SongCacheQuality
@@ -171,28 +169,8 @@ internal fun MusicService.resolvePlaybackDataSpec(
         dataStore.get(SongCacheQualityKey, SongCacheQuality.SAME_AS_STREAMING.name)
             .toEnum(SongCacheQuality.SAME_AS_STREAMING)
     val isSongCachingActive = maxSongCacheSize != 0 && !lowDataEnabled
-    val cacheFlacOverride: FlacQuality? =
-        if (isSongCachingActive) {
-            when (songCacheQuality) {
-                SongCacheQuality.FLAC_CD -> FlacQuality.CD
-                SongCacheQuality.FLAC_HI_RES -> FlacQuality.HI_RES
-                SongCacheQuality.FLAC_MAX -> FlacQuality.MAX
-                else -> null
-            }
-        } else {
-            null
-        }
-    val cacheYtOverride: AudioQuality? =
-        if (isSongCachingActive) {
-            when (songCacheQuality) {
-                SongCacheQuality.LOW -> AudioQuality.LOW
-                SongCacheQuality.HIGH -> AudioQuality.HIGH
-                SongCacheQuality.HIGHEST -> AudioQuality.HIGHEST
-                else -> null
-            }
-        } else {
-            null
-        }
+    val cacheFlacOverride = if (isSongCachingActive) songCacheQuality.toFlacQualityOrNull() else null
+    val cacheYtOverride = if (isSongCachingActive) songCacheQuality.toAudioQualityOrNull() else null
     val baseEffectiveSource = if (currentSource == PlaybackSource.YT_MUSIC) {
         PlaybackSource.YT_MUSIC
     } else {

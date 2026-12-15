@@ -51,8 +51,8 @@ class FlacDownloadWorker(
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         val songId = inputData.getString("songId") ?: return@withContext Result.failure()
         val title = inputData.getString("title") ?: return@withContext Result.failure()
-        val artist = inputData.getString("artist").orEmpty().ifBlank { "Unknown Artist" }
-        val album = inputData.getString("album").orEmpty().ifBlank { "Singles" }
+        val artist = inputData.getString("artist").orEmpty().ifBlank { context.getString(R.string.unknown_artist) }
+        val album = inputData.getString("album").orEmpty().ifBlank { context.getString(R.string.singles) }
 
         createNotificationChannel()
         runCatching { setForeground(createForegroundInfo(title)) }

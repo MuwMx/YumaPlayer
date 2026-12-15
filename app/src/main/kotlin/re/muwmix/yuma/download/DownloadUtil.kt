@@ -57,11 +57,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.constants.AudioQuality
 import re.muwmix.yuma.constants.AudioQualityKey
-import re.muwmix.yuma.constants.EnableLosslessKey
 import re.muwmix.yuma.constants.FlacDownloadQualityKey
 import re.muwmix.yuma.constants.FlacQuality
 import re.muwmix.yuma.constants.PlaybackSource
-import re.muwmix.yuma.constants.PlaybackSourceKey
 import re.muwmix.yuma.playback.engine.validateLegacyCacheKey
 import re.muwmix.yuma.playback.resolvers.LosslessStreamResolver
 import re.muwmix.yuma.playback.resolvers.StreamUrl
@@ -83,6 +81,7 @@ import re.muwmix.yuma.utils.StreamClientUtils
 import re.muwmix.yuma.utils.YTPlayerUtils
 import re.muwmix.yuma.utils.dataStore
 import re.muwmix.yuma.utils.getAsync
+import re.muwmix.yuma.utils.isLosslessEnabled
 import re.muwmix.yuma.utils.isLowDataModeActive
 import re.muwmix.yuma.utils.retryWithoutPlaybackLoginContext
 import okhttp3.ConnectionPool
@@ -369,7 +368,6 @@ class DownloadUtil
                                 completedDownloadIds.update { it + downloadId }
                                 clearFailureReason(downloadId)
                                 lastResolveFailures.remove(downloadId)
-                                // Evict duplicate streaming cache entries once the song is downloaded
                                 downloadScope.launch(Dispatchers.IO) {
                                     listOf(
                                         downloadId,
@@ -379,6 +377,7 @@ class DownloadUtil
                                         "flac_v2:$downloadId",
                                     ).forEach { key ->
                                         runCatching { playerCache.removeResource(key) }
+                                            .onFailure { Timber.tag(TAG).w(it, "Failed to evict playerCache key=%s", key) }
                                     }
                                 }
                                 synchronized(batchLock) {
@@ -754,14 +753,7 @@ class DownloadUtil
             return null
         }
 
-        private suspend fun isLosslessDownloadEnabled(): Boolean {
-            val enableLossless = context.dataStore.getAsync(EnableLosslessKey, false)
-            val playbackSource =
-                context.dataStore
-                    .getAsync(PlaybackSourceKey, PlaybackSource.YT_MUSIC.name)
-                    .toEnum(PlaybackSource.YT_MUSIC)
-            return enableLossless || playbackSource == PlaybackSource.FLAC
-        }
+        private suspend fun isLosslessDownloadEnabled(): Boolean = context.isLosslessEnabled()
 
         private suspend fun resolveFlacForDownload(
             mediaId: String,
@@ -823,7 +815,6 @@ class DownloadUtil
             private const val MAX_IDLE_DOWNLOAD_CONNECTIONS = 12
             private const val MAX_DOWNLOAD_HTTP_REQUESTS = 24
             private const val DOWNLOAD_CONNECTION_KEEP_ALIVE_MINUTES = 5L
-            private const val DOWNLOAD_WRITE_BUFFER_SIZE = 256 * 1024
             private const val DOWNLOAD_RESOLVE_TIMEOUT_SECONDS = 35L
             private const val RESOLVE_MAX_ATTEMPTS = 3
             private const val RESOLVE_RETRY_BASE_DELAY_MS = 750L

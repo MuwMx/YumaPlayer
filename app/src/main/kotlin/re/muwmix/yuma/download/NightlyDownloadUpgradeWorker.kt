@@ -1,9 +1,5 @@
 /*
- * Yuma Player (2026)
- * © Rukamori — github.com/rukamori
- * © MuwMix — github.com/muwmx
- * GPL-3.0 License | Contributors: see git history
- * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
+ * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
 package re.muwmix.yuma.download
@@ -28,17 +24,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withContext
-import re.muwmix.yuma.constants.EnableLosslessKey
 import re.muwmix.yuma.constants.FlacDownloadQualityKey
 import re.muwmix.yuma.constants.FlacQuality
-import re.muwmix.yuma.constants.PlaybackSource
-import re.muwmix.yuma.constants.PlaybackSourceKey
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.extensions.toEnum
 import re.muwmix.yuma.playback.ExoDownloadService
 import re.muwmix.yuma.playback.resolvers.LosslessStreamResolver
 import re.muwmix.yuma.utils.dataStore
 import re.muwmix.yuma.utils.getAsync
+import re.muwmix.yuma.utils.isLosslessEnabled
 import timber.log.Timber
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
@@ -57,11 +51,7 @@ class NightlyDownloadUpgradeWorker(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
-        val enableLossless = context.dataStore.getAsync(EnableLosslessKey, false)
-        val playbackSource =
-            context.dataStore.getAsync(PlaybackSourceKey, PlaybackSource.YT_MUSIC.name)
-                .toEnum(PlaybackSource.YT_MUSIC)
-        if (!enableLossless && playbackSource != PlaybackSource.FLAC) {
+        if (!context.isLosslessEnabled()) {
             return@withContext Result.success()
         }
 
@@ -136,10 +126,15 @@ class NightlyDownloadUpgradeWorker(
                     .getCachedSpans(mediaId)
                     .filter { it.isCached && it.file != null }
                     .sortedBy { it.position }
+            }.onFailure {
+                Timber.tag(TAG).w(it, "Failed to inspect cached download spans for mediaId=%s", mediaId)
             }.getOrNull().orEmpty()
         val firstFile = spans.firstOrNull()?.file ?: return false
         val header = ByteArray(4)
-        val read = runCatching { firstFile.inputStream().use { it.read(header) } }.getOrDefault(0)
+        val read =
+            runCatching { firstFile.inputStream().use { it.read(header) } }
+                .onFailure { Timber.tag(TAG).w(it, "Failed to read cached download header for mediaId=%s", mediaId) }
+                .getOrDefault(0)
         return read >= 4 &&
             header[0] == 'f'.code.toByte() &&
             header[1] == 'L'.code.toByte() &&

@@ -61,6 +61,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -173,10 +174,10 @@ fun ShowMediaInfoContent(
     val currentPlayingFormat by currentFormatFlow.collectAsState(initial = null)
     val flacDbFormat by remember(videoId) {
         database.formatForSource(videoId, PlaybackSource.FLAC)
-    }.collectAsState(initial = null)
+    }.collectAsStateWithLifecycle(initialValue = null)
     val fallbackDbFormat by remember(videoId, selectedSource) {
         database.formatForSource(videoId, selectedSource)
-    }.collectAsState(initial = null)
+    }.collectAsStateWithLifecycle(initialValue = null)
     val preferredDbFormat =
         if (selectedSource == PlaybackSource.FLAC && flacDbFormat != null) {
             flacDbFormat

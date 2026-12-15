@@ -5,6 +5,7 @@
 package re.muwmix.yuma.playback.engine
 
 import re.muwmix.yuma.playback.MusicService
+import timber.log.Timber
 
 import android.net.Uri
 import androidx.media3.datasource.DataSpec
@@ -95,9 +96,9 @@ internal fun validateLegacyCacheKeyAcrossCaches(
         if (!validateLegacyCacheKey(downloadCache, legacyKey, source)) {
             return false
         }
-        // Evict any stale/conflicting playerCache copy when downloadCache already has valid audio
         if (hasPlayer && !validateLegacyCacheKey(playerCache, legacyKey, source)) {
             runCatching { playerCache.removeResource(legacyKey) }
+                .onFailure { Timber.tag("MusicServiceCacheSpec").w(it, "Failed to evict conflicting playerCache key=%s", legacyKey) }
         }
         return true
     }
