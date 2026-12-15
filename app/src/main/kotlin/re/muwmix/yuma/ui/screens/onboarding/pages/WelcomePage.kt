@@ -24,11 +24,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -64,6 +67,7 @@ import re.muwmix.yuma.ui.theme.yumaGlassCard
 internal fun WelcomePage(
     uiState: OnboardingUiState,
     pageIndex: Int,
+    onRestoreBackup: () -> Unit,
 ) {
     val page = uiState.pages[pageIndex]
     val avatarShape = MaterialShapes.Cookie4Sided.toShape()
@@ -178,6 +182,21 @@ internal fun WelcomePage(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 OnboardingMetadataPills(uiState = uiState)
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                OutlinedButton(
+                    onClick = onRestoreBackup,
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.restore),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = stringResource(R.string.onboarding_restore_button))
+                }
             }
         }
     }

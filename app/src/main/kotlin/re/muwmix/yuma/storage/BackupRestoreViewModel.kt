@@ -34,6 +34,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.MainActivity
 import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.OnboardingCompletedKey
 import re.muwmix.yuma.constants.SpotifyConnectedKey
 import re.muwmix.yuma.db.InternalDatabase
 import re.muwmix.yuma.db.MusicDatabase
@@ -452,6 +453,10 @@ class BackupRestoreViewModel
                         context.dataStore.edit { prefs ->
                             prefs[SpotifyConnectedKey] = true
                         }
+                    }
+
+                    context.dataStore.edit { prefs ->
+                        prefs[OnboardingCompletedKey] = true
                     }
 
                     emitProgress(

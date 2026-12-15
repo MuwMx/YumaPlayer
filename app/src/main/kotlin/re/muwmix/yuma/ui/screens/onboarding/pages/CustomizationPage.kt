@@ -51,13 +51,22 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import re.muwmix.yuma.App.Companion.forgetAccount
 import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.EnableMonochromeKey
+import re.muwmix.yuma.constants.EnableQobuzKey
 import re.muwmix.yuma.constants.HomeBackgroundStyle
+import re.muwmix.yuma.constants.MonochromeServersKey
 import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.constants.QobuzAppIdKey
+import re.muwmix.yuma.constants.QobuzAppSecretKey
+import re.muwmix.yuma.constants.QobuzUserAuthTokenKey
 import re.muwmix.yuma.onboarding.OnboardingUiState
 import re.muwmix.yuma.spotify.SpotifyAccountViewModel
 import re.muwmix.yuma.ui.component.LocalPreferenceGroupPosition
+import re.muwmix.yuma.ui.component.PreferenceEntry
 import re.muwmix.yuma.ui.component.PreferenceGroupPosition
 import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.screens.audiolab.quality.MonochromeConfigSheet
+import re.muwmix.yuma.ui.screens.audiolab.quality.QobuzConfigSheet
 import re.muwmix.yuma.ui.screens.login.LoginScreen
 import re.muwmix.yuma.ui.screens.onboarding.components.ExpressivePageHeader
 import re.muwmix.yuma.ui.screens.onboarding.components.OnboardingContentMaxWidth
@@ -73,6 +82,8 @@ import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.utils.PreferenceStore
 import re.muwmix.yuma.utils.dataStore
 import re.muwmix.yuma.utils.putLegacyPoToken
+import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.viewmodels.QobuzAccountViewModel
 
 @Composable
 internal fun CustomizationPage(
@@ -84,6 +95,9 @@ internal fun CustomizationPage(
 
     val spotifyAccountViewModel: SpotifyAccountViewModel = hiltViewModel()
     val spotifyState by spotifyAccountViewModel.uiState.collectAsStateWithLifecycle()
+
+    val qobuzAccountViewModel: QobuzAccountViewModel = hiltViewModel()
+    val qobuzAccountState by qobuzAccountViewModel.uiState.collectAsStateWithLifecycle()
 
     val homeViewModel: re.muwmix.yuma.home.HomeViewModel = hiltViewModel()
     val accountNameFromViewModel by homeViewModel.accountName.collectAsStateWithLifecycle()
@@ -117,7 +131,14 @@ internal fun CustomizationPage(
         defaultValue = PlaybackSource.YT_MUSIC,
     )
     val (enableLossless, onEnableLosslessChange) = re.muwmix.yuma.utils.rememberPreference(re.muwmix.yuma.constants.EnableLosslessKey, defaultValue = false)
+    val (enableMonochrome, onEnableMonochromeChange) = rememberPreference(EnableMonochromeKey, true)
+    val (monochromeServers, onMonochromeServersChange) = rememberPreference(MonochromeServersKey, "")
+    val (enableQobuz, onEnableQobuzChange) = rememberPreference(EnableQobuzKey, true)
+    val (qobuzAppId, onQobuzAppIdChange) = rememberPreference(QobuzAppIdKey, "")
+    val (qobuzAppSecret, onQobuzAppSecretChange) = rememberPreference(QobuzAppSecretKey, "")
+    val (qobuzUserAuthToken, onQobuzUserAuthTokenChange) = rememberPreference(QobuzUserAuthTokenKey, "")
 
+    var activeLosslessSheet by remember { mutableStateOf<String?>(null) }
     var showTokenEditor by remember { mutableStateOf(false) }
     var showSpotifyLogin by rememberSaveable { mutableStateOf(false) }
     var showWebViewLogin by remember { mutableStateOf(false) }
@@ -214,6 +235,25 @@ internal fun CustomizationPage(
                         },
                     )
                 }
+
+                item(visible = enableLossless || playbackSource == PlaybackSource.FLAC) {
+                    PreferenceEntry(
+                        title = { Text(stringResource(R.string.provider_monochrome)) },
+                        icon = { Icon(painterResource(R.drawable.graphic_eq), null) },
+                        onClick = { activeLosslessSheet = "monochrome" },
+                        showChevron = true,
+                    )
+                }
+
+                item(visible = enableLossless || playbackSource == PlaybackSource.FLAC) {
+                    PreferenceEntry(
+                        title = { Text(stringResource(R.string.provider_qobuz)) },
+                        description = qobuzAccountState.connectedEmail.takeIf { it.isNotBlank() },
+                        icon = { Icon(painterResource(R.drawable.graphic_eq), null) },
+                        onClick = { activeLosslessSheet = "qbdlx" },
+                        showChevron = true,
+                    )
+                }
             }
         }
     }
@@ -248,6 +288,29 @@ internal fun CustomizationPage(
             onLoginWithGoogle = spotifyAccountViewModel::loginWithGoogle,
             onConnected = { onUseSpotifyHomeChange(true) },
         )
+    }
+
+    if (activeLosslessSheet == "monochrome") {
+        MonochromeConfigSheet(enableMonochrome, onEnableMonochromeChange, monochromeServers, onMonochromeServersChange) { activeLosslessSheet = null }
+    }
+
+    if (activeLosslessSheet == "qbdlx") {
+        QobuzConfigSheet(
+            enabled = enableQobuz,
+            onEnabledChange = onEnableQobuzChange,
+            connectedEmail = qobuzAccountState.connectedEmail,
+            isLoading = qobuzAccountState.isLoading,
+            error = qobuzAccountState.error,
+            onConnect = qobuzAccountViewModel::connect,
+            onDisconnect = qobuzAccountViewModel::disconnect,
+            onClearError = qobuzAccountViewModel::clearError,
+            appId = qobuzAppId,
+            onAppIdChange = onQobuzAppIdChange,
+            appSecret = qobuzAppSecret,
+            onAppSecretChange = onQobuzAppSecretChange,
+            userAuthToken = qobuzUserAuthToken,
+            onUserAuthTokenChange = onQobuzUserAuthTokenChange,
+        ) { activeLosslessSheet = null }
     }
 
     if (showWebViewLogin) {

@@ -23,13 +23,20 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -48,6 +55,12 @@ import re.muwmix.yuma.onboarding.OnboardingPermissionAction
 import re.muwmix.yuma.onboarding.OnboardingScreenState
 import re.muwmix.yuma.onboarding.OnboardingUiState
 import re.muwmix.yuma.onboarding.OnboardingViewModel
+import kotlinx.coroutines.launch
+import re.muwmix.yuma.storage.BackupCategory
+import re.muwmix.yuma.storage.BackupRestoreViewModel
+import re.muwmix.yuma.ui.component.DefaultDialog
+import re.muwmix.yuma.ui.component.RestoreOptionsDialog
+import re.muwmix.yuma.ui.menu.LoadingScreen
 import re.muwmix.yuma.ui.screens.onboarding.components.GlassBottomNavigation
 import re.muwmix.yuma.ui.screens.onboarding.components.OnboardingContentMaxWidth
 import re.muwmix.yuma.ui.screens.onboarding.pages.CommunityPage
@@ -57,13 +70,42 @@ import re.muwmix.yuma.ui.screens.onboarding.pages.WelcomePage
 import re.muwmix.yuma.ui.theme.LocalArchiveTuneFontFamily
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun OnboardingRoute(
     modifier: Modifier = Modifier,
     viewModel: OnboardingViewModel = hiltViewModel(),
+    backupViewModel: BackupRestoreViewModel = hiltViewModel(),
 ) {
     val state by viewModel.screenState.collectAsStateWithLifecycle()
+    val backupRestoreProgress by backupViewModel.backupRestoreProgress.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    val restoreInvalidFallback = stringResource(R.string.onboarding_restore_invalid)
+    var showRestoreDialog by remember { mutableStateOf(false) }
+    var showRestoreError by remember { mutableStateOf(false) }
+    var restoreErrorMessage by remember { mutableStateOf("") }
+    var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
+    var availableCategories by remember { mutableStateOf<Set<BackupCategory>>(emptySet()) }
+    var selectedCategories by remember { mutableStateOf<Set<BackupCategory>>(emptySet()) }
+    val restoreLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) {
+                coroutineScope.launch {
+                    val validation = backupViewModel.validateBackup(context, uri)
+                    if (!validation.isValid) {
+                        restoreErrorMessage =
+                            validation.errorMessage ?: restoreInvalidFallback
+                        showRestoreError = true
+                    } else {
+                        availableCategories = validation.availableCategories
+                        selectedCategories = validation.availableCategories
+                        pendingRestoreUri = uri
+                        showRestoreDialog = true
+                    }
+                }
+            }
+        }
     val permissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
             viewModel.onPermissionResult()
@@ -106,7 +148,61 @@ fun OnboardingRoute(
         onComplete = viewModel::complete,
         onPermissionAction = viewModel::onPermissionAction,
         onCommunityAction = viewModel::onCommunityAction,
+        onRestoreBackup = {
+            restoreLauncher.launch(arrayOf("application/octet-stream", "application/zip"))
+        },
         modifier = modifier,
+    )
+
+    if (showRestoreError) {
+        DefaultDialog(
+            onDismiss = { showRestoreError = false },
+            title = { Text(stringResource(R.string.restore_failed)) },
+            buttons = {
+                TextButton(
+                    onClick = { showRestoreError = false },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text(stringResource(android.R.string.ok))
+                }
+            },
+        ) {
+            Text(
+                text = restoreErrorMessage,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+
+    if (showRestoreDialog) {
+        val uri = pendingRestoreUri
+        if (uri != null) {
+            RestoreOptionsDialog(
+                title = stringResource(R.string.restore_options_title),
+                confirmLabel = stringResource(R.string.action_restore),
+                availableCategories = availableCategories,
+                selected = selectedCategories,
+                onSelectionChanged = { selectedCategories = it },
+                onConfirm = {
+                    showRestoreDialog = false
+                    pendingRestoreUri = null
+                    backupViewModel.restore(context, uri, selectedCategories)
+                },
+                onDismiss = {
+                    showRestoreDialog = false
+                    pendingRestoreUri = null
+                },
+            )
+        }
+    }
+
+    LoadingScreen(
+        isVisible = backupRestoreProgress != null,
+        value = backupRestoreProgress?.percent ?: 0,
+        title = backupRestoreProgress?.title,
+        stepText = backupRestoreProgress?.step,
+        indeterminate = backupRestoreProgress?.indeterminate ?: false,
     )
 }
 
@@ -118,6 +214,7 @@ fun OnboardingScreen(
     onComplete: () -> Unit,
     onPermissionAction: (OnboardingPermissionAction) -> Unit,
     onCommunityAction: (OnboardingCommunityActionUiModel) -> Unit,
+    onRestoreBackup: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -156,6 +253,7 @@ fun OnboardingScreen(
                     onBack = onBack,
                     onPermissionAction = onPermissionAction,
                     onCommunityAction = onCommunityAction,
+                    onRestoreBackup = onRestoreBackup,
                     contentPadding = padding,
                 )
             }
@@ -238,6 +336,7 @@ private fun OnboardingSuccessContent(
     onBack: () -> Unit,
     onPermissionAction: (OnboardingPermissionAction) -> Unit,
     onCommunityAction: (OnboardingCommunityActionUiModel) -> Unit,
+    onRestoreBackup: () -> Unit,
     contentPadding: PaddingValues,
 ) {
     val pagerState =
@@ -271,6 +370,7 @@ private fun OnboardingSuccessContent(
                     WelcomePage(
                         uiState = uiState,
                         pageIndex = pageIndex,
+                        onRestoreBackup = onRestoreBackup,
                     )
                 }
 
