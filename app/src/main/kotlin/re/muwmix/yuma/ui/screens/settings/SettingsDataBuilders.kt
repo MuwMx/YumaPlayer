@@ -81,6 +81,7 @@ fun buildSettingsGroups(
                             title = stringResource(R.string.settings_stats_title),
                             subtitle = stringResource(R.string.settings_stats_subtitle),
                             accentColor = MaterialTheme.colorScheme.tertiary,
+                            transformKey = "settings-stats",
                             onClick = { navController.navigate("stats") },
                         ),
                     ),

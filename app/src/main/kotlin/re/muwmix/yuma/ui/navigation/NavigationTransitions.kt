@@ -82,6 +82,11 @@ internal object NavigationTransitions {
         topLevelScreens: List<String>,
     ): Boolean = initialRoute in topLevelScreens && targetRoute in topLevelScreens
 
+    private fun isSettingsContainerTransformRoute(route: String?): Boolean {
+        val cleanRoute = route?.substringBefore('?') ?: return false
+        return cleanRoute.startsWith("settings/") || cleanRoute == "stats"
+    }
+
     fun enter(
         scope: AnimatedContentTransitionScope<NavBackStackEntry>,
         disableAnimations: Boolean,
@@ -92,7 +97,7 @@ internal object NavigationTransitions {
         val targetRoute = scope.targetState.destination.route
         return when {
             isTopLevelTransition(initialRoute, targetRoute, topLevelScreens) -> TopLevelFadeIn
-            isArtworkDetailRoute(targetRoute) -> fadeIn(tween(300))
+            isArtworkDetailRoute(targetRoute) || isSettingsContainerTransformRoute(targetRoute) -> fadeIn(tween(300))
             else -> StackEnter
         }
     }
@@ -107,7 +112,7 @@ internal object NavigationTransitions {
         val targetRoute = scope.targetState.destination.route
         return when {
             isTopLevelTransition(initialRoute, targetRoute, topLevelScreens) -> TopLevelFadeOut
-            isArtworkDetailRoute(targetRoute) ->
+            isArtworkDetailRoute(targetRoute) || isSettingsContainerTransformRoute(targetRoute) ->
                 scaleOut(
                     ContainerTransformTokens.RecedeSpring,
                     targetScale = ContainerTransformTokens.RecedeScale,
@@ -129,7 +134,7 @@ internal object NavigationTransitions {
         val targetRoute = scope.targetState.destination.route
         return when {
             isTopLevelTransition(initialRoute, targetRoute, topLevelScreens) -> TopLevelFadeIn
-            isArtworkDetailRoute(initialRoute) ->
+            isArtworkDetailRoute(initialRoute) || isSettingsContainerTransformRoute(initialRoute) ->
                 scaleIn(
                     ContainerTransformTokens.ReturnSpec,
                     initialScale = ContainerTransformTokens.RecedeScale,
@@ -151,7 +156,7 @@ internal object NavigationTransitions {
         val targetRoute = scope.targetState.destination.route
         return when {
             isTopLevelTransition(initialRoute, targetRoute, topLevelScreens) -> TopLevelFadeOut
-            isArtworkDetailRoute(initialRoute) ->
+            isArtworkDetailRoute(initialRoute) || isSettingsContainerTransformRoute(initialRoute) ->
                 scaleOut(
                     tween(260),
                     targetScale = 0.82f,
