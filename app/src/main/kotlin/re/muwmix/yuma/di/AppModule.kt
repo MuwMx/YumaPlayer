@@ -391,11 +391,9 @@ object AppModule {
     @Provides
     fun provideMonochromeSessionProvider(
         @ApplicationContext context: Context,
-        kvStore: re.muwmix.yuma.flaccore.FlacKvStore,
     ): re.muwmix.yuma.flaccore.monochrome.MonochromeSessionProvider {
         return re.muwmix.yuma.lossless.WebViewMonochromeSessionProvider(
             context = context,
-            kvStore = kvStore,
         )
     }
 

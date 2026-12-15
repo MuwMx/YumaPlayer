@@ -14,6 +14,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
+import re.muwmix.yuma.flaccore.FlacLogger
 import re.muwmix.yuma.flaccore.match.CatalogTrack
 import re.muwmix.yuma.flaccore.match.TrackMatcher
 import re.muwmix.yuma.flaccore.model.TrackQuery
@@ -37,6 +38,7 @@ class MonochromeSource(
     private val httpClient: MonoHttpClient,
     private val sessionProvider: MonochromeSessionProvider? = null,
 ) {
+    private val log = FlacLogger("MonochromeSource")
     private val json = Json { ignoreUnknownKeys = true }
     private val matches = ConcurrentHashMap<String, CatalogTrack>()
     private val misses = ConcurrentHashMap<String, Long>()
@@ -130,7 +132,9 @@ class MonochromeSource(
         while (idx < candidateBases.size) {
             val base = candidateBases[idx]
             val url = appendSession(base, session)
-            val resp = runCatching { httpClient.get(url, streamHeaders + HeadRange) }.getOrNull()
+            val resp = runCatching { httpClient.get(url, streamHeaders + HeadRange) }
+                .onFailure { log.w("Monochrome stream probe failed for $base: ${it.message}") }
+                .getOrNull()
             if (resp != null && resp.ok && resp.bytes != null && FlacStreamInfo.parse(resp.bytes) != null) {
                 return OpenedStream(url, resp.bytes)
             }

@@ -1,9 +1,5 @@
 /*
- * Yuma Player (2026)
- * © Rukamori — github.com/rukamori
- * © MuwMix — github.com/muwmx
- * GPL-3.0 License | Contributors: see git history
- * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
+ * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
 package re.muwmix.yuma.lossless
@@ -15,6 +11,7 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -30,15 +27,17 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import re.muwmix.yuma.flaccore.FlacKvStore
+import re.muwmix.yuma.constants.MonochromeSessionExpiresKey
+import re.muwmix.yuma.constants.MonochromeSessionKey
 import re.muwmix.yuma.flaccore.monochrome.MonochromeSessionProvider
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.getAsync
 import re.muwmix.yuma.utils.getCleanChromeUserAgent
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
 
 class WebViewMonochromeSessionProvider(
     private val context: Context,
-    private val kvStore: FlacKvStore,
 ) : MonochromeSessionProvider {
 
     private val mutex = Mutex()
@@ -63,8 +62,8 @@ class WebViewMonochromeSessionProvider(
         val nowSec = System.currentTimeMillis() / 1000L
 
         if (!forceRefresh) {
-            val stored = kvStore.get(KEY_SESSION)
-            val storedExp = kvStore.get(KEY_EXPIRES)?.toLongOrNull() ?: 0L
+            val stored = context.dataStore.getAsync(MonochromeSessionKey, "").ifBlank { null }
+            val storedExp = context.dataStore.getAsync(MonochromeSessionExpiresKey, "").toLongOrNull() ?: 0L
             if (!stored.isNullOrBlank() && storedExp > cachedExpiresSec && storedExp - RENEW_MARGIN_SECS > nowSec) {
                 cachedSession = stored
                 cachedExpiresSec = storedExp
@@ -101,18 +100,24 @@ class WebViewMonochromeSessionProvider(
 
         cachedSession = created.first
         cachedExpiresSec = created.second
-        kvStore.put(KEY_SESSION, created.first)
-        kvStore.put(KEY_EXPIRES, created.second.toString())
+        context.dataStore.edit { prefs ->
+            prefs[MonochromeSessionKey] = created.first
+            prefs[MonochromeSessionExpiresKey] = created.second.toString()
+        }
         Timber.tag(TAG).i("Acquired fresh Monochrome session (expires=${created.second})")
         created.first
     }
 
-    override suspend fun invalidateSession() = mutex.withLock {
-        cachedSession = null
-        cachedExpiresSec = 0L
-        lastFailureMs = 0L
-        kvStore.put(KEY_SESSION, null)
-        kvStore.put(KEY_EXPIRES, null)
+    override suspend fun invalidateSession() {
+        mutex.withLock {
+            cachedSession = null
+            cachedExpiresSec = 0L
+            lastFailureMs = 0L
+            context.dataStore.edit { prefs ->
+                prefs.remove(MonochromeSessionKey)
+                prefs.remove(MonochromeSessionExpiresKey)
+            }
+        }
     }
 
     // monochrome.st requires JavaScript to execute the Cloudflare Turnstile challenge.
@@ -207,8 +212,6 @@ class WebViewMonochromeSessionProvider(
 
     private companion object {
         const val TAG = "MonochromeSession"
-        const val KEY_SESSION = "mono_session"
-        const val KEY_EXPIRES = "mono_session_expires"
         const val SESSION_ENDPOINT = "https://apiv2.monochrome.st/session"
         const val CHALLENGE_ORIGIN = "https://monochrome.st/"
         const val TURNSTILE_SITE_KEY = "0x4AAAAAAGmew3RJQYpSCpQZ"
@@ -216,8 +219,6 @@ class WebViewMonochromeSessionProvider(
         const val DEFAULT_TTL_SECS = 4L * 3600L
         const val CHALLENGE_TIMEOUT_MS = 22_000L
         const val FAILURE_COOLDOWN_MS = 20_000L
-        const val USER_AGENT =
-            "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36"
 
         val TURNSTILE_HTML = """
             <!doctype html>

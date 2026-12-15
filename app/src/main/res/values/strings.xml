@@ -2187,8 +2187,6 @@
     <string name="provider_monochrome">Monochrome</string>
     <string name="provider_qobuz">Qobuz</string>
     <string name="provider_yt_music">YouTube Music</string>
-    <string name="provider_status_monochrome_default">FLAC · No account</string>
-    <string name="provider_status_monochrome_relays">Custom relay · %1$d</string>
     <string name="provider_status_monochrome_disabled">Disabled</string>
     <string name="provider_status_monochrome_working">Working · Session active</string>
     <string name="provider_status_monochrome_working_relays">Working · %1$d custom relays</string>

@@ -375,8 +375,7 @@
 
         <activity
             android:name=".ui.screens.audiolab.quality.MonochromeSessionBrowserActivity"
-            android:exported="false"
-            android:theme="@style/Theme.ArchiveTune" />
+            android:exported="false" />
 
         <activity
             android:name=".discord.DiscordOAuthCallbackActivity"
