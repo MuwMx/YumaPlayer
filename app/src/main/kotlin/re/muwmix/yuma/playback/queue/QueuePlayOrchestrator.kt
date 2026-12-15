@@ -283,7 +283,9 @@ internal class QueuePlayOrchestrator(
                 }
             delegate.addMediaItems(0, items)
             shuffleOrder?.let(delegate::setShuffleOrder)
-            if (wasEndedBeforeAdd) {
+            // With shuffle off, seekToNext() moves forward in timeline order and
+            // cannot select the prepended items before the current one.
+            if (wasEndedBeforeAdd && delegate.isShuffleModeEnabled()) {
                 delegate.seekToNext()
                 delegate.prepare()
                 delegate.setPlayWhenReady(true)
