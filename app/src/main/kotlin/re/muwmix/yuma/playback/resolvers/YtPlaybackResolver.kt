@@ -21,13 +21,14 @@ internal fun MusicService.resolveYtPlaybackResponse(
     mediaId: String,
     shouldBypassFlac: Boolean,
     isMeteredConnection: Boolean,
+    qualityOverride: AudioQuality? = null,
 ): YTPlayerUtils.PlaybackData {
     val playbackData =
         runBlocking(Dispatchers.IO) {
             retryWithoutPlaybackLoginContext {
                 YTPlayerUtils.playerResponseForPlayback(
                     mediaId,
-                    audioQuality = if (shouldBypassFlac) AudioQuality.LOW else audioQuality,
+                    audioQuality = qualityOverride ?: if (shouldBypassFlac) AudioQuality.LOW else audioQuality,
                     connectivityManager = connectivityManager,
                     preferredStreamClient = preferredStreamClient,
                     networkMetered = isMeteredConnection,

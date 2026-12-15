@@ -214,19 +214,27 @@ class PlaybackStateHolder(
                         connection.currentFormat,
                         connection.audioFormat,
                     ) { dbFormat, liveFormat ->
+                        val liveValid = !liveFormat.isNullOrBlank() && liveFormat != "UNKNOWN"
+                        val liveIsLossless =
+                            liveValid &&
+                                (liveFormat.startsWith("FLAC", ignoreCase = true) ||
+                                    liveFormat.startsWith("ALAC", ignoreCase = true))
                         if (dbFormat != null) {
-                            val isLossless = dbFormat.codecLabel() == "FLAC" || dbFormat.codecLabel() == "ALAC"
-                            val quality = if (isLossless) {
+                            val dbIsLossless = dbFormat.codecLabel() == "FLAC" || dbFormat.codecLabel() == "ALAC"
+                            val quality = if (dbIsLossless) {
                                 dbFormat.formattedQuality()
                             } else {
                                 dbFormat.formattedBitrate()
                             }
-                            if (isLossless && quality == "Unknown" && !liveFormat.isNullOrBlank() && liveFormat != "UNKNOWN") {
+                            if (liveIsLossless && !dbIsLossless) {
+                                // Never let stale cached lossy DB metadata override a live FLAC/ALAC stream
+                                liveFormat
+                            } else if (dbIsLossless && quality == "Unknown" && liveValid) {
                                 liveFormat
                             } else {
                                 "${dbFormat.codecLabel()} | $quality"
                             }
-                        } else if (!liveFormat.isNullOrBlank() && liveFormat != "UNKNOWN") {
+                        } else if (liveValid) {
                             liveFormat
                         } else {
                             ""

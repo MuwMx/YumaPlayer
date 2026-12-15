@@ -10,7 +10,13 @@ import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.cache.ContentMetadata
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import re.muwmix.yuma.constants.MaxSongCacheSizeKey
 import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.constants.SongCacheQuality
+import re.muwmix.yuma.constants.SongCacheQualityKey
+import re.muwmix.yuma.extensions.toEnum
+import re.muwmix.yuma.utils.dataStore
+import re.muwmix.yuma.utils.get
 import re.muwmix.yuma.db.entities.FormatEntity
 import re.muwmix.yuma.playback.MusicService
 import re.muwmix.yuma.playback.engine.flacCacheKey
@@ -144,6 +150,41 @@ internal fun MusicService.probeDiskCacheShortCircuit(
             mediaId = mediaId,
             targetKey = selectedLegacyKey,
             storedFormat = storedFormat,
+        )?.let { return it }
+    }
+
+    if (currentSource == PlaybackSource.FLAC &&
+        validateLegacyCacheKeyAcrossCaches(downloadCache, playerCache, mediaId, PlaybackSource.FLAC)
+    ) {
+        resolveFromDiskCache(
+            dataSpec = dataSpec,
+            mediaId = mediaId,
+            targetKey = mediaId,
+            storedFormat = storedFormat,
+        )?.let { return it }
+    }
+
+    val maxSongCacheSize = dataStore.get(MaxSongCacheSizeKey, 1024)
+    val songCacheQuality =
+        dataStore.get(SongCacheQualityKey, SongCacheQuality.SAME_AS_STREAMING.name)
+            .toEnum(SongCacheQuality.SAME_AS_STREAMING)
+    val cachePreferredSource =
+        if (maxSongCacheSize != 0) {
+            when (songCacheQuality) {
+                SongCacheQuality.LOW, SongCacheQuality.HIGH, SongCacheQuality.HIGHEST -> PlaybackSource.YT_MUSIC
+                SongCacheQuality.FLAC_CD, SongCacheQuality.FLAC_HI_RES, SongCacheQuality.FLAC_MAX -> PlaybackSource.FLAC
+                SongCacheQuality.SAME_AS_STREAMING -> null
+            }
+        } else {
+            null
+        }
+    if (cachePreferredSource != null && cachePreferredSource != currentSource) {
+        val preferredVersionedKey = streamCacheKey(mediaId, cachePreferredSource)
+        resolveFromDiskCache(
+            dataSpec = dataSpec,
+            mediaId = mediaId,
+            targetKey = preferredVersionedKey,
+            storedFormat = null,
         )?.let { return it }
     }
 

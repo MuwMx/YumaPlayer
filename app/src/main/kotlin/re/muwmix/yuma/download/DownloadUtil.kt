@@ -50,13 +50,21 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.constants.AudioQuality
 import re.muwmix.yuma.constants.AudioQualityKey
+import re.muwmix.yuma.constants.EnableLosslessKey
+import re.muwmix.yuma.constants.FlacDownloadQualityKey
+import re.muwmix.yuma.constants.FlacQuality
 import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.constants.PlaybackSourceKey
+import re.muwmix.yuma.playback.engine.validateLegacyCacheKey
+import re.muwmix.yuma.playback.resolvers.LosslessStreamResolver
+import re.muwmix.yuma.playback.resolvers.StreamUrl
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.db.entities.FormatEntity
 import re.muwmix.yuma.db.entities.SongEntity
@@ -114,6 +122,7 @@ class DownloadUtil
         val databaseProvider: DatabaseProvider,
         @DownloadCache val downloadCache: Cache,
         @PlayerCache val playerCache: Cache,
+        private val losslessStreamResolver: LosslessStreamResolver,
     ) {
         private val connectivityManager = context.getSystemService<ConnectivityManager>()!!
         private val downloadScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -154,7 +163,19 @@ class DownloadUtil
                             host.endsWith("youtube-nocookie.com") ||
                             host.endsWith("ytimg.com")
 
-                    if (!isYouTubeMediaHost) return@addInterceptor chain.proceed(request)
+                    if (!isYouTubeMediaHost) {
+                        if (host.endsWith("monochrome.st")) {
+                            return@addInterceptor chain.proceed(
+                                request.newBuilder()
+                                    .header(
+                                        "User-Agent",
+                                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+                                    )
+                                    .build(),
+                            )
+                        }
+                        return@addInterceptor chain.proceed(request)
+                    }
 
                     val requestProfile = StreamClientUtils.resolveRequestProfile(request.url)
                     chain.proceed(
@@ -203,9 +224,22 @@ class DownloadUtil
                     mediaId
                 }
             val length = if (dataSpec.length >= 0) dataSpec.length else 1
-            if (playerCache.isCached(mediaId, dataSpec.position, length)) {
+            val losslessEnabled = isLosslessDownloadEnabled()
+            if (playerCache.isCached(mediaId, dataSpec.position, length) &&
+                (!losslessEnabled || validateLegacyCacheKey(playerCache, mediaId, PlaybackSource.FLAC))
+            ) {
                 lastResolveFailures.remove(mediaId)
                 return dataSpec
+            }
+
+            if (losslessEnabled) {
+                val flacStream = resolveFlacForDownload(mediaId, youtubeId)
+                if (flacStream != null && flacStream.url.isNotBlank()) {
+                    persistFlacDownloadMetadata(mediaId, flacStream)
+                    lastResolveFailures.remove(mediaId)
+                    Timber.tag(TAG).i("Resolved FLAC download for %s via %s", mediaId, flacStream.origin)
+                    return dataSpec.withUri(flacStream.url.toUri())
+                }
             }
             val lowDataModeActive = context.isLowDataModeActive()
             val requestedAudioQuality = resolveDownloadAudioQuality(lowDataModeActive)
@@ -268,9 +302,7 @@ class DownloadUtil
                             upstream = OkHttpDataSource.Factory(mediaOkHttpClient),
                             chunkBytes = STREAM_CHUNK_BYTES,
                         ),
-                    ).setCacheWriteDataSinkFactory(
-                        CacheDataSink.Factory().setCache(playerCache).setBufferSize(DOWNLOAD_WRITE_BUFFER_SIZE),
-                    ),
+                    ).setCacheWriteDataSinkFactory(null),
             ) { dataSpec ->
                 val future = CompletableFuture<DataSpec>()
                 val resolveJob =
@@ -337,6 +369,18 @@ class DownloadUtil
                                 completedDownloadIds.update { it + downloadId }
                                 clearFailureReason(downloadId)
                                 lastResolveFailures.remove(downloadId)
+                                // Evict duplicate streaming cache entries once the song is downloaded
+                                downloadScope.launch(Dispatchers.IO) {
+                                    listOf(
+                                        downloadId,
+                                        "yt:$downloadId",
+                                        "yt_v2:$downloadId",
+                                        "flac:$downloadId",
+                                        "flac_v2:$downloadId",
+                                    ).forEach { key ->
+                                        runCatching { playerCache.removeResource(key) }
+                                    }
+                                }
                                 synchronized(batchLock) {
                                     batchFailedIds.remove(downloadId)
                                     batchMatchFailedIds.remove(downloadId)
@@ -710,6 +754,68 @@ class DownloadUtil
             return null
         }
 
+        private suspend fun isLosslessDownloadEnabled(): Boolean {
+            val enableLossless = context.dataStore.getAsync(EnableLosslessKey, false)
+            val playbackSource =
+                context.dataStore
+                    .getAsync(PlaybackSourceKey, PlaybackSource.YT_MUSIC.name)
+                    .toEnum(PlaybackSource.YT_MUSIC)
+            return enableLossless || playbackSource == PlaybackSource.FLAC
+        }
+
+        private suspend fun resolveFlacForDownload(
+            mediaId: String,
+            youtubeId: String,
+        ): StreamUrl? {
+            val song =
+                database.song(mediaId).firstOrNull()
+                    ?: (if (youtubeId != mediaId) database.song(youtubeId).firstOrNull() else null)
+                    ?: return null
+            val quality =
+                context.dataStore
+                    .getAsync(FlacDownloadQualityKey, FlacQuality.HI_RES.name)
+                    .toEnum(FlacQuality.HI_RES)
+            return runCatching {
+                losslessStreamResolver.resolve(song, quality)
+            }.onFailure {
+                Timber.tag(TAG).w(it, "FLAC download resolution failed for %s; falling back to YT", mediaId)
+            }.getOrNull()
+        }
+
+        private fun persistFlacDownloadMetadata(
+            mediaId: String,
+            streamUrl: StreamUrl,
+        ) {
+            downloadScope.launch {
+                runCatching {
+                    val estimatedBitrate = (streamUrl.bitrateKbps ?: 1411) * 1000
+                    database.query {
+                        upsert(
+                            FormatEntity(
+                                id = formatIdForSource(mediaId, PlaybackSource.FLAC),
+                                itag = 0,
+                                mimeType = "audio/flac",
+                                codecs = "flac",
+                                bitrate = estimatedBitrate,
+                                sampleRate = streamUrl.sampleRateHz ?: 44100,
+                                contentLength = 0L,
+                                loudnessDb = null,
+                                perceptualLoudnessDb = null,
+                                playbackUrl = streamUrl.url,
+                                bitsPerSample = streamUrl.bitsPerSample ?: 16,
+                            ),
+                        )
+                        val existing = getSongByIdBlocking(mediaId)?.song
+                        if (existing != null && existing.dateDownload == null) {
+                            upsert(existing.copy(dateDownload = LocalDateTime.now()))
+                        }
+                    }
+                }.onFailure {
+                    Timber.tag(TAG).w(it, "Failed to persist FLAC download metadata for %s", mediaId)
+                }
+            }
+        }
+
         companion object {
             private const val TAG = "DownloadUtil"
             private const val DEFAULT_MAX_PARALLEL_DOWNLOADS = 3
@@ -718,7 +824,7 @@ class DownloadUtil
             private const val MAX_DOWNLOAD_HTTP_REQUESTS = 24
             private const val DOWNLOAD_CONNECTION_KEEP_ALIVE_MINUTES = 5L
             private const val DOWNLOAD_WRITE_BUFFER_SIZE = 256 * 1024
-            private const val DOWNLOAD_RESOLVE_TIMEOUT_SECONDS = 20L
+            private const val DOWNLOAD_RESOLVE_TIMEOUT_SECONDS = 35L
             private const val RESOLVE_MAX_ATTEMPTS = 3
             private const val RESOLVE_RETRY_BASE_DELAY_MS = 750L
             private const val BATCH_SUMMARY_NOTIFICATION_ID = 2001

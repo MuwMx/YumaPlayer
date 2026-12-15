@@ -113,6 +113,7 @@ class App :
 
         initializeCriticalSync()
         initializeDeferredAsync()
+        re.muwmix.yuma.download.NightlyDownloadUpgradeWorker.schedule(this)
     }
 
     override fun onTrimMemory(level: Int) {

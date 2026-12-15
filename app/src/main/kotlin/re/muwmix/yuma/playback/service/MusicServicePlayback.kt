@@ -18,8 +18,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.MainActivity
+import re.muwmix.yuma.constants.AudioQuality
 import re.muwmix.yuma.constants.AutoSkipNextOnErrorKey
+import re.muwmix.yuma.constants.FlacQuality
+import re.muwmix.yuma.constants.MaxSongCacheSizeKey
 import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.constants.SongCacheQuality
+import re.muwmix.yuma.constants.SongCacheQualityKey
+import re.muwmix.yuma.extensions.toEnum
 import re.muwmix.yuma.constants.PlayerStreamClient
 import re.muwmix.yuma.extensions.directorySizeBytes
 import re.muwmix.yuma.extensions.findNextMediaItemById
@@ -160,7 +166,34 @@ internal fun MusicService.resolvePlaybackDataSpec(
     val isMeteredConnection = connectivityManager.isActiveNetworkMetered
     val lowDataEnabled = isLowDataEnabled
     val shouldBypassFlac = shouldBypassFlac(lowData = lowDataEnabled, metered = isMeteredConnection)
-    val effectiveSource = if (currentSource == PlaybackSource.YT_MUSIC) {
+    val maxSongCacheSize = dataStore.get(MaxSongCacheSizeKey, 1024)
+    val songCacheQuality =
+        dataStore.get(SongCacheQualityKey, SongCacheQuality.SAME_AS_STREAMING.name)
+            .toEnum(SongCacheQuality.SAME_AS_STREAMING)
+    val isSongCachingActive = maxSongCacheSize != 0 && !lowDataEnabled
+    val cacheFlacOverride: FlacQuality? =
+        if (isSongCachingActive) {
+            when (songCacheQuality) {
+                SongCacheQuality.FLAC_CD -> FlacQuality.CD
+                SongCacheQuality.FLAC_HI_RES -> FlacQuality.HI_RES
+                SongCacheQuality.FLAC_MAX -> FlacQuality.MAX
+                else -> null
+            }
+        } else {
+            null
+        }
+    val cacheYtOverride: AudioQuality? =
+        if (isSongCachingActive) {
+            when (songCacheQuality) {
+                SongCacheQuality.LOW -> AudioQuality.LOW
+                SongCacheQuality.HIGH -> AudioQuality.HIGH
+                SongCacheQuality.HIGHEST -> AudioQuality.HIGHEST
+                else -> null
+            }
+        } else {
+            null
+        }
+    val baseEffectiveSource = if (currentSource == PlaybackSource.YT_MUSIC) {
         PlaybackSource.YT_MUSIC
     } else {
         val isFlacFullyCached = isKeyFullyCached(flacStreamCacheKey(mediaId), mediaId) ||
@@ -168,6 +201,12 @@ internal fun MusicService.resolvePlaybackDataSpec(
                         isKeyFullyCached(flacCacheKey(mediaId), mediaId))
         effectiveSource(source = currentSource, shouldBypassFlac = shouldBypassFlac && !isFlacFullyCached)
     }
+    val effectiveSource =
+        when {
+            cacheYtOverride != null -> PlaybackSource.YT_MUSIC
+            cacheFlacOverride != null && !shouldBypassFlac -> PlaybackSource.FLAC
+            else -> baseEffectiveSource
+        }
 
     if (!audioNormalizationFactorCache.containsKey(mediaId)) {
         scope.launch(Dispatchers.IO) {
@@ -186,9 +225,10 @@ internal fun MusicService.resolvePlaybackDataSpec(
             dataSpec = dataSpec,
             mediaId = mediaId,
             shouldBypassFlac = shouldBypassFlac,
-            currentSource = currentSource,
+            currentSource = effectiveSource,
             lowDataEnabled = lowDataEnabled,
             isMeteredConnection = isMeteredConnection,
+            qualityOverride = cacheFlacOverride,
         )
         if (flacDataSpec != null) {
             setActualPlaybackSource(mediaId, PlaybackSource.FLAC)
@@ -203,7 +243,10 @@ internal fun MusicService.resolvePlaybackDataSpec(
 
     val ytResolveStart = android.os.SystemClock.elapsedRealtime()
     val playbackData = resolveYtPlaybackResponse(
-        mediaId = mediaId, shouldBypassFlac = shouldBypassFlac, isMeteredConnection = isMeteredConnection
+        mediaId = mediaId,
+        shouldBypassFlac = shouldBypassFlac,
+        isMeteredConnection = isMeteredConnection,
+        qualityOverride = cacheYtOverride,
     )
     Timber.tag("PlaybackTiming").i(
         "[$mediaId] YT RESOLVE COMPLETED in ${android.os.SystemClock.elapsedRealtime() - ytResolveStart}ms (Total: ${android.os.SystemClock.elapsedRealtime() - startTime}ms)"

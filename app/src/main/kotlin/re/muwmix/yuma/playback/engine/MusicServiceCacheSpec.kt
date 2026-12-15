@@ -91,8 +91,15 @@ internal fun validateLegacyCacheKeyAcrossCaches(
 
     if (!hasDownload && !hasPlayer) return false
 
-    if (hasDownload && !validateLegacyCacheKey(downloadCache, legacyKey, source)) {
-        return false
+    if (hasDownload) {
+        if (!validateLegacyCacheKey(downloadCache, legacyKey, source)) {
+            return false
+        }
+        // Evict any stale/conflicting playerCache copy when downloadCache already has valid audio
+        if (hasPlayer && !validateLegacyCacheKey(playerCache, legacyKey, source)) {
+            runCatching { playerCache.removeResource(legacyKey) }
+        }
+        return true
     }
     if (hasPlayer && !validateLegacyCacheKey(playerCache, legacyKey, source)) {
         return false

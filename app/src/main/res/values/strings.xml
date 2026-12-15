@@ -730,6 +730,14 @@
     <string name="max_image_cache_size">Max image cache size</string>
     <string name="clear_image_cache">Clear image cache</string>
     <string name="max_song_cache_size">Max song cache size</string>
+    <string name="song_cache_quality">Song cache quality</string>
+    <string name="song_cache_quality_same">Same as streaming</string>
+    <string name="song_cache_quality_low">Low (Opus)</string>
+    <string name="song_cache_quality_high">High (Opus)</string>
+    <string name="song_cache_quality_highest">Highest (Opus)</string>
+    <string name="song_cache_quality_flac_cd">FLAC CD (16-bit / 44.1 kHz)</string>
+    <string name="song_cache_quality_flac_hi_res">FLAC Hi-Res (24-bit / 96 kHz)</string>
+    <string name="song_cache_quality_flac_max">FLAC Max (Up to 24-bit / 192 kHz)</string>
     <string name="clear_song_cache">Clear song cache</string>
     <string name="clear_lyrics_cache">Clear lyrics cache</string>
     <string name="clear_lyrics_cache_confirm">Are you sure you want to clear all lyrics cache?</string>

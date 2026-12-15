@@ -7,6 +7,7 @@ package re.muwmix.yuma.utils
 
 import androidx.compose.runtime.Composable
 import re.muwmix.yuma.constants.EnableLosslessKey
+import re.muwmix.yuma.constants.EnableMonochromeKey
 import re.muwmix.yuma.constants.EnableQobuzKey
 import re.muwmix.yuma.constants.PlaybackSource
 import re.muwmix.yuma.constants.PlaybackSourceKey
@@ -19,6 +20,7 @@ import re.muwmix.yuma.constants.QobuzUserAuthTokenKey
 fun rememberCanDownloadFlac(): Boolean {
     val (enableLossless) = rememberPreference(EnableLosslessKey, false)
     val (playbackSource) = rememberEnumPreference(PlaybackSourceKey, PlaybackSource.YT_MUSIC)
+    val (enableMonochrome) = rememberPreference(EnableMonochromeKey, true)
     val (enableQobuz) = rememberPreference(EnableQobuzKey, true)
     val (qobuzAppId) = rememberPreference(QobuzAppIdKey, "")
     val (qobuzAppSecret) = rememberPreference(QobuzAppSecretKey, "")
@@ -29,7 +31,6 @@ fun rememberCanDownloadFlac(): Boolean {
         qobuzAppSecret.isNotBlank() &&
         qobuzUserAuthToken.isNotBlank()
 
-    return (enableLossless || playbackSource == PlaybackSource.FLAC) &&
-        enableQobuz &&
-        (hasManualTriple || qobuzConnectedEmail.isNotBlank())
+    val hasQobuz = enableQobuz && (hasManualTriple || qobuzConnectedEmail.isNotBlank())
+    return (enableLossless || playbackSource == PlaybackSource.FLAC) && (enableMonochrome || hasQobuz)
 }

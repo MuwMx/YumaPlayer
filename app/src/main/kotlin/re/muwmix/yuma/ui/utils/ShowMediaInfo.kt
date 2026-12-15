@@ -171,10 +171,31 @@ fun ShowMediaInfoContent(
     val isCurrentTrack = videoId == currentMediaMetadata?.id
     val song by database.song(videoId).collectAsState(initial = null)
     val currentPlayingFormat by currentFormatFlow.collectAsState(initial = null)
+    val flacDbFormat by remember(videoId) {
+        database.formatForSource(videoId, PlaybackSource.FLAC)
+    }.collectAsState(initial = null)
     val fallbackDbFormat by remember(videoId, selectedSource) {
         database.formatForSource(videoId, selectedSource)
     }.collectAsState(initial = null)
-    val currentFormat = if (isCurrentTrack) currentPlayingFormat else fallbackDbFormat
+    val preferredDbFormat =
+        if (selectedSource == PlaybackSource.FLAC && flacDbFormat != null) {
+            flacDbFormat
+        } else {
+            fallbackDbFormat ?: flacDbFormat
+        }
+    val currentFormat =
+        if (isCurrentTrack) {
+            val playingIsLossless =
+                currentPlayingFormat?.mimeType?.contains("flac", ignoreCase = true) == true ||
+                    currentPlayingFormat?.codecs?.contains("flac", ignoreCase = true) == true
+            if (selectedSource == PlaybackSource.FLAC && !playingIsLossless && flacDbFormat != null) {
+                flacDbFormat
+            } else {
+                currentPlayingFormat ?: preferredDbFormat
+            }
+        } else {
+            preferredDbFormat
+        }
 
     var info by remember(videoId) { mutableStateOf<MediaInfo?>(null) }
     var isLoading by remember(videoId) { mutableStateOf(true) }

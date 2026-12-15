@@ -1037,20 +1037,35 @@ class MusicService :
         val sinkFmt = stream.sinkFormat
         val proc = stream.processing
 
-        val codec = dbFormat?.codecLabel()?.takeIf { it.isNotBlank() }
-            ?: sourceFmt?.codecs?.takeIf { it.isNotBlank() }
-            ?: sourceFmt?.sampleMimeType?.substringAfter("/")?.uppercase().orEmpty()
-        val mimeType = dbFormat?.mimeType?.takeIf { it.isNotBlank() }
-            ?: sourceFmt?.sampleMimeType.orEmpty()
-        val bitrateBps = dbFormat?.bitrate?.takeIf { it > 0 }
+        val liveMimeType = sourceFmt?.sampleMimeType?.takeIf { it.isNotBlank() }
+        val liveCodec = when {
+            liveMimeType?.contains("flac", ignoreCase = true) == true -> "FLAC"
+            liveMimeType?.contains("alac", ignoreCase = true) == true -> "ALAC"
+            liveMimeType?.contains("opus", ignoreCase = true) == true -> "OPUS"
+            !sourceFmt?.codecs.isNullOrBlank() -> sourceFmt?.codecs?.substringBefore(".")?.uppercase()
+            liveMimeType != null -> liveMimeType.substringAfter("/").uppercase()
+            else -> null
+        }
+        val dbMatchesLive = liveMimeType == null || dbFormat == null ||
+            (liveMimeType.contains("flac", ignoreCase = true) == dbFormat.mimeType.contains("flac", ignoreCase = true))
+        val matchedDbFormat = if (dbMatchesLive) dbFormat else null
+
+        val codec = liveCodec
+            ?: matchedDbFormat?.codecLabel()?.takeIf { it.isNotBlank() }
+            ?: ""
+        val mimeType = liveMimeType
+            ?: matchedDbFormat?.mimeType?.takeIf { it.isNotBlank() }
+            ?: ""
+        val bitrateBps = matchedDbFormat?.bitrate?.takeIf { it > 0 }
             ?: sourceFmt?.bitrate?.takeIf { it > 0 }
             ?: 0
-        val sourceRate = dbFormat?.sampleRate?.takeIf { it > 0 }
-            ?: sourceFmt?.sampleRate?.takeIf { it > 0 }
+        val sourceRate = sourceFmt?.sampleRate?.takeIf { it > 0 }
+            ?: matchedDbFormat?.sampleRate?.takeIf { it > 0 }
             ?: sinkFmt?.sampleRate?.takeIf { it > 0 }
             ?: 0
-        val sourceBits = dbFormat?.bitsPerSample?.takeIf { it > 0 }
-            ?: bitDepthOfPcmEncoding(sourceFmt?.pcmEncoding)
+        val sourceBits = bitDepthOfPcmEncoding(sourceFmt?.pcmEncoding).takeIf { it > 0 }
+            ?: matchedDbFormat?.bitsPerSample?.takeIf { it > 0 }
+            ?: 0
         val sourceChannels = sourceFmt?.channelCount?.takeIf { it > 0 }
             ?: sinkFmt?.channelCount?.takeIf { it > 0 }
             ?: 0
