@@ -2198,6 +2198,7 @@
     <string name="provider_status_monochrome_default">FLAC · No account</string>
     <string name="provider_status_monochrome_relays">Custom relay · %1$d</string>
     <string name="provider_status_monochrome_disabled">Disabled</string>
+    <string name="provider_status_monochrome_working">Working · Session active</string>
     <string name="provider_status_qobuz_disabled">Disabled</string>
     <string name="provider_status_qobuz_ready">Hi-Res FLAC · Tokens</string>
     <string name="provider_status_qobuz_unconfigured">Not configured</string>
@@ -2210,6 +2211,9 @@
     <string name="server_status_checking">Checking…</string>
     <string name="server_status_online">Online · %1$d ms</string>
     <string name="server_status_unreachable">Unreachable</string>
+    <string name="monochrome_session_title">FLAC session</string>
+    <string name="monochrome_session_active_remaining">Active · %1$dh %2$dm left</string>
+    <string name="monochrome_session_inactive_desc">No active session</string>
     <string name="monochrome_builtin_server">Built-in server</string>
     <string name="monochrome_builtin_server_host">tracks.monochrome.st</string>
     <string name="monochrome_custom_relays">Custom relay servers</string>

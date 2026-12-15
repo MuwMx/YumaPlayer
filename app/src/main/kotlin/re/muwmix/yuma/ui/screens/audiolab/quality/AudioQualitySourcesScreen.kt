@@ -45,6 +45,8 @@ import re.muwmix.yuma.constants.FlacStreamingQualityKey
 import re.muwmix.yuma.constants.LosslessProviderOrderKey
 import re.muwmix.yuma.constants.MemoryCacheToggleKey
 import re.muwmix.yuma.constants.MonochromeServersKey
+import re.muwmix.yuma.constants.MonochromeSessionExpiresKey
+import re.muwmix.yuma.constants.MonochromeSessionKey
 import re.muwmix.yuma.constants.PlaybackSource
 import re.muwmix.yuma.constants.PlaybackSourceKey
 import re.muwmix.yuma.constants.QobuzAppIdKey
@@ -75,6 +77,11 @@ fun AudioQualitySourcesScreen(
     val (playbackSource, onPlaybackSourceChange) = rememberEnumPreference(PlaybackSourceKey, PlaybackSource.YT_MUSIC)
     val (enableMonochrome, onEnableMonochromeChange) = rememberPreference(EnableMonochromeKey, true)
     val (monochromeServers, onMonochromeServersChange) = rememberPreference(MonochromeServersKey, "")
+    val (monochromeSession, _) = rememberPreference(MonochromeSessionKey, "")
+    val (monochromeSessionExpires, _) = rememberPreference(MonochromeSessionExpiresKey, "")
+    val monochromeExpirySec = monochromeSessionExpires.toLongOrNull() ?: 0L
+    val monochromeSessionActive = monochromeSession.isNotBlank() &&
+        (monochromeExpirySec == 0L || monochromeExpirySec > System.currentTimeMillis() / 1000L)
     val (enableQobuz, onEnableQobuzChange) = rememberPreference(EnableQobuzKey, true)
     val (providerOrderRaw, onProviderOrderRawChange) = rememberPreference(LosslessProviderOrderKey, "monochrome,qbdlx")
     val (audioQuality, onAudioQualityChange) = rememberEnumPreference(AudioQualityKey, AudioQuality.AUTO)
@@ -236,7 +243,13 @@ fun AudioQualitySourcesScreen(
         }
 
         when (activeSheet) {
-            "monochrome" -> MonochromeConfigSheet(enableMonochrome, onEnableMonochromeChange, monochromeServers, onMonochromeServersChange) { activeSheet = null }
+            "monochrome" -> MonochromeConfigSheet(
+                enabled = enableMonochrome,
+                onEnabledChange = onEnableMonochromeChange,
+                serversRaw = monochromeServers,
+                onServersRawChange = onMonochromeServersChange,
+                sessionState = MonochromeSessionUiState(monochromeSessionActive, monochromeExpirySec),
+            ) { activeSheet = null }
             "qbdlx" -> QobuzConfigSheet(
                 enabled = enableQobuz,
                 onEnabledChange = onEnableQobuzChange,

@@ -6,6 +6,7 @@
 
 package re.muwmix.yuma.flaccore.monochrome
 
+import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -71,6 +72,11 @@ class MonochromeSource(
                 servers.markDown(server.url, reason)
                 return MonochromeResolveResult.Unavailable(reason)
             }
+            if (response.code == 429) {
+                val retrySec = response.header("Retry-After")?.toLongOrNull()?.coerceIn(1L, 10L) ?: 2L
+                delay(retrySec * 1000L)
+                return MonochromeResolveResult.Unavailable("${server.name} rate limited (429)")
+            }
             if (!response.ok) {
                 val reason = "${server.name} answered ${response.code}"
                 logger.w("HTTP ${response.code} searching ${server.name} for '${query.title}'")
@@ -129,6 +135,10 @@ class MonochromeSource(
         val manager = session
         if (manager == null || !manager.needsSession(server.url)) {
             val resp = httpClient.get(base, streamHeaders + HeadRange)
+            if (resp.code == 429) {
+                delay((resp.header("Retry-After")?.toLongOrNull()?.coerceIn(1L, 12L) ?: 3L) * 1000L)
+                return null
+            }
             return if (resp.ok && resp.bytes != null) OpenedStream(base, resp.bytes) else null
         }
         var held = manager.sessionFor() ?: return null
@@ -136,6 +146,10 @@ class MonochromeSource(
             val url = manager.withSession(base, held)
             val resp = httpClient.get(url, streamHeaders + HeadRange)
             if (resp.ok && resp.bytes != null) return OpenedStream(url, resp.bytes)
+            if (resp.code == 429) {
+                delay((resp.header("Retry-After")?.toLongOrNull()?.coerceIn(1L, 12L) ?: 3L) * 1000L)
+                return null
+            }
             if (resp.code != 401 || attempt == 1) return null
             manager.forget()
             held = manager.sessionFor() ?: return null

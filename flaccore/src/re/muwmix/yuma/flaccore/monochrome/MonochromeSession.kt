@@ -128,10 +128,14 @@ class MonochromeSessionManager(
             }
         val value = root.string("session").orEmpty()
         val now = nowSeconds()
+        val rawExpires = (root["expires"] as? JsonPrimitive)?.longOrNull
         // no session back means none is needed for a while, same as one without an end time
-        val expiresAtS = (root["expires"] as? JsonPrimitive)?.longOrNull
-            ?.takeIf { value.isNotEmpty() && it > now }
-            ?: (now + NoSessionS)
+        val expiresAtS = if (value.isEmpty()) {
+            now + NoSessionS
+        } else {
+            MonochromeSessionParser.normalizeExpirySec(value, rawExpires?.toString().orEmpty())
+                .takeIf { it > now } ?: (now + NoSessionS)
+        }
         val fresh = Session(value, expiresAtS)
         mutex.withLock { session = fresh }
         kvStore.put(SessionKey, value)

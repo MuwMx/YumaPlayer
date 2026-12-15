@@ -214,6 +214,62 @@ class MonochromeSessionTest {
         assertEquals("new", kv.map["mono_session"])
     }
 
+    @Test
+    fun `search 429 returns rate limited and does not mark server down`() = runBlocking {
+        val kv = InMemoryKvStore()
+        val http = FakeHttpClient()
+        http.onGet = { url ->
+            if ("/search/tracks" in url) {
+                MonoHttpResponse(429, "", headers = mapOf("Retry-After" to "1"))
+            } else {
+                MonoHttpResponse(404, "")
+            }
+        }
+        val source = MonochromeSource(MonochromeServers(kv), http, null)
+
+        val result = source.resolve(TrackQuery(artist = "The Weeknd", title = "Starboy"))
+
+        assertTrue(result is MonochromeResolveResult.Unavailable)
+        assertEquals(
+            "tracks.monochrome.st rate limited (429)",
+            (result as MonochromeResolveResult.Unavailable).reason,
+        )
+        assertTrue(kv.map.keys.none { it.startsWith("mono_down_") })
+    }
+
+    @Test
+    fun `stream 429 returns unavailable and preserves cached session`() = runBlocking {
+        val kv = InMemoryKvStore()
+        val nowS = System.currentTimeMillis() / 1000
+        val expires = (nowS + 7200).toString()
+        kv.map["mono_session"] = "cached"
+        kv.map["mono_session_expires"] = expires
+
+        val http = FakeHttpClient()
+        http.onGet = { url ->
+            when {
+                "/search/tracks" in url -> MonoHttpResponse(
+                    200,
+                    """{"tracks":[{"trackId":"42","title":"Starboy","artistNames":["The Weeknd"],"duration":230000,"playable":true}]}""",
+                )
+                "/track/" in url -> MonoHttpResponse(429, "", headers = mapOf("Retry-After" to "1"))
+                else -> MonoHttpResponse(404, "")
+            }
+        }
+        val session = MonochromeSessionManager(
+            kv,
+            http,
+            MonochromeWebCheck { _, _ -> "token" },
+        )
+        val source = MonochromeSource(MonochromeServers(kv), http, session)
+
+        val result = source.resolve(TrackQuery(artist = "The Weeknd", title = "Starboy"))
+
+        assertTrue(result is MonochromeResolveResult.Unavailable)
+        assertEquals("cached", kv.map["mono_session"])
+        assertEquals(expires, kv.map["mono_session_expires"])
+    }
+
     private companion object {
         const val NowMs = 1_700_000_000_000L
     }

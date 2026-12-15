@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import re.muwmix.yuma.ui.component.YumaTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,12 +55,19 @@ import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
+@Immutable
+internal data class MonochromeSessionUiState(
+    val active: Boolean,
+    val expirySec: Long,
+)
+
 @Composable
 internal fun MonochromeConfigSheet(
     enabled: Boolean,
     onEnabledChange: (Boolean) -> Unit,
     serversRaw: String,
     onServersRawChange: (String) -> Unit,
+    sessionState: MonochromeSessionUiState = MonochromeSessionUiState(false, 0L),
     onDismiss: () -> Unit,
 ) {
     val servers = remember(serversRaw) { parseRelayServers(serversRaw) }
@@ -106,6 +114,24 @@ internal fun MonochromeConfigSheet(
                     icon = { Icon(painterResource(R.drawable.graphic_eq), null) },
                     checked = enabled,
                     onCheckedChange = onEnabledChange,
+                )
+            }
+            item {
+                val nowSec = System.currentTimeMillis() / 1000L
+                val remainingSec = sessionState.expirySec - nowSec
+                PreferenceEntry(
+                    title = { Text(stringResource(R.string.monochrome_session_title)) },
+                    description = when {
+                        sessionState.active && sessionState.expirySec > nowSec ->
+                            stringResource(
+                                R.string.monochrome_session_active_remaining,
+                                remainingSec / 3600,
+                                (remainingSec % 3600) / 60,
+                            )
+                        sessionState.active -> stringResource(R.string.provider_status_monochrome_working)
+                        else -> stringResource(R.string.monochrome_session_inactive_desc)
+                    },
+                    icon = { Icon(painterResource(R.drawable.language), null) },
                 )
             }
             item {
