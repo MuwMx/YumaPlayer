@@ -68,19 +68,51 @@ class ExoDownloadService :
         }
     }
 
+    override fun onTimeout(
+        startId: Int,
+        fgsType: Int,
+    ) {
+        Timber.tag("ExoDownloadService").w("Foreground service timeout reached (startId=%d, fgsType=%d); stopping", startId, fgsType)
+        stopSelf()
+    }
+
     override fun onStartCommand(
         intent: Intent?,
         flags: Int,
         startId: Int,
     ): Int {
-        // Immediately satisfy Android's startForegroundService() 5s contract even if DownloadManager has 0 active items
-        ensureForegroundStarted()
+        val requestedForeground = intent?.getBooleanExtra(KEY_FOREGROUND, false) == true
         if (intent?.action == REMOVE_ALL_PENDING_DOWNLOADS) {
             downloadManager.currentDownloads.forEach { download ->
                 downloadManager.removeDownload(download.request.id)
             }
+            val result = super.onStartCommand(intent, flags, startId)
+            if (requestedForeground) {
+                ensureForegroundStarted()
+            }
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf(startId)
+            return result
         }
-        return super.onStartCommand(intent, flags, startId)
+
+        val hasActiveDownloads =
+            intent?.action == ACTION_ADD_DOWNLOAD ||
+                runCatching {
+                    downloadManager.currentDownloads.any { it.state != Download.STATE_REMOVING }
+                }.getOrDefault(false)
+
+        if (requestedForeground && hasActiveDownloads) {
+            ensureForegroundStarted()
+        }
+
+        val result = super.onStartCommand(intent, flags, startId)
+
+        if (requestedForeground && !hasActiveDownloads) {
+            ensureForegroundStarted()
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf(startId)
+        }
+        return result
     }
 
     override fun getDownloadManager() = downloadUtil.downloadManager

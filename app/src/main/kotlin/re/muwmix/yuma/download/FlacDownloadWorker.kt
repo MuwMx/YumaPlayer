@@ -19,11 +19,13 @@ import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
 import okhttp3.Request
+import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.utils.ProxyAuth
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.DownloadLocationUriKey
 import re.muwmix.yuma.constants.FlacQuality
@@ -127,16 +129,27 @@ class FlacDownloadWorker(
         }
 
         try {
+            val client =
+                entryPoint
+                    .okHttpClient()
+                    .newBuilder()
+                    .dns(YouTube.dns)
+                    .proxy(YouTube.streamOkHttpProxy)
+                    .proxyAuthenticator(ProxyAuth.proxyAuthenticator)
+                    .followRedirects(true)
+                    .followSslRedirects(true)
+                    .retryOnConnectionFailure(true)
+                    .connectTimeout(30, TimeUnit.SECONDS)
+                    .readTimeout(60, TimeUnit.SECONDS)
+                    .build()
+
             val request =
                 Request.Builder()
                     .url(streamUrl.url)
-                    .header(
-                        "User-Agent",
-                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-                    )
+                    .header("User-Agent", DownloadUtil.MONOCHROME_BROWSER_USER_AGENT)
                     .build()
 
-            httpClient.newCall(request).execute().use { response ->
+            client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     Timber.tag(TAG).w("HTTP %d downloading FLAC for %s", response.code, title)
                     deleteFile()
@@ -162,6 +175,9 @@ class FlacDownloadWorker(
                 Toast.makeText(context, context.getString(R.string.flac_download_saved, savedPath), Toast.LENGTH_SHORT).show()
             }
             Result.success()
+        } catch (e: CancellationException) {
+            deleteFile()
+            throw e
         } catch (e: Exception) {
             Timber.tag(TAG).e(e, "FLAC download failed for %s", title)
             deleteFile()
@@ -220,12 +236,5 @@ class FlacDownloadWorker(
 
     private companion object {
         const val TAG = "FlacDownloadWorker"
-        val httpClient: OkHttpClient = OkHttpClient.Builder()
-            .followRedirects(true)
-            .followSslRedirects(true)
-            .retryOnConnectionFailure(true)
-            .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)
-            .build()
     }
 }

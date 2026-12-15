@@ -60,7 +60,9 @@ import re.muwmix.yuma.constants.AudioQualityKey
 import re.muwmix.yuma.constants.FlacDownloadQualityKey
 import re.muwmix.yuma.constants.FlacQuality
 import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.playback.engine.playerCacheEvictionKeys
 import re.muwmix.yuma.playback.engine.validateLegacyCacheKey
+import java.util.Locale
 import re.muwmix.yuma.playback.resolvers.LosslessStreamResolver
 import re.muwmix.yuma.playback.resolvers.StreamUrl
 import re.muwmix.yuma.db.MusicDatabase
@@ -163,13 +165,10 @@ class DownloadUtil
                             host.endsWith("ytimg.com")
 
                     if (!isYouTubeMediaHost) {
-                        if (host.endsWith("monochrome.st")) {
+                        if (isMonochromeHost(host)) {
                             return@addInterceptor chain.proceed(
                                 request.newBuilder()
-                                    .header(
-                                        "User-Agent",
-                                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-                                    )
+                                    .header("User-Agent", MONOCHROME_BROWSER_USER_AGENT)
                                     .build(),
                             )
                         }
@@ -192,6 +191,9 @@ class DownloadUtil
         private val _failureReasons = MutableStateFlow<Map<String, DownloadFailureReason>>(emptyMap())
         val failureReasons: StateFlow<Map<String, DownloadFailureReason>> = _failureReasons.asStateFlow()
         private val lastResolveFailures = ConcurrentHashMap<String, DownloadFailureReason>()
+        private val pendingFlacDownloadFormats = ConcurrentHashMap<String, StreamUrl>()
+        @Volatile
+        var activePlayingMediaId: String? = null
         private val _batchSummary = MutableStateFlow<DownloadBatchSummary?>(null)
         val batchSummary: StateFlow<DownloadBatchSummary?> = _batchSummary.asStateFlow()
         private val batchLock = Any()
@@ -234,7 +236,7 @@ class DownloadUtil
             if (losslessEnabled) {
                 val flacStream = resolveFlacForDownload(mediaId, youtubeId)
                 if (flacStream != null && flacStream.url.isNotBlank()) {
-                    persistFlacDownloadMetadata(mediaId, flacStream)
+                    pendingFlacDownloadFormats[mediaId] = flacStream
                     lastResolveFailures.remove(mediaId)
                     Timber.tag(TAG).i("Resolved FLAC download for %s via %s", mediaId, flacStream.origin)
                     return dataSpec.withUri(flacStream.url.toUri())
@@ -368,14 +370,15 @@ class DownloadUtil
                                 completedDownloadIds.update { it + downloadId }
                                 clearFailureReason(downloadId)
                                 lastResolveFailures.remove(downloadId)
+                                pendingFlacDownloadFormats.remove(downloadId)?.let { flacStream ->
+                                    persistFlacDownloadMetadata(downloadId, flacStream)
+                                }
                                 downloadScope.launch(Dispatchers.IO) {
-                                    listOf(
-                                        downloadId,
-                                        "yt:$downloadId",
-                                        "yt_v2:$downloadId",
-                                        "flac:$downloadId",
-                                        "flac_v2:$downloadId",
-                                    ).forEach { key ->
+                                    if (activePlayingMediaId == downloadId) {
+                                        Timber.tag(TAG).d("Skipping playerCache eviction for currently playing track %s", downloadId)
+                                        return@launch
+                                    }
+                                    playerCacheEvictionKeys(downloadId).forEach { key ->
                                         runCatching { playerCache.removeResource(key) }
                                             .onFailure { Timber.tag(TAG).w(it, "Failed to evict playerCache key=%s", key) }
                                     }
@@ -395,6 +398,7 @@ class DownloadUtil
                                     download.failureReason,
                                     download.bytesDownloaded,
                                 )
+                                pendingFlacDownloadFormats.remove(downloadId)
                                 invalidateCachedStreamUrls(downloadId)
                                 completedDownloadIds.update { it - downloadId }
                                 _failureReasons.update { it + (downloadId to reason) }
@@ -449,6 +453,7 @@ class DownloadUtil
                             completedDownloadIds.update { it - downloadId }
                             clearFailureReason(downloadId)
                             lastResolveFailures.remove(downloadId)
+                            pendingFlacDownloadFormats.remove(downloadId)
                             updateNextDownloadPreload(downloadManager)
                         }
                     },
@@ -793,7 +798,7 @@ class DownloadUtil
                                 contentLength = 0L,
                                 loudnessDb = null,
                                 perceptualLoudnessDb = null,
-                                playbackUrl = streamUrl.url,
+                                playbackUrl = null,
                                 bitsPerSample = streamUrl.bitsPerSample ?: 16,
                             ),
                         )
@@ -810,6 +815,14 @@ class DownloadUtil
 
         companion object {
             private const val TAG = "DownloadUtil"
+            internal const val MONOCHROME_BROWSER_USER_AGENT =
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+
+            internal fun isMonochromeHost(host: String): Boolean {
+                val normalized = host.lowercase(Locale.US)
+                return normalized == "monochrome.st" || normalized.endsWith(".monochrome.st")
+            }
+
             private const val DEFAULT_MAX_PARALLEL_DOWNLOADS = 3
             private const val DEFAULT_MIN_RETRY_COUNT = 2
             private const val MAX_IDLE_DOWNLOAD_CONNECTIONS = 12

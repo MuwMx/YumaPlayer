@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import re.muwmix.yuma.db.entities.FormatEntity
 import re.muwmix.yuma.db.entities.codecLabel
 import re.muwmix.yuma.db.entities.formattedBitrate
 import re.muwmix.yuma.db.entities.formattedQuality
@@ -214,31 +215,7 @@ class PlaybackStateHolder(
                         connection.currentFormat,
                         connection.audioFormat,
                     ) { dbFormat, liveFormat ->
-                        val liveValid = !liveFormat.isNullOrBlank() && liveFormat != "UNKNOWN"
-                        val liveIsLossless =
-                            liveValid &&
-                                (liveFormat.startsWith("FLAC", ignoreCase = true) ||
-                                    liveFormat.startsWith("ALAC", ignoreCase = true))
-                        if (dbFormat != null) {
-                            val dbIsLossless = dbFormat.codecLabel() == "FLAC" || dbFormat.codecLabel() == "ALAC"
-                            val quality = if (dbIsLossless) {
-                                dbFormat.formattedQuality()
-                            } else {
-                                dbFormat.formattedBitrate()
-                            }
-                            if (liveIsLossless && !dbIsLossless) {
-                                // Never let stale cached lossy DB metadata override a live FLAC/ALAC stream
-                                liveFormat
-                            } else if (dbIsLossless && quality == "Unknown" && liveValid) {
-                                liveFormat
-                            } else {
-                                "${dbFormat.codecLabel()} | $quality"
-                            }
-                        } else if (liveValid) {
-                            liveFormat
-                        } else {
-                            ""
-                        }
+                        resolveDisplayedCodecInfo(dbFormat, liveFormat)
                     }
                 }
                 .collect { format ->
@@ -333,5 +310,36 @@ class PlaybackStateHolder(
 
     fun stopSleepTimer() {
         sleepTimer?.stop()
+    }
+}
+
+internal fun isLosslessFormatLabel(format: String?): Boolean {
+    if (format.isNullOrBlank() || format == "UNKNOWN") return false
+    val codecToken = format.substringBefore("|").trim()
+    return codecToken.contains("flac", ignoreCase = true) ||
+        codecToken.contains("alac", ignoreCase = true)
+}
+
+internal fun resolveDisplayedCodecInfo(
+    dbFormat: FormatEntity?,
+    liveFormat: String?,
+): String {
+    val validLiveFormat = liveFormat?.takeIf { it.isNotBlank() && it != "UNKNOWN" }
+    val liveIsLossless = isLosslessFormatLabel(validLiveFormat)
+    return if (dbFormat != null) {
+        val dbIsLossless = dbFormat.codecLabel() == "FLAC" || dbFormat.codecLabel() == "ALAC"
+        val quality =
+            if (dbIsLossless) {
+                dbFormat.formattedQuality()
+            } else {
+                dbFormat.formattedBitrate()
+            }
+        when {
+            validLiveFormat != null && liveIsLossless && !dbIsLossless -> validLiveFormat
+            validLiveFormat != null && dbIsLossless && quality == "Unknown" -> validLiveFormat
+            else -> "${dbFormat.codecLabel()} | $quality"
+        }
+    } else {
+        validLiveFormat ?: ""
     }
 }

@@ -29,12 +29,31 @@ fun rememberCanDownloadFlac(): Boolean {
     val (qobuzUserAuthToken) = rememberPreference(QobuzUserAuthTokenKey, "")
     val (qobuzConnectedEmail) = rememberPreference(QobuzConnectedEmailKey, "")
 
-    val hasManualTriple = qobuzAppId.isNotBlank() &&
-        qobuzAppSecret.isNotBlank() &&
-        qobuzUserAuthToken.isNotBlank()
+    return isLosslessEnabled(enableLossless, playbackSource) &&
+        hasConfiguredLosslessBackend(
+            enableMonochrome = enableMonochrome,
+            enableQobuz = enableQobuz,
+            qobuzAppId = qobuzAppId,
+            qobuzAppSecret = qobuzAppSecret,
+            qobuzUserAuthToken = qobuzUserAuthToken,
+            qobuzConnectedEmail = qobuzConnectedEmail,
+        )
+}
 
+fun hasConfiguredLosslessBackend(
+    enableMonochrome: Boolean,
+    enableQobuz: Boolean,
+    qobuzAppId: String,
+    qobuzAppSecret: String,
+    qobuzUserAuthToken: String,
+    qobuzConnectedEmail: String,
+): Boolean {
+    val hasManualTriple =
+        qobuzAppId.isNotBlank() &&
+            qobuzAppSecret.isNotBlank() &&
+            qobuzUserAuthToken.isNotBlank()
     val hasQobuz = enableQobuz && (hasManualTriple || qobuzConnectedEmail.isNotBlank())
-    return isLosslessEnabled(enableLossless, playbackSource) && (enableMonochrome || hasQobuz)
+    return enableMonochrome || hasQobuz
 }
 
 fun isLosslessEnabled(
@@ -48,5 +67,20 @@ suspend fun Context.isLosslessEnabled(): Boolean {
         dataStore
             .getAsync(PlaybackSourceKey, PlaybackSource.YT_MUSIC.name)
             .toEnum(PlaybackSource.YT_MUSIC)
-    return isLosslessEnabled(enableLossless, playbackSource)
+    if (!isLosslessEnabled(enableLossless, playbackSource)) return false
+
+    val enableMonochrome = dataStore.getAsync(EnableMonochromeKey, true)
+    val enableQobuz = dataStore.getAsync(EnableQobuzKey, true)
+    val qobuzAppId = dataStore.getAsync(QobuzAppIdKey, "")
+    val qobuzAppSecret = dataStore.getAsync(QobuzAppSecretKey, "")
+    val qobuzUserAuthToken = dataStore.getAsync(QobuzUserAuthTokenKey, "")
+    val qobuzConnectedEmail = dataStore.getAsync(QobuzConnectedEmailKey, "")
+    return hasConfiguredLosslessBackend(
+        enableMonochrome = enableMonochrome,
+        enableQobuz = enableQobuz,
+        qobuzAppId = qobuzAppId,
+        qobuzAppSecret = qobuzAppSecret,
+        qobuzUserAuthToken = qobuzUserAuthToken,
+        qobuzConnectedEmail = qobuzConnectedEmail,
+    )
 }

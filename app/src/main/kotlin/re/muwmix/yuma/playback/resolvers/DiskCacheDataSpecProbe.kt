@@ -168,7 +168,8 @@ internal fun MusicService.probeDiskCacheShortCircuit(
     val songCacheQuality =
         dataStore.get(SongCacheQualityKey, SongCacheQuality.SAME_AS_STREAMING.name)
             .toEnum(SongCacheQuality.SAME_AS_STREAMING)
-    val cachePreferredSource = if (maxSongCacheSize != 0) songCacheQuality.preferredPlaybackSource() else null
+    val isSongCachingActive = maxSongCacheSize != 0 && !isLowDataEnabled
+    val cachePreferredSource = if (isSongCachingActive) songCacheQuality.preferredPlaybackSource() else null
     if (cachePreferredSource != null && cachePreferredSource != currentSource) {
         val preferredVersionedKey = streamCacheKey(mediaId, cachePreferredSource)
         resolveFromDiskCache(

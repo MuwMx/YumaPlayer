@@ -41,7 +41,7 @@ import re.muwmix.yuma.playback.engine.streamCacheKey
 import re.muwmix.yuma.playback.engine.validateLegacyCacheKeyAcrossCaches
 import re.muwmix.yuma.playback.engine.ytStreamCacheKey
 import re.muwmix.yuma.playback.recovery.PlaybackRecoveryEngine
-import re.muwmix.yuma.playback.resolvers.effectiveSource
+import re.muwmix.yuma.playback.resolvers.resolvePlaybackSourcePlan
 import re.muwmix.yuma.playback.resolvers.formatForSource
 import re.muwmix.yuma.playback.resolvers.getOrResolveContentLength
 import re.muwmix.yuma.playback.resolvers.isKeyFullyCached
@@ -168,23 +168,26 @@ internal fun MusicService.resolvePlaybackDataSpec(
     val songCacheQuality =
         dataStore.get(SongCacheQualityKey, SongCacheQuality.SAME_AS_STREAMING.name)
             .toEnum(SongCacheQuality.SAME_AS_STREAMING)
-    val isSongCachingActive = maxSongCacheSize != 0 && !lowDataEnabled
-    val cacheFlacOverride = if (isSongCachingActive) songCacheQuality.toFlacQualityOrNull() else null
-    val cacheYtOverride = if (isSongCachingActive) songCacheQuality.toAudioQualityOrNull() else null
-    val baseEffectiveSource = if (currentSource == PlaybackSource.YT_MUSIC) {
-        PlaybackSource.YT_MUSIC
-    } else {
-        val isFlacFullyCached = isKeyFullyCached(flacStreamCacheKey(mediaId), mediaId) ||
+    val isFlacFullyCached =
+        if (currentSource == PlaybackSource.YT_MUSIC) {
+            false
+        } else {
+            isKeyFullyCached(flacStreamCacheKey(mediaId), mediaId) ||
                 (validateLegacyCacheKeyAcrossCaches(downloadCache, playerCache, flacCacheKey(mediaId), PlaybackSource.FLAC) &&
-                        isKeyFullyCached(flacCacheKey(mediaId), mediaId))
-        effectiveSource(source = currentSource, shouldBypassFlac = shouldBypassFlac && !isFlacFullyCached)
-    }
-    val effectiveSource =
-        when {
-            cacheYtOverride != null -> PlaybackSource.YT_MUSIC
-            cacheFlacOverride != null && !shouldBypassFlac -> PlaybackSource.FLAC
-            else -> baseEffectiveSource
+                    isKeyFullyCached(flacCacheKey(mediaId), mediaId))
         }
+    val sourcePlan =
+        resolvePlaybackSourcePlan(
+            currentSource = currentSource,
+            shouldBypassFlac = shouldBypassFlac,
+            isFlacFullyCached = isFlacFullyCached,
+            maxSongCacheSize = maxSongCacheSize,
+            lowDataEnabled = lowDataEnabled,
+            songCacheQuality = songCacheQuality,
+        )
+    val effectiveSource = sourcePlan.effectiveSource
+    val cacheFlacOverride = sourcePlan.flacQualityOverride
+    val cacheYtOverride = sourcePlan.ytQualityOverride
 
     if (!audioNormalizationFactorCache.containsKey(mediaId)) {
         scope.launch(Dispatchers.IO) {

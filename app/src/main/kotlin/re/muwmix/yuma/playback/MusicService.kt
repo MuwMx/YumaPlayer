@@ -850,6 +850,9 @@ class MusicService :
                     }
 
                     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                        if (::mediaLibrarySessionCallback.isInitialized) {
+                            mediaLibrarySessionCallback.downloadUtil.activePlayingMediaId = mediaItem?.mediaId
+                        }
                         if (::crossmixDirector.isInitialized && transitionMode == TransitionMode.CROSSMIX) {
                             crossmixDirector.onItemChanged()
                             crossmixDirector.schedule()
@@ -1411,6 +1414,9 @@ class MusicService :
         re.muwmix.yuma.playback.discord.createTransientSongFromMedia(media)
 
     override fun onDestroy() {
+        if (::mediaLibrarySessionCallback.isInitialized) {
+            mediaLibrarySessionCallback.downloadUtil.activePlayingMediaId = null
+        }
         if (::crossmixDirector.isInitialized) {
             crossmixDirector.release()
         }
