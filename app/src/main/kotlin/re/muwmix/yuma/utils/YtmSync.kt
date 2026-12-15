@@ -6,6 +6,7 @@
 
 package re.muwmix.yuma.utils
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -77,6 +78,8 @@ class YtmSync
                             syncAutoSyncPlaylists()
                         }
                     }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Timber.e(e, "Error during full sync")
                 } finally {
@@ -159,6 +162,25 @@ class YtmSync
         suspend fun syncLikedSongs(
             authoritative: Boolean = false,
             onFirstPageCommitted: (() -> Unit)? = null,
+        ) {
+            if (!authoritative) {
+                if (!state.likedSyncMutex.tryLock()) {
+                    Timber.d("syncLikedSongs: already in progress, skipping")
+                    return
+                }
+            } else {
+                state.likedSyncMutex.lock()
+            }
+            try {
+                syncLikedSongsInternal(authoritative, onFirstPageCommitted)
+            } finally {
+                state.likedSyncMutex.unlock()
+            }
+        }
+
+        private suspend fun syncLikedSongsInternal(
+            authoritative: Boolean,
+            onFirstPageCommitted: (() -> Unit)?,
         ) =
             coroutineScope {
                 if (!state.isLoggedIn()) {

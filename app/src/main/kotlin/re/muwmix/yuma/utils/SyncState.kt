@@ -42,6 +42,7 @@ class SyncState
         val syncGeneration = AtomicLong(0L)
 
         val syncMutex = Mutex()
+        val likedSyncMutex = Mutex()
         val ytmPlaylistSyncMutex = Mutex()
         val spotifyPlaylistSyncMutex = Mutex()
         val dbWriteSemaphore = Semaphore(2)
