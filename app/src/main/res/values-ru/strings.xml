@@ -1287,6 +1287,13 @@
     <string name="discord_url_source_artist">URL исполнителя</string>
     <string name="onboarding_permission_notifications_desc">Показывать управление воспроизведением и музыкальную активность в шторке уведомлений.</string>
     <string name="onboarding_community_donate_desc">Поддержите развитие проекта.</string>
+    <string name="onboarding_restore_button">Восстановить из резервной копии</string>
+    <string name="onboarding_restore_invalid">Некорректный или неподдерживаемый файл резервной копии</string>
+    <string name="restore_options_title">Что восстановить?</string>
+    <string name="full_player_tutorial_more_title">Настроить плеер</string>
+    <string name="full_player_tutorial_more_desc">Нажмите сюда, чтобы открыть меню и визуальные эффекты</string>
+    <string name="full_player_tutorial_visuals_title">Интерфейс и оформление</string>
+    <string name="full_player_tutorial_visuals_desc">Здесь настраиваются размытие, свечение и стиль фона</string>
     <string name="instant_playback">Мгновенное воспроизведение</string>
     <string name="spotify_top_tracks">Топ треков</string>
     <string name="font_preference">Шрифт</string>

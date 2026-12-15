@@ -1083,6 +1083,12 @@
     <string name="onboarding_community_telegram_title">Join Telegram</string>
     <string name="onboarding_community_telegram_desc">Chat with the community and get updates.</string>
     <string name="onboarding_community_donate_desc">Support ongoing development.</string>
+    <string name="onboarding_restore_button">Restore from backup</string>
+    <string name="onboarding_restore_invalid">Invalid or unsupported backup file</string>
+    <string name="full_player_tutorial_more_title">Customize player</string>
+    <string name="full_player_tutorial_more_desc">Tap here to open player options and visual effects</string>
+    <string name="full_player_tutorial_visuals_title">Interface &amp; Visuals</string>
+    <string name="full_player_tutorial_visuals_desc">Adjust blur, glow, and background styles here</string>
     <string name="you_might_like">You might like</string>
     <string name="refresh_suggestions">Refresh suggestions</string>
     <string name="you_might_like_source">Playlist recommendation source</string>
