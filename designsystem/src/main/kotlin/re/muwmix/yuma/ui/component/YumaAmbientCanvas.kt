@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
@@ -23,6 +24,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PointMode
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
@@ -32,7 +35,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
-import kotlinx.coroutines.delay
 import re.muwmix.yuma.ui.theme.LocalDisableAnimations
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
@@ -52,8 +54,9 @@ private data class SnowParticle(
 )
 
 private const val SNOW_PARTICLE_COUNT = 44
-private const val TICK_INTERVAL_MS = 33L
-private const val TICK_DT_SEC = 0.033f
+private const val TICK_INTERVAL_NS = 33_000_000L
+private const val MAX_TICK_DT_SEC = 0.1f
+private const val DOT_GRID_BUCKET_COUNT = 8
 private const val TIME_WRAP_SEC = 3600f
 private const val SIGNAL_ROW_COUNT = 6
 
@@ -114,7 +117,17 @@ fun YumaAmbientCanvas(
     LaunchedEffect(lifecycleOwner, shouldAnimate, preset) {
         if (!shouldAnimate) return@LaunchedEffect
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            var lastTickNanos = -1L
             while (true) {
+                val frameNanos = withFrameNanos { it }
+                if (lastTickNanos < 0L) {
+                    lastTickNanos = frameNanos
+                    continue
+                }
+                val elapsedNs = frameNanos - lastTickNanos
+                if (elapsedNs < TICK_INTERVAL_NS) continue
+                lastTickNanos = frameNanos
+
                 val targetPlay = if (currentIsPlaying) 1f else 0f
                 val nextBlend = playBlendState.floatValue + (targetPlay - playBlendState.floatValue) * 0.08f
                 playBlendState.floatValue = nextBlend
@@ -124,8 +137,8 @@ fun YumaAmbientCanvas(
                 } else {
                     0.45f + nextBlend * 0.55f
                 }
-                timeState.floatValue = (timeState.floatValue + TICK_DT_SEC * speedScale) % TIME_WRAP_SEC
-                delay(TICK_INTERVAL_MS)
+                val tickDtSec = (elapsedNs * 1e-9f).coerceIn(0f, MAX_TICK_DT_SEC)
+                timeState.floatValue = (timeState.floatValue + tickDtSec * speedScale) % TIME_WRAP_SEC
             }
         }
     }
@@ -173,8 +186,33 @@ fun YumaAmbientCanvas(
 
                 val dotGridStepPx = 18.dp.toPx().coerceAtLeast(4f)
                 val dotGridRadiusPx = 1.5.dp.toPx()
+                val dotGridDiameterPx = dotGridRadiusPx * 2f
                 val dotGridCols = (size.width / dotGridStepPx).toInt()
                 val dotGridRows = (size.height / dotGridStepPx).toInt()
+                val dotGridColCount = dotGridCols + 1
+                val dotGridDotCount = dotGridColCount * (dotGridRows + 1)
+                val dotGridHalfStep = dotGridStepPx * 0.5f
+                val dotGridOffsets: List<Offset> = List(dotGridDotCount) { index ->
+                    val row = index / dotGridColCount
+                    val col = index % dotGridColCount
+                    Offset(col * dotGridStepPx + dotGridHalfStep, row * dotGridStepPx + dotGridHalfStep)
+                }
+                val dotGridPhases = FloatArray(dotGridDotCount) { index ->
+                    val row = index / dotGridColCount
+                    val col = index % dotGridColCount
+                    col * 0.22f + row * 0.18f
+                }
+                val dotGridBucketColors = Array(DOT_GRID_BUCKET_COUNT) { bucket ->
+                    lerp(dotGridColor, dotGridWaveColor, bucket / (DOT_GRID_BUCKET_COUNT - 1).toFloat())
+                }
+                val dotGridBucketDiameters = FloatArray(DOT_GRID_BUCKET_COUNT) { bucket ->
+                    val highlight = bucket / (DOT_GRID_BUCKET_COUNT - 1).toFloat()
+                    dotGridDiameterPx * (1f + highlight * 0.7f)
+                }
+                val dotGridBuckets = Array(DOT_GRID_BUCKET_COUNT) { bucket ->
+                    val capacity = if (bucket == 0) dotGridDotCount else dotGridDotCount / DOT_GRID_BUCKET_COUNT + 1
+                    ArrayList<Offset>(capacity)
+                }
 
                 onDrawBehind {
                     drawRect(color = backgroundColor)
@@ -244,25 +282,34 @@ fun YumaAmbientCanvas(
                         }
 
                         YumaCanvasPreset.DotGrid -> {
-                            val halfStep = dotGridStepPx * 0.5f
-                            val t = timeState.floatValue
-                            for (row in 0..dotGridRows) {
-                                val y = row * dotGridStepPx + halfStep
-                                for (col in 0..dotGridCols) {
-                                    val x = col * dotGridStepPx + halfStep
-                                    if (dotGridWave) {
-                                        val wave = sin(col * 0.22f + row * 0.18f - t * 1.15f)
-                                        val highlight = ((wave - 0.55f) / 0.45f).coerceIn(0f, 1f)
-                                        drawCircle(
-                                            color = lerp(dotGridColor, dotGridWaveColor, highlight),
-                                            radius = dotGridRadiusPx * (1f + highlight * 0.7f),
-                                            center = Offset(x, y),
-                                        )
-                                    } else {
-                                        drawCircle(
-                                            color = dotGridColor,
-                                            radius = dotGridRadiusPx,
-                                            center = Offset(x, y),
+                            if (!dotGridWave) {
+                                if (dotGridOffsets.isNotEmpty()) {
+                                    drawPoints(
+                                        points = dotGridOffsets,
+                                        pointMode = PointMode.Points,
+                                        color = dotGridColor,
+                                        strokeWidth = dotGridDiameterPx,
+                                        cap = StrokeCap.Round,
+                                    )
+                                }
+                            } else {
+                                for (bucket in dotGridBuckets) bucket.clear()
+                                val tPhase = timeState.floatValue * 1.15f
+                                for (index in 0 until dotGridDotCount) {
+                                    val wave = sin(dotGridPhases[index] - tPhase)
+                                    val highlight = ((wave - 0.55f) * 2.2222223f).coerceIn(0f, 1f)
+                                    val bucket = (highlight * 7f + 0.5f).toInt().coerceIn(0, DOT_GRID_BUCKET_COUNT - 1)
+                                    dotGridBuckets[bucket].add(dotGridOffsets[index])
+                                }
+                                for (bucket in 0 until DOT_GRID_BUCKET_COUNT) {
+                                    val points = dotGridBuckets[bucket]
+                                    if (points.isNotEmpty()) {
+                                        drawPoints(
+                                            points = points,
+                                            pointMode = PointMode.Points,
+                                            color = dotGridBucketColors[bucket],
+                                            strokeWidth = dotGridBucketDiameters[bucket],
+                                            cap = StrokeCap.Round,
                                         )
                                     }
                                 }
