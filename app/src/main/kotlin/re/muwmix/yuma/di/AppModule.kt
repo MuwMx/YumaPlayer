@@ -389,13 +389,37 @@ object AppModule {
 
     @Singleton
     @Provides
+    fun provideMonochromeWebCheck(
+        @ApplicationContext context: Context,
+    ): re.muwmix.yuma.flaccore.monochrome.MonochromeWebCheck {
+        return re.muwmix.yuma.lossless.MonochromeWebCheckImpl(context.applicationContext)
+    }
+
+    @Singleton
+    @Provides
+    fun provideMonochromeSessionManager(
+        kvStore: re.muwmix.yuma.flaccore.FlacKvStore,
+        httpClient: re.muwmix.yuma.flaccore.monochrome.MonoHttpClient,
+        webCheck: re.muwmix.yuma.flaccore.monochrome.MonochromeWebCheck,
+    ): re.muwmix.yuma.flaccore.monochrome.MonochromeSessionManager {
+        return re.muwmix.yuma.flaccore.monochrome.MonochromeSessionManager(
+            kvStore = kvStore,
+            httpClient = httpClient,
+            webCheck = webCheck,
+        )
+    }
+
+    @Singleton
+    @Provides
     fun provideMonochromeSource(
         servers: re.muwmix.yuma.flaccore.monochrome.MonochromeServers,
         httpClient: re.muwmix.yuma.flaccore.monochrome.MonoHttpClient,
+        session: re.muwmix.yuma.flaccore.monochrome.MonochromeSessionManager,
     ): re.muwmix.yuma.flaccore.monochrome.MonochromeSource {
         return re.muwmix.yuma.flaccore.monochrome.MonochromeSource(
             servers = servers,
             httpClient = httpClient,
+            session = session,
         )
     }
 
@@ -438,7 +462,6 @@ object AppModule {
             monochrome = { q, ql -> monochromeResolver.resolve(q, ql) },
             providerOrder = { monochromeConfig.providerOrder() },
             dynamicResolvers = { addonManager.getResolvers() },
-            onDiagnostics = { message -> timber.log.Timber.tag("FlacPipeline").i(message) },
         )
     }
 

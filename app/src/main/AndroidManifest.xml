@@ -374,6 +374,13 @@
             android:theme="@style/Theme.ArchiveTune" />
 
         <activity
+            android:name=".lossless.MonochromeWebCheckActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <activity
             android:name=".discord.DiscordOAuthCallbackActivity"
             android:exported="true"
             android:noHistory="true"

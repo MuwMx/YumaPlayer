@@ -23,4 +23,11 @@ fun interface MonoHttpClient {
 
     suspend fun getBytes(url: String, headers: Map<String, String> = emptyMap()): ByteArray? =
         get(url, headers).takeIf { it.ok }?.bytes
+
+    suspend fun post(
+        url: String,
+        headers: Map<String, String>,
+        body: ByteArray,
+        contentType: String,
+    ): MonoHttpResponse = throw UnsupportedOperationException("POST not supported")
 }

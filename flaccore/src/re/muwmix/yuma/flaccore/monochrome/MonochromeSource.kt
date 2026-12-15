@@ -13,6 +13,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
+import re.muwmix.yuma.flaccore.FlacLogger
 import re.muwmix.yuma.flaccore.match.CatalogTrack
 import re.muwmix.yuma.flaccore.match.TrackMatcher
 import re.muwmix.yuma.flaccore.model.TrackQuery
@@ -34,7 +35,9 @@ sealed interface MonochromeResolveResult {
 class MonochromeSource(
     private val servers: MonochromeServers,
     private val httpClient: MonoHttpClient,
+    private val session: MonochromeSessionManager? = null,
 ) {
+    private val logger = FlacLogger(TAG)
     private val json = Json { ignoreUnknownKeys = true }
     private val matches = ConcurrentHashMap<String, CatalogTrack>()
     private val misses = ConcurrentHashMap<String, Long>()
@@ -54,6 +57,7 @@ class MonochromeSource(
         val key = "${server.url}|${query.title}|${query.artist}"
         val missedAt = misses[key]
         if (missedAt != null && System.currentTimeMillis() - missedAt < MissMemoryMs) {
+            logger.d("cached miss on ${server.name} for '${query.title}'")
             return MonochromeResolveResult.NotFound("Not on ${server.name}")
         }
 
@@ -63,11 +67,13 @@ class MonochromeSource(
             val searchReq = searchRequest(server, searchQuery, SearchLimit)
             val response = runCatching { httpClient.get(searchReq.first, searchReq.second) }.getOrElse {
                 val reason = "${server.name} didn't answer: ${it.message}"
+                logger.w("network failure searching ${server.name} for '${query.title}': ${it.message}")
                 servers.markDown(server.url, reason)
                 return MonochromeResolveResult.Unavailable(reason)
             }
             if (!response.ok) {
                 val reason = "${server.name} answered ${response.code}"
+                logger.w("HTTP ${response.code} searching ${server.name} for '${query.title}'")
                 servers.markDown(server.url, reason)
                 return MonochromeResolveResult.Unavailable(reason)
             }
@@ -77,17 +83,30 @@ class MonochromeSource(
             val best = TrackMatcher.ranked(query, candidates).firstOrNull()
             if (best == null) {
                 misses[key] = System.currentTimeMillis()
+                logger.w(
+                    "no matching recording on ${server.name} for '${query.title}' " +
+                        "by '${query.artist}' candidates=${candidates.size}"
+                )
                 return MonochromeResolveResult.NotFound("No matching recording on Monochrome")
             }
+            logger.i(
+                "best match on ${server.name} for '${query.title}': score=${best.score} " +
+                    "track='${best.track.title}' by '${best.track.artist}'"
+            )
             matches[key] = best.track
             best.track
         }
 
-        val opened = open(server, found.id)
-            ?: return MonochromeResolveResult.Unavailable("${server.name} gave no stream")
-        val info = FlacStreamInfo.parse(opened.head)
-            ?: return MonochromeResolveResult.Unavailable("Monochrome's stream isn't FLAC")
+        val opened = open(server, found.id) ?: run {
+            logger.w("no stream opened on ${server.name} for '${query.title}' id=${found.id}")
+            return MonochromeResolveResult.Unavailable("${server.name} gave no stream")
+        }
+        val info = FlacStreamInfo.parse(opened.head) ?: run {
+            logger.w("stream from ${server.name} for '${query.title}' isn't FLAC id=${found.id}")
+            return MonochromeResolveResult.Unavailable("Monochrome's stream isn't FLAC")
+        }
 
+        logger.i("stream opened on ${server.name} for '${query.title}' id=${found.id}")
         return MonochromeResolveResult.Found(
             url = opened.url,
             flacInfo = info,
@@ -96,16 +115,32 @@ class MonochromeSource(
     }
 
     private suspend fun open(server: MonochromeServers.Server, id: String): OpenedStream? = when (server.kind) {
-        MonochromeServers.Kind.Streamer -> {
-            val url = "${server.url}/track/$id"
-            val resp = httpClient.get(url, streamHeaders + HeadRange)
-            if (resp.ok && resp.bytes != null) OpenedStream(url, resp.bytes) else null
-        }
+        MonochromeServers.Kind.Streamer -> openStreamer(server, id)
         MonochromeServers.Kind.Relay -> {
             val resp = httpClient.get("${server.url}/s/${enc(id)}?q=flac", relayHeaders + HeadRange)
             val link = resp.header("X-Relay-Stream")?.takeIf { it.startsWith("${originOf(server.url)}/") }
             if (resp.ok && link != null && resp.bytes != null) OpenedStream(link, resp.bytes) else null
         }
+    }
+
+    // a session that the server turns down is dropped and fetched once more before giving up
+    private suspend fun openStreamer(server: MonochromeServers.Server, id: String): OpenedStream? {
+        val base = "${server.url}/track/$id"
+        val manager = session
+        if (manager == null || !manager.needsSession(server.url)) {
+            val resp = httpClient.get(base, streamHeaders + HeadRange)
+            return if (resp.ok && resp.bytes != null) OpenedStream(base, resp.bytes) else null
+        }
+        var held = manager.sessionFor() ?: return null
+        repeat(2) { attempt ->
+            val url = manager.withSession(base, held)
+            val resp = httpClient.get(url, streamHeaders + HeadRange)
+            if (resp.ok && resp.bytes != null) return OpenedStream(url, resp.bytes)
+            if (resp.code != 401 || attempt == 1) return null
+            manager.forget()
+            held = manager.sessionFor() ?: return null
+        }
+        return null
     }
 
     private fun searchRequest(
@@ -169,6 +204,7 @@ class MonochromeSource(
     private fun originOf(url: String): String = URI(url).let { "${it.scheme}://${it.rawAuthority}" }
 
     companion object {
+        private const val TAG = "MonochromeSource"
         const val MissMemoryMs = 30L * 60 * 1000
         private const val SearchLimit = 8
         private const val UserAgent =
