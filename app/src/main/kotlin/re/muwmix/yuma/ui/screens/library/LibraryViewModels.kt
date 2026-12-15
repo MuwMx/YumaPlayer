@@ -26,6 +26,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
@@ -66,6 +67,7 @@ import re.muwmix.yuma.constants.LibraryFilter
 import re.muwmix.yuma.constants.PlaylistSortDescendingKey
 import re.muwmix.yuma.constants.PlaylistSortType
 import re.muwmix.yuma.constants.PlaylistSortTypeKey
+import re.muwmix.yuma.constants.PlaybackSource
 import re.muwmix.yuma.constants.SongFilter
 import re.muwmix.yuma.constants.SongFilterKey
 import re.muwmix.yuma.constants.SongSortDescendingKey
@@ -90,9 +92,13 @@ import re.muwmix.yuma.models.toMediaMetadata
 import re.muwmix.yuma.di.DownloadCache
 import re.muwmix.yuma.di.PlayerCache
 import re.muwmix.yuma.download.DownloadUtil
-import re.muwmix.yuma.playback.engine.extractMediaIdFromCacheKey
+import re.muwmix.yuma.playback.resolvers.getFormatsForSources
 import re.muwmix.yuma.spotify.Spotify
 import re.muwmix.yuma.spotify.SpotifyLibraryRepository
+import re.muwmix.yuma.ui.screens.playlist.evaluateEligibleCachedSong
+import re.muwmix.yuma.ui.screens.playlist.extractCompletedDownloadKeys
+import re.muwmix.yuma.ui.screens.playlist.fetchSongsInBatches
+import re.muwmix.yuma.ui.screens.playlist.findPureCacheIds
 import re.muwmix.yuma.utils.SyncUtils
 import re.muwmix.yuma.utils.dataStore
 import re.muwmix.yuma.utils.get
@@ -210,6 +216,8 @@ class LibrarySongsViewModel
                         SongFilter.LIBRARY -> syncUtils.syncLibrarySongs()
                         SongFilter.DOWNLOADED -> Unit
                     }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     reportException(e)
                 } finally {
@@ -530,6 +538,23 @@ class LibraryMixViewModel
         observeLibraryTopMixes: ObserveLibraryTopMixesUseCase,
         private val refreshLibraryTopMixes: RefreshLibraryTopMixesUseCase,
     ) : ViewModel() {
+        val likedSongsCount: StateFlow<Int> =
+            context.dataStore.data
+                .map {
+                    Triple(
+                        it[HideYtmLikedSongsKey] ?: false,
+                        it[HideExplicitKey] ?: false,
+                        it[HideVideoKey] ?: false,
+                    )
+                }.distinctUntilChanged()
+                .flatMapLatest { (hideYtmLikedSongs, hideExplicit, hideVideo) ->
+                    val source = if (hideYtmLikedSongs) LikeSource.SPOTIFY else LikeSource.YTM
+                    database
+                        .likedSongs(SongSortType.CREATE_DATE, false, hideVideo, source)
+                        .map { it.filterExplicit(hideExplicit).size }
+                        .flowOn(Dispatchers.Default)
+                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
         val downloadedSongsCount =
             downloadUtil.completedDownloadIds
                 .map { it.size }
@@ -543,17 +568,33 @@ class LibraryMixViewModel
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
         val cachedSongsCount =
-            downloadUtil.completedDownloadIds
-                .map { completedIds ->
-                    val completedMediaIds = completedIds.map(::extractMediaIdFromCacheKey).toSet()
-                    val allKeys = playerCache.keys + downloadCache.keys
-                    allKeys
-                        .asSequence()
-                        .map(::extractMediaIdFromCacheKey)
-                        .filter { it.isNotBlank() && it !in completedMediaIds }
-                        .distinct()
-                        .count()
-                }.flowOn(Dispatchers.IO)
+            combine(
+                downloadUtil.downloads,
+                context.dataStore.data.map { it[HideExplicitKey] ?: false }.distinctUntilChanged(),
+            ) { downloads, hideExplicit ->
+                val completedDownloadKeys = extractCompletedDownloadKeys(downloads.values)
+                val allCachedKeys = playerCache.keys + downloadCache.keys
+                val pureCacheIds = findPureCacheIds(allCachedKeys, completedDownloadKeys)
+                val songs = fetchSongsInBatches(database, pureCacheIds)
+                val formatsBySong = database.getFormatsForSources(songs.map { it.id })
+                songs
+                    .mapNotNull { song ->
+                        val storedYtLength =
+                            formatsBySong[song.id to PlaybackSource.YT_MUSIC]?.contentLength?.takeIf { it > 0L } ?: -1L
+                        val storedFlacLength =
+                            formatsBySong[song.id to PlaybackSource.FLAC]?.contentLength?.takeIf { it > 0L } ?: -1L
+                        evaluateEligibleCachedSong(
+                            song = song,
+                            playerCache = playerCache,
+                            downloadCache = downloadCache,
+                            storedYtLength = storedYtLength,
+                            storedFlacLength = storedFlacLength,
+                            completedDownloadKeys = completedDownloadKeys,
+                        )
+                    }.map { it.song }
+                    .filterExplicit(hideExplicit)
+                    .size
+            }.flowOn(Dispatchers.IO)
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
         private val _isRefreshing = MutableStateFlow(false)
         val isRefreshing = _isRefreshing.asStateFlow()

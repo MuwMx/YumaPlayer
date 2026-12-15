@@ -31,7 +31,6 @@ import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.EnableSpotifyKey
 import re.muwmix.yuma.constants.LibraryFilter
-import re.muwmix.yuma.constants.LikeSource
 import re.muwmix.yuma.constants.SpotifyConnectedKey
 import re.muwmix.yuma.extensions.toMediaItem
 import re.muwmix.yuma.playback.queues.ListQueue
@@ -59,7 +58,7 @@ fun LibraryMixScreen(
     val coroutineScope = rememberCoroutineScope()
     val database = LocalDatabase.current
 
-    val likedSongsCount by database.likedSongsCount(LikeSource.YTM).collectAsState(initial = 0)
+    val likedSongsCount by viewModel.likedSongsCount.collectAsStateWithLifecycle()
     val downloadedSongsCount by viewModel.downloadedSongsCount.collectAsStateWithLifecycle()
     val cachedSongsCount by viewModel.cachedSongsCount.collectAsStateWithLifecycle()
     val localSongsCount by viewModel.localSongsCount.collectAsStateWithLifecycle()
