@@ -90,6 +90,7 @@ import re.muwmix.yuma.models.toMediaMetadata
 import re.muwmix.yuma.di.DownloadCache
 import re.muwmix.yuma.di.PlayerCache
 import re.muwmix.yuma.download.DownloadUtil
+import re.muwmix.yuma.playback.engine.extractMediaIdFromCacheKey
 import re.muwmix.yuma.spotify.Spotify
 import re.muwmix.yuma.spotify.SpotifyLibraryRepository
 import re.muwmix.yuma.utils.SyncUtils
@@ -544,15 +545,12 @@ class LibraryMixViewModel
         val cachedSongsCount =
             downloadUtil.completedDownloadIds
                 .map { completedIds ->
+                    val completedMediaIds = completedIds.map(::extractMediaIdFromCacheKey).toSet()
                     val allKeys = playerCache.keys + downloadCache.keys
                     allKeys
                         .asSequence()
-                        .map { key ->
-                            key
-                                .substringAfter("stream_v2_yt_")
-                                .substringAfter("stream_v2_flac_")
-                                .substringBefore('_')
-                        }.filter { it.isNotBlank() && it !in completedIds }
+                        .map(::extractMediaIdFromCacheKey)
+                        .filter { it.isNotBlank() && it !in completedMediaIds }
                         .distinct()
                         .count()
                 }.flowOn(Dispatchers.IO)

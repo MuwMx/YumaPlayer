@@ -39,6 +39,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -156,26 +157,29 @@ fun CachePlaylistScreen(
     val hideExplicit by rememberPreference(key = HideExplicitKey, defaultValue = false)
     val (disableBlur) = rememberPreference(DisableBlurKey, false)
 
+    val isLoading = cachedSongs == null
+    val cachedSongList = cachedSongs.orEmpty()
+
     val wrappedSongs =
         remember(cachedSongs, sortType, sortDescending) {
             val sortedSongs =
                 when (sortType) {
                     SongSortType.CREATE_DATE -> {
-                        cachedSongs.sortedBy { it.song.song.dateDownload ?: LocalDateTime.MIN }
+                        cachedSongList.sortedBy { it.song.song.dateDownload ?: LocalDateTime.MIN }
                     }
 
                     SongSortType.NAME -> {
-                        cachedSongs.sortedBy { it.title }
+                        cachedSongList.sortedBy { it.title }
                     }
 
                     SongSortType.ARTIST -> {
-                        cachedSongs.sortedBy { item ->
+                        cachedSongList.sortedBy { item ->
                             item.artists.joinToString(separator = "") { artist -> artist.name }
                         }
                     }
 
                     SongSortType.PLAY_TIME -> {
-                        cachedSongs.sortedBy { it.song.song.totalPlayTime }
+                        cachedSongList.sortedBy { it.song.song.totalPlayTime }
                     }
                 }.let { if (sortDescending) it.reversed() else it }
 
@@ -268,7 +272,7 @@ fun CachePlaylistScreen(
                 contentPadding = contentPadding,
                 modifier = Modifier.fillMaxSize().glassRoot(glassState),
             ) {
-            if (filteredSongs.isEmpty() && !isSearching) {
+            if (!isLoading && filteredSongs.isEmpty() && !isSearching) {
                 item(key = "empty") {
                     YumaEmptyState(
                         title = stringResource(R.string.playlist_is_empty),
@@ -277,7 +281,7 @@ fun CachePlaylistScreen(
                 }
             }
 
-            if (filteredSongs.isEmpty() && isSearching) {
+            if (!isLoading && filteredSongs.isEmpty() && isSearching) {
                 item(key = "empty_search") {
                     YumaEmptyState(
                         title = stringResource(R.string.no_results_found),
@@ -368,8 +372,8 @@ fun CachePlaylistScreen(
                                     playerConnection.playQueue(
                                         ListQueue(
                                             title = cacheQueueTitle,
-                                            items = cachedSongs.map { it.toMediaItem() },
-                                            startIndex = cachedSongs.indexOfFirst { it.id == cachedSong.id },
+                                            items = cachedSongList.map { it.toMediaItem() },
+                                            startIndex = cachedSongList.indexOfFirst { it.id == cachedSong.id },
                                         ),
                                     )
                                 }
@@ -409,6 +413,15 @@ fun CachePlaylistScreen(
                 }
             }
         }
+
+            if (isLoading) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    LoadingIndicator()
+                }
+            }
 
             DraggableScrollbar(
                 modifier =

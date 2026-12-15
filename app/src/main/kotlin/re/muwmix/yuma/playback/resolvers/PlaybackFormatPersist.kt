@@ -81,6 +81,45 @@ internal suspend fun MusicDatabase.getFormatForSource(
     return legacy?.takeIf { it.matchesSource(source) }
 }
 
+internal suspend fun MusicDatabase.getFormatsForSources(
+    mediaIds: Collection<String>,
+    batchSize: Int = 500,
+): Map<Pair<String, PlaybackSource>, FormatEntity> {
+    if (mediaIds.isEmpty()) return emptyMap()
+    val distinctIds = mediaIds.distinct()
+    val formatIds =
+        distinctIds
+            .flatMap { mediaId ->
+                listOf(
+                    formatIdForSource(mediaId, PlaybackSource.YT_MUSIC),
+                    formatIdForSource(mediaId, PlaybackSource.FLAC),
+                    mediaId,
+                )
+            }.distinct()
+    val formatsById =
+        formatIds
+            .chunked(batchSize)
+            .flatMap { batch -> getFormatsByIds(batch) }
+            .associateBy { it.id }
+    val result = mutableMapOf<Pair<String, PlaybackSource>, FormatEntity>()
+    distinctIds.forEach { mediaId ->
+        val isLocal = mediaId.isLocalMediaId()
+        PlaybackSource.entries.forEach { source ->
+            val format =
+                if (isLocal) {
+                    formatsById[mediaId]
+                } else {
+                    formatsById[formatIdForSource(mediaId, source)]
+                        ?: formatsById[mediaId]?.takeIf { it.matchesSource(source) }
+                }
+            if (format != null) {
+                result[mediaId to source] = format
+            }
+        }
+    }
+    return result
+}
+
 internal fun MusicService.pinnedStreamFormat(videoId: String): PinnedStreamFormat? {
     val hasCachedBytes =
         listOf(ytStreamCacheKey(videoId), legacyDataKey(videoId, PlaybackSource.YT_MUSIC)).any { key ->

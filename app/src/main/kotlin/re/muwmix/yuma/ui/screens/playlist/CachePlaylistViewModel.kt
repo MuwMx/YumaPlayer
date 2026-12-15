@@ -37,7 +37,7 @@ import re.muwmix.yuma.download.DownloadUtil
 import re.muwmix.yuma.playback.engine.extractMediaIdFromCacheKey
 import re.muwmix.yuma.playback.engine.flacCacheKey
 import re.muwmix.yuma.playback.engine.flacStreamCacheKey
-import re.muwmix.yuma.playback.resolvers.getFormatForSource
+import re.muwmix.yuma.playback.resolvers.getFormatsForSources
 import re.muwmix.yuma.playback.engine.saturatingAdd
 import re.muwmix.yuma.playback.engine.ytStreamCacheKey
 import re.muwmix.yuma.ui.utils.formatFileSize
@@ -335,8 +335,8 @@ class CachePlaylistViewModel
         @PlayerCache private val playerCache: Cache,
         @DownloadCache private val downloadCache: Cache,
     ) : ViewModel() {
-        private val _cachedSongs = MutableStateFlow<List<CachedSong>>(emptyList())
-        val cachedSongs: StateFlow<List<CachedSong>> = _cachedSongs
+        private val _cachedSongs = MutableStateFlow<List<CachedSong>?>(null)
+        val cachedSongs: StateFlow<List<CachedSong>?> = _cachedSongs
 
         init {
             viewModelScope.launch(Dispatchers.IO) {
@@ -358,10 +358,12 @@ class CachePlaylistViewModel
 
             val songs = fetchSongsInBatches(database, pureCacheIds, BATCH_SIZE)
 
+            val formatsBySource = database.getFormatsForSources(songs.map { it.id })
+
             val evaluatedSongs = songs.mapNotNull { song ->
                 val mediaId = song.id
-                val storedYtLength = database.getFormatForSource(mediaId, PlaybackSource.YT_MUSIC)?.contentLength?.takeIf { it > 0L } ?: -1L
-                val storedFlacLength = database.getFormatForSource(mediaId, PlaybackSource.FLAC)?.contentLength?.takeIf { it > 0L } ?: -1L
+                val storedYtLength = formatsBySource[mediaId to PlaybackSource.YT_MUSIC]?.contentLength?.takeIf { it > 0L } ?: -1L
+                val storedFlacLength = formatsBySource[mediaId to PlaybackSource.FLAC]?.contentLength?.takeIf { it > 0L } ?: -1L
                 evaluateEligibleCachedSong(
                     song = song,
                     playerCache = playerCache,
