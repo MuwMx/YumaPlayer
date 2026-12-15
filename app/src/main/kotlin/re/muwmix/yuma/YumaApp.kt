@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -59,7 +60,10 @@ import re.muwmix.yuma.download.DownloadUtil
 import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.ui.PlayerViewModel
 import re.muwmix.yuma.ui.component.BottomSheetPageState
+import re.muwmix.yuma.ui.component.LocalYumaPopupSheetHost
 import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.YumaPopupSheetHost
+import re.muwmix.yuma.ui.component.YumaPopupSheetHostState
 import re.muwmix.yuma.ui.rememberDynamicThemeColor
 import re.muwmix.yuma.ui.scaffold.ScaffoldShell
 import re.muwmix.yuma.ui.screens.onboarding.OnboardingRoute
@@ -254,7 +258,13 @@ fun YumaApp(
         }
 
         if (isOnboardingCompleted == false || activity.intent.getBooleanExtra("force_onboarding", false)) {
-            OnboardingRoute(viewModel = onboardingViewModel)
+            val onboardingPopupSheetHost = remember { YumaPopupSheetHostState() }
+            Box(modifier = Modifier.fillMaxSize()) {
+                CompositionLocalProvider(LocalYumaPopupSheetHost provides onboardingPopupSheetHost) {
+                    OnboardingRoute(viewModel = onboardingViewModel)
+                }
+                YumaPopupSheetHost(state = onboardingPopupSheetHost, modifier = Modifier.fillMaxSize())
+            }
             return@ArchiveTuneTheme
         }
 

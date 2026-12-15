@@ -39,14 +39,14 @@ enum class GraphicsPreset(
     MEDIUM(
         blurNavBar = true,
         blurRadius = 16f,
-        homeBackgroundStyle = HomeBackgroundStyle.MESH,
+        homeBackgroundStyle = HomeBackgroundStyle.PIXEL_SNOW,
         parallaxEnabled = false,
         forceHighRefreshRate = false,
     ),
     HIGH(
         blurNavBar = true,
         blurRadius = 24f,
-        homeBackgroundStyle = HomeBackgroundStyle.CIRCLES,
+        homeBackgroundStyle = HomeBackgroundStyle.PIXEL_SNOW,
         parallaxEnabled = true,
         forceHighRefreshRate = true,
     ),
