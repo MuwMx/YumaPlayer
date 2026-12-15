@@ -98,7 +98,7 @@ object YumaSheetTokens {
 
 private const val SheetOffscreenFallbackPx = 10_000f
 
-internal class YumaPopupSheetRequest(
+internal data class YumaPopupSheetRequest(
     val id: Any,
     val visible: Boolean,
     val onDismiss: () -> Unit,
@@ -127,6 +127,13 @@ class YumaPopupSheetHostState {
         if (currentRequest?.id == id) {
             currentRequest = null
             progressProvider = null
+        }
+    }
+
+    internal fun dismissRequest(id: Any) {
+        val req = currentRequest ?: return
+        if (req.id == id && req.visible) {
+            currentRequest = req.copy(visible = false)
         }
     }
 }
@@ -203,7 +210,7 @@ fun YumaPopupSheet(
         DisposableEffect(requestId) {
             onDispose {
                 if (currentVisible) {
-                    host.unregister(requestId)
+                    host.dismissRequest(requestId)
                 }
             }
         }
