@@ -6,6 +6,9 @@ package re.muwmix.yuma.ui.scaffold
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.navigation.NavHostController
@@ -29,6 +32,13 @@ internal fun ScaffoldBody(
 ) {
     val menuState = LocalMenuState.current
     val popupSheetHost = LocalYumaPopupSheetHost.current
+    // Discrete derived flag: composition re-runs only when the threshold flips,
+    // while the continuous fraction itself stays in the draw phase below.
+    val playerExpanded by remember(playerExpansionFraction, disableAnimations) {
+        derivedStateOf {
+            !disableAnimations && playerExpansionFraction().coerceIn(0f, 1f) > 0.9f
+        }
+    }
 
     NavigationHost(
         navController = navController,
@@ -54,6 +64,7 @@ internal fun ScaffoldBody(
                     if (playerProgress > 0.9f) ((1f - playerProgress) / 0.1f).coerceIn(0f, 1f) else 1f
                 },
                 enabled = !disableAnimations,
+                disableOffscreen = playerExpanded,
             )
             .graphicsLayer {
                 val playerProgress = if (disableAnimations) 0f else playerExpansionFraction().coerceIn(0f, 1f)
