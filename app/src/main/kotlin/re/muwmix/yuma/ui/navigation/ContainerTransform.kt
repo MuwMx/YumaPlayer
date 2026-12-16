@@ -20,7 +20,6 @@ import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -70,6 +69,8 @@ internal object ContainerTransformTokens {
     val DefaultCardCornerRadius = 16.dp
     const val OpenDamping = 0.88f
     const val OpenStiffness = 270f
+    const val OpenMillis = 400
+    val OpenEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
     const val CloseMillis = 420
     val CloseEasing = CubicBezierEasing(0.4f, 0f, 0.1f, 1f)
     val RecedeSpring =
@@ -90,10 +91,9 @@ internal val ContainerBoundsTransform = BoundsTransform { initialBounds, targetB
             easing = ContainerTransformTokens.CloseEasing,
         )
     } else {
-        spring(
-            dampingRatio = ContainerTransformTokens.OpenDamping,
-            stiffness = ContainerTransformTokens.OpenStiffness,
-            visibilityThreshold = Rect.VisibilityThreshold,
+        tween(
+            durationMillis = ContainerTransformTokens.OpenMillis,
+            easing = ContainerTransformTokens.OpenEasing,
         )
     }
 }
@@ -349,7 +349,7 @@ fun Modifier.containerTransformTarget(
             .sharedBounds(
                 sharedContentState = sharedState,
                 animatedVisibilityScope = animatedContentScope,
-                enter = fadeIn(tween(220, delayMillis = 70)),
+                enter = fadeIn(tween(220, delayMillis = 35)),
                 exit = fadeOut(tween(200, delayMillis = 120)),
                 boundsTransform = ContainerBoundsTransform,
                 resizeMode =

@@ -96,7 +96,7 @@ internal object NavigationTransitions {
         return when {
             isTopLevelTransition(initialRoute, targetRoute, topLevelScreens) -> TopLevelFadeIn
             isArtworkDetailRoute(targetRoute) || isSettingsContainerTransformRoute(targetRoute) ->
-                fadeIn(tween(220, delayMillis = 70))
+                fadeIn(tween(220, delayMillis = 35))
             else -> StackEnter
         }
     }
