@@ -88,6 +88,7 @@ internal fun PlayerQueueLayer(
         backgroundColor = Color.Transparent,
         modifier = modifier,
         showDragHandle = true,
+        matchVisibleHeight = true,
         dragHandler = dragHandler,
         headerContent = {
             val isHeaderVisible by remember {

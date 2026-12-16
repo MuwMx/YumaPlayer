@@ -29,12 +29,15 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import re.muwmix.yuma.AnimationLevel
 import re.muwmix.yuma.LocalAnimationLevel
 import re.muwmix.yuma.ui.player.player_0.scoped.SheetVerticalDragGestureHandler
 import re.muwmix.yuma.ui.player.player_0.scoped.playerSheetVerticalDragGesture
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.glassBorder
+
+private const val CollapsedSheetFraction = 0.45f
 
 @Composable
 internal fun PlayerOverlaySheet(
@@ -43,6 +46,7 @@ internal fun PlayerOverlaySheet(
     modifier: Modifier = Modifier,
     cardShape: Shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
     showDragHandle: Boolean = false,
+    matchVisibleHeight: Boolean = false,
     dragHandler: SheetVerticalDragGestureHandler? = null,
     headerContent: (@Composable BoxScope.() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
@@ -89,7 +93,38 @@ internal fun PlayerOverlaySheet(
                     )
             )
 
-            content()
+            if (matchVisibleHeight) {
+                Box(
+                    modifier = Modifier
+                        .layout { measurable, constraints ->
+                            if (!constraints.hasBoundedHeight) {
+                                val placeable = measurable.measure(constraints)
+                                return@layout layout(placeable.width, placeable.height) {
+                                    placeable.placeRelative(0, 0)
+                                }
+                            }
+                            val availableHeight = constraints.maxHeight
+                            val fraction = fractionProvider().coerceIn(0f, 1f)
+                            val effectiveFraction = fraction.coerceAtLeast(CollapsedSheetFraction)
+                            val targetHeight = (effectiveFraction * availableHeight)
+                                .roundToInt()
+                                .coerceIn(0, availableHeight)
+                            val placeable = measurable.measure(
+                                constraints.copy(
+                                    minHeight = targetHeight,
+                                    maxHeight = targetHeight,
+                                )
+                            )
+                            layout(placeable.width, placeable.height) {
+                                placeable.placeRelative(0, 0)
+                            }
+                        }
+                        .fillMaxSize(),
+                    content = content,
+                )
+            } else {
+                content()
+            }
 
             if (showDragHandle) {
                 Box(
