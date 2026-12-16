@@ -4,6 +4,9 @@
 
 package re.muwmix.yuma.ui.player.video
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -14,12 +17,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import re.muwmix.yuma.constants.LandscapeUnlockedKey
@@ -32,6 +40,7 @@ import re.muwmix.yuma.ui.component.YumaPopupSheetHostState
 import re.muwmix.yuma.ui.component.glass.rememberGlassState
 import re.muwmix.yuma.ui.component.lyrics.LocalParsedLyrics
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.system.setVideoBarsHidden
 import re.muwmix.yuma.utils.rememberPreference
 
 private const val FIT_MS = 600
@@ -76,8 +85,25 @@ internal fun VideoModeOverlay(
         orientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE,
         active = landscapeUnlocked,
     )
-    val turned = !isLandscapeWindow()
-    TurnedFlingFix(active = turned)
+
+    val window = LocalContext.current.findActivity()?.window
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, window) {
+        if (window == null) return@DisposableEffect onDispose {}
+        setVideoBarsHidden(window, true)
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> setVideoBarsHidden(window, true)
+                Lifecycle.Event.ON_STOP -> setVideoBarsHidden(window, false)
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            setVideoBarsHidden(window, false)
+        }
+    }
 
     val (wholeVideo) = rememberPreference(VideoModeWholeVideoKey, defaultValue = false)
     val fit by animateFloatAsState(
@@ -88,12 +114,16 @@ internal fun VideoModeOverlay(
 
     val videoPopupHost = remember { YumaPopupSheetHostState() }
     val positionProvider = remember(playerViewModel) { { playerViewModel.playbackProgress.value } }
+    val turned = !isLandscapeWindow()
 
     Box(modifier = modifier.fillMaxSize().background(Color.Black)) {
-        VideoTurnFrame(turned = turned, modifier = Modifier.fillMaxSize()) {
-            CompositionLocalProvider(
-                LocalYumaPopupSheetHost provides videoPopupHost,
-                LocalParsedLyrics provides playerViewModel.parsedLyrics,
+        CompositionLocalProvider(
+            LocalYumaPopupSheetHost provides videoPopupHost,
+            LocalParsedLyrics provides playerViewModel.parsedLyrics,
+        ) {
+            VideoTurnFrame(
+                turned = turned,
+                modifier = Modifier.fillMaxSize(),
             ) {
                 VideoModeLayout(
                     state = state,
@@ -123,8 +153,14 @@ internal fun VideoModeOverlay(
                     onExitVideoMode = onExitFullscreen,
                     onOpenPane = { state.openPane(it) },
                 )
-                YumaPopupSheetHost(state = videoPopupHost, modifier = Modifier.fillMaxSize())
             }
+            YumaPopupSheetHost(state = videoPopupHost, modifier = Modifier.fillMaxSize())
         }
     }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

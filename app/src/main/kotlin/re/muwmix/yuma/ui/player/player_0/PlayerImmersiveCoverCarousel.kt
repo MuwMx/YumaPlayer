@@ -4,6 +4,8 @@
 
 package re.muwmix.yuma.ui.player.player_0
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -13,11 +15,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,8 +39,14 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
 import kotlin.math.abs
+import re.muwmix.yuma.constants.VideoResizeMode
+import re.muwmix.yuma.playback.video.YouTubeVideoModeState
+import re.muwmix.yuma.playback.video.YouTubeVideoSessions
 import re.muwmix.yuma.ui.component.LikeBurstState
+import re.muwmix.yuma.ui.component.glass.glassRoot
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.player.video.LocalResolvedTrackVideo
+import re.muwmix.yuma.ui.player.video.YouTubeVideoSurface
 import re.muwmix.yuma.ui.state.PlayerUiState
 
 internal const val CoverParallax = 0.3f
@@ -60,10 +70,17 @@ internal fun PlayerImmersiveCoverCarousel(
     val context = LocalContext.current
     val density = LocalDensity.current
     val coverMorphState = LocalCoverMorphState.current
+    val resolvedVideo = LocalResolvedTrackVideo.current
+    val canvasGlassState = LocalCanvasGlassState.current
+    val autoCap = remember(context) { YouTubeVideoModeState.computeAutoCap(context) }
 
     var isCanvasReady by remember(state.trackUrl) { mutableStateOf(false) }
     var artworkWidthPx by remember { mutableFloatStateOf(0f) }
 
+    val currentIsLyricsVisible by rememberUpdatedState(state.isLyricsVisible)
+    val isOverlayVisible by remember(lyricsFractionProvider) {
+        derivedStateOf { currentIsLyricsVisible || lyricsFractionProvider() > 0.5f }
+    }
     val isImmersiveSwipeEnabled = state.isImmersiveEnabled &&
         !state.isLyricsVisible &&
         lyricsFractionProvider() < 0.05f &&
@@ -100,7 +117,22 @@ internal fun PlayerImmersiveCoverCarousel(
                 }
                 val slotPainter = rememberAsyncImagePainter(model = slotRequest)
                 val isCurrent = slot.step == carousel.step
-                if (!(isCurrent && isCanvasActive && isCanvasReady)) {
+                val omv = resolvedVideo?.omv
+                val streams = resolvedVideo?.streams
+                val activeVideoSession = YouTubeVideoSessions.showing
+                val isSameVideo = activeVideoSession != null && omv != null && activeVideoSession.videoId == omv.targetVideoId
+                val hasFatalVideoFailure = isSameVideo && activeVideoSession.failures > 0
+                val hasValidVideoFrame = isSameVideo && activeVideoSession.hasFrame && activeVideoSession.failures == 0
+                val isVideoActive = isCurrent &&
+                    state.isImmersiveEnabled &&
+                    resolvedVideo != null &&
+                    resolvedVideo.hasCandidate &&
+                    !hasFatalVideoFailure &&
+                    omv != null &&
+                    streams != null
+                val isVideoReady = isVideoActive && hasValidVideoFrame
+
+                if (!(isCurrent && ((isCanvasActive && isCanvasReady) || isVideoReady))) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -124,6 +156,50 @@ internal fun PlayerImmersiveCoverCarousel(
                                 },
                             contentScale = ContentScale.Crop,
                             alignment = Alignment.TopCenter
+                        )
+                    }
+                }
+                if (isVideoActive && omv != null && streams != null) {
+                    val videoAlpha by animateFloatAsState(
+                        targetValue = if (hasValidVideoFrame) 1f else 0f,
+                        animationSpec = tween(durationMillis = 350),
+                        label = "CarouselVideoFade",
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
+                                val o = carousel.offsetOf(slot)
+                                alpha = if (abs(o) >= 1f) 0f else videoAlpha * immersiveTransitionAlpha * queueArtworkFade
+                                translationX = o * size.width
+                                clip = true
+                            }
+                            .artworkBottomFade(immersiveTransitionAlpha * queueArtworkFade)
+                    ) {
+                        YouTubeVideoSurface(
+                            videoId = omv.targetVideoId,
+                            streams = streams,
+                            positionMap = omv.positionMap,
+                            lyricsOffsetMs = state.lyricsSyncOffset.toLong(),
+                            isPlaying = state.isPlaying,
+                            isOverlayVisible = isOverlayVisible,
+                            slideOffset = expansionFractionProvider,
+                            queueFractionProvider = queueFractionProvider,
+                            lyricsFractionProvider = lyricsFractionProvider,
+                            autoCap = autoCap,
+                            resizeMode = VideoResizeMode.FILL,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .then(
+                                    if (canvasGlassState != null) {
+                                        Modifier.glassRoot(
+                                            state = canvasGlassState,
+                                            isActive = { isCurrent && state.isImmersiveEnabled && hasValidVideoFrame },
+                                        )
+                                    } else {
+                                        Modifier
+                                    }
+                                ),
                         )
                     }
                 }

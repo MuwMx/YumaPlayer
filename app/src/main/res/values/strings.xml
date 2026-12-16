@@ -2597,4 +2597,6 @@
         <item quantity="one">%1$d second</item>
         <item quantity="other">%1$d seconds</item>
     </plurals>
+    <string name="player_mode_canvas">Canvas</string>
+    <string name="player_mode_cover">Cover</string>
 </resources>

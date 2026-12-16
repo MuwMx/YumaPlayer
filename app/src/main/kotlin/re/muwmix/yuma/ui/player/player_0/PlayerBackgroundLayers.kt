@@ -291,20 +291,7 @@ fun PlayerBackgroundLayers(
             }
         }
 
-        val isImmersiveVideoActive = state.isImmersiveEnabled &&
-            LocalResolvedTrackVideo.current?.hasCandidate == true
-
-        if (isImmersiveVideoActive) {
-            ImmersiveVideoLayer(
-                state = state,
-                isOverlayVisible = isOverlayVisible,
-                expansionFractionProvider = expansionFractionProvider,
-                lyricsFractionProvider = lyricsFractionProvider,
-                queueFractionProvider = queueFractionProvider,
-                immersiveAlphaProvider = { immersiveTransitionAlpha },
-                queueArtworkFadeProvider = { queueArtworkFade },
-            )
-        } else if (carousel != null && carousel.slots.isNotEmpty()) {
+        if (carousel != null && carousel.slots.isNotEmpty()) {
             PlayerImmersiveCoverCarousel(
                 carousel = carousel,
                 state = state,
@@ -319,6 +306,16 @@ fun PlayerBackgroundLayers(
                 modifier = Modifier.align(Alignment.TopCenter),
                 likeBurst = likeBurst,
                 onAction = onAction
+            )
+        } else if (state.isImmersiveEnabled && LocalResolvedTrackVideo.current?.hasCandidate == true) {
+            ImmersiveVideoLayer(
+                state = state,
+                isOverlayVisible = isOverlayVisible,
+                expansionFractionProvider = expansionFractionProvider,
+                lyricsFractionProvider = lyricsFractionProvider,
+                queueFractionProvider = queueFractionProvider,
+                immersiveAlphaProvider = { immersiveTransitionAlpha },
+                queueArtworkFadeProvider = { queueArtworkFade },
             )
         } else {
             val painters = rememberPlayerBackgroundPainters(

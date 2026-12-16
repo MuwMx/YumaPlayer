@@ -232,6 +232,8 @@ internal fun VideoModeLayout(
                 frame = frame,
                 state = state,
                 controls = controls,
+                trackKey = uiState.trackUrl,
+                accentColor = Color(uiState.vibrantColor),
                 durationMs = uiState.durationMs,
                 isPlaying = uiState.isPlaying,
                 positionProvider = positionProvider,

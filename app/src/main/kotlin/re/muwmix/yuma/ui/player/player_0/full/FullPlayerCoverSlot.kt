@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.TransformOrigin
@@ -141,78 +142,85 @@ internal fun FullPlayerCoverSlot(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(cardAspectRatio)
-                .onSizeChanged { size ->
-                    cardWidthPx = if (size.width > 0) size.width.toFloat() else 0f
-                }
-                .graphicsLayer {
-                    val isCoverVisible = !state.isImmersiveEnabled && !motionState.isOverlayVisible
-                    val effectiveScale = playPauseScaleState.value
-                    coverMorphState?.updateFullCardScale(playPauseScaleState.value)
-
-                    val kinematics = calculateCoverKinematics(
-                        q = queueFractionProvider().coerceIn(0f, 1f),
-                        playPauseScale = effectiveScale,
-                        isCoverVisible = isCoverVisible,
-                        safeWidthPx = safeWidthPx,
-                        cardWidthPx = cardWidthPx,
-                        cardTopInRoot = cardTopInRoot,
-                        toolbarTopInRoot = toolbarTopInRoot,
-                        rootHeightPx = rootHeightPx,
-                        capsuleHeaderHeightPx = capsuleHeaderHeightPx,
-                        extraLiftPx = 40.dp.toPx(),
-                        gapPx = 16.dp.toPx(),
-                    )
-                    val hideForMorph = !state.isImmersiveEnabled && (coverMorphState?.isMorphActive() == true)
-                    transformOrigin = TransformOrigin(0.5f, 0f)
-                    scaleX = kinematics.scale
-                    scaleY = kinematics.scale
-                    translationY = kinematics.translationY
-                    alpha = if (hideForMorph) 0f else kinematics.alpha
-                }
+                .aspectRatio(1f),
+            contentAlignment = Alignment.Center,
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .playerArtworkFade(queueFractionProvider)
-            ) {
-                PlayerCoverGlow(
-                    coverUrl = state.coverUrl,
-                    enabled = isCoverGlowEnabled,
-                    modifier = Modifier.fillMaxSize(),
-                )
-
-                PlayerCoverCard(
-                    coverUrl = state.coverUrl,
-                    placeholderResId = state.placeholderResId,
-                    gestureEnabled = motionState.coverGestureEnabled,
-                    mediaId = state.trackUrl,
-                    songTitle = state.title,
-                    artistName = state.artist,
-                    isPlaying = state.isPlaying,
-                    canvasHostEnabled = !state.isImmersiveEnabled && isSharedCanvasMounted,
-                    canvasState = canvasState,
-                    aspectRatio = cardAspectRatio,
-                    onNext = { onAction(PlayerAction.Next) },
-                    onPrevious = { onAction(PlayerAction.SkipPrevious) },
-                    onDoubleTap = likeBurst?.let { burst ->
-                        { position ->
-                            burst.likeFromDoubleTap(position, state.isLiked) {
-                                onAction(PlayerAction.Like)
-                            }
-                        }
+                    .fillMaxWidth()
+                    .aspectRatio(cardAspectRatio)
+                    .onSizeChanged { size ->
+                        cardWidthPx = if (size.width > 0) size.width.toFloat() else 0f
                     }
-                )
+                    .graphicsLayer {
+                        val isCoverVisible = !state.isImmersiveEnabled && !motionState.isOverlayVisible
+                        val effectiveScale = playPauseScaleState.value
+                        coverMorphState?.updateFullCardScale(playPauseScaleState.value)
 
-                if (!state.isImmersiveEnabled) {
-                    VideoCoverOverlay(
-                        state = state,
-                        isCoverOverlayVisible = motionState.isOverlayVisible,
-                        slideOffset = slideOffset,
-                        queueFractionProvider = queueFractionProvider,
-                        lyricsFractionProvider = lyricsFractionProvider,
+                        val kinematics = calculateCoverKinematics(
+                            q = queueFractionProvider().coerceIn(0f, 1f),
+                            playPauseScale = effectiveScale,
+                            isCoverVisible = isCoverVisible,
+                            safeWidthPx = safeWidthPx,
+                            cardWidthPx = cardWidthPx,
+                            cardTopInRoot = cardTopInRoot,
+                            toolbarTopInRoot = toolbarTopInRoot,
+                            rootHeightPx = rootHeightPx,
+                            capsuleHeaderHeightPx = capsuleHeaderHeightPx,
+                            extraLiftPx = 40.dp.toPx(),
+                            gapPx = 16.dp.toPx(),
+                        )
+                        val hideForMorph = !state.isImmersiveEnabled && (coverMorphState?.isMorphActive() == true)
+                        transformOrigin = TransformOrigin(0.5f, 0f)
+                        scaleX = kinematics.scale
+                        scaleY = kinematics.scale
+                        translationY = kinematics.translationY
+                        alpha = if (hideForMorph) 0f else kinematics.alpha
+                    }
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .playerArtworkFade(queueFractionProvider)
+                ) {
+                    PlayerCoverGlow(
+                        coverUrl = state.coverUrl,
+                        enabled = isCoverGlowEnabled,
                         modifier = Modifier.fillMaxSize(),
                     )
+
+                    PlayerCoverCard(
+                        coverUrl = state.coverUrl,
+                        placeholderResId = state.placeholderResId,
+                        gestureEnabled = motionState.coverGestureEnabled,
+                        mediaId = state.trackUrl,
+                        songTitle = state.title,
+                        artistName = state.artist,
+                        isPlaying = state.isPlaying,
+                        canvasHostEnabled = !state.isImmersiveEnabled && isSharedCanvasMounted,
+                        canvasState = canvasState,
+                        aspectRatio = cardAspectRatio,
+                        onNext = { onAction(PlayerAction.Next) },
+                        onPrevious = { onAction(PlayerAction.SkipPrevious) },
+                        onDoubleTap = likeBurst?.let { burst ->
+                            { position ->
+                                burst.likeFromDoubleTap(position, state.isLiked) {
+                                    onAction(PlayerAction.Like)
+                                }
+                            }
+                        }
+                    )
+
+                    if (!state.isImmersiveEnabled) {
+                        VideoCoverOverlay(
+                            state = state,
+                            isCoverOverlayVisible = motionState.isOverlayVisible,
+                            slideOffset = slideOffset,
+                            queueFractionProvider = queueFractionProvider,
+                            lyricsFractionProvider = lyricsFractionProvider,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
                 }
             }
         }

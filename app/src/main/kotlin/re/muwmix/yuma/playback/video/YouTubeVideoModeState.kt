@@ -57,6 +57,11 @@ object YouTubeVideoModeState {
         return next
     }
 
+    fun clearTrackOverride(songId: String) {
+        if (songId.isBlank()) return
+        trackOverrides.remove(songId)
+    }
+
     fun computeAutoCap(context: Context): Int {
         val cm = context.applicationContext.getSystemService(ConnectivityManager::class.java)
         val isMetered = cm != null && runCatching { cm.isActiveNetworkMetered }.getOrDefault(false)

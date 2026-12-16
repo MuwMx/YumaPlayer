@@ -4,20 +4,35 @@
 
 package re.muwmix.yuma.ui.player.video
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,29 +40,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.VideoModeWholeVideoKey
 import re.muwmix.yuma.constants.VideoQuality
 import re.muwmix.yuma.constants.VideoQualityKey
 import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.playback.video.YouTubeVideoSession
-import re.muwmix.yuma.ui.component.YumaPopupSheet
-import re.muwmix.yuma.ui.menu.player.VideoQualityPickerSheet
-import re.muwmix.yuma.ui.player.player_0.sett.SettingsMenuRow
-import re.muwmix.yuma.ui.player.player_0.sett.SettingsSwitchRow
-import re.muwmix.yuma.ui.settings.SettingsDimensions
-import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.component.YumaGooSwitch
+import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.utils.rememberEnumPreference
 import re.muwmix.yuma.utils.rememberPreference
-import re.muwmix.yuma.ui.utils.resize
+
+private val PopupShape = RoundedCornerShape(20.dp)
+private val RowShape = RoundedCornerShape(12.dp)
 
 @Composable
 internal fun VideoModeMenu(
@@ -55,131 +69,156 @@ internal fun VideoModeMenu(
     title: String,
     artist: String,
     thumbnailUrl: String,
-    vibrantColor: androidx.compose.ui.graphics.Color,
+    vibrantColor: Color,
     session: YouTubeVideoSession?,
     onDismiss: () -> Unit,
     onExitVideoMode: () -> Unit,
     onOpenPane: (VideoPane) -> Unit,
 ) {
-    val colors = LocalYumaColors.current
     val context = LocalContext.current
     val autoCap = remember(context) { YouTubeVideoModeState.computeAutoCap(context) }
     val (quality, setQuality) = rememberEnumPreference(VideoQualityKey, VideoQuality.AUTO)
     val (wholeVideo, setWholeVideo) = rememberPreference(VideoModeWholeVideoKey, defaultValue = false)
     var showQuality by remember { mutableStateOf(false) }
 
-    YumaPopupSheet(
-        visible = visible,
-        onDismiss = onDismiss,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 10.dp),
-            ) {
-                AsyncImage(
-                    model = thumbnailUrl.takeIf { it.isNotBlank() }?.resize(240, 240),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(12.dp)),
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = title,
-                        color = colors.textPrimary,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = artist,
-                        color = colors.textSecondary,
-                        fontSize = 12.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-
-            SettingsMenuRow(
-                title = stringResource(R.string.video_quality),
-                subtitle = qualityLabel(quality, session),
-                iconResId = R.drawable.slow_motion_video,
-                onClick = { showQuality = true },
-                showArrow = true,
-                index = 0,
-                count = 5,
-            )
-            SettingsSwitchRow(
-                title = stringResource(R.string.video_mode_whole_video),
-                subtitle = "",
-                checked = wholeVideo,
-                onCheckedChange = setWholeVideo,
-                vibrantColor = vibrantColor,
-                index = 1,
-                count = 5,
-            )
-            SettingsMenuRow(
-                title = stringResource(R.string.video_mode_lyrics),
-                subtitle = "",
-                iconResId = R.drawable.lyrics,
-                onClick = {
-                    onDismiss()
-                    onOpenPane(VideoPane.LYRICS)
-                },
-                showArrow = true,
-                index = 2,
-                count = 5,
-            )
-            SettingsMenuRow(
-                title = stringResource(R.string.video_mode_queue),
-                subtitle = "",
-                iconResId = R.drawable.queue_music,
-                onClick = {
-                    onDismiss()
-                    onOpenPane(VideoPane.QUEUE)
-                },
-                showArrow = true,
-                index = 3,
-                count = 5,
-            )
-            SettingsMenuRow(
-                title = stringResource(R.string.video_exit_fullscreen),
-                subtitle = "",
-                iconResId = R.drawable.fullscreen_exit,
-                onClick = {
-                    onDismiss()
-                    onExitVideoMode()
-                },
-                showArrow = false,
-                index = 4,
-                count = 5,
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-        }
+    LaunchedEffect(visible) {
+        if (!visible) showQuality = false
     }
 
-    VideoQualityPickerSheet(
-        visible = showQuality,
-        selectedQuality = quality,
-        onSelect = { selected ->
-            setQuality(selected)
-            session?.setQuality(selected, autoCap)
-            showQuality = false
-        },
-        onDismiss = { showQuality = false },
-    )
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (visible) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }, onClick = onDismiss),
+            )
+        }
+
+        AnimatedVisibility(
+            visible = visible,
+            enter = fadeIn() + scaleIn(initialScale = 0.92f, transformOrigin = TransformOrigin(1f, 1f)),
+            exit = fadeOut() + scaleOut(targetScale = 0.92f, transformOrigin = TransformOrigin(1f, 1f)),
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .navigationBarsPadding()
+                .displayCutoutPadding()
+                .padding(end = 16.dp, bottom = 84.dp),
+        ) {
+            Column(
+                modifier = Modifier
+                    .widthIn(min = 240.dp, max = 290.dp)
+                    .clip(PopupShape)
+                    .background(Color.Black.copy(alpha = 0.82f))
+                    .border(1.dp, Color.White.copy(alpha = 0.14f), PopupShape)
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                if (showQuality) {
+                    PopupMenuRow(stringResource(R.string.video_quality_title), null, R.drawable.arrow_back, { showQuality = false })
+                    VideoQuality.entries.forEach { entry ->
+                        PopupMenuRow(
+                            title = videoQualityLabel(entry),
+                            subtitle = null,
+                            iconResId = if (entry == quality) R.drawable.check else R.drawable.slow_motion_video,
+                            iconTint = if (entry == quality) vibrantColor else Color.White.copy(alpha = 0.78f),
+                            onClick = {
+                                setQuality(entry)
+                                session?.setQuality(entry, autoCap)
+                                showQuality = false
+                            },
+                        )
+                    }
+                } else {
+                    PopupMenuRow(stringResource(R.string.video_quality), qualityLabel(quality, session), R.drawable.slow_motion_video, { showQuality = true })
+                    PopupSwitchRow(stringResource(R.string.video_mode_whole_video), wholeVideo, setWholeVideo, vibrantColor)
+                    PopupMenuRow(stringResource(R.string.video_mode_lyrics), null, R.drawable.lyrics, { onDismiss(); onOpenPane(VideoPane.LYRICS) })
+                    PopupMenuRow(stringResource(R.string.video_mode_queue), null, R.drawable.queue_music, { onDismiss(); onOpenPane(VideoPane.QUEUE) })
+                    PopupMenuRow(stringResource(R.string.video_exit_fullscreen), null, R.drawable.fullscreen_exit, { onDismiss(); onExitVideoMode() })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PopupMenuRow(
+    title: String,
+    subtitle: String?,
+    iconResId: Int,
+    onClick: () -> Unit,
+    iconTint: Color = Color.White.copy(alpha = 0.85f),
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 6.dp)
+            .yumaClickable(pressedScale = 0.96f, onClick = onClick)
+            .clip(RowShape)
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+    ) {
+        Icon(
+            painter = painterResource(iconResId),
+            contentDescription = null,
+            tint = iconTint,
+            modifier = Modifier.size(20.dp),
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                color = Color.White,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    text = subtitle,
+                    color = Color.White.copy(alpha = 0.65f),
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PopupSwitchRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    vibrantColor: Color,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 6.dp)
+            .yumaClickable(pressedScale = 0.96f, onClick = { onCheckedChange(!checked) })
+            .clip(RowShape)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+    ) {
+        Text(
+            text = title,
+            color = Color.White,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        YumaGooSwitch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            checkedTrackColor = vibrantColor,
+        )
+    }
 }
 
 @Composable
@@ -192,4 +231,13 @@ private fun qualityLabel(quality: VideoQuality, session: YouTubeVideoSession?): 
     } else {
         stringResource(R.string.video_quality_auto)
     }
+}
+
+@Composable
+private fun videoQualityLabel(quality: VideoQuality): String = when (quality) {
+    VideoQuality.AUTO -> stringResource(R.string.video_quality_auto)
+    VideoQuality.Q_360P -> stringResource(R.string.video_quality_360p)
+    VideoQuality.Q_480P -> stringResource(R.string.video_quality_480p)
+    VideoQuality.Q_720P -> stringResource(R.string.video_quality_720p)
+    VideoQuality.Q_1080P -> stringResource(R.string.video_quality_1080p)
 }

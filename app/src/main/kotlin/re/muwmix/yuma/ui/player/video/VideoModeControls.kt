@@ -5,6 +5,7 @@
 package re.muwmix.yuma.ui.player.video
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -45,7 +46,7 @@ import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.utils.resize
 
 private val TopRow = 32.dp
-private val TopButtonSize = 30.dp
+private val TopButtonSize = 40.dp
 private val TopButtonGap = 10.dp
 private val ArtSize = 48.dp
 private const val WATERMARK_SCALE = 28f / 48f
@@ -126,7 +127,7 @@ internal fun BoxScope.VideoTopBar(
             horizontalArrangement = Arrangement.spacedBy(TopButtonGap),
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(end = frame.edgeEnd, top = TopRow + 9.dp)
+                .padding(end = frame.edgeEnd, top = TopRow + 4.dp)
                 .graphicsLayer { alpha = controls() },
         ) {
             TopButton(R.drawable.fullscreen_exit, stringResource(R.string.video_mode_exit_full_screen), guarded(onExitFullScreen))
@@ -142,15 +143,16 @@ private fun TopButton(icon: Int, label: String, onClick: () -> Unit) {
         modifier = Modifier
             .size(TopButtonSize)
             .semantics { contentDescription = label }
-            .yumaClickable(pressedScale = 0.9f, onClick = onClick)
-            .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.22f)),
+            .yumaClickable(pressedScale = 0.92f, onClick = onClick)
+            .clip(RoundedCornerShape(50))
+            .background(Color.Black.copy(alpha = 0.28f))
+            .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(50)),
     ) {
         Icon(
             painter = painterResource(icon),
             contentDescription = null,
             tint = Color.White,
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(20.dp),
         )
     }
 }
@@ -195,7 +197,9 @@ internal fun BoxScope.VideoTransport(
             icon = if (isPlaying) R.drawable.pause else R.drawable.play,
             label = stringResource(R.string.play_pause),
             size = PlaySize,
-            background = Color.Black.copy(alpha = 0.3f),
+            background = Color.Black.copy(alpha = 0.36f),
+            borderColor = Color.White.copy(alpha = 0.14f),
+            pressedScale = 0.92f,
             onClick = {
                 haptics.confirm()
                 state.touched()
@@ -222,15 +226,25 @@ private fun TransportButton(
     label: String,
     size: Dp,
     background: Color?,
+    borderColor: Color? = null,
+    pressedScale: Float = 0.88f,
     onClick: () -> Unit,
 ) {
+    val surface = if (background != null) {
+        Modifier
+            .clip(CircleShape)
+            .background(background)
+            .then(if (borderColor != null) Modifier.border(1.dp, borderColor, CircleShape) else Modifier)
+    } else {
+        Modifier
+    }
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(size)
             .semantics { contentDescription = label }
-            .yumaClickable(pressedScale = 0.88f, onClick = onClick)
-            .then(if (background != null) Modifier.clip(CircleShape).background(background) else Modifier),
+            .yumaClickable(pressedScale = pressedScale, onClick = onClick)
+            .then(surface),
     ) {
         Icon(
             painter = painterResource(icon),

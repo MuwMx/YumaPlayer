@@ -99,14 +99,13 @@ internal fun YouTubeVideoSurface(
     val isPlayingState by rememberUpdatedState(isPlaying)
     val isOverlayVisibleState by rememberUpdatedState(isOverlayVisible)
 
-    val isSamplingActive by remember(session, slideOffset, queueFractionProvider, lyricsFractionProvider) {
+    val isSamplingActive by remember(session, slideOffset, queueFractionProvider) {
         derivedStateOf {
             isGlobalVisibleState &&
                 isPlayingState &&
                 session.hasFrame &&
                 !isOverlayVisibleState &&
                 slideOffset() > 0.95f &&
-                lyricsFractionProvider() < 0.05f &&
                 queueFractionProvider() < 0.05f
         }
     }

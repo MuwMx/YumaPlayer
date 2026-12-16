@@ -4,25 +4,42 @@
 
 package re.muwmix.yuma.ui.player.player_0.buttons
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AutoPlayVideoModeKey
+import re.muwmix.yuma.constants.YouTubeVideoEnabledKey
+import re.muwmix.yuma.playback.video.YouTubeVideoModeState
+import re.muwmix.yuma.ui.player.player_0.LocalCanvasPlaybackController
+import re.muwmix.yuma.ui.player.video.LocalResolvedTrackVideo
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.utils.rememberPreference
 
 private val ButtonClickAreaSize = 48.dp
 private val BottomBarIconSize = 28.dp
-private val ButtonSpacing= 120.dp
+private val ChipShape = RoundedCornerShape(50)
 
 @Composable
 fun PlayerBottomBar(
@@ -40,11 +57,25 @@ fun PlayerBottomBar(
     val lyricsColor = if (isLyricsActive) activeColor else inactiveButtonColor
     val queueColor = inactiveButtonColor
 
+    val (youtubeVideoEnabled) = rememberPreference(YouTubeVideoEnabledKey, defaultValue = true)
+    val (autoPlayVideoMode, onAutoPlayVideoModeChange) = rememberPreference(
+        AutoPlayVideoModeKey,
+        defaultValue = false,
+    )
+    val resolvedVideo = LocalResolvedTrackVideo.current
+    val isCanvasReady = LocalCanvasPlaybackController.current?.isVideoReady == true
+
+    val modeLabelRes = when {
+        youtubeVideoEnabled && autoPlayVideoMode && resolvedVideo?.hasCandidate == true -> R.string.video_mode
+        isCanvasReady -> R.string.player_mode_canvas
+        else -> R.string.player_mode_cover
+    }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(ButtonSpacing, Alignment.CenterHorizontally),
+            .padding(horizontal = 24.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         AiryIconButton(
@@ -55,6 +86,15 @@ fun PlayerBottomBar(
         ) {
             onAction(PlayerAction.Lyrics)
         }
+        PlayerModeChip(
+            label = stringResource(modeLabelRes),
+            isVideoModeOn = youtubeVideoEnabled && autoPlayVideoMode,
+            enabled = enabled && youtubeVideoEnabled,
+            onClick = {
+                onAutoPlayVideoModeChange(!autoPlayVideoMode)
+                YouTubeVideoModeState.clearTrackOverride(state.trackUrl)
+            },
+        )
         AiryIconButton(
             iconRes = R.drawable.queue_music,
             tint = queueColor,
@@ -62,6 +102,45 @@ fun PlayerBottomBar(
             enabled = enabled
         ) {
             onOpenQueue()
+        }
+    }
+}
+
+@Composable
+private fun PlayerModeChip(
+    label: String,
+    isVideoModeOn: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val surfaceColor = if (isVideoModeOn) {
+        Color.White.copy(alpha = 0.14f)
+    } else {
+        Color.Black.copy(alpha = 0.24f)
+    }
+
+    Box(
+        modifier = Modifier
+            .height(32.dp)
+            .yumaClickable(enabled = enabled, pressedScale = 0.94f, onClick = onClick)
+            .clip(ChipShape)
+            .background(surfaceColor)
+            .border(1.dp, Color.White.copy(alpha = 0.14f), ChipShape)
+            .padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        AnimatedContent(
+            targetState = label,
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            label = "PlayerModeChipLabel",
+        ) { text ->
+            Text(
+                text = text,
+                color = Color.White.copy(alpha = if (isVideoModeOn) 0.95f else 0.78f),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
         }
     }
 }
