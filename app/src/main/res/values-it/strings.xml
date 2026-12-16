@@ -34,7 +34,7 @@
     <string name="last_week">La settimana scorsa</string>
     <string name="most_played_songs">Brani più ascoltati</string>
     <string name="search">Cerca</string>
-    <string name="search_yt_music">Cerca su YouTube Music</string>
+    <string name="search_yt_music">Cerca...</string>
     <string name="search_library">Cerca nella libreria</string>
     <string name="filter_library">Libreria</string>
     <string name="filter_liked">Piaciuti</string>
@@ -73,8 +73,8 @@
     <string name="import_failed">Importazione non riuscita</string>
     <string name="update_button">Aggiorna</string>
     <string name="add_to_playlist">Aggiungi a una playlist</string>
-    <string name="view_artist">Vai all\'artista</string>
-    <string name="view_album">Vai all\'album</string>
+    <string name="view_artist">Vai all\'Artista</string>
+    <string name="view_album">Vai all\'Album</string>
     <string name="view_all">Visualizza tutto</string>
     <string name="more">Leggi</string>
     <string name="share">Condividi</string>
@@ -457,7 +457,7 @@
     <string name="unknown_content_length">Durata del contenuto sconosciuta</string>
     <string name="loading_format">Caricamento formato</string>
     <string name="buffer_health_label">Salute del buffer</string>
-    <string name="playback_speed_label">Velocità di riproduzione</string>
+    <string name="playback_speed_label">Velocità</string>
     <string name="state_label">Stato</string>
     <string name="media_id_label">ID Media</string>
     <string name="about">Info su Yuma</string>
@@ -557,7 +557,7 @@
     <string name="pause_on_device_mute">Metti in pausa quando il volume dispositivo è 0</string>
     <string name="pause_on_device_mute_desc">Metti automaticamente in pausa la musica quando l’audio è disattivato e riprendila quando viene riattivato</string>
     <string name="album_backdrop">Sfocatura dello sfondo</string>
-    <string name="album_backdrop_desc">Mostra l’artwork sfocato come sfondo nel lettore</string>
+    <string name="album_backdrop_desc">Mostra la copertina sfocata come sfondo nel lettore</string>
     <string name="backdrop_blur_amount">Quantità di sfocatura dello sfondo</string>
     <string name="backdrop_blur_amount_value">%1$d%%</string>
     <string name="library_title">La tua Libreria</string>
@@ -693,7 +693,7 @@
     <string name="external_downloader_package_desc">Nome del pacchetto dell\'app di download esterna (es. com.deniscerri.ytdl)</string>
     <string name="open_with_downloader">Apri con Downloader</string>
     <string name="external_downloader_not_installed">L\'app di download esterna non è installata</string>
-    <string name="external_downloader_not_configured">Nessun download esterno configurato. Impostane uno nelle Impostazioni â†’ Player.</string>
+    <string name="external_downloader_not_configured">Nessun download esterno configurato. Impostane uno nelle Impostazioni â†’ Lettore.</string>
     <string name="tap_to_activate_equalizer">Premi per attivare l\'equalizzatore</string>
     <string name="solana_address_copied">Indirizzo Solana copiato negli appunti!</string>
     <string name="system_equalizer_not_found">Equalizzatore di sistema non rilevato sul dispositivo</string>
@@ -868,11 +868,11 @@
     <string name="discord_activity_type_competing_label">Competing</string>
     <string name="discord_image_album_artwork">Artwork album</string>
     <string name="discord_image_artist_artwork">Artwork artista</string>
-    <string name="support_development_title">Supporta lo sviluppo</string>
-    <string name="support_development_message">Se %1$s è il tuo lettore musicale preferito, valuta di sostenerne lo sviluppo. Puoi aggiungere il progetto ai preferiti su GitHub o fare una donazione per contribuire allo sviluppo di nuove funzionalità e aggiornamenti. Grazie per il tuo aiuto!</string>
+    <string name="support_development_title">Aiutaci a migliorare</string>
+    <string name="support_development_message">Se %1$s è il tuo lettore musicale preferito, valuta di sostenerne lo sviluppo. Puoi mettere una stella al progetto su GitHub o fare una donazione per contribuire allo sviluppo di nuove funzionalità e aggiornamenti. Grazie per il tuo aiuto!</string>
     <string name="later">Più tardi</string>
     <string name="support_development_donate">Dona per supportare lo sviluppo</string>
-    <string name="support_development_star">Aggiungi ai preferiti su Github</string>
+    <string name="support_development_star">Metti una stella su Github</string>
     <string name="status_active">ATTIVO</string>
     <string name="status_inactive">INATTIVO</string>
     <string name="last_start">Ultimo Avvio</string>
@@ -881,7 +881,7 @@
     <string name="log_level_verbose">Dettagliato</string>
     <string name="log_level_debug">Debug</string>
     <string name="log_level_info">Info</string>
-    <string name="log_level_warning">Attenzione</string>
+    <string name="log_level_warning">Avviso</string>
     <string name="log_level_error">Errore</string>
     <string name="filter_discord_only">Discord</string>
     <string name="filter_all_logs">Tutti</string>
@@ -932,7 +932,7 @@
     <string name="onboarding_permissions_title">Verifica autorizzazioni</string>
     <string name="onboarding_permissions_subtitle">Autorizza ora solo ciò che preferisci. Potrai concedere ulteriori autorizzazioni più tardi.</string>
     <string name="onboarding_customization_title">Personalizzazione</string>
-    <string name="onboarding_customization_subtitle">Scegli il tema, lo sfondo e la fonte musicale principale.</string>
+    <string name="onboarding_customization_subtitle">Scegli il tema, lo sfondo e la sorgente musicale principale.</string>
     <string name="onboarding_community_title">Resta aggiornato</string>
     <string name="onboarding_community_subtitle">Segui gli sviluppi, segnala i bug e supporta Yuma.</string>
     <string name="onboarding_finish">Inizia ad ascoltare</string>
@@ -959,14 +959,14 @@
     <string name="onboarding_permission_app_installation_desc">Installa i file APK scaricati da Yuma.</string>
     <string name="onboarding_permission_bluetooth_scan_title">Scan Bluetooth</string>
     <string name="onboarding_permission_bluetooth_scan_desc">Permette la ricerca di dispositivi Cast nelle vicinanze.</string>
-    <string name="onboarding_community_github_desc">Aggiungi ai preferiti segui i rilasci futuri.</string>
+    <string name="onboarding_community_github_desc">Metti una stella e segui i futuri rilasci.</string>
     <string name="onboarding_community_discord_title">Unisciti su Discord</string>
     <string name="onboarding_community_telegram_title">Unisciti su Telegram</string>
     <string name="onboarding_community_telegram_desc">Chatta con la community e resta aggiornato.</string>
     <string name="onboarding_community_donate_desc">Supporta gli sviluppi futuri.</string>
     <string name="you_might_like">Potrebbe piacerti</string>
     <string name="refresh_suggestions">Aggiorna i consigliati</string>
-    <string name="you_might_like_source">Fonte delle playlist consigliate</string>
+    <string name="you_might_like_source">Sorhente delle playlist consigliate</string>
     <string name="playlist_suggestion_source_title">Titolo playlist</string>
     <string name="playlist_suggestion_source_content">Contenuto playlist</string>
     <string name="playlist_suggestion_source_both">Titolo e contenuti playlist</string>
@@ -1137,8 +1137,8 @@
     <string name="player_settings">Impostazioni del Player</string>
     <string name="update_available_format">Aggiornamento Disponibile (%1$s)</string>
     <string name="update_download_telegram">Premi per scaricare da Telegram</string>
-    <string name="interface_and_visuals">Grafica e interfaccia</string>
-    <string name="interface_and_visuals_desc">Sfocatura, luminosità e stili per lo sfondo</string>
+    <string name="interface_and_visuals">Interfaccia ed effetti</string>
+    <string name="interface_and_visuals_desc">Effetti e sfondi</string>
     <string name="start_radio_title">Avvia Radio</string>
     <string name="start_radio_desc">Avvia radio partendo dal brano corrente</string>
     <string name="add_to_playlist_title">Aggiungi a una Playlist</string>
@@ -1147,13 +1147,13 @@
     <string name="save_track_offline">Scarica il brano per ascoltarlo offline</string>
     <string name="track_details">Dettagli del Brano</string>
     <string name="track_details_desc">Codec, velocità in bit, info del file</string>
-    <string name="system_audio_effects">Effetti audio di sistema</string>
+    <string name="system_audio_effects">Effetti audio</string>
     <string name="playback_speed_desc">Impostazioni di velocità e intonazione</string>
     <string name="unpin_track">Rimuovi pin dal Brano</string>
     <string name="pin_track">Metti pin al Brano</string>
     <string name="remove_from_speed_dial_title">Rimuovi da Riproduzione Veloce</string>
     <string name="pin_to_speed_dial_title">Aggiungi a Riproduzione Veloce</string>
-    <string name="sleep_timer_title">Timer di Spegnimento</string>
+    <string name="sleep_timer_title">Timer</string>
     <string name="minutes_unit">minuti</string>
     <string name="stop_timer">Ferma il Timer</string>
     <string name="start_timer">Avvia il Timer</string>
@@ -1162,7 +1162,7 @@
     <string name="lossless_flac">FLAC Lossless</string>
     <string name="lossless_flac_desc">Scarica in alta qualità .flac</string>
     <string name="external_downloader_row_desc">Apri in un download manager esterno</string>
-    <string name="lyrics_options">Opzioni Testi</string>
+    <string name="lyrics_options">Opzioni dei Testi</string>
     <string name="lyrics_auto_download">Auto-Download</string>
     <string name="lyrics_auto_download_desc">Cerca automaticamente il testo quanto inizia un nuovo brano.</string>
     <string name="lyrics_player_controls">Controlli del Player</string>
@@ -1185,7 +1185,7 @@
     <string name="action_reset">RESET</string>
     <string name="action_apply">APPLICA</string>
     <string name="theme_gradient_desc">Attuale: Gradiente\nSfondo con sfumatura graduale.</string>
-    <string name="theme_immersive_desc">Attuale: Immersivo\nArtwork a tutto schermo.</string>
+    <string name="theme_immersive_desc">Attuale: Immersivo\nCopertina a tutto schermo.</string>
     <string name="theme_standard_desc">Attuale: Standard\nVisualizzazione classica.</string>
     <string name="codec_info">Info Codec</string>
     <string name="codec_info_desc">Mostra il formato audio e il sample rate sulla barra dei controlli</string>
@@ -1285,7 +1285,7 @@
     <string name="release_badge_latest">Ultimo</string>
     <string name="canvas_enable">Usa Canvas</string>
     <string name="canvas_settings_subtitle">Risorse e cache di riproduzione</string>
-    <string name="canvas_source">Fonte di Canvas</string>
+    <string name="canvas_source">Sorgente dei Canvas</string>
     <string name="canvas_better_lyrics">BetterLyrics</string>
     <string name="canvas_apple_music">Apple Music</string>
     <string name="canvas_tidal">TIDAL</string>
@@ -1341,7 +1341,7 @@
     <string name="settings_graphics_blur_group">Effetto sfocatura</string>
     <string name="settings_graphics_performance_group">Prestazioni e animazioni</string>
     <string name="lyrics_provider">Provider del testo</string>
-    <string name="lyrics_provider_desc">Seleziona provider del testo</string>
+    <string name="lyrics_provider_desc">Seleziona il provider del testo</string>
     <string name="lyrics_provider_active">Attivo</string>
     <string name="lyrics_provider_select">Seleziona</string>
     <string name="lyrics_provider_checking">Controllo…</string>
@@ -1352,7 +1352,7 @@
     <string name="lyrics_provider_searching">Cerco il testo…</string>
     <string name="automix_duration_16s">16s</string>
     <string name="automix_duration_20s">20s</string>
-    <string name="disable_player_cover_animations">Disattiva animazioni artwork</string>
+    <string name="disable_player_cover_animations">Disattiva animazioni della copertina</string>
     <string name="disable_player_cover_animations_desc">Disattiva il movimento della cover premendo play/pausa e al cambio brano</string>
     <string name="downloads">Download</string>
     <string name="download_in_progress">In corso</string>
@@ -1416,7 +1416,7 @@
     <string name="manage_playlist_tags">Etichette della playlist</string>
     <string name="manage_playlist_tags_desc">Crea e gestisci etichette per organizzare le playlist</string>
     <string name="like_all">Mi piace a tutto</string>
-    <string name="dislike_all">Non mi piace a tutti</string>
+    <string name="dislike_all">Escludi tutti</string>
     <string name="sort_by_last_updated">Recenti</string>
     <string name="link_copied">Link copiato negli appunti</string>
     <string name="now_playing">Ora in riproduzione</string>
@@ -1511,7 +1511,7 @@
     <string name="subscribers">Abbonati</string>
     <string name="views">Visualizzazioni</string>
     <string name="likes">Mi piace</string>
-    <string name="dislikes">Non mi piace</string>
+    <string name="dislikes">Esclusi</string>
     <string name="subscribe">Iscriviti</string>
     <string name="subscribed">Iscritto</string>
     <string name="playlist_not_found">Playlist non trovata</string>
@@ -1611,7 +1611,7 @@
     <string name="lyrics_line_blur">Sfoca le righe di testo</string>
     <string name="lyrics_share_background_dim">Attenuazione sfondo</string>
     <string name="lyrics_share_show_cover">Mostra copertina album</string>
-    <string name="lyrics_share_show_cover_desc">Includi l\'artwork nell\'header dell\'immagine esportata.</string>
+    <string name="lyrics_share_show_cover_desc">Includi la copertina nell\'header dell\'immagine esportata.</string>
     <string name="lyrics_share_export_failed">Impossibile creare immagine: %1$s</string>
     <string name="lyrics_share_export_not_supported">La condivisione immagine richiese Android 6.0 o superiore</string>
     <string name="crop_thumbnail_to_square">Ritaglia thumbnails a 1:1</string>
@@ -1718,7 +1718,7 @@
     <string name="aod_customize_horizontal_padding">Padding orizzontale</string>
     <string name="aod_customize_vertical_spacing">Spaziatura verticale</string>
     <string name="aod_customize_ambient_intensity">Intensità ambientale</string>
-    <string name="aod_customize_artwork_glow">Bagliore artwork</string>
+    <string name="aod_customize_artwork_glow">Bagliore della copertina</string>
     <string name="aod_customize_controls">Controlli</string>
     <string name="aod_customize_control_style">Stile dei controlli</string>
     <string name="aod_customize_control_size">Dimensione dei controlli</string>
@@ -1971,7 +1971,7 @@
     <string name="network_banner_online">Torna Online</string>
     <string name="new_releases_unavailable_title">Le nuove pubblicazioni al momento non sono disponibili</string>
     <string name="new_releases_unavailable_desc">Yuma non riesce a caricare questa sezione da YouTube Music.</string>
-    <string name="palette_picker_description">Scegli il colore base dell\'app (usato quando non c\'è alcun artwork):</string>
+    <string name="palette_picker_description">Scegli il colore base dell\'app (usato quando non c\'è alcuna copertina):</string>
     <string name="monet_engine_active_toast">Il motore automatico Monet di Yuma è in funzione</string>
     <string name="login_provider_youtube_browser">Browser YouTube</string>
     <string name="about_solana_label">Solana (SOL)</string>
@@ -2006,7 +2006,7 @@
     <string name="audio_lab_playback_section">Riproduzione</string>
     <string name="audio_lab_quality_title">Qualità Audio</string>
     <string name="audio_lab_transitions_title">Transizioni</string>
-    <string name="audio_lab_stage_sources_count">%1$d fonte</string>
+    <string name="audio_lab_stage_sources_count">%1$d sorgenti</string>
     <string name="audio_lab_eq_title">Equalizzatore</string>
     <string name="audio_lab_eq_subtitle">10-band parametric equalizzatore DSP</string>
     <string name="audio_lab_eq_enabled">Abilita Equalizzatore</string>
@@ -2100,7 +2100,7 @@
     <string name="stage_object_width">Ampiezza</string>
     <string name="audio_quality_sources_title">Qualità Audio e Fonti</string>
     <string name="stream_priority_section">Priorità Streaming</string>
-    <string name="stream_priority_hint">Trascina le fonti per impostarne le priorità, o tocca una fonte per configurarla.</string>
+    <string name="stream_priority_hint">Trascina le sorgenti per impostarne le priorità, o toccane una per configurarla.</string>
     <string name="quality_settings_section">Qualità e Memoria</string>
     <string name="audio_quality_streaming">Qualità Streaming</string>
     <string name="provider_monochrome">Monochrome</string>
@@ -2441,7 +2441,7 @@
     <string name="playlist_target_spotify">Spotify</string>
     <string name="playlist_target_youtube">YouTube</string>
     <string name="not_logged_in_sign_in_settings">Non connesso - accedi tramite le Impostazioni</string>
-    <string name="dot_matrix_accents">Dot-Matrix Accents</string>
+    <string name="dot_matrix_accents">Intestazioni Dot-Matrix</string>
     <string name="dot_matrix_accents_desc">Utilizza caratteri monospazio con accenti per le intestazioni</string>
     <string name="slider_style_stardust">Polvere di stelle</string>
     <string name="spotify_login_subtitle">Accedi con il tuo account Spotify.</string>
@@ -2481,8 +2481,8 @@
     <string name="ai_content_filter_last_updated">Aggiornato: %1$s</string>
     <string name="server_queue_sync">Sync l\'ultimo riprodotto da YouTube</string>
     <string name="server_queue_sync_desc">Scegli l\'ultimo brano riprodotto su altri dispositivi quando inattivo</string>
-    <string name="dislike">Non mi piace</string>
-    <string name="remove_dislike">Rimuovi il Non mi piace</string>
+    <string name="dislike">Escludi</string>
+    <string name="remove_dislike">Includi tra le preferenze</string>
     <string name="disliked_track">Brano non piaciuto</string>
     <string name="hero_carousel_rich_cards">Cards Carosello</string>
     <string name="hero_carousel_rich_cards_desc">Mostra consigliati, playlist e il recap annuale nel carosello della home</string>
@@ -2515,4 +2515,24 @@
     <string name="settings_manage_account">Gestisci account</string>
     <string name="settings_sign_in">Accedi</string>
     <string name="settings_sign_in_sync_library">Accedi per sincronizzare la libreria</string>
+    <string name="home_background_dot_grid_wave">Griglia a punti ondeggiante</string>
+    <string name="home_background_dot_grid_wave_desc">Anima i puntini con una leggera animazione</string>
+    <string name="song_cache_quality">Qualità della cache dei brani</string>
+    <string name="song_cache_quality_same">Come lo streaming</string>
+    <string name="song_cache_quality_low">Bassa (Opus)</string>
+    <string name="song_cache_quality_high">Alta (Opus)</string>
+    <string name="song_cache_quality_highest">Massima (Opus)</string>
+    <string name="song_cache_quality_flac_cd">FLAC CD (16-bit / 44.1 kHz)</string>
+    <string name="song_cache_quality_flac_hi_res">FLAC Hi-Res (24-bit / 96 kHz)</string>
+    <string name="song_cache_quality_flac_max">FLAC Max (Fino a 24-bit / 192 kHz)</string>
+    <string name="onboarding_restore_button">Ripristina da backup</string>
+    <string name="onboarding_restore_invalid">File di backup non valido o non supportato</string>
+    <string name="full_player_tutorial_more_title">Personalizza il player</string>
+    <string name="full_player_tutorial_more_desc">Premi qui per aprire le opzioni del player e gli effetti visivi</string>
+    <string name="full_player_tutorial_visuals_title">Interfaccia ed effetti</string>
+    <string name="full_player_tutorial_visuals_desc">Modifica effetti e sfondi</string>
+    <string name="provider_status_monochrome_working">In corso · Sessione attiva</string>
+    <string name="monochrome_session_title">Sessione FLAC</string>
+    <string name="monochrome_session_active_remaining">Attivo · %1$dh %2$dm rimasti</string>
+    <string name="monochrome_session_inactive_desc">Nessuna sessione attiva</string>
 </resources>
