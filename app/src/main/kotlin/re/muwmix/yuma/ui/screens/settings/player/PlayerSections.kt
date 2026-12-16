@@ -122,6 +122,7 @@ internal fun PlayerSettingsContent(
             }
         }
         PlayerAudioSection(state = state, actions = actions)
+        PlayerVideoSection(state = state, actions = actions)
         PlayerCrossfadeSection(state = state, actions = actions)
         PlayerSponsorBlockSection(
             state = sponsorBlockState,

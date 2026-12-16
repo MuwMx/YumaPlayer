@@ -181,6 +181,9 @@ internal fun MusicService.resolveFromMemoryUrlPolicy(
             Timber.tag("FLAC_PLAYBACK").d("Using cached lossless URL for $mediaId")
             return buildResolvedFlacDataSpec(dataSpec, mediaId, cachedLossless)
         }
+        // Never fall through to YouTube's StreamUrlCache when FLAC is requested;
+        // otherwise Video -> Song (or any prior YT play) stays stuck on OPUS.
+        return null
     }
 
     val cachedPlayback = StreamUrlCache.getValidCachedStreamUrl(

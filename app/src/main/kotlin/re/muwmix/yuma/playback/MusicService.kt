@@ -8,6 +8,8 @@
 
 package re.muwmix.yuma.playback
 
+import re.muwmix.yuma.utils.isLowDataModeActive
+
 import re.muwmix.yuma.audiodsp.CustomEqualizerAudioProcessor
 import re.muwmix.yuma.audiodsp.EightDAudioProcessor
 import re.muwmix.yuma.audiodsp.LoudnessAudioProcessor
@@ -310,6 +312,85 @@ class MusicService :
         set(value) { currentPlaybackSourceFlow.value = value }
 
     internal val actualPlaybackSources = MutableStateFlow<Map<String, PlaybackSource>>(emptyMap())
+    internal val videoModeController: re.muwmix.yuma.playback.video.YumaVideoModeController by lazy {
+        re.muwmix.yuma.playback.video.YumaVideoModeController(
+            scope = scope,
+            currentQualityProvider = {
+                dataStore.get(
+                    re.muwmix.yuma.constants.VideoQualityKey,
+                    re.muwmix.yuma.constants.VideoQuality.AUTO.name,
+                ).let { raw ->
+                    re.muwmix.yuma.constants.VideoQuality.entries.firstOrNull { it.name == raw }
+                        ?: re.muwmix.yuma.constants.VideoQuality.AUTO
+                }
+            },
+            connectivityManagerProvider = {
+                connectivityManager
+            },
+            isLowDataProvider = {
+                applicationContext.isLowDataModeActive()
+            },
+            currentPositionMsProvider = {
+                runCatching { player.currentPosition.coerceAtLeast(0L) }.getOrDefault(0L)
+            },
+            onReloadAudioForVideo = { sourceSongId, targetVideoId, mappedPositionMs, enableVideoAudio ->
+                val currentItem = runCatching { player.currentMediaItem }.getOrNull()
+                if (currentItem?.mediaId != sourceSongId) return@YumaVideoModeController
+                val index = player.currentMediaItemIndex
+                if (index != androidx.media3.common.C.INDEX_UNSET && index in 0 until player.mediaItemCount) {
+                    val wasPlaying = player.playWhenReady
+                    runCatching { cancelCrossfade(resetVolume = true, resetPauseAtEnd = false) }
+                    player.stop()
+                    player.removeMediaItem(index)
+                    player.addMediaItem(index, currentItem)
+                    player.seekTo(index, mappedPositionMs.coerceAtLeast(0L))
+                    player.prepare()
+                    player.playWhenReady = wasPlaying
+                    timber.log.Timber.tag("MusicService").i(
+                        "Switched mode -> %s (targetVideo=%s) for %s at %dms (single ExoPlayer)",
+                        if (enableVideoAudio) "VIDEO" else "SONG",
+                        targetVideoId ?: sourceSongId,
+                        sourceSongId,
+                        mappedPositionMs,
+                    )
+                }
+            },
+            onOfficialVideoUnavailable = {
+                android.widget.Toast.makeText(
+                    applicationContext,
+                    re.muwmix.yuma.R.string.video_no_official_fallback,
+                    android.widget.Toast.LENGTH_SHORT,
+                ).show()
+            },
+        ).also { ctrl ->
+            scope.launch {
+                currentMediaMetadata.collect { meta ->
+                    ctrl.onTrackChanged(meta?.id)
+                }
+            }
+        }
+    }
+
+    internal val videoModeEnabledFlow: kotlinx.coroutines.flow.StateFlow<Boolean>
+        get() = videoModeController.isVideoModeEnabled
+
+    internal val videoModeStateFlow: kotlinx.coroutines.flow.StateFlow<re.muwmix.yuma.playback.video.VideoModeState>
+        get() = videoModeController.state
+
+    fun setVideoModeEnabled(enabled: Boolean) {
+        val meta = currentMediaMetadata.value
+        val mediaId = meta?.id ?: runCatching { player.currentMediaItem?.mediaId }.getOrNull()
+        val title = meta?.title.orEmpty()
+        val artists = meta?.artists?.map { it.name }.orEmpty()
+        val durationSec = meta?.duration?.takeIf { it > 0 }
+        videoModeController.setVideoMode(
+            enabled = enabled,
+            sourceSongId = mediaId,
+            title = title,
+            artists = artists,
+            durationSec = durationSec,
+        )
+    }
 
     internal fun setActualPlaybackSource(mediaId: String, source: PlaybackSource) {
         if (mediaId.isBlank()) return
@@ -335,6 +416,7 @@ class MusicService :
             database = database,
             dataStore = dataStore,
             actualPlaybackSources = actualPlaybackSources,
+            videoModeStateFlow = videoModeStateFlow,
         )
     }
 
@@ -807,6 +889,7 @@ class MusicService :
                 .apply {
                     addAnalyticsListener(PlaybackStatsListener(false, playerListeners))
                     addListener(playerListeners.audioEffectPlayerListener)
+                    videoScalingMode = C.VIDEO_SCALING_MODE_SCALE_TO_FIT
                     setOffloadEnabled(false)
                 }
         registerStreamInspector(localPlayer, localInspector)

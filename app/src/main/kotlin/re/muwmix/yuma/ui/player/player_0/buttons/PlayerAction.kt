@@ -73,6 +73,9 @@ sealed interface PlayerAction {
 
     data class UpdateColors(val vibrant: Int, val darkMuted: Int, val gradient: Int) : PlayerAction
 
+    data class SetVideoMode(val enabled: Boolean) : PlayerAction
+    object ToggleVideoMode : PlayerAction
+
     object Dismiss : PlayerAction
 }
 

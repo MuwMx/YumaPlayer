@@ -8,6 +8,8 @@
 
 package re.muwmix.yuma.ui.screens.settings
 
+import re.muwmix.yuma.db.entities.codecLabel
+
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -1065,7 +1067,8 @@ private fun NerdStatsSection(playerConnection: re.muwmix.yuma.playback.PlayerCon
                             icon = R.drawable.graphic_eq,
                             label = stringResource(R.string.codec_label),
                             value =
-                                currentFormat?.mimeType?.substringAfter("/")?.uppercase()
+                                currentFormat?.codecLabel()?.takeIf { it.isNotBlank() && it != "Unknown" }
+                                    ?: currentFormat?.mimeType?.substringAfter("/")?.uppercase()
                                     ?: stringResource(R.string.unknown_codec),
                             modifier = Modifier.weight(1f),
                         )

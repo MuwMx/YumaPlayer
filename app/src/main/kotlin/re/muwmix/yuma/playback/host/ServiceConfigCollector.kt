@@ -65,6 +65,7 @@ internal class ServiceConfigCollector(
     private val database: MusicDatabase,
     private val dataStore: DataStore<Preferences>,
     private val actualPlaybackSources: StateFlow<Map<String, PlaybackSource>> = MutableStateFlow(emptyMap()),
+    private val videoModeStateFlow: StateFlow<re.muwmix.yuma.playback.video.VideoModeState> = MutableStateFlow(re.muwmix.yuma.playback.video.VideoModeState.Idle),
 ) {
     val audioQuality by enumPreference(
         context,
@@ -117,13 +118,20 @@ internal class ServiceConfigCollector(
             currentMediaMetadata,
             dataStore.data.map { it[PlaybackSourceKey]?.toEnum(PlaybackSource.YT_MUSIC) ?: PlaybackSource.YT_MUSIC },
             actualPlaybackSources,
-        ) { metadata, selectedSource, actualSources ->
+            videoModeStateFlow,
+        ) { metadata, selectedSource, actualSources, vmState ->
             val id = metadata?.id
             if (id == null) {
                 null
             } else {
-                val effective = actualSources[id] ?: selectedSource
-                id to effective
+                val activeVideo = (vmState as? re.muwmix.yuma.playback.video.VideoModeState.Active)
+                    ?.takeIf { it.sourceSongId == id }
+                if (activeVideo != null) {
+                    activeVideo.targetVideoId to PlaybackSource.YT_MUSIC
+                } else {
+                    val effective = actualSources[id] ?: selectedSource
+                    id to effective
+                }
             }
         }.distinctUntilChanged().flatMapLatest { target ->
             if (target == null) {

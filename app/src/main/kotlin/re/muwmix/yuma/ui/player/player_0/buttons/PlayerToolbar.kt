@@ -33,6 +33,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.YouTubeVideoEnabledKey
+import re.muwmix.yuma.utils.isLocalMediaId
+import re.muwmix.yuma.utils.rememberPreference
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
@@ -64,51 +67,69 @@ fun PlayerToolbar(
             .fillMaxWidth()
             .height(56.dp)
     ) {
-        if (!state.isImmersiveEnabled) {
-            val subtitle = state.queueTitle?.takeIf { it.isNotBlank() } ?: state.album?.takeIf { it.isNotBlank() }
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.Center)
-                    .padding(horizontal = 48.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = stringResource(R.string.now_playing),
-                    color = Color.White,
-                    fontSize = if (subtitle != null) 12.sp else 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = LocalAccentFontFamily.current,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.graphicsLayer { alpha = 0.6f }
-                )
-                if (subtitle != null) {
-                    val originRoute = state.queueOriginRoute?.takeIf { it.isNotBlank() }
+        val (youtubeVideoEnabled) = rememberPreference(YouTubeVideoEnabledKey, defaultValue = true)
+        val showSongVideoToggle =
+            youtubeVideoEnabled &&
+                state.trackUrl.isNotBlank() &&
+                !state.trackUrl.isLocalMediaId()
+
+        if (showSongVideoToggle) {
+            SongVideoModeToggle(
+                isVideoMode = state.isVideoMode,
+                enabled = enabled,
+                onSelectVideo = { wantVideo ->
+                    haptics.click()
+                    onAction(PlayerAction.SetVideoMode(wantVideo))
+                },
+                modifier = Modifier.align(Alignment.Center),
+            )
+        } else if (!state.isImmersiveEnabled) {
+            run {
+                val subtitle = state.queueTitle?.takeIf { it.isNotBlank() } ?: state.album?.takeIf { it.isNotBlank() }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.Center)
+                        .padding(horizontal = 48.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
                     Text(
-                        text = subtitle,
+                        text = stringResource(R.string.now_playing),
                         color = Color.White,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium,
-                        fontFamily = LocalArchiveTuneFontFamily.current,
+                        fontSize = if (subtitle != null) 12.sp else 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = LocalAccentFontFamily.current,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .graphicsLayer { alpha = 0.9f }
-                            .then(
-                                if (enabled && originRoute != null) {
-                                    Modifier.clickable {
-                                        haptics.click()
-                                        onAction(PlayerAction.OpenQueueOrigin(originRoute))
-                                    }
-                                } else {
-                                    Modifier
-                                }
-                            )
+                        modifier = Modifier.graphicsLayer { alpha = 0.6f }
                     )
+                    if (subtitle != null) {
+                        val originRoute = state.queueOriginRoute?.takeIf { it.isNotBlank() }
+                        Text(
+                            text = subtitle,
+                            color = Color.White,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            fontFamily = LocalArchiveTuneFontFamily.current,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .graphicsLayer { alpha = 0.9f }
+                                .then(
+                                    if (enabled && originRoute != null) {
+                                        Modifier.clickable {
+                                            haptics.click()
+                                            onAction(PlayerAction.OpenQueueOrigin(originRoute))
+                                        }
+                                    } else {
+                                        Modifier
+                                    }
+                                )
+                        )
+                    }
                 }
             }
 
@@ -230,6 +251,66 @@ fun SleepTimerTopBadge(
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = LocalArchiveTuneFontFamily.current
+            )
+        }
+    }
+}
+
+@Composable
+private fun SongVideoModeToggle(
+    isVideoMode: Boolean,
+    enabled: Boolean,
+    onSelectVideo: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(Color.Black.copy(alpha = 0.32f))
+            .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
+            .padding(3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val songSelected = !isVideoMode
+        val videoSelected = isVideoMode
+
+        Box(
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(if (songSelected) Color.White.copy(alpha = 0.22f) else Color.Transparent)
+                .yumaClickable(enabled = enabled, pressedScale = 0.94f) {
+                    if (!songSelected) onSelectVideo(false)
+                }
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = stringResource(R.string.song_mode),
+                color = if (songSelected) Color.White else Color.White.copy(alpha = 0.62f),
+                fontSize = 12.sp,
+                fontWeight = if (songSelected) FontWeight.Bold else FontWeight.Medium,
+                fontFamily = LocalArchiveTuneFontFamily.current,
+                maxLines = 1,
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(if (videoSelected) Color.White.copy(alpha = 0.22f) else Color.Transparent)
+                .yumaClickable(enabled = enabled, pressedScale = 0.94f) {
+                    if (!videoSelected) onSelectVideo(true)
+                }
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = stringResource(R.string.video_mode),
+                color = if (videoSelected) Color.White else Color.White.copy(alpha = 0.62f),
+                fontSize = 12.sp,
+                fontWeight = if (videoSelected) FontWeight.Bold else FontWeight.Medium,
+                fontFamily = LocalArchiveTuneFontFamily.current,
+                maxLines = 1,
             )
         }
     }

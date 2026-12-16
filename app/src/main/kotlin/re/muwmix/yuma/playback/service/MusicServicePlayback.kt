@@ -98,12 +98,22 @@ internal fun MusicService.resolvePlaybackDataSpec(
             allowCacheShortCircuit = allowCacheShortCircuit,
         )
     }
+    val videoOverrideId = videoModeController.activeAudioOverrideVideoId(mediaId)
+    if (videoOverrideId != null && videoOverrideId != mediaId) {
+        Timber.tag("MusicVideoResolver").i("Routing audio for %s -> OMV %s (YT_MUSIC Opus)", mediaId, videoOverrideId)
+        val overridden = resolvePlaybackDataSpec(
+            dataSpec = dataSpec.buildUpon().setUri(videoOverrideId).setKey(ytStreamCacheKey(videoOverrideId)).build(),
+            allowCacheShortCircuit = allowCacheShortCircuit,
+        )
+        setActualPlaybackSource(mediaId, PlaybackSource.YT_MUSIC)
+        return overridden
+    }
     val startTime = android.os.SystemClock.elapsedRealtime()
 
     Timber.tag("PlaybackTiming").i("[$mediaId] START resolvePlaybackDataSpec (allowCache=$allowCacheShortCircuit)")
 
     val authFingerprint = YouTube.currentPlaybackAuthState().fingerprint
-    val currentSource = currentPlaybackSource
+    val currentSource = if (videoModeEnabledFlow.value) PlaybackSource.YT_MUSIC else currentPlaybackSource
 
     val memProbeStart = android.os.SystemClock.elapsedRealtime()
     val memoryUrl = resolveFromMemoryUrlPolicy(
@@ -121,11 +131,16 @@ internal fun MusicService.resolvePlaybackDataSpec(
             memoryUrl.key?.startsWith(STREAM_V2_FLAC_PREFIX) == true || memoryUrl.key?.startsWith(LEGACY_FLAC_CACHE_KEY_PREFIX) == true -> PlaybackSource.FLAC
             else -> PlaybackSource.YT_MUSIC
         }
-        setActualPlaybackSource(mediaId, actual)
-        Timber.tag("PlaybackTiming").i(
-            "[$mediaId] MEMORY URL HIT! Resolved in ${memProbeDuration}ms (Total: ${android.os.SystemClock.elapsedRealtime() - startTime}ms)"
-        )
-        return memoryUrl
+        val sourceMismatch =
+            (videoModeEnabledFlow.value && actual == PlaybackSource.FLAC) ||
+                (!videoModeEnabledFlow.value && currentSource == PlaybackSource.FLAC && actual == PlaybackSource.YT_MUSIC)
+        if (!sourceMismatch) {
+            setActualPlaybackSource(mediaId, actual)
+            Timber.tag("PlaybackTiming").i(
+                "[$mediaId] MEMORY URL HIT! Resolved in ${memProbeDuration}ms (Total: ${android.os.SystemClock.elapsedRealtime() - startTime}ms)"
+            )
+            return memoryUrl
+        }
     } else {
         Timber.tag("PlaybackTiming").d("[$mediaId] MEMORY URL MISS (checked in ${memProbeDuration}ms)")
     }
@@ -136,7 +151,7 @@ internal fun MusicService.resolvePlaybackDataSpec(
         mediaId = mediaId,
         currentSource = currentSource,
         storedFormat = null,
-        allowCacheShortCircuit = allowCacheShortCircuit,
+        allowCacheShortCircuit = allowCacheShortCircuit && !videoModeEnabledFlow.value,
     )
     val cacheProbeDuration = android.os.SystemClock.elapsedRealtime() - cacheProbeStart
 
