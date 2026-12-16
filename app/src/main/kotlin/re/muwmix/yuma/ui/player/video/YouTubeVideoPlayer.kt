@@ -1,21 +1,26 @@
 /*
- * YumaPlayer (2026) | Adapted from Metrolist (GPL-3.0)
- * https://github.com/MetrolistGroup/Metrolist
+ * YumaPlayer (2026) | Original work by MuwMix
+ * https://github.com/MuwMx/YumaPlayer
+ * GPL-3.0 License | Contributors: see git history
  */
 
 package re.muwmix.yuma.ui.player.video
 
 import android.graphics.Outline
+import android.os.Build
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewOutlineProvider
+import android.view.WindowManager
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -24,12 +29,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -57,13 +64,15 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -73,6 +82,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -84,6 +97,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
+import kotlinx.coroutines.delay
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.VideoResizeMode
 import re.muwmix.yuma.playback.video.VideoModeState
@@ -114,7 +128,9 @@ fun YouTubeVideoPlayer(
     onSwitchToSong: () -> Unit,
     onAction: (PlayerAction) -> Unit,
     onToggleFullscreen: (() -> Unit)? = null,
-    cornerRadius: Dp = 16.dp,
+    cornerRadius: Dp = 24.dp,
+    isFullscreen: Boolean = false,
+    showOverlays: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -218,9 +234,10 @@ fun YouTubeVideoPlayer(
         }
     }
 
+    val effectiveCornerRadius = if (isFullscreen) 0.dp else cornerRadius
     val outlineProvider =
-        remember(cornerRadius, density) {
-            RoundedCornerOutlineProvider(with(density) { cornerRadius.toPx() })
+        remember(effectiveCornerRadius, density) {
+            RoundedCornerOutlineProvider(with(density) { effectiveCornerRadius.toPx() })
         }
     val targetResizeMode =
         when (resizeMode) {
@@ -235,193 +252,224 @@ fun YouTubeVideoPlayer(
         animationSpec = tween(durationMillis = 180),
         label = "musicVideoFade",
     )
-    val shape = RoundedCornerShape(cornerRadius)
+    val shape = RoundedCornerShape(effectiveCornerRadius)
     val colorScheme = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
+    val resolvedAspectRatio = (videoAspectRatio ?: DEFAULT_VIDEO_ASPECT_RATIO).coerceIn(1f, 2.39f)
+
+    // Inline FIT mode hugs the real video aspect ratio with rounded corners and zero black bars,
+    // leaving the existing full-player background untouched behind the card.
+    val cardModifier =
+        if (isFullscreen) {
+            Modifier
+                .fillMaxSize()
+                .background(colorScheme.scrim)
+        } else {
+            val sizeModifier =
+                if (resizeMode == VideoResizeMode.FIT) {
+                    Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(resolvedAspectRatio)
+                } else {
+                    Modifier.fillMaxSize()
+                }
+            sizeModifier
+                .clip(shape)
+                .background(colorScheme.scrim)
+                .border(1.dp, Color.White.copy(alpha = 0.16f), shape)
+        }
 
     Box(
-        modifier =
-            modifier
-                .clip(shape)
-                .background(colorScheme.scrim),
+        modifier = modifier,
         contentAlignment = Alignment.Center,
     ) {
-        if (activeStream != null && player != null) {
-            Box(
-                modifier =
-                    Modifier
-                        .then(
-                            if (resizeMode == VideoResizeMode.FIT) {
-                                Modifier
-                                    .wrapContentSize()
-                                    .aspectRatio(videoAspectRatio ?: DEFAULT_VIDEO_ASPECT_RATIO)
-                            } else {
-                                Modifier.fillMaxSize()
-                            },
-                        ).clip(shape),
-            ) {
-                // Keep AndroidView at alpha = 1f so TextureView never stalls on MIUI/MediaTek;
-                // cover art overlay fades out above it once the first frame renders.
-                AndroidView(
-                    factory = { ctx ->
-                        (LayoutInflater.from(ctx).inflate(R.layout.music_video_player_view, null, false) as PlayerView).also {
-                            playerView = it
-                        }
-                    },
-                    update = { view ->
-                        view.keepScreenOn = keepScreenOn && isPlaying && isVisible
-                        if (view.resizeMode != targetResizeMode) {
-                            view.resizeMode = targetResizeMode
-                        }
-                        if (view.outlineProvider !== outlineProvider) {
-                            view.outlineProvider = outlineProvider
-                            view.clipToOutline = true
-                            view.invalidateOutline()
-                        }
-                        val attachPlayer =
-                            player.takeIf {
-                                isVisible &&
-                                    lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        Box(
+            modifier = cardModifier,
+            contentAlignment = Alignment.Center,
+        ) {
+            if (activeStream != null && player != null) {
+                Box(
+                    modifier =
+                        Modifier
+                            .then(
+                                if (isFullscreen && resizeMode == VideoResizeMode.FIT) {
+                                    Modifier
+                                        .wrapContentSize()
+                                        .aspectRatio(videoAspectRatio ?: DEFAULT_VIDEO_ASPECT_RATIO)
+                                } else {
+                                    Modifier.fillMaxSize()
+                                },
+                            ).clip(shape),
+                ) {
+                    // Keep AndroidView at alpha = 1f so TextureView never stalls on MIUI/MediaTek;
+                    // cover art overlay fades out above it once the first frame renders.
+                    AndroidView(
+                        factory = { ctx ->
+                            (LayoutInflater.from(ctx).inflate(R.layout.music_video_player_view, null, false) as PlayerView).also {
+                                playerView = it
                             }
-                        if (view.player !== attachPlayer) {
-                            view.player = attachPlayer
-                        }
-                    },
-                    onRelease = { view ->
-                        view.player = null
-                        if (playerView === view) playerView = null
-                    },
+                        },
+                        update = { view ->
+                            view.keepScreenOn = keepScreenOn && isPlaying && isVisible
+                            if (view.resizeMode != targetResizeMode) {
+                                view.resizeMode = targetResizeMode
+                            }
+                            if (view.outlineProvider !== outlineProvider) {
+                                view.outlineProvider = outlineProvider
+                                view.clipToOutline = !isFullscreen
+                                view.invalidateOutline()
+                            }
+                            val attachPlayer =
+                                player.takeIf {
+                                    isVisible &&
+                                        lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+                                }
+                            if (view.player !== attachPlayer) {
+                                view.player = attachPlayer
+                            }
+                        },
+                        onRelease = { view ->
+                            view.player = null
+                            if (playerView === view) playerView = null
+                        },
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .clip(shape),
+                    )
+                }
+            }
+
+            if (videoAlpha < 1f && !coverUrl.isNullOrBlank()) {
+                AsyncImage(
+                    model = coverUrl,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .clip(shape),
+                            .alpha(1f - videoAlpha),
                 )
             }
-        }
 
-        if (videoAlpha < 1f && !coverUrl.isNullOrBlank()) {
-            AsyncImage(
-                model = coverUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .alpha(1f - videoAlpha),
-            )
-        }
-
-        if (videoModeState is VideoModeState.Resolving || (activeStream != null && !isVideoReady && playbackError == null)) {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .background(colorScheme.scrim.copy(alpha = 0.35f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator(
-                    color = colorScheme.primary,
-                    strokeWidth = 2.5.dp,
-                    modifier = Modifier.size(32.dp),
-                )
+            if (videoModeState is VideoModeState.Resolving || (activeStream != null && !isVideoReady && playbackError == null)) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .background(colorScheme.scrim.copy(alpha = 0.35f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(
+                        color = colorScheme.primary,
+                        strokeWidth = 2.5.dp,
+                        modifier = Modifier.size(32.dp),
+                    )
+                }
             }
-        }
 
-        val errorMsg = (videoModeState as? VideoModeState.Error)?.message ?: playbackError
-        if (errorMsg != null) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .background(colorScheme.scrim.copy(alpha = 0.72f))
-                        .padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Text(
-                    text = stringResource(R.string.video_unavailable),
-                    color = colorScheme.onSurface,
-                    style = typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = colorScheme.primaryContainer,
-                        modifier = Modifier.clickable(onClick = onRetry),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            val errorMsg = (videoModeState as? VideoModeState.Error)?.message ?: playbackError
+            if (errorMsg != null) {
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .background(colorScheme.scrim.copy(alpha = 0.72f))
+                            .padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.video_unavailable),
+                        color = colorScheme.onSurface,
+                        style = typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Surface(
+                            shape = CircleShape,
+                            color = colorScheme.primaryContainer,
+                            modifier = Modifier.clickable(onClick = onRetry),
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Refresh,
-                                contentDescription = null,
-                                tint = colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(16.dp),
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Refresh,
+                                    contentDescription = null,
+                                    tint = colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Text(
+                                    text = stringResource(R.string.video_retry),
+                                    color = colorScheme.onPrimaryContainer,
+                                    style = typography.labelMedium,
+                                    fontWeight = FontWeight.Medium,
+                                )
+                            }
+                        }
+                        Surface(
+                            shape = CircleShape,
+                            color = colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
+                            modifier = Modifier.clickable(onClick = onSwitchToSong),
+                        ) {
                             Text(
-                                text = stringResource(R.string.video_retry),
-                                color = colorScheme.onPrimaryContainer,
+                                text = stringResource(R.string.song_mode),
+                                color = colorScheme.onSurface,
                                 style = typography.labelMedium,
                                 fontWeight = FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                             )
                         }
                     }
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
-                        modifier = Modifier.clickable(onClick = onSwitchToSong),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.song_mode),
-                            color = colorScheme.onSurface,
-                            style = typography.labelMedium,
-                            fontWeight = FontWeight.Medium,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                        )
-                    }
                 }
             }
-        }
 
-        if (isVideoReady) {
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = colorScheme.surfaceContainerHigh.copy(alpha = 0.72f),
-                modifier =
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(10.dp),
-            ) {
-                Text(
-                    text = "${activeStream.qualityLabel} · ${stringResource(R.string.video_opus_audio_badge)}",
-                    color = colorScheme.onSurface,
-                    style = typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                )
-            }
-
-            if (onToggleFullscreen != null) {
+            if (isVideoReady && showOverlays && !isFullscreen) {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = colorScheme.surfaceContainerHigh.copy(alpha = 0.72f),
+                    shape = CircleShape,
+                    color = Color.Black.copy(alpha = 0.48f),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
                     modifier =
                         Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(10.dp)
-                            .clickable(onClick = onToggleFullscreen),
+                            .align(Alignment.TopEnd)
+                            .padding(10.dp),
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Fullscreen,
-                        contentDescription = stringResource(R.string.video_fullscreen),
-                        tint = colorScheme.onSurface,
-                        modifier = Modifier.padding(6.dp).size(18.dp),
+                    Text(
+                        text = "${activeStream.qualityLabel} · ${stringResource(R.string.video_opus_audio_badge)}",
+                        color = Color.White,
+                        style = typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     )
+                }
+
+                if (onToggleFullscreen != null) {
+                    Surface(
+                        shape = CircleShape,
+                        color = Color.Black.copy(alpha = 0.48f),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(6.dp),
+                    ) {
+                        IconButton(
+                            onClick = onToggleFullscreen,
+                            modifier = Modifier.size(40.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Fullscreen,
+                                contentDescription = stringResource(R.string.video_fullscreen),
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -443,6 +491,7 @@ fun FullscreenYouTubeVideoDialog(
     onDismiss: () -> Unit,
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val activeStream = videoModeState as? VideoModeState.Active
     var controlsVisible by remember { mutableStateOf(true) }
     var positionMs by remember { mutableLongStateOf(player?.currentPosition?.coerceAtLeast(0L) ?: 0L) }
     var durationMs by remember { mutableLongStateOf(player?.duration?.coerceAtLeast(0L) ?: 0L) }
@@ -474,6 +523,30 @@ fun FullscreenYouTubeVideoDialog(
                 decorFitsSystemWindows = false,
             ),
     ) {
+        val dialogView = LocalView.current
+        DisposableEffect(dialogView) {
+            val window = (dialogView.parent as? DialogWindowProvider)?.window
+            val controller =
+                window?.let { win ->
+                    WindowCompat.setDecorFitsSystemWindows(win, false)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        win.attributes =
+                            win.attributes.apply {
+                                layoutInDisplayCutoutMode =
+                                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                            }
+                    }
+                    WindowCompat.getInsetsController(win, dialogView).apply {
+                        systemBarsBehavior =
+                            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                        hide(WindowInsetsCompat.Type.systemBars())
+                    }
+                }
+            onDispose {
+                controller?.show(WindowInsetsCompat.Type.systemBars())
+            }
+        }
+
         Box(
             modifier =
                 Modifier
@@ -500,6 +573,8 @@ fun FullscreenYouTubeVideoDialog(
                 onAction = onAction,
                 onToggleFullscreen = null,
                 cornerRadius = 0.dp,
+                isFullscreen = true,
+                showOverlays = controlsVisible,
                 modifier = Modifier.fillMaxSize(),
             )
 
@@ -507,35 +582,58 @@ fun FullscreenYouTubeVideoDialog(
                 visible = controlsVisible,
                 enter = fadeIn(tween(180)),
                 exit = fadeOut(tween(220)),
-                modifier = Modifier.align(Alignment.TopStart),
+                modifier = Modifier.align(Alignment.TopCenter),
             ) {
                 Row(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 28.dp),
+                            .background(
+                                Brush.verticalGradient(
+                                    colors = listOf(Color.Black.copy(alpha = 0.65f), Color.Transparent),
+                                ),
+                            ).displayCutoutPadding()
+                            .padding(horizontal = 20.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(50),
-                        color = colorScheme.surfaceContainerHigh.copy(alpha = 0.72f),
+                        shape = CircleShape,
+                        color = Color.Black.copy(alpha = 0.52f),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
                     ) {
                         IconButton(onClick = onDismiss) {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
                                 contentDescription = stringResource(R.string.video_exit_fullscreen),
-                                tint = colorScheme.onSurface,
+                                tint = Color.White,
                             )
                         }
                     }
                     Text(
                         text = title,
-                        color = colorScheme.onSurface,
+                        color = Color.White,
                         style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
                     )
+                    if (activeStream != null) {
+                        Surface(
+                            shape = CircleShape,
+                            color = Color.Black.copy(alpha = 0.52f),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
+                        ) {
+                            Text(
+                                text = "${activeStream.qualityLabel} · ${stringResource(R.string.video_opus_audio_badge)}",
+                                color = Color.White,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            )
+                        }
+                    }
                 }
             }
 
@@ -546,10 +644,18 @@ fun FullscreenYouTubeVideoDialog(
                 modifier =
                     Modifier
                         .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 28.dp),
+                        .fillMaxWidth(),
             ) {
                 Column(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .background(
+                                Brush.verticalGradient(
+                                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f)),
+                                ),
+                            ).displayCutoutPadding()
+                            .padding(horizontal = 24.dp, vertical = 18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -557,18 +663,19 @@ fun FullscreenYouTubeVideoDialog(
                     val displayPos = if (isScrubbing) scrubPositionMs.toLong() else positionMs.coerceIn(0L, safeDuration)
 
                     Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = colorScheme.surfaceContainerHigh.copy(alpha = 0.72f),
+                        shape = CircleShape,
+                        color = Color.Black.copy(alpha = 0.48f),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Text(
                                 text = formatVideoTimeMs(displayPos),
-                                color = colorScheme.onSurface,
+                                color = Color.White,
                                 style = MaterialTheme.typography.labelMedium,
                             )
                             Slider(
@@ -584,51 +691,64 @@ fun FullscreenYouTubeVideoDialog(
                                     positionMs = target
                                     isScrubbing = false
                                 },
-                                colors = SliderDefaults.colors(
-                                    thumbColor = colorScheme.primary,
-                                    activeTrackColor = colorScheme.primary,
-                                    inactiveTrackColor = colorScheme.onSurface.copy(alpha = 0.28f),
-                                ),
+                                colors =
+                                    SliderDefaults.colors(
+                                        thumbColor = colorScheme.primary,
+                                        activeTrackColor = colorScheme.primary,
+                                        inactiveTrackColor = Color.White.copy(alpha = 0.28f),
+                                    ),
                                 modifier = Modifier.weight(1f),
                             )
                             Text(
                                 text = formatVideoTimeMs(durationMs),
-                                color = colorScheme.onSurfaceVariant,
+                                color = Color.White.copy(alpha = 0.72f),
                                 style = MaterialTheme.typography.labelMedium,
                             )
                         }
                     }
 
+                    // Yuma-native M3 Expressive pill transport bar
                     Surface(
-                        shape = RoundedCornerShape(50),
-                        color = colorScheme.surfaceContainerHigh.copy(alpha = 0.72f),
+                        shape = CircleShape,
+                        color = Color.Black.copy(alpha = 0.56f),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(20.dp),
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             IconButton(onClick = { onAction(PlayerAction.SkipPrevious) }) {
                                 Icon(
                                     imageVector = Icons.Rounded.SkipPrevious,
-                                    contentDescription = "Previous",
-                                    tint = colorScheme.onSurface,
+                                    contentDescription = stringResource(R.string.video_previous),
+                                    tint = Color.White,
                                     modifier = Modifier.size(30.dp),
                                 )
                             }
-                            IconButton(onClick = { onAction(PlayerAction.PlayPause) }) {
-                                Icon(
-                                    imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                    contentDescription = if (isPlaying) "Pause" else "Play",
-                                    tint = colorScheme.onSurface,
-                                    modifier = Modifier.size(38.dp),
-                                )
+                            Surface(
+                                shape = CircleShape,
+                                color = colorScheme.primary,
+                                modifier = Modifier.size(54.dp),
+                            ) {
+                                IconButton(
+                                    onClick = { onAction(PlayerAction.PlayPause) },
+                                    modifier = Modifier.fillMaxSize(),
+                                ) {
+                                    Icon(
+                                        imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                        contentDescription =
+                                            stringResource(if (isPlaying) R.string.video_pause else R.string.play),
+                                        tint = colorScheme.onPrimary,
+                                        modifier = Modifier.size(32.dp),
+                                    )
+                                }
                             }
                             IconButton(onClick = { onAction(PlayerAction.Next) }) {
                                 Icon(
                                     imageVector = Icons.Rounded.SkipNext,
-                                    contentDescription = "Next",
-                                    tint = colorScheme.onSurface,
+                                    contentDescription = stringResource(R.string.video_next),
+                                    tint = Color.White,
                                     modifier = Modifier.size(30.dp),
                                 )
                             }

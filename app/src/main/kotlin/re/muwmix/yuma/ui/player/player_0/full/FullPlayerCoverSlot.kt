@@ -179,34 +179,34 @@ internal fun FullPlayerCoverSlot(
                     .fillMaxSize()
                     .playerArtworkFade(queueFractionProvider)
             ) {
-                PlayerCoverGlow(
-                    coverUrl = state.coverUrl,
-                    enabled = isCoverGlowEnabled,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                if (!isVideoActive) {
+                    PlayerCoverGlow(
+                        coverUrl = state.coverUrl,
+                        enabled = isCoverGlowEnabled,
+                        modifier = Modifier.fillMaxSize(),
+                    )
 
-                PlayerCoverCard(
-                    coverUrl = state.coverUrl,
-                    placeholderResId = state.placeholderResId,
-                    gestureEnabled = motionState.coverGestureEnabled,
-                    mediaId = state.trackUrl,
-                    songTitle = state.title,
-                    artistName = state.artist,
-                    isPlaying = state.isPlaying,
-                    canvasHostEnabled = !isVideoActive && !state.isImmersiveEnabled && isSharedCanvasMounted,
-                    canvasState = canvasState,
-                    onNext = { onAction(PlayerAction.Next) },
-                    onPrevious = { onAction(PlayerAction.SkipPrevious) },
-                    onDoubleTap = likeBurst?.let { burst ->
-                        { position ->
-                            burst.likeFromDoubleTap(position, state.isLiked) {
-                                onAction(PlayerAction.Like)
+                    PlayerCoverCard(
+                        coverUrl = state.coverUrl,
+                        placeholderResId = state.placeholderResId,
+                        gestureEnabled = motionState.coverGestureEnabled,
+                        mediaId = state.trackUrl,
+                        songTitle = state.title,
+                        artistName = state.artist,
+                        isPlaying = state.isPlaying,
+                        canvasHostEnabled = !state.isImmersiveEnabled && isSharedCanvasMounted,
+                        canvasState = canvasState,
+                        onNext = { onAction(PlayerAction.Next) },
+                        onPrevious = { onAction(PlayerAction.SkipPrevious) },
+                        onDoubleTap = likeBurst?.let { burst ->
+                            { position ->
+                                burst.likeFromDoubleTap(position, state.isLiked) {
+                                    onAction(PlayerAction.Like)
+                                }
                             }
                         }
-                    }
-                )
-
-                if (isVideoActive) {
+                    )
+                } else {
                     val isVideoCardVisible by remember(slideOffset, queueFractionProvider, lyricsFractionProvider, isFullscreenVideo) {
                         derivedStateOf {
                             !isFullscreenVideo &&
@@ -227,6 +227,7 @@ internal fun FullPlayerCoverSlot(
                         onSwitchToSong = { onAction(PlayerAction.SetVideoMode(false)) },
                         onAction = onAction,
                         onToggleFullscreen = { isFullscreenVideo = true },
+                        cornerRadius = 24.dp,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }

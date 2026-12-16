@@ -266,8 +266,8 @@ private fun SongVideoModeToggle(
     Row(
         modifier = modifier
             .clip(CircleShape)
-            .background(Color.Black.copy(alpha = 0.32f))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
+            .background(Color.Black.copy(alpha = 0.52f))
+            .border(1.dp, Color.White.copy(alpha = 0.20f), CircleShape)
             .padding(3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -277,7 +277,7 @@ private fun SongVideoModeToggle(
         Box(
             modifier = Modifier
                 .clip(CircleShape)
-                .background(if (songSelected) Color.White.copy(alpha = 0.22f) else Color.Transparent)
+                .background(if (songSelected) Color.White.copy(alpha = 0.28f) else Color.Transparent)
                 .yumaClickable(enabled = enabled, pressedScale = 0.94f) {
                     if (!songSelected) onSelectVideo(false)
                 }
@@ -286,7 +286,7 @@ private fun SongVideoModeToggle(
         ) {
             Text(
                 text = stringResource(R.string.song_mode),
-                color = if (songSelected) Color.White else Color.White.copy(alpha = 0.62f),
+                color = if (songSelected) Color.White else Color.White.copy(alpha = 0.72f),
                 fontSize = 12.sp,
                 fontWeight = if (songSelected) FontWeight.Bold else FontWeight.Medium,
                 fontFamily = LocalArchiveTuneFontFamily.current,
@@ -297,7 +297,7 @@ private fun SongVideoModeToggle(
         Box(
             modifier = Modifier
                 .clip(CircleShape)
-                .background(if (videoSelected) Color.White.copy(alpha = 0.22f) else Color.Transparent)
+                .background(if (videoSelected) Color.White.copy(alpha = 0.28f) else Color.Transparent)
                 .yumaClickable(enabled = enabled, pressedScale = 0.94f) {
                     if (!videoSelected) onSelectVideo(true)
                 }
@@ -306,7 +306,7 @@ private fun SongVideoModeToggle(
         ) {
             Text(
                 text = stringResource(R.string.video_mode),
-                color = if (videoSelected) Color.White else Color.White.copy(alpha = 0.62f),
+                color = if (videoSelected) Color.White else Color.White.copy(alpha = 0.72f),
                 fontSize = 12.sp,
                 fontWeight = if (videoSelected) FontWeight.Bold else FontWeight.Medium,
                 fontFamily = LocalArchiveTuneFontFamily.current,

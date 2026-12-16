@@ -2579,4 +2579,7 @@
     <string name="video_fullscreen">Fullscreen video</string>
     <string name="video_exit_fullscreen">Exit fullscreen</string>
     <string name="video_opus_audio_badge">OPUS</string>
+    <string name="video_previous">Previous</string>
+    <string name="video_pause">Pause</string>
+    <string name="video_next">Next</string>
 </resources>
