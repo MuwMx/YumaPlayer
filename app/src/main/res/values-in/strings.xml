@@ -10,7 +10,7 @@
     </plurals>
     <string name="history">Histori</string>
     <string name="stats">Statistik</string>
-    <string name="mood_and_genres">Jenis Musik &amp; Suasana</string>
+    <string name="mood_and_genres">Jenis musik &amp; suasana</string>
     <string name="account">Akun</string>
     <string name="quick_picks">Pilihan cepat</string>
     <string name="speed_dial">Pintasan cepat</string>
@@ -40,7 +40,7 @@
     <string name="filter_community_playlists">Playlist komunitas</string>
     <string name="filter_featured_playlists">Playlist unggulan</string>
     <string name="no_results_found">Tidak ada hasil yang ditemukan</string>
-    <string name="top_results">Hasil Teratas</string>
+    <string name="top_results">Hasil teratas</string>
     <string name="other_versions">Versi lainnya</string>
     <string name="liked_songs">Lagu yang disukai</string>
     <string name="downloaded_songs">Lagu yang diunduh</string>
@@ -99,11 +99,11 @@
     <string name="removed_song_from_queue">\"%s\" dihapus dari antrean</string>
     <string name="removed_n_songs_from_queue">%d lagu dihapus dari antrean</string>
     <string name="search_online">Telusuri online</string>
-    <string name="tempo_and_pitch">Tempo dan Tinggi Nada</string>
+    <string name="tempo_and_pitch">Tempo dan tinggi nada</string>
     <string name="aod_mode">Mode AOD</string>
     <string name="aod_mode_exit">Keluar dari AOD</string>
     <string name="tempo">Tempo</string>
-    <string name="pitch">Tinggi Nada</string>
+    <string name="pitch">Tinggi nada</string>
     <string name="pitch_mode_semitones_short">st</string>
     <string name="pitch_mode_multiplier_short">x</string>
     <string name="sort_by_create_date">Tanggal ditambahkan</string>
@@ -410,7 +410,7 @@
     <string name="eq_bass_boost">Peningkatan bass</string>
     <string name="eq_virtualizer">Virtualisasi</string>
     <string name="storage">Penyimpanan</string>
-    <string name="smart_trimmer">Pemangkas Cerdas</string>
+    <string name="smart_trimmer">Pemangkas cerdas</string>
     <string name="smart_trimmer_description">Pemangkas cerdas mengelola cache gambar dan cache lagu secara dinamis, memangkas entri lama untuk menghemat ruang penyimpanan.</string>
     <string name="cache">Cache</string>
     <string name="image_cache">Cache gambar</string>
@@ -718,7 +718,7 @@
     <string name="visitor_data">Data Pengunjung</string>
     <string name="supported_clients">Klien yang Didukung</string>
     <string name="generated_tokens">Token yang Dibuat</string>
-    <string name="token_settings">Setelan Token</string>
+    <string name="token_settings">Setelan token</string>
     <string name="use_visitor_data">Gunakan Data Pengunjung</string>
     <string name="use_visitor_data_desc">Gunakan data pengunjung untuk pembuatan token. Memerlukan cookie untuk dinonaktifkan.</string>
     <string name="cookies_must_be_disabled">Cookie harus dinonaktifkan untuk menggunakan data pengunjung</string>
@@ -784,7 +784,7 @@
     <string name="account_integrations_summary">Discord, Last.fm, Libre.fm, ListenBrainz</string>
     <string name="instant_playback">Pemutaran instan</string>
     <string name="on_device">Di perangkat ini</string>
-    <string name="recently_played">Baru Saja Diputar</string>
+    <string name="recently_played">Baru saja diputar</string>
     <string name="top_mixes">Mix Teratas untuk Anda</string>
     <string name="library_top_mixes_loading">Menyiapkan mix AI Anda…</string>
     <string name="library_top_mixes_refresh">Segarkan mix</string>
@@ -964,7 +964,7 @@
     <string name="lyrics_player_controls_desc">Tampilkan panel kontrol pemutaran di atas lirik.</string>
     <string name="edit_lyrics">Edit lirik</string>
     <string name="edit_lyrics_desc">Ubah baris lirik lagu ini secara manual</string>
-    <string name="translate_lyrics_desc">Terjemahkan lirik yang tersimpan menggunakan AI atau Penerjemah</string>
+    <string name="translate_lyrics_desc">Terjemahkan lirik yang tersimpan menggunakan AI atau penerjemah</string>
     <string name="home_background_parallax">Paralaks</string>
     <string name="home_background_parallax_strength">Kekuatan paralaks</string>
     <string name="splash_shape_preference">Bentuk rasi bintang layar pembuka</string>
@@ -1053,7 +1053,7 @@
     <string name="stream_to_chromecast">Streaming ke Chromecast</string>
     <string name="track_details">Detail lagu</string>
     <string name="pin_track">Sematkan lagu</string>
-    <string name="unpin_track">Lepas Sematan Lagu</string>
+    <string name="unpin_track">Lepas sematan lagu</string>
     <string name="save_track_offline">Simpan lagu offline</string>
     <string name="start_radio_desc">Radio dari lagu saat ini</string>
     <string name="next_track">Lagu Berikutnya</string>
@@ -1080,8 +1080,8 @@
     <string name="downloading_ellipsis">Mengunduh...</string>
     <string name="customization">Kustomisasi</string>
     <string name="sleep_timer_title">Pengatur waktu tidur</string>
-    <string name="stop_timer">Hentikan Pengatur Waktu</string>
-    <string name="start_timer">Mulai Pengatur Waktu</string>
+    <string name="stop_timer">Hentikan pengatur waktu</string>
+    <string name="start_timer">Mulai pengatur waktu</string>
     <string name="about_and_support">Tentang &amp; Dukungan</string>
     <string name="home_switch_to_yt">Buka YouTube Music</string>
     <string name="spotify_top_artists">Artis Teratas</string>
@@ -1281,13 +1281,13 @@
     <string name="canvas_settings_load_failed">Tidak dapat memuat setelan Kanvas</string>
     <string name="canvas_settings_update_failed">Tidak dapat memperbarui setelan Kanvas</string>
     <string name="login_browser">Browser web</string>
-    <string name="settings_graphics_title">Grafis &amp; Performa</string>
+    <string name="settings_graphics_title">Grafis &amp; performa</string>
     <string name="settings_graphics_hud_status_optimal">Optimal</string>
     <string name="settings_graphics_blur_group">Efek buram</string>
     <string name="settings_graphics_performance_group">Performa &amp; animasi</string>
     <string name="settings_graphics_hud_status_alert">Peringatan</string>
     <string name="settings_graphics_summary">Buram, latar belakang prosedural, refresh rate</string>
-    <string name="settings_graphics_hud_title">Beban Perangkat &amp; GPU</string>
+    <string name="settings_graphics_hud_title">Beban perangkat &amp; GPU</string>
     <string name="settings_graphics_hud_status_high">Beban Tinggi</string>
     <string name="settings_graphics_hud_load_value">Beban render: %1$d%%</string>
     <string name="settings_graphics_hud_status_throttle">Pelambatan</string>
@@ -1402,7 +1402,7 @@
     <string name="news_no_results_title">Tidak ada artikel yang cocok</string>
     <string name="news_no_results_desc">Coba kata kunci penelusuran yang berbeda.</string>
     <string name="news_important_badge">Penting</string>
-    <string name="news_tooltip_title">Pengumuman Baru</string>
+    <string name="news_tooltip_title">Pengumuman baru</string>
     <string name="news_tooltip_body">Anda memiliki pengumuman yang belum dibaca dari developer.</string>
     <string name="news_author_on_date">%1$s · %2$s</string>
     <plurals name="news_article_count">
@@ -1598,13 +1598,13 @@
     <string name="lyrics_auto_scroll">Pengguliran otomatis lirik</string>
     <string name="lyrics_text_size">Ukuran teks lirik</string>
     <string name="lyrics_sync_offset">Offset sinkronisasi lirik</string>
-    <string name="resume_autoscroll">Lanjutkan Pengguliran Otomatis</string>
+    <string name="resume_autoscroll">Lanjutkan pengguliran otomatis</string>
     <string name="lyrics_romanize_japanese">Romanisasi lirik bahasa Jepang</string>
     <string name="lyrics_romanize_korean">Romanisasi lirik bahasa Korea</string>
     <string name="lyrics_romanize_chinese">Romanisasi lirik bahasa Mandarin</string>
     <string name="lyrics_romanize_hindi">Romanisasi lirik bahasa Hindi</string>
     <string name="lyrics_romanize_other_languages">Romanisasi lirik non-Latin lainnya</string>
-    <string name="quick_picks_display_mode">Mode tampilan Pilihan Cepat</string>
+    <string name="quick_picks_display_mode">Mode tampilan pilihan cepat</string>
     <string name="quick_picks_display_mode_hero">Carousel</string>
     <string name="quick_picks_display_mode_card">Kartu</string>
     <string name="quick_picks_display_mode_list">Daftar</string>
@@ -1627,7 +1627,7 @@
     <string name="default_lib_chips">Ubah chip koleksi default</string>
     <string name="set_quick_picks">Atur pilihan cepat</string>
     <string name="last_song_listened">Berdasarkan lagu terakhir yang didengarkan</string>
-    <string name="dont_show">Jangan Tampilkan</string>
+    <string name="dont_show">Jangan tampilkan</string>
     <string name="app_language">Bahasa aplikasi</string>
     <string name="open_supported_links">Buka tautan yang didukung secara default</string>
     <string name="set_first_lyrics_provider">Penyedia lirik pilihan</string>
@@ -1753,7 +1753,7 @@
     <string name="settings_stats_subtitle">Lagu, artis, dan histori pemutaran teratas Anda</string>
     <string name="similar_content">Konten serupa</string>
     <string name="top_songs">Lagu Teratas</string>
-    <string name="top_albums">Album Teratas</string>
+    <string name="top_albums">Album teratas</string>
     <string name="year_in_music">Tahun dalam Musik</string>
     <string name="total_listening_time">Total Waktu Mendengarkan</string>
     <string name="top_artists">Artis Teratas</string>
@@ -1776,14 +1776,14 @@
     <string name="year_in_music_plays_label">Total pemutaran</string>
     <string name="year_in_music_top_pick">Pilihan teratas</string>
     <string name="year_in_music_current_card">Bagikan kartu</string>
-    <string name="stats_favourite_artist">Artis Favorit Anda</string>
-    <string name="stats_favourite_song">Lagu Favorit Anda</string>
-    <string name="stats_total_time_listened">Total Waktu Mendengarkan</string>
-    <string name="stats_total_plays">Total Pemutaran</string>
-    <string name="stats_unique_songs">Lagu Unik</string>
-    <string name="stats_unique_artists">Artis Unik</string>
-    <string name="stats_listening_by_day">Mendengarkan per Hari</string>
-    <string name="stats_listening_by_hour">Mendengarkan per Jam</string>
+    <string name="stats_favourite_artist">Artis favorit Anda</string>
+    <string name="stats_favourite_song">Lagu favorit Anda</string>
+    <string name="stats_total_time_listened">Total waktu mendengarkan</string>
+    <string name="stats_total_plays">Total pemutaran</string>
+    <string name="stats_unique_songs">Lagu unik</string>
+    <string name="stats_unique_artists">Artis unik</string>
+    <string name="stats_listening_by_day">Mendengarkan per hari</string>
+    <string name="stats_listening_by_hour">Mendengarkan per jam</string>
     <string name="stats_peak_hour">Paling aktif: %s</string>
     <string name="day_sun">Min</string>
     <string name="day_mon">Sen</string>
@@ -2479,4 +2479,16 @@
     <string name="eq_export_failed">Gagal mengekspor profil equalizer</string>
     <string name="settings_manage_account">Kelola akun</string>
     <string name="settings_sign_in_sync_library">Login untuk menyinkronkan koleksi Anda</string>
+    <string name="home_background_dot_grid_wave">Gelombang kisi titik</string>
+    <string name="home_background_dot_grid_wave_desc">Animasikan titik dengan gelombang diagonal yang tenang</string>
+    <string name="onboarding_restore_button">Pulihkan dari cadangan</string>
+    <string name="onboarding_restore_invalid">File cadangan tidak valid atau tidak didukung</string>
+    <string name="full_player_tutorial_more_title">Sesuaikan pemutar</string>
+    <string name="full_player_tutorial_more_desc">Ketuk di sini untuk membuka opsi pemutar dan efek visual</string>
+    <string name="full_player_tutorial_visuals_title">Antarmuka &amp; visual</string>
+    <string name="full_player_tutorial_visuals_desc">Sesuaikan efek buram, cahaya, dan gaya latar belakang di sini</string>
+    <string name="provider_status_monochrome_working">Berfungsi · Sesi aktif</string>
+    <string name="monochrome_session_title">Sesi FLAC</string>
+    <string name="monochrome_session_active_remaining">Aktif · tersisa %1$dj %2$dm</string>
+    <string name="monochrome_session_inactive_desc">Tidak ada sesi aktif</string>
 </resources>
