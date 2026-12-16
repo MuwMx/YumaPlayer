@@ -1039,4 +1039,5 @@
     <string name="release_notes_section_build_ci">Wersja/ CI</string>
     <string name="release_notes_section_other">Inne zmiany</string>
     <string name="release_notes_show_all">Pokaż wszystkie (%1$d)</string>
+    <string name="release_notes_show_less">Ukryj</string>
 </resources>
