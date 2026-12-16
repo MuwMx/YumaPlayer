@@ -2583,4 +2583,18 @@
     <string name="video_fullscreen">Fullscreen video</string>
     <string name="video_exit_fullscreen">Exit fullscreen</string>
     <string name="video_opus_audio_badge">OPUS</string>
+    <string name="video_mode_finding">Finding video…</string>
+    <string name="video_mode_no_video">No video for this track</string>
+    <string name="video_mode_no_lyrics">No lyrics</string>
+    <string name="video_mode_exit_full_screen">Exit fullscreen</string>
+    <string name="video_mode_close_player">Close player</string>
+    <string name="video_mode_volume">Volume</string>
+    <string name="video_mode_whole_video">Show whole video</string>
+    <string name="video_mode_lyrics">Lyrics</string>
+    <string name="video_mode_queue">Queue</string>
+    <string name="video_quality_auto_now">Auto · %1$s</string>
+    <plurals name="video_mode_seek_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
 </resources>

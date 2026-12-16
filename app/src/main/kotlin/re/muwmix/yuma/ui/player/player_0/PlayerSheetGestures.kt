@@ -15,7 +15,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import kotlinx.coroutines.launch
-import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.player.player_0.scoped.PlayerSheetPredictiveBackHandler
 import re.muwmix.yuma.ui.player.player_0.scoped.SheetVerticalDragGestureHandler
@@ -99,10 +98,8 @@ internal fun rememberPlayerSheetGestures(
         )
     }
 
-    val isVideoModeFullscreen = YouTubeVideoModeState.isFullscreen
-
     BackHandler(
-        enabled = (state.isLyricsVisible || state.isQueueVisible) && !isVideoModeFullscreen
+        enabled = state.isLyricsVisible || state.isQueueVisible
     ) {
         if (motionScope.lyricsFraction.value > 0.01f || state.isLyricsVisible) {
             motionScope.scope.launch {
@@ -116,11 +113,7 @@ internal fun rememberPlayerSheetGestures(
     }
 
     PlayerSheetPredictiveBackHandler(
-        enabled = motionScope.currentSheetState == PlayerSheetState.EXPANDED &&
-            !motionScope.isSheetSettling &&
-            !state.isLyricsVisible &&
-            !state.isQueueVisible &&
-            !isVideoModeFullscreen,
+        enabled = motionScope.currentSheetState == PlayerSheetState.EXPANDED && !motionScope.isSheetSettling && !state.isLyricsVisible && !state.isQueueVisible,
         currentSheetState = motionScope.currentSheetState,
         predictiveBackFractionValue = motionScope.predictiveBackProgress,
         onPredictiveBackFractionChanged = { motionScope.predictiveBackProgress = it },

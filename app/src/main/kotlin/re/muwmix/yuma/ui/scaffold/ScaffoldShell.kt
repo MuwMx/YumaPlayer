@@ -55,6 +55,7 @@ import re.muwmix.yuma.home.effects.HomeBackgroundSettings
 import re.muwmix.yuma.home.effects.LocalHomeBackgroundStyle
 import re.muwmix.yuma.home.effects.ScreenBackground
 import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.ui.PlayerViewModel
 import re.muwmix.yuma.ui.component.BottomSheetPageState
 import re.muwmix.yuma.ui.component.LocalBottomSheetPageState
@@ -82,6 +83,7 @@ import re.muwmix.yuma.ui.main.LocalSnackbarHostState
 import re.muwmix.yuma.ui.main.LocalSwipeToSong
 import re.muwmix.yuma.ui.main.LocalSyncUtils
 import re.muwmix.yuma.ui.player.host.PlayerOverlayHost
+import re.muwmix.yuma.ui.player.video.VideoModeOverlay
 import re.muwmix.yuma.ui.system.SystemBarController
 import re.muwmix.yuma.ui.system.rememberBarScrollVisibility
 import re.muwmix.yuma.ui.theme.LocalScrollCurveSpec
@@ -332,6 +334,14 @@ fun ScaffoldShell(
                             onExpansionFraction = onExpansionFraction,
                             scrollVisibilityFactor = barScrollVisibility.scrollVisibilityFactor,
                         )
+
+                        if (YouTubeVideoModeState.isFullscreen) {
+                            VideoModeOverlay(
+                                playerViewModel = playerViewModel,
+                                onExitFullscreen = { YouTubeVideoModeState.exitFullscreen() },
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
 
                         CompositionLocalProvider(LocalGlassState provides scaffoldGlassState.effectiveGlassState) {
                             YumaPopupSheetHost(state = popupSheetHost, modifier = Modifier.fillMaxSize())

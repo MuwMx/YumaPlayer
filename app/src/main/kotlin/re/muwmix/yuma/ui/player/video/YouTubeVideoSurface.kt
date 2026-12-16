@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.viewinterop.AndroidView
@@ -67,6 +68,8 @@ internal fun YouTubeVideoSurface(
     autoCap: Int,
     resizeMode: VideoResizeMode,
     modifier: Modifier = Modifier,
+    maxLossProvider: (() -> Float)? = null,
+    onAmbient: ((seamLeft: Color, seamRight: Color) -> Unit)? = null,
 ) {
     val session = rememberYouTubeVideoSession(videoId)
 
@@ -141,6 +144,7 @@ internal fun YouTubeVideoSurface(
                             }
                         }
                         ambientColors?.live(listOf(tones.seamLeft, tones.seamRight, tones.deep, tones.accent))
+                        onAmbient?.invoke(tones.seamLeft, tones.seamRight)
                     }
                     delay(SAMPLE_INTERVAL_MS)
                 }
@@ -190,7 +194,7 @@ internal fun YouTubeVideoSurface(
                         videoAspect = session.aspect,
                         insetX = insetX.value,
                         insetY = insetY.value,
-                        maxLoss = if (resizeMode == VideoResizeMode.FILL) 1f else 0f,
+                        maxLoss = maxLossProvider?.invoke() ?: if (resizeMode == VideoResizeMode.FILL) 1f else 0f,
                     )
                     transformOrigin = TransformOrigin(0f, 0f)
                     scaleX = transform.scaleX

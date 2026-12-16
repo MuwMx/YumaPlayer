@@ -4,213 +4,213 @@
 
 package re.muwmix.yuma.ui.player.video
 
+import android.graphics.Shader
+import android.os.Build
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
-import re.muwmix.yuma.R
-import re.muwmix.yuma.ui.component.BlurEffectCache
-import re.muwmix.yuma.ui.component.lyrics.LocalYumaLyricsScrollState
-import re.muwmix.yuma.ui.component.lyrics.YumaLyricsScrollState
-import re.muwmix.yuma.ui.player.lyrics_0.LyricsColumn
+import re.muwmix.yuma.LocalBlurDisabled
+import re.muwmix.yuma.ui.component.glass.BlurEffectCache
+import re.muwmix.yuma.ui.component.glass.DownscaledBlur
+import re.muwmix.yuma.ui.component.glass.GlassBlurQuality
+import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.LocalGlassConfig
+import re.muwmix.yuma.ui.component.glass.drawGlassNode
+import re.muwmix.yuma.ui.component.glass.glassNodeHasContent
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.player.queue_0.QueueScreen
-import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.state.QueueUiState
-import re.muwmix.yuma.ui.theme.yumaClickable
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+private const val PANE_BLUR_PX = 64f
+private const val PANE_BLUR_RAMP = 0.34f
+private const val PANE_TINT_ALPHA = 0.6f
+private const val FLAT_TINT_ALPHA = 0.9f
+
+private const val HANDLE_REST_ALPHA = 0.1f
+private const val HANDLE_OPEN_ALPHA = 0.5f
+private val HandleWidth = 140.dp
+private val HandleHeight = 4.dp
+private val HandleTop = 16.dp
+private val HandleBottom = 10.dp
+private val HandleExclusionWidth = 180.dp
+private val HandleExclusionHeight = 48.dp
 
 @Composable
-internal fun VideoModePane(
+internal fun BoxScope.VideoPaneBackdrop(
+    glass: GlassState,
     frame: VideoFrame,
-    paneWidth: Dp,
-    state: PlayerUiState,
-    queueState: QueueUiState,
-    playbackProgress: StateFlow<Long>,
-    onAction: (PlayerAction) -> Unit,
-    onSeek: (Float) -> Unit,
-    onSeekStarted: () -> Unit,
-    modifier: Modifier = Modifier,
+    state: VideoModeState,
+    tint: State<Color>,
 ) {
-    val scope = rememberCoroutineScope()
+    val blurDisabled = LocalBlurDisabled.current
+    val glassConfig = LocalGlassConfig.current
+    val blur = !blurDisabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val progressive = blur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        glassConfig.quality == GlassBlurQuality.HIGH &&
+        glassConfig.enableProgressiveBlur
     val density = LocalDensity.current
-    val paneWidthPx = with(density) { paneWidth.toPx() }.coerceAtLeast(1f)
-    val yumaScrollState = remember { YumaLyricsScrollState() }
-    val paneShape = remember { RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp) }
-
-    Row(
-        modifier = modifier
-            .fillMaxHeight()
-            .graphicsLayer {
-                val p = frame.pane.value.coerceIn(0f, 1f)
-                translationX = paneWidthPx * (1f - p)
-                alpha = if (p <= 0.005f) 0f else 1f
-            },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .width(24.dp)
-                .fillMaxHeight()
-                .pointerInput(frame, paneWidthPx) {
-                    detectHorizontalDragGestures(
-                        onDragEnd = {
-                            scope.launch {
-                                if (frame.pane.value > 0.45f) {
-                                    frame.openPane(frame.activePane)
-                                } else {
-                                    frame.closePane()
-                                }
-                            }
-                        },
-                        onHorizontalDrag = { change, dragAmount ->
-                            change.consume()
-                            val delta = -dragAmount / paneWidthPx
-                            scope.launch {
-                                frame.pane.snapTo((frame.pane.value + delta).coerceIn(0f, 1f))
-                            }
-                        },
-                    )
-                },
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                modifier = Modifier
-                    .width(4.dp)
-                    .height(140.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.55f)),
-            )
+    val paneLeftPx = with(density) { (frame.width - frame.paneWidth).toPx() }
+    val slidePx = with(density) { frame.videoSlide.toPx() }
+    val rampMask = remember(progressive) {
+        if (progressive) {
+            null
+        } else {
+            Brush.horizontalGradient(0f to Color.Transparent, PANE_BLUR_RAMP to Color.Black, 1f to Color.Black)
         }
+    }
 
-        Box(
-            modifier = Modifier
-                .width(paneWidth)
-                .fillMaxHeight()
-                .clip(paneShape),
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        renderEffect = BlurEffectCache.get(28f)
-                    }
-                    .background(Color.Black.copy(alpha = 0.72f)),
-            )
-
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = 14.dp, start = 12.dp, end = 12.dp, bottom = 10.dp),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    PaneTabChip(
-                        label = stringResource(R.string.lyrics),
-                        selected = frame.activePane == VideoPane.LYRICS,
-                        onClick = { scope.launch { frame.openPane(VideoPane.LYRICS) } },
-                        modifier = Modifier.weight(1f),
-                    )
-                    PaneTabChip(
-                        label = stringResource(R.string.queue),
-                        selected = frame.activePane == VideoPane.QUEUE,
-                        onClick = { scope.launch { frame.openPane(VideoPane.QUEUE) } },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-
-                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    when (frame.activePane) {
-                        VideoPane.LYRICS -> {
-                            CompositionLocalProvider(LocalYumaLyricsScrollState provides yumaScrollState) {
-                                LyricsColumn(
-                                    state = state,
-                                    animateProgressProvider = { frame.pane.value },
-                                    playbackProgress = playbackProgress,
-                                    onCloseClick = { scope.launch { frame.closePane() } },
-                                    onMoreClick = { frame.showQualitySheet = true },
-                                    onSearchClick = { onAction(PlayerAction.SearchLyrics) },
-                                    onAction = onAction,
-                                    onLineClick = { timeMs -> onSeek(timeMs.toFloat()) },
-                                    onSeek = onSeek,
-                                    onSeekStarted = onSeekStarted,
-                                    modifier = Modifier.fillMaxSize(),
-                                )
-                            }
-                        }
-                        VideoPane.QUEUE -> {
-                            QueueScreen(
-                                state = queueState,
-                                onAction = onAction,
-                                contentPadding = PaddingValues(bottom = 12.dp),
-                                queueFractionProvider = { frame.pane.value },
-                                isSheetActive = true,
-                                onCloseClick = { scope.launch { frame.closePane() } },
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        }
-                    }
+    Box(
+        modifier = Modifier
+            .align(Alignment.TopEnd)
+            .width(frame.paneWidth)
+            .fillMaxHeight()
+            .graphicsLayer { alpha = smooth(state.pane.value * 1.4f) },
+    ) {
+        if (blur) {
+            DownscaledBlur(
+                radius = { BlurEffectCache.effectiveRadius(PANE_BLUR_PX, disableBlur = blurDisabled) },
+                tileMode = Shader.TileMode.CLAMP,
+                mask = rampMask,
+                growDown = if (progressive) true else null,
+                growAcross = true,
+                growRamp = PANE_BLUR_RAMP,
+                modifier = Modifier.fillMaxSize(),
+            ) { _ ->
+                val node = glass.renderNode ?: return@DownscaledBlur
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !glassNodeHasContent(node)) return@DownscaledBlur
+                val videoLeft = -slidePx * state.pane.value
+                translate(left = videoLeft - paneLeftPx) {
+                    drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
                 }
             }
         }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .drawBehind {
+                    val color = tint.value
+                    val strength = if (blur) PANE_TINT_ALPHA else FLAT_TINT_ALPHA
+                    drawRect(
+                        Brush.horizontalGradient(
+                            0f to color.copy(alpha = 0f),
+                            PANE_BLUR_RAMP to color.copy(alpha = strength),
+                            1f to color.copy(alpha = strength),
+                        ),
+                    )
+                },
+        )
     }
 }
 
 @Composable
-private fun PaneTabChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
+internal fun BoxScope.VideoPaneContent(
+    frame: VideoFrame,
+    state: VideoModeState,
+    lyricsSyncOffset: Int,
+    queueState: QueueUiState,
+    onQueueAction: (PlayerAction) -> Unit,
 ) {
     Box(
-        modifier = modifier
-            .height(34.dp)
-            .yumaClickable(pressedScale = 0.96f, onClick = onClick)
-            .clip(CircleShape)
-            .background(
-                if (selected) Color.White.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.08f),
-            ),
-        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .align(Alignment.TopEnd)
+            .width(frame.paneWidth)
+            .fillMaxHeight(),
     ) {
-        Text(
-            text = label,
-            color = if (selected) Color.White else Color.White.copy(alpha = 0.70f),
-            fontSize = 13.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+        when (state.paneContent) {
+            VideoPane.LYRICS -> VideoPaneLyrics(
+                lyricsSyncOffset = lyricsSyncOffset,
+                state = state,
+            )
+
+            VideoPane.QUEUE -> QueueScreen(
+                state = queueState,
+                onAction = onQueueAction,
+                onCloseClick = state::closePane,
+                queueFractionProvider = { state.pane.value },
+                isSheetActive = state.paneMounted,
+                contentPadding = PaddingValues(top = PaneListTop),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        val p = state.pane.value
+                        alpha = smooth(p)
+                        translationY = (1f - p) * 56.dp.toPx()
+                    },
+            )
+        }
+    }
+}
+
+@Composable
+internal fun BoxScope.VideoPaneHandle(
+    frame: VideoFrame,
+    state: VideoModeState,
+) {
+    val density = LocalDensity.current
+    val travel = with(density) { (frame.height - HandleTop - HandleBottom - HandleHeight).toPx() }
+    Box(
+        modifier = Modifier
+            .align(Alignment.TopEnd)
+            .padding(end = ((frame.paneWidth - HandleWidth) / 2).coerceAtLeast(0.dp), top = HandleTop)
+            .offset {
+                IntOffset(0, (travel * (1f - state.pane.value)).roundToInt())
+            }
+            .graphicsLayer {
+                alpha = HANDLE_REST_ALPHA + (HANDLE_OPEN_ALPHA - HANDLE_REST_ALPHA) * state.pane.value
+            }
+            .size(HandleWidth, HandleHeight)
+            .clip(CircleShape)
+            .background(Color.White),
+    )
+    val closed by remember { derivedStateOf { state.pane.value < 0.001f && !state.paneDragging } }
+    if (closed) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = ((frame.paneWidth - HandleExclusionWidth) / 2).coerceAtLeast(0.dp))
+                .size(HandleExclusionWidth, HandleExclusionHeight)
+                .systemGestureExclusion(),
         )
     }
 }
+
+internal fun paneHandleZone(frame: VideoFrame, open: Boolean, x: Float, y: Float, density: Density): Boolean =
+    with(density) {
+        val left = (frame.width - frame.paneWidth).toPx()
+        if (open) return x >= left && y < 56.dp.toPx()
+        val center = (frame.width - frame.paneWidth / 2).toPx()
+        abs(x - center) < (HandleExclusionWidth / 2).toPx() && y > (frame.height - HandleExclusionHeight).toPx()
+    }
+
+internal fun paneSide(frame: VideoFrame, x: Float, density: Density): Boolean =
+    with(density) { x >= (frame.width - frame.paneWidth).toPx() }
