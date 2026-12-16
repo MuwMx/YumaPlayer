@@ -58,6 +58,7 @@ fun PlayerBackgroundLayers(
     expansionFractionProvider: () -> Float = { 1f },
     lyricsFractionProvider: () -> Float = { if (state.isLyricsVisible) 1f else 0f },
     queueFractionProvider: () -> Float = { 0f },
+    isVideoActive: Boolean = false,
     onColorsExtracted: (vibrant: Int, darkMuted: Int, gradient: Int) -> Unit = { _, _, _ -> },
     likeBurst: LikeBurstState? = null,
     onAction: (PlayerAction) -> Unit = {},
@@ -67,12 +68,14 @@ fun PlayerBackgroundLayers(
     val currentExpansionProvider by rememberUpdatedState(expansionFractionProvider)
     val currentLyricsProvider by rememberUpdatedState(lyricsFractionProvider)
     val currentQueueProvider by rememberUpdatedState(queueFractionProvider)
+    val currentIsVideoActive by rememberUpdatedState(isVideoActive)
 
     val sharedCanvasController = LocalCanvasPlaybackController.current
     val hasSharedCanvasController = sharedCanvasController != null
     val isCanvasActive by remember(hasSharedCanvasController) {
         derivedStateOf {
-            hasSharedCanvasController &&
+            !currentIsVideoActive &&
+                hasSharedCanvasController &&
                 currentCanvasState.isCanvasEnabled &&
                 currentCanvasState.artwork != null &&
                 currentExpansionProvider() > 0.05f
@@ -81,11 +84,11 @@ fun PlayerBackgroundLayers(
     val hasAnyBackdropEffect = state.isBlurBackgroundEnabled || state.isLiveBackgroundEnabled
     val isCanvasVideoReady = sharedCanvasController?.isVideoReady == true
     val isLiveCanvasReady = hasAnyBackdropEffect && isCanvasActive && isCanvasVideoReady
-    val effectiveLiveBackground = state.isLiveBackgroundEnabled || isLiveCanvasReady
+    val effectiveLiveBackground = !isVideoActive && (state.isLiveBackgroundEnabled || isLiveCanvasReady)
     val currentEffectiveLiveBackground by rememberUpdatedState(effectiveLiveBackground)
 
     val blurOverlayAlpha by animateFloatAsState(
-        targetValue = if (state.isBlurBackgroundEnabled && !effectiveLiveBackground) 1f else 0f,
+        targetValue = if (!isVideoActive && state.isBlurBackgroundEnabled && !effectiveLiveBackground) 1f else 0f,
         animationSpec = tween(500),
         label = "BlurOverlayTransition"
     )
@@ -102,7 +105,8 @@ fun PlayerBackgroundLayers(
 
     val needsBlur by remember {
         derivedStateOf {
-            !currentEffectiveLiveBackground &&
+            !currentIsVideoActive &&
+                !currentEffectiveLiveBackground &&
                 (currentState.isBlurBackgroundEnabled || blurOverlayAlpha > 0.005f) &&
                 isLayerOnScreen
         }
@@ -156,14 +160,17 @@ fun PlayerBackgroundLayers(
     )
 
     val ambientColors = LocalAmbientColors.current ?: rememberAmbientColors()
-    FollowPicture(colors = ambientColors, url = targetUrl.takeIf { effectiveLiveBackground })
+    if (!isVideoActive) {
+        FollowPicture(colors = ambientColors, url = targetUrl.takeIf { effectiveLiveBackground })
+    }
 
     var backgroundRootCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
     val canvasGlassState = LocalCanvasGlassState.current
     val glassConfig = LocalGlassConfig.current
     val isFullScreenCanvasBackdrop = state.isImmersiveEnabled || coverMorphState != null
-    val isCanvasBlurMode = hasAnyBackdropEffect &&
+    val isCanvasBlurMode = !isVideoActive &&
+            hasAnyBackdropEffect &&
             !glassConfig.disableBlur &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             canvasGlassState != null
@@ -258,8 +265,8 @@ fun PlayerBackgroundLayers(
             )
         }
 
-        LaunchedEffect(isCanvasActive, isCanvasVideoReady) {
-            if (!isCanvasActive || !isCanvasVideoReady) {
+        LaunchedEffect(isCanvasActive, isCanvasVideoReady, isVideoActive) {
+            if ((!isCanvasActive || !isCanvasVideoReady) && !isVideoActive) {
                 ambientColors.endLive()
             }
         }
@@ -349,6 +356,16 @@ fun PlayerBackgroundLayers(
         }
 
         if (state.isImmersiveEnabled) {
+            ImmersiveVideoBackground(
+                state = state,
+                isOverlayVisible = isOverlayVisible,
+                expansionFractionProvider = expansionFractionProvider,
+                lyricsFractionProvider = lyricsFractionProvider,
+                queueFractionProvider = queueFractionProvider,
+                immersiveAlphaProvider = { immersiveTransitionAlpha },
+                queueArtworkFadeProvider = { queueArtworkFade },
+            )
+
             Spacer(
                 modifier = Modifier
                     .fillMaxSize()

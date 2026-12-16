@@ -12,6 +12,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -22,6 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
@@ -31,11 +33,15 @@ import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.home.HomeViewModel
 import re.muwmix.yuma.home.launchHomeShuffle
 import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.ui.PlayerViewModel
 import re.muwmix.yuma.ui.component.BottomSheetState
 import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.lyrics.LocalParsedLyrics
 import re.muwmix.yuma.ui.main.LocalDatabase
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.main.VideoModeOrientationEffect
+import re.muwmix.yuma.ui.player.video.VideoModeScreen
 import re.muwmix.yuma.ui.screens.Screens
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.system.SystemBarController
@@ -182,5 +188,28 @@ fun PlayerOverlayHost(
             handlePrimaryNavigationClick = handlePrimaryNavigationClick,
             onSearchItemDoubleClick = onSearchItemDoubleClick,
         )
+
+        val isVideoModeFullscreen = YouTubeVideoModeState.isFullscreen
+        VideoModeOrientationEffect(
+            isVideoModeFullscreen = isVideoModeFullscreen,
+            systemBarController = systemBarController,
+        )
+        if (isVideoModeFullscreen) {
+            val videoUiState by playerViewModel.uiState.collectAsStateWithLifecycle()
+            val videoQueueState by playerViewModel.queueState.collectAsStateWithLifecycle()
+            CompositionLocalProvider(LocalParsedLyrics provides playerViewModel.parsedLyrics) {
+                VideoModeScreen(
+                    state = videoUiState,
+                    queueState = videoQueueState,
+                    playbackProgress = playerViewModel.playbackProgress,
+                    onAction = playerViewModel::handleAction,
+                    onSeek = { position -> playerViewModel.seekTo(position.toLong()) },
+                    onSeekStarted = { playerViewModel.onSeekStarted() },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .zIndex(10f),
+                )
+            }
+        }
     }
 }

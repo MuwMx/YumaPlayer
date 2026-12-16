@@ -68,9 +68,16 @@ import re.muwmix.yuma.constants.TransitionModeKey
 import re.muwmix.yuma.constants.QobuzAppIdKey
 import re.muwmix.yuma.constants.QobuzAppSecretKey
 import re.muwmix.yuma.constants.QobuzUserAuthTokenKey
+import re.muwmix.yuma.constants.AutoPlayVideoModeKey
 import re.muwmix.yuma.constants.SkipSilenceKey
 import re.muwmix.yuma.constants.StopMusicOnTaskClearKey
+import re.muwmix.yuma.constants.VideoKeepScreenOnKey
+import re.muwmix.yuma.constants.VideoQuality
+import re.muwmix.yuma.constants.VideoQualityKey
+import re.muwmix.yuma.constants.VideoResizeMode
+import re.muwmix.yuma.constants.VideoResizeModeKey
 import re.muwmix.yuma.constants.WakelockKey
+import re.muwmix.yuma.constants.YouTubeVideoEnabledKey
 import re.muwmix.yuma.sponsorblock.normalizeSponsorBlockApiUrl
 import re.muwmix.yuma.ui.component.TextFieldDialog
 import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
@@ -164,6 +171,11 @@ fun PlayerSettings(navController: NavController) {
 
     val (_, onEnableLosslessChange) = rememberPreference(EnableLosslessKey, false)
     val (memoryCacheToggle, onMemoryCacheToggleChange) = rememberPreference(MemoryCacheToggleKey, false)
+    val (youtubeVideoEnabled, onYoutubeVideoEnabledChange) = rememberPreference(YouTubeVideoEnabledKey, defaultValue = true)
+    val (videoQuality, onVideoQualityChange) = rememberEnumPreference(VideoQualityKey, defaultValue = VideoQuality.AUTO)
+    val (videoResizeMode, onVideoResizeModeChange) = rememberEnumPreference(VideoResizeModeKey, defaultValue = VideoResizeMode.FIT)
+    val (autoPlayVideoMode, onAutoPlayVideoModeChange) = rememberPreference(AutoPlayVideoModeKey, defaultValue = false)
+    val (videoKeepScreenOn, onVideoKeepScreenOnChange) = rememberPreference(VideoKeepScreenOnKey, defaultValue = true)
     val (downloadLocationUri, onDownloadLocationUriChange) = rememberPreference(DownloadLocationUriKey, "")
 
     val flacFolderPath = remember(downloadLocationUri, context) {
@@ -235,6 +247,11 @@ fun PlayerSettings(navController: NavController) {
         qobuzConnectedEmail = qobuzAccountState.connectedEmail,
         qobuzLoginLoading = qobuzAccountState.isLoading,
         qobuzLoginError = qobuzAccountState.error,
+        youtubeVideoEnabled = youtubeVideoEnabled,
+        videoQuality = videoQuality,
+        videoResizeMode = videoResizeMode,
+        autoPlayVideoMode = autoPlayVideoMode,
+        videoKeepScreenOn = videoKeepScreenOn,
     )
 
     val actions = remember(
@@ -278,6 +295,11 @@ fun PlayerSettings(navController: NavController) {
             onEqualizerClick = onEqualizerClick,
             onAudioQualitySourcesClick = { navController.navigate("settings/audio_lab/quality") },
             onTransitionsClick = { navController.navigate("settings/audio_lab/transitions") },
+            onYoutubeVideoEnabledChange = onYoutubeVideoEnabledChange,
+            onVideoQualityChange = onVideoQualityChange,
+            onVideoResizeModeChange = onVideoResizeModeChange,
+            onAutoPlayVideoModeChange = onAutoPlayVideoModeChange,
+            onVideoKeepScreenOnChange = onVideoKeepScreenOnChange,
         )
     }
 

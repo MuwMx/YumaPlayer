@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.ui.PlayerViewModel
 
 @Composable
@@ -31,7 +32,7 @@ internal fun PlayerBackHandler(
             .distinctUntilChanged()
     }.collectAsStateWithLifecycle(initialValue = false)
 
-    BackHandler(enabled = playerExpansionAnimatable.value > 0.5f) {
+    BackHandler(enabled = playerExpansionAnimatable.value > 0.5f && !YouTubeVideoModeState.isFullscreen) {
         when {
             isPlayerLyricsVisible -> {
                 playerViewModel.setLyricsVisible(false)

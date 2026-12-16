@@ -2549,4 +2549,38 @@
     <string name="hero_label_yearly_rewrap">Yearly recap</string>
     <string name="hero_action_open_recap">Open recap</string>
     <string name="hero_action_view">View</string>
+
+    <!-- YouTube Video Player -->
+    <string name="song_mode">Song</string>
+    <string name="video_mode">Video</string>
+    <string name="video_player_section">Video Player</string>
+    <string name="video_player_enable">YouTube video player</string>
+    <string name="video_player_enable_desc">Show Song / Video toggle in the player. Runs a muted dual-player video canvas synced to the main audio without interrupting playback, DSP, or crossfade.</string>
+    <string name="video_mode_toggle_title">Video mode</string>
+    <string name="video_mode_on">On</string>
+    <string name="video_mode_off">Off</string>
+    <string name="video_quality_title">Video quality</string>
+    <string name="video_quality">Video quality</string>
+    <string name="video_quality_auto">Auto (720p Wi-Fi / 480p mobile)</string>
+    <string name="video_quality_360p">360p</string>
+    <string name="video_quality_480p">480p</string>
+    <string name="video_quality_720p">720p HD</string>
+    <string name="video_quality_1080p">1080p Full HD</string>
+    <string name="video_resize_mode">Video aspect fit</string>
+    <string name="video_resize_fit">Fit (16:9 letterbox)</string>
+    <string name="video_resize_fill">Fill (crop to frame)</string>
+    <string name="video_auto_start">Start tracks in Video mode</string>
+    <string name="video_auto_start_desc">Default new YouTube tracks to Video mode instead of Song mode</string>
+    <string name="video_keep_screen_on">Keep screen on during video</string>
+    <string name="video_keep_screen_on_desc">Prevent screen timeout while watching YouTube video</string>
+    <string name="video_loading">Loading YouTube video…</string>
+    <string name="video_unavailable">Video stream unavailable</string>
+    <string name="video_no_official_fallback">No official music video available — playing audio</string>
+    <string name="media_info_video_quality">Video quality</string>
+    <string name="media_info_official_video_id">Official video ID</string>
+    <string name="media_info_bit_depth">Bit depth</string>
+    <string name="video_retry">Retry</string>
+    <string name="video_fullscreen">Fullscreen video</string>
+    <string name="video_exit_fullscreen">Exit fullscreen</string>
+    <string name="video_opus_audio_badge">OPUS</string>
 </resources>

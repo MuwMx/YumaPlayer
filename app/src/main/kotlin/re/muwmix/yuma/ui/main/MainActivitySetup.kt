@@ -4,14 +4,24 @@
 
 package re.muwmix.yuma.ui.main
 
+import android.app.Activity
+import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import android.os.Build
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.splashscreen.SplashScreen
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import re.muwmix.yuma.ui.system.SystemBarController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -125,6 +135,60 @@ fun setupMainActivity(
         withContext(Dispatchers.Main) {
             SplashSlots.customVectorPath = path
             SplashSlots.vectorVersion++
+        }
+    }
+}
+
+@Composable
+fun VideoModeOrientationEffect(
+    isVideoModeFullscreen: Boolean,
+    systemBarController: SystemBarController?,
+) {
+    val context = LocalContext.current
+    val activity = remember(context) {
+        var ctx = context
+        while (ctx is ContextWrapper) {
+            if (ctx is Activity) return@remember ctx
+            ctx = ctx.baseContext
+        }
+        null
+    } ?: return
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(isVideoModeFullscreen, activity, systemBarController, lifecycleOwner) {
+        if (!isVideoModeFullscreen) {
+            return@DisposableEffect onDispose {}
+        }
+
+        val previousOrientation = activity.requestedOrientation
+        fun applyFullscreen() {
+            if (activity.requestedOrientation != ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE) {
+                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            }
+            systemBarController?.setVideoBarsHidden(true)
+        }
+
+        fun restoreDefault() {
+            if (activity.requestedOrientation == ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE) {
+                activity.requestedOrientation = previousOrientation
+            }
+            systemBarController?.setVideoBarsHidden(false)
+        }
+
+        applyFullscreen()
+
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_STOP -> restoreDefault()
+                Lifecycle.Event.ON_START -> applyFullscreen()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            restoreDefault()
         }
     }
 }

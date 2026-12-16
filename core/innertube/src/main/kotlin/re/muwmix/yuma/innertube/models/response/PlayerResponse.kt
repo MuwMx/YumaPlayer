@@ -68,7 +68,21 @@ data class PlayerResponse(
             val lastModified: Long?,
             val signatureCipher: String?,
             val cipher: String?,
+            val initRange: Range? = null,
+            val indexRange: Range? = null,
         ) {
+            @Serializable
+            data class Range(
+                val start: String? = null,
+                val end: String? = null,
+            ) {
+                fun toLongRange(): LongRange? {
+                    val s = start?.toLongOrNull() ?: return null
+                    val e = end?.toLongOrNull() ?: return null
+                    return if (e >= s) s..e else null
+                }
+            }
+
             val isAudio: Boolean
                 get() = width == null
         }

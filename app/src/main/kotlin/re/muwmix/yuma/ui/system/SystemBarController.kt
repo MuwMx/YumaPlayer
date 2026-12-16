@@ -29,6 +29,33 @@ class SystemBarController(
         immersiveStatusBarsHidden = hidden
         setStatusBarsHidden(activity.window, hidden)
     }
+
+    fun setVideoBarsHidden(hidden: Boolean) {
+        val window = activity.window
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                    if (hidden || immersiveStatusBarsHidden) {
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                    } else {
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
+                    }
+            }
+        }
+        if (hidden) {
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller.show(WindowInsetsCompat.Type.navigationBars())
+            if (!immersiveStatusBarsHidden) {
+                window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+                controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+                controller.show(WindowInsetsCompat.Type.statusBars())
+            }
+        }
+    }
 }
 
 @SuppressLint("ObsoleteSdkInt")

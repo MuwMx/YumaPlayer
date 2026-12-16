@@ -168,6 +168,17 @@ internal fun FullPlayerCoverSlot(
                         }
                     }
                 )
+
+                if (!state.isImmersiveEnabled) {
+                    VideoCoverOverlay(
+                        state = state,
+                        isCoverOverlayVisible = motionState.isOverlayVisible,
+                        slideOffset = slideOffset,
+                        queueFractionProvider = queueFractionProvider,
+                        lyricsFractionProvider = lyricsFractionProvider,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
         }
     }

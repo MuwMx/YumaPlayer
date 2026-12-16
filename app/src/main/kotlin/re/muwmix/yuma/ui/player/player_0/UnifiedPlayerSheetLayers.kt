@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.flow.StateFlow
 import re.muwmix.yuma.constants.FloatingToolbarHorizontalPadding
+import re.muwmix.yuma.playback.video.YouTubeVideoSessions
 import re.muwmix.yuma.ui.component.LikeBurstState
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.player.player_0.scoped.FullPlayerVisualState
@@ -66,6 +67,19 @@ internal fun UnifiedPlayerSheetLayers(
 ) {
     val density = LocalDensity.current.density
 
+    val isVideoActive by remember(state.isPlaying) {
+        derivedStateOf {
+            val session = YouTubeVideoSessions.showing
+            session != null &&
+                session.hasFrame &&
+                session.failures == 0 &&
+                state.isPlaying &&
+                expansionFractionProvider() > 0.95f &&
+                lyricsFractionProvider() < 0.05f &&
+                queueFractionProvider() < 0.05f
+        }
+    }
+
     Box(modifier = modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
@@ -82,6 +96,7 @@ internal fun UnifiedPlayerSheetLayers(
                 expansionFractionProvider = expansionFractionProvider,
                 lyricsFractionProvider = lyricsFractionProvider,
                 queueFractionProvider = queueFractionProvider,
+                isVideoActive = isVideoActive,
                 onColorsExtracted = { vibrant, darkMuted, gradient ->
                     onAction(PlayerAction.UpdateColors(vibrant, darkMuted, gradient))
                 },

@@ -1,0 +1,80 @@
+/*
+ * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
+ */
+
+package re.muwmix.yuma.ui.player.video
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import re.muwmix.yuma.constants.AutoPlayVideoModeKey
+import re.muwmix.yuma.constants.VideoResizeMode
+import re.muwmix.yuma.constants.VideoResizeModeKey
+import re.muwmix.yuma.constants.YouTubeVideoEnabledKey
+import re.muwmix.yuma.playback.video.MusicVideoResolver
+import re.muwmix.yuma.playback.video.ResolvedMusicVideoCounterpart
+import re.muwmix.yuma.playback.video.VideoStreams
+import re.muwmix.yuma.playback.video.YouTubeVideoModeState
+import re.muwmix.yuma.playback.video.resolveYouTubeVideoStreams
+import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.utils.rememberEnumPreference
+import re.muwmix.yuma.utils.rememberPreference
+
+@Immutable
+internal data class ResolvedTrackVideo(
+    val omv: ResolvedMusicVideoCounterpart? = null,
+    val streams: VideoStreams? = null,
+    val isEnabled: Boolean = false,
+    val resizeMode: VideoResizeMode = VideoResizeMode.FIT,
+)
+
+@Composable
+internal fun rememberResolvedTrackVideo(state: PlayerUiState): ResolvedTrackVideo {
+    val (youtubeVideoEnabled) = rememberPreference(YouTubeVideoEnabledKey, defaultValue = true)
+    val (autoPlayVideoMode) = rememberPreference(AutoPlayVideoModeKey, defaultValue = false)
+    val (videoResizeMode) = rememberEnumPreference(VideoResizeModeKey, defaultValue = VideoResizeMode.FIT)
+
+    val isTrackVideoEnabled = YouTubeVideoModeState.isVideoEnabledForTrack(state.trackUrl, autoPlayVideoMode)
+
+    var resolvedOmv by remember(state.trackUrl) { mutableStateOf<ResolvedMusicVideoCounterpart?>(null) }
+    var resolvedStreams by remember(state.trackUrl) { mutableStateOf<VideoStreams?>(null) }
+
+    LaunchedEffect(state.trackUrl, youtubeVideoEnabled) {
+        resolvedOmv = null
+        resolvedStreams = null
+        if (!youtubeVideoEnabled || state.trackUrl.isBlank() || state.trackUrl.startsWith("spotify:")) {
+            return@LaunchedEffect
+        }
+        val durationSec = (state.durationMs / 1000L).toInt().takeIf { it > 0 }
+        val artists = state.artist.split(',', '&').map { it.trim() }.filter { it.isNotBlank() }
+        val counterpart = MusicVideoResolver.resolveMusicVideo(
+            songId = state.trackUrl,
+            title = state.title,
+            artists = artists,
+            durationSec = durationSec,
+        )
+        YouTubeVideoModeState.setOmvAvailable(state.trackUrl, counterpart != null)
+        resolvedOmv = counterpart
+    }
+
+    LaunchedEffect(resolvedOmv, youtubeVideoEnabled, isTrackVideoEnabled) {
+        val targetId = resolvedOmv?.targetVideoId
+        if (!youtubeVideoEnabled || !isTrackVideoEnabled || targetId == null) {
+            resolvedStreams = null
+            return@LaunchedEffect
+        }
+        if (resolvedStreams?.videoId == targetId && resolvedStreams?.isExpired == false) return@LaunchedEffect
+        resolvedStreams = resolveYouTubeVideoStreams(targetId).getOrNull()
+    }
+
+    return ResolvedTrackVideo(
+        omv = resolvedOmv,
+        streams = resolvedStreams,
+        isEnabled = youtubeVideoEnabled && isTrackVideoEnabled,
+        resizeMode = videoResizeMode,
+    )
+}
