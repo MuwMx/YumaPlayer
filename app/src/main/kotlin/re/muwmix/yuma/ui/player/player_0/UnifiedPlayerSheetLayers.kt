@@ -67,13 +67,12 @@ internal fun UnifiedPlayerSheetLayers(
 ) {
     val density = LocalDensity.current.density
 
-    val isVideoActive by remember(state.isPlaying) {
+    val isVideoActive by remember {
         derivedStateOf {
             val session = YouTubeVideoSessions.showing
             session != null &&
                 session.hasFrame &&
                 session.failures == 0 &&
-                state.isPlaying &&
                 expansionFractionProvider() > 0.95f &&
                 lyricsFractionProvider() < 0.05f &&
                 queueFractionProvider() < 0.05f

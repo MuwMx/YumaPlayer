@@ -59,6 +59,8 @@ import re.muwmix.yuma.ui.player.host.MiniPlayerDropState
 import re.muwmix.yuma.ui.player.host.PlayerDockGeometry
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.player.player_0.sett.PlayerMenuScreen
+import re.muwmix.yuma.ui.player.video.LocalResolvedTrackVideo
+import re.muwmix.yuma.ui.player.video.rememberResolvedTrackVideo
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.state.PlayerSheetState
 import re.muwmix.yuma.ui.state.PlayerUiState
@@ -199,7 +201,14 @@ fun UnifiedPlayerSheetV2(
             statusBarTopPx = statusBarTopPx,
         )
 
-        val canvasState = rememberPlayerCanvasState(state.trackUrl, state.title, state.artist)
+        val resolvedVideo = rememberResolvedTrackVideo(state)
+        val hasVideoCandidate = resolvedVideo.hasCandidate
+        val canvasState = rememberPlayerCanvasState(
+            mediaId = state.trackUrl,
+            songTitle = state.title,
+            artistName = state.artist,
+            suppressCanvas = hasVideoCandidate,
+        )
         var isCanvasMountedBySheet by remember {
             mutableStateOf(motionScope.expansionFraction.value >= 0.995f)
         }
@@ -213,9 +222,10 @@ fun UnifiedPlayerSheetV2(
                     }
                 }
         }
-        val isCanvasHostActive by remember(canvasState.isCanvasEnabled, canvasState.artwork) {
+        val isCanvasHostActive by remember(canvasState.isCanvasEnabled, canvasState.artwork, hasVideoCandidate) {
             derivedStateOf {
-                canvasState.isCanvasEnabled &&
+                !hasVideoCandidate &&
+                    canvasState.isCanvasEnabled &&
                     canvasState.artwork != null &&
                     isCanvasMountedBySheet
             }
@@ -226,16 +236,18 @@ fun UnifiedPlayerSheetV2(
             state.isLiveBackgroundEnabled,
             canvasState.isCanvasEnabled,
             canvasState.artwork,
+            hasVideoCandidate,
         ) {
             derivedStateOf {
                 val hasBackdropEffect = state.isBlurBackgroundEnabled || state.isLiveBackgroundEnabled
-                state.isPlaying &&
-                        canvasState.isCanvasEnabled &&
-                        canvasState.artwork != null &&
-                        motionScope.expansionFraction.value > 0.05f &&
-                        (hasBackdropEffect ||
-                                (motionScope.lyricsFractionProvider() < 0.05f &&
-                                        motionScope.queueFractionProvider() <= 0.80f))
+                !hasVideoCandidate &&
+                    state.isPlaying &&
+                    canvasState.isCanvasEnabled &&
+                    canvasState.artwork != null &&
+                    motionScope.expansionFraction.value > 0.05f &&
+                    (hasBackdropEffect ||
+                            (motionScope.lyricsFractionProvider() < 0.05f &&
+                                    motionScope.queueFractionProvider() <= 0.80f))
             }
         }
         val sharedCanvasController = if (isCanvasHostActive) {
@@ -257,6 +269,7 @@ fun UnifiedPlayerSheetV2(
             LocalCanvasPlaybackController provides sharedCanvasController,
             LocalCanvasGlassState provides if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) canvasGlassState else null,
             LocalAmbientColors provides ambientColors,
+            LocalResolvedTrackVideo provides resolvedVideo,
         ) {
             PlayerSheetScaffold(
                 sheetVisualState = motionScope.sheetVisualState,

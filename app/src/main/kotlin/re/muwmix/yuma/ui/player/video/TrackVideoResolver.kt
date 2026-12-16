@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import re.muwmix.yuma.constants.AutoPlayVideoModeKey
 import re.muwmix.yuma.constants.VideoResizeMode
 import re.muwmix.yuma.constants.VideoResizeModeKey
@@ -30,7 +31,11 @@ internal data class ResolvedTrackVideo(
     val streams: VideoStreams? = null,
     val isEnabled: Boolean = false,
     val resizeMode: VideoResizeMode = VideoResizeMode.FIT,
-)
+) {
+    val hasCandidate: Boolean get() = isEnabled && omv != null && streams != null
+}
+
+internal val LocalResolvedTrackVideo = staticCompositionLocalOf<ResolvedTrackVideo?> { null }
 
 @Composable
 internal fun rememberResolvedTrackVideo(state: PlayerUiState): ResolvedTrackVideo {

@@ -48,20 +48,27 @@ fun rememberPlayerCanvasState(
     mediaId: String?,
     songTitle: String?,
     artistName: String?,
+    suppressCanvas: Boolean = false,
 ): PlayerCanvasState {
     val (isCanvasEnabled) = rememberPreference(ArchiveTuneCanvasKey, defaultValue = false)
     val (canvasSourcePreference) = rememberPreference(CanvasSourceKey, defaultValue = CanvasSource.ALL.name)
     val canvasSource = remember(canvasSourcePreference) { CanvasSource.fromPreference(canvasSourcePreference) }
-    val canvasState = remember(mediaId, isCanvasEnabled, canvasSource) {
-        PlayerCanvasState(isCanvasEnabled, null)
+    val effectiveCanvasEnabled = isCanvasEnabled && !suppressCanvas
+    val canvasState = remember(mediaId, effectiveCanvasEnabled, canvasSource) {
+        PlayerCanvasState(effectiveCanvasEnabled, null)
     }
 
     val hasMetadata = hasCanvasMetadata(songTitle, artistName)
     val currentTitle by rememberUpdatedState(songTitle)
     val currentArtist by rememberUpdatedState(artistName)
 
-    LaunchedEffect(isCanvasEnabled, canvasSource, mediaId, hasMetadata) {
-        Timber.tag("PlayerCanvas").d("Lookup trigger: isCanvasEnabled=$isCanvasEnabled, source=$canvasSource, mediaId=$mediaId, title=$currentTitle, artist=$currentArtist")
+    LaunchedEffect(isCanvasEnabled, suppressCanvas, canvasSource, mediaId, hasMetadata) {
+        Timber.tag("PlayerCanvas").d("Lookup trigger: isCanvasEnabled=$isCanvasEnabled, suppressCanvas=$suppressCanvas, source=$canvasSource, mediaId=$mediaId, title=$currentTitle, artist=$currentArtist")
+        if (suppressCanvas) {
+            canvasState.artwork = null
+            Timber.tag("PlayerCanvas").d("Canvas suppressed by higher-priority YouTube video")
+            return@LaunchedEffect
+        }
         if (!isCanvasEnabled) {
             canvasState.artwork = null
             Timber.tag("PlayerCanvas").d("Canvas is disabled in settings (archiveTuneCanvas = false)")

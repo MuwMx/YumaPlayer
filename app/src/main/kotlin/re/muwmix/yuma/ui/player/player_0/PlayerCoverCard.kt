@@ -73,6 +73,7 @@ fun PlayerCoverCard(
     isPlaying: Boolean = false,
     canvasHostEnabled: Boolean = true,
     canvasState: PlayerCanvasState = rememberPlayerCanvasState(mediaId, songTitle, artistName),
+    aspectRatio: Float = 1f,
     onCoverLoaded: () -> Unit = {}, // <-- Новый колбэк
     onNext: () -> Unit = {},
     onPrevious: () -> Unit = {},
@@ -177,7 +178,7 @@ fun PlayerCoverCard(
 
     Box(
         modifier = modifier
-            .aspectRatio(1f, matchHeightConstraintsFirst = true)
+            .aspectRatio(aspectRatio, matchHeightConstraintsFirst = true)
             .graphicsLayer {
                 val isDraggingCover = if (carousel != null) carousel.dragging else abs(offsetX.value) > 1f
                 shadowElevation = if (isDraggingCover) 6.dp.toPx() else 14.dp.toPx()

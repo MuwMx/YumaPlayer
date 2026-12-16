@@ -6,6 +6,9 @@
 
 package re.muwmix.yuma.ui.player.player_0.full
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +28,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
+import re.muwmix.yuma.playback.video.YouTubeVideoSessions
 import re.muwmix.yuma.ui.player.player_0.FullPlayerMotionState
 import re.muwmix.yuma.ui.player.player_0.LocalCanvasPlaybackController
 import re.muwmix.yuma.ui.player.player_0.LocalCoverMorphState
@@ -34,6 +38,8 @@ import re.muwmix.yuma.ui.component.LikeBurstState
 import re.muwmix.yuma.ui.player.player_0.PlayerCoverGlow
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.player.player_0.playerArtworkFade
+import re.muwmix.yuma.ui.player.video.LocalResolvedTrackVideo
+import re.muwmix.yuma.ui.player.video.rememberResolvedTrackVideo
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.constants.DisablePlayerCoverAnimationsKey
@@ -90,6 +96,34 @@ internal fun FullPlayerCoverSlot(
     var cardWidthPx by remember { mutableFloatStateOf(0f) }
     var cardTopInRoot by remember { mutableFloatStateOf(0f) }
 
+    val resolvedVideo = LocalResolvedTrackVideo.current ?: rememberResolvedTrackVideo(state)
+    val isSheetSettled by remember(slideOffset) {
+        derivedStateOf { slideOffset() >= 0.99f }
+    }
+    val activeSession = YouTubeVideoSessions.showing
+    val hasValidVideoAspect = !state.isImmersiveEnabled &&
+        !motionState.isOverlayVisible &&
+        resolvedVideo.hasCandidate &&
+        activeSession != null &&
+        activeSession.videoId == resolvedVideo.omv?.targetVideoId &&
+        activeSession.hasFrame &&
+        activeSession.failures == 0 &&
+        activeSession.aspect > 0f
+
+    var settledTargetAspect by remember { mutableFloatStateOf(1f) }
+    if (isSheetSettled) {
+        settledTargetAspect = if (hasValidVideoAspect) {
+            activeSession.aspect.coerceIn(1f, 16f / 9f)
+        } else {
+            1f
+        }
+    }
+    val cardAspectRatio by animateFloatAsState(
+        targetValue = settledTargetAspect,
+        animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing),
+        label = "CardVideoAspectRatio",
+    )
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -107,7 +141,7 @@ internal fun FullPlayerCoverSlot(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(1f)
+                .aspectRatio(cardAspectRatio)
                 .onSizeChanged { size ->
                     cardWidthPx = if (size.width > 0) size.width.toFloat() else 0f
                 }
@@ -158,6 +192,7 @@ internal fun FullPlayerCoverSlot(
                     isPlaying = state.isPlaying,
                     canvasHostEnabled = !state.isImmersiveEnabled && isSharedCanvasMounted,
                     canvasState = canvasState,
+                    aspectRatio = cardAspectRatio,
                     onNext = { onAction(PlayerAction.Next) },
                     onPrevious = { onAction(PlayerAction.SkipPrevious) },
                     onDoubleTap = likeBurst?.let { burst ->

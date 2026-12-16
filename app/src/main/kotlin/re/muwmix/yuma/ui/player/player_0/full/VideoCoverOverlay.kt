@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,8 +29,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.VideoResizeMode
 import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.playback.video.YouTubeVideoSessions
+import re.muwmix.yuma.ui.component.glass.glassRoot
+import re.muwmix.yuma.ui.player.player_0.LocalCanvasGlassState
+import re.muwmix.yuma.ui.player.video.LocalResolvedTrackVideo
 import re.muwmix.yuma.ui.player.video.YouTubeVideoSurface
 import re.muwmix.yuma.ui.player.video.rememberResolvedTrackVideo
 import re.muwmix.yuma.ui.state.PlayerUiState
@@ -46,7 +51,7 @@ internal fun VideoCoverOverlay(
     lyricsFractionProvider: () -> Float,
     modifier: Modifier = Modifier,
 ) {
-    val resolved = rememberResolvedTrackVideo(state)
+    val resolved = LocalResolvedTrackVideo.current ?: rememberResolvedTrackVideo(state)
 
     val isCoverSlotVisible by remember(
         state.isImmersiveEnabled,
@@ -67,33 +72,32 @@ internal fun VideoCoverOverlay(
     val omv = resolved.omv
     val streams = resolved.streams
     val activeSession = YouTubeVideoSessions.showing
-    val hasValidFrame = activeSession != null &&
-        activeSession.videoId == omv?.targetVideoId &&
+    val isSameVideo = activeSession != null && activeSession.videoId == omv?.targetVideoId
+    val hasFatalFailure = isSameVideo && activeSession.failures > 0
+    val hasValidFrame = isSameVideo &&
         activeSession.hasFrame &&
         activeSession.failures == 0
-    val shouldPlayVideo = resolved.isEnabled &&
-        omv != null &&
-        streams != null &&
-        state.isPlaying &&
-        isCoverSlotVisible
+    val shouldPlayVideo = isCoverSlotVisible &&
+        resolved.hasCandidate &&
+        state.isPlaying
 
     val videoAlpha by animateFloatAsState(
-        targetValue = if (shouldPlayVideo && hasValidFrame) 1f else 0f,
+        targetValue = if (hasValidFrame) 1f else 0f,
         animationSpec = tween(durationMillis = VIDEO_FADE_MS),
         label = "VideoCoverFade",
     )
 
     val shouldMountSurface = isCoverSlotVisible &&
-        resolved.isEnabled &&
-        omv != null &&
-        streams != null &&
-        (state.isPlaying || videoAlpha > 0.01f)
+        resolved.hasCandidate &&
+        !hasFatalFailure
 
-    if (!shouldMountSurface) return
+    if (!shouldMountSurface || omv == null || streams == null) return
 
     val context = LocalContext.current
     val autoCap = remember(context) { YouTubeVideoModeState.computeAutoCap(context) }
     val shape24 = remember { RoundedCornerShape(24.dp) }
+    val canvasGlassState = LocalCanvasGlassState.current
+    val isGlassSamplingActive by rememberUpdatedState(!state.isImmersiveEnabled && hasValidFrame)
 
     Box(
         modifier = modifier
@@ -106,14 +110,25 @@ internal fun VideoCoverOverlay(
             streams = streams,
             positionMap = omv.positionMap,
             lyricsOffsetMs = state.lyricsSyncOffset.toLong(),
-            isPlaying = state.isPlaying,
+            isPlaying = shouldPlayVideo,
             isOverlayVisible = isCoverOverlayVisible,
             slideOffset = slideOffset,
             queueFractionProvider = queueFractionProvider,
             lyricsFractionProvider = lyricsFractionProvider,
             autoCap = autoCap,
-            resizeMode = resolved.resizeMode,
-            modifier = Modifier.fillMaxSize(),
+            resizeMode = VideoResizeMode.FILL,
+            modifier = Modifier
+                .fillMaxSize()
+                .then(
+                    if (canvasGlassState != null) {
+                        Modifier.glassRoot(
+                            state = canvasGlassState,
+                            isActive = { isGlassSamplingActive },
+                        )
+                    } else {
+                        Modifier
+                    }
+                ),
         )
 
         Box(
