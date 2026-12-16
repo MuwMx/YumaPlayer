@@ -8,11 +8,6 @@ package re.muwmix.yuma.ui.menu
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
 import re.muwmix.yuma.ui.component.YumaPopupSheet
 
 
@@ -26,37 +21,21 @@ fun AddToPlaylistDialog(
     onDismiss: () -> Unit,
     onAddComplete: ((songCount: Int, playlistNames: List<String>) -> Unit)? = null,
 ) {
-    if (!isVisible) return
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties =
-            DialogProperties(
-                usePlatformDefaultWidth = false,
-                decorFitsSystemWindows = false,
-            ),
+    YumaPopupSheet(
+        visible = isVisible,
+        onDismiss = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect {
-            dialogWindow?.setDimAmount(0f)
-        }
-
-        YumaPopupSheet(
-            visible = true,
+        UnifiedAddToPlaylistSheetContent(
+            showBackButton = false,
+            onBack = null,
+            allowSyncing = allowSyncing,
+            initialTextFieldValue = initialTextFieldValue,
+            onGetSong = onGetSong,
+            spotifyTrackIdsOverride = spotifyTrackIdsOverride,
             onDismiss = onDismiss,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ) {
-            UnifiedAddToPlaylistSheetContent(
-                showBackButton = false,
-                onBack = null,
-                allowSyncing = allowSyncing,
-                initialTextFieldValue = initialTextFieldValue,
-                onGetSong = onGetSong,
-                spotifyTrackIdsOverride = spotifyTrackIdsOverride,
-                onDismiss = onDismiss,
-                onAddComplete = onAddComplete,
-            )
-        }
+            onAddComplete = onAddComplete,
+        )
     }
 }
 

@@ -29,22 +29,17 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -123,391 +118,377 @@ fun PlaylistCopyDialog(
         onDismiss()
     }
 
-    Dialog(
-        onDismissRequest = close,
-        properties =
-            DialogProperties(
-                usePlatformDefaultWidth = false,
-                decorFitsSystemWindows = false,
-            ),
+    YumaPopupSheet(
+        visible = true,
+        onDismiss = close,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect {
-            dialogWindow?.setDimAmount(0f)
-        }
-
-        YumaPopupSheet(
-            visible = true,
-            onDismiss = close,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        val yumaColors = LocalYumaColors.current
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            val yumaColors = LocalYumaColors.current
-            Column(
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                Icon(
+                    painter = painterResource(R.drawable.playlist_add),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = stringResource(R.string.copy_to_playlist),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(
+                    onClick = close,
+                    modifier = Modifier.size(36.dp),
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.playlist_add),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        painter = painterResource(R.drawable.close),
+                        contentDescription = stringResource(R.string.close_dialog),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Text(
-                        text = stringResource(R.string.copy_to_playlist),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    IconButton(
-                        onClick = close,
-                        modifier = Modifier.size(36.dp),
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.close),
-                            contentDescription = stringResource(R.string.close_dialog),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
                 }
+            }
 
-                when (val current = state) {
-                    PlaylistCopyState.Idle -> {
-                        val editableLabel =
-                            stringResource(
-                                if (editableCopy == null) R.string.make_editable_copy else R.string.update_editable_copy,
-                            )
-                        val editableSupporting = stringResource(R.string.editable_copy_description)
-                        val newPersonalLabel = stringResource(R.string.copy_new_personal)
-                        val newYouTubeLabel = stringResource(R.string.copy_new_youtube)
-                        val newSpotifyLabel = stringResource(R.string.copy_new_spotify)
+            when (val current = state) {
+                PlaylistCopyState.Idle -> {
+                    val editableLabel =
+                        stringResource(
+                            if (editableCopy == null) R.string.make_editable_copy else R.string.update_editable_copy,
+                        )
+                    val editableSupporting = stringResource(R.string.editable_copy_description)
+                    val newPersonalLabel = stringResource(R.string.copy_new_personal)
+                    val newYouTubeLabel = stringResource(R.string.copy_new_youtube)
+                    val newSpotifyLabel = stringResource(R.string.copy_new_spotify)
 
-                        val rows =
-                            buildList {
-                                if (source is PlaylistCopySource.Spotify) {
-                                    add(
-                                        CopyRowItem.Action(
-                                            key = "action:editable_copy",
-                                            label = editableLabel,
-                                            supporting = editableSupporting,
-                                            onClick = { manager.startEditableCopy(source) },
-                                        ),
-                                    )
-                                }
+                    val rows =
+                        buildList {
+                            if (source is PlaylistCopySource.Spotify) {
                                 add(
                                     CopyRowItem.Action(
-                                        key = "action:new_personal",
-                                        label = newPersonalLabel,
+                                        key = "action:editable_copy",
+                                        label = editableLabel,
+                                        supporting = editableSupporting,
+                                        onClick = { manager.startEditableCopy(source) },
+                                    ),
+                                )
+                            }
+                            add(
+                                CopyRowItem.Action(
+                                    key = "action:new_personal",
+                                    label = newPersonalLabel,
+                                    onClick = {
+                                        manager.start(
+                                            PlaylistCopyRequest(source, PlaylistCopyDestination.NewPersonal(source.name)),
+                                        )
+                                    },
+                                ),
+                            )
+                            if (isLoggedIn) {
+                                add(
+                                    CopyRowItem.Action(
+                                        key = "action:new_youtube",
+                                        label = newYouTubeLabel,
                                         onClick = {
                                             manager.start(
-                                                PlaylistCopyRequest(source, PlaylistCopyDestination.NewPersonal(source.name)),
+                                                PlaylistCopyRequest(source, PlaylistCopyDestination.NewYouTube(source.name)),
                                             )
                                         },
                                     ),
                                 )
-                                if (isLoggedIn) {
-                                    add(
-                                        CopyRowItem.Action(
-                                            key = "action:new_youtube",
-                                            label = newYouTubeLabel,
-                                            onClick = {
-                                                manager.start(
-                                                    PlaylistCopyRequest(source, PlaylistCopyDestination.NewYouTube(source.name)),
-                                                )
-                                            },
-                                        ),
-                                    )
-                                }
-                                if (spotifyConnected) {
-                                    add(
-                                        CopyRowItem.Action(
-                                            key = "action:new_spotify",
-                                            label = newSpotifyLabel,
-                                            onClick = {
-                                                manager.start(
-                                                    PlaylistCopyRequest(source, PlaylistCopyDestination.NewSpotify(source.name)),
-                                                )
-                                            },
-                                        ),
-                                    )
-                                }
-                                targets.forEach { target ->
-                                    add(CopyRowItem.Existing(target))
-                                }
                             }
+                            if (spotifyConnected) {
+                                add(
+                                    CopyRowItem.Action(
+                                        key = "action:new_spotify",
+                                        label = newSpotifyLabel,
+                                        onClick = {
+                                            manager.start(
+                                                PlaylistCopyRequest(source, PlaylistCopyDestination.NewSpotify(source.name)),
+                                            )
+                                        },
+                                    ),
+                                )
+                            }
+                            targets.forEach { target ->
+                                add(CopyRowItem.Existing(target))
+                            }
+                        }
 
-                        Text(
-                            text = stringResource(R.string.copy_choose_target),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                    Text(
+                        text = stringResource(R.string.copy_choose_target),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
 
-                        LazyColumn(
-                            verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(max = 360.dp),
-                        ) {
-                            itemsIndexed(
-                                items = rows,
-                                key = { _, item -> item.key },
-                            ) { index, item ->
-                                val rowShape =
-                                    remember(index, rows.size) {
-                                        segmentedRowShape(index, rows.size)
-                                    }
-                                val position =
-                                    remember(index, rows.size) {
-                                        yumaSegmentPosition(index, rows.size)
-                                    }
-                                val coverShape = RoundedCornerShape(ThumbnailCornerRadius)
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 360.dp),
+                    ) {
+                        itemsIndexed(
+                            items = rows,
+                            key = { _, item -> item.key },
+                        ) { index, item ->
+                            val rowShape =
+                                remember(index, rows.size) {
+                                    segmentedRowShape(index, rows.size)
+                                }
+                            val position =
+                                remember(index, rows.size) {
+                                    yumaSegmentPosition(index, rows.size)
+                                }
+                            val coverShape = RoundedCornerShape(ThumbnailCornerRadius)
 
-                                when (item) {
-                                    is CopyRowItem.Action -> {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            when (item) {
+                                is CopyRowItem.Action -> {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .yumaClickable(onClick = item.onClick)
+                                                .yumaGlassCard(
+                                                    shape = rowShape,
+                                                    backgroundColor = yumaColors.glassBackground,
+                                                    borderColor = yumaColors.glassBorder,
+                                                    strokeWidth = SettingsDimensions.GlassBorderThickness,
+                                                    position = position,
+                                                )
+                                                .clip(rowShape)
+                                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    ) {
+                                        Box(
+                                            contentAlignment = Alignment.Center,
                                             modifier =
                                                 Modifier
-                                                    .fillMaxWidth()
-                                                    .yumaClickable(onClick = item.onClick)
-                                                    .yumaGlassCard(
-                                                        shape = rowShape,
-                                                        backgroundColor = yumaColors.glassBackground,
-                                                        borderColor = yumaColors.glassBorder,
-                                                        strokeWidth = SettingsDimensions.GlassBorderThickness,
-                                                        position = position,
-                                                    )
-                                                    .clip(rowShape)
-                                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                                    .size(48.dp)
+                                                    .clip(coverShape)
+                                                    .background(MaterialTheme.colorScheme.primaryContainer),
                                         ) {
-                                            Box(
-                                                contentAlignment = Alignment.Center,
-                                                modifier =
-                                                    Modifier
-                                                        .size(48.dp)
-                                                        .clip(coverShape)
-                                                        .background(MaterialTheme.colorScheme.primaryContainer),
-                                            ) {
-                                                Icon(
-                                                    painter = painterResource(R.drawable.add),
-                                                    contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                )
-                                            }
-                                            Column(
-                                                modifier = Modifier.weight(1f),
-                                                verticalArrangement = Arrangement.spacedBy(2.dp),
-                                            ) {
+                                            Icon(
+                                                painter = painterResource(R.drawable.add),
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            )
+                                        }
+                                        Column(
+                                            modifier = Modifier.weight(1f),
+                                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                                        ) {
+                                            Text(
+                                                text = item.label,
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.Medium,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            item.supporting?.let { supporting ->
                                                 Text(
-                                                    text = item.label,
-                                                    style = MaterialTheme.typography.titleMedium,
-                                                    fontWeight = FontWeight.Medium,
-                                                    color = MaterialTheme.colorScheme.onSurface,
-                                                    maxLines = 1,
+                                                    text = supporting,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 2,
                                                     overflow = TextOverflow.Ellipsis,
                                                 )
-                                                item.supporting?.let { supporting ->
-                                                    Text(
-                                                        text = supporting,
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        maxLines = 2,
-                                                        overflow = TextOverflow.Ellipsis,
-                                                    )
-                                                }
                                             }
                                         }
                                     }
+                                }
 
-                                    is CopyRowItem.Existing -> {
-                                        val target = item.playlist
-                                        val thumbnailUrl = target.thumbnails.firstOrNull() ?: target.playlist.thumbnailUrl
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                is CopyRowItem.Existing -> {
+                                    val target = item.playlist
+                                    val thumbnailUrl = target.thumbnails.firstOrNull() ?: target.playlist.thumbnailUrl
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .yumaClickable {
+                                                    manager.start(
+                                                        PlaylistCopyRequest(source, PlaylistCopyDestination.Existing(target.id)),
+                                                    )
+                                                }
+                                                .yumaGlassCard(
+                                                    shape = rowShape,
+                                                    backgroundColor = yumaColors.glassBackground,
+                                                    borderColor = yumaColors.glassBorder,
+                                                    strokeWidth = SettingsDimensions.GlassBorderThickness,
+                                                    position = position,
+                                                )
+                                                .clip(rowShape)
+                                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    ) {
+                                        AsyncImage(
+                                            model = thumbnailUrl,
+                                            contentDescription = null,
+                                            placeholder = painterResource(R.drawable.queue_music),
+                                            error = painterResource(R.drawable.queue_music),
+                                            contentScale = ContentScale.Crop,
                                             modifier =
                                                 Modifier
-                                                    .fillMaxWidth()
-                                                    .yumaClickable {
-                                                        manager.start(
-                                                            PlaylistCopyRequest(source, PlaylistCopyDestination.Existing(target.id)),
-                                                        )
-                                                    }
-                                                    .yumaGlassCard(
-                                                        shape = rowShape,
-                                                        backgroundColor = yumaColors.glassBackground,
-                                                        borderColor = yumaColors.glassBorder,
-                                                        strokeWidth = SettingsDimensions.GlassBorderThickness,
-                                                        position = position,
-                                                    )
-                                                    .clip(rowShape)
-                                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                                    .size(48.dp)
+                                                    .clip(coverShape),
+                                        )
+                                        Column(
+                                            modifier = Modifier.weight(1f),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp),
                                         ) {
-                                            AsyncImage(
-                                                model = thumbnailUrl,
-                                                contentDescription = null,
-                                                placeholder = painterResource(R.drawable.queue_music),
-                                                error = painterResource(R.drawable.queue_music),
-                                                contentScale = ContentScale.Crop,
-                                                modifier =
-                                                    Modifier
-                                                        .size(48.dp)
-                                                        .clip(coverShape),
+                                            Text(
+                                                text = target.playlist.name,
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
                                             )
-                                            Column(
-                                                modifier = Modifier.weight(1f),
-                                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
                                             ) {
                                                 Text(
-                                                    text = target.playlist.name,
-                                                    style = MaterialTheme.typography.titleMedium,
-                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    text = pluralStringResource(R.plurals.n_song, target.songCount, target.songCount),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis,
                                                 )
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                Surface(
+                                                    shape = CircleShape,
+                                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                                 ) {
                                                     Text(
-                                                        text = pluralStringResource(R.plurals.n_song, target.songCount, target.songCount),
-                                                        style = MaterialTheme.typography.bodySmall,
+                                                        text = target.playlist.sourceLabel(),
+                                                        style = MaterialTheme.typography.labelSmall,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis,
+                                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                                     )
-                                                    Surface(
-                                                        shape = CircleShape,
-                                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                    ) {
-                                                        Text(
-                                                            text = target.playlist.sourceLabel(),
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                                        )
-                                                    }
                                                 }
                                             }
                                         }
                                     }
                                 }
                             }
-                        }
-                    }
-
-                    is PlaylistCopyState.Running -> {
-                        val progress = current.progress
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 20.dp),
-                        ) {
-                            CircularWavyProgressIndicator()
-                            Text(
-                                text =
-                                    when (progress.stage) {
-                                        PlaylistCopyStage.READING -> stringResource(R.string.copy_reading)
-                                        PlaylistCopyStage.MATCHING ->
-                                            stringResource(R.string.copy_matching, progress.completed, progress.total)
-                                        PlaylistCopyStage.WRITING -> stringResource(R.string.copy_writing)
-                                    },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                    }
-
-                    is PlaylistCopyState.Success -> {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Text(
-                                text = pluralStringResource(R.plurals.copy_complete, current.result.added, current.result.added),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            FailureList(current.result.failed)
-                        }
-                    }
-
-                    is PlaylistCopyState.Failure -> {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.copy_failed),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                            FailureList(current.failed)
                         }
                     }
                 }
 
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    when (val current = state) {
-                        is PlaylistCopyState.Success -> {
-                            val hasRetryable = current.result.failed.any { it.reason != CopyFailureReason.LOCAL_FILE }
-                            if (hasRetryable) {
-                                CopySheetFooterButton(
-                                    text = stringResource(R.string.copy_retry_missing),
-                                    isPrimary = true,
-                                    onClick = manager::retry,
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-                            CopySheetFooterButton(
-                                text = stringResource(R.string.close_dialog),
-                                isPrimary = !hasRetryable,
-                                onClick = close,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
+                is PlaylistCopyState.Running -> {
+                    val progress = current.progress
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 20.dp),
+                    ) {
+                        CircularWavyProgressIndicator()
+                        Text(
+                            text =
+                                when (progress.stage) {
+                                    PlaylistCopyStage.READING -> stringResource(R.string.copy_reading)
+                                    PlaylistCopyStage.MATCHING ->
+                                        stringResource(R.string.copy_matching, progress.completed, progress.total)
+                                    PlaylistCopyStage.WRITING -> stringResource(R.string.copy_writing)
+                                },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
 
-                        is PlaylistCopyState.Failure -> {
+                is PlaylistCopyState.Success -> {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = pluralStringResource(R.plurals.copy_complete, current.result.added, current.result.added),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        FailureList(current.result.failed)
+                    }
+                }
+
+                is PlaylistCopyState.Failure -> {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.copy_failed),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                        FailureList(current.failed)
+                    }
+                }
+            }
+
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                when (val current = state) {
+                    is PlaylistCopyState.Success -> {
+                        val hasRetryable = current.result.failed.any { it.reason != CopyFailureReason.LOCAL_FILE }
+                        if (hasRetryable) {
                             CopySheetFooterButton(
-                                text = stringResource(R.string.retry),
+                                text = stringResource(R.string.copy_retry_missing),
                                 isPrimary = true,
                                 onClick = manager::retry,
                                 modifier = Modifier.weight(1f),
                             )
-                            CopySheetFooterButton(
-                                text = stringResource(R.string.close_dialog),
-                                isPrimary = false,
-                                onClick = close,
-                                modifier = Modifier.weight(1f),
-                            )
                         }
+                        CopySheetFooterButton(
+                            text = stringResource(R.string.close_dialog),
+                            isPrimary = !hasRetryable,
+                            onClick = close,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
 
-                        is PlaylistCopyState.Running, PlaylistCopyState.Idle -> {
-                            CopySheetFooterButton(
-                                text = stringResource(R.string.cancel_button),
-                                isPrimary = false,
-                                onClick = close,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
+                    is PlaylistCopyState.Failure -> {
+                        CopySheetFooterButton(
+                            text = stringResource(R.string.retry),
+                            isPrimary = true,
+                            onClick = manager::retry,
+                            modifier = Modifier.weight(1f),
+                        )
+                        CopySheetFooterButton(
+                            text = stringResource(R.string.close_dialog),
+                            isPrimary = false,
+                            onClick = close,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+
+                    is PlaylistCopyState.Running, PlaylistCopyState.Idle -> {
+                        CopySheetFooterButton(
+                            text = stringResource(R.string.cancel_button),
+                            isPrimary = false,
+                            onClick = close,
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 }
             }

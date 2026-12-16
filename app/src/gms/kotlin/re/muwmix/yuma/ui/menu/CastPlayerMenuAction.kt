@@ -18,19 +18,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import re.muwmix.yuma.R
@@ -106,45 +101,31 @@ private fun CastRoutePickerBottomSheet(
         onDispose(onStopDiscovery)
     }
 
-    Dialog(
-        onDismissRequest = onDismissRequest,
-        properties =
-            DialogProperties(
-                usePlatformDefaultWidth = false,
-                decorFitsSystemWindows = false,
-            ),
+    YumaPopupSheet(
+        visible = true,
+        onDismiss = onDismissRequest,
+        containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect {
-            dialogWindow?.setDimAmount(0f)
-        }
-
-        YumaPopupSheet(
-            visible = true,
-            onDismiss = onDismissRequest,
-            containerColor = MaterialTheme.colorScheme.surface,
+        Column(
+            modifier =
+                Modifier
+                    .widthIn(max = 560.dp)
+                    .fillMaxWidth()
+                    .align(Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            Column(
-                modifier =
-                    Modifier
-                        .widthIn(max = 560.dp)
-                        .fillMaxWidth()
-                        .align(Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(18.dp),
-            ) {
-                CastRoutePickerHeader(onDismissRequest = onDismissRequest)
+            CastRoutePickerHeader(onDismissRequest = onDismissRequest)
 
-                CastRoutePickerStatus(
-                    castState = castState,
-                    screenState = screenState,
-                    onDisconnect = onDisconnect,
-                )
+            CastRoutePickerStatus(
+                castState = castState,
+                screenState = screenState,
+                onDisconnect = onDisconnect,
+            )
 
-                CastRoutePickerContent(
-                    screenState = screenState,
-                    onRouteClick = onRouteClick,
-                )
-            }
+            CastRoutePickerContent(
+                screenState = screenState,
+                onRouteClick = onRouteClick,
+            )
         }
     }
 }

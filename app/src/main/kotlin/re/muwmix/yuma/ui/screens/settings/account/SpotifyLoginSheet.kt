@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -33,7 +32,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,7 +43,6 @@ import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalAutofillManager
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentType
@@ -55,9 +52,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
 import re.muwmix.yuma.R
 import re.muwmix.yuma.spotify.SpotifyAccountUiState
 import re.muwmix.yuma.spotify.SpotifyLoginStep
@@ -145,38 +139,24 @@ fun SpotifyLoginSheet(
         onDismiss()
     }
 
-    Dialog(
-        onDismissRequest = handleDismiss,
-        properties =
-            DialogProperties(
-                usePlatformDefaultWidth = false,
-                decorFitsSystemWindows = false,
-            ),
+    YumaPopupSheet(
+        visible = true,
+        onDismiss = handleDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect {
-            dialogWindow?.setDimAmount(0f)
+        BackHandler(enabled = uiState.isLoggingIn) {
+            onCancelLogin()
         }
 
-        YumaPopupSheet(
-            visible = true,
+        SpotifyLoginFormContent(
+            uiState = uiState,
+            onLoginWithEmail = onLoginWithEmail,
+            onLoginWithPassword = onLoginWithPassword,
+            onLoginWithGoogle = onLoginWithGoogle,
+            onSubmitOtpCode = onSubmitOtpCode,
+            onCancelLogin = onCancelLogin,
             onDismiss = handleDismiss,
-            containerColor = MaterialTheme.colorScheme.surface,
-        ) {
-            BackHandler(enabled = uiState.isLoggingIn) {
-                onCancelLogin()
-            }
-
-            SpotifyLoginFormContent(
-                uiState = uiState,
-                onLoginWithEmail = onLoginWithEmail,
-                onLoginWithPassword = onLoginWithPassword,
-                onLoginWithGoogle = onLoginWithGoogle,
-                onSubmitOtpCode = onSubmitOtpCode,
-                onCancelLogin = onCancelLogin,
-                onDismiss = handleDismiss,
-            )
-        }
+        )
     }
 }
 
@@ -205,7 +185,6 @@ private fun SpotifyLoginFormContent(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .imePadding()
                 .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceM),
     ) {

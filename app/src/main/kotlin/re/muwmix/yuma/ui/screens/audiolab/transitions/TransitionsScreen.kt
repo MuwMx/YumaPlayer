@@ -43,7 +43,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,12 +51,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
 import re.muwmix.yuma.ui.component.YumaPopupSheet
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -550,80 +545,66 @@ private fun CrossmixStylePickerSheet(
         }
     }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties =
-            DialogProperties(
-                usePlatformDefaultWidth = false,
-                decorFitsSystemWindows = false,
-            ),
+    YumaPopupSheet(
+        visible = true,
+        onDismiss = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect {
-            dialogWindow?.setDimAmount(0f)
-        }
+        Text(
+            text = stringResource(R.string.crossmix_style_title),
+            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+            modifier = Modifier.padding(bottom = SettingsDimensions.SegmentGap),
+        )
 
-        YumaPopupSheet(
-            visible = true,
-            onDismiss = onDismiss,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        Text(
+            text = stringResource(R.string.crossmix_style_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = SettingsDimensions.BottomSheetTitleBottomPadding),
+        )
+
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = SettingsDimensions.BottomSheetListMaxHeight),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = stringResource(R.string.crossmix_style_title),
-                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                modifier = Modifier.padding(bottom = SettingsDimensions.SegmentGap),
-            )
-
-            Text(
-                text = stringResource(R.string.crossmix_style_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = SettingsDimensions.BottomSheetTitleBottomPadding),
-            )
-
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = SettingsDimensions.BottomSheetListMaxHeight),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+            item(
+                key = CrossmixStyleAuto,
+                span = { GridItemSpan(2) },
             ) {
+                StyleGridTile(
+                    label = autoLabel,
+                    selected = selectedStyleName == CrossmixStyleAuto,
+                    onClick = { onSelect(CrossmixStyleAuto) },
+                )
+            }
+
+            groupedStyles.forEach { (titleRes, styles) ->
                 item(
-                    key = CrossmixStyleAuto,
+                    key = "header_$titleRes",
                     span = { GridItemSpan(2) },
                 ) {
-                    StyleGridTile(
-                        label = autoLabel,
-                        selected = selectedStyleName == CrossmixStyleAuto,
-                        onClick = { onSelect(CrossmixStyleAuto) },
+                    Text(
+                        text = stringResource(titleRes),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
                     )
                 }
 
-                groupedStyles.forEach { (titleRes, styles) ->
-                    item(
-                        key = "header_$titleRes",
-                        span = { GridItemSpan(2) },
-                    ) {
-                        Text(
-                            text = stringResource(titleRes),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
-                        )
-                    }
-
-                    items(
-                        items = styles,
-                        key = { it.name },
-                    ) { style ->
-                        StyleGridTile(
-                            label = style.label,
-                            selected = selectedStyleName == style.name,
-                            onClick = { onSelect(style.name) },
-                        )
-                    }
+                items(
+                    items = styles,
+                    key = { it.name },
+                ) { style ->
+                    StyleGridTile(
+                        label = style.label,
+                        selected = selectedStyleName == style.name,
+                        onClick = { onSelect(style.name) },
+                    )
                 }
             }
         }

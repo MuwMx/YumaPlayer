@@ -26,16 +26,11 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
 import re.muwmix.yuma.ui.component.PreferenceSelectionOption
 import re.muwmix.yuma.ui.component.YumaPopupSheet
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
@@ -52,98 +47,84 @@ internal fun SponsorBlockCategoryBottomSheet(
     onValueCheckedChange: (SponsorBlockCategoryUiModel, Boolean) -> Unit,
     onConfirm: () -> Unit,
 ) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties =
-            DialogProperties(
-                usePlatformDefaultWidth = false,
-                decorFitsSystemWindows = false,
-            ),
+    YumaPopupSheet(
+        visible = true,
+        onDismiss = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect {
-            dialogWindow?.setDimAmount(0f)
-        }
 
-        YumaPopupSheet(
-            visible = true,
-            onDismiss = onDismiss,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ) {
-
-                ProvideTextStyle(
-                    MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = SettingsDimensions.BottomSheetTitleBottomPadding),
-                    ) {
-                        title()
-                    }
-                }
-
-                LazyColumn(
+            ProvideTextStyle(
+                MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+            ) {
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = SettingsDimensions.BottomSheetListMaxHeight),
-                    verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
+                        .padding(bottom = SettingsDimensions.BottomSheetTitleBottomPadding),
                 ) {
-                    itemsIndexed(
-                        items = values,
-                        key = { _, item -> item.category.name },
-                    ) { index, option ->
-                        val isChecked = option in checkedValues
-                        val shape = remember(index, values.size) {
-                            segmentedSettingsItemShape(index, values.size)
-                        }
-                        val position = remember(index, values.size) {
-                            yumaSegmentPosition(index, values.size)
-                        }
-                        PreferenceSelectionOption(
-                            text = stringResource(option.labelRes),
-                            selected = isChecked,
-                            shape = shape,
-                            position = position,
-                            onClick = { onValueCheckedChange(option, !isChecked) },
-                        )
-                    }
+                    title()
                 }
+            }
 
-                Spacer(Modifier.height(SettingsDimensions.BottomSheetActionRowSpacing))
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = SettingsDimensions.BottomSheetListMaxHeight),
+                verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
+            ) {
+                itemsIndexed(
+                    items = values,
+                    key = { _, item -> item.category.name },
+                ) { index, option ->
+                    val isChecked = option in checkedValues
+                    val shape = remember(index, values.size) {
+                        segmentedSettingsItemShape(index, values.size)
+                    }
+                    val position = remember(index, values.size) {
+                        yumaSegmentPosition(index, values.size)
+                    }
+                    PreferenceSelectionOption(
+                        text = stringResource(option.labelRes),
+                        selected = isChecked,
+                        shape = shape,
+                        position = position,
+                        onClick = { onValueCheckedChange(option, !isChecked) },
+                    )
+                }
+            }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
+            Spacer(Modifier.height(SettingsDimensions.BottomSheetActionRowSpacing))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(
+                    onClick = onDismiss,
+                    shapes = ButtonDefaults.shapes(),
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
                 ) {
-                    TextButton(
-                        onClick = onDismiss,
-                        shapes = ButtonDefaults.shapes(),
-                        colors = ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
-                    ) {
-                        Text(
-                            text = stringResource(android.R.string.cancel),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    }
-                    Spacer(Modifier.width(SettingsDimensions.BottomSheetActionButtonSpacing))
-                    TextButton(
-                        onClick = onConfirm,
-                        shapes = ButtonDefaults.shapes(),
-                        colors = ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.primary,
-                        ),
-                    ) {
-                        Text(
-                            text = stringResource(android.R.string.ok),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
+                    Text(
+                        text = stringResource(android.R.string.cancel),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
                 }
-        }
+                Spacer(Modifier.width(SettingsDimensions.BottomSheetActionButtonSpacing))
+                TextButton(
+                    onClick = onConfirm,
+                    shapes = ButtonDefaults.shapes(),
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.primary,
+                    ),
+                ) {
+                    Text(
+                        text = stringResource(android.R.string.ok),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
     }
 }

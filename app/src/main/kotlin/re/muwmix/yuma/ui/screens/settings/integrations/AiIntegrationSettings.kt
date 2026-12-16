@@ -59,7 +59,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,7 +69,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -81,9 +79,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -489,162 +484,146 @@ private fun ModelPickerPreference(
         }
     }
 
-    if (showSheet) {
-        Dialog(
-            onDismissRequest = { showSheet = false },
-            properties =
-                DialogProperties(
-                    usePlatformDefaultWidth = false,
-                    decorFitsSystemWindows = false,
-                ),
-        ) {
-            val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
-            SideEffect {
-                dialogWindow?.setDimAmount(0f)
-            }
-
-            YumaPopupSheet(
-                visible = true,
-                onDismiss = { showSheet = false },
-                containerColor = MaterialTheme.colorScheme.surface,
-            ) {
-            Text(
-                text = stringResource(R.string.ai_model),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                modifier =
-                    Modifier
-                        .padding(horizontal = 26.dp)
-                        .padding(top = 18.dp, bottom = 22.dp),
-            )
-            SearchBar(
-                inputField = {
-                    SearchBarDefaults.InputField(
-                        query = searchQuery,
-                        onQueryChange = { searchQuery = it },
-                        onSearch = {},
-                        expanded = false,
-                        onExpandedChange = {},
-                        placeholder = { Text(stringResource(R.string.ai_model_search)) },
-                        leadingIcon = {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_search),
-                                contentDescription = null,
-                            )
-                        },
-                        trailingIcon =
-                            if (searchQuery.isNotBlank()) {
-                                {
-                                    androidx.compose.material3.IconButton(
-                                        onClick = { searchQuery = "" },
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(R.drawable.close),
-                                            contentDescription = stringResource(R.string.clear),
-                                        )
-                                    }
-                                }
-                            } else {
-                                null
-                            },
-                    )
-                },
-                expanded = false,
-                onExpandedChange = {},
-                windowInsets = WindowInsets(0.dp, 0.dp, 0.dp, 0.dp),
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 26.dp)
-                        .padding(bottom = 18.dp),
-            ) {}
-            LazyColumn(
-                contentPadding = PaddingValues(start = 26.dp, end = 26.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 520.dp),
-            ) {
-                if (filteredModels.isEmpty()) {
-                    item(key = "empty", contentType = "empty") {
-                        Text(
-                            text = stringResource(R.string.ai_model_no_results),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 28.dp),
+    YumaPopupSheet(
+        visible = showSheet,
+        onDismiss = { showSheet = false },
+        containerColor = MaterialTheme.colorScheme.surface,
+    ) {
+        Text(
+            text = stringResource(R.string.ai_model),
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            modifier =
+                Modifier
+                    .padding(horizontal = 26.dp)
+                    .padding(top = 18.dp, bottom = 22.dp),
+        )
+        SearchBar(
+            inputField = {
+                SearchBarDefaults.InputField(
+                    query = searchQuery,
+                    onQueryChange = { searchQuery = it },
+                    onSearch = {},
+                    expanded = false,
+                    onExpandedChange = {},
+                    placeholder = { Text(stringResource(R.string.ai_model_search)) },
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_search),
+                            contentDescription = null,
                         )
-                    }
-                }
-                items(
-                    items = filteredModels,
-                    key = { it.id },
-                    contentType = { "model" },
-                ) { model ->
-                    val id = model.id
-                    val displayName = model.displayName
-                    val selected = id == selectedModel
-                    Row(
+                    },
+                    trailingIcon =
+                        if (searchQuery.isNotBlank()) {
+                            {
+                                androidx.compose.material3.IconButton(
+                                    onClick = { searchQuery = "" },
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.close),
+                                        contentDescription = stringResource(R.string.clear),
+                                    )
+                                }
+                            }
+                        } else {
+                            null
+                        },
+                )
+            },
+            expanded = false,
+            onExpandedChange = {},
+            windowInsets = WindowInsets(0.dp, 0.dp, 0.dp, 0.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 26.dp)
+                    .padding(bottom = 18.dp),
+        ) {}
+        LazyColumn(
+            contentPadding = PaddingValues(start = 26.dp, end = 26.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 520.dp),
+        ) {
+            if (filteredModels.isEmpty()) {
+                item(key = "empty", contentType = "empty") {
+                    Text(
+                        text = stringResource(R.string.ai_model_no_results),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.extraLarge)
-                                .background(
-                                    if (selected) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.surfaceContainerHigh
-                                    },
-                                ).selectable(
-                                    selected = selected,
-                                    role = Role.RadioButton,
-                                    onClick = {
-                                        onModelSelected(id)
-                                        showSheet = false
-                                    },
-                                ).padding(horizontal = 24.dp, vertical = 20.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                                .padding(vertical = 28.dp),
+                    )
+                }
+            }
+            items(
+                items = filteredModels,
+                key = { it.id },
+                contentType = { "model" },
+            ) { model ->
+                val id = model.id
+                val displayName = model.displayName
+                val selected = id == selectedModel
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.extraLarge)
+                            .background(
+                                if (selected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainerHigh
+                                },
+                            ).selectable(
+                                selected = selected,
+                                role = Role.RadioButton,
+                                onClick = {
+                                    onModelSelected(id)
+                                    showSheet = false
+                                },
+                            ).padding(horizontal = 24.dp, vertical = 20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
+                        Text(
+                            text = displayName,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            color =
+                                if (selected) {
+                                    MaterialTheme.colorScheme.onPrimary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (displayName != id) {
                             Text(
-                                text = displayName,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                text = id,
+                                style = MaterialTheme.typography.bodyMedium,
                                 color =
                                     if (selected) {
-                                        MaterialTheme.colorScheme.onPrimary
+                                        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f)
                                     } else {
-                                        MaterialTheme.colorScheme.onSurface
+                                        MaterialTheme.colorScheme.onSurfaceVariant
                                     },
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            if (displayName != id) {
-                                Text(
-                                    text = id,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color =
-                                        if (selected) {
-                                            MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f)
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        },
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
                         }
                     }
                 }
             }
         }
-    }
     }
 
     PreferenceEntry(
