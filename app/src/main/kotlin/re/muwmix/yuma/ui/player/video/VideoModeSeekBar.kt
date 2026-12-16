@@ -114,7 +114,7 @@ internal fun BoxScope.VideoSeekRow(
                     .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(50)),
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.expand_less),
+                    painter = painterResource(R.drawable.ic_more),
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(20.dp),

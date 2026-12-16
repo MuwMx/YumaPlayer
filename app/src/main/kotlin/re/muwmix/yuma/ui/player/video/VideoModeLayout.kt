@@ -167,8 +167,14 @@ internal fun VideoModeLayout(
                 )
             }
 
-            if (state.paneMounted) {
+            val paneBackdropVisible by remember { derivedStateOf { state.paneMounted && state.pane.value > 0.001f } }
+            val paneContentVisible by remember {
+                derivedStateOf { state.paneMounted && (state.pane.value > 0.001f || state.paneDragging) }
+            }
+            if (paneBackdropVisible) {
                 VideoPaneBackdrop(glass = glass, frame = frame, state = state, tint = ambient.pane)
+            }
+            if (paneContentVisible) {
                 VideoPaneContent(
                     frame = frame,
                     state = state,
@@ -227,7 +233,6 @@ internal fun VideoModeLayout(
                 onPlayPause = onPlayPause,
                 onNext = onNext,
             )
-            VideoVolumeBar(state = state, controls = controls)
             VideoSeekRow(
                 frame = frame,
                 state = state,

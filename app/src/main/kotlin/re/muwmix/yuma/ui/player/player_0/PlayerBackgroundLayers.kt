@@ -84,8 +84,8 @@ fun PlayerBackgroundLayers(
     }
     val hasAnyBackdropEffect = state.isBlurBackgroundEnabled || state.isLiveBackgroundEnabled
     val isCanvasVideoReady = sharedCanvasController?.isVideoReady == true
-    val isLiveCanvasReady = hasAnyBackdropEffect && isCanvasActive && isCanvasVideoReady
-    val effectiveLiveBackground = state.isLiveBackgroundEnabled || isLiveCanvasReady
+    val isLiveMediaReady = hasAnyBackdropEffect && ((isCanvasActive && isCanvasVideoReady) || isVideoActive)
+    val effectiveLiveBackground = state.isLiveBackgroundEnabled || isLiveMediaReady
     val currentEffectiveLiveBackground by rememberUpdatedState(effectiveLiveBackground)
 
     val blurOverlayAlpha by animateFloatAsState(
@@ -213,7 +213,7 @@ fun PlayerBackgroundLayers(
                         alpha = (1f - effectiveCanvasMirrorAlpha()).coerceIn(0f, 1f)
                     },
                 running = isLayerOnScreen,
-                speedMultiplier = if (isLiveCanvasReady) 2.2f else 1f,
+                speedMultiplier = if (isLiveMediaReady) 2.2f else 1f,
             )
             Spacer(
                 modifier = Modifier

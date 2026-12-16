@@ -51,7 +51,7 @@ import re.muwmix.yuma.ui.player.ambient.LocalAmbientColors
 import re.muwmix.yuma.ui.utils.LocalGlobalVisibility
 
 private const val SAMPLE_SIZE = 72
-private const val SAMPLE_INTERVAL_MS = 450L
+private const val SAMPLE_INTERVAL_MS = 1500L
 private const val CROP_ANIM_MS = 700
 
 @Composable
@@ -97,16 +97,13 @@ internal fun YouTubeVideoSurface(
 
     val isGlobalVisibleState by rememberUpdatedState(LocalGlobalVisibility.current)
     val isPlayingState by rememberUpdatedState(isPlaying)
-    val isOverlayVisibleState by rememberUpdatedState(isOverlayVisible)
 
-    val isSamplingActive by remember(session, slideOffset, queueFractionProvider) {
+    val isSamplingActive by remember(session, slideOffset) {
         derivedStateOf {
             isGlobalVisibleState &&
                 isPlayingState &&
                 session.hasFrame &&
-                !isOverlayVisibleState &&
-                slideOffset() > 0.95f &&
-                queueFractionProvider() < 0.05f
+                slideOffset() > 0.95f
         }
     }
 
@@ -115,7 +112,9 @@ internal fun YouTubeVideoSurface(
             try {
                 while (isActive) {
                     if (!isSamplingActive) {
-                        ambientColors?.endLive()
+                        if (!isGlobalVisibleState || slideOffset() <= 0.95f) {
+                            ambientColors?.endLive()
+                        }
                         snapshotFlow { isSamplingActive }.first { it }
                     }
                     if (sampler.read(session.frameSurface) && isSamplingActive) {

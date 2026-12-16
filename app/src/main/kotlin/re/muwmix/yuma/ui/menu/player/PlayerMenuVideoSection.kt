@@ -6,9 +6,7 @@ package re.muwmix.yuma.ui.menu.player
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -35,7 +33,6 @@ import re.muwmix.yuma.constants.YouTubeVideoEnabledKey
 import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.playback.video.YouTubeVideoSessions
 import re.muwmix.yuma.ui.component.MenuSurfaceSection
-import re.muwmix.yuma.ui.component.YumaGooSwitch
 import re.muwmix.yuma.ui.component.YumaPopupSheet
 import re.muwmix.yuma.ui.player.player_0.sett.SettingsMenuRow
 import re.muwmix.yuma.ui.player.player_0.sett.SettingsSwitchRow
@@ -54,63 +51,29 @@ internal fun PlayerMenuVideoSection(
     val (youtubeVideoEnabled) = rememberPreference(YouTubeVideoEnabledKey, defaultValue = true)
     if (!youtubeVideoEnabled || !YouTubeVideoModeState.isOmvAvailable(songId)) return
 
-    val (autoPlayVideoMode) = rememberPreference(AutoPlayVideoModeKey, defaultValue = false)
     val (videoQuality, onVideoQualityChange) = rememberEnumPreference(VideoQualityKey, VideoQuality.AUTO)
-    val isVideoOn = YouTubeVideoModeState.isVideoEnabledForTrack(songId, autoPlayVideoMode)
     val context = LocalContext.current
     val autoCap = remember(context) { YouTubeVideoModeState.computeAutoCap(context) }
     var showQualitySheet by remember { mutableStateOf(false) }
 
     MenuSurfaceSection(modifier = modifier.padding(vertical = 6.dp)) {
-        Column {
-            ListItem(
-                supportingContent = {
-                    Text(text = stringResource(if (isVideoOn) R.string.video_mode_on else R.string.video_mode_off))
-                },
-                leadingContent = {
-                    Icon(painter = painterResource(R.drawable.ic_video_play), contentDescription = null)
-                },
-                trailingContent = {
-                    YumaGooSwitch(
-                        checked = isVideoOn,
-                        onCheckedChange = { YouTubeVideoModeState.toggleTrackVideo(songId, autoPlayVideoMode) },
-                    )
-                },
-                modifier = Modifier.yumaClickable(pressedScale = 0.98f) {
-                    YouTubeVideoModeState.toggleTrackVideo(songId, autoPlayVideoMode)
-                },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                content = { Text(text = stringResource(R.string.video_mode_toggle_title)) },
-            )
-
-            Spacer(modifier = Modifier.height(SettingsDimensions.SpaceXS))
-
-            ListItem(
-                supportingContent = { Text(text = videoQualityLabel(videoQuality)) },
-                leadingContent = {
-                    Icon(painter = painterResource(R.drawable.slow_motion_video), contentDescription = null)
-                },
-                modifier = Modifier.yumaClickable(pressedScale = 0.98f) {
-                    showQualitySheet = true
-                },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                content = { Text(text = stringResource(R.string.video_quality_title)) },
-            )
-
-            Spacer(modifier = Modifier.height(SettingsDimensions.SpaceXS))
-
-            ListItem(
-                leadingContent = {
-                    Icon(painter = painterResource(R.drawable.ic_fullscreen), contentDescription = null)
-                },
-                modifier = Modifier.yumaClickable(pressedScale = 0.98f) {
-                    if (!isVideoOn) YouTubeVideoModeState.toggleTrackVideo(songId, autoPlayVideoMode)
-                    onEnterFullscreen()
-                },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                content = { Text(text = stringResource(R.string.video_fullscreen)) },
-            )
-        }
+        ListItem(
+            headlineContent = { Text(text = stringResource(R.string.video_quality_title)) },
+            leadingContent = {
+                Icon(painter = painterResource(R.drawable.slow_motion_video), contentDescription = null)
+            },
+            trailingContent = {
+                Text(
+                    text = videoQualityLabel(videoQuality),
+                    color = LocalYumaColors.current.textSecondary,
+                    fontSize = 13.sp,
+                )
+            },
+            modifier = Modifier.yumaClickable(pressedScale = 0.98f) {
+                showQualitySheet = true
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
     }
 
     VideoQualityPickerSheet(

@@ -4,15 +4,24 @@
 
 package re.muwmix.yuma.ui.player.player_0
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -25,7 +34,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -35,10 +46,14 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
+import kotlinx.coroutines.delay
 import kotlin.math.abs
+import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.VideoResizeMode
 import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.playback.video.YouTubeVideoSessions
@@ -48,6 +63,7 @@ import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.player.video.LocalResolvedTrackVideo
 import re.muwmix.yuma.ui.player.video.YouTubeVideoSurface
 import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.yumaClickable
 
 internal const val CoverParallax = 0.3f
 
@@ -86,6 +102,29 @@ internal fun PlayerImmersiveCoverCarousel(
         lyricsFractionProvider() < 0.05f &&
         queueFractionProvider() < 0.05f
 
+    val omv = resolvedVideo?.omv
+    val streams = resolvedVideo?.streams
+    val activeVideoSession = YouTubeVideoSessions.showing
+    val isSameVideo = activeVideoSession != null && omv != null && activeVideoSession.videoId == omv.targetVideoId
+    val hasFatalVideoFailure = isSameVideo && activeVideoSession.failures > 0
+    val hasValidVideoFrame = isSameVideo && activeVideoSession.hasFrame && activeVideoSession.failures == 0
+    val isCurrentVideoActive = state.isImmersiveEnabled &&
+        resolvedVideo != null &&
+        resolvedVideo.hasCandidate &&
+        !hasFatalVideoFailure &&
+        omv != null &&
+        streams != null
+
+    var showVideoFullscreen by remember(state.trackUrl) { mutableStateOf(false) }
+    LaunchedEffect(showVideoFullscreen, isCurrentVideoActive) {
+        if (!isCurrentVideoActive) {
+            showVideoFullscreen = false
+        } else if (showVideoFullscreen) {
+            delay(3000L)
+            showVideoFullscreen = false
+        }
+    }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -117,19 +156,7 @@ internal fun PlayerImmersiveCoverCarousel(
                 }
                 val slotPainter = rememberAsyncImagePainter(model = slotRequest)
                 val isCurrent = slot.step == carousel.step
-                val omv = resolvedVideo?.omv
-                val streams = resolvedVideo?.streams
-                val activeVideoSession = YouTubeVideoSessions.showing
-                val isSameVideo = activeVideoSession != null && omv != null && activeVideoSession.videoId == omv.targetVideoId
-                val hasFatalVideoFailure = isSameVideo && activeVideoSession.failures > 0
-                val hasValidVideoFrame = isSameVideo && activeVideoSession.hasFrame && activeVideoSession.failures == 0
-                val isVideoActive = isCurrent &&
-                    state.isImmersiveEnabled &&
-                    resolvedVideo != null &&
-                    resolvedVideo.hasCandidate &&
-                    !hasFatalVideoFailure &&
-                    omv != null &&
-                    streams != null
+                val isVideoActive = isCurrent && isCurrentVideoActive
                 val isVideoReady = isVideoActive && hasValidVideoFrame
 
                 if (!(isCurrent && ((isCanvasActive && isCanvasReady) || isVideoReady))) {
@@ -253,20 +280,58 @@ internal fun PlayerImmersiveCoverCarousel(
                     onPrevious = { carousel.swipeSkip?.invoke(false) },
                 )
                 .then(
-                    if (isImmersiveSwipeEnabled && likeBurst != null) {
+                    if (isImmersiveSwipeEnabled && (likeBurst != null || isCurrentVideoActive)) {
                         Modifier
                             .onGloballyPositioned { rootBounds = it.boundsInRoot() }
-                            .pointerInput(likeBurst) {
+                            .pointerInput(likeBurst, isCurrentVideoActive) {
                                 detectTapGestures(
-                                    onDoubleTap = { pos ->
-                                        likeBurst.likeFromDoubleTap(rootBounds.topLeft + pos, state.isLiked) {
-                                            onAction(PlayerAction.Like)
+                                    onTap = if (isCurrentVideoActive) {
+                                        { showVideoFullscreen = !showVideoFullscreen }
+                                    } else {
+                                        null
+                                    },
+                                    onDoubleTap = if (likeBurst != null) {
+                                        { pos ->
+                                            likeBurst.likeFromDoubleTap(rootBounds.topLeft + pos, state.isLiked) {
+                                                onAction(PlayerAction.Like)
+                                            }
                                         }
-                                    }
+                                    } else {
+                                        null
+                                    },
                                 )
                             }
                     } else Modifier
                 )
         )
+
+        AnimatedVisibility(
+            visible = showVideoFullscreen && isCurrentVideoActive && hasValidVideoFrame && isImmersiveSwipeEnabled,
+            enter = fadeIn(tween(200)),
+            exit = fadeOut(tween(200)),
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 16.dp, bottom = 24.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .yumaClickable(pressedScale = 0.92f) {
+                        showVideoFullscreen = false
+                        YouTubeVideoModeState.enterFullscreen()
+                    }
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.56f))
+                    .border(1.dp, Color.White.copy(alpha = 0.16f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_fullscreen),
+                    contentDescription = stringResource(R.string.video_fullscreen),
+                    tint = Color.White,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
     }
 }

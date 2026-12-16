@@ -7,6 +7,7 @@
 package re.muwmix.yuma.ui.player.player_0.full
 
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
@@ -15,9 +16,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -29,6 +32,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import re.muwmix.yuma.playback.video.YouTubeVideoSessions
 import re.muwmix.yuma.ui.player.player_0.FullPlayerMotionState
 import re.muwmix.yuma.ui.player.player_0.LocalCanvasPlaybackController
@@ -124,11 +128,25 @@ internal fun FullPlayerCoverSlot(
         animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing),
         label = "CardVideoAspectRatio",
     )
+    val horizontalPadding by animateDpAsState(
+        targetValue = if (isSheetSettled && hasValidVideoAspect) 4.dp else 22.dp,
+        animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing),
+        label = "CoverHorizontalPadding",
+    )
+    var showVideoFullscreen by remember(state.trackUrl) { mutableStateOf(false) }
+    LaunchedEffect(showVideoFullscreen, hasValidVideoAspect) {
+        if (!hasValidVideoAspect) {
+            showVideoFullscreen = false
+        } else if (showVideoFullscreen) {
+            delay(3000L)
+            showVideoFullscreen = false
+        }
+    }
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 22.dp)
+            .padding(horizontal = horizontalPadding)
             .onGloballyPositioned { slotCoords ->
                 if (rootCoordinates != null && rootCoordinates.isAttached && slotCoords.isAttached) {
                     val top = rootCoordinates.localPositionOf(slotCoords, Offset.Zero).y
@@ -202,25 +220,34 @@ internal fun FullPlayerCoverSlot(
                         aspectRatio = cardAspectRatio,
                         onNext = { onAction(PlayerAction.Next) },
                         onPrevious = { onAction(PlayerAction.SkipPrevious) },
+                        onTap = if (hasValidVideoAspect) {
+                            { showVideoFullscreen = !showVideoFullscreen }
+                        } else {
+                            null
+                        },
                         onDoubleTap = likeBurst?.let { burst ->
                             { position ->
                                 burst.likeFromDoubleTap(position, state.isLiked) {
                                     onAction(PlayerAction.Like)
                                 }
                             }
-                        }
+                        },
+                        videoOverlay = if (!state.isImmersiveEnabled) {
+                            {
+                                VideoCoverOverlay(
+                                    state = state,
+                                    isCoverOverlayVisible = motionState.isOverlayVisible,
+                                    slideOffset = slideOffset,
+                                    queueFractionProvider = queueFractionProvider,
+                                    lyricsFractionProvider = lyricsFractionProvider,
+                                    showFullscreenButton = showVideoFullscreen,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
+                        } else {
+                            null
+                        },
                     )
-
-                    if (!state.isImmersiveEnabled) {
-                        VideoCoverOverlay(
-                            state = state,
-                            isCoverOverlayVisible = motionState.isOverlayVisible,
-                            slideOffset = slideOffset,
-                            queueFractionProvider = queueFractionProvider,
-                            lyricsFractionProvider = lyricsFractionProvider,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
                 }
             }
         }

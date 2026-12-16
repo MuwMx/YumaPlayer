@@ -77,7 +77,9 @@ fun PlayerCoverCard(
     onCoverLoaded: () -> Unit = {}, // <-- Новый колбэк
     onNext: () -> Unit = {},
     onPrevious: () -> Unit = {},
+    onTap: (() -> Unit)? = null,
     onDoubleTap: ((Offset) -> Unit)? = null,
+    videoOverlay: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val shadowColor = MaterialTheme.colorScheme.scrim
@@ -251,12 +253,13 @@ fun PlayerCoverCard(
                 }
             )
             .then(
-                if (gestureEnabled && onDoubleTap != null) {
+                if (gestureEnabled && (onDoubleTap != null || onTap != null)) {
                     Modifier
                         .onGloballyPositioned { rootBounds = it.boundsInRoot() }
-                        .pointerInput(onDoubleTap) {
+                        .pointerInput(onDoubleTap, onTap) {
                             detectTapGestures(
-                                onDoubleTap = { pos -> onDoubleTap(rootBounds.topLeft + pos) }
+                                onTap = if (onTap != null) { _ -> onTap() } else null,
+                                onDoubleTap = if (onDoubleTap != null) { pos -> onDoubleTap(rootBounds.topLeft + pos) } else null,
                             )
                         }
                 } else {
@@ -347,6 +350,10 @@ fun PlayerCoverCard(
                                 },
                             )
                         }
+
+                        if (isCurrent) {
+                            videoOverlay?.invoke()
+                        }
                     }
                 }
             }
@@ -404,6 +411,8 @@ fun PlayerCoverCard(
                     },
                 )
             }
+
+            videoOverlay?.invoke()
         }
     }
 }

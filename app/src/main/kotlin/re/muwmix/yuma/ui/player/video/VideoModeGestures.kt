@@ -55,7 +55,7 @@ internal fun Modifier.videoGestures(
                         state.startPaneDrag()
                         DragMode.PANE
                     }
-                    state.paneOpen -> DragMode.NONE
+                    state.paneOpen || state.paneDragging -> DragMode.NONE
                     paneSide(frame, offset.x, this) -> DragMode.UNDECIDED
                     else -> DragMode.COLLAPSE
                 }

@@ -102,7 +102,7 @@ internal fun VideoModeMenu(
                 .align(Alignment.BottomEnd)
                 .navigationBarsPadding()
                 .displayCutoutPadding()
-                .padding(end = 16.dp, bottom = 84.dp),
+                .padding(end = 16.dp, bottom = 112.dp),
         ) {
             Column(
                 modifier = Modifier

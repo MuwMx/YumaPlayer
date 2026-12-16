@@ -60,7 +60,6 @@ import re.muwmix.yuma.ui.component.lyrics.YumaLyricsTokens
 import re.muwmix.yuma.ui.theme.LocalArchiveTuneFontFamily
 import re.muwmix.yuma.ui.theme.yumaClickable
 
-private val RegularStartPad = 12.dp
 private val RegularBottom = 8.dp
 private val ControlsLift = 54.dp
 private const val CONTROLS_DIM = 0.55f
@@ -122,7 +121,7 @@ internal fun VideoRegularLyrics(
     val bottomPx = with(density) { RegularBottom.toPx() }
     val liftPx = with(density) { ControlsLift.toPx() }
     val paneLeftPx = with(density) { (frame.width - frame.paneWidth).toPx() }
-    val startPadPx = with(density) { RegularStartPad.toPx() }
+    val startPadPx = with(density) { frame.edgeStart.toPx() }
 
     val shadeOn by animateFloatAsState(if (activeLine != null) 1f else 0f, tween(SHADE_MOVE_MS, easing = FastOutSlowInEasing), label = "videoLyricShade")
     val fontFamily = LocalArchiveTuneFontFamily.current
@@ -183,7 +182,7 @@ internal fun VideoRegularLyrics(
             ) { line ->
                 Box(
                     modifier = Modifier
-                        .padding(start = RegularStartPad)
+                        .padding(start = frame.edgeStart)
                         .width(frame.lineWidth)
                         .yumaClickable(pressedScale = 0.98f) { state.openPane(VideoPane.LYRICS) }
                         .clip(RoundedCornerShape(10.dp))
@@ -214,18 +213,26 @@ private fun videoLineChange(): ContentTransform {
 }
 
 @Composable
-internal fun VideoPaneLyrics(lyricsSyncOffset: Int, state: VideoModeState, modifier: Modifier = Modifier) {
+internal fun VideoPaneLyrics(
+    lyricsSyncOffset: Int,
+    state: VideoModeState,
+    modifier: Modifier = Modifier,
+    horizontalPadding: Dp = 20.dp,
+) {
     LyricsEnhanced(
         sliderPositionProvider = { null },
         lyricsSyncOffset = lyricsSyncOffset,
         textColorOverride = Color.White,
         isReadyToParse = true,
         isLyricsVisible = state.paneMounted,
-        modifier = modifier.fillMaxSize().padding(top = PaneListTop).graphicsLayer {
-            val p = state.pane.value
-            alpha = smooth(p)
-            translationY = (1f - p) * 56.dp.toPx()
-        },
+        modifier = modifier
+            .fillMaxSize()
+            .padding(top = PaneListTop, start = horizontalPadding, end = horizontalPadding)
+            .graphicsLayer {
+                val p = state.pane.value
+                alpha = smooth(p)
+                translationY = (1f - p) * 56.dp.toPx()
+            },
     )
 }
 

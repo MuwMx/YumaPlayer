@@ -4,8 +4,11 @@
 
 package re.muwmix.yuma.ui.player.player_0.full
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,6 +52,7 @@ internal fun VideoCoverOverlay(
     slideOffset: () -> Float,
     queueFractionProvider: () -> Float,
     lyricsFractionProvider: () -> Float,
+    showFullscreenButton: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val resolved = LocalResolvedTrackVideo.current ?: rememberResolvedTrackVideo(state)
@@ -131,24 +135,30 @@ internal fun VideoCoverOverlay(
                 ),
         )
 
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(10.dp)
-                .size(34.dp)
-                .yumaClickable(pressedScale = 0.92f) {
-                    YouTubeVideoModeState.enterFullscreen()
-                }
-                .clip(CircleShape)
-                .background(Color.Black.copy(alpha = 0.52f)),
-            contentAlignment = Alignment.Center,
+        AnimatedVisibility(
+            visible = showFullscreenButton && hasValidFrame,
+            enter = fadeIn(tween(200)),
+            exit = fadeOut(tween(200)),
+            modifier = Modifier.align(Alignment.BottomEnd),
         ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_fullscreen),
-                contentDescription = stringResource(R.string.video_fullscreen),
-                tint = Color.White,
-                modifier = Modifier.size(18.dp),
-            )
+            Box(
+                modifier = Modifier
+                    .padding(10.dp)
+                    .size(34.dp)
+                    .yumaClickable(pressedScale = 0.92f) {
+                        YouTubeVideoModeState.enterFullscreen()
+                    }
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.52f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_fullscreen),
+                    contentDescription = stringResource(R.string.video_fullscreen),
+                    tint = Color.White,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
     }
 }
