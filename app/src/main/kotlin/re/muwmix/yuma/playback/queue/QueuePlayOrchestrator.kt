@@ -13,11 +13,14 @@ import androidx.annotation.OptIn
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.source.ShuffleOrder
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -31,13 +34,18 @@ import re.muwmix.yuma.constants.PermanentShuffleKey
 import re.muwmix.yuma.extensions.SilentHandler
 import re.muwmix.yuma.extensions.toMediaItem
 import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.playback.queues.SpotifyQueue
 import re.muwmix.yuma.playback.queues.filterBlockedArtists
+import re.muwmix.yuma.playback.queues.filterExplicit
+import re.muwmix.yuma.playback.queues.filterVideo
 import re.muwmix.yuma.playback.queues.hasBlockedArtist
 import re.muwmix.yuma.playback.queue.ReadOnlyTimelineDelegate
 import re.muwmix.yuma.playback.queue.applyCurrentFirstShuffleOrder
 import re.muwmix.yuma.playback.queues.EmptyQueue
 import re.muwmix.yuma.playback.queues.Queue
 import re.muwmix.yuma.utils.get
+import timber.log.Timber
+import kotlin.coroutines.coroutineContext
 
 @OptIn(UnstableApi::class)
 internal class QueuePlayOrchestrator(
@@ -92,6 +100,7 @@ internal class QueuePlayOrchestrator(
     internal var queueTitle: String? = queueHolder.queueTitle
     internal var queueOriginRoute: String? = queueHolder.queueOriginRoute
     private var playQueueJob: Job? = null
+    private var shuffleExpansionJob: Job? = null
     @Volatile
     private var playGeneration = 0L
     @Volatile
@@ -111,6 +120,7 @@ internal class QueuePlayOrchestrator(
     }
 
     fun resetQueueHolders() {
+        shuffleExpansionJob?.cancel()
         currentQueue = EmptyQueue
         queueTitle = null
         queueOriginRoute = null
@@ -127,7 +137,199 @@ internal class QueuePlayOrchestrator(
     fun applyCurrentFirstShuffleOrder() {
         applyCurrentFirstShuffleOrder(delegate.getMediaItemCount(), delegate.getCurrentMediaItemIndex())
             ?.let(delegate::setShuffleOrder)
+        expandQueueForShuffle()
     }
+
+    /**
+     * Shuffle must cover the whole playlist, not only the initially loaded window.
+     * Paged queues load the rest lazily, so shuffle alone leaves playback inside the
+     * first window. When playback starts near the end of a Spotify playlist, the pool
+     * stays at the last songs because backward pages never load.
+     *
+     * This drives every remaining page into the timeline in the background and merges
+     * each batch into the unplayed part of the shuffle order. Stream resolution stays
+     * per-item at playback time, so this loads metadata batches only.
+     */
+    private fun expandQueueForShuffle() {
+        val queue = getActiveQueue()
+        // Radio and automix streams generate pages endlessly. Expanding them
+        // would never terminate, and they already grow the queue on their own.
+        // isNextPageAutomatic also covers the album radio queues, which keep
+        // isAutomaticStream false but paginate a radio continuation forever.
+        if (queue.isAutomaticStream || queue.isNextPageAutomatic) return
+        val spotifyQueue = queue as? SpotifyQueue
+        val hasForwardWork = queue.hasNextPage() || queue.hasPendingContextItems
+        val hasBackwardWork = spotifyQueue?.hasPreviousPage() == true
+        if (!hasForwardWork && !hasBackwardWork) return
+        if (shuffleExpansionJob?.isActive == true) return
+
+        val generation = playGeneration
+        val job =
+            scope.launch(SilentHandler) {
+                try {
+                    val blockedIds = database?.getBlockedArtistIds()?.toSet().orEmpty()
+                    val blockedNames =
+                        database
+                            ?.getBlockedArtistNames()
+                            ?.map { it.trim().lowercase() }
+                            ?.filter { it.isNotBlank() }
+                            ?.toSet()
+                            .orEmpty()
+                    expandForwardForShuffle(queue, generation, blockedIds, blockedNames)
+                    expandBackwardForShuffle(queue, generation, blockedIds, blockedNames)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Timber.tag("ShuffleExpansion").w(e, "Shuffle expansion failed")
+                } finally {
+                    if (shuffleExpansionJob === coroutineContext[Job]) {
+                        shuffleExpansionJob = null
+                    }
+                }
+            }
+        shuffleExpansionJob = job
+    }
+
+    private suspend fun expandForwardForShuffle(
+        queue: Queue,
+        generation: Long,
+        blockedIds: Set<String>,
+        blockedNames: Set<String>,
+    ) {
+        var emptyBatches = 0
+        while (coroutineContext.isActive && isShuffleExpansionAlive(queue, generation)) {
+            if (isInitializingQueue) {
+                delay(SHUFFLE_EXPANSION_POLL_MS)
+                continue
+            }
+            if (!queue.hasNextPage() && !queue.hasPendingContextItems) return
+            val rawBatch =
+                try {
+                    withContext(ioDispatcher) {
+                        queue.nextPage()
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Timber.tag("ShuffleExpansion").w(e, "nextPage failed during shuffle expansion")
+                    return
+                }
+            // The fetch already advanced the queue cursor. Drop the batch only
+            // when the queue itself changed. Otherwise keep it in normal order,
+            // even when shuffle was turned off during the fetch.
+            if (!isSameQueueForExpansion(queue, generation)) return
+            if (rawBatch.isEmpty()) {
+                emptyBatches++
+                if (emptyBatches >= MAX_EMPTY_SHUFFLE_EXPANSION_BATCHES) return
+                continue
+            }
+            emptyBatches = 0
+            val batch = rawBatch.filterForShuffleExpansion(blockedIds, blockedNames)
+            if (!isSameQueueForExpansion(queue, generation)) return
+            if (batch.isEmpty()) continue
+            appendBatchForShuffleExpansion(batch)
+        }
+    }
+
+    private suspend fun expandBackwardForShuffle(
+        queue: Queue,
+        generation: Long,
+        blockedIds: Set<String>,
+        blockedNames: Set<String>,
+    ) {
+        val spotifyQueue = queue as? SpotifyQueue ?: return
+        var emptyBatches = 0
+        while (coroutineContext.isActive && isShuffleExpansionAlive(queue, generation)) {
+            if (isInitializingQueue) {
+                delay(SHUFFLE_EXPANSION_POLL_MS)
+                continue
+            }
+            if (!spotifyQueue.hasPreviousPage()) return
+            val page =
+                try {
+                    withContext(ioDispatcher) {
+                        spotifyQueue.previousPage()
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Timber.tag("ShuffleExpansion").w(e, "previousPage failed during shuffle expansion")
+                    return
+                }
+            if (page.generation != spotifyQueue.contextGeneration) return
+            // Same rule as forward expansion: the fetch already advanced the
+            // matcher cursor, so keep the batch unless the queue changed.
+            if (!isSameQueueForExpansion(queue, generation)) return
+            if (page.items.isEmpty()) {
+                emptyBatches++
+                if (emptyBatches >= MAX_EMPTY_SHUFFLE_EXPANSION_BATCHES) return
+                continue
+            }
+            emptyBatches = 0
+            val items = page.items.filterForShuffleExpansion(blockedIds, blockedNames)
+            if (!isSameQueueForExpansion(queue, generation)) return
+            if (items.isEmpty()) continue
+            val wasEndedBeforeAdd =
+                delegate.getPlaybackState() == Player.STATE_ENDED && delegate.isPlayWhenReady()
+            val shuffleOrder =
+                if (delegate.isShuffleModeEnabled()) {
+                    buildPrependShuffleOrder(
+                        timeline = delegate.getCurrentTimeline(),
+                        prependedCount = items.size,
+                        currentWindowIndex = delegate.getCurrentMediaItemIndex(),
+                    )
+                } else {
+                    null
+                }
+            delegate.addMediaItems(0, items)
+            shuffleOrder?.let(delegate::setShuffleOrder)
+            // With shuffle off, seekToNext() moves forward in timeline order and
+            // cannot select the prepended items before the current one.
+            if (wasEndedBeforeAdd && delegate.isShuffleModeEnabled()) {
+                delegate.seekToNext()
+                delegate.prepare()
+                delegate.setPlayWhenReady(true)
+            }
+        }
+    }
+
+    private fun isSameQueueForExpansion(queue: Queue, generation: Long): Boolean =
+        generation == playGeneration && getActiveQueue() === queue
+
+    private fun isShuffleExpansionAlive(queue: Queue, generation: Long): Boolean =
+        isSameQueueForExpansion(queue, generation) &&
+            delegate.isShuffleModeEnabled() &&
+            delegate.getPlaybackState() != Player.STATE_IDLE
+
+    private fun appendBatchForShuffleExpansion(items: List<MediaItem>) {
+        val wasEndedBeforeAdd =
+            delegate.getPlaybackState() == Player.STATE_ENDED && delegate.isPlayWhenReady()
+        val shuffleOrder =
+            if (delegate.isShuffleModeEnabled()) {
+                buildAppendShuffleOrder(
+                    timeline = delegate.getCurrentTimeline(),
+                    addedCount = items.size,
+                    currentWindowIndex = delegate.getCurrentMediaItemIndex(),
+                )
+            } else {
+                null
+            }
+        delegate.addMediaItems(items)
+        shuffleOrder?.let(delegate::setShuffleOrder)
+        if (wasEndedBeforeAdd) {
+            delegate.seekToNext()
+            delegate.prepare()
+            delegate.setPlayWhenReady(true)
+        }
+    }
+
+    private suspend fun List<MediaItem>.filterForShuffleExpansion(
+        blockedIds: Set<String>,
+        blockedNames: Set<String>,
+    ): List<MediaItem> =
+        filterExplicit(dataStore.get(HideExplicitKey, false))
+            .filterVideo(dataStore.get(HideVideoKey, false))
+            .filterBlockedArtists(blockedIds, blockedNames)
 
     fun playQueue(queue: Queue, playWhenReady: Boolean = true) {
         if (delegate.gatePlayQueue(queue, playWhenReady)) return
@@ -158,6 +360,7 @@ internal class QueuePlayOrchestrator(
         delegate.cancelInfiniteQueueBootstrap()
         delegate.setSuppressAutoPlayback(false)
         playQueueJob?.cancel()
+        shuffleExpansionJob?.cancel()
         setInitializingQueue(true)
         currentQueue = queue
         queueHolder.currentQueue = queue
@@ -366,5 +569,10 @@ internal class QueuePlayOrchestrator(
                 }
             }
         }
+    }
+
+    private companion object {
+        const val SHUFFLE_EXPANSION_POLL_MS = 200L
+        const val MAX_EMPTY_SHUFFLE_EXPANSION_BATCHES = 3
     }
 }
