@@ -88,6 +88,8 @@ import re.muwmix.yuma.constants.MaxCanvasCacheSizeKey
 import re.muwmix.yuma.constants.MaxImageCacheSizeKey
 import re.muwmix.yuma.constants.MaxSongCacheSizeKey
 import re.muwmix.yuma.constants.SmartTrimmerKey
+import re.muwmix.yuma.constants.SongCacheQuality
+import re.muwmix.yuma.constants.SongCacheQualityKey
 import re.muwmix.yuma.di.CanvasCache
 import re.muwmix.yuma.extensions.directorySizeBytes
 import re.muwmix.yuma.extensions.tryOrNull
@@ -109,6 +111,7 @@ import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.player.CanvasArtworkPlaybackCache
 import re.muwmix.yuma.ui.utils.backToMain
 import re.muwmix.yuma.ui.utils.formatFileSize
+import re.muwmix.yuma.utils.rememberEnumPreference
 import re.muwmix.yuma.utils.rememberPreference
 import re.muwmix.yuma.storage.StorageCacheClearUiKind
 import re.muwmix.yuma.storage.StorageCacheClearUiModel
@@ -203,6 +206,11 @@ fun StorageSettings(
         rememberPreference(
             key = MaxSongCacheSizeKey,
             defaultValue = 1024,
+        )
+    val (songCacheQuality, onSongCacheQualityChange) =
+        rememberEnumPreference(
+            key = SongCacheQualityKey,
+            defaultValue = SongCacheQuality.SAME_AS_STREAMING,
         )
     val (maxCanvasCacheSize, onMaxCanvasCacheSizeChange) =
         rememberPreference(
@@ -420,6 +428,33 @@ fun StorageSettings(
                 }
                 item(visible = maxSongCacheSize > 0) {
                     CacheUsagePreference(progress = playerCacheProgress)
+                }
+                item(visible = maxSongCacheSize != 0) {
+                    val songCacheQualityLabel: @Composable (SongCacheQuality) -> String = { quality ->
+                        when (quality) {
+                            SongCacheQuality.SAME_AS_STREAMING -> stringResource(R.string.song_cache_quality_same)
+                            SongCacheQuality.LOW -> stringResource(R.string.song_cache_quality_low)
+                            SongCacheQuality.HIGH -> stringResource(R.string.song_cache_quality_high)
+                            SongCacheQuality.HIGHEST -> stringResource(R.string.song_cache_quality_highest)
+                            SongCacheQuality.FLAC_CD -> stringResource(R.string.song_cache_quality_flac_cd)
+                            SongCacheQuality.FLAC_HI_RES -> stringResource(R.string.song_cache_quality_flac_hi_res)
+                            SongCacheQuality.FLAC_MAX -> stringResource(R.string.song_cache_quality_flac_max)
+                        }
+                    }
+                    ListPreference(
+                        title = { Text(stringResource(R.string.song_cache_quality)) },
+                        description = songCacheQualityLabel(songCacheQuality),
+                        icon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_music),
+                                contentDescription = null,
+                            )
+                        },
+                        selectedValue = songCacheQuality,
+                        values = SongCacheQuality.entries,
+                        valueText = { quality -> songCacheQualityLabel(quality) },
+                        onValueSelected = onSongCacheQualityChange,
+                    )
                 }
             }
             Spacer(modifier = Modifier.height(SettingsDimensions.SpaceS))

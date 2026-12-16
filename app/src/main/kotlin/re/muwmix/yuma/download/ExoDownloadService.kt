@@ -9,7 +9,11 @@ package re.muwmix.yuma.playback
 import re.muwmix.yuma.download.DownloadUtil
 
 import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.pm.ServiceInfo
+import android.os.Build
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
@@ -24,6 +28,7 @@ import androidx.media3.exoplayer.scheduler.PlatformScheduler
 import androidx.media3.exoplayer.scheduler.Scheduler
 import dagger.hilt.android.AndroidEntryPoint
 import re.muwmix.yuma.R
+import timber.log.Timber
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -38,17 +43,76 @@ class ExoDownloadService :
     @Inject
     lateinit var downloadUtil: DownloadUtil
 
+    private fun ensureForegroundStarted() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        runCatching {
+            val nm = getSystemService(NotificationManager::class.java)
+            if (nm?.getNotificationChannel(CHANNEL_ID) == null) {
+                nm?.createNotificationChannel(
+                    NotificationChannel(
+                        CHANNEL_ID,
+                        getString(R.string.downloading),
+                        NotificationManager.IMPORTANCE_LOW,
+                    ),
+                )
+            }
+            val current = runCatching { downloadManager.currentDownloads.toMutableList() }.getOrDefault(mutableListOf())
+            val notification = getForegroundNotification(current, 0)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+        }.onFailure {
+            Timber.tag("ExoDownloadService").w(it, "Failed to eagerly promote download service to foreground")
+        }
+    }
+
+    override fun onTimeout(
+        startId: Int,
+        fgsType: Int,
+    ) {
+        Timber.tag("ExoDownloadService").w("Foreground service timeout reached (startId=%d, fgsType=%d); stopping", startId, fgsType)
+        stopSelf()
+    }
+
     override fun onStartCommand(
         intent: Intent?,
         flags: Int,
         startId: Int,
     ): Int {
+        val requestedForeground = intent?.getBooleanExtra(KEY_FOREGROUND, false) == true
         if (intent?.action == REMOVE_ALL_PENDING_DOWNLOADS) {
             downloadManager.currentDownloads.forEach { download ->
                 downloadManager.removeDownload(download.request.id)
             }
+            val result = super.onStartCommand(intent, flags, startId)
+            if (requestedForeground) {
+                ensureForegroundStarted()
+            }
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf(startId)
+            return result
         }
-        return super.onStartCommand(intent, flags, startId)
+
+        val hasActiveDownloads =
+            intent?.action == ACTION_ADD_DOWNLOAD ||
+                runCatching {
+                    downloadManager.currentDownloads.any { it.state != Download.STATE_REMOVING }
+                }.getOrDefault(false)
+
+        if (requestedForeground && hasActiveDownloads) {
+            ensureForegroundStarted()
+        }
+
+        val result = super.onStartCommand(intent, flags, startId)
+
+        if (requestedForeground && !hasActiveDownloads) {
+            ensureForegroundStarted()
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf(startId)
+        }
+        return result
     }
 
     override fun getDownloadManager() = downloadUtil.downloadManager

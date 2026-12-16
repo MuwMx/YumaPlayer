@@ -31,6 +31,7 @@ internal fun MusicService.resolveFlacPlaybackDataSpec(
     currentSource: PlaybackSource,
     lowDataEnabled: Boolean,
     isMeteredConnection: Boolean,
+    qualityOverride: FlacQuality? = null,
 ): DataSpec? {
     val losslessResult = if (!shouldBypassFlac && currentSource == PlaybackSource.FLAC) {
         val isOffline = connectivityManager.activeNetwork == null
@@ -41,7 +42,7 @@ internal fun MusicService.resolveFlacPlaybackDataSpec(
         } else {
             try {
                 runBlocking(Dispatchers.IO) {
-                    val quality = dataStore.get(FlacStreamingQualityKey, FlacQuality.CD.name).toEnum(FlacQuality.CD)
+                    val quality = qualityOverride ?: dataStore.get(FlacStreamingQualityKey, FlacQuality.CD.name).toEnum(FlacQuality.CD)
                     var song = database.song(mediaId).firstOrNull()
 
                     if (song == null) {

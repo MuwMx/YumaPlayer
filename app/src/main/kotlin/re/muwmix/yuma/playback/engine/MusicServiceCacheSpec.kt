@@ -34,6 +34,14 @@ internal fun legacyDataKey(mediaId: String, source: PlaybackSource): String =
 
 internal fun flacCacheKey(mediaId: String): String = "$LEGACY_FLAC_CACHE_KEY_PREFIX$mediaId"
 
+internal fun playerCacheEvictionKeys(mediaId: String): List<String> =
+    listOf(
+        ytStreamCacheKey(mediaId),
+        flacStreamCacheKey(mediaId),
+        flacCacheKey(mediaId),
+        mediaId,
+    )
+
 internal fun extractMediaIdFromCacheKey(key: String): String =
     when {
         key.startsWith(STREAM_V2_YT_PREFIX) -> key.removePrefix(STREAM_V2_YT_PREFIX)
@@ -91,14 +99,10 @@ internal fun validateLegacyCacheKeyAcrossCaches(
 
     if (!hasDownload && !hasPlayer) return false
 
-    if (hasDownload && !validateLegacyCacheKey(downloadCache, legacyKey, source)) {
-        return false
+    if (hasDownload) {
+        return validateLegacyCacheKey(downloadCache, legacyKey, source)
     }
-    if (hasPlayer && !validateLegacyCacheKey(playerCache, legacyKey, source)) {
-        return false
-    }
-
-    return true
+    return validateLegacyCacheKey(playerCache, legacyKey, source)
 }
 
 internal fun MusicService.resolveCachedDataSpec(

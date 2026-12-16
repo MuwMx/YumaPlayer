@@ -19,7 +19,11 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.MainActivity
 import re.muwmix.yuma.constants.AutoSkipNextOnErrorKey
+import re.muwmix.yuma.constants.MaxSongCacheSizeKey
 import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.constants.SongCacheQuality
+import re.muwmix.yuma.constants.SongCacheQualityKey
+import re.muwmix.yuma.extensions.toEnum
 import re.muwmix.yuma.constants.PlayerStreamClient
 import re.muwmix.yuma.extensions.directorySizeBytes
 import re.muwmix.yuma.extensions.findNextMediaItemById
@@ -37,7 +41,7 @@ import re.muwmix.yuma.playback.engine.streamCacheKey
 import re.muwmix.yuma.playback.engine.validateLegacyCacheKeyAcrossCaches
 import re.muwmix.yuma.playback.engine.ytStreamCacheKey
 import re.muwmix.yuma.playback.recovery.PlaybackRecoveryEngine
-import re.muwmix.yuma.playback.resolvers.effectiveSource
+import re.muwmix.yuma.playback.resolvers.resolvePlaybackSourcePlan
 import re.muwmix.yuma.playback.resolvers.formatForSource
 import re.muwmix.yuma.playback.resolvers.getOrResolveContentLength
 import re.muwmix.yuma.playback.resolvers.isKeyFullyCached
@@ -160,14 +164,30 @@ internal fun MusicService.resolvePlaybackDataSpec(
     val isMeteredConnection = connectivityManager.isActiveNetworkMetered
     val lowDataEnabled = isLowDataEnabled
     val shouldBypassFlac = shouldBypassFlac(lowData = lowDataEnabled, metered = isMeteredConnection)
-    val effectiveSource = if (currentSource == PlaybackSource.YT_MUSIC) {
-        PlaybackSource.YT_MUSIC
-    } else {
-        val isFlacFullyCached = isKeyFullyCached(flacStreamCacheKey(mediaId), mediaId) ||
+    val maxSongCacheSize = dataStore.get(MaxSongCacheSizeKey, 1024)
+    val songCacheQuality =
+        dataStore.get(SongCacheQualityKey, SongCacheQuality.SAME_AS_STREAMING.name)
+            .toEnum(SongCacheQuality.SAME_AS_STREAMING)
+    val isFlacFullyCached =
+        if (currentSource == PlaybackSource.YT_MUSIC) {
+            false
+        } else {
+            isKeyFullyCached(flacStreamCacheKey(mediaId), mediaId) ||
                 (validateLegacyCacheKeyAcrossCaches(downloadCache, playerCache, flacCacheKey(mediaId), PlaybackSource.FLAC) &&
-                        isKeyFullyCached(flacCacheKey(mediaId), mediaId))
-        effectiveSource(source = currentSource, shouldBypassFlac = shouldBypassFlac && !isFlacFullyCached)
-    }
+                    isKeyFullyCached(flacCacheKey(mediaId), mediaId))
+        }
+    val sourcePlan =
+        resolvePlaybackSourcePlan(
+            currentSource = currentSource,
+            shouldBypassFlac = shouldBypassFlac,
+            isFlacFullyCached = isFlacFullyCached,
+            maxSongCacheSize = maxSongCacheSize,
+            lowDataEnabled = lowDataEnabled,
+            songCacheQuality = songCacheQuality,
+        )
+    val effectiveSource = sourcePlan.effectiveSource
+    val cacheFlacOverride = sourcePlan.flacQualityOverride
+    val cacheYtOverride = sourcePlan.ytQualityOverride
 
     if (!audioNormalizationFactorCache.containsKey(mediaId)) {
         scope.launch(Dispatchers.IO) {
@@ -186,9 +206,10 @@ internal fun MusicService.resolvePlaybackDataSpec(
             dataSpec = dataSpec,
             mediaId = mediaId,
             shouldBypassFlac = shouldBypassFlac,
-            currentSource = currentSource,
+            currentSource = effectiveSource,
             lowDataEnabled = lowDataEnabled,
             isMeteredConnection = isMeteredConnection,
+            qualityOverride = cacheFlacOverride,
         )
         if (flacDataSpec != null) {
             setActualPlaybackSource(mediaId, PlaybackSource.FLAC)
@@ -203,7 +224,10 @@ internal fun MusicService.resolvePlaybackDataSpec(
 
     val ytResolveStart = android.os.SystemClock.elapsedRealtime()
     val playbackData = resolveYtPlaybackResponse(
-        mediaId = mediaId, shouldBypassFlac = shouldBypassFlac, isMeteredConnection = isMeteredConnection
+        mediaId = mediaId,
+        shouldBypassFlac = shouldBypassFlac,
+        isMeteredConnection = isMeteredConnection,
+        qualityOverride = cacheYtOverride,
     )
     Timber.tag("PlaybackTiming").i(
         "[$mediaId] YT RESOLVE COMPLETED in ${android.os.SystemClock.elapsedRealtime() - ytResolveStart}ms (Total: ${android.os.SystemClock.elapsedRealtime() - startTime}ms)"

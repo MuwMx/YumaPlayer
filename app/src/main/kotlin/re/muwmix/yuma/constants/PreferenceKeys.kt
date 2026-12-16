@@ -409,6 +409,38 @@ enum class AudioPassMode(val minSdk: Int) {
 val MaxImageCacheSizeKey = intPreferencesKey("maxImageCacheSize")
 val SmartTrimmerKey = booleanPreferencesKey("smartTrimmer")
 val MaxSongCacheSizeKey = intPreferencesKey("maxSongCacheSize")
+val SongCacheQualityKey = stringPreferencesKey("songCacheQuality")
+
+enum class SongCacheQuality {
+    SAME_AS_STREAMING,
+    LOW,
+    HIGH,
+    HIGHEST,
+    FLAC_CD,
+    FLAC_HI_RES,
+    FLAC_MAX,
+    ;
+
+    fun toFlacQualityOrNull(): FlacQuality? = when (this) {
+        FLAC_CD -> FlacQuality.CD
+        FLAC_HI_RES -> FlacQuality.HI_RES
+        FLAC_MAX -> FlacQuality.MAX
+        else -> null
+    }
+
+    fun toAudioQualityOrNull(): AudioQuality? = when (this) {
+        LOW -> AudioQuality.LOW
+        HIGH -> AudioQuality.HIGH
+        HIGHEST -> AudioQuality.HIGHEST
+        else -> null
+    }
+
+    fun preferredPlaybackSource(): PlaybackSource? = when {
+        toAudioQualityOrNull() != null -> PlaybackSource.YT_MUSIC
+        toFlacQualityOrNull() != null -> PlaybackSource.FLAC
+        else -> null
+    }
+}
 val MaxCanvasCacheSizeKey = intPreferencesKey("maxCanvasCacheSize")
 val StorageFolderIdKey = stringPreferencesKey("storageFolderId")
 val StorageFolderTreeUriKey = stringPreferencesKey("storageFolderTreeUri")

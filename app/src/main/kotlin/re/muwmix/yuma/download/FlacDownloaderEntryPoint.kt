@@ -7,6 +7,7 @@ package re.muwmix.yuma.download
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import okhttp3.OkHttpClient
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.playback.resolvers.LosslessStreamResolver
 
@@ -16,4 +17,6 @@ interface FlacDownloaderEntryPoint {
     fun losslessStreamResolver(): LosslessStreamResolver
 
     fun database(): MusicDatabase
+
+    fun okHttpClient(): OkHttpClient
 }

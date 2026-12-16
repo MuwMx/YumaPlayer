@@ -60,7 +60,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -83,6 +83,7 @@ import coil3.compose.AsyncImage
 import kotlinx.coroutines.flow.flowOf
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.PlaybackSource
+import re.muwmix.yuma.db.entities.FormatEntity
 import re.muwmix.yuma.innertube.YouTube
 import re.muwmix.yuma.innertube.models.MediaInfo
 import re.muwmix.yuma.playback.resolvers.formatForSource
@@ -166,15 +167,25 @@ fun ShowMediaInfoContent(
     val selectedSourceFlow = remember(playerConnection) {
         playerConnection?.currentPlaybackSource ?: flowOf(PlaybackSource.YT_MUSIC)
     }
-    val currentMediaMetadata by mediaMetadataFlow.collectAsState(initial = null)
-    val selectedSource by selectedSourceFlow.collectAsState(initial = PlaybackSource.YT_MUSIC)
+    val currentMediaMetadata by mediaMetadataFlow.collectAsStateWithLifecycle(initialValue = null)
+    val selectedSource by selectedSourceFlow.collectAsStateWithLifecycle(initialValue = PlaybackSource.YT_MUSIC)
     val isCurrentTrack = videoId == currentMediaMetadata?.id
-    val song by database.song(videoId).collectAsState(initial = null)
-    val currentPlayingFormat by currentFormatFlow.collectAsState(initial = null)
+    val song by database.song(videoId).collectAsStateWithLifecycle(initialValue = null)
+    val currentPlayingFormat by currentFormatFlow.collectAsStateWithLifecycle(initialValue = null)
+    val flacDbFormat by remember(videoId) {
+        database.formatForSource(videoId, PlaybackSource.FLAC)
+    }.collectAsStateWithLifecycle(initialValue = null)
     val fallbackDbFormat by remember(videoId, selectedSource) {
         database.formatForSource(videoId, selectedSource)
-    }.collectAsState(initial = null)
-    val currentFormat = if (isCurrentTrack) currentPlayingFormat else fallbackDbFormat
+    }.collectAsStateWithLifecycle(initialValue = null)
+    val currentFormat =
+        resolveMediaInfoFormat(
+            isCurrentTrack = isCurrentTrack,
+            selectedSource = selectedSource,
+            currentPlayingFormat = currentPlayingFormat,
+            flacDbFormat = flacDbFormat,
+            fallbackDbFormat = fallbackDbFormat,
+        )
 
     var info by remember(videoId) { mutableStateOf<MediaInfo?>(null) }
     var isLoading by remember(videoId) { mutableStateOf(true) }
@@ -926,4 +937,24 @@ private fun copyToClipboard(
     val clipboardManager = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     clipboardManager.setPrimaryClip(ClipData.newPlainText("text", value))
     Toast.makeText(context, R.string.copied, Toast.LENGTH_SHORT).show()
+}
+
+internal fun resolveMediaInfoFormat(
+    isCurrentTrack: Boolean,
+    selectedSource: PlaybackSource,
+    currentPlayingFormat: FormatEntity?,
+    flacDbFormat: FormatEntity?,
+    fallbackDbFormat: FormatEntity?,
+): FormatEntity? {
+    val preferredDbFormat =
+        if (selectedSource == PlaybackSource.FLAC && flacDbFormat != null) {
+            flacDbFormat
+        } else {
+            fallbackDbFormat ?: flacDbFormat
+        }
+    return if (isCurrentTrack) {
+        currentPlayingFormat ?: preferredDbFormat
+    } else {
+        preferredDbFormat
+    }
 }
