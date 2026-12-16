@@ -65,6 +65,10 @@ data class MusicVideoCounterpart(
     val positionMap: CounterpartPositionMap? = null,
 )
 
+fun String?.isDirectVideoMusicType(): Boolean =
+    equals("MUSIC_VIDEO_TYPE_OMV", ignoreCase = true) ||
+        equals("MUSIC_VIDEO_TYPE_UGC", ignoreCase = true)
+
 fun parseMusicVideoCounterpart(
     response: JsonObject,
     sourceVideoId: String,
@@ -97,12 +101,12 @@ fun parseMusicVideoCounterpart(
             )
         }
     }
-    // Check if the track itself is already an Official Music Video (OMV) with no separate counterpart wrapper
+    // Check if the track itself is already a playable video (OMV or UGC) with no separate counterpart wrapper
     for (renderer in response.findObjects("playlistPanelVideoRenderer")) {
         val vid = (renderer["videoId"] as? JsonPrimitive)?.contentOrNull ?: continue
         if (vid == sourceVideoId) {
             val type = renderer.findMusicVideoType()
-            if (type.equals("MUSIC_VIDEO_TYPE_OMV", ignoreCase = true)) {
+            if (type.isDirectVideoMusicType()) {
                 return MusicVideoCounterpart(
                     sourceVideoId = sourceVideoId,
                     targetVideoId = sourceVideoId,

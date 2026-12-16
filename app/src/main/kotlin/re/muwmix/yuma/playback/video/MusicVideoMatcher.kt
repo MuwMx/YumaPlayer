@@ -66,9 +66,12 @@ object MusicVideoMatcher {
             candidates
                 .filterIsInstance<SongItem>()
                 .filter { candidate ->
+                    val mvt = candidate.endpoint?.watchEndpointMusicSupportedConfigs?.watchEndpointMusicConfig?.musicVideoType
                     if (requireOfficialMusicVideo) {
-                        val mvt = candidate.endpoint?.watchEndpointMusicSupportedConfigs?.watchEndpointMusicConfig?.musicVideoType
                         if (!mvt.equals("MUSIC_VIDEO_TYPE_OMV", ignoreCase = true)) return@filter false
+                    } else {
+                        // For remix / non-original variants, allow OMV or UGC videos but never static ATV art tracks.
+                        if (mvt.equals("MUSIC_VIDEO_TYPE_ATV", ignoreCase = true)) return@filter false
                     }
                     durationCompatible(trackDurationSec, candidate.duration)
                 }
@@ -101,7 +104,7 @@ object MusicVideoMatcher {
                 closeTitle
             }
 
-        val minScore = if (requireOfficialMusicVideo) 6 else 1
+        val minScore = if (requireOfficialMusicVideo) 6 else 4
         return eligible
             .mapNotNull { candidate ->
                 val score = scoreCandidate(trackTitle, trackDurationSec, candidate, artistNames)
@@ -165,6 +168,12 @@ object MusicVideoMatcher {
         val normTrack = normalizeTitle(trackTitle)
         val normCandidate = normalizeTitle(candidateTitle)
         return DISQUALIFYING_VARIANT_PATTERNS.any { !it.containsMatchIn(normTrack) && it.containsMatchIn(normCandidate) }
+    }
+
+    internal fun isNonOriginalVariantTitle(title: String): Boolean {
+        val norm = normalizeTitle(title)
+        return DISQUALIFYING_VARIANT_PATTERNS.any { it.containsMatchIn(norm) } ||
+            NON_OFFICIAL_VARIANT_PATTERN.containsMatchIn(title)
     }
 
     private fun candidateMatchesTrackArtist(candidateArtists: List<String>, trackArtistNames: Set<String>): Boolean =
