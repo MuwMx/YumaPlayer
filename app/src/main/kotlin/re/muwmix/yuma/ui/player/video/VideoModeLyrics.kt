@@ -193,6 +193,7 @@ private fun videoLineChange(): ContentTransform {
 internal fun VideoPaneLyrics(
     lyricsSyncOffset: Int,
     state: VideoModeState,
+    travelPx: Float,
     modifier: Modifier = Modifier,
     horizontalPadding: Dp = 20.dp,
 ) {
@@ -207,8 +208,8 @@ internal fun VideoPaneLyrics(
             .padding(top = PaneListTop, start = horizontalPadding, end = horizontalPadding)
             .graphicsLayer {
                 val p = state.pane.value
-                alpha = smooth(p)
-                translationY = (1f - p) * 56.dp.toPx()
+                alpha = smooth(p * 4f)
+                translationY = travelPx * (1f - p)
             },
     )
 }

@@ -105,6 +105,9 @@ internal fun FullPlayerCoverSlot(
     val isSheetSettled by remember(slideOffset) {
         derivedStateOf { slideOffset() >= 0.99f }
     }
+    val isQueueOpen by remember(queueFractionProvider) {
+        derivedStateOf { queueFractionProvider().coerceIn(0f, 1f) > 0.05f }
+    }
     val activeSession = YouTubeVideoSessions.showing
     val hasValidVideoAspect = !state.isImmersiveEnabled &&
         !motionState.isOverlayVisible &&
@@ -117,7 +120,7 @@ internal fun FullPlayerCoverSlot(
 
     var settledTargetAspect by remember { mutableFloatStateOf(1f) }
     if (isSheetSettled) {
-        settledTargetAspect = if (hasValidVideoAspect) {
+        settledTargetAspect = if (hasValidVideoAspect && !isQueueOpen) {
             activeSession.aspect.coerceIn(1f, 16f / 9f)
         } else {
             1f

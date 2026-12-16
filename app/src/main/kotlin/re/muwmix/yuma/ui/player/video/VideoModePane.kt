@@ -29,22 +29,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.LocalBlurDisabled
 import re.muwmix.yuma.ui.component.glass.BlurEffectCache
@@ -104,7 +99,7 @@ internal fun BoxScope.VideoPaneBackdrop(
             .align(Alignment.TopEnd)
             .width(frame.paneWidth)
             .fillMaxHeight()
-            .graphicsLayer { alpha = smooth(state.pane.value * 1.4f) },
+            .graphicsLayer { alpha = smooth(((state.pane.value - 0.90f) / 0.10f).coerceIn(0f, 1f)) },
     ) {
         if (blur) {
             DownscaledBlur(
@@ -150,69 +145,21 @@ internal fun BoxScope.VideoPaneContent(
     queueState: QueueUiState,
     onQueueAction: (PlayerAction) -> Unit,
 ) {
-    val travelPx = with(LocalDensity.current) { (frame.height * 0.7f).toPx().coerceAtLeast(1f) }
-    val paneNestedScroll = remember(state, travelPx) {
-        object : NestedScrollConnection {
-            private var dragging = false
-
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (!dragging || source != NestedScrollSource.UserInput) return Offset.Zero
-                if (available.y < 0f) {
-                    val remainingPx = ((1f - state.pane.value) * travelPx).coerceAtLeast(0f)
-                    val consumeY = available.y.coerceAtLeast(-remainingPx)
-                    if (consumeY < 0f) {
-                        state.dragPaneBy(-consumeY / travelPx)
-                    }
-                    if (available.y <= -remainingPx) {
-                        dragging = false
-                        state.settlePane(0f)
-                    }
-                    return Offset(0f, consumeY)
-                }
-                if (available.y > 0f) {
-                    state.dragPaneBy(-available.y / travelPx)
-                    return Offset(0f, available.y)
-                }
-                return Offset.Zero
-            }
-
-            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (source != NestedScrollSource.UserInput || available.y <= 0f) return Offset.Zero
-                if (!dragging) {
-                    dragging = true
-                    state.startPaneDrag()
-                }
-                state.dragPaneBy(-available.y / travelPx)
-                return Offset(0f, available.y)
-            }
-
-            override suspend fun onPreFling(available: Velocity): Velocity {
-                if (!dragging) return Velocity.Zero
-                dragging = false
-                state.settlePane(-available.y / travelPx)
-                return available
-            }
-
-            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-                if (!dragging) return Velocity.Zero
-                dragging = false
-                state.settlePane(-available.y / travelPx)
-                return available
-            }
-        }
+    val travelPx = with(LocalDensity.current) {
+        (frame.height - HandleTop - HandleBottom - HandleHeight).toPx().coerceAtLeast(0f)
     }
 
     Box(
         modifier = Modifier
             .align(Alignment.TopEnd)
             .width(frame.paneWidth)
-            .fillMaxHeight()
-            .nestedScroll(paneNestedScroll),
+            .fillMaxHeight(),
     ) {
         when (state.paneContent) {
             VideoPane.LYRICS -> VideoPaneLyrics(
                 lyricsSyncOffset = lyricsSyncOffset,
                 state = state,
+                travelPx = travelPx,
             )
 
             VideoPane.QUEUE -> QueueScreen(
@@ -226,8 +173,8 @@ internal fun BoxScope.VideoPaneContent(
                     .fillMaxSize()
                     .graphicsLayer {
                         val p = state.pane.value
-                        alpha = smooth(p)
-                        translationY = (1f - p) * 56.dp.toPx()
+                        alpha = if (p > 0.001f) smooth(p * 4f) else 0f
+                        translationY = travelPx * (1f - p)
                     },
             )
         }

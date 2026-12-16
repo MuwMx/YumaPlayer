@@ -86,15 +86,17 @@ fun PlayerBottomBar(
         ) {
             onAction(PlayerAction.Lyrics)
         }
-        PlayerModeChip(
-            label = stringResource(modeLabelRes),
-            isVideoModeOn = youtubeVideoEnabled && autoPlayVideoMode,
-            enabled = enabled && youtubeVideoEnabled,
-            onClick = {
-                onAutoPlayVideoModeChange(!autoPlayVideoMode)
-                YouTubeVideoModeState.clearTrackOverride(state.trackUrl)
-            },
-        )
+        if (youtubeVideoEnabled || isCanvasReady) {
+            PlayerModeChip(
+                label = stringResource(modeLabelRes),
+                isVideoModeOn = youtubeVideoEnabled && autoPlayVideoMode,
+                enabled = enabled && youtubeVideoEnabled,
+                onClick = {
+                    onAutoPlayVideoModeChange(!autoPlayVideoMode)
+                    YouTubeVideoModeState.clearTrackOverride(state.trackUrl)
+                },
+            )
+        }
         AiryIconButton(
             iconRes = R.drawable.queue_music,
             tint = queueColor,

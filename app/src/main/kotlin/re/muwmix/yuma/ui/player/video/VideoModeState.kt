@@ -107,6 +107,7 @@ internal class VideoModeState(private val scope: CoroutineScope) {
         paneJob = scope.launch {
             pane.animateTo(0f, tween(PANE_CLOSE_MS, easing = PaneEasing))
             paneMounted = false
+            paneContent = VideoPane.LYRICS
         }
     }
 
@@ -137,7 +138,10 @@ internal class VideoModeState(private val scope: CoroutineScope) {
                 animationSpec = spring(dampingRatio = 1f, stiffness = 260f),
                 initialVelocity = velocity,
             )
-            if (!open) paneMounted = false
+            if (!open) {
+                paneMounted = false
+                paneContent = VideoPane.LYRICS
+            }
         }
     }
 }

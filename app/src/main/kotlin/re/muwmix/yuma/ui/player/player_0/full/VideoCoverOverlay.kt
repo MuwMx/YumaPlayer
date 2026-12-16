@@ -67,7 +67,7 @@ internal fun VideoCoverOverlay(
             !state.isImmersiveEnabled &&
                 !isCoverOverlayVisible &&
                 slideOffset() > 0.95f &&
-                queueFractionProvider().coerceIn(0f, 1f) < 0.05f &&
+                queueFractionProvider().coerceIn(0f, 1f) < 0.95f &&
                 lyricsFractionProvider().coerceIn(0f, 1f) < 0.05f
         }
     }
