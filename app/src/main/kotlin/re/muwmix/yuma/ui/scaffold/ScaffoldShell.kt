@@ -22,6 +22,7 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,6 +66,7 @@ import re.muwmix.yuma.ui.component.YumaPopupSheetHostState
 import re.muwmix.yuma.ui.component.glass.GlassConfig
 import re.muwmix.yuma.ui.component.glass.LocalGlassConfig
 import re.muwmix.yuma.ui.component.glass.LocalGlassState
+import re.muwmix.yuma.ui.component.sheet.yumaSheetBackdropRecession
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.utils.rememberPreference
 import re.muwmix.yuma.ui.component.shimmer.ShimmerTheme
@@ -268,8 +270,38 @@ fun ScaffoldShell(
                             }
                         }
 
+                        val isPlayerSheetBackdropActive by remember(menuState, popupSheetHost, disableAnimations) {
+                            derivedStateOf {
+                                if (disableAnimations) {
+                                    false
+                                } else {
+                                    val menuProgress = menuState.progressProvider().coerceIn(0f, 1f)
+                                    val popupProgress =
+                                        (popupSheetHost.progressProvider?.invoke() ?: 0f).coerceIn(0f, 1f)
+                                    maxOf(menuProgress, popupProgress) > 0.001f
+                                }
+                            }
+                        }
+
                         PlayerOverlayHost(
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .yumaSheetBackdropRecession(
+                                    progressProvider = {
+                                        val menuProgress =
+                                            if (disableAnimations) 0f else menuState.progressProvider().coerceIn(0f, 1f)
+                                        val popupProgress =
+                                            if (disableAnimations) {
+                                                0f
+                                            } else {
+                                                (popupSheetHost.progressProvider?.invoke() ?: 0f).coerceIn(0f, 1f)
+                                            }
+                                        maxOf(menuProgress, popupProgress)
+                                    },
+                                    alphaProvider = { 1f },
+                                    enabled = !disableAnimations,
+                                    disableOffscreen = !isPlayerSheetBackdropActive,
+                                ),
                             navController = navController,
                             sheetState = appState.playerBottomSheetState,
                             shouldShowNav = appState.shouldShowNavigationBar,
