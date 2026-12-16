@@ -362,4 +362,3 @@ private fun formatVideoTimeMs(ms: Long): String {
     val secs = totalSec % 60L
     return "%d:%02d".format(mins, secs)
 }
-

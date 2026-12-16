@@ -225,4 +225,13 @@ class MusicVideoCounterpartAndMatcherTest {
         assertNotNull(match)
         assertEquals("rmxVid1", match!!.id)
     }
+
+    @Test
+    fun `isNonOriginalVariantTitle detects remix and slowed variants but not original studio titles`() {
+        assertTrue(MusicVideoMatcher.isNonOriginalVariantTitle("Save Your Tears ((Remix) Bonus Track)"))
+        assertTrue(MusicVideoMatcher.isNonOriginalVariantTitle("Kesariya (Slowed + Reverb)"))
+        assertTrue(MusicVideoMatcher.isNonOriginalVariantTitle("Despacito (Remix)"))
+        assertFalse(MusicVideoMatcher.isNonOriginalVariantTitle("Par Ab Jo Aayegi Tu"))
+        assertFalse(MusicVideoMatcher.isNonOriginalVariantTitle("Blinding Lights"))
+    }
 }
