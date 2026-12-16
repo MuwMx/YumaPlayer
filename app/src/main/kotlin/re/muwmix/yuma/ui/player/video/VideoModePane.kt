@@ -7,6 +7,8 @@ package re.muwmix.yuma.ui.player.video
 import android.graphics.Shader
 import android.os.Build
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -37,6 +39,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
@@ -61,12 +65,13 @@ private const val PANE_BLUR_RAMP = 0.34f
 private const val PANE_TINT_ALPHA = 0.6f
 private const val FLAT_TINT_ALPHA = 0.9f
 
-private const val HANDLE_REST_ALPHA = 0.1f
+private const val HANDLE_REST_ALPHA = 0.32f
 private const val HANDLE_OPEN_ALPHA = 0.5f
 private val HandleWidth = 36.dp
 private val HandleHeight = 4.dp
 private val HandleTop = 16.dp
 private val HandleBottom = 10.dp
+private val HandleOpenTouchHeight = 56.dp
 private val HandleExclusionWidth = 180.dp
 private val HandleExclusionHeight = 48.dp
 
@@ -153,10 +158,12 @@ internal fun BoxScope.VideoPaneContent(
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 if (!dragging || source != NestedScrollSource.UserInput) return Offset.Zero
                 if (available.y < 0f) {
-                    val remainingPx = (1f - state.pane.value) * travelPx
+                    val remainingPx = ((1f - state.pane.value) * travelPx).coerceAtLeast(0f)
                     val consumeY = available.y.coerceAtLeast(-remainingPx)
-                    state.dragPaneBy(-consumeY / travelPx)
-                    if (available.y < -remainingPx) {
+                    if (consumeY < 0f) {
+                        state.dragPaneBy(-consumeY / travelPx)
+                    }
+                    if (available.y <= -remainingPx) {
                         dragging = false
                         state.settlePane(0f)
                     }
@@ -234,6 +241,42 @@ internal fun BoxScope.VideoPaneHandle(
 ) {
     val density = LocalDensity.current
     val travel = with(density) { (frame.height - HandleTop - HandleBottom - HandleHeight).toPx() }
+    val handleOpen by remember { derivedStateOf { state.paneMounted || state.pane.value > 0.001f || state.paneDragging } }
+    if (handleOpen) {
+        val dragTravelPx = with(density) { (frame.height * 0.7f).toPx().coerceAtLeast(1f) }
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .size(frame.paneWidth, HandleOpenTouchHeight)
+                .pointerInput(state, frame) {
+                    detectTapGestures(
+                        onTap = {
+                            if (state.paneOpen) state.closePane() else state.openPane(state.paneContent)
+                        },
+                    )
+                }
+                .pointerInput(state, dragTravelPx) {
+                    val tracker = VelocityTracker()
+                    detectVerticalDragGestures(
+                        onDragStart = {
+                            tracker.resetTracking()
+                            state.startPaneDrag()
+                        },
+                        onVerticalDrag = { change, dy ->
+                            change.consume()
+                            tracker.addPosition(change.uptimeMillis, change.position)
+                            state.dragPaneBy(-dy / dragTravelPx)
+                        },
+                        onDragEnd = {
+                            state.settlePane(-tracker.calculateVelocity().y / dragTravelPx)
+                        },
+                        onDragCancel = {
+                            state.settlePane(0f)
+                        },
+                    )
+                },
+        )
+    }
     Box(
         modifier = Modifier
             .align(Alignment.TopEnd)

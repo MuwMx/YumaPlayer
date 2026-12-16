@@ -25,12 +25,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import re.muwmix.yuma.constants.LandscapeUnlockedKey
+import re.muwmix.yuma.constants.VideoKeepScreenOnKey
 import re.muwmix.yuma.constants.VideoModeWholeVideoKey
 import re.muwmix.yuma.playback.video.YouTubeVideoSessions
 import re.muwmix.yuma.ui.PlayerViewModel
@@ -42,6 +44,7 @@ import re.muwmix.yuma.ui.component.lyrics.LocalParsedLyrics
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.system.setVideoBarsHidden
 import re.muwmix.yuma.utils.rememberPreference
+import timber.log.Timber
 
 private const val FIT_MS = 600
 private const val CONTROLS_FADE_MS = 280
@@ -60,7 +63,12 @@ internal fun VideoModeOverlay(
     val state = remember(scope) { VideoModeState(scope) }
     val glass = rememberGlassState()
     val ambient = remember(scope) { VideoAmbientState(scope) }
-    val resolved = rememberResolvedTrackVideo(uiState)
+    val resolved = LocalResolvedTrackVideo.current ?: ResolvedTrackVideo()
+
+    DisposableEffect(Unit) {
+        Timber.tag("YumaVideo").d("VideoModeOverlay enter")
+        onDispose { Timber.tag("YumaVideo").d("VideoModeOverlay exit") }
+    }
 
     val controlsFade by animateFloatAsState(
         targetValue = if (state.controlsShown) 1f else 0f,
@@ -85,6 +93,13 @@ internal fun VideoModeOverlay(
         orientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE,
         active = landscapeUnlocked,
     )
+
+    val (keepScreenOn) = rememberPreference(VideoKeepScreenOnKey, defaultValue = true)
+    val view = LocalView.current
+    DisposableEffect(view, keepScreenOn) {
+        view.keepScreenOn = keepScreenOn
+        onDispose { view.keepScreenOn = false }
+    }
 
     val window = LocalContext.current.findActivity()?.window
     val lifecycleOwner = LocalLifecycleOwner.current

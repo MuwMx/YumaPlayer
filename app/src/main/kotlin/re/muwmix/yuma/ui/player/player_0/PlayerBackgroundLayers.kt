@@ -82,10 +82,9 @@ fun PlayerBackgroundLayers(
                 currentExpansionProvider() > 0.05f
         }
     }
-    val hasAnyBackdropEffect = state.isBlurBackgroundEnabled || state.isLiveBackgroundEnabled
     val isCanvasVideoReady = sharedCanvasController?.isVideoReady == true
-    val isLiveMediaReady = hasAnyBackdropEffect && ((isCanvasActive && isCanvasVideoReady) || isVideoActive)
-    val effectiveLiveBackground = state.isLiveBackgroundEnabled || isLiveMediaReady
+    val isLiveMediaReady = state.isLiveBackgroundEnabled && ((isCanvasActive && isCanvasVideoReady) || isVideoActive)
+    val effectiveLiveBackground = state.isLiveBackgroundEnabled
     val currentEffectiveLiveBackground by rememberUpdatedState(effectiveLiveBackground)
 
     val blurOverlayAlpha by animateFloatAsState(
@@ -167,7 +166,7 @@ fun PlayerBackgroundLayers(
     val canvasGlassState = LocalCanvasGlassState.current
     val glassConfig = LocalGlassConfig.current
     val isFullScreenCanvasBackdrop = state.isImmersiveEnabled || coverMorphState != null
-    val isCanvasBlurMode = hasAnyBackdropEffect &&
+    val isCanvasBlurMode = state.isBlurBackgroundEnabled &&
             !glassConfig.disableBlur &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             canvasGlassState != null
@@ -180,15 +179,6 @@ fun PlayerBackgroundLayers(
         label = "CanvasLiveBlurAlpha",
     )
     val currentCanvasMirrorVideoAlpha by rememberUpdatedState(canvasMirrorVideoAlpha)
-    val effectiveCanvasMirrorAlpha: () -> Float = {
-        if (!isCanvasBlurMode) {
-            0f
-        } else {
-            val sheetFade = canvasSheetFade(currentExpansionProvider())
-            val overlayFade = (1f - maxOf(currentLyricsProvider(), currentQueueProvider())).coerceIn(0f, 1f)
-            (currentCanvasMirrorVideoAlpha * sheetFade * overlayFade).coerceIn(0f, 1f)
-        }
-    }
 
     Box(
         modifier = modifier
@@ -207,20 +197,13 @@ fun PlayerBackgroundLayers(
         if (effectiveLiveBackground) {
             AmbientBackdrop(
                 colors = ambientColors,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        alpha = (1f - effectiveCanvasMirrorAlpha()).coerceIn(0f, 1f)
-                    },
+                modifier = Modifier.fillMaxSize(),
                 running = isLayerOnScreen,
                 speedMultiplier = if (isLiveMediaReady) 2.2f else 1f,
             )
             Spacer(
                 modifier = Modifier
                     .fillMaxSize()
-                    .graphicsLayer {
-                        alpha = (1f - effectiveCanvasMirrorAlpha()).coerceIn(0f, 1f)
-                    }
                     .background(Color.Black.copy(alpha = 0.30f))
             )
             if (glowTransition > 0.01f) {
@@ -258,9 +241,6 @@ fun PlayerBackgroundLayers(
                 targetUrl = targetUrl,
                 needsBlur = needsBlur,
                 blurOverlayAlpha = blurOverlayAlpha,
-                modifier = Modifier.graphicsLayer {
-                    alpha = (1f - effectiveCanvasMirrorAlpha()).coerceIn(0f, 1f)
-                },
             )
         }
 

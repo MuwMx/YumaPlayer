@@ -1014,7 +1014,6 @@ val DislikedSongIdsKey = stringSetPreferencesKey("dislikedSongIds")
 // YouTube Video Player preferences
 val YouTubeVideoEnabledKey = booleanPreferencesKey("youtubeVideoEnabled")
 val VideoQualityKey = stringPreferencesKey("videoQuality")
-val VideoResizeModeKey = stringPreferencesKey("videoResizeMode")
 val AutoPlayVideoModeKey = booleanPreferencesKey("autoPlayVideoMode")
 val VideoKeepScreenOnKey = booleanPreferencesKey("videoKeepScreenOn")
 val VideoModeWholeVideoKey = booleanPreferencesKey("videoModeWholeVideo")

@@ -54,7 +54,6 @@ import coil3.request.ImageRequest
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import re.muwmix.yuma.R
-import re.muwmix.yuma.constants.VideoResizeMode
 import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.playback.video.YouTubeVideoSessions
 import re.muwmix.yuma.ui.component.LikeBurstState
@@ -214,7 +213,6 @@ internal fun PlayerImmersiveCoverCarousel(
                             queueFractionProvider = queueFractionProvider,
                             lyricsFractionProvider = lyricsFractionProvider,
                             autoCap = autoCap,
-                            resizeMode = VideoResizeMode.FILL,
                             modifier = Modifier
                                 .fillMaxSize()
                                 .then(

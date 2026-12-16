@@ -12,7 +12,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.VideoQuality
-import re.muwmix.yuma.constants.VideoResizeMode
 import re.muwmix.yuma.ui.component.EnumListPreference
 import re.muwmix.yuma.ui.component.PreferenceGroup
 import re.muwmix.yuma.ui.component.SwitchPreference
@@ -49,20 +48,6 @@ internal fun PlayerVideoSection(
                         VideoQuality.Q_480P -> stringResource(R.string.video_quality_480p)
                         VideoQuality.Q_720P -> stringResource(R.string.video_quality_720p)
                         VideoQuality.Q_1080P -> stringResource(R.string.video_quality_1080p)
-                    }
-                },
-            )
-        }
-        item(visible = state.youtubeVideoEnabled) {
-            EnumListPreference(
-                title = { Text(stringResource(R.string.video_resize_mode)) },
-                icon = { Icon(painterResource(R.drawable.ic_fullscreen), null) },
-                selectedValue = state.videoResizeMode,
-                onValueSelected = actions.onVideoResizeModeChange,
-                valueText = { mode ->
-                    when (mode) {
-                        VideoResizeMode.FIT -> stringResource(R.string.video_resize_fit)
-                        VideoResizeMode.FILL -> stringResource(R.string.video_resize_fill)
                     }
                 },
             )

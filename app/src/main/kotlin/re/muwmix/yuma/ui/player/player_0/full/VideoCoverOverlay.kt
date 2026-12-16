@@ -32,7 +32,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
-import re.muwmix.yuma.constants.VideoResizeMode
 import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.playback.video.YouTubeVideoSessions
 import re.muwmix.yuma.ui.component.glass.glassRoot
@@ -120,7 +119,6 @@ internal fun VideoCoverOverlay(
             queueFractionProvider = queueFractionProvider,
             lyricsFractionProvider = lyricsFractionProvider,
             autoCap = autoCap,
-            resizeMode = VideoResizeMode.FILL,
             modifier = Modifier
                 .fillMaxSize()
                 .then(

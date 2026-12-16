@@ -33,6 +33,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.valentinilk.shimmer.LocalShimmerTheme
 import re.muwmix.yuma.AnimationLevel
@@ -83,7 +84,9 @@ import re.muwmix.yuma.ui.main.LocalSnackbarHostState
 import re.muwmix.yuma.ui.main.LocalSwipeToSong
 import re.muwmix.yuma.ui.main.LocalSyncUtils
 import re.muwmix.yuma.ui.player.host.PlayerOverlayHost
+import re.muwmix.yuma.ui.player.video.LocalResolvedTrackVideo
 import re.muwmix.yuma.ui.player.video.VideoModeOverlay
+import re.muwmix.yuma.ui.player.video.rememberResolvedTrackVideo
 import re.muwmix.yuma.ui.system.SystemBarController
 import re.muwmix.yuma.ui.system.rememberBarScrollVisibility
 import re.muwmix.yuma.ui.theme.LocalScrollCurveSpec
@@ -285,62 +288,69 @@ fun ScaffoldShell(
                             }
                         }
 
-                        PlayerOverlayHost(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .yumaSheetBackdropRecession(
-                                    progressProvider = {
-                                        val menuProgress =
-                                            if (disableAnimations) 0f else menuState.progressProvider().coerceIn(0f, 1f)
-                                        val popupProgress =
-                                            if (disableAnimations) {
-                                                0f
-                                            } else {
-                                                (popupSheetHost.progressProvider?.invoke() ?: 0f).coerceIn(0f, 1f)
-                                            }
-                                        maxOf(menuProgress, popupProgress)
-                                    },
-                                    alphaProvider = { 1f },
-                                    enabled = !disableAnimations,
-                                    disableOffscreen = !isPlayerSheetBackdropActive,
-                                ),
-                            navController = navController,
-                            sheetState = appState.playerBottomSheetState,
-                            shouldShowNav = appState.shouldShowNavigationBar,
-                            isYearInMusic = appState.isYearInMusicScreen,
-                            useRail = appState.useRail,
-                            glassState = scaffoldGlassState.effectiveGlassState,
-                            blurRadius = appState.blurRadius,
-                            pureBlack = pureBlack,
-                            playerViewModel = playerViewModel,
-                            blurNavBar = appState.blurNavBar,
-                            homeViewModel = appState.homeViewModel,
-                            systemBarController = systemBarController,
-                            window = activity.window,
-                            aodModeLaunchRequestCount = aodModeLaunchRequestCount,
-                            onResetAodLaunchRequestCount = onResetAodLaunchRequestCount,
-                            useDarkTheme = useDarkTheme,
-                            shouldShowHomeShuffleButton = appState.shouldShowHomeShuffleButton,
-                            navigationItems = appState.navigationItems,
-                            navBackStackEntry = appState.navBackStackEntry,
-                            handlePrimaryNavigationClick = appState.handlePrimaryNavigationClick,
-                            onSearchItemDoubleClick = {
-                                appState.searchState.onSearchSourceChange(SearchSource.ONLINE)
-                                appState.searchState.openSearch()
-                            },
-                            disableAnimations = disableAnimations,
-                            navVisibleHeight = appState.navVisibleHeight,
-                            floatingToolbarBottomPadding = appState.floatingToolbarBottomPadding,
-                            onExpansionFraction = onExpansionFraction,
-                            scrollVisibilityFactor = barScrollVisibility.scrollVisibilityFactor,
+                        val playerUiState by playerViewModel.uiState.collectAsStateWithLifecycle()
+                        val resolvedVideo = rememberResolvedTrackVideo(
+                            playerUiState,
+                            forceTrackEnabled = YouTubeVideoModeState.isFullscreen,
                         )
-
-                        if (YouTubeVideoModeState.isFullscreen) {
-                            VideoModeOverlay(
+                        CompositionLocalProvider(LocalResolvedTrackVideo provides resolvedVideo) {
+                            PlayerOverlayHost(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .yumaSheetBackdropRecession(
+                                        progressProvider = {
+                                            val menuProgress =
+                                                if (disableAnimations) 0f else menuState.progressProvider().coerceIn(0f, 1f)
+                                            val popupProgress =
+                                                if (disableAnimations) {
+                                                    0f
+                                                } else {
+                                                    (popupSheetHost.progressProvider?.invoke() ?: 0f).coerceIn(0f, 1f)
+                                                }
+                                            maxOf(menuProgress, popupProgress)
+                                        },
+                                        alphaProvider = { 1f },
+                                        enabled = !disableAnimations,
+                                        disableOffscreen = !isPlayerSheetBackdropActive,
+                                    ),
+                                navController = navController,
+                                sheetState = appState.playerBottomSheetState,
+                                shouldShowNav = appState.shouldShowNavigationBar,
+                                isYearInMusic = appState.isYearInMusicScreen,
+                                useRail = appState.useRail,
+                                glassState = scaffoldGlassState.effectiveGlassState,
+                                blurRadius = appState.blurRadius,
+                                pureBlack = pureBlack,
                                 playerViewModel = playerViewModel,
-                                onExitFullscreen = { YouTubeVideoModeState.exitFullscreen() },
-                                modifier = Modifier.fillMaxSize(),
+                                blurNavBar = appState.blurNavBar,
+                                homeViewModel = appState.homeViewModel,
+                                systemBarController = systemBarController,
+                                window = activity.window,
+                                aodModeLaunchRequestCount = aodModeLaunchRequestCount,
+                                onResetAodLaunchRequestCount = onResetAodLaunchRequestCount,
+                                useDarkTheme = useDarkTheme,
+                                shouldShowHomeShuffleButton = appState.shouldShowHomeShuffleButton,
+                                navigationItems = appState.navigationItems,
+                                navBackStackEntry = appState.navBackStackEntry,
+                                handlePrimaryNavigationClick = appState.handlePrimaryNavigationClick,
+                                onSearchItemDoubleClick = {
+                                    appState.searchState.onSearchSourceChange(SearchSource.ONLINE)
+                                    appState.searchState.openSearch()
+                                },
+                                disableAnimations = disableAnimations,
+                                navVisibleHeight = appState.navVisibleHeight,
+                                floatingToolbarBottomPadding = appState.floatingToolbarBottomPadding,
+                                onExpansionFraction = onExpansionFraction,
+                                scrollVisibilityFactor = barScrollVisibility.scrollVisibilityFactor,
                             )
+
+                            if (YouTubeVideoModeState.isFullscreen) {
+                                VideoModeOverlay(
+                                    playerViewModel = playerViewModel,
+                                    onExitFullscreen = { YouTubeVideoModeState.exitFullscreen() },
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
                         }
 
                         CompositionLocalProvider(LocalGlassState provides scaffoldGlassState.effectiveGlassState) {

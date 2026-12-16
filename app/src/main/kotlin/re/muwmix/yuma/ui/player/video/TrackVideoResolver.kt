@@ -12,9 +12,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import re.muwmix.yuma.constants.AutoPlayVideoModeKey
-import re.muwmix.yuma.constants.VideoResizeMode
-import re.muwmix.yuma.constants.VideoResizeModeKey
 import re.muwmix.yuma.constants.YouTubeVideoEnabledKey
 import re.muwmix.yuma.playback.video.MusicVideoResolver
 import re.muwmix.yuma.playback.video.ResolvedMusicVideoCounterpart
@@ -22,15 +23,17 @@ import re.muwmix.yuma.playback.video.VideoStreams
 import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.playback.video.resolveYouTubeVideoStreams
 import re.muwmix.yuma.ui.state.PlayerUiState
-import re.muwmix.yuma.utils.rememberEnumPreference
 import re.muwmix.yuma.utils.rememberPreference
+import timber.log.Timber
+
+private const val TRACK_SWITCH_DEBOUNCE_MS = 500L
+private val videoLookupMutex = Mutex()
 
 @Immutable
 internal data class ResolvedTrackVideo(
     val omv: ResolvedMusicVideoCounterpart? = null,
     val streams: VideoStreams? = null,
     val isEnabled: Boolean = false,
-    val resizeMode: VideoResizeMode = VideoResizeMode.FIT,
 ) {
     val hasCandidate: Boolean get() = isEnabled && omv != null && streams != null
 }
@@ -38,12 +41,14 @@ internal data class ResolvedTrackVideo(
 internal val LocalResolvedTrackVideo = staticCompositionLocalOf<ResolvedTrackVideo?> { null }
 
 @Composable
-internal fun rememberResolvedTrackVideo(state: PlayerUiState): ResolvedTrackVideo {
+internal fun rememberResolvedTrackVideo(
+    state: PlayerUiState,
+    forceTrackEnabled: Boolean = false,
+): ResolvedTrackVideo {
     val (youtubeVideoEnabled) = rememberPreference(YouTubeVideoEnabledKey, defaultValue = true)
     val (autoPlayVideoMode) = rememberPreference(AutoPlayVideoModeKey, defaultValue = false)
-    val (videoResizeMode) = rememberEnumPreference(VideoResizeModeKey, defaultValue = VideoResizeMode.FIT)
 
-    val isTrackVideoEnabled = YouTubeVideoModeState.isVideoEnabledForTrack(state.trackUrl, autoPlayVideoMode)
+    val isTrackVideoEnabled = forceTrackEnabled || YouTubeVideoModeState.isVideoEnabledForTrack(state.trackUrl, autoPlayVideoMode)
 
     var resolvedOmv by remember(state.trackUrl) { mutableStateOf<ResolvedMusicVideoCounterpart?>(null) }
     var resolvedStreams by remember(state.trackUrl) { mutableStateOf<VideoStreams?>(null) }
@@ -54,14 +59,19 @@ internal fun rememberResolvedTrackVideo(state: PlayerUiState): ResolvedTrackVide
         if (!youtubeVideoEnabled || state.trackUrl.isBlank() || state.trackUrl.startsWith("spotify:")) {
             return@LaunchedEffect
         }
+        delay(TRACK_SWITCH_DEBOUNCE_MS)
         val durationSec = (state.durationMs / 1000L).toInt().takeIf { it > 0 }
         val artists = state.artist.split(',', '&').map { it.trim() }.filter { it.isNotBlank() }
-        val counterpart = MusicVideoResolver.resolveMusicVideo(
-            songId = state.trackUrl,
-            title = state.title,
-            artists = artists,
-            durationSec = durationSec,
-        )
+        Timber.tag("YumaVideo").d("resolveOmv start track=${state.trackUrl}")
+        val counterpart = videoLookupMutex.withLock {
+            MusicVideoResolver.resolveMusicVideo(
+                songId = state.trackUrl,
+                title = state.title,
+                artists = artists,
+                durationSec = durationSec,
+            )
+        }
+        Timber.tag("YumaVideo").d("resolveOmv done track=${state.trackUrl} target=${counterpart?.targetVideoId}")
         YouTubeVideoModeState.setOmvAvailable(state.trackUrl, counterpart != null)
         resolvedOmv = counterpart
     }
@@ -72,14 +82,24 @@ internal fun rememberResolvedTrackVideo(state: PlayerUiState): ResolvedTrackVide
             resolvedStreams = null
             return@LaunchedEffect
         }
-        if (resolvedStreams?.videoId == targetId && resolvedStreams?.isExpired == false) return@LaunchedEffect
-        resolvedStreams = resolveYouTubeVideoStreams(targetId).getOrNull()
+        val cached = resolvedStreams
+        if (cached != null && cached.videoId == targetId && !cached.isExpired) {
+            Timber.tag("YumaVideo").d("resolveStreams cacheHit id=$targetId")
+            return@LaunchedEffect
+        }
+        Timber.tag("YumaVideo").d("resolveStreams start id=$targetId")
+        val result = videoLookupMutex.withLock { resolveYouTubeVideoStreams(targetId) }
+        result.onSuccess {
+            Timber.tag("YumaVideo").d("resolveStreams ok id=$targetId tracks=${it.tracks.size}")
+        }.onFailure { err ->
+            Timber.tag("YumaVideo").w(err, "resolveStreams failed id=$targetId")
+        }
+        resolvedStreams = result.getOrNull()
     }
 
     return ResolvedTrackVideo(
         omv = resolvedOmv,
         streams = resolvedStreams,
         isEnabled = youtubeVideoEnabled && isTrackVideoEnabled,
-        resizeMode = videoResizeMode,
     )
 }

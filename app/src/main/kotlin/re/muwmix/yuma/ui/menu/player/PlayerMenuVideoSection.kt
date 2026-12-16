@@ -26,7 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import re.muwmix.yuma.R
-import re.muwmix.yuma.constants.AutoPlayVideoModeKey
 import re.muwmix.yuma.constants.VideoQuality
 import re.muwmix.yuma.constants.VideoQualityKey
 import re.muwmix.yuma.constants.YouTubeVideoEnabledKey
@@ -35,7 +34,6 @@ import re.muwmix.yuma.playback.video.YouTubeVideoSessions
 import re.muwmix.yuma.ui.component.MenuSurfaceSection
 import re.muwmix.yuma.ui.component.YumaPopupSheet
 import re.muwmix.yuma.ui.player.player_0.sett.SettingsMenuRow
-import re.muwmix.yuma.ui.player.player_0.sett.SettingsSwitchRow
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.yumaClickable
@@ -73,73 +71,6 @@ internal fun PlayerMenuVideoSection(
                 showQualitySheet = true
             },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        )
-    }
-
-    VideoQualityPickerSheet(
-        visible = showQualitySheet,
-        selectedQuality = videoQuality,
-        onSelect = { selected ->
-            onVideoQualityChange(selected)
-            YouTubeVideoSessions.showing?.setQuality(selected, autoCap)
-            showQualitySheet = false
-        },
-        onDismiss = { showQualitySheet = false },
-    )
-}
-
-@Composable
-internal fun FullPlayerVideoSection(
-    songId: String,
-    vibrantColor: Color,
-    modifier: Modifier = Modifier,
-    onEnterFullscreen: () -> Unit = { YouTubeVideoModeState.enterFullscreen() },
-) {
-    val (youtubeVideoEnabled) = rememberPreference(YouTubeVideoEnabledKey, defaultValue = true)
-    if (!youtubeVideoEnabled || !YouTubeVideoModeState.isOmvAvailable(songId)) return
-
-    val (autoPlayVideoMode) = rememberPreference(AutoPlayVideoModeKey, defaultValue = false)
-    val (videoQuality, onVideoQualityChange) = rememberEnumPreference(VideoQualityKey, VideoQuality.AUTO)
-    val isVideoOn = YouTubeVideoModeState.isVideoEnabledForTrack(songId, autoPlayVideoMode)
-    val context = LocalContext.current
-    val autoCap = remember(context) { YouTubeVideoModeState.computeAutoCap(context) }
-    var showQualitySheet by remember { mutableStateOf(false) }
-
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
-    ) {
-        SettingsSwitchRow(
-            title = stringResource(R.string.video_mode_toggle_title),
-            subtitle = stringResource(if (isVideoOn) R.string.video_mode_on else R.string.video_mode_off),
-            checked = isVideoOn,
-            onCheckedChange = { YouTubeVideoModeState.toggleTrackVideo(songId, autoPlayVideoMode) },
-            vibrantColor = vibrantColor,
-            index = 0,
-            count = 3,
-        )
-
-        SettingsMenuRow(
-            title = stringResource(R.string.video_quality_title),
-            subtitle = videoQualityLabel(videoQuality),
-            iconResId = R.drawable.slow_motion_video,
-            onClick = { showQualitySheet = true },
-            showArrow = true,
-            index = 1,
-            count = 3,
-        )
-
-        SettingsMenuRow(
-            title = stringResource(R.string.video_fullscreen),
-            subtitle = "",
-            iconResId = R.drawable.ic_fullscreen,
-            onClick = {
-                if (!isVideoOn) YouTubeVideoModeState.toggleTrackVideo(songId, autoPlayVideoMode)
-                onEnterFullscreen()
-            },
-            showArrow = true,
-            index = 2,
-            count = 3,
         )
     }
 

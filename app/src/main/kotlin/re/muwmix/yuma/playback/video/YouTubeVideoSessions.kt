@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import timber.log.Timber
 
 private const val LINGER_MS = 1_500L
 
@@ -39,18 +40,21 @@ object YouTubeVideoSessions {
 
     fun acquire(context: Context, videoId: String): YouTubeVideoSession {
         entries.entries.removeAll { (id, other) ->
-            val idle = id != videoId && other.users == 0
-            if (idle) {
+            val drop = id != videoId && (other.users == 0 || other.pendingRelease != null)
+            if (drop) {
                 other.pendingRelease?.let(main::removeCallbacks)
+                other.pendingRelease = null
+                if (showing === other.session) showing = null
                 other.session.release()
             }
-            idle
+            drop
         }
         val entry = entries.getOrPut(videoId) { Entry(YouTubeVideoSession(context, videoId)) }
         entry.pendingRelease?.let(main::removeCallbacks)
         entry.pendingRelease = null
         entry.users += 1
         showing = entry.session
+        Timber.tag("YumaVideo").d("acquire id=$videoId users=${entry.users} entries=${entries.size}")
         return entry.session
     }
 
@@ -58,19 +62,30 @@ object YouTubeVideoSessions {
         val entry = entries[session.videoId]?.takeIf { it.session === session } ?: return
         entry.users -= 1
         if (entry.users > 0) return
+        if (showing != null && showing !== session) {
+            entry.pendingRelease?.let(main::removeCallbacks)
+            entry.pendingRelease = null
+            entries.remove(session.videoId)
+            Timber.tag("YumaVideo").d("release immediate id=${session.videoId} active=${showing?.videoId}")
+            session.release()
+            return
+        }
         if (showing === session) showing = null
         val drop = Runnable {
             if (entry.users == 0 && entries[session.videoId] === entry) {
                 entries.remove(session.videoId)
+                Timber.tag("YumaVideo").d("release linger expired id=${session.videoId}")
                 session.release()
             }
         }
         entry.pendingRelease = drop
+        Timber.tag("YumaVideo").d("release linger id=${session.videoId} delayMs=$LINGER_MS")
         main.postDelayed(drop, LINGER_MS)
     }
 
     fun releaseIdle() {
         main.post {
+            var releasedCount = 0
             entries.entries.removeAll { (_, entry) ->
                 val idle = entry.users <= 0
                 if (idle) {
@@ -78,9 +93,11 @@ object YouTubeVideoSessions {
                     entry.pendingRelease = null
                     if (showing === entry.session) showing = null
                     entry.session.release()
+                    releasedCount += 1
                 }
                 idle
             }
+            if (releasedCount > 0) Timber.tag("YumaVideo").d("releaseIdle count=$releasedCount remaining=${entries.size}")
         }
     }
 }

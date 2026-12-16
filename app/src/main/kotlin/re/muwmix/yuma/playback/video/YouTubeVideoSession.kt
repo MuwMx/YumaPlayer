@@ -26,6 +26,7 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import re.muwmix.yuma.constants.VideoQuality
+import timber.log.Timber
 import kotlin.math.abs
 
 private const val HARD_SYNC_MS = 1_200L
@@ -59,7 +60,6 @@ class YouTubeVideoSession internal constructor(context: Context, val videoId: St
     private var player: ExoPlayer? = null
 
     val frameSurface: Surface? get() = surfaceStack.frameSurface
-
     private var streams: VideoStreams? = null
     private var quality = VideoQuality.AUTO
     private var autoCap = 1080
@@ -82,7 +82,7 @@ class YouTubeVideoSession internal constructor(context: Context, val videoId: St
         }
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = publishStall()
-        override fun onRenderedFirstFrame() { main.post { hasFrame = true } }
+        override fun onRenderedFirstFrame() { Timber.tag("YumaVideo").d("firstFrame id=$videoId lines=$playingLines"); main.post { hasFrame = true } }
 
         override fun onVideoSizeChanged(videoSize: VideoSize) {
             if (videoSize.width <= 0 || videoSize.height <= 0) return
@@ -94,6 +94,7 @@ class YouTubeVideoSession internal constructor(context: Context, val videoId: St
         }
 
         override fun onPlayerError(error: PlaybackException) {
+            Timber.tag("YumaVideo").w(error, "playerError id=$videoId code=${error.errorCodeName}")
             if (AdaptiveVideoCap.isDecoderError(error) && stepDown()) return
             main.post { failures += 1 }
         }
@@ -109,6 +110,7 @@ class YouTubeVideoSession internal constructor(context: Context, val videoId: St
         if (loaded == streams) return
         loaded = streams
         sizes = streams.sizes
+        Timber.tag("YumaVideo").d("load id=$videoId quality=$quality autoCap=$autoCap startMs=$startMs")
         handler.post {
             if (released) return@post
             this.streams = streams
@@ -155,10 +157,7 @@ class YouTubeVideoSession internal constructor(context: Context, val videoId: St
     }
 
     private fun buildPlayer(): ExoPlayer {
-        val loadControl = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(MIN_BUFFER_MS, MAX_BUFFER_MS, BUFFER_TO_START_MS, BUFFER_TO_RESUME_MS)
-            .setTargetBufferBytes(TARGET_BUFFER_BYTES)
-            .build()
+        val loadControl = DefaultLoadControl.Builder().setBufferDurationsMs(MIN_BUFFER_MS, MAX_BUFFER_MS, BUFFER_TO_START_MS, BUFFER_TO_RESUME_MS).setTargetBufferBytes(TARGET_BUFFER_BYTES).build()
         return ExoPlayer.Builder(appContext, DefaultRenderersFactory(appContext).setEnableDecoderFallback(true))
             .setLooper(handler.looper)
             .setLoadControl(loadControl)
@@ -192,6 +191,7 @@ class YouTubeVideoSession internal constructor(context: Context, val videoId: St
         val playing = s.trackFor(capLines())?.lines ?: return false
         val smaller = AdaptiveVideoCap.nextSmallerSize(s.sizes, playing) ?: return false
         if (quality != VideoQuality.AUTO && p.playerError == null) return false
+        Timber.tag("YumaVideo").w("stepDown id=$videoId from=$playing to=$smaller")
         decoderCap = smaller
         if (smaller < AdaptiveVideoCap.maxLines) AdaptiveVideoCap.maxLines = smaller
         applyQuality(p)

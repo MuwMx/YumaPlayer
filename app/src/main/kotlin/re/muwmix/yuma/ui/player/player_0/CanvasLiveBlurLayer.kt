@@ -161,6 +161,17 @@ internal fun CanvasLiveBlurLayer(
             val reflectionTop = videoTop + nodeHeight - 2f
 
             withTransform({
+                translate(left = videoLeft, top = videoTop)
+                scale(
+                    scaleX = 1.04f,
+                    scaleY = 1.04f,
+                    pivot = Offset(nodeWidth / 2f, nodeHeight / 2f),
+                )
+            }) {
+                drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
+            }
+
+            withTransform({
                 translate(left = videoLeft, top = reflectionTop)
                 scale(
                     scaleX = 1.04f,

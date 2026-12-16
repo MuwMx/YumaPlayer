@@ -39,8 +39,6 @@ import re.muwmix.yuma.constants.TransitionMode
 import re.muwmix.yuma.constants.VideoKeepScreenOnKey
 import re.muwmix.yuma.constants.VideoQuality
 import re.muwmix.yuma.constants.VideoQualityKey
-import re.muwmix.yuma.constants.VideoResizeMode
-import re.muwmix.yuma.constants.VideoResizeModeKey
 import re.muwmix.yuma.constants.WakelockKey
 import re.muwmix.yuma.constants.YouTubeVideoEnabledKey
 import re.muwmix.yuma.viewmodels.QobuzLoginError
@@ -103,7 +101,6 @@ data class PlayerSettingsUiState(
     val qobuzLoginError: QobuzLoginError? = null,
     val youtubeVideoEnabled: Boolean = true,
     val videoQuality: VideoQuality = VideoQuality.AUTO,
-    val videoResizeMode: VideoResizeMode = VideoResizeMode.FIT,
     val autoPlayVideoMode: Boolean = false,
     val videoKeepScreenOn: Boolean = true,
 )
@@ -143,7 +140,6 @@ data class PlayerSettingsUiActions(
     val onTransitionsClick: () -> Unit = {},
     val onYoutubeVideoEnabledChange: (Boolean) -> Unit = {},
     val onVideoQualityChange: (VideoQuality) -> Unit = {},
-    val onVideoResizeModeChange: (VideoResizeMode) -> Unit = {},
     val onAutoPlayVideoModeChange: (Boolean) -> Unit = {},
     val onVideoKeepScreenOnChange: (Boolean) -> Unit = {},
 )

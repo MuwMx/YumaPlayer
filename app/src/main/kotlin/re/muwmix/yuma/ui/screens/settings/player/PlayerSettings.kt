@@ -74,8 +74,6 @@ import re.muwmix.yuma.constants.StopMusicOnTaskClearKey
 import re.muwmix.yuma.constants.VideoKeepScreenOnKey
 import re.muwmix.yuma.constants.VideoQuality
 import re.muwmix.yuma.constants.VideoQualityKey
-import re.muwmix.yuma.constants.VideoResizeMode
-import re.muwmix.yuma.constants.VideoResizeModeKey
 import re.muwmix.yuma.constants.WakelockKey
 import re.muwmix.yuma.constants.YouTubeVideoEnabledKey
 import re.muwmix.yuma.sponsorblock.normalizeSponsorBlockApiUrl
@@ -173,7 +171,6 @@ fun PlayerSettings(navController: NavController) {
     val (memoryCacheToggle, onMemoryCacheToggleChange) = rememberPreference(MemoryCacheToggleKey, false)
     val (youtubeVideoEnabled, onYoutubeVideoEnabledChange) = rememberPreference(YouTubeVideoEnabledKey, defaultValue = true)
     val (videoQuality, onVideoQualityChange) = rememberEnumPreference(VideoQualityKey, defaultValue = VideoQuality.AUTO)
-    val (videoResizeMode, onVideoResizeModeChange) = rememberEnumPreference(VideoResizeModeKey, defaultValue = VideoResizeMode.FIT)
     val (autoPlayVideoMode, onAutoPlayVideoModeChange) = rememberPreference(AutoPlayVideoModeKey, defaultValue = false)
     val (videoKeepScreenOn, onVideoKeepScreenOnChange) = rememberPreference(VideoKeepScreenOnKey, defaultValue = true)
     val (downloadLocationUri, onDownloadLocationUriChange) = rememberPreference(DownloadLocationUriKey, "")
@@ -249,7 +246,6 @@ fun PlayerSettings(navController: NavController) {
         qobuzLoginError = qobuzAccountState.error,
         youtubeVideoEnabled = youtubeVideoEnabled,
         videoQuality = videoQuality,
-        videoResizeMode = videoResizeMode,
         autoPlayVideoMode = autoPlayVideoMode,
         videoKeepScreenOn = videoKeepScreenOn,
     )
@@ -297,7 +293,6 @@ fun PlayerSettings(navController: NavController) {
             onTransitionsClick = { navController.navigate("settings/audio_lab/transitions") },
             onYoutubeVideoEnabledChange = onYoutubeVideoEnabledChange,
             onVideoQualityChange = onVideoQualityChange,
-            onVideoResizeModeChange = onVideoResizeModeChange,
             onAutoPlayVideoModeChange = onAutoPlayVideoModeChange,
             onVideoKeepScreenOnChange = onVideoKeepScreenOnChange,
         )

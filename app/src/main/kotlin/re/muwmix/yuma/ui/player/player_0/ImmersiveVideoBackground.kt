@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import re.muwmix.yuma.constants.VideoResizeMode
 import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.playback.video.YouTubeVideoSessions
 import re.muwmix.yuma.ui.player.video.YouTubeVideoSurface
@@ -102,7 +101,6 @@ internal fun ImmersiveVideoBackground(
             queueFractionProvider = queueFractionProvider,
             lyricsFractionProvider = lyricsFractionProvider,
             autoCap = autoCap,
-            resizeMode = VideoResizeMode.FILL,
             modifier = Modifier.fillMaxSize(),
         )
     }

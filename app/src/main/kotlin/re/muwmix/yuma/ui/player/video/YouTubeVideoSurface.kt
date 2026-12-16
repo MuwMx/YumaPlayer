@@ -17,6 +17,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -37,7 +38,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import re.muwmix.yuma.constants.VideoResizeMode
 import re.muwmix.yuma.innertube.musicvideo.CounterpartPositionMap
 import re.muwmix.yuma.playback.video.DriveYouTubeVideo
 import re.muwmix.yuma.playback.video.LetterboxStabilizer
@@ -66,7 +66,6 @@ internal fun YouTubeVideoSurface(
     queueFractionProvider: () -> Float,
     lyricsFractionProvider: () -> Float,
     autoCap: Int,
-    resizeMode: VideoResizeMode,
     modifier: Modifier = Modifier,
     maxLossProvider: (() -> Float)? = null,
     onAmbient: ((seamLeft: Color, seamRight: Color) -> Unit)? = null,
@@ -152,54 +151,56 @@ internal fun YouTubeVideoSurface(
         }
     }
 
-    var attachedTexture by remember { mutableStateOf<SurfaceTexture?>(null) }
-    DisposableEffect(session, attachedTexture) {
-        val texture = attachedTexture ?: return@DisposableEffect onDispose {}
-        session.attach(texture)
-        onDispose {
-            session.detach(texture) {}
+    key(videoId) {
+        var attachedTexture by remember { mutableStateOf<SurfaceTexture?>(null) }
+        DisposableEffect(session, attachedTexture) {
+            val texture = attachedTexture ?: return@DisposableEffect onDispose {}
+            session.attach(texture)
+            onDispose {
+                session.detach(texture) {}
+            }
         }
-    }
 
-    Box(modifier = modifier.fillMaxSize().clipToBounds()) {
-        AndroidView(
-            factory = { ctx ->
-                TextureView(ctx).apply {
-                    isOpaque = false
-                    surfaceTextureListener = object : TextureView.SurfaceTextureListener {
-                        override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {
-                            attachedTexture = surface
+        Box(modifier = modifier.fillMaxSize().clipToBounds()) {
+            AndroidView(
+                factory = { ctx ->
+                    TextureView(ctx).apply {
+                        isOpaque = false
+                        surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+                            override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {
+                                attachedTexture = surface
+                            }
+
+                            override fun onSurfaceTextureSizeChanged(surface: SurfaceTexture, width: Int, height: Int) = Unit
+
+                            override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
+                                if (attachedTexture === surface) attachedTexture = null
+                                session.detach(surface) { surface.release() }
+                                return false
+                            }
+
+                            override fun onSurfaceTextureUpdated(surface: SurfaceTexture) = Unit
                         }
-
-                        override fun onSurfaceTextureSizeChanged(surface: SurfaceTexture, width: Int, height: Int) = Unit
-
-                        override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
-                            if (attachedTexture === surface) attachedTexture = null
-                            session.detach(surface) { surface.release() }
-                            return false
-                        }
-
-                        override fun onSurfaceTextureUpdated(surface: SurfaceTexture) = Unit
                     }
-                }
-            },
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    val transform = videoCropTransform(
-                        viewWidth = size.width,
-                        viewHeight = size.height,
-                        videoAspect = session.aspect,
-                        insetX = insetX.value,
-                        insetY = insetY.value,
-                        maxLoss = maxLossProvider?.invoke() ?: if (resizeMode == VideoResizeMode.FILL) 1f else 0f,
-                    )
-                    transformOrigin = TransformOrigin(0f, 0f)
-                    scaleX = transform.scaleX
-                    scaleY = transform.scaleY
-                    translationX = transform.translationX
-                    translationY = transform.translationY
                 },
-        )
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        val transform = videoCropTransform(
+                            viewWidth = size.width,
+                            viewHeight = size.height,
+                            videoAspect = session.aspect,
+                            insetX = insetX.value,
+                            insetY = insetY.value,
+                            maxLoss = maxLossProvider?.invoke() ?: 1f,
+                        )
+                        transformOrigin = TransformOrigin(0f, 0f)
+                        scaleX = transform.scaleX
+                        scaleY = transform.scaleY
+                        translationX = transform.translationX
+                        translationY = transform.translationY
+                    },
+            )
+        }
     }
 }

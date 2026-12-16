@@ -60,7 +60,7 @@ import re.muwmix.yuma.ui.player.host.PlayerDockGeometry
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.player.player_0.sett.PlayerMenuScreen
 import re.muwmix.yuma.ui.player.video.LocalResolvedTrackVideo
-import re.muwmix.yuma.ui.player.video.rememberResolvedTrackVideo
+import re.muwmix.yuma.ui.player.video.ResolvedTrackVideo
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.state.PlayerSheetState
 import re.muwmix.yuma.ui.state.PlayerUiState
@@ -201,7 +201,7 @@ fun UnifiedPlayerSheetV2(
             statusBarTopPx = statusBarTopPx,
         )
 
-        val resolvedVideo = rememberResolvedTrackVideo(state)
+        val resolvedVideo = LocalResolvedTrackVideo.current ?: ResolvedTrackVideo()
         val hasVideoCandidate = resolvedVideo.hasCandidate
         val canvasState = rememberPlayerCanvasState(
             mediaId = state.trackUrl,
@@ -269,7 +269,6 @@ fun UnifiedPlayerSheetV2(
             LocalCanvasPlaybackController provides sharedCanvasController,
             LocalCanvasGlassState provides if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) canvasGlassState else null,
             LocalAmbientColors provides ambientColors,
-            LocalResolvedTrackVideo provides resolvedVideo,
         ) {
             PlayerSheetScaffold(
                 sheetVisualState = motionScope.sheetVisualState,

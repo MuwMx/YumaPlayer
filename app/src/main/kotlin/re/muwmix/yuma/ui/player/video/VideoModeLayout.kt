@@ -29,7 +29,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import re.muwmix.yuma.R
-import re.muwmix.yuma.constants.VideoResizeMode
 import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.playback.video.YouTubeVideoSessions
 import re.muwmix.yuma.ui.component.glass.GlassState
@@ -133,7 +132,6 @@ internal fun VideoModeLayout(
                         queueFractionProvider = { 0f },
                         lyricsFractionProvider = { 0f },
                         autoCap = autoCap,
-                        resizeMode = VideoResizeMode.FILL,
                         maxLossProvider = { (1f - fit()) * MODE_FILL_MAX_LOSS },
                         onAmbient = ambient::follow,
                         modifier = Modifier.fillMaxSize(),
@@ -141,8 +139,9 @@ internal fun VideoModeLayout(
                 }
             }
 
-            val loading = (omv == null && uiState.trackUrl.isNotBlank()) ||
-                (session != null && (!session.hasFrame || session.isStalled))
+            val loading = ((omv == null && uiState.trackUrl.isNotBlank()) ||
+                (omv != null && streams == null && resolved.isEnabled) ||
+                (session != null && (!session.hasFrame || session.isStalled))) && (session?.failures ?: 0) == 0
             VideoLoadingIndicator(
                 loading = loading && uiState.isPlaying,
                 modifier = Modifier

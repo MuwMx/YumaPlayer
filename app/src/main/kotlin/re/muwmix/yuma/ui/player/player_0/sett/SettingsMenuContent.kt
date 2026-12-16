@@ -35,7 +35,6 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.SpeedDialSongIdsKey
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.main.LocalSnackbarHostState
-import re.muwmix.yuma.ui.menu.player.FullPlayerVideoSection
 import re.muwmix.yuma.ui.menu.rememberCastPlayerMenuAction
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.settings.SettingsDimensions
@@ -408,14 +407,5 @@ fun SettingsMenuContent(
                 )
             }
         }
-
-        FullPlayerVideoSection(
-            songId = songId,
-            vibrantColor = vibrantColor,
-            onEnterFullscreen = {
-                onDismissRequest()
-                re.muwmix.yuma.playback.video.YouTubeVideoModeState.enterFullscreen()
-            },
-        )
     }
 }
