@@ -69,8 +69,8 @@ val LocalNavAnimatedContentScope = compositionLocalOf<AnimatedVisibilityScope?> 
 internal object ContainerTransformTokens {
     val DefaultCardCornerRadius = 16.dp
     const val OpenDamping = 0.88f
-    const val OpenStiffness = 150f
-    const val CloseMillis = 560
+    const val OpenStiffness = 270f
+    const val CloseMillis = 420
     val CloseEasing = CubicBezierEasing(0.4f, 0f, 0.1f, 1f)
     val RecedeSpring =
         spring<Float>(
@@ -109,13 +109,27 @@ internal object ContainerTransformRegistry {
 }
 
 @Composable
-private fun currentScreenId(): String =
+internal fun currentScreenId(): String =
     (LocalViewModelStoreOwner.current as? NavBackStackEntry)?.id.orEmpty()
 
-private fun screenKey(
+internal fun screenKey(
     key: String,
     screenId: String?,
 ): String = "$key@$screenId"
+
+@Composable
+internal fun rememberContainerSourceScopedKey(key: String): String = screenKey(key, currentScreenId())
+
+@Composable
+internal fun rememberContainerTargetScopedKey(
+    key: String,
+    containerKey: String,
+): String {
+    val own = currentScreenId()
+    return rememberSaveable(key, containerKey) {
+        screenKey(key, ContainerTransformRegistry.hosts[containerKey]?.lastOrNull { it != own })
+    }
+}
 
 internal class TransformOwner(
     private val scoped: String,
@@ -190,6 +204,15 @@ internal class MorphingCornerClip(
     }
 }
 
+internal object UnclippedOverlayClip : SharedTransitionScope.OverlayClip {
+    override fun getClipPath(
+        sharedContentState: SharedTransitionScope.SharedContentState,
+        bounds: Rect,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Path? = null
+}
+
 fun containerTransformCover(key: String?): String? =
     if (key == null) null else ContainerTransformRegistry.sourceCovers[key]
 
@@ -231,6 +254,8 @@ fun Modifier.containerTransformSource(
             if (list.isEmpty()) {
                 ContainerTransformRegistry.hosts.remove(key)
             }
+            ContainerTransformRegistry.sourceWidths.remove(scoped)
+            ContainerTransformRegistry.sourceRadii.remove(scoped)
         }
     }
 
@@ -324,7 +349,7 @@ fun Modifier.containerTransformTarget(
             .sharedBounds(
                 sharedContentState = sharedState,
                 animatedVisibilityScope = animatedContentScope,
-                enter = fadeIn(tween(280)),
+                enter = fadeIn(tween(220, delayMillis = 70)),
                 exit = fadeOut(tween(200, delayMillis = 120)),
                 boundsTransform = ContainerBoundsTransform,
                 resizeMode =

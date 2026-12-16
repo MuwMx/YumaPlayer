@@ -8,7 +8,7 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -21,13 +21,11 @@ import androidx.navigation.NavBackStackEntry
 
 internal object NavigationTransitions {
     private const val StackingDurationMs = 350
-    private const val OutgoingFadeMs = 150
     private const val PopExitFadeMs = 200
     private const val TopLevelFadeInDurationMs = 250
     private const val TopLevelFadeOutDurationMs = 200
 
     private val StackingEasing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)
-    private val PopExitSlideEasing = Easing { f -> f * f * f }
 
     private val ImmediateFadeIn = fadeIn(tween(0))
     private val ImmediateFadeOut = fadeOut(tween(0))
@@ -39,7 +37,7 @@ internal object NavigationTransitions {
             animationSpec = tween(StackingDurationMs, easing = StackingEasing),
             initialOffsetX = { it / 3 },
         ) + fadeIn(
-            animationSpec = tween(StackingDurationMs / 2),
+            animationSpec = tween(200, delayMillis = 80),
         )
 
     private val StackExit: ExitTransition =
@@ -50,7 +48,7 @@ internal object NavigationTransitions {
             targetScale = 0.92f,
             animationSpec = tween(StackingDurationMs, easing = StackingEasing),
         ) + fadeOut(
-            animationSpec = tween(OutgoingFadeMs),
+            animationSpec = tween(110),
             targetAlpha = 0f,
         )
 
@@ -68,7 +66,7 @@ internal object NavigationTransitions {
     private val StackPopExit: ExitTransition =
         slideOutHorizontally(
             targetOffsetX = { it },
-            animationSpec = tween(StackingDurationMs, easing = PopExitSlideEasing),
+            animationSpec = tween(StackingDurationMs, easing = LinearEasing),
         ) + scaleOut(
             targetScale = 0.85f,
             animationSpec = tween(StackingDurationMs, easing = StackingEasing),
@@ -97,7 +95,8 @@ internal object NavigationTransitions {
         val targetRoute = scope.targetState.destination.route
         return when {
             isTopLevelTransition(initialRoute, targetRoute, topLevelScreens) -> TopLevelFadeIn
-            isArtworkDetailRoute(targetRoute) || isSettingsContainerTransformRoute(targetRoute) -> fadeIn(tween(300))
+            isArtworkDetailRoute(targetRoute) || isSettingsContainerTransformRoute(targetRoute) ->
+                fadeIn(tween(220, delayMillis = 70))
             else -> StackEnter
         }
     }
@@ -116,10 +115,7 @@ internal object NavigationTransitions {
                 scaleOut(
                     ContainerTransformTokens.RecedeSpring,
                     targetScale = ContainerTransformTokens.RecedeScale,
-                ) + fadeOut(
-                    ContainerTransformTokens.RecedeSpring,
-                    targetAlpha = ContainerTransformTokens.RecedeAlpha,
-                )
+                ) + fadeOut(tween(120), targetAlpha = 0f)
             else -> StackExit
         }
     }
@@ -139,8 +135,8 @@ internal object NavigationTransitions {
                     ContainerTransformTokens.ReturnSpec,
                     initialScale = ContainerTransformTokens.RecedeScale,
                 ) + fadeIn(
-                    ContainerTransformTokens.ReturnSpec,
-                    initialAlpha = ContainerTransformTokens.RecedeAlpha,
+                    tween(ContainerTransformTokens.CloseMillis, easing = LinearEasing),
+                    initialAlpha = 0f,
                 )
             else -> StackPopEnter
         }

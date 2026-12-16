@@ -41,6 +41,8 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.navigation.ContainerBoundsTransform
 import re.muwmix.yuma.ui.navigation.LocalNavAnimatedContentScope
 import re.muwmix.yuma.ui.navigation.LocalSharedTransitionScope
+import re.muwmix.yuma.ui.navigation.UnclippedOverlayClip
+import re.muwmix.yuma.ui.navigation.rememberContainerTargetScopedKey
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.utils.LocalPlayerIsExpanded
@@ -78,14 +80,18 @@ fun ProfileHeroHeader(
 
     val sharedTransitionScope = LocalSharedTransitionScope.current
     val navAnimatedContentScope = LocalNavAnimatedContentScope.current
+    val avatarKey = rememberContainerTargetScopedKey("account-avatar", "settings-account")
+    val nameKey = rememberContainerTargetScopedKey("account-name", "settings-account")
+    val handleKey = rememberContainerTargetScopedKey("account-handle", "settings-account")
     val avatarSharedModifier =
         if (sharedTransitionScope != null && navAnimatedContentScope != null) {
             with(sharedTransitionScope) {
                 Modifier.sharedElement(
-                    sharedContentState = rememberSharedContentState(key = "account-avatar"),
+                    sharedContentState = rememberSharedContentState(key = avatarKey),
                     animatedVisibilityScope = navAnimatedContentScope,
                     boundsTransform = ContainerBoundsTransform,
-                    zIndexInOverlay = 1f,
+                    zIndexInOverlay = 2f,
+                    clipInOverlayDuringTransition = UnclippedOverlayClip,
                 )
             }
         } else {
@@ -95,10 +101,10 @@ fun ProfileHeroHeader(
         if (sharedTransitionScope != null && navAnimatedContentScope != null) {
             with(sharedTransitionScope) {
                 Modifier.sharedBounds(
-                    sharedContentState = rememberSharedContentState(key = "account-name"),
+                    sharedContentState = rememberSharedContentState(key = nameKey),
                     animatedVisibilityScope = navAnimatedContentScope,
                     boundsTransform = ContainerBoundsTransform,
-                    zIndexInOverlay = 1f,
+                    zIndexInOverlay = 2f,
                 )
             }
         } else {
@@ -108,10 +114,10 @@ fun ProfileHeroHeader(
         if (sharedTransitionScope != null && navAnimatedContentScope != null) {
             with(sharedTransitionScope) {
                 Modifier.sharedBounds(
-                    sharedContentState = rememberSharedContentState(key = "account-handle"),
+                    sharedContentState = rememberSharedContentState(key = handleKey),
                     animatedVisibilityScope = navAnimatedContentScope,
                     boundsTransform = ContainerBoundsTransform,
-                    zIndexInOverlay = 1f,
+                    zIndexInOverlay = 2f,
                 )
             }
         } else {

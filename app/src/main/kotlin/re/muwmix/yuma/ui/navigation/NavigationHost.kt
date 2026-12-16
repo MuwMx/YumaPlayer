@@ -4,7 +4,6 @@
 
 package re.muwmix.yuma.ui.navigation
 
-import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.focusGroup
@@ -13,21 +12,15 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.util.fastAny
-import androidx.compose.ui.util.fastFirstOrNull
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import re.muwmix.yuma.BuildConfig
 import re.muwmix.yuma.constants.UpdateChannel
@@ -68,35 +61,6 @@ fun NavigationHost(
     },
     @Suppress("UNUSED_PARAMETER") updateChannel: UpdateChannel = defaultUpdateChannel,
 ) {
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val (previousTab) = rememberSaveable { mutableStateOf("home") }
-    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE", "UNUSED_VARIABLE")
-    var transitionDirection = AnimatedContentTransitionScope.SlideDirection.Left
-
-    if (navigationItems.fastAny { it.route == navBackStackEntry?.destination?.route }) {
-        if (navigationItems.fastAny { it.route == previousTab }) {
-            val curIndex =
-                navigationItems.indexOf(
-                    navigationItems.fastFirstOrNull {
-                        it.route == navBackStackEntry?.destination?.route
-                    },
-                )
-
-            val prevIndex =
-                navigationItems.indexOf(
-                    navigationItems.fastFirstOrNull {
-                        it.route == previousTab
-                    },
-                )
-
-            if (prevIndex > curIndex) {
-                AnimatedContentTransitionScope.SlideDirection.Right.also {
-                    transitionDirection = it
-                }
-            }
-        }
-    }
-
     val topLevelScreens = remember(navigationItems) {
         navigationItems.map(Screens::route)
     }

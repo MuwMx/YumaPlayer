@@ -39,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -99,8 +100,13 @@ fun AccountScreen(
         ),
         modifier = Modifier
             .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection)
     ) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
+        item(
+            key = "account_header",
+            contentType = "account_header",
+            span = { GridItemSpan(maxLineSpan) },
+        ) {
             ProfileHeroHeader(
                 avatarUrl = profile.avatarUrl,
                 displayName = profile.name.ifBlank { stringResource(R.string.account) },
@@ -113,7 +119,11 @@ fun AccountScreen(
 
         when (val state = uiState) {
             AccountScreenUiState.Loading -> {
-                item(span = { GridItemSpan(maxLineSpan) }) {
+                item(
+                    key = "account_filter_chips",
+                    contentType = "account_filter_chips",
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
                     Box(modifier = Modifier.padding(vertical = 12.dp)) {
                         AccountContentTypeChips(
                             selectedType = AccountContentType.PLAYLISTS,
@@ -130,7 +140,11 @@ fun AccountScreen(
             }
 
             AccountScreenUiState.Empty -> {
-                item(span = { GridItemSpan(maxLineSpan) }) {
+                item(
+                    key = "account_empty",
+                    contentType = "account_empty",
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
                     EmptyPlaceholder(
                         icon = R.drawable.account,
                         text = stringResource(R.string.no_title),
@@ -139,7 +153,11 @@ fun AccountScreen(
             }
 
             is AccountScreenUiState.Error -> {
-                item(span = { GridItemSpan(maxLineSpan) }) {
+                item(
+                    key = "account_error",
+                    contentType = "account_error",
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
                     EmptyPlaceholder(
                         icon = R.drawable.error,
                         text = state.message ?: stringResource(R.string.error_unknown),
@@ -148,7 +166,11 @@ fun AccountScreen(
             }
 
             is AccountScreenUiState.Success -> {
-                item(span = { GridItemSpan(maxLineSpan) }) {
+                item(
+                    key = "account_filter_chips",
+                    contentType = "account_filter_chips",
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
                     Box(modifier = Modifier.padding(vertical = 12.dp)) {
                         AccountContentTypeChips(
                             selectedType = state.selectedContentType,

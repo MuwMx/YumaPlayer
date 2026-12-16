@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,7 +38,9 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.navigation.ContainerBoundsTransform
 import re.muwmix.yuma.ui.navigation.LocalNavAnimatedContentScope
 import re.muwmix.yuma.ui.navigation.LocalSharedTransitionScope
+import re.muwmix.yuma.ui.navigation.UnclippedOverlayClip
 import re.muwmix.yuma.ui.navigation.containerTransformSource
+import re.muwmix.yuma.ui.navigation.rememberContainerSourceScopedKey
 import re.muwmix.yuma.ui.screens.settings.account.header.ActiveBackOrbitRing
 import re.muwmix.yuma.ui.screens.settings.account.header.ActiveFrontOrbitRing
 import re.muwmix.yuma.ui.screens.settings.account.header.ProfileHeroAvatar
@@ -65,14 +66,18 @@ fun SettingsProfileCard(
     val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
     val sharedTransitionScope = LocalSharedTransitionScope.current
     val navAnimatedContentScope = LocalNavAnimatedContentScope.current
+    val avatarKey = rememberContainerSourceScopedKey("account-avatar")
+    val nameKey = rememberContainerSourceScopedKey("account-name")
+    val handleKey = rememberContainerSourceScopedKey("account-handle")
     val avatarSharedModifier =
         if (sharedTransitionScope != null && navAnimatedContentScope != null) {
             with(sharedTransitionScope) {
                 Modifier.sharedElement(
-                    sharedContentState = rememberSharedContentState(key = "account-avatar"),
+                    sharedContentState = rememberSharedContentState(key = avatarKey),
                     animatedVisibilityScope = navAnimatedContentScope,
                     boundsTransform = ContainerBoundsTransform,
-                    zIndexInOverlay = 1f,
+                    zIndexInOverlay = 2f,
+                    clipInOverlayDuringTransition = UnclippedOverlayClip,
                 )
             }
         } else {
@@ -82,10 +87,10 @@ fun SettingsProfileCard(
         if (sharedTransitionScope != null && navAnimatedContentScope != null) {
             with(sharedTransitionScope) {
                 Modifier.sharedBounds(
-                    sharedContentState = rememberSharedContentState(key = "account-name"),
+                    sharedContentState = rememberSharedContentState(key = nameKey),
                     animatedVisibilityScope = navAnimatedContentScope,
                     boundsTransform = ContainerBoundsTransform,
-                    zIndexInOverlay = 1f,
+                    zIndexInOverlay = 2f,
                 )
             }
         } else {
@@ -95,10 +100,10 @@ fun SettingsProfileCard(
         if (sharedTransitionScope != null && navAnimatedContentScope != null) {
             with(sharedTransitionScope) {
                 Modifier.sharedBounds(
-                    sharedContentState = rememberSharedContentState(key = "account-handle"),
+                    sharedContentState = rememberSharedContentState(key = handleKey),
                     animatedVisibilityScope = navAnimatedContentScope,
                     boundsTransform = ContainerBoundsTransform,
-                    zIndexInOverlay = 1f,
+                    zIndexInOverlay = 2f,
                 )
             }
         } else {
@@ -191,7 +196,7 @@ fun SettingsProfileCard(
                 modifier =
                     Modifier
                         .align(Alignment.TopStart)
-                        .offset(x = (-10).dp, y = (-2).dp)
+                        .padding(start = 2.dp, top = 2.dp)
                         .size(140.dp)
                         .then(avatarSharedModifier),
                 contentAlignment = Alignment.Center,
