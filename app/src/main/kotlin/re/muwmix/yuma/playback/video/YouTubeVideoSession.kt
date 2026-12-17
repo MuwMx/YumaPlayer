@@ -95,8 +95,14 @@ class YouTubeVideoSession internal constructor(context: Context, val videoId: St
 
         override fun onPlayerError(error: PlaybackException) {
             Timber.tag("YumaVideo").w(error, "playerError id=$videoId code=${error.errorCodeName}")
-            if (AdaptiveVideoCap.isDecoderError(error) && stepDown()) return
-            main.post { failures += 1 }
+            if (AdaptiveVideoCap.isDecoderError(error) && stepDown()) {
+                main.post { hasFrame = false }
+                return
+            }
+            main.post {
+                hasFrame = false
+                failures += 1
+            }
         }
     }
 

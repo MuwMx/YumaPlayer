@@ -87,8 +87,10 @@ class GlassState {
     // Typed as Any? so API 29 RenderNode never leaks into class verification on API 26-28.
     var renderNode by mutableStateOf<Any?>(null)
     var rootPosition by mutableStateOf(Offset.Zero)
+    var hasContent by mutableStateOf(false)
 
     fun discard() {
+        hasContent = false
         val node = renderNode ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) glassNodeDiscard(node)
     }
@@ -141,6 +143,7 @@ fun Modifier.glassRoot(state: GlassState, isActive: () -> Boolean = { true }): M
         val node: Any? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && width > 0 && height > 0) {
             glassNodeFor(state.renderNode, width, height)
         } else {
+            state.hasContent = false
             null
         }
 
@@ -160,6 +163,7 @@ fun Modifier.glassRoot(state: GlassState, isActive: () -> Boolean = { true }): M
                 } finally {
                     drawContext.canvas = drawContextCanvas
                     glassNodeEndRecording(node)
+                    state.hasContent = true
                 }
 
                 if (glassNodeHasContent(node)) {

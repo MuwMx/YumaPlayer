@@ -248,4 +248,17 @@ class MusicVideoCounterpartAndMatcherTest {
         assertFalse(MusicVideoMatcher.isNonOriginalVariantTitle("Par Ab Jo Aayegi Tu"))
         assertFalse(MusicVideoMatcher.isNonOriginalVariantTitle("Blinding Lights"))
     }
+
+    @Test
+    fun `isNonOriginalVariantTitle distinguishes live and ai markers from song titles`() {
+        assertFalse(MusicVideoMatcher.isNonOriginalVariantTitle("Ai no Uta"))
+        assertFalse(MusicVideoMatcher.isNonOriginalVariantTitle("Live Forever"))
+        assertFalse(MusicVideoMatcher.isNonOriginalVariantTitle("Live & Let Die"))
+        assertTrue(MusicVideoMatcher.isNonOriginalVariantTitle("Song (Live)"))
+        assertTrue(MusicVideoMatcher.isNonOriginalVariantTitle("Song - Live"))
+        assertTrue(MusicVideoMatcher.isNonOriginalVariantTitle("Song AI Cover"))
+        assertTrue(MusicVideoMatcher.isNonOriginalVariantTitle("Song (AI)"))
+        assertTrue(MusicVideoMatcher.isNonOriginalVariantTitle("Song live-performance"))
+        assertTrue(MusicVideoMatcher.isNonOriginalVariantTitle("Song live session"))
+    }
 }

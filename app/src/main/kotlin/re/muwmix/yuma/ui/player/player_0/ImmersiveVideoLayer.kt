@@ -62,13 +62,11 @@ internal fun ImmersiveVideoLayer(
     val keepAliveForLiveBackdrop by remember(
         hasLiveBackdrop,
         state.isImmersiveEnabled,
-        state.isPlaying,
         expansionFractionProvider,
     ) {
         derivedStateOf {
             hasLiveBackdrop &&
                 state.isImmersiveEnabled &&
-                state.isPlaying &&
                 expansionFractionProvider() > 0.95f
         }
     }

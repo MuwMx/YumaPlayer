@@ -35,21 +35,24 @@ object MusicVideoMatcher {
         )
     private val NON_OFFICIAL_VARIANT_PATTERN =
         Regex(
-            """\b(remix|remaster|cover|karaoke|instrumental|acapella|a cappella|reverb|slowed|sped[ -_]?up|bass[ -_]?boosted|nightcore|tutorial|lyrics?|lyric[ -]?video|lyrics[ -]?video|loop|8d|8d audio|extended|extended[ -]?version|new[ -]?version|alternate[ -]?version|re[ -]?recorded|rerecorded|remake|re[ -]?mastered|\d{4}[ -]?version|deluxe[ -]?version|ai|live|live[ -]?performance|live[ -]?session|acoustic|visuali[sz]er|audio[ -]?only|fan[ -]?made|reaction|behind[ -]?the[ -]?scenes|trailer|teaser|from[ -]?the[ -]?album|10[ -]?hours|1[ -]?hour|compilation|mashup|mega[ -]?mix|medley)\b""",
+            """\b(remix|remaster|cover|karaoke|instrumental|acapella|a cappella|reverb|slowed|sped[ -_]?up|bass[ -_]?boosted|nightcore|tutorial|lyrics?|lyric[ -]?video|lyrics[ -]?video|loop|8d|8d audio|extended|extended[ -]?version|new[ -]?version|alternate[ -]?version|re[ -]?recorded|rerecorded|remake|re[ -]?mastered|\d{4}[ -]?version|deluxe[ -]?version|ai[ -]?(?:cover|version|remix)|live[ -]?(?:performance|session|version|at|in|from|on|recording)|acoustic|visuali[sz]er|audio[ -]?only|fan[ -]?made|reaction|behind[ -]?the[ -]?scenes|trailer|teaser|from[ -]?the[ -]?album|10[ -]?hours|1[ -]?hour|compilation|mashup|mega[ -]?mix|medley)\b|[\(\[-]\s*(?:ai|live)\s*(?:[\)\]]|$)""",
             RegexOption.IGNORE_CASE,
         )
     private val DISQUALIFYING_VARIANT_PATTERNS =
         listOf(
             "cover", "remix", "mashup", "medley", "karaoke", "instrumental",
             "tribute", "parody", "reaction", "tutorial", "piano tutorial",
-            "guitar tutorial", "how to play", "lesson", "ai cover", "fan made",
+            "guitar tutorial", "how to play", "lesson", "ai cover", "ai version",
+            "ai remix", "fan made",
             "fan-made", "fanmade", "slowed", "sped up", "sped-up", "speed up",
             "nightcore", "8d audio", "8d", "gameplay", "walkthrough", "teaser",
             "trailer", "behind the scenes", "synthesia",
             "anime", "amv", "edit", "status", "whatsapp", "lofi", "lo-fi",
             "lo fi", "lyrical", "lyric video", "lyrics video", "audio only",
             "full audio", "official audio", "jukebox", "unplugged", "reprise",
-            "live", "concert", "visualizer", "visualiser",
+            "live performance", "live session", "live version", "live at",
+            "live in", "live from", "live on", "live recording",
+            "concert", "visualizer", "visualiser",
         ).map { variant ->
             val word = normalizeTitle(variant)
             Regex("""(?:\b|\s|^)${Regex.escape(word)}(?:\b|\s|$)""", RegexOption.IGNORE_CASE)

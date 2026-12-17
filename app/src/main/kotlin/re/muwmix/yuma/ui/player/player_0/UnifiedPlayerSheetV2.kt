@@ -263,6 +263,9 @@ fun UnifiedPlayerSheetV2(
         }
 
         val canvasGlassState = rememberGlassState()
+        LaunchedEffect(state.trackUrl) {
+            canvasGlassState.discard()
+        }
         val ambientColors = rememberAmbientColors()
 
         CompositionLocalProvider(

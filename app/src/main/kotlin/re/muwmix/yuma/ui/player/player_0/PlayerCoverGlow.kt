@@ -7,6 +7,8 @@
 package re.muwmix.yuma.ui.player.player_0
 
 import android.os.Build
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
@@ -24,10 +27,8 @@ import kotlinx.coroutines.isActive
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.RenderEffect
+import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
@@ -61,12 +62,20 @@ fun PlayerCoverGlow(
     val useLiveGlass = preferLiveGlass && canvasGlassState != null
     if (!useLiveGlass && coverUrl.isNullOrBlank()) return
 
+    val isLiveReady = useLiveGlass && canvasGlassState.hasContent
+    val liveAlpha by animateFloatAsState(
+        targetValue = if (isLiveReady) 1f else 0f,
+        animationSpec = tween(450),
+        label = "LiveGlowAlpha",
+    )
+    val showStaticCover by remember { derivedStateOf { liveAlpha < 1f } }
+
     var frameTick by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(useLiveGlass) {
-        if (!useLiveGlass) return@LaunchedEffect
+    LaunchedEffect(isLiveReady) {
+        if (!isLiveReady) return@LaunchedEffect
         while (isActive) {
             withFrameNanos { frameTick = it }
-            delay(33L)
+            delay(75L)
         }
     }
 
@@ -76,35 +85,20 @@ fun PlayerCoverGlow(
 
     val glowShape = remember { RoundedCornerShape(26.dp) }
 
-    val glowColorFilter = remember {
-        ColorFilter.colorMatrix(
-            ColorMatrix(
-                floatArrayOf(
-                    1.25f, 0f, 0f, 0f, 0f,
-                    0f, 1.25f, 0f, 0f, 0f,
-                    0f, 0f, 1.25f, 0f, 0f,
-                    0f, 0f, 0f, 1f, 0f,
-                )
-            )
-        )
-    }
-
-    val glowPaint = remember(glowColorFilter) {
-        Paint().apply {
-            colorFilter = glowColorFilter
-        }
+    val glowRenderEffect = remember(blurRadiusPx) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) createGlowRenderEffect(blurRadiusPx) else null
     }
 
     Box(
         modifier = modifier
             .graphicsLayer {
-                renderEffect = BlurEffectCache.get(blurRadiusPx)
+                renderEffect = glowRenderEffect
                 alpha = 0.95f
                 scaleX = 1.04f
                 scaleY = 1.04f
             }
     ) {
-        if (!coverUrl.isNullOrBlank()) {
+        if (showStaticCover && !coverUrl.isNullOrBlank()) {
             val glowRequest = remember(coverUrl) {
                 ImageRequest.Builder(context)
                     .data(coverUrl)
@@ -118,39 +112,35 @@ fun PlayerCoverGlow(
                 model = glowRequest,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                colorFilter = glowColorFilter,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(6.dp)
+                    .graphicsLayer { alpha = 1f - liveAlpha }
                     .clip(glowShape),
             )
         }
-        if (useLiveGlass) {
+        if (isLiveReady || liveAlpha > 0f) {
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(6.dp)
+                    .graphicsLayer { alpha = liveAlpha }
                     .clip(glowShape),
             ) {
                 @Suppress("UNUSED_VARIABLE")
                 val tick = frameTick
-                val node = canvasGlassState.renderNode
+                val node = canvasGlassState?.renderNode
                 if (node != null && glassNodeHasContent(node)) {
                     val nodeW = glassNodeWidth(node).toFloat()
                     val nodeH = glassNodeHeight(node).toFloat()
                     if (nodeW > 0f && nodeH > 0f && size.width > 0f && size.height > 0f) {
                         drawIntoCanvas { canvas ->
-                            canvas.saveLayer(Rect(0f, 0f, size.width, size.height), glowPaint)
-                            try {
-                                scale(
-                                    scaleX = size.width / nodeW,
-                                    scaleY = size.height / nodeH,
-                                    pivot = Offset.Zero,
-                                ) {
-                                    canvas.nativeCanvas.drawGlassNode(node)
-                                }
-                            } finally {
-                                canvas.restore()
+                            scale(
+                                scaleX = size.width / nodeW,
+                                scaleY = size.height / nodeH,
+                                pivot = Offset.Zero,
+                            ) {
+                                canvas.nativeCanvas.drawGlassNode(node)
                             }
                         }
                     }
@@ -158,4 +148,28 @@ fun PlayerCoverGlow(
             }
         }
     }
+}
+
+@androidx.annotation.RequiresApi(Build.VERSION_CODES.S)
+private fun createGlowRenderEffect(radiusPx: Float): RenderEffect? {
+    val r = BlurEffectCache.quantize(BlurEffectCache.effectiveRadius(radiusPx))
+    if (r <= 0.5f) return null
+    val blurEffect = android.graphics.RenderEffect.createBlurEffect(
+        r,
+        r,
+        android.graphics.Shader.TileMode.CLAMP,
+    )
+    val colorFilterEffect = android.graphics.RenderEffect.createColorFilterEffect(
+        android.graphics.ColorMatrixColorFilter(
+            floatArrayOf(
+                1.25f, 0f, 0f, 0f, 0f,
+                0f, 1.25f, 0f, 0f, 0f,
+                0f, 0f, 1.25f, 0f, 0f,
+                0f, 0f, 0f, 1f, 0f,
+            )
+        )
+    )
+    return android.graphics.RenderEffect
+        .createChainEffect(blurEffect, colorFilterEffect)
+        .asComposeRenderEffect()
 }

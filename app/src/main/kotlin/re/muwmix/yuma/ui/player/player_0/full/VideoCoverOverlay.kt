@@ -76,13 +76,11 @@ internal fun VideoCoverOverlay(
     val keepAliveForLiveBackdrop by remember(
         hasLiveBackdrop,
         state.isImmersiveEnabled,
-        state.isPlaying,
         slideOffset,
     ) {
         derivedStateOf {
             hasLiveBackdrop &&
                 !state.isImmersiveEnabled &&
-                state.isPlaying &&
                 slideOffset() > 0.95f
         }
     }
