@@ -2547,4 +2547,9 @@
     <string name="video_auto_start">Mulai trek dalam mode video</string>
     <string name="video_resize_fit">Sesuaikan (16:9 dengan bilah hitam)</string>
     <string name="video_resize_fill">Penuhi Layar (potong sesuai bingkai)</string>
+    <string name="full_player_tutorial_skip">Lewati</string>
+    <string name="full_player_tutorial_lyrics_title">Geser ke atas di sisi kiri</string>
+    <string name="full_player_tutorial_lyrics_desc">Geser ke atas di sisi kiri untuk membuka lirik</string>
+    <string name="full_player_tutorial_queue_title">Geser ke atas di sisi kanan</string>
+    <string name="full_player_tutorial_queue_desc">Geser ke atas di sisi kanan untuk membuka antrean</string>
 </resources>
