@@ -1,5 +1,7 @@
 # YumaPlayer Coding Standard
 
+> Last updated: 2026-12-17 | Design System: YDS 2.3
+
 This document defines the official code style, architectural conventions, and implementation patterns for YumaPlayer. All Kotlin and Compose code must comply with these standards.
 
 ---
@@ -42,7 +44,7 @@ Standardized naming ensures instant clarity across all modules and layers:
 
 Network DTOs, Database Entities, Domain Models, and UI States **must be distinct data classes**.
 
-- **Network DTOs (`:core:innertube` + `:app` data sources):** Annotate with `@Serializable` or `@SerializedName`. Expose strictly inside data sources.
+- **Network DTOs (`:core:innertube` + `:app` data sources):** Annotate with `@Serializable`. Expose strictly inside data sources.
 - **DB Entities (`:database`):** Annotate with `@Entity`, `@PrimaryKey`. Internal to the persistence module.
 - **Domain Models (`:app` colocated domain packages + `:core` shared contracts):** Pure Kotlin data classes. Zero framework or serialization annotations.
 - **UI State Models (`:app` screens):** Immutable state classes representing exact screen states.
@@ -92,15 +94,20 @@ Network DTOs, Database Entities, Domain Models, and UI States **must be distinct
 - Use `derivedStateOf` to buffer high-frequency state updates (e.g., scroll offsets) when computing conditional properties.
 - Avoid allocating complex objects directly inside the composable body without `remember`.
 
-### 6.4 Explicit Lazy Layout Keys
+### 6.4 Explicit Lazy Layout Keys, Content Types & Prefetch
 
-All `LazyColumn`, `LazyRow`, and `LazyVerticalGrid` items **MUST specify an explicit, unique key**:
+All `LazyColumn`, `LazyRow`, and `LazyVerticalGrid` items **MUST specify an explicit, unique `key` and `contentType`**. Horizontal carousels (`LazyRow`) must configure `LazyLayoutPrefetchStrategy(nestedPrefetchItemCount = 4)` (and `6` for grids) via `rememberLazyListState` / `rememberLazyGridState` to prevent frame drops during fast vertical scrolling (see `YUMA_RULES.md` §10):
 
 ```kotlin
+val rowState = rememberLazyListState(
+    prefetchStrategy = LazyLayoutPrefetchStrategy(nestedPrefetchItemCount = 4),
+)
+
 LazyColumn {
     items(
         items = songs,
-        key = { song -> song.id }
+        key = { song -> song.id },
+        contentType = { "song_row" },
     ) { song ->
         SongRow(song = song, onClick = { onSongClick(song.id) })
     }
