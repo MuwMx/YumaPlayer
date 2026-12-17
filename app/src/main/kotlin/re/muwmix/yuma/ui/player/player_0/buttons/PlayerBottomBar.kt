@@ -58,15 +58,18 @@ fun PlayerBottomBar(
     val queueColor = inactiveButtonColor
 
     val (youtubeVideoEnabled) = rememberPreference(YouTubeVideoEnabledKey, defaultValue = true)
-    val (autoPlayVideoMode, onAutoPlayVideoModeChange) = rememberPreference(
+    val (autoPlayVideoMode) = rememberPreference(
         AutoPlayVideoModeKey,
         defaultValue = false,
     )
     val resolvedVideo = LocalResolvedTrackVideo.current
     val isCanvasReady = LocalCanvasPlaybackController.current?.isVideoReady == true
+    val isTrackVideoEnabled = youtubeVideoEnabled &&
+        YouTubeVideoModeState.isVideoEnabledForTrack(state.trackUrl, autoPlayVideoMode)
+    val isVideoModeActive = isTrackVideoEnabled && resolvedVideo?.hasCandidate == true
 
     val modeLabelRes = when {
-        youtubeVideoEnabled && autoPlayVideoMode && resolvedVideo?.hasCandidate == true -> R.string.video_mode
+        isVideoModeActive -> R.string.video_mode
         isCanvasReady -> R.string.player_mode_canvas
         else -> R.string.player_mode_cover
     }
@@ -89,11 +92,10 @@ fun PlayerBottomBar(
         if (youtubeVideoEnabled || isCanvasReady) {
             PlayerModeChip(
                 label = stringResource(modeLabelRes),
-                isVideoModeOn = youtubeVideoEnabled && autoPlayVideoMode,
+                isVideoModeOn = isVideoModeActive,
                 enabled = enabled && youtubeVideoEnabled,
                 onClick = {
-                    onAutoPlayVideoModeChange(!autoPlayVideoMode)
-                    YouTubeVideoModeState.clearTrackOverride(state.trackUrl)
+                    YouTubeVideoModeState.toggleTrackVideo(state.trackUrl, autoPlayVideoMode)
                 },
             )
         }
