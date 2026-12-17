@@ -179,4 +179,73 @@ class MusicVideoCounterpartAndMatcherTest {
         // Expected: 10_000 + 30_000 + (35_000 - 30_000) = 45_000ms
         assertEquals(45_000L, map.mapPosition(35_000L))
     }
+
+    @Test
+    fun `parseMusicVideoCounterpart returns self video for directly played UGC video`() {
+        val raw =
+            """
+            {
+              "contents": {
+                "playlistPanelVideoRenderer": {
+                  "videoId": "UGC_DIRECT_1",
+                  "navigationEndpoint": {
+                    "watchEndpoint": {
+                      "watchEndpointMusicSupportedConfigs": {
+                        "watchEndpointMusicConfig": { "musicVideoType": "MUSIC_VIDEO_TYPE_UGC" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            """.trimIndent()
+        val parsed = parseMusicVideoCounterpart(Json.parseToJsonElement(raw).jsonObject, "UGC_DIRECT_1")
+        assertNotNull(parsed)
+        assertEquals("UGC_DIRECT_1", parsed!!.targetVideoId)
+        assertEquals("MUSIC_VIDEO_TYPE_UGC", parsed.sourceMusicVideoType)
+    }
+
+    @Test
+    fun `MusicVideoMatcher allows matching UGC video when source track itself is a remix`() {
+        assertTrue(MusicVideoMatcher.isNonOriginalVariantTitle("Nasamajh (Lo-Fi Remix)"))
+        assertFalse(MusicVideoMatcher.isNonOriginalVariantTitle("Nasamajh"))
+
+        val remixVideo =
+            SongItem(
+                id = "rmxVid1",
+                title = "Nasamajh (Lo-Fi Remix)",
+                artists = listOf(Artist("DJ Chill", null)),
+                duration = 215,
+                thumbnail = "",
+                endpoint = omvEndpoint("rmxVid1", "MUSIC_VIDEO_TYPE_UGC"),
+            )
+        val staticAtv =
+            SongItem(
+                id = "atvOnly1",
+                title = "Nasamajh (Lo-Fi Remix)",
+                artists = listOf(Artist("DJ Chill", null)),
+                duration = 215,
+                thumbnail = "",
+                endpoint = omvEndpoint("atvOnly1", "MUSIC_VIDEO_TYPE_ATV"),
+            )
+        val match =
+            MusicVideoMatcher.findBestMatch(
+                trackTitle = "Nasamajh (Lo-Fi Remix)",
+                trackArtists = listOf("DJ Chill"),
+                trackDurationSec = 215,
+                candidates = listOf(staticAtv, remixVideo),
+                requireOfficialMusicVideo = false,
+            )
+        assertNotNull(match)
+        assertEquals("rmxVid1", match!!.id)
+    }
+
+    @Test
+    fun `isNonOriginalVariantTitle detects remix and slowed variants but not original studio titles`() {
+        assertTrue(MusicVideoMatcher.isNonOriginalVariantTitle("Save Your Tears ((Remix) Bonus Track)"))
+        assertTrue(MusicVideoMatcher.isNonOriginalVariantTitle("Kesariya (Slowed + Reverb)"))
+        assertTrue(MusicVideoMatcher.isNonOriginalVariantTitle("Despacito (Remix)"))
+        assertFalse(MusicVideoMatcher.isNonOriginalVariantTitle("Par Ab Jo Aayegi Tu"))
+        assertFalse(MusicVideoMatcher.isNonOriginalVariantTitle("Blinding Lights"))
+    }
 }
