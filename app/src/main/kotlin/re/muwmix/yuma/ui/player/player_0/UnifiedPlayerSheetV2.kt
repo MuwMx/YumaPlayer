@@ -40,15 +40,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import re.muwmix.yuma.constants.BlurNavBarKey
 import re.muwmix.yuma.constants.DisableBlurKey
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.EnableHapticFeedbackKey
 import re.muwmix.yuma.constants.FullPlayerTutorialCompletedKey
 import re.muwmix.yuma.playback.audio.AudioSignalPathState
+import re.muwmix.yuma.ui.component.FullPlayerTutorialStep
 import re.muwmix.yuma.ui.component.LikeBurstOverlay
 import re.muwmix.yuma.ui.component.LikeBurstState
 import re.muwmix.yuma.ui.component.SpotlightTutorialOverlay
+import re.muwmix.yuma.ui.component.SwipeGestureTutorialOverlay
 import re.muwmix.yuma.ui.component.glass.GlassState
 import re.muwmix.yuma.ui.component.glass.glassRoot
 import re.muwmix.yuma.ui.component.glass.rememberGlassState
@@ -109,7 +112,7 @@ fun UnifiedPlayerSheetV2(
     var showSignalPathOverlay by remember { mutableStateOf(false) }
     var menuInitialScreen by remember { mutableStateOf(PlayerMenuScreen.SETTINGS) }
     var moreButtonBounds by remember { mutableStateOf<Rect?>(null) }
-    var showMoreTutorial by remember { mutableStateOf(false) }
+    var tutorialStep by remember { mutableStateOf(FullPlayerTutorialStep.NONE) }
     var sheetRootOffset by remember { mutableStateOf(Offset.Zero) }
     val likeBurstState = remember { LikeBurstState() }
     val carousel = rememberSongCarousel(
@@ -150,12 +153,33 @@ fun UnifiedPlayerSheetV2(
             derivedStateOf { motionScope.expansionFraction.value > 0.95f }
         }
 
-        LaunchedEffect(tutorialCompleted, showSettingsMenu, isExpandedForTutorial) {
-            if (!tutorialCompleted && !showSettingsMenu && isExpandedForTutorial) {
-                delay(300)
-                showMoreTutorial = true
-            } else {
-                showMoreTutorial = false
+        LaunchedEffect(tutorialCompleted, showSettingsMenu, isExpandedForTutorial, tutorialStep) {
+            if (tutorialCompleted || showSettingsMenu || !isExpandedForTutorial) {
+                tutorialStep = FullPlayerTutorialStep.NONE
+            } else if (tutorialStep == FullPlayerTutorialStep.NONE) {
+                delay(300L)
+                tutorialStep = FullPlayerTutorialStep.LYRICS_SWIPE
+            }
+        }
+
+        LaunchedEffect(tutorialStep) {
+            when (tutorialStep) {
+                FullPlayerTutorialStep.LYRICS_SWIPE -> {
+                    snapshotFlow { motionScope.lyricsFractionProvider() > 0.5f }.first { it }
+                    delay(650L)
+                    onCloseLyricsClick()
+                    delay(300L)
+                    tutorialStep = FullPlayerTutorialStep.QUEUE_SWIPE
+                }
+                FullPlayerTutorialStep.QUEUE_SWIPE -> {
+                    snapshotFlow { motionScope.queueFractionProvider() >= 0.45f }.first { it }
+                    delay(650L)
+                    motionScope.handleCloseQueue()
+                    delay(300L)
+                    tutorialStep = FullPlayerTutorialStep.MORE_BUTTON
+                }
+                FullPlayerTutorialStep.NONE,
+                FullPlayerTutorialStep.MORE_BUTTON -> Unit
             }
         }
 
@@ -392,22 +416,60 @@ fun UnifiedPlayerSheetV2(
             onDismiss = { showSignalPathOverlay = false },
         )
 
-        if (showMoreTutorial && moreButtonBounds != null) {
-            val bounds = moreButtonBounds!!
-            val localBounds = Rect(
-                offset = Offset(bounds.left - sheetRootOffset.x, bounds.top - sheetRootOffset.y),
-                size = bounds.size,
-            )
-            SpotlightTutorialOverlay(
-                targetBounds = localBounds,
-                title = stringResource(R.string.full_player_tutorial_more_title),
-                description = stringResource(R.string.full_player_tutorial_more_desc),
-                onTargetClick = {
-                    menuInitialScreen = PlayerMenuScreen.SETTINGS
-                    showSettingsMenu = true
-                },
-                onDismiss = { setTutorialCompleted(true) },
-            )
+        when (tutorialStep) {
+            FullPlayerTutorialStep.NONE -> Unit
+            FullPlayerTutorialStep.LYRICS_SWIPE -> {
+                SwipeGestureTutorialOverlay(
+                    isLeftSide = true,
+                    title = stringResource(R.string.full_player_tutorial_lyrics_title),
+                    description = stringResource(R.string.full_player_tutorial_lyrics_desc),
+                    skipLabel = stringResource(R.string.full_player_tutorial_skip),
+                    onSkip = {
+                        tutorialStep = FullPlayerTutorialStep.NONE
+                        setTutorialCompleted(true)
+                    },
+                )
+            }
+            FullPlayerTutorialStep.QUEUE_SWIPE -> {
+                SwipeGestureTutorialOverlay(
+                    isLeftSide = false,
+                    title = stringResource(R.string.full_player_tutorial_queue_title),
+                    description = stringResource(R.string.full_player_tutorial_queue_desc),
+                    skipLabel = stringResource(R.string.full_player_tutorial_skip),
+                    onSkip = {
+                        tutorialStep = FullPlayerTutorialStep.NONE
+                        setTutorialCompleted(true)
+                    },
+                )
+            }
+            FullPlayerTutorialStep.MORE_BUTTON -> {
+                val bounds = moreButtonBounds
+                if (bounds != null) {
+                    val localBounds = Rect(
+                        offset = Offset(bounds.left - sheetRootOffset.x, bounds.top - sheetRootOffset.y),
+                        size = bounds.size,
+                    )
+                    SpotlightTutorialOverlay(
+                        targetBounds = localBounds,
+                        title = stringResource(R.string.full_player_tutorial_more_title),
+                        description = stringResource(R.string.full_player_tutorial_more_desc),
+                        skipLabel = stringResource(R.string.full_player_tutorial_skip),
+                        onSkip = {
+                            tutorialStep = FullPlayerTutorialStep.NONE
+                            setTutorialCompleted(true)
+                        },
+                        onTargetClick = {
+                            tutorialStep = FullPlayerTutorialStep.NONE
+                            menuInitialScreen = PlayerMenuScreen.SETTINGS
+                            showSettingsMenu = true
+                        },
+                        onDismiss = {
+                            tutorialStep = FullPlayerTutorialStep.NONE
+                            setTutorialCompleted(true)
+                        },
+                    )
+                }
+            }
         }
     }
 }

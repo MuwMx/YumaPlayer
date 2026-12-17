@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,6 +59,8 @@ internal fun SpotlightTutorialOverlay(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     cornerRadius: Dp? = null,
+    skipLabel: String? = null,
+    onSkip: (() -> Unit)? = null,
 ) {
     val bounds = targetBounds ?: return
 
@@ -203,6 +206,15 @@ internal fun SpotlightTutorialOverlay(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (onSkip != null && !skipLabel.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(4.dp))
+                TextButton(
+                    onClick = onSkip,
+                    modifier = Modifier.align(Alignment.End),
+                ) {
+                    Text(text = skipLabel)
+                }
+            }
         }
     }
 }

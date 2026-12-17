@@ -231,6 +231,8 @@ fun FullPlayerOptionsMenu(
                 cornerRadius = SettingsDimensions.RadiusL,
                 title = stringResource(R.string.full_player_tutorial_visuals_title),
                 description = stringResource(R.string.full_player_tutorial_visuals_desc),
+                skipLabel = stringResource(R.string.full_player_tutorial_skip),
+                onSkip = onTutorialFinish,
                 onTargetClick = {
                     onTutorialFinish()
                     currentScreen = PlayerMenuScreen.CUSTOMIZATION

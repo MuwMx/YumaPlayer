@@ -1294,6 +1294,11 @@
     <string name="full_player_tutorial_more_desc">Нажмите сюда, чтобы открыть меню и визуальные эффекты</string>
     <string name="full_player_tutorial_visuals_title">Интерфейс и оформление</string>
     <string name="full_player_tutorial_visuals_desc">Здесь настраиваются размытие, свечение и стиль фона</string>
+    <string name="full_player_tutorial_skip">Пропустить</string>
+    <string name="full_player_tutorial_lyrics_title">Свайп вверх слева</string>
+    <string name="full_player_tutorial_lyrics_desc">Проведите вверх в левой части экрана, чтобы открыть текст песни</string>
+    <string name="full_player_tutorial_queue_title">Свайп вверх справа</string>
+    <string name="full_player_tutorial_queue_desc">Проведите вверх в правой части экрана, чтобы открыть очередь</string>
     <string name="instant_playback">Мгновенное воспроизведение</string>
     <string name="spotify_top_tracks">Топ треков</string>
     <string name="font_preference">Шрифт</string>
