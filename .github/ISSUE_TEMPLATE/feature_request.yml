@@ -1,13 +1,14 @@
 name: Feature Request
 description: Share an idea to improve YumaPlayer
-labels: [ENHANCEMENT]
+title: "[Feature]: "
+labels: ["enhancement"]
 body:
   - type: checkboxes
     id: pre-submission-checklist
     attributes:
       label: Pre-submission Checklist
       description: >
-        Help us process your request faster by confirming the following. 
+        Help us process your request faster by confirming the following.
         Incomplete, duplicate, or overly broad requests may be closed.
       options:
         - label: I have searched existing issues to ensure this hasn't been requested before.
@@ -56,8 +57,6 @@ body:
       label: Alternatives Considered
       description: Any alternative solutions or features you've considered or tried.
       placeholder: "e.g., Using a different workflow, another app, or a workaround."
-    validations:
-      required: false
 
   - type: input
     id: reference-implementation
@@ -70,5 +69,12 @@ body:
     id: visual-evidence
     attributes:
       label: Visual Context & Attachments
-      description: Attach mockups, screenshots, or diagrams by dragging and dropping them here.
+      description: Drag and drop mockups, screenshots, or diagrams here (GitHub automatically uploads files dropped into this box).
       placeholder: "Drop images/diagrams here or describe the visual concept."
+
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd like to work on this myself (willing to open a PR).

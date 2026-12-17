@@ -1,0 +1,29 @@
+name: Question
+description: Ask a question about using or building YumaPlayer
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: input
+    id: app-version
+    attributes:
+      label: YumaPlayer version & build source
+      description: Include version and where you installed it from (GitHub Release, Canary, F-Droid, Self-built).
+      placeholder: "Example: 1.1.0-Canary (GitHub Release)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: question-details
+    attributes:
+      label: Question
+      description: Describe what you want to know clearly and concisely.
+      placeholder: "What are you trying to do, and what is unclear?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: already-checked
+    attributes:
+      label: What have you already checked? (optional)
+      description: Mention any settings, docs, discussions, or existing issues you already reviewed.
+      placeholder: "Example: Checked Settings -> Playback and searched Discussions."

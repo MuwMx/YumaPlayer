@@ -1,13 +1,14 @@
 name: Bug Report
 description: Report a reproducible bug or crash in YumaPlayer
-labels: [BUG]
+title: "[Bug]: "
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
         Thank you for helping improve YumaPlayer!
 
-        Before submitting, verify the bug on the latest Canary build whenever possible. Stable/Beta releases may already contain bugs fixed in newer Canary builds, so stable-only reports need a clear reason and may be closed if they cannot be reproduced on Canary.
+        Before submitting, verify the bug on the latest Canary build whenever possible. Stable releases may already contain fixes available in newer Canary builds.
 
   - type: checkboxes
     id: pre-submission-checklist
@@ -17,23 +18,33 @@ body:
       options:
         - label: I have searched existing issues to ensure this is not a duplicate.
           required: true
-        - label: I tested this bug on the latest available build (preferably Canary).
-          required: true
         - label: This report describes one specific bug, not multiple unrelated problems.
           required: true
-        - label: The issue title names the affected area and the broken behavior clearly.
+        - label: The issue title names the affected area and broken behavior clearly.
           required: true
 
   - type: dropdown
-    id: release-channel
+    id: severity
     attributes:
-      label: Release channel
-      description: Select the build channel where you reproduced the bug.
+      label: Severity
+      description: How severe is this issue?
       options:
-        - Canary / Actions build
-        - Beta
-        - Stable
-        - Debug / Local build
+        - Crash
+        - Broken feature
+        - Visual/UI glitch
+    validations:
+      required: true
+
+  - type: dropdown
+    id: build-source
+    attributes:
+      label: Build source
+      description: Where did you install this build from?
+      options:
+        - GitHub Release
+        - Canary / Nightly
+        - F-Droid
+        - Self-built / Debug
     validations:
       required: true
 
@@ -42,7 +53,38 @@ body:
     attributes:
       label: YumaPlayer version & build
       description: Found in Settings -> About, or commit hash / APK name.
-      placeholder: "Example: 1.1.0-Canary|Beta|Stable, commit c09ded0, or v1.0.5"
+      placeholder: "Example: 1.1.0-Canary, commit c09ded0, or v1.0.5"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: nightly-verification
+    attributes:
+      label: Canary verification
+      description: Did you reproduce this bug on the latest Canary / Nightly build?
+      options:
+        - Yes, reproduced on the latest Canary build
+        - No, tested only on Stable / Release
+        - Cannot test on Canary (e.g., startup crash)
+    validations:
+      required: true
+
+  - type: input
+    id: canary-build-info
+    attributes:
+      label: Canary commit hash / build link (or reason if Stable-only)
+      description: Provide the Canary commit hash / workflow run URL, or explain why you could not test on Canary.
+      placeholder: "Example: commit c09ded0 / https://github.com/MuwMx/YumaPlayer/actions/runs/... or 'F-Droid only'"
+
+  - type: dropdown
+    id: account-status
+    attributes:
+      label: Account status
+      description: Select your YouTube / YouTube Music account state in the app.
+      options:
+        - Signed out
+        - Free
+        - Premium
     validations:
       required: true
 
@@ -75,9 +117,21 @@ body:
         - Often
         - Sometimes
         - Rarely
-        - Once, but with logs or crash evidence
+        - Once, with logs or crash evidence
     validations:
       required: true
+
+  - type: checkboxes
+    id: audio-context
+    attributes:
+      label: Audio features active during the bug (optional)
+      description: Check any audio processing features enabled when the issue occurred.
+      options:
+        - label: Crossfade
+        - label: Crossmix
+        - label: Automix
+        - label: YumaPass
+        - label: External EQ (e.g. Poweramp EQ)
 
   - type: textarea
     id: reproduction-steps
@@ -107,22 +161,20 @@ body:
   - type: textarea
     id: logs
     attributes:
-      label: Logs / Crash trace (recommended, optional)
+      label: Logs / Crash trace (recommended)
       description: |
-        Strongly recommended for playback, network, crash, and sync bugs (skip if logs are not available for your issue).
-        How to capture useful logs:
-        1. Reproduce the bug first.
-        2. Immediately open the in-app Logs screen (Settings -> About / Logs) and export the log file.
-        3. Attach the exported `.txt`/`.log` file here (drag & drop or upload) so the issue stays readable.
-        If you cannot attach a file, paste the relevant log text or `adb logcat` output below. Remove any private tokens or account identifiers.
-      placeholder: "Drag & drop exported log file here, or paste relevant log output..."
+        Strongly recommended for playback, network, crash, and sync bugs.
+        1. Reproduce the bug, then open the in-app Logs screen (`Settings -> About / Logs`) and export the `.txt`/`.log` file.
+        2. **Startup crashes (in-app Logs inaccessible):** capture the crash trace using **LogFox**, **Shizuku**, or `adb logcat -d *:E > crash.txt`.
+        3. Drag & drop the exported log file here, or paste the relevant stack trace below. Remove any private tokens or account identifiers.
+      placeholder: "Drag & drop log file here, or paste relevant log/logcat output..."
 
   - type: textarea
     id: visual-evidence
     attributes:
       label: Screenshots or screen recordings (optional)
-      description: Attach screenshots or screen recordings showing UI/rendering bugs.
-      placeholder: "Attach files here or describe the visual issue."
+      description: Drag and drop screenshots or screen recordings showing UI/rendering bugs.
+      placeholder: "Drop files here or describe the visual issue."
 
   - type: dropdown
     id: android-version
