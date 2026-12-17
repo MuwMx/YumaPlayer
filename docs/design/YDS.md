@@ -270,6 +270,15 @@ Dropdowns, context dialogs, and single-choice selectors follow **YDS 2.3 segment
   - `AnimationLevel.OFF` sets `disableAnimations = true` (`LocalAnimationsDisabled` / `LocalDisableAnimations`), causing sheets (`YumaPopupSheet`, `YumaPopupSheetHost`), backdrop recession (`yumaSheetBackdropRecession`), press feedback (`yumaClickable` / `yumaToggleable`), and `NavigationTransitions` to snap immediately without motion.
   - `AnimationLevel.REDUCED` currently behaves like `AnimationLevel.FULL` across most surfaces (with localized handling in components such as `YumaRollingText`, `SettingsScreen` tab transitions, and `AppearanceLivePreviews`).
 
+### 6.6 Motion Physics & 120Hz Engineering Principles (Target Standard)
+
+> **Target Standard (for new code & upcoming refactors):** These principles define the target motion engineering standard and do not imply that unimplemented mechanisms (such as adaptive `settle-omega` or unified `durationScale` hooks) are already live in `main`.
+
+- **Centralized Spring Tokens:** Prefer a centralized spring token table over scattered inline `tween()` calls for interruptible gestures and transitions.
+- **120Hz Player Sheet Kinematics (Target):** Accumulate sub-threshold high-refresh drag deltas (`dragSum` for `< 2px` events), drive adaptive release stiffness via release velocity (`settle-omega`), and start sheet enter animations after the first frame (`withFrameNanos`).
+- **Alignment with `YUMA_RULES.md` `§11`:** Maintain zero recompositions during motion (draw-phase state reads), freeze backdrop `RenderNode` captures during active transitions, and route animation speed scaling through a unified `durationScale`.
+- **Predictive Back Invariant:** **Predictive Back** remains mandatory for `YumaPopupSheet` and the player sheet.
+
 ---
 
 ## 7. Component Checklist
