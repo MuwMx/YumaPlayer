@@ -45,6 +45,7 @@ import re.muwmix.yuma.ui.component.glass.drawGlassNode
 import re.muwmix.yuma.ui.component.glass.glassNodeHasContent
 import re.muwmix.yuma.ui.component.glass.glassNodeHeight
 import re.muwmix.yuma.ui.component.glass.glassNodeWidth
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val GLOW_TEXTURE_SIZE = 80
 private val GlowRadiusDp = 32.dp
@@ -63,19 +64,20 @@ fun PlayerCoverGlow(
     if (!useLiveGlass && coverUrl.isNullOrBlank()) return
 
     val isLiveReady = useLiveGlass && canvasGlassState.hasContent
-    val liveAlpha by animateFloatAsState(
+    val liveAlphaState = animateFloatAsState(
         targetValue = if (isLiveReady) 1f else 0f,
         animationSpec = tween(450),
         label = "LiveGlowAlpha",
     )
-    val showStaticCover by remember { derivedStateOf { liveAlpha < 1f } }
+    val showStaticCover by remember { derivedStateOf { liveAlphaState.value < 1f } }
+    val showLiveCanvas by remember { derivedStateOf { liveAlphaState.value > 0f } }
 
     var frameTick by remember { mutableLongStateOf(0L) }
     LaunchedEffect(isLiveReady) {
         if (!isLiveReady) return@LaunchedEffect
         while (isActive) {
             withFrameNanos { frameTick = it }
-            delay(75L)
+            delay(75L.milliseconds)
         }
     }
 
@@ -86,7 +88,7 @@ fun PlayerCoverGlow(
     val glowShape = remember { RoundedCornerShape(26.dp) }
 
     val glowRenderEffect = remember(blurRadiusPx) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) createGlowRenderEffect(blurRadiusPx) else null
+        createGlowRenderEffect(blurRadiusPx)
     }
 
     Box(
@@ -115,20 +117,19 @@ fun PlayerCoverGlow(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(6.dp)
-                    .graphicsLayer { alpha = 1f - liveAlpha }
+                    .graphicsLayer { alpha = 1f - liveAlphaState.value }
                     .clip(glowShape),
             )
         }
-        if (isLiveReady || liveAlpha > 0f) {
+        if (showLiveCanvas) {
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(6.dp)
-                    .graphicsLayer { alpha = liveAlpha }
+                    .graphicsLayer { alpha = liveAlphaState.value }
                     .clip(glowShape),
             ) {
-                @Suppress("UNUSED_VARIABLE")
-                val tick = frameTick
+                if (frameTick < 0L) return@Canvas
                 val node = canvasGlassState?.renderNode
                 if (node != null && glassNodeHasContent(node)) {
                     val nodeW = glassNodeWidth(node).toFloat()

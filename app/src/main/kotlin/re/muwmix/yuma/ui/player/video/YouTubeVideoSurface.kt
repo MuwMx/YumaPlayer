@@ -115,8 +115,7 @@ internal fun YouTubeVideoSurface(
             isGlobalVisibleState &&
                 isPlayingState &&
                 session.hasFrame &&
-                slideOffset() > 0.95f &&
-                (isLiveBgEnabledState || currentOnAmbient != null)
+                slideOffset() > 0.95f
         }
     }
 
@@ -131,6 +130,7 @@ internal fun YouTubeVideoSurface(
                         snapshotFlow { isSamplingActive }.first { it }
                     }
                     if (sampler.read(session.frameSurface) && isSamplingActive) {
+                        val collectAmbient = isLiveBgEnabledState || currentOnAmbient != null
                         val (reading, tones) = withContext(Dispatchers.Default) {
                             sampler.bitmap.getPixels(pixels, 0, SAMPLE_SIZE, 0, 0, SAMPLE_SIZE, SAMPLE_SIZE)
                             analyzeVideoFrame(
@@ -139,6 +139,7 @@ internal fun YouTubeVideoSurface(
                                 height = SAMPLE_SIZE,
                                 insetX = stabilizerX.inset,
                                 insetY = stabilizerY.inset,
+                                collectAmbient = collectAmbient,
                             )
                         }
                         val nowMs = SystemClock.elapsedRealtime()
@@ -152,10 +153,12 @@ internal fun YouTubeVideoSurface(
                                 insetY.animateTo(stabilizerY.inset, tween(CROP_ANIM_MS, easing = FastOutSlowInEasing))
                             }
                         }
-                        if (isLiveBgEnabledState) {
-                            ambientColors?.live(listOf(tones.seamLeft, tones.seamRight, tones.deep, tones.accent))
+                        if (collectAmbient) {
+                            if (isLiveBgEnabledState) {
+                                ambientColors?.live(listOf(tones.seamLeft, tones.seamRight, tones.deep, tones.accent))
+                            }
+                            currentOnAmbient?.invoke(tones.seamLeft, tones.seamRight)
                         }
-                        currentOnAmbient?.invoke(tones.seamLeft, tones.seamRight)
                     }
                     delay(SAMPLE_INTERVAL_MS)
                 }
