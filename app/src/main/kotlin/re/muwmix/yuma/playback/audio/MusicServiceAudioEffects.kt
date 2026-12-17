@@ -189,7 +189,7 @@ internal fun MusicService.rebindAudioEffectSession(newSessionId: Int) {
     if (newSessionId <= 0 || !shouldKeepAudioEffectSessionOpen()) return
     val oldSessionId = openedAudioSessionId
     if (!isAudioEffectSessionOpened) {
-        Timber.tag(PlaybackConstants.TAG).d(
+        Timber.tag(PlaybackConstants.TAG).i(
             "rebindAudioEffectSession: %s -> %d (opening session)",
             oldSessionId,
             newSessionId,
@@ -198,7 +198,7 @@ internal fun MusicService.rebindAudioEffectSession(newSessionId: Int) {
         return
     }
     if (oldSessionId == newSessionId) {
-        Timber.tag(PlaybackConstants.TAG).d(
+        Timber.tag(PlaybackConstants.TAG).i(
             "rebindAudioEffectSession: %s -> %d (no-op, already bound)",
             oldSessionId,
             newSessionId,
@@ -206,7 +206,7 @@ internal fun MusicService.rebindAudioEffectSession(newSessionId: Int) {
         ensureAudioEffects(newSessionId)
         return
     }
-    Timber.tag(PlaybackConstants.TAG).d(
+    Timber.tag(PlaybackConstants.TAG).i(
         "rebindAudioEffectSession: %s -> %d (rebound)",
         oldSessionId,
         newSessionId,

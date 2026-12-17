@@ -120,7 +120,7 @@ class ExoDeckController(
             if (activeSessionId != C.AUDIO_SESSION_ID_UNSET && activeSessionId != 0 && previousSessionId != activeSessionId) {
                 secondaryPlayer.setAudioSessionId(activeSessionId)
             }
-            Timber.tag(PlaybackConstants.TAG).d(
+            Timber.tag(PlaybackConstants.TAG).i(
                 "Crossfade prepareNext audioSessionId: %d -> %d (result=%d)",
                 previousSessionId,
                 activeSessionId,

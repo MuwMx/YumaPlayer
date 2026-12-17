@@ -1642,7 +1642,7 @@ class MusicService :
             if (activeSessionId != C.AUDIO_SESSION_ID_UNSET && activeSessionId != 0) {
                 incoming.setAudioSessionId(activeSessionId)
             }
-            Timber.tag(PlaybackConstants.TAG).d(
+            Timber.tag(PlaybackConstants.TAG).i(
                 "Crossmix createIncoming audioSessionId: %d -> %d (result=%d)",
                 previousSessionId,
                 activeSessionId,
