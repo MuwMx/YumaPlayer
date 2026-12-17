@@ -21,6 +21,7 @@ Each record captures the context, decision, rationale, and consequences of a key
 - **[ADR-012](#adr-012-room-persistence-extracted-into-database-module)** — Room Persistence Extracted into `:database` Module
 - **[ADR-013](#adr-013-dual-player-crossfade-engine)** — Dual-Player Crossfade Engine
 - **[ADR-014](#adr-014-playback-monolith-decomposition--subsystem-coordinator-architecture)** — Playback Monolith Decomposition & Subsystem Coordinator Architecture
+- **[ADR-015](#adr-015-youtube-video-subsystem)** — YouTube Video Subsystem (Dual-Player Video, Immersive Layer, OMV Priority & Half-Open Queue)
 
 ---
 
@@ -216,4 +217,19 @@ Each record captures the context, decision, rationale, and consequences of a key
 - **Consequences:**
   - *Positive:* Strict SRP compliance, isolation of mutable state into explicit owners, elimination of recursion risks, clear boundaries between service lifecycle and playback engine, significantly reduced cognitive load.
   - *Negative:* Increased file count under `playback/`, requiring disciplined usage of holder interfaces.
+
+---
+
+## ADR-015: YouTube Video Subsystem
+
+- **Status:** Accepted
+- **Context:** Playing Official Music Videos (OMVs) synchronized with high-bitrate audio playback (YouTube Music or FLAC) requires a dedicated video decoder pipeline that does not interrupt `MusicService` audio decks, supports both cover-slot and full-bleed immersive video modes, arbitrates cleanly against Canvas artwork loops, and coordinates with half-open queue/lyrics sheets and live glass backdrops.
+- **Decision:**
+  1. **Dual-Player Video Synchronization:** Isolate video decoding in `YouTubeVideoSession` / `YouTubeVideoSessions` (independent muted `ExoPlayer` on a dedicated `YouTubeVideo` `HandlerThread`), driven by `DriveYouTubeVideo` to track the active audio position, playback rate, and `CounterpartPositionMap` offsets without touching `MusicService` audio decks or `MediaSession`.
+  2. **Immersive Video Layer & Live Backdrop:** Render full-bleed video in `ImmersiveVideoLayer` (and cover-slot video in `VideoCoverOverlay`) via `YouTubeVideoSurface`, sharing `VideoFrameSampler` + fused `analyzeVideoFrame` for letterbox crop stabilization and live ambient backdrop colors, and publishing frames to `LocalCanvasGlassState` (`PlayerCoverGlow`) with mandatory `discard()` on dispose.
+  3. **OMV Priority Over Canvas:** `TrackVideoResolver` (`rememberResolvedTrackVideo` / `LocalResolvedTrackVideo`) resolves OMV counterparts via `MusicVideoResolver` + `MusicVideoMatcher` with a 500ms track-switch debounce. When `ResolvedTrackVideo.hasCandidate` is true, YouTube video takes priority over Canvas artwork loops.
+  4. **Half-Open Queue & Overlay Integration:** `VideoCoverOverlay` and `ImmersiveVideoLayer` observe `queueFractionProvider` and `lyricsFractionProvider` in the draw/derived layer—hiding or pausing the cover/immersive video surface under full-screen lyrics or queue sheets while keeping the surface mounted (`keepAliveForLiveBackdrop`) when live backdrop or blur background is active on the expanded player.
+- **Consequences:**
+  - *Positive:* Lossless/HQ audio remains uninterrupted during video switches, hardware `MediaCodec` overlap is bounded by `YouTubeVideoSessions`, and video ambient/glass effects integrate cleanly with YDS player sheets.
+  - *Negative:* Concurrent audio + video decoding increases memory and decoder pressure during rapid track skipping, requiring strict session linger/eviction rules.
 

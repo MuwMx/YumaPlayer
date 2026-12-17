@@ -48,3 +48,13 @@
 - No lyric provider reachable (all 6+ sources down: LRCLIB, Kugou, BetterLyrics, and others): show the plain unsynced text without karaoke highlighting; keep the failure in logs only.
 - AI translation unavailable: show the source text without blocking the player.
 - Last.fm / ListenBrainz scrobble unavailable: fire and forget, with no UI-thread retry.
+
+## 6. Video Subsystem and Audio Session Boundaries
+
+| Case | Trigger | Expected behavior |
+| :--- | :--- | :--- |
+| Codec overlap on rapid `+2` skip | User skips multiple tracks rapidly while a previous `YouTubeVideoSession` is still lingering | `YouTubeVideoSessions.acquire` immediately releases any other idle/lingering session (`users == 0 || pendingRelease != null`), and `YouTubeVideoSessions.release` skips the 1500ms `LINGER_MS` delay when `showing` has already moved to a newer session, preventing hardware `MediaCodec` exhaustion |
+| `MusicVideoMatcher` UGC / remix filtering | Candidate search returns fan uploads, covers, remixes, slowed/reverb, or live edits | When `requireOfficialMusicVideo` is true, `MusicVideoMatcher.findBestMatch` accepts only `MUSIC_VIDEO_TYPE_OMV` (rejecting UGC and `MUSIC_VIDEO_TYPE_ATV` art tracks) and disqualifies variants via `DISQUALIFYING_VARIANT_PATTERNS` unless the source track itself is a non-original variant (`isNonOriginalVariantTitle`) |
+| `VideoFrameSampler` failure / GPU stall | `PixelCopy` fails or stalls on a decoder `Surface` during 1500ms polling | `VideoFrameSampler` backs off after `BackoffAfter = 3` misses and switches to `TextureView.getBitmap(bitmap)` fallback for that surface after `GiveUpAfter = 4` misses; sampling runs only when globally visible, playing, `hasFrame`, and `slideOffset() > 0.95f` |
+| `keepAliveForLiveBackdrop` while paused under overlays | Lyrics or queue sheet covers the player while `isBlurBackgroundEnabled` or `isLiveBackgroundEnabled` is active | `keepAliveForLiveBackdrop` keeps `YouTubeVideoSurface` mounted in expanded state (`slideOffset > 0.95f`) so live backdrop/blur remains warm, while `isSamplingActive` pauses 1500ms frame polling when `!isPlaying` or obscured, and `DisposableEffect` calls `canvasGlassState?.discard()` on unmount |
+| External EQ across crossfade / crossmix / automix | Deck handoff or `createIncoming` / `prepareNext` initializes a secondary `ExoPlayer` | Both `ExoDeckController.prepareNext` and `MusicService.createIncoming` copy `localPlayer.audioSessionId` via `setAudioSessionId(...)` before `prepare()`. On `promote()`, `rebindAudioEffectSession` skips closing/reopening `AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION` when `oldSessionId == newSessionId`, keeping external EQs (e.g., Poweramp EQ) bound without dropout |

@@ -44,9 +44,9 @@
 
 **YumaPlayer** is an independent, open-source Android music player that unites the libraries and recommendation features of two leading streaming services alongside standalone local playback in Hi-Res quality.
 
-The project evolved as a comprehensive rebuild of **ArchiveTune** (with foundations from **Metrolist** and **SimpMusic**), inspired by **PixelPlayer's** queue mechanics, **Meld's** Spotify integration pipeline, and **Stash's** FLAC architecture. On top of this base, YumaPlayer implements a modular 20-module architecture, a dedicated low-level audio DSP engine, the custom **YDS 2.1** design system, and hardware-accelerated fluid gesture physics.
+The project evolved as a comprehensive rebuild of **ArchiveTune** (with foundations from **Metrolist** and **SimpMusic**), inspired by **PixelPlayer's** queue mechanics, **Meld's** Spotify integration pipeline, and **Stash's** FLAC architecture. On top of this base, YumaPlayer implements a modular 22-module architecture, a dedicated low-level audio DSP engine, the custom **YDS 2.3** design system, and hardware-accelerated fluid gesture physics.
 
-No subscriptions. No advertisements. Zero telemetry, crash reporters, or third-party trackers. All credentials live exclusively on your device, encrypted with AES-256-GCM via Google Tink, and the codebase is completely open under the GNU General Public License v3.0.
+No subscriptions. No advertisements. Zero telemetry, crash reporters, or third-party trackers. All credentials live exclusively on your device, and the codebase is completely open under the GNU General Public License v3.0.
 
 ---
 
@@ -110,8 +110,6 @@ No subscriptions. No advertisements. Zero telemetry, crash reporters, or third-p
 
 ---
 
-</table>
-
 ### 🎬 Feature Walkthrough
 
 https://github.com/user-attachments/assets/d363db0c-522b-4694-bd19-0dd9155ca240
@@ -134,7 +132,7 @@ https://github.com/user-attachments/assets/d363db0c-522b-4694-bd19-0dd9155ca240
 - **SponsorBlock Integration:** Configurable in-app segment skipping for sponsor messages, music hooks, fillers, and subscription reminders.
 
 ### 🎧 Lossless Playback & Local Audio
-- **Lossless FLAC:** Stream and download true lossless FLAC tracks (via Qobuz / QBDLX backbone integration) using your own credentials or open community resolvers.
+- **Lossless FLAC:** Stream and download true lossless FLAC tracks (via Qobuz / QBDLX backbone integration) using your own credentials or open community resolvers, backed by a dedicated lossless download and cache pipeline.
 - **Seamless Fallback:** If a track is unavailable in lossless catalogs, playback instantly routes through YouTube Music's high-bitrate stream (Opus / AAC).
 - **Local Audio Engine:** Built-in player for standalone files stored on your device (FLAC, MP3, AAC, OGG, WAV).
 - **Audio Tuning:** Built-in 5-band equalizer, EBU R128 loudness normalization, tempo and pitch adjustment, and a sleep timer.
@@ -142,7 +140,9 @@ https://github.com/user-attachments/assets/d363db0c-522b-4694-bd19-0dd9155ca240
 ### 🎨 Yuma Design System (YDS) & Fluid Motion
 - **Draggable Navigation Island:** Compact floating navigation dock inspired by Telegram specifications, featuring dynamic corner morphing, scroll-hide sync, and local haptic feedback.
 - **Unified Player Sheet V2:** Re-engineered gesture physics with GPU-accelerated backdrop blur (`Haze`), isolated drag layers, and independent artwork scaling.
+- **YouTube Video Mode & Immersive Layer:** Dual-player YouTube video playback with a dedicated fullscreen `VideoModeScreen`, an immersive video layer inside the player, automatic Official Music Video (OMV) priority over Canvas backdrops, and configurable `autoPlayVideoMode`.
 - **Canvas Video Backdrops:** Hardware-accelerated background video loops supporting up to 4K resolution with an isolated cache.
+- **Interactive Player Swipe Tutorial:** Step-by-step full-player gesture onboarding with swipe animations and a Skip control.
 - **Spoiler Veil:** Interactive Telegram-grade particle engine to obscure tokens and sensitive settings.
 - **Dynamic Monet Theming:** Adaptive palette extraction powered by the currently playing track's artwork, tuned for strict WCAG contrast compliance.
 
@@ -190,7 +190,6 @@ https://github.com/user-attachments/assets/d363db0c-522b-4694-bd19-0dd9155ca240
         </td>
       </tr>
     </tbody>
-- **Storage & Security:** Room ORM, hardware-backed secure preferences (AES-256-GCM via Google Tink).
   </table>
 </div>
 
@@ -207,16 +206,17 @@ cd YumaPlayer
 
 ## 🏛️ Architecture & Tech Stack
 
-YumaPlayer is organized as a 20-module Clean Architecture project following Unidirectional Data Flow (UDF):
+YumaPlayer is organized as a 22-module Clean Architecture project following Unidirectional Data Flow (UDF):
 
-- **UI & Presentation:** Jetpack Compose, YDS 2.1 design tokens, GPU-accelerated Haze overlays, fluid gesture physics.
+- **UI & Presentation:** Jetpack Compose, YDS 2.3 design tokens, GPU-accelerated Haze overlays, fluid gesture physics.
 - **Audio Engine:** Media3 (ExoPlayer), `:core:audio-dsp` (Smart Automix, dual-deck continuous crossfader, DJ filter cascade).
-- **Network & Ingestion:** `:core:innertube` (YouTube Music engine), Ktor/Retrofit, SOCKS5 proxy support with JVM Authenticator.
+- **Network & Ingestion:** `:core:innertube` (YouTube Music engine), Ktor/OkHttp, SOCKS5 proxy support with JVM Authenticator.
+- **Storage & Persistence:** Room ORM, Jetpack DataStore Preferences.
 
 📖 **Detailed Developer Documentation:**
 - [Architecture Overview & Module Graph](docs/architecture/ARCHITECTURE.md)
 - [Architectural Decision Records (ADRs)](docs/architecture/DECISIONS.md)
-- [Yuma Design System Specification (YDS 2.2)](docs/design/YDS.md)
+- [Yuma Design System Specification (YDS 2.3)](docs/design/YDS.md)
 - [Coding Standards & Rules](docs/development/YUMA_RULES.md)
 
 ---
