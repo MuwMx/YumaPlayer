@@ -179,7 +179,7 @@ https://github.com/user-attachments/assets/d363db0c-522b-4694-bd19-0dd9155ca240
           </a>
         </td>
         <td align="center">
-          <a href="https://github.com/MuwMx/YumaCanary">
+          <a href="https://github.com/MuwMx/YumaCanary/releases">
             <img src="https://img.shields.io/badge/YumaCanary-Bleeding_Edge-FF6D00?style=for-the-badge&logo=git" height="40" alt="Canary Channel">
           </a>
         </td>

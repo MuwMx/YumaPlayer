@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Latest Canary Builds
-    url: https://github.com/MuwMx/YumaPlayer/releases
+    url: https://github.com/MuwMx/YumaCanary/releases
     about: Check the latest Canary / pre-release builds before reporting a bug.
   - name: Security Vulnerability
     url: https://github.com/MuwMx/YumaPlayer/security/advisories/new
