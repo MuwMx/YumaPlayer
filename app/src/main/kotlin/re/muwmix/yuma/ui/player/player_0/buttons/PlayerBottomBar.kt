@@ -60,7 +60,7 @@ fun PlayerBottomBar(
     val (youtubeVideoEnabled) = rememberPreference(YouTubeVideoEnabledKey, defaultValue = true)
     val (autoPlayVideoMode) = rememberPreference(
         AutoPlayVideoModeKey,
-        defaultValue = false,
+        defaultValue = true,
     )
     val resolvedVideo = LocalResolvedTrackVideo.current
     val isCanvasReady = LocalCanvasPlaybackController.current?.isVideoReady == true

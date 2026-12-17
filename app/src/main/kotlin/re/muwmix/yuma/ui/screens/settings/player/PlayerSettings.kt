@@ -171,7 +171,7 @@ fun PlayerSettings(navController: NavController) {
     val (memoryCacheToggle, onMemoryCacheToggleChange) = rememberPreference(MemoryCacheToggleKey, false)
     val (youtubeVideoEnabled, onYoutubeVideoEnabledChange) = rememberPreference(YouTubeVideoEnabledKey, defaultValue = true)
     val (videoQuality, onVideoQualityChange) = rememberEnumPreference(VideoQualityKey, defaultValue = VideoQuality.AUTO)
-    val (autoPlayVideoMode, onAutoPlayVideoModeChange) = rememberPreference(AutoPlayVideoModeKey, defaultValue = false)
+    val (autoPlayVideoMode, onAutoPlayVideoModeChange) = rememberPreference(AutoPlayVideoModeKey, defaultValue = true)
     val (videoKeepScreenOn, onVideoKeepScreenOnChange) = rememberPreference(VideoKeepScreenOnKey, defaultValue = true)
     val (downloadLocationUri, onDownloadLocationUriChange) = rememberPreference(DownloadLocationUriKey, "")
 

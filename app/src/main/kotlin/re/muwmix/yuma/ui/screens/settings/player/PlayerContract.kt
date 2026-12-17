@@ -101,7 +101,7 @@ data class PlayerSettingsUiState(
     val qobuzLoginError: QobuzLoginError? = null,
     val youtubeVideoEnabled: Boolean = true,
     val videoQuality: VideoQuality = VideoQuality.AUTO,
-    val autoPlayVideoMode: Boolean = false,
+    val autoPlayVideoMode: Boolean = true,
     val videoKeepScreenOn: Boolean = true,
 )
 

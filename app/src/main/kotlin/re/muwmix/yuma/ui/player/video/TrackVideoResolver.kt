@@ -46,7 +46,7 @@ internal fun rememberResolvedTrackVideo(
     forceTrackEnabled: Boolean = false,
 ): ResolvedTrackVideo {
     val (youtubeVideoEnabled) = rememberPreference(YouTubeVideoEnabledKey, defaultValue = true)
-    val (autoPlayVideoMode) = rememberPreference(AutoPlayVideoModeKey, defaultValue = false)
+    val (autoPlayVideoMode) = rememberPreference(AutoPlayVideoModeKey, defaultValue = true)
 
     val isTrackVideoEnabled = forceTrackEnabled || YouTubeVideoModeState.isVideoEnabledForTrack(state.trackUrl, autoPlayVideoMode)
 
