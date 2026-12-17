@@ -6,25 +6,13 @@
 
 package re.muwmix.yuma.ui.component
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.snap
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.DraggableState
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
@@ -35,10 +23,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.pointer.pointerInput
@@ -46,7 +31,6 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
@@ -55,75 +39,6 @@ import kotlinx.coroutines.launch
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.constants.BottomSheetAnimationSpec
 import re.muwmix.yuma.constants.BottomSheetSoftAnimationSpec
-
-/**
- * Bottom Sheet
- * Modified from [ViMusic](https://github.com/vfsfitvnm/ViMusic)
- */
-@Composable
-fun BottomSheet(
-    state: BottomSheetState,
-    modifier: Modifier = Modifier,
-    backgroundColor: Color,
-    onDismiss: (() -> Unit)? = null,
-    collapsedContent: @Composable BoxScope.() -> Unit,
-    content: @Composable BoxScope.() -> Unit,
-) {
-    Box(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .offset {
-                    val y =
-                        (state.expandedBound - state.value)
-                            .roundToPx()
-                            .coerceAtLeast(0)
-                    IntOffset(x = 0, y = y)
-                }.bottomSheetDraggable(state, onDismiss)
-                .clip(
-                    RoundedCornerShape(
-                        topStart = if (!state.isExpanded) 16.dp else 0.dp,
-                        topEnd = if (!state.isExpanded) 16.dp else 0.dp,
-                    ),
-                ).background(
-                    backgroundColor.copy(
-                        alpha = backgroundColor.alpha * state.progress.coerceIn(0f, 1f),
-                    ),
-                ),
-    ) {
-        if (state.isExpandedOrExpanding) {
-            BackHandler(onBack = state::collapseSoft)
-        }
-
-        if (!state.isCollapsed) {
-            BoxWithConstraints(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            alpha = ((state.progress - 0.25f) * 4).coerceIn(0f, 1f)
-                        },
-                content = content,
-            )
-        }
-
-        if (!state.isExpanded && (onDismiss == null || !state.isDismissed)) {
-            Box(
-                modifier =
-                    Modifier
-                        .graphicsLayer {
-                            alpha = 1f - (state.progress * 4).coerceAtMost(1f)
-                        }.clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = state::expandSoft,
-                        ).fillMaxWidth()
-                        .height(state.collapsedBound),
-                content = collapsedContent,
-            )
-        }
-    }
-}
 
 @Stable
 class BottomSheetState(

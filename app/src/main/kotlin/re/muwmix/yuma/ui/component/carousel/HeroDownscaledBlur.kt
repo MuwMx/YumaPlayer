@@ -30,8 +30,8 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
-import re.muwmix.yuma.ui.component.BlurEffectCache
-import re.muwmix.yuma.ui.component.BlurQuality
+import re.muwmix.yuma.ui.component.glass.BlurEffectCache
+import re.muwmix.yuma.ui.component.glass.BlurQuality
 
 internal fun heroGlassDownscale(
     effectiveRadius: Float,

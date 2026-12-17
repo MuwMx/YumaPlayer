@@ -6,6 +6,6 @@
 
 package re.muwmix.yuma.ui.component.carousel
 
-import re.muwmix.yuma.ui.component.BlurEffectCache
+import re.muwmix.yuma.ui.component.glass.BlurEffectCache
 
 internal typealias HeroBlurEffectCache = BlurEffectCache

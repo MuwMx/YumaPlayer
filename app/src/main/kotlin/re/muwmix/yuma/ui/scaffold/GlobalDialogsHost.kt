@@ -72,10 +72,8 @@ import re.muwmix.yuma.network.NetworkBannerUiState
 import re.muwmix.yuma.storage.BackupCategory
 import re.muwmix.yuma.storage.BackupRestoreViewModel
 import re.muwmix.yuma.ui.component.BottomSheetMenu
-import re.muwmix.yuma.ui.component.BottomSheetPage
 import re.muwmix.yuma.ui.component.DownloadBatchSummaryPopup
 import re.muwmix.yuma.ui.component.DownloadPopupState
-import re.muwmix.yuma.ui.component.LocalBottomSheetPageState
 import re.muwmix.yuma.ui.component.LocalMenuState
 import re.muwmix.yuma.ui.component.NetworkStatusBanner
 import re.muwmix.yuma.ui.component.StarDialog
@@ -177,7 +175,6 @@ fun BoxScope.GlobalDialogsHost(
                 else -> null
             }
         }
-    val bottomSheetPageState = LocalBottomSheetPageState.current
     val menuState = LocalMenuState.current
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
@@ -257,13 +254,6 @@ fun BoxScope.GlobalDialogsHost(
             }
 
         if (!hasPressed && newCount >= remindAfter) {
-            var waited = 0L
-            val waitStep = 500L
-            val maxWait = 30_000L
-            while (bottomSheetPageState.isVisible && waited < maxWait) {
-                delay(waitStep.milliseconds)
-                waited += waitStep
-            }
             showStarDialog = true
         }
     }
@@ -311,11 +301,6 @@ fun BoxScope.GlobalDialogsHost(
     BottomSheetMenu(
         state = menuState,
         modifier = Modifier.fillMaxSize(),
-    )
-
-    BottomSheetPage(
-        state = bottomSheetPageState,
-        modifier = Modifier.align(Alignment.BottomCenter),
     )
 
     UpdateReleaseSheet(

@@ -59,7 +59,6 @@ import re.muwmix.yuma.onboarding.OnboardingViewModel
 import re.muwmix.yuma.download.DownloadUtil
 import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.ui.PlayerViewModel
-import re.muwmix.yuma.ui.component.BottomSheetPageState
 import re.muwmix.yuma.ui.component.LocalYumaPopupSheetHost
 import re.muwmix.yuma.ui.component.MenuState
 import re.muwmix.yuma.ui.component.YumaPopupSheetHost
@@ -111,7 +110,6 @@ fun YumaApp(
 
     val updateChannel by rememberEnumPreference(UpdateChannelKey, defaultValue = defaultUpdateChannel)
 
-    val bottomSheetPageState = remember { BottomSheetPageState() }
     val menuState = remember { MenuState() }
 
     val enableDynamicTheme by rememberPreference(DynamicThemeKey, defaultValue = true)
@@ -278,7 +276,6 @@ fun YumaApp(
                 playerConnection = playerConnection,
                 systemBarController = systemBarController,
                 playerViewModel = playerViewModel,
-                bottomSheetPageState = bottomSheetPageState,
                 menuState = menuState,
                 updateChannel = updateChannel,
                 isHomeScreenVisible = isHomeScreenVisible,

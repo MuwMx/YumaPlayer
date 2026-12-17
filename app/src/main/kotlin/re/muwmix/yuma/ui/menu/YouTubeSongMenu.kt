@@ -38,7 +38,6 @@ import re.muwmix.yuma.constants.SpeedDialSongIdsKey
 import re.muwmix.yuma.innertube.models.SongItem
 import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.models.toMediaMetadata
-import re.muwmix.yuma.ui.component.LocalBottomSheetPageState
 import re.muwmix.yuma.ui.menu.youtube.song.YouTubeSongAddToPlaylistDialog
 import re.muwmix.yuma.ui.menu.youtube.song.YouTubeSongArtistSelectDialog
 import re.muwmix.yuma.ui.menu.youtube.song.YouTubeSongMenuContent
@@ -118,8 +117,6 @@ fun YouTubeSongMenu(
 
     Spacer(modifier = Modifier.height(16.dp))
 
-    val bottomSheetPageState = LocalBottomSheetPageState.current
-
     YouTubeSongMenuContent(
         song = song,
         librarySong = librarySong,
@@ -131,7 +128,6 @@ fun YouTubeSongMenu(
         database = database,
         playerConnection = playerConnection,
         coroutineScope = coroutineScope,
-        bottomSheetPageState = bottomSheetPageState,
         navController = navController,
         context = context,
         onDismiss = onDismiss,

@@ -75,6 +75,7 @@ internal fun settleSheetOrDismiss(
     onDismiss: () -> Unit,
     scope: CoroutineScope,
     animationSpec: AnimationSpec<Float> = SheetSpring,
+    animationsDisabled: Boolean = false,
 ) {
     if (!isSettleEnabled() || sheetHeightPx.floatValue <= 0f) return
     val height = sheetHeightPx.floatValue
@@ -88,11 +89,15 @@ internal fun settleSheetOrDismiss(
         onDismiss()
     } else {
         scope.launch {
-            offsetAnimatable.animateTo(
-                targetValue = 0f,
-                animationSpec = animationSpec,
-                initialVelocity = velocityFraction,
-            )
+            if (animationsDisabled) {
+                offsetAnimatable.snapTo(0f)
+            } else {
+                offsetAnimatable.animateTo(
+                    targetValue = 0f,
+                    animationSpec = animationSpec,
+                    initialVelocity = velocityFraction,
+                )
+            }
         }
     }
 }

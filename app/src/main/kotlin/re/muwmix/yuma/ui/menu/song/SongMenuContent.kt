@@ -26,7 +26,6 @@ import re.muwmix.yuma.db.entities.PlaylistSong
 import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.extensions.toMediaItem
 import re.muwmix.yuma.playback.PlayerConnection
-import re.muwmix.yuma.ui.component.BottomSheetPageState
 import re.muwmix.yuma.ui.component.MenuSurfaceSection
 import re.muwmix.yuma.ui.menu.MenuPlayNextButton
 import re.muwmix.yuma.utils.SpeedDialPin
@@ -54,7 +53,6 @@ internal fun SongMenuContent(
     playerConnection: PlayerConnection,
     database: MusicDatabase,
     coroutineScope: CoroutineScope,
-    bottomSheetPageState: BottomSheetPageState,
     navController: NavController,
     context: Context,
     onSpeedDialSongIdsChange: (String) -> Unit,

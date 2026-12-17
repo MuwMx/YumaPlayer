@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import re.muwmix.yuma.R
-import re.muwmix.yuma.ui.component.BlurEffectCache
+import re.muwmix.yuma.ui.component.glass.BlurEffectCache
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.cos

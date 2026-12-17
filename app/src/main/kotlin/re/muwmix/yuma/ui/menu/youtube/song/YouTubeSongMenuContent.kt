@@ -24,7 +24,6 @@ import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.innertube.models.SongItem
 import re.muwmix.yuma.playback.PlayerConnection
-import re.muwmix.yuma.ui.component.BottomSheetPageState
 
 @Composable
 internal fun YouTubeSongMenuContent(
@@ -38,7 +37,6 @@ internal fun YouTubeSongMenuContent(
     database: MusicDatabase,
     playerConnection: PlayerConnection,
     coroutineScope: CoroutineScope,
-    bottomSheetPageState: BottomSheetPageState,
     navController: NavController,
     context: Context,
     onDismiss: () -> Unit,
@@ -125,7 +123,6 @@ internal fun YouTubeSongMenuContent(
         item {
             YouTubeSongDetailsSection(
                 songId = song.id,
-                bottomSheetPageState = bottomSheetPageState,
                 onDismiss = onDismiss,
             )
         }

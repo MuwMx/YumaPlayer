@@ -58,8 +58,6 @@ import re.muwmix.yuma.home.effects.ScreenBackground
 import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.ui.PlayerViewModel
-import re.muwmix.yuma.ui.component.BottomSheetPageState
-import re.muwmix.yuma.ui.component.LocalBottomSheetPageState
 import re.muwmix.yuma.ui.component.LocalMenuState
 import re.muwmix.yuma.ui.component.LocalYumaPopupSheetHost
 import re.muwmix.yuma.ui.component.MenuState
@@ -109,7 +107,6 @@ fun ScaffoldShell(
     playerConnection: PlayerConnection?,
     systemBarController: SystemBarController,
     playerViewModel: PlayerViewModel,
-    bottomSheetPageState: BottomSheetPageState,
     menuState: MenuState,
     updateChannel: UpdateChannel,
     isHomeScreenVisible: Boolean,
@@ -208,7 +205,6 @@ fun ScaffoldShell(
             LocalShimmerTheme provides ShimmerTheme,
             LocalSyncUtils provides syncUtils,
             LocalSnackbarHostState provides snackbarHostState,
-            LocalBottomSheetPageState provides bottomSheetPageState,
             LocalMenuState provides menuState,
             LocalYumaPopupSheetHost provides popupSheetHost,
             LocalGlobalVisibility provides isHomeScreenVisible,

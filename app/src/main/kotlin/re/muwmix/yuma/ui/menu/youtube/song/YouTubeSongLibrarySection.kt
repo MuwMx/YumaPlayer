@@ -34,7 +34,6 @@ import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.innertube.YouTube
 import re.muwmix.yuma.innertube.models.SongItem
 import re.muwmix.yuma.models.toMediaMetadata
-import re.muwmix.yuma.ui.component.BottomSheetPageState
 import re.muwmix.yuma.ui.component.LocalMenuState
 import re.muwmix.yuma.ui.component.MenuSurfaceSection
 import re.muwmix.yuma.ui.component.NewMenuItem
@@ -249,7 +248,6 @@ internal fun YouTubeSongLibraryAndSpeedDialSection(
 @Composable
 internal fun YouTubeSongDetailsSection(
     songId: String,
-    bottomSheetPageState: BottomSheetPageState,
     onDismiss: () -> Unit,
 ) {
     val menuState = LocalMenuState.current

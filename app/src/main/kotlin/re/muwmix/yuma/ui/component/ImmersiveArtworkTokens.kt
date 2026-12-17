@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
+import re.muwmix.yuma.ui.component.glass.BlurEffectCache
 
 internal object ImmersiveArtworkTokens {
     const val BackdropHeightFraction = 0.55f

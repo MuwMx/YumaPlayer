@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.first
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
+import re.muwmix.yuma.LocalAnimationsDisabled
 
 object YumaSheetTokens {
     const val MaxHeightFraction = 0.86f
@@ -142,6 +143,8 @@ internal fun YumaPopupSheetContent(
 
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
+    val animationsDisabled = LocalAnimationsDisabled.current
+    val animationsDisabledState = rememberUpdatedState(animationsDisabled)
     // Captured instances do not subscribe composition: getTop/getBottom
     // are read only in layout, draw and event phases below.
     val statusBarInsets = WindowInsets.statusBars
@@ -179,14 +182,22 @@ internal fun YumaPopupSheetContent(
                 snapshotFlow { sheetHeightPx.floatValue }.first { it > 0f }
                 withFrameNanos {}
             }
-            offsetAnimatable.animateTo(0f, SheetSpring)
+            if (animationsDisabledState.value) {
+                offsetAnimatable.snapTo(0f)
+            } else {
+                offsetAnimatable.animateTo(0f, SheetSpring)
+            }
         } else {
             isUserDragging.value = false
-            offsetAnimatable.animateTo(
-                targetValue = 1f,
-                animationSpec = SheetSpring,
-                initialVelocity = exitVelocityFraction.floatValue,
-            )
+            if (animationsDisabledState.value) {
+                offsetAnimatable.snapTo(1f)
+            } else {
+                offsetAnimatable.animateTo(
+                    targetValue = 1f,
+                    animationSpec = SheetSpring,
+                    initialVelocity = exitVelocityFraction.floatValue,
+                )
+            }
             if (onExitFinished != null) {
                 onExitFinished.invoke()
             } else {
@@ -211,6 +222,7 @@ internal fun YumaPopupSheetContent(
             exitVelocityFraction = exitVelocityFraction,
             onDismiss = { onDismissState.value() },
             scope = scope,
+            animationsDisabled = animationsDisabledState.value,
         )
     }
 
@@ -223,7 +235,13 @@ internal fun YumaPopupSheetContent(
             }
             onDismissState.value()
         } catch (e: CancellationException) {
-            scope.launch { offsetAnimatable.animateTo(0f, SheetSpring) }
+            scope.launch {
+                if (animationsDisabledState.value) {
+                    offsetAnimatable.snapTo(0f)
+                } else {
+                    offsetAnimatable.animateTo(0f, SheetSpring)
+                }
+            }
             throw e
         }
     }

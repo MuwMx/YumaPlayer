@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import re.muwmix.yuma.R
-import re.muwmix.yuma.ui.component.BlurEffectCache
+import re.muwmix.yuma.ui.component.glass.BlurEffectCache
 import java.text.NumberFormat
 import java.time.Month
 import java.time.format.DateTimeFormatter

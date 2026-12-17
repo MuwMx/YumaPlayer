@@ -12,12 +12,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import re.muwmix.yuma.LocalAnimationsDisabled
 
 @Composable
 fun YumaPopupSheetHost(state: YumaPopupSheetHostState, modifier: Modifier = Modifier) {
     Box(modifier = modifier) {
         val frames = state.frames
         if (frames.isEmpty()) return@Box
+        val animationsDisabled = LocalAnimationsDisabled.current
 
         // Discrete pass for structural decisions only (peek strip presence):
         // depthAbove counts only non-closing frames above each frame. Visual
@@ -38,7 +40,11 @@ fun YumaPopupSheetHost(state: YumaPopupSheetHostState, modifier: Modifier = Modi
             modifier = Modifier
                 .fillMaxSize()
                 .drawBehind {
-                    val presence = frames.maxOfOrNull { it.presence } ?: 0f
+                    val presence = if (animationsDisabled) {
+                        if (frontIndex >= 0) 1f else 0f
+                    } else {
+                        frames.maxOfOrNull { it.presence } ?: 0f
+                    }
                     val alpha = (YumaSheetTokens.ScrimMaxAlpha * presence).coerceIn(0f, 1f)
                     if (alpha > 0f) {
                         drawRect(Color.Black.copy(alpha = alpha))
@@ -58,9 +64,13 @@ fun YumaPopupSheetHost(state: YumaPopupSheetHostState, modifier: Modifier = Modi
             key(frame.id) {
                 // Providers are invoked only inside draw-phase blocks in the
                 // sheet, so continuous presence/height reads never recompose.
-                val abovePresence = remember(frame.id, aboveFrame?.id) {
+                val abovePresence = remember(frame.id, aboveFrame?.id, animationsDisabled) {
                     {
-                        aboveFrame?.presence ?: 0f
+                        if (animationsDisabled) {
+                            if (aboveFrame != null && !aboveFrame.closing) 1f else 0f
+                        } else {
+                            aboveFrame?.presence ?: 0f
+                        }
                     }
                 }
                 val aboveHeight = remember(frame.id, aboveFrame?.id) {
@@ -68,7 +78,7 @@ fun YumaPopupSheetHost(state: YumaPopupSheetHostState, modifier: Modifier = Modi
                         aboveFrame?.heightPx ?: 0f
                     }
                 }
-                val effectiveDepthAbove = remember(state, frame.id) {
+                val effectiveDepthAbove = remember(state, frame.id, animationsDisabled) {
                     {
                         // Read live in the draw phase; summing here avoids
                         // allocating a sublist on every recomposition.
@@ -79,7 +89,11 @@ fun YumaPopupSheetHost(state: YumaPopupSheetHostState, modifier: Modifier = Modi
                         } else {
                             var sum = 0f
                             for (i in myIndex + 1 until allFrames.size) {
-                                sum += allFrames[i].presence
+                                sum += if (animationsDisabled) {
+                                    if (!allFrames[i].closing) 1f else 0f
+                                } else {
+                                    allFrames[i].presence
+                                }
                             }
                             sum
                         }

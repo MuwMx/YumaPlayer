@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import re.muwmix.yuma.R
-import re.muwmix.yuma.ui.component.BlurEffectCache
+import re.muwmix.yuma.ui.component.glass.BlurEffectCache
 import re.muwmix.yuma.ui.theme.AppFontFamily
 import re.muwmix.yuma.ui.utils.resize
 import kotlin.math.roundToInt

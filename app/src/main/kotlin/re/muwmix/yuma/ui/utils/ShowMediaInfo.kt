@@ -93,7 +93,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
-import re.muwmix.yuma.ui.component.LocalBottomSheetPageState
 import re.muwmix.yuma.ui.component.YumaPopupSheet
 import re.muwmix.yuma.ui.main.LocalDatabase
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
@@ -136,10 +135,7 @@ fun ShowMediaInfo(
     onDismiss: (() -> Unit)? = null,
 ) {
     if (videoId.isBlank()) return
-    val bottomSheetPageState = LocalBottomSheetPageState.current
-    val dismissAction: () -> Unit = {
-        if (onDismiss != null) onDismiss() else bottomSheetPageState.dismiss()
-    }
+    val dismissAction: () -> Unit = onDismiss ?: {}
     YumaPopupSheet(
         visible = true,
         onDismiss = dismissAction,

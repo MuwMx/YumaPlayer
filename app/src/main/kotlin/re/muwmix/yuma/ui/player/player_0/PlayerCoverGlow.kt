@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
-import re.muwmix.yuma.ui.component.BlurEffectCache
+import re.muwmix.yuma.ui.component.glass.BlurEffectCache
 import re.muwmix.yuma.ui.component.glass.drawGlassNode
 import re.muwmix.yuma.ui.component.glass.glassNodeHasContent
 import re.muwmix.yuma.ui.component.glass.glassNodeHeight

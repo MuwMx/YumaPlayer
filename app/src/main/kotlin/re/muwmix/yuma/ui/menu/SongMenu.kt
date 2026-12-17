@@ -43,7 +43,6 @@ import re.muwmix.yuma.db.entities.ArtistEntity
 import re.muwmix.yuma.db.entities.Event
 import re.muwmix.yuma.db.entities.PlaylistSong
 import re.muwmix.yuma.db.entities.Song
-import re.muwmix.yuma.ui.component.LocalBottomSheetPageState
 import re.muwmix.yuma.ui.menu.song.SongMenuAddToPlaylistDialog
 import re.muwmix.yuma.ui.menu.song.SongMenuContent
 import re.muwmix.yuma.ui.menu.song.SongMenuEditDialog
@@ -171,7 +170,6 @@ fun SongMenu(
             LikeSource.YTM -> song.song.likedYtm
         }
 
-    val bottomSheetPageState = LocalBottomSheetPageState.current
     val isLocalSong = song.song.isLocal
 
     SongMenuHeader(
@@ -204,7 +202,6 @@ fun SongMenu(
         playerConnection = playerConnection,
         database = database,
         coroutineScope = coroutineScope,
-        bottomSheetPageState = bottomSheetPageState,
         navController = navController,
         context = context,
         onSpeedDialSongIdsChange = onSpeedDialSongIdsChange,
