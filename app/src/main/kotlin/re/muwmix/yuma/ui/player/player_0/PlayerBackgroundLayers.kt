@@ -83,8 +83,9 @@ fun PlayerBackgroundLayers(
         }
     }
     val isCanvasVideoReady = sharedCanvasController?.isVideoReady == true
-    val isLiveMediaReady = state.isLiveBackgroundEnabled && ((isCanvasActive && isCanvasVideoReady) || isVideoActive)
-    val effectiveLiveBackground = state.isLiveBackgroundEnabled
+    val isLiveMediaReady = (state.isBlurBackgroundEnabled || state.isLiveBackgroundEnabled) &&
+        ((isCanvasActive && isCanvasVideoReady) || isVideoActive)
+    val effectiveLiveBackground = state.isLiveBackgroundEnabled || isLiveMediaReady
     val currentEffectiveLiveBackground by rememberUpdatedState(effectiveLiveBackground)
 
     val blurOverlayAlpha by animateFloatAsState(
@@ -179,6 +180,19 @@ fun PlayerBackgroundLayers(
         label = "CanvasLiveBlurAlpha",
     )
     val currentCanvasMirrorVideoAlpha by rememberUpdatedState(canvasMirrorVideoAlpha)
+    val mirrorOverlayFraction: () -> Float = {
+        val queueFadeFraction = ((currentQueueProvider() - 0.85f) / 0.10f).coerceIn(0f, 1f)
+        maxOf(currentLyricsProvider(), queueFadeFraction)
+    }
+    val effectiveCanvasMirrorAlpha: () -> Float = {
+        if (!isCanvasBlurMode) {
+            0f
+        } else {
+            val sheetFade = canvasSheetFade(currentExpansionProvider())
+            val overlayFade = (1f - mirrorOverlayFraction()).coerceIn(0f, 1f)
+            (currentCanvasMirrorVideoAlpha * sheetFade * overlayFade).coerceIn(0f, 1f)
+        }
+    }
 
     Box(
         modifier = modifier
@@ -197,13 +211,20 @@ fun PlayerBackgroundLayers(
         if (effectiveLiveBackground) {
             AmbientBackdrop(
                 colors = ambientColors,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = (1f - effectiveCanvasMirrorAlpha()).coerceIn(0f, 1f)
+                    },
                 running = isLayerOnScreen,
                 speedMultiplier = if (isLiveMediaReady) 2.2f else 1f,
             )
             Spacer(
                 modifier = Modifier
                     .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = (1f - effectiveCanvasMirrorAlpha()).coerceIn(0f, 1f)
+                    }
                     .background(Color.Black.copy(alpha = 0.30f))
             )
             if (glowTransition > 0.01f) {
@@ -227,6 +248,24 @@ fun PlayerBackgroundLayers(
             }
         }
 
+        LaunchedEffect(
+            state.isBlurBackgroundEnabled,
+            state.isLiveBackgroundEnabled,
+            state.isPlaying,
+            isCanvasActive,
+            isCanvasVideoReady,
+            isVideoActive,
+            isLayerOnScreen,
+        ) {
+            if (!(state.isBlurBackgroundEnabled || state.isLiveBackgroundEnabled) ||
+                !state.isPlaying ||
+                !isLayerOnScreen ||
+                ((!isCanvasActive || !isCanvasVideoReady) && !isVideoActive)
+            ) {
+                ambientColors.endLive()
+            }
+        }
+
         val shouldRenderHeavyBackground by remember {
             derivedStateOf { currentExpansionProvider() > 0.05f }
         }
@@ -241,13 +280,10 @@ fun PlayerBackgroundLayers(
                 targetUrl = targetUrl,
                 needsBlur = needsBlur,
                 blurOverlayAlpha = blurOverlayAlpha,
+                modifier = Modifier.graphicsLayer {
+                    alpha = (1f - effectiveCanvasMirrorAlpha()).coerceIn(0f, 1f)
+                },
             )
-        }
-
-        LaunchedEffect(isCanvasActive, isCanvasVideoReady, isVideoActive) {
-            if ((!isCanvasActive || !isCanvasVideoReady) && !isVideoActive) {
-                ambientColors.endLive()
-            }
         }
 
         if (isCanvasBlurMode) {
@@ -256,9 +292,9 @@ fun PlayerBackgroundLayers(
                 wanted = isVideoOrCanvasWanted,
                 isVideoReady = isVideoOrCanvasReady,
                 expansionFractionProvider = expansionFractionProvider,
-                overlayFractionProvider = { maxOf(currentLyricsProvider(), currentQueueProvider()) },
+                overlayFractionProvider = mirrorOverlayFraction,
                 upright = state.isImmersiveEnabled || coverMorphState != null,
-                coverRectProvider = { coverMorphState?.targetRect() },
+                coverRectProvider = { coverMorphState?.immersiveRect() },
                 magnifyProvider = { 1f },
                 videoAlphaProvider = { currentCanvasMirrorVideoAlpha },
                 modifier = Modifier.fillMaxSize(),

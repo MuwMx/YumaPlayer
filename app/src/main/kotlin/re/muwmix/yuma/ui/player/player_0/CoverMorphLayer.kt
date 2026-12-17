@@ -123,6 +123,8 @@ internal class CoverMorphState(
 
     fun miniRect(): Rect = endpoints.miniRect(collapsedYProvider())
 
+    fun immersiveRect(): Rect = endpoints.immersiveRect
+
     fun targetRect(): Rect {
         return if (isImmersive()) {
             endpoints.immersiveRect

@@ -67,6 +67,7 @@ internal fun YouTubeVideoSurface(
     lyricsFractionProvider: () -> Float,
     autoCap: Int,
     modifier: Modifier = Modifier,
+    liveBackgroundEnabled: Boolean = false,
     maxLossProvider: (() -> Float)? = null,
     onAmbient: ((seamLeft: Color, seamRight: Color) -> Unit)? = null,
 ) {
@@ -96,6 +97,13 @@ internal fun YouTubeVideoSurface(
 
     val isGlobalVisibleState by rememberUpdatedState(LocalGlobalVisibility.current)
     val isPlayingState by rememberUpdatedState(isPlaying)
+    val isLiveBgEnabledState by rememberUpdatedState(liveBackgroundEnabled)
+
+    LaunchedEffect(liveBackgroundEnabled) {
+        if (!liveBackgroundEnabled) {
+            ambientColors?.endLive()
+        }
+    }
 
     val isSamplingActive by remember(session, slideOffset) {
         derivedStateOf {
@@ -111,7 +119,7 @@ internal fun YouTubeVideoSurface(
             try {
                 while (isActive) {
                     if (!isSamplingActive) {
-                        if (!isGlobalVisibleState || slideOffset() <= 0.95f) {
+                        if (!isPlayingState || !isGlobalVisibleState || slideOffset() <= 0.95f) {
                             ambientColors?.endLive()
                         }
                         snapshotFlow { isSamplingActive }.first { it }
@@ -140,7 +148,9 @@ internal fun YouTubeVideoSurface(
                                 insetY.animateTo(stabilizerY.inset, tween(CROP_ANIM_MS, easing = FastOutSlowInEasing))
                             }
                         }
-                        ambientColors?.live(listOf(tones.seamLeft, tones.seamRight, tones.deep, tones.accent))
+                        if (isLiveBgEnabledState) {
+                            ambientColors?.live(listOf(tones.seamLeft, tones.seamRight, tones.deep, tones.accent))
+                        }
                         onAmbient?.invoke(tones.seamLeft, tones.seamRight)
                     }
                     delay(SAMPLE_INTERVAL_MS)

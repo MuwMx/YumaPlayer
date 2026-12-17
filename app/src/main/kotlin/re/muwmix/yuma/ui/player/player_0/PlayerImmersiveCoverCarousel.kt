@@ -213,6 +213,7 @@ internal fun PlayerImmersiveCoverCarousel(
                             queueFractionProvider = queueFractionProvider,
                             lyricsFractionProvider = lyricsFractionProvider,
                             autoCap = autoCap,
+                            liveBackgroundEnabled = state.isBlurBackgroundEnabled || state.isLiveBackgroundEnabled,
                             modifier = Modifier
                                 .fillMaxSize()
                                 .then(

@@ -72,6 +72,7 @@ fun PlayerCoverCard(
     artistName: String? = null,
     isPlaying: Boolean = false,
     canvasHostEnabled: Boolean = true,
+    isLiveFrameColorsEnabled: Boolean = false,
     canvasState: PlayerCanvasState = rememberPlayerCanvasState(mediaId, songTitle, artistName),
     aspectRatio: Float = 1f,
     onCoverLoaded: () -> Unit = {}, // <-- Новый колбэк
@@ -343,7 +344,7 @@ fun PlayerCoverCard(
                                     ),
                                 onReadyChange = { isSlotCanvasReady = it },
                                 externalController = sharedCanvasController,
-                                onFrameColors = if (isPlaying && slot.step == carousel.step) {
+                                onFrameColors = if (isLiveFrameColorsEnabled && isPlaying && slot.step == carousel.step) {
                                     ambientColors?.let { it::live }
                                 } else {
                                     null
@@ -404,7 +405,7 @@ fun PlayerCoverCard(
                         ),
                     onReadyChange = { isLocalCanvasReady = it },
                     externalController = sharedCanvasController,
-                    onFrameColors = if (isPlaying) {
+                    onFrameColors = if (isLiveFrameColorsEnabled && isPlaying) {
                         ambientColors?.let { it::live }
                     } else {
                         null

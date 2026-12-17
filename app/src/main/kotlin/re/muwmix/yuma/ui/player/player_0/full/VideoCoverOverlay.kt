@@ -72,6 +72,21 @@ internal fun VideoCoverOverlay(
         }
     }
 
+    val hasLiveBackdrop = state.isBlurBackgroundEnabled || state.isLiveBackgroundEnabled
+    val keepAliveForLiveBackdrop by remember(
+        hasLiveBackdrop,
+        state.isImmersiveEnabled,
+        state.isPlaying,
+        slideOffset,
+    ) {
+        derivedStateOf {
+            hasLiveBackdrop &&
+                !state.isImmersiveEnabled &&
+                state.isPlaying &&
+                slideOffset() > 0.95f
+        }
+    }
+
     val omv = resolved.omv
     val streams = resolved.streams
     val activeSession = YouTubeVideoSessions.showing
@@ -80,7 +95,7 @@ internal fun VideoCoverOverlay(
     val hasValidFrame = isSameVideo &&
         activeSession.hasFrame &&
         activeSession.failures == 0
-    val shouldPlayVideo = isCoverSlotVisible &&
+    val shouldPlayVideo = (isCoverSlotVisible || keepAliveForLiveBackdrop) &&
         resolved.hasCandidate &&
         state.isPlaying
 
@@ -90,7 +105,7 @@ internal fun VideoCoverOverlay(
         label = "VideoCoverFade",
     )
 
-    val shouldMountSurface = isCoverSlotVisible &&
+    val shouldMountSurface = (isCoverSlotVisible || keepAliveForLiveBackdrop) &&
         resolved.hasCandidate &&
         !hasFatalFailure
 
@@ -100,13 +115,15 @@ internal fun VideoCoverOverlay(
     val autoCap = remember(context) { YouTubeVideoModeState.computeAutoCap(context) }
     val shape24 = remember { RoundedCornerShape(24.dp) }
     val canvasGlassState = LocalCanvasGlassState.current
-    val isGlassSamplingActive by rememberUpdatedState(!state.isImmersiveEnabled && hasValidFrame)
+    val isGlassSamplingActive by rememberUpdatedState(
+        !state.isImmersiveEnabled && hasValidFrame && isCoverSlotVisible
+    )
 
     Box(
         modifier = modifier
             .fillMaxSize()
             .clip(shape24)
-            .graphicsLayer { alpha = videoAlpha },
+            .graphicsLayer { alpha = if (isCoverSlotVisible) videoAlpha else 0f },
     ) {
         YouTubeVideoSurface(
             videoId = omv.targetVideoId,
@@ -119,6 +136,7 @@ internal fun VideoCoverOverlay(
             queueFractionProvider = queueFractionProvider,
             lyricsFractionProvider = lyricsFractionProvider,
             autoCap = autoCap,
+            liveBackgroundEnabled = hasLiveBackdrop,
             modifier = Modifier
                 .fillMaxSize()
                 .then(

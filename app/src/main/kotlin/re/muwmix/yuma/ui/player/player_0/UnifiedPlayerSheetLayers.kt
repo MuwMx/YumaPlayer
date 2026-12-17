@@ -73,8 +73,7 @@ internal fun UnifiedPlayerSheetLayers(
             session != null &&
                 session.hasFrame &&
                 session.failures == 0 &&
-                expansionFractionProvider() > 0.95f &&
-                queueFractionProvider() < 0.05f
+                expansionFractionProvider() > 0.95f
         }
     }
 
