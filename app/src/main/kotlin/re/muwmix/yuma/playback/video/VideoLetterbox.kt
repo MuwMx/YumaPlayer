@@ -21,8 +21,6 @@ internal data class FrameReading(
 internal object VideoLetterbox {
     const val MAX_INSET = 0.4f
 
-    private const val DARK_LUMA = 26
-    private const val BRIGHT_LUMA = 44
     private const val BAR_DARK_FRACTION = 0.96f
     private const val BAR_MAX_MEAN = 16f
     private const val MOSTLY_DARK_FRACTION = 0.6f
@@ -38,46 +36,51 @@ internal object VideoLetterbox {
     private const val EDGE_UNKNOWN = -1
     private const val EDGE_NONE = 0
 
+    internal const val DARK_LUMA = 26
+    internal const val BRIGHT_LUMA = 44
+
     private class LineStats(val darkFraction: Float, val brightFraction: Float, val mean: Float) {
         val isBar get() = darkFraction >= BAR_DARK_FRACTION && mean <= BAR_MAX_MEAN
         val isMostlyDark get() = darkFraction >= MOSTLY_DARK_FRACTION
         val isPicture get() = brightFraction >= EDGE_BRIGHT_FRACTION || mean >= EDGE_MIN_MEAN
     }
 
-    fun analyze(pixels: IntArray, width: Int, height: Int): FrameReading {
-        val unknown = FrameReading(AxisReading.Unknown, AxisReading.Unknown)
-        if (width < 8 || height < 8 || pixels.size < width * height) return unknown
+    fun analyze(pixels: IntArray, width: Int, height: Int): FrameReading =
+        analyzeVideoFrame(pixels, width, height, collectAmbient = false).reading
 
-        val luma = IntArray(width * height)
-        var brightPixels = 0
-        for (i in luma.indices) {
-            val p = pixels[i]
-            val l = (((p shr 16) and 0xFF) * 77 + ((p shr 8) and 0xFF) * 150 + (p and 0xFF) * 29) shr 8
-            luma[i] = l
-            if (l >= BRIGHT_LUMA) brightPixels++
+    internal fun readFrame(
+        rowDark: IntArray,
+        rowBright: IntArray,
+        rowSum: LongArray,
+        colDark: IntArray,
+        colBright: IntArray,
+        colSum: LongArray,
+        width: Int,
+        height: Int,
+        brightPixels: Int,
+    ): FrameReading {
+        val total = width * height
+        if (brightPixels < total * FRAME_MIN_BRIGHT_FRACTION) {
+            return FrameReading(AxisReading.Unknown, AxisReading.Unknown)
         }
-        if (brightPixels < luma.size * FRAME_MIN_BRIGHT_FRACTION) return unknown
-
-        val rowStats = Array(height) { y -> lineStats(width) { x -> luma[y * width + x] } }
-        val columnStats = Array(width) { x -> lineStats(height) { y -> luma[y * width + x] } }
-
+        val rowStats = Array(height) { y ->
+            LineStats(
+                rowDark[y].toFloat() / width,
+                rowBright[y].toFloat() / width,
+                rowSum[y].toFloat() / width,
+            )
+        }
+        val columnStats = Array(width) { x ->
+            LineStats(
+                colDark[x].toFloat() / height,
+                colBright[x].toFloat() / height,
+                colSum[x].toFloat() / height,
+            )
+        }
         return FrameReading(
             vertical = readAxis(rowStats),
             horizontal = readAxis(columnStats),
         )
-    }
-
-    private inline fun lineStats(length: Int, lumaAt: (Int) -> Int): LineStats {
-        var dark = 0
-        var bright = 0
-        var sum = 0L
-        for (i in 0 until length) {
-            val l = lumaAt(i)
-            if (l <= DARK_LUMA) dark++
-            if (l >= BRIGHT_LUMA) bright++
-            sum += l
-        }
-        return LineStats(dark.toFloat() / length, bright.toFloat() / length, sum.toFloat() / length)
     }
 
     private fun readAxis(lines: Array<LineStats>): AxisReading {

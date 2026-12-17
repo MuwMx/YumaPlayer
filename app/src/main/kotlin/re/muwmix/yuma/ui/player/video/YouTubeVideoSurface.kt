@@ -42,9 +42,8 @@ import re.muwmix.yuma.innertube.musicvideo.CounterpartPositionMap
 import re.muwmix.yuma.playback.video.DriveYouTubeVideo
 import re.muwmix.yuma.playback.video.LetterboxStabilizer
 import re.muwmix.yuma.playback.video.VideoFrameSampler
-import re.muwmix.yuma.playback.video.VideoLetterbox
 import re.muwmix.yuma.playback.video.VideoStreams
-import re.muwmix.yuma.playback.video.extractVideoAmbientTones
+import re.muwmix.yuma.playback.video.analyzeVideoFrame
 import re.muwmix.yuma.playback.video.rememberYouTubeVideoSession
 import re.muwmix.yuma.playback.video.videoCropTransform
 import re.muwmix.yuma.ui.player.ambient.LocalAmbientColors
@@ -103,6 +102,7 @@ internal fun YouTubeVideoSurface(
     val isGlobalVisibleState by rememberUpdatedState(LocalGlobalVisibility.current)
     val isPlayingState by rememberUpdatedState(isPlaying)
     val isLiveBgEnabledState by rememberUpdatedState(liveBackgroundEnabled)
+    val currentOnAmbient by rememberUpdatedState(onAmbient)
 
     LaunchedEffect(liveBackgroundEnabled) {
         if (!liveBackgroundEnabled) {
@@ -115,7 +115,8 @@ internal fun YouTubeVideoSurface(
             isGlobalVisibleState &&
                 isPlayingState &&
                 session.hasFrame &&
-                slideOffset() > 0.95f
+                slideOffset() > 0.95f &&
+                (isLiveBgEnabledState || currentOnAmbient != null)
         }
     }
 
@@ -132,15 +133,13 @@ internal fun YouTubeVideoSurface(
                     if (sampler.read(session.frameSurface) && isSamplingActive) {
                         val (reading, tones) = withContext(Dispatchers.Default) {
                             sampler.bitmap.getPixels(pixels, 0, SAMPLE_SIZE, 0, 0, SAMPLE_SIZE, SAMPLE_SIZE)
-                            val frameReading = VideoLetterbox.analyze(pixels, SAMPLE_SIZE, SAMPLE_SIZE)
-                            val ambient = extractVideoAmbientTones(
+                            analyzeVideoFrame(
                                 pixels = pixels,
                                 width = SAMPLE_SIZE,
                                 height = SAMPLE_SIZE,
                                 insetX = stabilizerX.inset,
                                 insetY = stabilizerY.inset,
                             )
-                            frameReading to ambient
                         }
                         val nowMs = SystemClock.elapsedRealtime()
                         if (stabilizerX.offer(reading.horizontal, nowMs)) {
@@ -156,7 +155,7 @@ internal fun YouTubeVideoSurface(
                         if (isLiveBgEnabledState) {
                             ambientColors?.live(listOf(tones.seamLeft, tones.seamRight, tones.deep, tones.accent))
                         }
-                        onAmbient?.invoke(tones.seamLeft, tones.seamRight)
+                        currentOnAmbient?.invoke(tones.seamLeft, tones.seamRight)
                     }
                     delay(SAMPLE_INTERVAL_MS)
                 }

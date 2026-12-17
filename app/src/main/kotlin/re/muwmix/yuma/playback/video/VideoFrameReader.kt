@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.view.PixelCopy
 import android.view.Surface
+import android.view.TextureView
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
@@ -41,14 +42,20 @@ internal class VideoFrameSampler(size: Int = 72) {
     private var lastSurface: Surface? = null
     private var misses = 0
     private var skipRemaining = 0
+    private var useFallback = false
 
-    suspend fun read(surface: Surface?): Boolean {
-        if (bitmap.isRecycled || surface == null || !surface.isValid) return false
+    suspend fun read(surface: Surface?, fallbackView: TextureView? = null): Boolean {
+        if (bitmap.isRecycled) return false
         if (surface !== lastSurface) {
             lastSurface = surface
             misses = 0
             skipRemaining = 0
+            useFallback = false
         }
+        if (useFallback) {
+            return readFallback(fallbackView)
+        }
+        if (surface == null || !surface.isValid) return false
         if (skipRemaining > 0) {
             skipRemaining--
             return false
@@ -58,12 +65,19 @@ internal class VideoFrameSampler(size: Int = 72) {
             return true
         }
         misses++
+        if (fallbackView != null && misses >= GiveUpAfter) {
+            useFallback = true
+            return readFallback(fallbackView)
+        }
         // Back off when PixelCopy cannot read the decoder surface to avoid repeated GPU stalls.
         if (misses >= BackoffAfter) {
             skipRemaining = (misses - BackoffAfter + 1).coerceAtMost(MaxSkipTicks)
         }
         return false
     }
+
+    private fun readFallback(view: TextureView?): Boolean =
+        view != null && view.isAvailable && runCatching { view.getBitmap(bitmap) }.isSuccess
 
     fun recycle() {
         if (!bitmap.isRecycled) bitmap.recycle()
@@ -72,5 +86,6 @@ internal class VideoFrameSampler(size: Int = 72) {
     private companion object {
         const val BackoffAfter = 3
         const val MaxSkipTicks = 12
+        const val GiveUpAfter = 4
     }
 }

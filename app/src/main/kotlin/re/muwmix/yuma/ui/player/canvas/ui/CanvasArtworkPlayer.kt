@@ -35,6 +35,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import re.muwmix.yuma.playback.video.VideoFrameSampler
 import re.muwmix.yuma.ui.player.ambient.extractAmbientTones
 import re.muwmix.yuma.ui.player.canvas.playback.CanvasPlaybackController
 import re.muwmix.yuma.ui.player.canvas.playback.rememberCanvasPlaybackController
@@ -102,25 +103,25 @@ internal fun CanvasArtworkPlayer(
         }
     }
 
+    val sampler = remember { VideoFrameSampler(SampleSize) }
+    DisposableEffect(sampler) {
+        onDispose { sampler.recycle() }
+    }
+    val pixels = remember { IntArray(SampleSize * SampleSize) }
+
     LaunchedEffect(controller.isVideoReady, onFrameColors != null, isPlaying) {
         if (!controller.isVideoReady || onFrameColors == null) return@LaunchedEffect
-        val sampler = VideoFrameSampler(SampleSize)
-        val pixels = IntArray(SampleSize * SampleSize)
-        try {
-            do {
-                if (sampler.sample(activeSurface, textureView)) {
-                    val tones = withContext(Dispatchers.Default) {
-                        sampler.bitmap.getPixels(pixels, 0, SampleSize, 0, 0, SampleSize, SampleSize)
-                        extractAmbientTones(pixels, SampleSize, SampleSize)
-                    }
-                    currentOnFrameColors?.invoke(tones)
+        do {
+            if (sampler.read(activeSurface, textureView)) {
+                val tones = withContext(Dispatchers.Default) {
+                    sampler.bitmap.getPixels(pixels, 0, SampleSize, 0, 0, SampleSize, SampleSize)
+                    extractAmbientTones(pixels, SampleSize, SampleSize)
                 }
-                if (!isPlaying) break
-                delay(SampleIntervalMs.milliseconds)
-            } while (isActive)
-        } finally {
-            sampler.recycle()
-        }
+                currentOnFrameColors?.invoke(tones)
+            }
+            if (!isPlaying) break
+            delay(SampleIntervalMs.milliseconds)
+        } while (isActive)
     }
 
     val alpha by animateFloatAsState(

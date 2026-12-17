@@ -20,9 +20,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.graphics.ColorUtils
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
@@ -32,6 +30,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import re.muwmix.yuma.playback.video.rgbToHsl
 import kotlin.math.abs
 
 private const val FadeMs = 1_400
@@ -191,86 +190,84 @@ suspend fun pictureTones(context: Context, url: String): List<Color>? {
 }
 
 internal fun extractAmbientTones(pixels: IntArray, width: Int, height: Int): List<Color> {
-    if (pixels.isEmpty() || width <= 0 || height <= 0) {
+    if (pixels.isEmpty() || width <= 0 || height <= 0 || pixels.size < width * height) {
         return List(ToneCount) { DefaultBackgroundBase }
     }
 
     val midX = width / 2
     val seamY = (height * SeamRegionStartY).toInt().coerceIn(0, height - 1)
+    val topThirdEnd = (height / 3).coerceAtLeast(1)
 
-    fun averageRgb(x0: Int, x1: Int, y0: Int, y1: Int): Color {
-        var r = 0L
-        var g = 0L
-        var b = 0L
-        var count = 0
-        for (y in y0 until y1) {
-            val row = y * width
-            for (x in x0 until x1) {
-                val c = pixels[row + x]
-                r += (c shr 16) and 0xFF
-                g += (c shr 8) and 0xFF
-                b += c and 0xFF
-                count++
-            }
-        }
-        if (count == 0) return Color.Black
-        return Color(
-            red = (r / count).toInt(),
-            green = (g / count).toInt(),
-            blue = (b / count).toInt()
-        )
-    }
-
-    val seamLeftHsl = FloatArray(3)
-    ColorUtils.colorToHSL(averageRgb(0, midX, seamY, height).toArgb(), seamLeftHsl)
-    seamLeftHsl[1] = (seamLeftHsl[1] * SeamLeftSatBoost).coerceIn(SeamLeftMinSat, SeamLeftMaxSat)
-    seamLeftHsl[2] = seamLeftHsl[2].coerceIn(SeamLeftMinLight, SeamLeftMaxLight)
-    val seamLeft = Color(ColorUtils.HSLToColor(seamLeftHsl))
-
-    val seamRightHsl = FloatArray(3)
-    ColorUtils.colorToHSL(averageRgb(midX, width, 0, height).toArgb(), seamRightHsl)
-    seamRightHsl[1] =
-        (seamRightHsl[1] * SeamRightSatBoost).coerceIn(SeamRightMinSat, SeamRightMaxSat)
-    seamRightHsl[2] = seamRightHsl[2].coerceIn(SeamRightMinLight, SeamRightMaxLight)
-    val seamRight = Color(ColorUtils.HSLToColor(seamRightHsl))
-
-    val deepHsl = FloatArray(3)
-    ColorUtils.colorToHSL(averageRgb(0, width, 0, height).toArgb(), deepHsl)
-    deepHsl[1] = (deepHsl[1] * DeepSatBoost).coerceAtMost(DeepMaxSat)
-    deepHsl[2] = deepHsl[2].coerceIn(DeepMinLight, DeepMaxLight)
-    val deep = Color(ColorUtils.HSLToColor(deepHsl))
+    var leftR = 0L; var leftG = 0L; var leftB = 0L; var leftCount = 0
+    var rightR = 0L; var rightG = 0L; var rightB = 0L; var rightCount = 0
+    var deepR = 0L; var deepG = 0L; var deepB = 0L; var deepCount = 0
+    var topR = 0L; var topG = 0L; var topB = 0L; var topCount = 0
 
     var bestPixel = 0
     var bestScore = -1f
     var maxSat = 0f
-    val hslTemp = FloatArray(3)
-    for (c in pixels) {
-        val r = ((c shr 16) and 0xFF) / 255f
-        val g = ((c shr 8) and 0xFF) / 255f
-        val b = (c and 0xFF) / 255f
-        val maxChannel = maxOf(r, maxOf(g, b))
 
-        ColorUtils.colorToHSL(c, hslTemp)
-        val sat = hslTemp[1]
-        if (sat > maxSat) maxSat = sat
-        val score = (sat * AccentSatWeight + maxChannel * AccentLumaWeight) *
+    for (y in 0 until height) {
+        val row = y * width
+        val isSeamY = y >= seamY
+        val isTopThird = y < topThirdEnd
+        for (x in 0 until width) {
+            val c = pixels[row + x]
+            val ri = (c shr 16) and 0xFF
+            val gi = (c shr 8) and 0xFF
+            val bi = c and 0xFF
+
+            deepR += ri; deepG += gi; deepB += bi; deepCount++
+            if (x < midX) {
+                if (isSeamY) {
+                    leftR += ri; leftG += gi; leftB += bi; leftCount++
+                }
+            } else {
+                rightR += ri; rightG += gi; rightB += bi; rightCount++
+            }
+            if (isTopThird) {
+                topR += ri; topG += gi; topB += bi; topCount++
+            }
+
+            val r = ri / 255f
+            val g = gi / 255f
+            val b = bi / 255f
+            val maxChannel = maxOf(r, maxOf(g, b))
+            val minChannel = minOf(r, minOf(g, b))
+            val delta = maxChannel - minChannel
+            val sat = if (delta == 0f) {
+                0f
+            } else {
+                val denom = 1f - abs(maxChannel + minChannel - 1f)
+                if (denom <= 0f) 0f else (delta / denom).coerceIn(0f, 1f)
+            }
+            if (sat > maxSat) maxSat = sat
+            val score = (sat * AccentSatWeight + maxChannel * AccentLumaWeight) *
                 (1f - abs(maxChannel - AccentTargetBrightness))
-        if (score > bestScore) {
-            bestScore = score
-            bestPixel = c
+            if (score > bestScore) {
+                bestScore = score
+                bestPixel = c
+            }
         }
     }
 
-    val accentBase = if (maxSat < GrayscaleSatThreshold) {
-        averageRgb(0, width, 0, (height / 3).coerceAtLeast(1)).toArgb()
-    } else {
-        bestPixel
-    }
-    val accentHsl = FloatArray(3)
-    ColorUtils.colorToHSL(accentBase, accentHsl)
-    accentHsl[1] = (accentHsl[1] * AccentSatBoost).coerceIn(AccentMinSat, AccentMaxSat)
-    accentHsl[2] = accentHsl[2].coerceIn(AccentMinLight, AccentMaxLight)
-    val accent = Color(ColorUtils.HSLToColor(accentHsl))
-
+    val hsl = FloatArray(3)
+    val seamLeft = clampTone(avgArgb(leftR, leftG, leftB, leftCount), SeamLeftSatBoost, SeamLeftMinSat, SeamLeftMaxSat, SeamLeftMinLight, SeamLeftMaxLight, hsl)
+    val seamRight = clampTone(avgArgb(rightR, rightG, rightB, rightCount), SeamRightSatBoost, SeamRightMinSat, SeamRightMaxSat, SeamRightMinLight, SeamRightMaxLight, hsl)
+    val deep = clampTone(avgArgb(deepR, deepG, deepB, deepCount), DeepSatBoost, 0f, DeepMaxSat, DeepMinLight, DeepMaxLight, hsl)
+    val accentBase = if (maxSat < GrayscaleSatThreshold) avgArgb(topR, topG, topB, topCount) else bestPixel
+    val accent = clampTone(accentBase, AccentSatBoost, AccentMinSat, AccentMaxSat, AccentMinLight, AccentMaxLight, hsl)
     return listOf(seamLeft, seamRight, deep, accent)
+}
+
+private fun avgArgb(r: Long, g: Long, b: Long, count: Int): Int {
+    if (count == 0) return 0xFF000000.toInt()
+    return (0xFF shl 24) or ((r / count).toInt() shl 16) or ((g / count).toInt() shl 8) or (b / count).toInt()
+}
+
+private fun clampTone(argb: Int, satBoost: Float, minSat: Float, maxSat: Float, minLight: Float, maxLight: Float, hsl: FloatArray): Color {
+    rgbToHsl((argb shr 16) and 0xFF, (argb shr 8) and 0xFF, argb and 0xFF, hsl)
+    val sat = (hsl[1] * satBoost).coerceIn(minSat, maxSat)
+    val light = hsl[2].coerceIn(minLight, maxLight)
+    return Color.hsl(hsl[0], sat, light)
 }
