@@ -204,9 +204,16 @@ internal fun FullPlayerCoverSlot(
                         .fillMaxSize()
                         .playerArtworkFade(queueFractionProvider)
                 ) {
+                    val isCanvasGlassActive = !state.isImmersiveEnabled &&
+                        isSharedCanvasMounted &&
+                        canvasState.isCanvasEnabled &&
+                        canvasState.artwork != null &&
+                        LocalCanvasPlaybackController.current?.isVideoReady == true
+
                     PlayerCoverGlow(
                         coverUrl = state.coverUrl,
                         enabled = isCoverGlowEnabled,
+                        preferLiveGlass = hasValidVideoAspect || isCanvasGlassActive,
                         modifier = Modifier.fillMaxSize(),
                     )
 
