@@ -25,5 +25,5 @@ body:
     id: already-checked
     attributes:
       label: What have you already checked? (optional)
-      description: Mention any settings, docs, discussions, or existing issues you already reviewed.
-      placeholder: "Example: Checked Settings -> Playback and searched Discussions."
+      description: Mention any settings, README, docs, or existing issues you already reviewed.
+      placeholder: "Example: Checked Settings -> Playback and searched existing issues."
