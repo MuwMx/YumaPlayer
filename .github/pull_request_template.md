@@ -29,6 +29,7 @@
 
 - [ ] `:app`
 - [ ] `:core` / `:core:innertube`
+- [ ] `:core:audio-dsp`
 - [ ] `:designsystem`
 - [ ] `:database`
 - [ ] `:lyrics:*`

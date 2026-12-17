@@ -8,7 +8,7 @@ body:
     attributes:
       label: YumaPlayer version & build source
       description: Include version and where you installed it from (GitHub Release, Canary, F-Droid, Self-built).
-      placeholder: "Example: 1.1.0-Canary (GitHub Release)"
+      placeholder: "Example: 1.2.0-Canary (GitHub Release)"
     validations:
       required: true
 

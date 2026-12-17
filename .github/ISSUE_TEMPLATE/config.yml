@@ -3,9 +3,6 @@ contact_links:
   - name: Latest Canary Builds
     url: https://github.com/MuwMx/YumaPlayer/releases
     about: Check the latest Canary / pre-release builds before reporting a bug.
-  - name: Questions & Discussions
-    url: https://github.com/MuwMx/YumaPlayer/discussions
-    about: Ask general questions, share feedback, or discuss ideas with the community.
   - name: Security Vulnerability
     url: https://github.com/MuwMx/YumaPlayer/security/advisories/new
     about: Privately report a security vulnerability via GitHub Security Advisories.

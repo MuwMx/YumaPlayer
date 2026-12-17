@@ -53,7 +53,7 @@ body:
     attributes:
       label: YumaPlayer version & build
       description: Found in Settings -> About, or commit hash / APK name.
-      placeholder: "Example: 1.1.0-Canary, commit c09ded0, or v1.0.5"
+      placeholder: "Example: 1.2.0-Canary, commit c09ded0, or 1.2.0-RC.4"
     validations:
       required: true
 
