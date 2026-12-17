@@ -55,6 +55,7 @@ internal fun MusicService.prepareSecondaryCrossfadePlayer(
 internal fun MusicService.createSecondaryCrossfadePlayer(): ExoPlayer {
     val djFilter = DjFilterAudioProcessor()
     val inspector = createDeckStreamInspector()
+    val activeSessionId = if (isPlayerInitialized()) localPlayer.audioSessionId else C.AUDIO_SESSION_ID_UNSET
     return ExoPlayer
         .Builder(applicationContext)
         .setMediaSourceFactory(createMediaSourceFactory())
@@ -68,6 +69,9 @@ internal fun MusicService.createSecondaryCrossfadePlayer(): ExoPlayer {
         .setSeekForwardIncrementMs(5000)
         .build()
         .apply {
+            if (activeSessionId != C.AUDIO_SESSION_ID_UNSET && activeSessionId != 0) {
+                setAudioSessionId(activeSessionId)
+            }
             registerStreamInspector(this, inspector)
             djFilterByPlayer[this] = djFilter
             addListener(secondaryCrossfadeListener)

@@ -73,6 +73,7 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
 import dagger.hilt.android.AndroidEntryPoint
+import timber.log.Timber
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
@@ -1636,6 +1637,17 @@ class MusicService :
             incoming.playbackParameters = parameters
             incoming.volume = localPlayer.volume
             incoming.playWhenReady = false
+            val activeSessionId = localPlayer.audioSessionId
+            val previousSessionId = incoming.audioSessionId
+            if (activeSessionId != C.AUDIO_SESSION_ID_UNSET && activeSessionId != 0) {
+                incoming.setAudioSessionId(activeSessionId)
+            }
+            Timber.tag(PlaybackConstants.TAG).d(
+                "Crossmix createIncoming audioSessionId: %d -> %d (result=%d)",
+                previousSessionId,
+                activeSessionId,
+                incoming.audioSessionId,
+            )
             return incoming
         }
 
