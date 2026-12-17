@@ -15,6 +15,7 @@ import kotlinx.coroutines.withContext
 import re.muwmix.yuma.innertube.SearchFilter
 import re.muwmix.yuma.innertube.YouTube
 import re.muwmix.yuma.innertube.musicvideo.CounterpartPositionMap
+import re.muwmix.yuma.innertube.musicvideo.isDirectVideoMusicType
 import timber.log.Timber
 
 data class ResolvedMusicVideoCounterpart(
@@ -91,17 +92,37 @@ object MusicVideoResolver {
         artists: List<String>,
         durationSec: Int?,
     ): ResolvedMusicVideoCounterpart? {
+        val isVariantTrack = MusicVideoMatcher.isNonOriginalVariantTitle(title)
+
         // 1. Authoritative YouTube Music /next counterpart (playlistPanelVideoWrapperRenderer + segmentMap)
-        // Strictly accept Official Music Videos (MUSIC_VIDEO_TYPE_OMV) only — never UGC/fan/anime uploads.
         val counterpart = YouTube.getMusicVideoCounterpart(songId).getOrNull()
         if (counterpart != null) {
+            val sourceType = counterpart.sourceMusicVideoType
             val targetType = counterpart.targetMusicVideoType
-            if (counterpart.targetVideoId != songId && targetType.equals("MUSIC_VIDEO_TYPE_OMV", ignoreCase = true)) {
+
+            // Case 1: User directly played a video item (OMV or UGC) — always play its own video directly.
+            if (sourceType.isDirectVideoMusicType()) {
+                Timber.tag(TAG).i("Track %s is already a direct video (%s); playing directly", songId, sourceType)
+                return ResolvedMusicVideoCounterpart(
+                    targetVideoId = songId,
+                    positionMap = null,
+                    isAuthoritative = true,
+                )
+            }
+
+            // Case 3 (Original studio ATV): strictly require Official Music Video (OMV) counterpart.
+            // Case 2 (Remix / non-original ATV variant): also allow its linked UGC counterpart on YT Music.
+            val acceptTarget =
+                counterpart.targetVideoId != songId &&
+                    (targetType.equals("MUSIC_VIDEO_TYPE_OMV", ignoreCase = true) ||
+                        (isVariantTrack && targetType.equals("MUSIC_VIDEO_TYPE_UGC", ignoreCase = true)))
+            if (acceptTarget) {
                 Timber.tag(TAG).i(
-                    "Authoritative OMV counterpart for %s -> %s (type=%s, segments=%d)",
+                    "Authoritative counterpart for %s -> %s (type=%s, variant=%s, segments=%d)",
                     songId,
                     counterpart.targetVideoId,
                     targetType,
+                    isVariantTrack,
                     counterpart.positionMap?.segments?.size ?: 0,
                 )
                 return ResolvedMusicVideoCounterpart(
@@ -110,30 +131,26 @@ object MusicVideoResolver {
                     isAuthoritative = true,
                 )
             }
-            if (counterpart.sourceMusicVideoType.equals("MUSIC_VIDEO_TYPE_OMV", ignoreCase = true)) {
-                Timber.tag(TAG).i("Track %s is already an authoritative OMV", songId)
-                return ResolvedMusicVideoCounterpart(
-                    targetVideoId = songId,
-                    positionMap = null,
-                    isAuthoritative = true,
-                )
-            }
             Timber.tag(TAG).d(
-                "Skipping non-OMV counterpart for %s (target=%s, targetType=%s, sourceType=%s)",
+                "Skipping non-qualifying counterpart for %s (target=%s, targetType=%s, sourceType=%s, variant=%s)",
                 songId,
                 counterpart.targetVideoId,
                 targetType,
-                counterpart.sourceMusicVideoType,
+                sourceType,
+                isVariantTrack,
             )
         }
 
-        // 2. Strict official music video search fallback: YouTube Music VIDEO search requiring MUSIC_VIDEO_TYPE_OMV + artist match
+        // 2. Video search fallback:
+        // - Original songs: strictly require MUSIC_VIDEO_TYPE_OMV + artist match.
+        // - Remix / non-original variants: allow matching the variant's own video (OMV or UGC, never ATV).
         if (title.isNotBlank()) {
             val artistPart = artists.map { it.trim() }.filter { it.isNotBlank() }.take(2).joinToString(" ")
             val baseQuery = if (artistPart.isBlank()) title.trim() else "${title.trim()} $artistPart"
+            val searchQuery = if (isVariantTrack) baseQuery else "$baseQuery official music video"
 
-            val officialMatch =
-                YouTube.search("$baseQuery official music video", SearchFilter.FILTER_VIDEO)
+            val match =
+                YouTube.search(searchQuery, SearchFilter.FILTER_VIDEO)
                     .getOrNull()
                     ?.items
                     ?.let {
@@ -142,18 +159,18 @@ object MusicVideoResolver {
                             trackArtists = artists,
                             trackDurationSec = durationSec,
                             candidates = it,
-                            requireOfficialMusicVideo = true,
+                            requireOfficialMusicVideo = !isVariantTrack,
                         )
                     }
 
-            if (officialMatch != null && officialMatch.id != songId) {
-                Timber.tag(TAG).i("Verified OMV search match for %s -> %s (%s)", songId, officialMatch.id, officialMatch.title)
-                return ResolvedMusicVideoCounterpart(targetVideoId = officialMatch.id, isAuthoritative = false)
+            if (match != null && match.id != songId) {
+                Timber.tag(TAG).i("Verified video search match for %s -> %s (%s, variant=%s)", songId, match.id, match.title, isVariantTrack)
+                return ResolvedMusicVideoCounterpart(targetVideoId = match.id, isAuthoritative = false)
             }
         }
 
-        // 3. Metrolist-style audio fallback: no official music video exists -> return null so audio continues uninterrupted
-        Timber.tag(TAG).i("No official music video (OMV) found for %s (%s); falling back to audio", songId, title)
+        // 3. Metrolist-style audio fallback: no qualifying video exists -> return null so audio continues uninterrupted
+        Timber.tag(TAG).i("No qualifying video found for %s (%s, variant=%s); falling back to audio", songId, title, isVariantTrack)
         return null
     }
 

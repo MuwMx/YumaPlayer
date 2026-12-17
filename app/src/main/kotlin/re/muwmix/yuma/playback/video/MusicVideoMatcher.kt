@@ -30,12 +30,12 @@ object MusicVideoMatcher {
         )
     private val DECORATOR_PATTERN =
         Regex(
-            """(official\s+music\s+video|official\s+video|official\s+lyric\s+video|official\s+audio|official\s+4k\s+video|official\s+hd\s+video|official\s+visualizer|official\s+visualiser|music\s+video|lyric\s+video|lyrics\s+video|full\s+video|clip\s+officiel|video\s+oficial|video\s+clip|videoclip|visualizer|visualiser|sing[- ]?along|singalong|audio\s+only|official|mv|m/v|hd|hq|4k|1080p)""",
+            """\b(official\s+music\s+video|official\s+video|official\s+lyric\s+video|official\s+audio|official\s+4k\s+video|official\s+hd\s+video|official\s+visualizer|official\s+visualiser|music\s+video|lyric\s+video|lyrics\s+video|full\s+video|clip\s+officiel|video\s+oficial|video\s+clip|videoclip|visualizer|visualiser|sing[- ]?along|singalong|audio\s+only|official|mv|m/v|hd|hq|4k|1080p)\b""",
             RegexOption.IGNORE_CASE,
         )
     private val NON_OFFICIAL_VARIANT_PATTERN =
         Regex(
-            """(remix|remaster|cover|karaoke|instrumental|acapella|a cappella|reverb|slowed|sped[ -_]?up|bass[ -_]?boosted|nightcore|tutorial|lyrics?|lyric[ -]?video|lyrics[ -]?video|loop|8d|8d audio|extended|extended[ -]?version|new[ -]?version|alternate[ -]?version|re[ -]?recorded|rerecorded|remake|re[ -]?mastered|\d{4}[ -]?version|deluxe[ -]?version|ai|live|live[ -]?performance|live[ -]?session|acoustic|visuali[sz]er|audio[ -]?only|fan[ -]?made|reaction|behind[ -]?the[ -]?scenes|trailer|teaser|from[ -]?the[ -]?album|10[ -]?hours|1[ -]?hour|compilation|mashup|mega[ -]?mix|medley)""",
+            """\b(remix|remaster|cover|karaoke|instrumental|acapella|a cappella|reverb|slowed|sped[ -_]?up|bass[ -_]?boosted|nightcore|tutorial|lyrics?|lyric[ -]?video|lyrics[ -]?video|loop|8d|8d audio|extended|extended[ -]?version|new[ -]?version|alternate[ -]?version|re[ -]?recorded|rerecorded|remake|re[ -]?mastered|\d{4}[ -]?version|deluxe[ -]?version|ai|live|live[ -]?performance|live[ -]?session|acoustic|visuali[sz]er|audio[ -]?only|fan[ -]?made|reaction|behind[ -]?the[ -]?scenes|trailer|teaser|from[ -]?the[ -]?album|10[ -]?hours|1[ -]?hour|compilation|mashup|mega[ -]?mix|medley)\b""",
             RegexOption.IGNORE_CASE,
         )
     private val DISQUALIFYING_VARIANT_PATTERNS =
@@ -66,9 +66,12 @@ object MusicVideoMatcher {
             candidates
                 .filterIsInstance<SongItem>()
                 .filter { candidate ->
+                    val mvt = candidate.endpoint?.watchEndpointMusicSupportedConfigs?.watchEndpointMusicConfig?.musicVideoType
                     if (requireOfficialMusicVideo) {
-                        val mvt = candidate.endpoint?.watchEndpointMusicSupportedConfigs?.watchEndpointMusicConfig?.musicVideoType
                         if (!mvt.equals("MUSIC_VIDEO_TYPE_OMV", ignoreCase = true)) return@filter false
+                    } else {
+                        // For remix / non-original variants, allow OMV or UGC videos but never static ATV art tracks.
+                        if (mvt.equals("MUSIC_VIDEO_TYPE_ATV", ignoreCase = true)) return@filter false
                     }
                     durationCompatible(trackDurationSec, candidate.duration)
                 }
@@ -101,7 +104,7 @@ object MusicVideoMatcher {
                 closeTitle
             }
 
-        val minScore = if (requireOfficialMusicVideo) 6 else 1
+        val minScore = if (requireOfficialMusicVideo) 6 else 4
         return eligible
             .mapNotNull { candidate ->
                 val score = scoreCandidate(trackTitle, trackDurationSec, candidate, artistNames)
@@ -165,6 +168,12 @@ object MusicVideoMatcher {
         val normTrack = normalizeTitle(trackTitle)
         val normCandidate = normalizeTitle(candidateTitle)
         return DISQUALIFYING_VARIANT_PATTERNS.any { !it.containsMatchIn(normTrack) && it.containsMatchIn(normCandidate) }
+    }
+
+    internal fun isNonOriginalVariantTitle(title: String): Boolean {
+        val norm = normalizeTitle(title)
+        return DISQUALIFYING_VARIANT_PATTERNS.any { it.containsMatchIn(norm) } ||
+            NON_OFFICIAL_VARIANT_PATTERN.containsMatchIn(title)
     }
 
     private fun candidateMatchesTrackArtist(candidateArtists: List<String>, trackArtistNames: Set<String>): Boolean =
