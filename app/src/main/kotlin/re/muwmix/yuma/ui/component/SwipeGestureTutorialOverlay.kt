@@ -5,7 +5,8 @@
 package re.muwmix.yuma.ui.component
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.EaseInOutCubic
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -69,17 +70,23 @@ fun SwipeGestureTutorialOverlay(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1400, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = 2400, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
         label = "SwipeGestureProgress",
     )
 
-    val indicatorAlpha = when {
-        progress < 0.15f -> progress / 0.15f
-        progress > 0.75f -> (1f - progress) / 0.25f
+    val moveProgress = when {
+        progress < 0.15f -> 0f
+        progress < 0.72f -> EaseInOutCubic.transform(((progress - 0.15f) / 0.57f).coerceIn(0f, 1f))
         else -> 1f
-    }.coerceIn(0f, 1f)
+    }
+    val indicatorAlpha = when {
+        progress < 0.15f -> (progress / 0.15f).coerceIn(0f, 1f)
+        progress < 0.72f -> 1f
+        progress < 0.88f -> (1f - (progress - 0.72f) / 0.16f).coerceIn(0f, 1f)
+        else -> 0f
+    }
 
     BoxWithConstraints(
         modifier = modifier
@@ -92,7 +99,7 @@ fun SwipeGestureTutorialOverlay(
             val x = size.width * if (isLeftSide) 0.25f else 0.75f
             val startY = size.height * 0.72f
             val endY = size.height * 0.36f
-            val currentY = startY + (endY - startY) * progress
+            val currentY = startY + (endY - startY) * moveProgress
             val center = Offset(x, currentY)
 
             drawLine(
