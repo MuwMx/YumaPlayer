@@ -2584,4 +2584,9 @@
     </plurals>
     <string name="player_mode_canvas">Canvas</string>
     <string name="player_mode_cover">Copertina</string>
+    <string name="full_player_tutorial_skip">Salta</string>
+    <string name="full_player_tutorial_lyrics_title">Trascina verso l\'alto dal lato sinistro</string>
+    <string name="full_player_tutorial_lyrics_desc">Trascina verso l\'alto dal lato sinistro per aprire i testi</string>
+    <string name="full_player_tutorial_queue_title">Trascina verso l\'alto dal lato destro</string>
+    <string name="full_player_tutorial_queue_desc">Trascina verso l\'alto dal lato destro per aprire la coda</string>
 </resources>
