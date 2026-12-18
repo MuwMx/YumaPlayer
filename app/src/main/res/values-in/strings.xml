@@ -52,7 +52,7 @@
     <string name="radio">Radio</string>
     <string name="shuffle">Acak</string>
     <string name="music_recognition">Pengenalan Musik</string>
-    <string name="reset">Setel ulang</string>
+    <string name="reset">Reset</string>
     <string name="details">Detail</string>
     <string name="edit">Edit</string>
     <string name="start_radio">Mulai radio</string>
@@ -870,7 +870,7 @@
     <string name="use_ai_translation">Gunakan terjemahan AI</string>
     <string name="target_language_label">Bahasa Target:</string>
     <string name="select_language">Pilih Bahasa</string>
-    <string name="action_reset">SETEL ULANG</string>
+    <string name="action_reset">RESET</string>
     <string name="action_apply">TERAPKAN</string>
     <string name="voice_search">Penelusuran suara</string>
     <string name="automix_analyzing">Menganalisis…</string>
@@ -2552,4 +2552,5 @@
     <string name="full_player_tutorial_lyrics_desc">Geser ke atas di sisi kiri untuk membuka lirik</string>
     <string name="full_player_tutorial_queue_title">Geser ke atas di sisi kanan</string>
     <string name="full_player_tutorial_queue_desc">Geser ke atas di sisi kanan untuk membuka antrean</string>
+    <string name="quick_picks_hero_roll_eyebrow">Gacha</string>
 </resources>
