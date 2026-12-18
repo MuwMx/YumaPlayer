@@ -86,6 +86,11 @@ constructor(
                         }
                     }
                     LikeSource.YTM -> {
+                        val isSpotifyLikesSyncEnabled =
+                            state.context.dataStore.data.first()[SpotifySyncLikesKey] ?: false
+                        if (isSpotifyLikesSyncEnabled) {
+                            Timber.d("Skipping Spotify like sync for %s - source=YTM", s.id)
+                        }
                         if (!state.isLoggedIn() || !state.isYtmSyncEnabled()) {
                             Timber.w("Skipping likeSong - user not logged in or YTM sync disabled")
                             return@launch

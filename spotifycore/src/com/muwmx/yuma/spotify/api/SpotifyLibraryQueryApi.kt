@@ -256,10 +256,14 @@ object SpotifyLibraryQueryApi {
         removed: Boolean,
     ): Result<Unit> {
         val op = if (removed) "unlike_track" else "like_track"
+        var validCount = uris.size
         return runCatching {
             val username = SpotifySpclientTransport.requireUsername()
             val canonical = uris.mapNotNull(SpotifySpclientMetadata::canonicalMusicUri)
-            if (canonical.isEmpty()) return@runCatching
+            validCount = canonical.size
+            if (canonical.isEmpty()) {
+                throw IllegalArgumentException("No valid Spotify track URIs")
+            }
             val artistUris = canonical.filter { it.startsWith("spotify:artist:") }
             val otherUris = canonical.filterNot { it.startsWith("spotify:artist:") }
             val addedAt = if (removed) 0L else System.currentTimeMillis() / 1000L
@@ -296,11 +300,11 @@ object SpotifyLibraryQueryApi {
             postSet("collection", otherUris)
             postSet("artist", artistUris)
         }.onSuccess {
-            SpotifyGraphqlClient.log("I", "[SpotifySync] $op count=${uris.size} outcome=ok")
+            SpotifyGraphqlClient.log("I", "[SpotifySync] $op count=$validCount outcome=ok")
         }.onFailure { error ->
             val status = (error as? SpotifyException)?.statusCode?.toString() ?: "none"
             val err = SpotifyGqlExecutor.sanitizeLogMessage(error.message.orEmpty().ifBlank { error::class.simpleName ?: "unknown" })
-            SpotifyGraphqlClient.log("E", "[SpotifySync] $op count=${uris.size} outcome=error status=$status err=$err")
+            SpotifyGraphqlClient.log("E", "[SpotifySync] $op count=$validCount outcome=error status=$status err=$err")
         }
     }
 
