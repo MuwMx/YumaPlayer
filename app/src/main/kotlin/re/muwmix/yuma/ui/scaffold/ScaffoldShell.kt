@@ -43,12 +43,14 @@ import re.muwmix.yuma.LocalBlurDisabled
 import re.muwmix.yuma.LocalMarqueeEnabled
 import re.muwmix.yuma.LocalPlayerAwareWindowInsets
 import re.muwmix.yuma.LocalSettingsLayout
+import re.muwmix.yuma.LocalTransitionBlurEnabled
 import re.muwmix.yuma.SettingsLayout
 import re.muwmix.yuma.constants.CropThumbnailToSquareKey
 import re.muwmix.yuma.constants.DisableBlurKey
 import re.muwmix.yuma.constants.HomeBackgroundStyle
 import re.muwmix.yuma.constants.SearchSource
 import re.muwmix.yuma.constants.SwipeToSongKey
+import re.muwmix.yuma.constants.TransitionBlurKey
 import re.muwmix.yuma.constants.UpdateChannel
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.download.DownloadUtil
@@ -169,8 +171,10 @@ fun ScaffoldShell(
 
         val scaffoldGlassState = rememberScaffoldGlassState(blurNavBar = appState.blurNavBar)
         val (disableBlur) = rememberPreference(DisableBlurKey, false)
+        val (transitionBlur) = rememberPreference(TransitionBlurKey, true)
         val (swipeToSongEnabled) = rememberPreference(SwipeToSongKey, false)
         val (cropThumbnailToSquare) = rememberPreference(CropThumbnailToSquareKey, false)
+        val transitionBlurEnabled = transitionBlur && !disableBlur && !disableAnimations
         val glassConfig = remember(disableBlur, appState.blurRadius, disableAnimations) {
             GlassConfig(
                 disableBlur = disableBlur,
@@ -194,6 +198,7 @@ fun ScaffoldShell(
             LocalSwipeToSong provides swipeToSongEnabled,
             LocalCropThumbnailToSquare provides cropThumbnailToSquare,
             LocalBlurDisabled provides (scaffoldGlassState.effectiveGlassState == null),
+            LocalTransitionBlurEnabled provides transitionBlurEnabled,
             LocalGlassConfig provides glassConfig,
             LocalMarqueeEnabled provides marqueeEnabled,
             LocalScrollCurveSpec provides scrollCurveSpec,
