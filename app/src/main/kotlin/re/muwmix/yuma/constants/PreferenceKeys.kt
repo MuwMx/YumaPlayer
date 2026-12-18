@@ -91,7 +91,6 @@ val SeekExtraSeconds = booleanPreferencesKey("seekExtraSeconds")
 val DisableBlurKey = booleanPreferencesKey("disableBlur")
 val BlurRadiusKey = floatPreferencesKey("blurRadius")
 val BlurNavBarKey = booleanPreferencesKey("blurNavBar")
-val TransitionBlurKey = booleanPreferencesKey("transitionBlur")
 val GlassAlphaKey = floatPreferencesKey("glassAlpha")
 
 // Backdrop blur for detail pages

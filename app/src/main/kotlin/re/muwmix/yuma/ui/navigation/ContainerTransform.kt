@@ -14,15 +14,12 @@ import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.BoundsTransform
-import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.VisibilityThreshold
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -47,7 +44,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
@@ -65,8 +61,6 @@ import androidx.navigation.NavDeepLink
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import re.muwmix.yuma.LocalAnimationsDisabled
-import re.muwmix.yuma.LocalTransitionBlurEnabled
-import re.muwmix.yuma.ui.component.glass.BlurEffectCache
 
 val LocalSharedTransitionScope = compositionLocalOf<SharedTransitionScope?> { null }
 val LocalNavAnimatedContentScope = compositionLocalOf<AnimatedVisibilityScope?> { null }
@@ -75,7 +69,6 @@ internal object ContainerTransformTokens {
     val DefaultCardCornerRadius = 16.dp
     const val OpenDamping = 0.88f
     const val OpenStiffness = 270f
-    const val OpenBoundsStiffness = 150f
     const val OpenMillis = 400
     val OpenEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
     const val CloseMillis = 420
@@ -89,8 +82,6 @@ internal object ContainerTransformTokens {
     val ReturnSpec = tween<Float>(CloseMillis, easing = CloseEasing)
     const val RecedeScale = 0.92f
     const val RecedeAlpha = 0.45f
-    val MaxTransitionBlurRadius = 14.dp
-    const val MaxTransitionBlurPx = 48f
 }
 
 internal val ContainerBoundsTransform = BoundsTransform { initialBounds, targetBounds ->
@@ -100,24 +91,21 @@ internal val ContainerBoundsTransform = BoundsTransform { initialBounds, targetB
             easing = ContainerTransformTokens.CloseEasing,
         )
     } else {
-        spring(
-            dampingRatio = ContainerTransformTokens.OpenDamping,
-            stiffness = ContainerTransformTokens.OpenBoundsStiffness,
-            visibilityThreshold = Rect.VisibilityThreshold,
+        tween(
+            durationMillis = ContainerTransformTokens.OpenMillis,
+            easing = ContainerTransformTokens.OpenEasing,
         )
     }
 }
 
 internal object ContainerTransformRegistry {
     val sourceWidths = mutableMapOf<String, Float>()
-    val sourceHeights = mutableMapOf<String, Float>()
     val sourceRadii = mutableMapOf<String, Float>()
     val sourceCovers = mutableMapOf<String, String>()
     val hosts = mutableMapOf<String, MutableList<String>>()
     val scopedOwners = mutableMapOf<String, MutableList<TransformOwner>>()
     val claimed = mutableStateMapOf<String, TransformOwner>()
     var targetWidth: Float = 0f
-    var targetHeight: Float = 0f
 }
 
 @Composable
@@ -202,16 +190,12 @@ internal class MorphingCornerClip(
         density: Density,
     ): Path {
         val sourceWidth = ContainerTransformRegistry.sourceWidths[key] ?: bounds.width
-        val sourceHeight = ContainerTransformRegistry.sourceHeights[key] ?: bounds.height
         val targetWidth = ContainerTransformRegistry.targetWidth.takeIf { it > sourceWidth } ?: bounds.width
-        val targetHeight = ContainerTransformRegistry.targetHeight.takeIf { it > sourceHeight } ?: bounds.height
-        val dw = (targetWidth - sourceWidth).coerceAtLeast(0f)
-        val dh = (targetHeight - sourceHeight).coerceAtLeast(0f)
         val fraction =
-            when {
-                dw >= dh && dw > 0f -> ((bounds.width - sourceWidth) / dw).coerceIn(0f, 1f)
-                dh > 0f -> ((bounds.height - sourceHeight) / dh).coerceIn(0f, 1f)
-                else -> 0f
+            if (targetWidth > sourceWidth) {
+                ((bounds.width - sourceWidth) / (targetWidth - sourceWidth)).coerceIn(0f, 1f)
+            } else {
+                0f
             }
         val radiusPx = lerp(sourceCornerRadiusPx, targetCornerRadiusPx, fraction)
         return Path().apply {
@@ -271,7 +255,6 @@ fun Modifier.containerTransformSource(
                 ContainerTransformRegistry.hosts.remove(key)
             }
             ContainerTransformRegistry.sourceWidths.remove(scoped)
-            ContainerTransformRegistry.sourceHeights.remove(scoped)
             ContainerTransformRegistry.sourceRadii.remove(scoped)
         }
     }
@@ -296,7 +279,6 @@ fun Modifier.containerTransformSource(
             }
             .onSizeChanged { size ->
                 ContainerTransformRegistry.sourceWidths[scoped] = size.width.toFloat()
-                ContainerTransformRegistry.sourceHeights[scoped] = size.height.toFloat()
             }
 
     if (!owner.isPrimary) {
@@ -363,7 +345,6 @@ fun Modifier.containerTransformTarget(
         this@containerTransformTarget
             .onSizeChanged { size ->
                 ContainerTransformRegistry.targetWidth = size.width.toFloat()
-                ContainerTransformRegistry.targetHeight = size.height.toFloat()
             }
             .sharedBounds(
                 sharedContentState = sharedState,
@@ -373,7 +354,7 @@ fun Modifier.containerTransformTarget(
                 boundsTransform = ContainerBoundsTransform,
                 resizeMode =
                     SharedTransitionScope.ResizeMode.scaleToBounds(
-                        ContentScale.Crop,
+                        ContentScale.FillWidth,
                         Alignment.TopCenter,
                     ),
                 zIndexInOverlay = 1f,
@@ -416,55 +397,6 @@ internal fun containerTransformKeyForEntry(entry: NavBackStackEntry): String? {
     }
 }
 
-@Composable
-private fun rememberTransitionBlurModifier(
-    scope: AnimatedContentScope,
-    entryId: String,
-): Modifier {
-    val blurEnabled =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            LocalTransitionBlurEnabled.current &&
-            !LocalAnimationsDisabled.current
-
-    DisposableEffect(entryId) {
-        onDispose {
-            NavigationTransitions.clearTransitionBlur(entryId)
-        }
-    }
-
-    if (!blurEnabled) return Modifier
-
-    val density = LocalDensity.current
-    val maxBlurPx =
-        remember(density) {
-            with(density) { ContainerTransformTokens.MaxTransitionBlurRadius.toPx() }
-                .coerceAtMost(ContainerTransformTokens.MaxTransitionBlurPx)
-        }
-
-    val blurProgress =
-        scope.transition.animateFloat(
-            transitionSpec = {
-                when {
-                    EnterExitState.Visible isTransitioningTo EnterExitState.PostExit ->
-                        ContainerTransformTokens.RecedeSpring
-                    EnterExitState.PostExit isTransitioningTo EnterExitState.Visible ->
-                        ContainerTransformTokens.ReturnSpec
-                    else -> tween(durationMillis = 0)
-                }
-            },
-            label = "TransitionBlurProgress",
-        ) { state ->
-            if (state == EnterExitState.PostExit) 1f else 0f
-        }
-
-    return Modifier.graphicsLayer {
-        val active = NavigationTransitions.isTransitionBlurActive(entryId)
-        val progress = blurProgress.value
-        val radiusPx = if (active && progress > 0.01f) progress * maxBlurPx else 0f
-        renderEffect = if (radiusPx <= 0.5f) null else BlurEffectCache.element(radiusPx)
-    }
-}
-
 internal fun NavGraphBuilder.yumaComposable(
     route: String,
     arguments: List<NamedNavArgument> = emptyList(),
@@ -486,15 +418,6 @@ internal fun NavGraphBuilder.yumaComposable(
         popExitTransition = popExitTransition,
         sizeTransform = sizeTransform,
     ) { backStackEntry ->
-        val blurEnabled =
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                LocalTransitionBlurEnabled.current &&
-                !LocalAnimationsDisabled.current
-        val transitionBlurModifier =
-            rememberTransitionBlurModifier(
-                scope = this,
-                entryId = backStackEntry.id,
-            )
         CompositionLocalProvider(LocalNavAnimatedContentScope provides this) {
             val key = containerTransformKeyForEntry(backStackEntry)
             if (key != null) {
@@ -502,17 +425,7 @@ internal fun NavGraphBuilder.yumaComposable(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .then(transitionBlurModifier)
                             .containerTransformTarget(key),
-                ) {
-                    content(backStackEntry)
-                }
-            } else if (blurEnabled) {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .then(transitionBlurModifier),
                 ) {
                     content(backStackEntry)
                 }

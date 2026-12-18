@@ -25,4 +25,3 @@ val LocalAnimationLevel = staticCompositionLocalOf { AnimationLevel.FULL }
 val LocalSettingsLayout = staticCompositionLocalOf { SettingsLayout.BENTO }
 val LocalMarqueeEnabled = compositionLocalOf { true }
 val LocalBlurDisabled = compositionLocalOf { false }
-val LocalTransitionBlurEnabled = compositionLocalOf { true }

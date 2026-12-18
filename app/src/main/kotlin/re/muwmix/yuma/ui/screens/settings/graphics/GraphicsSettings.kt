@@ -59,7 +59,6 @@ import re.muwmix.yuma.constants.HomeBackgroundParallaxStrengthKey
 import re.muwmix.yuma.constants.HomeBackgroundStyle
 import re.muwmix.yuma.constants.HomeBackgroundStyleKey
 import re.muwmix.yuma.constants.RandomHomeBackgroundOnStartupKey
-import re.muwmix.yuma.constants.TransitionBlurKey
 import re.muwmix.yuma.ui.component.EnumListPreference
 import re.muwmix.yuma.ui.component.PreferenceGroup
 import re.muwmix.yuma.ui.component.SwitchPreference
@@ -87,7 +86,6 @@ fun GraphicsSettings(navController: NavController) {
 
     val (blurNavBar, onBlurNavBarChange) = rememberPreference(BlurNavBarKey, defaultValue = true)
     val (blurRadius, onBlurRadiusChange) = rememberPreference(BlurRadiusKey, defaultValue = SettingsDimensions.BlurRadiusDefault)
-    val (transitionBlur, onTransitionBlurChange) = rememberPreference(TransitionBlurKey, defaultValue = true)
     val (homeBackgroundStyle, onHomeBackgroundStyleChange) = rememberEnumPreference(HomeBackgroundStyleKey, defaultValue = HomeBackgroundStyle.PIXEL_SNOW)
     val (randomHomeBackgroundOnStartup, onRandomHomeBackgroundOnStartupChange) = rememberPreference(RandomHomeBackgroundOnStartupKey, defaultValue = false)
     val (homeBackgroundParallaxEnabled, onHomeBackgroundParallaxEnabledChange) = rememberPreference(HomeBackgroundParallaxEnabledKey, defaultValue = true)
@@ -113,7 +111,6 @@ fun GraphicsSettings(navController: NavController) {
     val state = GraphicsSettingsUiState(
         blurNavBar = blurNavBar,
         blurRadius = blurRadius,
-        transitionBlur = transitionBlur,
         homeBackgroundStyle = homeBackgroundStyle,
         randomHomeBackgroundOnStartup = randomHomeBackgroundOnStartup,
         homeBackgroundParallaxEnabled = homeBackgroundParallaxEnabled,
@@ -133,7 +130,6 @@ fun GraphicsSettings(navController: NavController) {
             onNavigateHome = navController::backToMain,
             onBlurNavBarChange = onBlurNavBarChange,
             onBlurRadiusChange = onBlurRadiusChange,
-            onTransitionBlurChange = onTransitionBlurChange,
             onHomeBackgroundStyleChange = onHomeBackgroundStyleChange,
             onRandomHomeBackgroundOnStartupChange = onRandomHomeBackgroundOnStartupChange,
             onHomeBackgroundParallaxEnabledChange = onHomeBackgroundParallaxEnabledChange,
@@ -197,15 +193,6 @@ internal fun GraphicsSettingsScreen(
                     BlurRadiusSliderItem(
                         value = state.blurRadius,
                         onValueChangeFinished = actions.onBlurRadiusChange,
-                    )
-                }
-                item {
-                    SwitchPreference(
-                        title = { Text(stringResource(R.string.transition_blur)) },
-                        description = stringResource(R.string.transition_blur_desc),
-                        icon = { Icon(painterResource(R.drawable.blur_on), null, modifier = Modifier.size(24.dp)) },
-                        checked = state.transitionBlur,
-                        onCheckedChange = actions.onTransitionBlurChange,
                     )
                 }
             }

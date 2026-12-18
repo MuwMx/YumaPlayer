@@ -18,15 +18,12 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.navigation.NavBackStackEntry
-import java.util.concurrent.ConcurrentHashMap
 
 internal object NavigationTransitions {
     private const val StackingDurationMs = 350
     private const val PopExitFadeMs = 200
     private const val TopLevelFadeInDurationMs = 250
     private const val TopLevelFadeOutDurationMs = 200
-
-    private val transitionBlurEntryIds = ConcurrentHashMap.newKeySet<String>()
 
     private val StackingEasing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)
 
@@ -88,16 +85,6 @@ internal object NavigationTransitions {
         return cleanRoute.startsWith("settings/") || cleanRoute == "stats"
     }
 
-    internal fun isContainerTransformRoute(route: String?): Boolean =
-        isArtworkDetailRoute(route) || isSettingsContainerTransformRoute(route)
-
-    fun isTransitionBlurActive(entryId: String): Boolean =
-        transitionBlurEntryIds.contains(entryId)
-
-    fun clearTransitionBlur(entryId: String) {
-        transitionBlurEntryIds.remove(entryId)
-    }
-
     fun enter(
         scope: AnimatedContentTransitionScope<NavBackStackEntry>,
         disableAnimations: Boolean,
@@ -108,7 +95,7 @@ internal object NavigationTransitions {
         val targetRoute = scope.targetState.destination.route
         return when {
             isTopLevelTransition(initialRoute, targetRoute, topLevelScreens) -> TopLevelFadeIn
-            isContainerTransformRoute(targetRoute) ->
+            isArtworkDetailRoute(targetRoute) || isSettingsContainerTransformRoute(targetRoute) ->
                 fadeIn(tween(220, delayMillis = 35))
             else -> StackEnter
         }
@@ -119,28 +106,17 @@ internal object NavigationTransitions {
         disableAnimations: Boolean,
         topLevelScreens: List<String>,
     ): ExitTransition {
-        if (disableAnimations) {
-            transitionBlurEntryIds.remove(scope.initialState.id)
-            return ImmediateFadeOut
-        }
+        if (disableAnimations) return ImmediateFadeOut
         val initialRoute = scope.initialState.destination.route
         val targetRoute = scope.targetState.destination.route
         return when {
-            isTopLevelTransition(initialRoute, targetRoute, topLevelScreens) -> {
-                transitionBlurEntryIds.remove(scope.initialState.id)
-                TopLevelFadeOut
-            }
-            isContainerTransformRoute(targetRoute) -> {
-                transitionBlurEntryIds.add(scope.initialState.id)
+            isTopLevelTransition(initialRoute, targetRoute, topLevelScreens) -> TopLevelFadeOut
+            isArtworkDetailRoute(targetRoute) || isSettingsContainerTransformRoute(targetRoute) ->
                 scaleOut(
                     ContainerTransformTokens.RecedeSpring,
                     targetScale = ContainerTransformTokens.RecedeScale,
                 ) + fadeOut(tween(120), targetAlpha = 0f)
-            }
-            else -> {
-                transitionBlurEntryIds.remove(scope.initialState.id)
-                StackExit
-            }
+            else -> StackExit
         }
     }
 
@@ -149,19 +125,12 @@ internal object NavigationTransitions {
         disableAnimations: Boolean,
         topLevelScreens: List<String>,
     ): EnterTransition {
-        if (disableAnimations) {
-            transitionBlurEntryIds.remove(scope.targetState.id)
-            return ImmediateFadeIn
-        }
+        if (disableAnimations) return ImmediateFadeIn
         val initialRoute = scope.initialState.destination.route
         val targetRoute = scope.targetState.destination.route
         return when {
-            isTopLevelTransition(initialRoute, targetRoute, topLevelScreens) -> {
-                transitionBlurEntryIds.remove(scope.targetState.id)
-                TopLevelFadeIn
-            }
-            isContainerTransformRoute(initialRoute) -> {
-                transitionBlurEntryIds.add(scope.targetState.id)
+            isTopLevelTransition(initialRoute, targetRoute, topLevelScreens) -> TopLevelFadeIn
+            isArtworkDetailRoute(initialRoute) || isSettingsContainerTransformRoute(initialRoute) ->
                 scaleIn(
                     ContainerTransformTokens.ReturnSpec,
                     initialScale = ContainerTransformTokens.RecedeScale,
@@ -169,11 +138,7 @@ internal object NavigationTransitions {
                     tween(ContainerTransformTokens.CloseMillis, easing = LinearEasing),
                     initialAlpha = 0f,
                 )
-            }
-            else -> {
-                transitionBlurEntryIds.remove(scope.targetState.id)
-                StackPopEnter
-            }
+            else -> StackPopEnter
         }
     }
 
@@ -187,7 +152,7 @@ internal object NavigationTransitions {
         val targetRoute = scope.targetState.destination.route
         return when {
             isTopLevelTransition(initialRoute, targetRoute, topLevelScreens) -> TopLevelFadeOut
-            isContainerTransformRoute(initialRoute) ->
+            isArtworkDetailRoute(initialRoute) || isSettingsContainerTransformRoute(initialRoute) ->
                 scaleOut(
                     tween(260),
                     targetScale = 0.82f,
