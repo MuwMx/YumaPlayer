@@ -2589,4 +2589,7 @@
     <string name="full_player_tutorial_lyrics_desc">Trascina verso l\'alto dal lato sinistro per aprire i testi</string>
     <string name="full_player_tutorial_queue_title">Trascina verso l\'alto dal lato destro</string>
     <string name="full_player_tutorial_queue_desc">Trascina verso l\'alto dal lato destro per aprire la coda</string>
+    <string name="transition_blur">Sfocatura transizione</string>
+    <string name="transition_blur_desc">Leggera sfocatura al cambio schermata durante la navigazione</string>
+    <string name="quick_picks_hero_roll_eyebrow">Gacha</string>
 </resources>
