@@ -106,7 +106,7 @@ class ArtistViewModel
         savedStateHandle: SavedStateHandle,
     ) : ViewModel() {
         val artistId = savedStateHandle.get<String>("artistId")!!
-        var artistPage by mutableStateOf<ArtistPage?>(null)
+        var artistPage by mutableStateOf<ArtistPage?>(ArtistPageCache.get(artistId)?.rawPage)
 
         var loadFailed by mutableStateOf(false)
             private set
@@ -157,10 +157,18 @@ class ArtistViewModel
             }
         }
 
-        fun fetchArtistsFromYTM() {
+        fun fetchArtistsFromYTM(force: Boolean = false) {
             viewModelScope.launch {
                 val hideExplicit = context.dataStore.get(HideExplicitKey, false)
                 val blockedArtistIds = database.getBlockedArtistIds().toSet()
+                val cached = ArtistPageCache.get(artistId)
+                if (cached != null) {
+                    artistPage = filterPage(cached.rawPage, hideExplicit, blockedArtistIds)
+                    if (!force && ArtistPageCache.isFresh(cached)) {
+                        loadFailed = false
+                        return@launch
+                    }
+                }
                 loadFailed = false
                 YouTube
                     .artist(artistId)
@@ -169,18 +177,8 @@ class ArtistViewModel
                         delay(RETRY_DELAY_MS)
                         YouTube.artist(artistId).getOrThrow()
                     }.onSuccess { page ->
-                        val filteredSections =
-                            page.sections
-                                .map { section ->
-                                    section.copy(
-                                        items =
-                                            section.items
-                                                .filterExplicit(hideExplicit)
-                                                .filterBlockedArtists(blockedArtistIds),
-                                    )
-                                }
-
-                        artistPage = page.copy(sections = filteredSections)
+                        ArtistPageCache.put(artistId, page)
+                        artistPage = filterPage(page, hideExplicit, blockedArtistIds)
                         artistItemsPrefetcher.prefetchAlbums(page.sections)
 
                         withContext(Dispatchers.IO) {
@@ -193,6 +191,23 @@ class ArtistViewModel
                         if (artistPage == null) loadFailed = true
                     }
             }
+        }
+
+        private fun filterPage(
+            page: ArtistPage,
+            hideExplicit: Boolean,
+            blockedArtistIds: Set<String>,
+        ): ArtistPage {
+            val filteredSections =
+                page.sections.map { section ->
+                    section.copy(
+                        items =
+                            section.items
+                                .filterExplicit(hideExplicit)
+                                .filterBlockedArtists(blockedArtistIds),
+                    )
+                }
+            return page.copy(sections = filteredSections)
         }
 
         fun onAction(action: ArtistAction) {
