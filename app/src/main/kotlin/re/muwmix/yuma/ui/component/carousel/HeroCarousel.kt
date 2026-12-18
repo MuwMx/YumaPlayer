@@ -54,7 +54,6 @@ import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.utils.LocalAppContentObscured
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.rememberPreference
-import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
@@ -160,13 +159,7 @@ internal fun HeroCarousel(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    val transitioning = pagerState.isScrollInProgress ||
-                        abs(pagerState.currentPageOffsetFraction) > HeroCarouselTokens.PageWipeSettled
-                    compositingStrategy = if (transitioning) {
-                        CompositingStrategy.Offscreen
-                    } else {
-                        CompositingStrategy.Auto
-                    }
+                    compositingStrategy = CompositingStrategy.Offscreen
                 }
                 .drawWithCache {
                     val fadeStart = HeroCarouselTokens.BottomShadeStart
@@ -183,14 +176,10 @@ internal fun HeroCarousel(
                     )
                     onDrawWithContent {
                         drawContent()
-                        val transitioning = pagerState.isScrollInProgress ||
-                            abs(pagerState.currentPageOffsetFraction) > HeroCarouselTokens.PageWipeSettled
-                        if (transitioning) {
-                            drawRect(
-                                brush = dstInMask,
-                                blendMode = BlendMode.DstIn,
-                            )
-                        }
+                        drawRect(
+                            brush = dstInMask,
+                            blendMode = BlendMode.DstIn,
+                        )
                     }
                 },
         ) { page ->

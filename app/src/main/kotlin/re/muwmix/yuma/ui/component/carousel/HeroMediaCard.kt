@@ -73,14 +73,15 @@ internal fun rememberHeroImageSizePx(): Pair<Int, Int> {
             widthDp >= 600.dp -> 450.dp
             else -> 560.dp
         }
-        val rawHeightPx = with(density) { heightDp.roundToPx() }
-        val wPx = effectiveWidthPx.coerceAtMost(1080)
-        val hPx = if (effectiveWidthPx > 1080) {
-            (rawHeightPx * (1080f / effectiveWidthPx)).toInt().coerceAtLeast(1)
+        val rawHeightPx = with(density) { heightDp.roundToPx() }.coerceAtLeast(1)
+        val maxDim = maxOf(effectiveWidthPx, rawHeightPx)
+        if (maxDim > 1080) {
+            val scale = 1080f / maxDim
+            (effectiveWidthPx * scale).toInt().coerceAtLeast(1) to
+                (rawHeightPx * scale).toInt().coerceAtLeast(1)
         } else {
-            rawHeightPx.coerceAtLeast(1)
+            effectiveWidthPx to rawHeightPx
         }
-        wPx to hPx
     }
 }
 
@@ -198,7 +199,7 @@ internal fun HeroMediaCard(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, bottom = 20.dp)
+                    .padding(start = 20.dp, end = 20.dp, bottom = 72.dp)
             ) {
                 val labelText = if (isThisPlaying) {
                     stringResource(R.string.now_playing)

@@ -94,7 +94,9 @@ import re.muwmix.yuma.ui.theme.rememberScrollCurveViewport
 import re.muwmix.yuma.ui.theme.scrollCurveViewport
 import re.muwmix.yuma.ui.utils.LocalAppContentObscured
 import re.muwmix.yuma.ui.utils.LocalGlobalVisibility
+import re.muwmix.yuma.ui.utils.LocalPlayerBackdropAlpha
 import re.muwmix.yuma.ui.utils.LocalPlayerIsExpanded
+import re.muwmix.yuma.ui.utils.homeBackdropFadeAlpha
 import re.muwmix.yuma.utils.SyncUtils
 
 @Composable
@@ -156,7 +158,13 @@ fun ScaffoldShell(
         )
 
         val isAppContentObscuredState = remember(playerExpansionFraction) {
-            derivedStateOf { playerExpansionFraction() > 0.001f }
+            derivedStateOf { playerExpansionFraction() >= 0.99f }
+        }
+        val homeBackdropAlphaProvider: () -> Float = remember(playerExpansionFraction, disableAnimations) {
+            {
+                val playerProgress = if (disableAnimations) 0f else playerExpansionFraction().coerceIn(0f, 1f)
+                homeBackdropFadeAlpha(playerProgress)
+            }
         }
 
         val scaffoldGlassState = rememberScaffoldGlassState(blurNavBar = appState.blurNavBar)
@@ -210,6 +218,7 @@ fun ScaffoldShell(
             LocalGlobalVisibility provides isHomeScreenVisible,
             LocalPlayerIsExpanded provides appState.playerBottomSheetState.isExpanded,
             LocalAppContentObscured provides isAppContentObscuredState,
+            LocalPlayerBackdropAlpha provides homeBackdropAlphaProvider,
         ) {
             ScreenBackground(
                 isVisible = LocalGlobalVisibility.current && contentVisible && !LocalAppContentObscured.current.value,

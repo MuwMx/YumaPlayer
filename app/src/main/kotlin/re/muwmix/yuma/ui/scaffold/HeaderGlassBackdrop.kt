@@ -29,6 +29,7 @@ import re.muwmix.yuma.ui.component.glass.GlassState
 import re.muwmix.yuma.ui.component.glass.ProgressiveGlassBackground
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.YdsInsets
+import re.muwmix.yuma.ui.utils.LocalPlayerBackdropAlpha
 import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
@@ -60,13 +61,15 @@ fun HeaderGlassBackdrop(
     val effectiveHeight = (height ?: (AppBarHeight + statusBarTop)) + SettingsDimensions.HeaderFadeFeather
 
     val effectiveSurfaceColor = if (effectivePureBlack) Color.Black else surfaceColor
+    val backdropAlphaProvider = LocalPlayerBackdropAlpha.current
     val effectiveAlpha: () -> Float = {
         val p = progress()
-        if (hasCollapsibleHeader) {
+        val baseAlpha = if (hasCollapsibleHeader) {
             smoothstep(0.70f, 0.95f, p)
         } else {
             if (isBlurActive || !alwaysShowFallback) p else 1f
         }
+        baseAlpha * backdropAlphaProvider()
     }
 
     Box(

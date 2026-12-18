@@ -11,12 +11,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
@@ -144,62 +141,55 @@ internal fun UnifiedPlayerSheetLayers(
                 derivedStateOf { expansionFractionProvider() > 0.005f }
             }
 
-            var contentEverShown by remember { mutableStateOf(false) }
-            if (!contentEverShown && isFullPlayerPlaced.value) {
-                SideEffect { contentEverShown = true }
-            }
-
             val isFullPlayerVisible by remember {
                 derivedStateOf {
                     expansionFractionProvider() > 0.005f && maxOf(lyricsFractionProvider(), queueFractionProvider()) < 1f
                 }
             }
 
-            if (contentEverShown || isFullPlayerPlaced.value) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .layout { measurable, constraints ->
-                            val placeable = measurable.measure(constraints)
-                            layout(placeable.width, placeable.height) {
-                                if (isFullPlayerPlaced.value) {
-                                    placeable.place(0, 0)
-                                }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .layout { measurable, constraints ->
+                        val placeable = measurable.measure(constraints)
+                        layout(placeable.width, placeable.height) {
+                            if (isFullPlayerPlaced.value) {
+                                placeable.place(0, 0)
                             }
                         }
-                        .graphicsLayer {
-                            val lyricsFraction = lyricsFractionProvider().coerceIn(0f, 1f)
-                            val expansionFraction = expansionFractionProvider().coerceIn(0f, 1f)
-                            val controlsProgress = FastOutSlowInEasing.transform(
-                                ((expansionFraction - 0.25f) / 0.55f).coerceIn(0f, 1f)
-                            )
+                    }
+                    .graphicsLayer {
+                        val lyricsFraction = lyricsFractionProvider().coerceIn(0f, 1f)
+                        val expansionFraction = expansionFractionProvider().coerceIn(0f, 1f)
+                        val controlsProgress = FastOutSlowInEasing.transform(
+                            ((expansionFraction - 0.25f) / 0.55f).coerceIn(0f, 1f)
+                        )
 
-                            alpha = controlsProgress * (1f - lyricsFraction)
-                            translationY = (1f - controlsProgress) * (32f * density) -
-                                    (200f * density * lyricsFraction)
-                        }
-                ) {
-                    FullPlayer(
-                        state = state,
-                        canvasState = canvasState,
-                        playbackProgress = playbackProgress,
-                        updateState = updateState,
-                        slideOffset = expansionFractionProvider,
-                        onCollapseClick = onCollapseClick,
-                        onAction = onAction,
-                        onSeek = onSeek,
-                        onBackgroundStyleChanged = onBackgroundStyleChanged,
-                        onOpenSettingsMenu = onOpenSettingsMenu,
-                        onOpenQueue = onOpenQueue,
-                        onSeekStarted = onSeekStarted,
-                        lyricsFractionProvider = lyricsFractionProvider,
-                        queueFractionProvider = queueFractionProvider,
-                        isVisible = isFullPlayerVisible,
-                        likeBurst = likeBurst,
-                        onBadgeClick = onBadgeClick,
-                        onMoreButtonBoundsChanged = onMoreButtonBoundsChanged,
-                    )
-                }
+                        alpha = controlsProgress * (1f - lyricsFraction)
+                        translationY = (1f - controlsProgress) * (32f * density) -
+                                (200f * density * lyricsFraction)
+                    }
+            ) {
+                FullPlayer(
+                    state = state,
+                    canvasState = canvasState,
+                    playbackProgress = playbackProgress,
+                    updateState = updateState,
+                    slideOffset = expansionFractionProvider,
+                    onCollapseClick = onCollapseClick,
+                    onAction = onAction,
+                    onSeek = onSeek,
+                    onBackgroundStyleChanged = onBackgroundStyleChanged,
+                    onOpenSettingsMenu = onOpenSettingsMenu,
+                    onOpenQueue = onOpenQueue,
+                    onSeekStarted = onSeekStarted,
+                    lyricsFractionProvider = lyricsFractionProvider,
+                    queueFractionProvider = queueFractionProvider,
+                    isVisible = isFullPlayerVisible,
+                    likeBurst = likeBurst,
+                    onBadgeClick = onBadgeClick,
+                    onMoreButtonBoundsChanged = onMoreButtonBoundsChanged,
+                )
             }
 
 
