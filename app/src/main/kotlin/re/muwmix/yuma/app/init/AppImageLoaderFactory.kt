@@ -6,6 +6,8 @@
 
 package re.muwmix.yuma.app.init
 
+import android.app.ActivityManager
+import android.content.Context
 import android.os.Build
 import coil3.ImageLoader
 import coil3.PlatformContext
@@ -14,6 +16,7 @@ import coil3.disk.directory
 import coil3.memory.MemoryCache
 import coil3.request.CachePolicy
 import coil3.request.allowHardware
+import coil3.request.allowRgb565
 import coil3.request.crossfade
 import coil3.size.Precision
 import kotlinx.coroutines.Dispatchers
@@ -25,37 +28,48 @@ import re.muwmix.yuma.storage.StorageFolderKind
 import re.muwmix.yuma.storage.StorageLocationRepository
 import re.muwmix.yuma.utils.dataStore
 import re.muwmix.yuma.utils.get
+import re.muwmix.yuma.utils.isLowRamDevice
+import re.muwmix.yuma.utils.isTvDevice
 import java.io.File
 
 internal fun App.createAppImageLoader(context: PlatformContext): ImageLoader {
     val smartTrimmer = dataStore[SmartTrimmerKey] ?: false
     val imageCacheConfig = resolveImageDiskCacheConfig(dataStore[MaxImageCacheSizeKey])
-
-    val diskCache =
-        DiskCache
-            .Builder()
-            .directory(StorageLocationRepository.cacheDirectory(this, StorageFolderKind.IMAGE_CACHE))
-            .maxSizeBytes(imageCacheConfig.maxSizeBytes)
-            .build()
-
-    if (smartTrimmer && imageCacheConfig.policy == CachePolicy.ENABLED && didRunImageCacheTrim.compareAndSet(false, true)) {
-        applicationScope.launch(Dispatchers.IO) { trimImageDiskCache(diskCache) }
-    }
+    val memoryCachePercent = resolveImageMemoryCachePercent()
 
     return ImageLoader
         .Builder(this)
         .crossfade(true)
         .precision(Precision.INEXACT)
         .allowHardware(Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
+        .allowRgb565(true)
         .memoryCache {
             MemoryCache
                 .Builder()
-                .maxSizePercent(this, 0.25)
+                .maxSizePercent(this, memoryCachePercent)
                 .build()
         }
-        .diskCache(diskCache)
+        .diskCache {
+            DiskCache
+                .Builder()
+                .directory(StorageLocationRepository.cacheDirectory(this, StorageFolderKind.IMAGE_CACHE))
+                .maxSizeBytes(imageCacheConfig.maxSizeBytes)
+                .build()
+                .also { diskCache ->
+                    if (smartTrimmer && imageCacheConfig.policy == CachePolicy.ENABLED && didRunImageCacheTrim.compareAndSet(false, true)) {
+                        applicationScope.launch(Dispatchers.IO) { trimImageDiskCache(diskCache) }
+                    }
+                }
+        }
         .diskCachePolicy(imageCacheConfig.policy)
         .build()
+}
+
+internal fun Context.resolveImageMemoryCachePercent(): Double {
+    if (isTvDevice() || isLowRamDevice()) return 0.08
+    val activityManager = applicationContext.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+    val memoryClass = activityManager?.memoryClass ?: 256
+    return if (memoryClass <= 256) 0.12 else 0.15
 }
 
 internal fun trimImageDiskCache(diskCache: DiskCache) {

@@ -86,14 +86,6 @@ internal fun App.initializeDeferredAsync() {
                 YouTube.useLoginForBrowse = true
             }
 
-            val initialVisitor = prefs[VisitorDataKey] ?: YouTube.visitorData
-            if (!initialVisitor.isNullOrBlank()) {
-                applicationScope.launch(Dispatchers.IO) {
-                    SplashGate.awaitSplashDone(3000L)
-                    BotGuardTokenGenerator.preWarm(initialVisitor)
-                }
-            }
-
             if (prefs[RandomThemeOnStartupKey] == true) {
                 val randomPalette = ThemeSeedPaletteCodec.ThemePalettes.generateRandomPalette()
                 val seedPalette =

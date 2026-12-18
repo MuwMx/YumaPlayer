@@ -76,8 +76,10 @@ fun ItemThumbnail(
                 (thumbnailSize * 1.5f).roundToPx().coerceAtMost(256)
             cropToSquare != null ->
                 ListThumbnailSize.roundToPx().coerceAtMost(256)
+            thumbnailSize != null ->
+                (thumbnailSize * 1.5f).roundToPx().coerceAtMost(544)
             else ->
-                544.dp.roundToPx()
+                544
         }
     }
     val isYouTubeThumb = thumbnailUrl?.contains("ytimg.com", ignoreCase = true) == true

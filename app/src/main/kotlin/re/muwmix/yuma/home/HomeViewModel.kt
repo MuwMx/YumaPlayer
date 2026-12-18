@@ -166,9 +166,12 @@ constructor(
         )
 
     private fun updateAllLocalItems() {
-        _allLocalItems.value =
+        val next =
             (quickPicks.value.orEmpty() + forgottenFavorites.value.orEmpty() + keepListening.value.orEmpty())
                 .filter { it is Song || it is Album }
+        if (_allLocalItems.value != next) {
+            _allLocalItems.value = next
+        }
     }
 
     private fun updateAllYtItems() {
@@ -179,7 +182,9 @@ constructor(
                     ?.flatMap { it.items }
                     .orEmpty() +
                 feedCoordinator.communitySection.value?.items.orEmpty()
-        _allYtItems.value = allItems
+        if (_allYtItems.value != allItems) {
+            _allYtItems.value = allItems
+        }
     }
 
     private suspend fun load() {
@@ -213,27 +218,25 @@ constructor(
         val currentAccountGen = activeAccountGeneration.get()
 
         try {
+            var loadedFavorites: List<Song>? = null
+            var hasFavorites = false
+            var loadedKeep: List<LocalItem>? = null
+            var hasKeep = false
             supervisorScope {
                 launch {
-                    val favorites = localRecommendations.loadForgottenFavorites()
-                    synchronized(stateLock) {
-                        if (currentAccountGen == activeAccountGeneration.get()) {
-                            forgottenFavorites.value = favorites
-                        }
-                    }
+                    loadedFavorites = localRecommendations.loadForgottenFavorites()
+                    hasFavorites = true
                 }
                 launch {
-                    val keep = localRecommendations.loadKeepListening()
-                    synchronized(stateLock) {
-                        if (currentAccountGen == activeAccountGeneration.get()) {
-                            keepListening.value = keep
-                        }
-                    }
+                    loadedKeep = localRecommendations.loadKeepListening()
+                    hasKeep = true
                 }
             }
 
             synchronized(stateLock) {
                 if (currentAccountGen == activeAccountGeneration.get()) {
+                    if (hasFavorites) forgottenFavorites.value = loadedFavorites
+                    if (hasKeep) keepListening.value = loadedKeep
                     updateAllLocalItems()
                 }
             }

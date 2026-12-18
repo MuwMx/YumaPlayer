@@ -44,10 +44,10 @@ internal class ServerQueueSyncCoordinator(
 
     private var syncJob: Job? = null
 
-    fun markLocalPlaybackActive() {
+    fun markLocalPlaybackActive(forcePersist: Boolean = false) {
         val nowEpochSeconds = System.currentTimeMillis() / 1000L
         lastLocalListenedAtEpochSeconds = nowEpochSeconds
-        if (nowEpochSeconds - lastPersistedLocalListenEpochSeconds >= LOCAL_LISTEN_PERSIST_INTERVAL_SECONDS) {
+        if (forcePersist || nowEpochSeconds - lastPersistedLocalListenEpochSeconds >= LOCAL_LISTEN_PERSIST_INTERVAL_SECONDS) {
             lastPersistedLocalListenEpochSeconds = nowEpochSeconds
             service.ioScope.launch {
                 runCatching {
@@ -145,19 +145,21 @@ internal class ServerQueueSyncCoordinator(
         }
 
         val watchedAtEpochSeconds = serverQueue.watchedAtEpochSeconds
-        if (watchedAtEpochSeconds != null) {
-            val localEpoch = resolveLastLocalListenedAtEpochSeconds()
-            if (watchedAtEpochSeconds <= localEpoch + LOCAL_LISTEN_GRACE_SECONDS) {
-                Timber.i(
-                    "[%s] skipped (%s): server watchedAt=%d not newer than local=%d+%d",
-                    TAG,
-                    reason,
-                    watchedAtEpochSeconds,
-                    localEpoch,
-                    LOCAL_LISTEN_GRACE_SECONDS,
-                )
-                return
-            }
+        if (watchedAtEpochSeconds == null) {
+            Timber.i("[%s] skipped (%s): missing server watchedAt", TAG, reason)
+            return
+        }
+        val localEpoch = resolveLastLocalListenedAtEpochSeconds()
+        if (watchedAtEpochSeconds <= localEpoch + LOCAL_LISTEN_GRACE_SECONDS) {
+            Timber.i(
+                "[%s] skipped (%s): server watchedAt=%d not newer than local=%d+%d",
+                TAG,
+                reason,
+                watchedAtEpochSeconds,
+                localEpoch,
+                LOCAL_LISTEN_GRACE_SECONDS,
+            )
+            return
         }
 
         val mediaItems = serverQueue.tracks.map { it.toMediaItem() }

@@ -45,6 +45,8 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -56,6 +58,30 @@ import coil3.request.crossfade
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.heroScrollCoverMotion
+import re.muwmix.yuma.ui.utils.resize
+
+@Composable
+internal fun rememberHeroImageSizePx(): Pair<Int, Int> {
+    val density = LocalDensity.current
+    val containerWidthPx = LocalWindowInfo.current.containerSize.width
+    return remember(density, containerWidthPx) {
+        val effectiveWidthPx = if (containerWidthPx > 0) containerWidthPx else 1080
+        val widthDp = with(density) { effectiveWidthPx.toDp() }
+        val heightDp = when {
+            widthDp >= 840.dp -> 500.dp
+            widthDp >= 600.dp -> 450.dp
+            else -> 560.dp
+        }
+        val rawHeightPx = with(density) { heightDp.roundToPx() }
+        val wPx = effectiveWidthPx.coerceAtMost(1080)
+        val hPx = if (effectiveWidthPx > 1080) {
+            (rawHeightPx * (1080f / effectiveWidthPx)).toInt().coerceAtLeast(1)
+        } else {
+            rawHeightPx.coerceAtLeast(1)
+        }
+        wPx to hPx
+    }
+}
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -75,9 +101,11 @@ internal fun HeroMediaCard(
     trailingIconRes: Int? = null,
 ) {
     val context = LocalContext.current
-    val imageRequest = remember(item.thumbnailUrl, context) {
+    val (wPx, hPx) = rememberHeroImageSizePx()
+    val imageRequest = remember(item.thumbnailUrl, wPx, hPx, context) {
         ImageRequest.Builder(context)
-            .data(item.thumbnailUrl)
+            .data(item.thumbnailUrl?.resize(wPx, hPx))
+            .size(wPx, hPx)
             .crossfade(true)
             .build()
     }

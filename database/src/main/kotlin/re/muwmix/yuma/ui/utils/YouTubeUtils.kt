@@ -40,14 +40,14 @@ fun String.resize(
     if (isGoogleCdn) {
         val w = width ?: height!!
         val h = height ?: width!!
+        val cropFlag = if (smartCrop) "p" else "c"
+
+        wHParamRegex.find(this)?.let {
+            return "${split("=w")[0]}=w$w-h$h-$cropFlag-l90-rj"
+        }
 
         if (wHPathRegex.containsMatchIn(this)) {
             return replace(wHPathRegex, "w$w-h$h")
-        }
-
-        wHParamRegex.find(this)?.let {
-            val cropFlag = if (smartCrop) "p" else "c"
-            return "${split("=w")[0]}=w$w-h$h-$cropFlag-l90-rj"
         }
 
         sParamRegex.find(this)?.let { match ->

@@ -424,7 +424,10 @@ class MusicServiceLifecycle(
             }
         }
 
-        delegate.currentSong.collect(scope) { song ->
+        delegate.currentSong
+            .debounce(500)
+            .distinctUntilChangedBy { it?.id }
+            .collect(scope) { song ->
             delegate.updateNotification()
             delegate.dispatchDiscordSync(
                 reason =
@@ -774,10 +777,6 @@ class MusicServiceLifecycle(
         val player = delegate.player
         if (player.mediaItemCount > 0 && player.currentMediaItem != null) {
             delegate.updateCurrentMediaMetadata(player.currentMetadata)
-            scope.launch {
-                delay(50)
-                delegate.updateNotification()
-            }
         }
         return result
     }

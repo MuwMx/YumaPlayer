@@ -46,6 +46,8 @@ dependencies {
     implementation(project(":core"))
     implementation(project(":designsystem"))
 
+    testImplementation(libs.junit)
+
     androidTestImplementation(libs.room.testing)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)

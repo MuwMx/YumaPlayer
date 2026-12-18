@@ -7,12 +7,14 @@
 package re.muwmix.yuma.home.state
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import re.muwmix.yuma.db.entities.LocalItem
 import re.muwmix.yuma.db.entities.Song
@@ -122,6 +124,7 @@ class HomeStateComposer
                     isLoadingMore = loadingState.second,
                 )
             }.debounce(100.milliseconds)
+            .flowOn(Dispatchers.Default)
             .stateIn(
                 scope = scope,
                 started = SharingStarted.WhileSubscribed(5_000),

@@ -50,6 +50,7 @@ import re.muwmix.yuma.innertube.models.YTItem
 import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.utils.LocalAppContentObscured
+import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.rememberPreference
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -130,10 +131,16 @@ internal fun HeroCarousel(
             }
         }
 
-        LaunchedEffect(pagerState.currentPage, displayItems) {
+        val (wPx, hPx) = rememberHeroImageSizePx()
+        LaunchedEffect(pagerState.currentPage, displayItems, wPx, hPx) {
             val nextItem = displayItems[(pagerState.currentPage + 1).mod(displayItems.size)]
             nextItem.preloadImageUrls().forEach { url ->
-                context.imageLoader.enqueue(ImageRequest.Builder(context).data(url).build())
+                context.imageLoader.enqueue(
+                    ImageRequest.Builder(context)
+                        .data(url.resize(wPx, hPx))
+                        .size(wPx, hPx)
+                        .build()
+                )
             }
         }
     }

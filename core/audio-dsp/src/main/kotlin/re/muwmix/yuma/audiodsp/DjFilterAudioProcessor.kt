@@ -25,8 +25,8 @@ import kotlin.math.abs
 @UnstableApi
 class DjFilterAudioProcessor : BaseAudioProcessor() {
     companion object {
-        init {
-            System.loadLibrary("yuma_analysis")
+        val nativeLoaded: Boolean by lazy {
+            runCatching { System.loadLibrary("yuma_analysis") }.isSuccess
         }
 
         const val BYPASS_CUTOFF_HZ = 20_000.0
@@ -94,11 +94,15 @@ class DjFilterAudioProcessor : BaseAudioProcessor() {
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
-        if (!isActive) {
+        if (!isActive || !nativeLoaded) {
             if (!bypassLogged) {
                 bypassLogged = true
                 Timber.tag("DjFilter").w(
-                    "bypass: processor never received a supported format, copying audio unfiltered",
+                    if (!nativeLoaded) {
+                        "bypass: native library yuma_analysis unavailable, copying audio unfiltered"
+                    } else {
+                        "bypass: processor never received a supported format, copying audio unfiltered"
+                    },
                 )
             }
             if (inputBuffer.hasRemaining()) {

@@ -58,6 +58,7 @@ animationCore = "1.11.4"
 webkit = "1.17.0"
 foundationLayoutVersion = "1.12.0"
 kopus = "1.6.1.3"
+profileinstaller = "1.4.1"
 
 
 [libraries]
@@ -178,6 +179,7 @@ animation-core = { group = "androidx.compose.animation", name = "animation-core"
 graphics-shapes = { module = "androidx.graphics:graphics-shapes", version.ref = "graphicsShapes" }
 androidx-foundation-layout = { group = "androidx.compose.foundation", name = "foundation-layout", version.ref = "foundationLayoutVersion" }
 kopus = { module = "eu.buney.kopus:kopus", version.ref = "kopus" }
+androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
 
 
 [plugins]
