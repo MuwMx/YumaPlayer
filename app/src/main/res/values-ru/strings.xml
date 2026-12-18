@@ -316,6 +316,8 @@
     <string name="disable_blur_desc">Убрать эффекты размытия во всем приложении</string>
     <string name="blur_nav_bar">Размытие интерфейса</string>
     <string name="blur_nav_bar_desc">Размывать контент под панелью навигации, строкой поиска и панелями</string>
+    <string name="transition_blur">Размытие переходов</string>
+    <string name="transition_blur_desc">Мягкое размытие уходящего экрана при навигации</string>
     <string name="blur_radius">Сила размытия</string>
     <string name="blur_radius_desc">Настройка силы размытия фона парящих панелей</string>
     <string name="player">Плеер</string>

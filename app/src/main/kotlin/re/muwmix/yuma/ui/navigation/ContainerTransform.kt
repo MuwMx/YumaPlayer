@@ -14,12 +14,14 @@ import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.BoundsTransform
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -44,6 +46,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
@@ -61,6 +64,8 @@ import androidx.navigation.NavDeepLink
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.LocalTransitionBlurEnabled
+import re.muwmix.yuma.ui.component.glass.BlurEffectCache
 
 val LocalSharedTransitionScope = compositionLocalOf<SharedTransitionScope?> { null }
 val LocalNavAnimatedContentScope = compositionLocalOf<AnimatedVisibilityScope?> { null }
@@ -82,6 +87,8 @@ internal object ContainerTransformTokens {
     val ReturnSpec = tween<Float>(CloseMillis, easing = CloseEasing)
     const val RecedeScale = 0.92f
     const val RecedeAlpha = 0.45f
+    val MaxTransitionBlurRadius = 14.dp
+    const val MaxTransitionBlurPx = 48f
 }
 
 internal val ContainerBoundsTransform = BoundsTransform { initialBounds, targetBounds ->
@@ -420,12 +427,71 @@ internal fun NavGraphBuilder.yumaComposable(
     ) { backStackEntry ->
         CompositionLocalProvider(LocalNavAnimatedContentScope provides this) {
             val key = containerTransformKeyForEntry(backStackEntry)
+            val transitionBlurEnabled =
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                    LocalTransitionBlurEnabled.current &&
+                    !LocalAnimationsDisabled.current
+            val density = LocalDensity.current
+            val maxBlurPx =
+                remember(density) {
+                    with(density) { ContainerTransformTokens.MaxTransitionBlurRadius.toPx() }
+                        .coerceAtMost(ContainerTransformTokens.MaxTransitionBlurPx)
+                }
+            val blurProgress =
+                if (transitionBlurEnabled) {
+                    transition.animateFloat(
+                        transitionSpec = {
+                            if (targetState == EnterExitState.PostExit) {
+                                tween(
+                                    durationMillis = ContainerTransformTokens.OpenMillis,
+                                    easing = ContainerTransformTokens.OpenEasing,
+                                )
+                            } else {
+                                tween(
+                                    durationMillis = ContainerTransformTokens.CloseMillis,
+                                    easing = ContainerTransformTokens.CloseEasing,
+                                )
+                            }
+                        },
+                        label = "TransitionBlurProgress",
+                    ) { state ->
+                        if (state == EnterExitState.PostExit) 1f else 0f
+                    }
+                } else {
+                    null
+                }
+            val blurModifier =
+                if (blurProgress != null) {
+                    Modifier.graphicsLayer {
+                        val progress = blurProgress.value
+                        val radiusPx = progress * maxBlurPx
+                        renderEffect =
+                            if (progress > 0.01f && radiusPx > 0.5f) {
+                                BlurEffectCache.element(radiusPx)
+                            } else {
+                                null
+                            }
+                    }
+                } else {
+                    Modifier
+                }
+
             if (key != null) {
                 Box(
                     modifier =
                         Modifier
                             .fillMaxSize()
+                            .then(blurModifier)
                             .containerTransformTarget(key),
+                ) {
+                    content(backStackEntry)
+                }
+            } else if (blurProgress != null) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .then(blurModifier),
                 ) {
                     content(backStackEntry)
                 }
