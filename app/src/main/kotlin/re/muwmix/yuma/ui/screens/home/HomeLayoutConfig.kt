@@ -4,6 +4,8 @@
 
 package re.muwmix.yuma.ui.screens.home
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
@@ -26,9 +28,13 @@ object HomeLayoutConfig {
         else -> 310.dp
     }
 
-    fun heroCarouselHeight(availableWidth: Dp): Dp = when {
-        availableWidth >= 840.dp -> 500.dp
-        availableWidth >= 600.dp -> 450.dp
-        else -> 560.dp
+    @Composable
+    fun heroCarouselHeight(availableWidth: Dp): Dp {
+        val screenHeightDp = LocalConfiguration.current.screenHeightDp
+        return when {
+            availableWidth >= 840.dp -> 500.dp
+            availableWidth >= 600.dp -> 450.dp
+            else -> (screenHeightDp * 0.6f).dp
+        }
     }
 }

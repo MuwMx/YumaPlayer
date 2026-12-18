@@ -59,20 +59,17 @@ import coil3.size.Scale
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.heroScrollCoverMotion
+import re.muwmix.yuma.ui.screens.home.HomeLayoutConfig
 import re.muwmix.yuma.ui.utils.resize
 
 @Composable
 internal fun rememberHeroImageSizePx(): Pair<Int, Int> {
     val density = LocalDensity.current
     val containerWidthPx = LocalWindowInfo.current.containerSize.width
-    return remember(density, containerWidthPx) {
-        val effectiveWidthPx = if (containerWidthPx > 0) containerWidthPx else 1080
-        val widthDp = with(density) { effectiveWidthPx.toDp() }
-        val heightDp = when {
-            widthDp >= 840.dp -> 500.dp
-            widthDp >= 600.dp -> 450.dp
-            else -> 560.dp
-        }
+    val effectiveWidthPx = if (containerWidthPx > 0) containerWidthPx else 1080
+    val widthDp = with(density) { effectiveWidthPx.toDp() }
+    val heightDp = HomeLayoutConfig.heroCarouselHeight(widthDp)
+    return remember(density, effectiveWidthPx, heightDp) {
         val rawHeightPx = with(density) { heightDp.roundToPx() }.coerceAtLeast(1)
         val maxDim = maxOf(effectiveWidthPx, rawHeightPx)
         if (maxDim > 1080) {
@@ -199,7 +196,7 @@ internal fun HeroMediaCard(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, bottom = 72.dp)
+                    .padding(start = 20.dp, end = 20.dp, bottom = 64.dp)
             ) {
                 val labelText = if (isThisPlaying) {
                     stringResource(R.string.now_playing)
@@ -311,7 +308,7 @@ internal fun HeroMediaCard(
                             painter = painterResource(resolvedLeadingIcon),
                             contentDescription = null,
                             tint = HeroCarouselTokens.ArtOverlayButtonContent,
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(20.dp),
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                     }

@@ -19,6 +19,7 @@ object MusicVideoMatcher {
     private const val MAX_VIDEO_DURATION_DELTA_SECONDS = 90
 
     private val NON_WORD_PATTERN = Regex("""[^\p{L}\p{M}\p{N}]+""")
+    private val BRACKETED_CONTENT_PATTERN = Regex("""[\(\[\{][^()\[\]{}]*[\)\]\}]""")
     private val TITLE_SUFFIX_PATTERN = Regex("""^(?:19|20)\d{2}|pt\s*\d+|part\s*\d+|vol\s*\d+$""", RegexOption.IGNORE_CASE)
     private val ARTIST_SEPARATOR_PATTERN = Regex("""^(?:\s*:\s*|\s+[-–—~|/•]\s*|\s*[/|•]\s*)""")
     private val DELIMITER_REGEX = Regex("""\s+[-–—~]\s+|\s*[:|/•]\s*|\s*//\s*""")
@@ -123,6 +124,42 @@ object MusicVideoMatcher {
         return normalizeTitle(cleaned)
     }
 
+    internal fun cleanBaseVariantTitle(title: String): String {
+        var current = title
+        while (true) {
+            val next =
+                BRACKETED_CONTENT_PATTERN.replace(current) { match ->
+                    if (isNonOriginalVariantTitle(match.value)) " " else match.value
+                }
+            if (next == current) break
+            current = next
+        }
+        val segments = current.split(DELIMITER_REGEX)
+        if (segments.size > 1) {
+            val kept = segments.dropLastWhile { isNonOriginalVariantTitle(it) }
+            if (kept.isNotEmpty()) {
+                current = kept.joinToString(" ")
+            }
+        }
+        var core = cleanCoreTitle(current)
+        for (pattern in DISQUALIFYING_VARIANT_PATTERNS) {
+            core = core.replace(pattern, " ")
+        }
+        core = core.replace(NON_OFFICIAL_VARIANT_PATTERN, " ")
+        return normalizeTitle(core)
+    }
+
+    private fun variantBaseCoresCompatible(trackTitle: String, candidateTitle: String): Boolean {
+        if (!isNonOriginalVariantTitle(trackTitle) || !isNonOriginalVariantTitle(candidateTitle)) {
+            return true
+        }
+        val baseTrack = cleanBaseVariantTitle(trackTitle)
+        val baseCandidate = cleanBaseVariantTitle(candidateTitle)
+        if (baseTrack.isEmpty() || baseCandidate.isEmpty()) return true
+        return baseTrack == baseCandidate ||
+            levenshteinSimilarity(baseTrack, baseCandidate) >= LEVENSHTEIN_TITLE_THRESHOLD
+    }
+
     internal fun stripArtistPrefix(title: String, artistNames: Set<String>): String {
         for (artist in artistNames) {
             if (artist.isBlank()) continue
@@ -143,6 +180,7 @@ object MusicVideoMatcher {
         if (normVideo == normTrack) return true
 
         val stripped = if (artistNames.isNotEmpty()) stripArtistPrefix(videoTitle, artistNames) else videoTitle
+        if (!variantBaseCoresCompatible(trackTitle, stripped)) return false
         val coreTrack = cleanCoreTitle(trackTitle)
         val coreVideo = cleanCoreTitle(stripped)
         if (coreTrack.isBlank() || coreVideo.isBlank()) return false

@@ -40,8 +40,8 @@ internal object HeroCarouselTokens {
     const val GachaCornerRadius = 25f
     const val GachaPointerX = 144f
     const val GachaPointerY = 236f
-    const val GachaPointerWidth = 88.4f
-    const val GachaPointerHeight = 97.5f
+    const val GachaPointerWidth = 106f
+    const val GachaPointerHeight = 117f
 
     const val GachaCandidates = 10
     const val GachaMinPool = 4
@@ -53,7 +53,7 @@ internal object HeroCarouselTokens {
     const val IdleWakeMillis = 28L
 
     const val TopShadeEnd = 0f
-    const val BottomShadeStart = 0.88f
+    const val BottomShadeStart = 0.78f
 
     val MinTouchTarget = 48.dp
 

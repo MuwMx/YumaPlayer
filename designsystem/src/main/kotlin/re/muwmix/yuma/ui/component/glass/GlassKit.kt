@@ -401,7 +401,6 @@ fun GlassPillBackground(
     val config = LocalGlassConfig.current
     var position by remember { mutableStateOf(Offset.Zero) }
     val currentBlurRadius by rememberUpdatedState(blurRadius)
-    val currentObscured by rememberUpdatedState(obscured)
 
     val radius = {
         if (config.disableBlur) {
@@ -436,7 +435,6 @@ fun GlassPillBackground(
                 },
             )
             .onGloballyPositioned {
-                if (currentObscured?.invoke() == true) return@onGloballyPositioned
                 position = it.positionOnScreen()
             },
     ) { fullSize ->

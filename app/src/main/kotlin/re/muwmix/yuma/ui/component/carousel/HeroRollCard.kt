@@ -32,6 +32,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
@@ -149,6 +151,23 @@ internal fun HeroRollCard(
                 }
             }
 
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .drawWithCache {
+                        val topScrim = Brush.verticalGradient(
+                            colorStops = arrayOf(
+                                0f to Color.Black.copy(alpha = 0.70f),
+                                0.16f to Color.Black.copy(alpha = 0.35f),
+                                0.36f to Color.Transparent,
+                            ),
+                            startY = 0f,
+                            endY = size.height,
+                        )
+                        onDrawBehind { drawRect(topScrim) }
+                    }
+            )
+
             Icon(
                 painter = painterResource(R.drawable.play),
                 contentDescription = null,
@@ -199,11 +218,11 @@ internal fun HeroRollCard(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, bottom = 20.dp)
+                    .padding(start = 20.dp, end = 20.dp, bottom = 64.dp)
             ) {
                 Text(
                     text = when {
-                        result == null || rolling -> stringResource(R.string.quick_picks)
+                        result == null || rolling -> stringResource(R.string.quick_picks_hero_roll_eyebrow)
                         isResultPlaying -> stringResource(R.string.now_playing)
                         else -> stringResource(R.string.quick_picks_hero_roll_result)
                     },
@@ -268,7 +287,7 @@ internal fun HeroRollCard(
                                 painter = painterResource(R.drawable.play),
                                 contentDescription = null,
                                 tint = HeroCarouselTokens.ArtOverlayButtonContent,
-                                modifier = Modifier.size(16.dp),
+                                modifier = Modifier.size(20.dp),
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                         }

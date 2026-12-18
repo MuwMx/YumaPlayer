@@ -1735,6 +1735,7 @@
     <string name="quick_picks_display_mode_hero">Carousel</string>
     <string name="quick_picks_display_mode_card">Card</string>
     <string name="quick_picks_display_mode_list">List</string>
+    <string name="quick_picks_hero_roll_eyebrow">Gacha</string>
     <string name="quick_picks_hero_roll_title">Pick a track</string>
     <string name="quick_picks_hero_roll_action">Roll</string>
     <string name="quick_picks_hero_rolling">Choosing…</string>
