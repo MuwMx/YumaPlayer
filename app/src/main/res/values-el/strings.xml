@@ -8,4 +8,6 @@
         <item>пользовател</item>
         <item>користувач</item>
     </string-array>
+    <string name="playback_source">Πηγή</string>
+    <string name="source_yt_music">YT Μουσική</string>
 </resources>
