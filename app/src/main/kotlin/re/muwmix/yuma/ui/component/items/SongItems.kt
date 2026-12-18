@@ -157,6 +157,7 @@ fun MediaMetadataListItem(
                 shouldLoadImage = shouldLoadImage,
                 shape = RoundedCornerShape(YumaThumbnailCornerRadius),
                 cropToSquare = cropToSquare,
+                thumbnailSize = ListThumbnailSize,
                 modifier = Modifier.size(ListThumbnailSize),
             )
         },
@@ -234,6 +235,7 @@ fun YouTubeListItem(
                     isActive = isActive,
                     isPlaying = isPlaying,
                     shape = if (item is ArtistItem) CircleShape else RoundedCornerShape(YumaThumbnailCornerRadius),
+                    thumbnailSize = ListThumbnailSize,
                     modifier = Modifier.size(ListThumbnailSize),
                 )
             },

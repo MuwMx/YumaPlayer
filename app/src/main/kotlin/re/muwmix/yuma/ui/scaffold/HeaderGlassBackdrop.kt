@@ -85,8 +85,9 @@ fun HeaderGlassBackdrop(
                 state = glassState,
                 maxBlurRadius = { SettingsDimensions.BlurRadiusDefault },
                 tint = Color.Transparent,
-                foundationColor = null,
+                foundationColor = effectiveSurfaceColor,
                 direction = GlassFadeDirection.BottomToTop,
+                steps = 3,
                 obscured = { effectiveAlpha() <= 0.001f },
                 modifier = Modifier.fillMaxSize(),
             )
@@ -95,12 +96,10 @@ fun HeaderGlassBackdrop(
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            listOf(
-                                effectiveSurfaceColor.copy(alpha = 0.75f),
-                                effectiveSurfaceColor.copy(alpha = 0.50f),
-                                effectiveSurfaceColor.copy(alpha = 0.20f),
-                                Color.Transparent,
-                            ),
+                            0.0f to effectiveSurfaceColor.copy(alpha = 0.90f),
+                            0.3f to effectiveSurfaceColor.copy(alpha = 0.60f),
+                            0.6f to effectiveSurfaceColor.copy(alpha = 0.30f),
+                            1.0f to Color.Transparent,
                         ),
                     ),
             )

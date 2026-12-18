@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -222,6 +223,7 @@ internal fun CommunityPlaylistSection(
                             val scale = lerp(0.88f, 1f, 1f - absOffset)
                             scaleX = scale
                             scaleY = scale
+                            compositingStrategy = CompositingStrategy.ModulateAlpha
                             alpha = lerp(0.62f, 1f, 1f - absOffset)
                         },
                     ) {

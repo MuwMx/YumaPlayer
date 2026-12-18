@@ -22,6 +22,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -30,6 +32,8 @@ import androidx.media3.exoplayer.offline.Download.STATE_COMPLETED
 import androidx.media3.exoplayer.offline.Download.STATE_DOWNLOADING
 import androidx.media3.exoplayer.offline.Download.STATE_QUEUED
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.allowHardware
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
@@ -93,8 +97,20 @@ fun ArtistGridItem(
     subtitle = pluralStringResource(R.plurals.n_song, artist.songCount, artist.songCount),
     badges = badges,
     thumbnailContent = {
+        val context = LocalContext.current
+        val density = LocalDensity.current
+        val sizePx = with(density) { thumbnailHeight.roundToPx().coerceIn(1, 320) }
+        val request =
+            remember(artist.artist.thumbnailUrl, sizePx) {
+                ImageRequest
+                    .Builder(context)
+                    .data(artist.artist.thumbnailUrl?.resize(sizePx, sizePx))
+                    .size(sizePx, sizePx)
+                    .allowHardware(true)
+                    .build()
+            }
         AsyncImage(
-            model = artist.artist.thumbnailUrl?.resize(544, 544),
+            model = request,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier =
@@ -177,6 +193,7 @@ fun AlbumListItem(
             isActive = isActive,
             isPlaying = isPlaying,
             shape = RoundedCornerShape(YumaThumbnailCornerRadius),
+            thumbnailSize = ListThumbnailSize,
             modifier = Modifier.size(ListThumbnailSize),
         )
     },
