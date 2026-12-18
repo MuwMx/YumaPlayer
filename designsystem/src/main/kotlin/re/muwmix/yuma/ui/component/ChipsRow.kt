@@ -10,7 +10,6 @@ import android.annotation.SuppressLint
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandIn
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -50,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.designsystem.R
 import re.muwmix.yuma.ui.screens.OptionStats
+import re.muwmix.yuma.ui.theme.YumaMotion
 
 @Composable
 fun <E> ChipsRow(
@@ -120,7 +120,7 @@ fun <Int> ChoiceChipsRow(
     var expandIconDegree by remember { mutableFloatStateOf(0f) }
     val rotationAnimation by animateFloatAsState(
         targetValue = expandIconDegree,
-        animationSpec = tween(durationMillis = 400),
+        animationSpec = YumaMotion.spatialSnappySpec(),
         label = "",
     )
 

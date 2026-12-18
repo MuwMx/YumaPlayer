@@ -6,9 +6,23 @@ import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import re.muwmix.yuma.LocalAnimationsDisabled
 
 object YumaMotion {
+    const val SpatialSnappyDamping = 0.62f
+    const val SpatialSnappyStiffness = 700f
+
+    const val SpatialStandardDamping = 0.78f
+    const val SpatialStandardStiffness = 380f
+
+    const val SpatialGentleDamping = 0.88f
+    const val SpatialGentleStiffness = 260f
+
+    const val EffectsShortMs = 120
+    const val EffectsMediumMs = 180
+
     private const val SNAPPY_DAMPING = 0.65f
     private const val SNAPPY_STIFFNESS = 420f
 
@@ -68,4 +82,39 @@ object YumaMotion {
     @Composable
     fun <T> navBarSpec(): FiniteAnimationSpec<T> =
         if (LocalDisableAnimations.current) snap() else spring(NAV_BAR_DAMPING, NAV_BAR_STIFFNESS)
+
+    fun <T> spatialSnappy(): SpringSpec<T> = spring(
+        dampingRatio = SpatialSnappyDamping,
+        stiffness = SpatialSnappyStiffness,
+    )
+
+    fun <T> spatialStandard(): SpringSpec<T> = spring(
+        dampingRatio = SpatialStandardDamping,
+        stiffness = SpatialStandardStiffness,
+    )
+
+    fun <T> spatialGentle(): SpringSpec<T> = spring(
+        dampingRatio = SpatialGentleDamping,
+        stiffness = SpatialGentleStiffness,
+    )
+
+    @Composable
+    fun <T> spatialSnappySpec(): FiniteAnimationSpec<T> =
+        if (LocalAnimationsDisabled.current) snap() else spatialSnappy()
+
+    @Composable
+    fun <T> spatialStandardSpec(): FiniteAnimationSpec<T> =
+        if (LocalAnimationsDisabled.current) snap() else spatialStandard()
+
+    @Composable
+    fun <T> spatialGentleSpec(): FiniteAnimationSpec<T> =
+        if (LocalAnimationsDisabled.current) snap() else spatialGentle()
+
+    @Composable
+    fun <T> effectsShortSpec(): FiniteAnimationSpec<T> =
+        if (LocalAnimationsDisabled.current) snap() else tween(durationMillis = EffectsShortMs)
+
+    @Composable
+    fun <T> effectsMediumSpec(): FiniteAnimationSpec<T> =
+        if (LocalAnimationsDisabled.current) snap() else tween(durationMillis = EffectsMediumMs)
 }

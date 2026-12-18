@@ -9,7 +9,6 @@ package re.muwmix.yuma.ui.component
 import android.graphics.Shader
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ScrollState
@@ -51,7 +50,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.distinctUntilChanged
-import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.LocalBlurDisabled
 import re.muwmix.yuma.LocalPlayerAwareWindowInsets
 import re.muwmix.yuma.ui.component.glass.GlassPillBackground
@@ -59,6 +57,7 @@ import re.muwmix.yuma.ui.component.glass.GlassState
 import re.muwmix.yuma.ui.haptics.LocalYumaHaptics
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.YumaMotion
 import re.muwmix.yuma.ui.theme.glassStroke
 import re.muwmix.yuma.ui.theme.yumaClickable
 
@@ -188,11 +187,10 @@ private fun HideOnScrollFabImpl(
     blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
     onClick: () -> Unit,
 ) {
-    val animationsDisabled = LocalAnimationsDisabled.current
     AnimatedVisibility(
         visible = visible && scrollContract.isScrollingUp(),
-        enter = slideInVertically(animationSpec = tween(if (animationsDisabled) 0 else 220)) { it },
-        exit = slideOutVertically(animationSpec = tween(if (animationsDisabled) 0 else 220)) { it },
+        enter = slideInVertically(animationSpec = YumaMotion.spatialSnappySpec()) { it },
+        exit = slideOutVertically(animationSpec = YumaMotion.spatialSnappySpec()) { it },
         modifier =
             modifier.windowInsetsPadding(
                 LocalPlayerAwareWindowInsets.current

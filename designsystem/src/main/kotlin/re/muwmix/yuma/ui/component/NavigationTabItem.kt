@@ -5,9 +5,7 @@
 package re.muwmix.yuma.ui.component
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import re.muwmix.yuma.ui.screens.Screens
+import re.muwmix.yuma.ui.theme.YumaMotion
 import re.muwmix.yuma.ui.theme.yumaCombinedClickable
 
 import re.muwmix.yuma.constants.NavigationTabContentPaddingVertical
@@ -45,8 +44,6 @@ import re.muwmix.yuma.constants.NavigationTabPressedScale
 import re.muwmix.yuma.constants.NavigationTabSelectorInitialScale
 import re.muwmix.yuma.constants.NavigationTabSelectorVisibleThreshold
 import re.muwmix.yuma.constants.NavigationTabSelectorAlpha
-import re.muwmix.yuma.constants.NavigationTabSelectionDurationMs
-import re.muwmix.yuma.constants.NavigationTabContentDurationMs
 import re.muwmix.yuma.constants.NavigationTabSlotPaddingHorizontal
 import re.muwmix.yuma.constants.NavigationTabSlotPaddingVertical
 
@@ -62,10 +59,7 @@ internal fun RowScope.NavigationTabItem(
 ) {
     val selectionFactor by animateFloatAsState(
         targetValue = if (selected) 1f else 0f,
-        animationSpec = tween(
-            durationMillis = NavigationTabSelectionDurationMs,
-            easing = LinearOutSlowInEasing,
-        ),
+        animationSpec = YumaMotion.spatialStandardSpec(),
         label = "SelectionFactor",
     )
 
@@ -75,7 +69,7 @@ internal fun RowScope.NavigationTabItem(
         } else {
             NavBarColors.iconInactive(pureBlack)
         },
-        animationSpec = tween(durationMillis = NavigationTabContentDurationMs),
+        animationSpec = YumaMotion.effectsShortSpec(),
         label = "ContentColor",
     )
 
