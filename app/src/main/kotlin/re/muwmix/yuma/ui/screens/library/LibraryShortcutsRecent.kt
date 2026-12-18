@@ -33,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -67,7 +66,6 @@ fun LazyListScope.shortcutsSection(
             ) {
                 ShortcutCard(
                     title = stringResource(R.string.liked_songs),
-                    countText = pluralStringResource(R.plurals.n_track, likedSongsCount, likedSongsCount),
                     count = likedSongsCount,
                     iconRes = R.drawable.favorite,
                     containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -79,7 +77,6 @@ fun LazyListScope.shortcutsSection(
 
                 ShortcutCard(
                     title = stringResource(R.string.offline_shortcut),
-                    countText = stringResource(R.string.downloaded_desc),
                     count = downloadedSongsCount,
                     iconRes = R.drawable.offline,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -96,7 +93,6 @@ fun LazyListScope.shortcutsSection(
             ) {
                 ShortcutCard(
                     title = stringResource(R.string.cached),
-                    countText = stringResource(R.string.instant_playback),
                     count = cachedSongsCount,
                     iconRes = R.drawable.cached,
                     containerColor = MaterialTheme.colorScheme.tertiaryContainer,
@@ -108,7 +104,6 @@ fun LazyListScope.shortcutsSection(
 
                 ShortcutCard(
                     title = stringResource(R.string.local_files),
-                    countText = stringResource(R.string.on_device),
                     count = localSongsCount,
                     iconRes = R.drawable.snippet_folder,
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,

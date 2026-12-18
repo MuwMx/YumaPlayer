@@ -230,8 +230,8 @@ fun SpotlightSection(
                 Spacer(modifier = Modifier.weight(1f))
 
                 Column {
-                    Text(
-                        text = "$totalArtistsCount",
+                    AnimatedDotMatrixCount(
+                        count = totalArtistsCount,
                         style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Black),
                         color = MaterialTheme.colorScheme.primary,
                     )

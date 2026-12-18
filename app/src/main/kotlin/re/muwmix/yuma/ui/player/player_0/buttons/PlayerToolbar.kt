@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.YumaRollingText
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
@@ -224,12 +225,12 @@ fun SleepTimerTopBadge(
                 modifier = Modifier.size(14.dp)
             )
             Spacer(modifier = Modifier.width(4.dp))
-            Text(
+            YumaRollingText(
                 text = text,
                 color = colorScheme.onSurface.copy(alpha = 0.9f),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                fontFamily = LocalArchiveTuneFontFamily.current
+                fontFamily = LocalAccentFontFamily.current,
             )
         }
     }

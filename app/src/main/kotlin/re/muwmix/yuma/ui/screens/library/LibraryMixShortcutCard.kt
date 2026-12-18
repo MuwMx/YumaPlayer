@@ -6,6 +6,9 @@
 
 package re.muwmix.yuma.ui.screens.library
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,11 +35,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.ColorUtils
+import kotlin.math.roundToInt
+import re.muwmix.yuma.AnimationLevel
+import re.muwmix.yuma.LocalAnimationLevel
+import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.ui.component.YumaRollingText
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
@@ -47,7 +57,6 @@ import re.muwmix.yuma.ui.theme.yumaGlassCard
 @Composable
 fun ShortcutCard(
     title: String,
-    countText: String,
     count: Int,
     iconRes: Int,
     containerColor: Color,
@@ -127,31 +136,20 @@ fun ShortcutCard(
                         modifier = Modifier.size(18.dp),
                     )
                 }
-                Column(
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
-                ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = countText,
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+                )
             }
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            Text(
-                text = count.toString(),
-                fontFamily = LocalAccentFontFamily.current,
+            AnimatedDotMatrixCount(
+                count = count,
                 style =
                     MaterialTheme.typography.headlineMedium.copy(
                         fontSize = 30.sp,
@@ -159,9 +157,41 @@ fun ShortcutCard(
                         fontWeight = FontWeight.Bold,
                     ),
                 color = iconColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }
+}
+
+@Composable
+internal fun AnimatedDotMatrixCount(
+    count: Int,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    val animationLevel = LocalAnimationLevel.current
+    val animationsDisabled = LocalAnimationsDisabled.current
+    val isFullAnimation = !animationsDisabled && animationLevel == AnimationLevel.FULL
+    val animatedCount = remember { Animatable(if (isFullAnimation) 0f else count.toFloat()) }
+
+    LaunchedEffect(count, isFullAnimation) {
+        if (!isFullAnimation) {
+            animatedCount.snapTo(count.toFloat())
+        } else {
+            animatedCount.animateTo(
+                targetValue = count.toFloat(),
+                animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing),
+            )
+        }
+    }
+
+    YumaRollingText(
+        text = animatedCount.value.roundToInt().toString(),
+        fontFamily = LocalAccentFontFamily.current,
+        style = style,
+        color = color,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier,
+    )
 }

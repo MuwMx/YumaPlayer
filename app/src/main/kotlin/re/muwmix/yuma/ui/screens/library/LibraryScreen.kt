@@ -100,6 +100,8 @@ fun LibraryScreen(
             initialPage = libraryFilters.indexOf(defaultFilter).coerceAtLeast(0),
         ) { libraryFilters.size }
 
+    var lastAppliedDefaultFilterName by rememberSaveable { mutableStateOf(defaultFilter.name) }
+
     val coroutineScope = rememberCoroutineScope()
 
     val currentFilter = libraryFilters.getOrElse(pagerState.currentPage) { LibraryFilter.LIBRARY }
@@ -121,9 +123,12 @@ fun LibraryScreen(
                     .padding(top = AppBarHeight),
         ) {
             LaunchedEffect(defaultFilter, libraryFilters) {
-                val selectedPage = libraryFilters.indexOf(defaultFilter).coerceAtLeast(0)
-                if (pagerState.currentPage != selectedPage) {
-                    pagerState.scrollToPage(selectedPage)
+                if (lastAppliedDefaultFilterName != defaultFilter.name) {
+                    lastAppliedDefaultFilterName = defaultFilter.name
+                    val selectedPage = libraryFilters.indexOf(defaultFilter).coerceAtLeast(0)
+                    if (pagerState.currentPage != selectedPage) {
+                        pagerState.scrollToPage(selectedPage)
+                    }
                 }
             }
 
