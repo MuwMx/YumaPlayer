@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -58,6 +59,10 @@ internal data class HomeFeedMediaContext(
     val revealSeenState: RevealSeenState,
 )
 
+internal fun LazyItemScope.homeShelfAnimateItem(
+    skipFirstPass: Boolean,
+): Modifier = if (skipFirstPass) Modifier else Modifier.animateItem()
+
 @OptIn(
     ExperimentalFoundationApi::class,
     ExperimentalMaterial3ExpressiveApi::class,
@@ -75,7 +80,7 @@ internal fun LazyListScope.homeCommunitySection(
             HomePageSectionTitle(
                 section = section,
                 navController = mediaContext.navController,
-                modifier = Modifier.animateItem(),
+                modifier = homeShelfAnimateItem(mediaContext.revealSeenState.isFirstPass),
             )
         }
         item(
@@ -85,7 +90,7 @@ internal fun LazyListScope.homeCommunitySection(
             CommunityPlaylistSection(
                 section = section,
                 mediaContext = mediaContext,
-                modifier = Modifier.animateItem(),
+                modifier = homeShelfAnimateItem(mediaContext.revealSeenState.isFirstPass),
             )
         }
     }
@@ -108,7 +113,7 @@ internal fun LazyListScope.homeSimilarRecommendationsSection(
             SimilarRecommendationsTitle(
                 recommendation = recommendation,
                 navController = mediaContext.navController,
-                modifier = Modifier.animateItem(),
+                modifier = homeShelfAnimateItem(mediaContext.revealSeenState.isFirstPass),
             )
         }
         item(
@@ -124,7 +129,7 @@ internal fun LazyListScope.homeSimilarRecommendationsSection(
                 menuState = mediaContext.menuState,
                 scope = mediaContext.scope,
                 revealSeenState = mediaContext.revealSeenState,
-                modifier = Modifier.animateItem(),
+                modifier = homeShelfAnimateItem(mediaContext.revealSeenState.isFirstPass),
             )
         }
     }
@@ -148,7 +153,7 @@ internal fun LazyListScope.homeRemoteSections(
             HomePageSectionTitle(
                 section = section,
                 navController = mediaContext.navController,
-                modifier = Modifier.animateItem(),
+                modifier = homeShelfAnimateItem(mediaContext.revealSeenState.isFirstPass),
             )
         }
         item(
@@ -164,7 +169,7 @@ internal fun LazyListScope.homeRemoteSections(
                 menuState = mediaContext.menuState,
                 scope = mediaContext.scope,
                 revealSeenState = mediaContext.revealSeenState,
-                modifier = Modifier.animateItem(),
+                modifier = homeShelfAnimateItem(mediaContext.revealSeenState.isFirstPass),
             )
         }
     }
@@ -229,7 +234,7 @@ internal fun LazyListScope.homeForgottenFavoritesSection(
         ) {
             HomeSectionHeader(
                 title = stringResource(R.string.forgotten_favorites),
-                modifier = Modifier.animateItem(),
+                modifier = homeShelfAnimateItem(mediaContext.revealSeenState.isFirstPass),
             )
         }
         item(
@@ -246,7 +251,7 @@ internal fun LazyListScope.homeForgottenFavoritesSection(
                 navController = mediaContext.navController,
                 playerConnection = mediaContext.playerConnection,
                 menuState = mediaContext.menuState,
-                modifier = Modifier.animateItem(),
+                modifier = homeShelfAnimateItem(mediaContext.revealSeenState.isFirstPass),
             )
         }
     }

@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import coil3.imageLoader
 import coil3.request.ImageRequest
+import coil3.size.Scale
 import kotlinx.coroutines.delay
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.R
@@ -48,10 +49,12 @@ import re.muwmix.yuma.innertube.models.PlaylistItem
 import re.muwmix.yuma.innertube.models.SongItem
 import re.muwmix.yuma.innertube.models.YTItem
 import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.ui.component.glass.damageBoundary
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.utils.LocalAppContentObscured
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.rememberPreference
+import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
@@ -139,13 +142,14 @@ internal fun HeroCarousel(
                     ImageRequest.Builder(context)
                         .data(url.resize(wPx, hPx))
                         .size(wPx, hPx)
+                        .scale(Scale.FILL)
                         .build()
                 )
             }
         }
     }
 
-    Box(modifier = modifier.fillMaxWidth()) {
+    Box(modifier = modifier.fillMaxWidth().damageBoundary()) {
         HorizontalPager(
             state = pagerState,
             userScrollEnabled = !isSingleItem && rollState.phase != HeroRollPhase.Rolling,
@@ -156,7 +160,13 @@ internal fun HeroCarousel(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    compositingStrategy = CompositingStrategy.Offscreen
+                    val transitioning = pagerState.isScrollInProgress ||
+                        abs(pagerState.currentPageOffsetFraction) > HeroCarouselTokens.PageWipeSettled
+                    compositingStrategy = if (transitioning) {
+                        CompositingStrategy.Offscreen
+                    } else {
+                        CompositingStrategy.Auto
+                    }
                 }
                 .drawWithCache {
                     val fadeStart = HeroCarouselTokens.BottomShadeStart
@@ -173,10 +183,14 @@ internal fun HeroCarousel(
                     )
                     onDrawWithContent {
                         drawContent()
-                        drawRect(
-                            brush = dstInMask,
-                            blendMode = BlendMode.DstIn,
-                        )
+                        val transitioning = pagerState.isScrollInProgress ||
+                            abs(pagerState.currentPageOffsetFraction) > HeroCarouselTokens.PageWipeSettled
+                        if (transitioning) {
+                            drawRect(
+                                brush = dstInMask,
+                                blendMode = BlendMode.DstIn,
+                            )
+                        }
                     }
                 },
         ) { page ->

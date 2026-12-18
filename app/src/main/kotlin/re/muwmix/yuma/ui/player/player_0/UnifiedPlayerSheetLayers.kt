@@ -11,12 +11,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.flow.StateFlow
@@ -136,8 +140,13 @@ internal fun UnifiedPlayerSheetLayers(
         }
 
         if (hasTrack) {
-            val isFullPlayerMounted by remember {
+            val isFullPlayerPlaced = remember {
                 derivedStateOf { expansionFractionProvider() > 0.005f }
+            }
+
+            var contentEverShown by remember { mutableStateOf(false) }
+            if (!contentEverShown && isFullPlayerPlaced.value) {
+                SideEffect { contentEverShown = true }
             }
 
             val isFullPlayerVisible by remember {
@@ -146,9 +155,18 @@ internal fun UnifiedPlayerSheetLayers(
                 }
             }
 
+            if (contentEverShown || isFullPlayerPlaced.value) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .layout { measurable, constraints ->
+                            val placeable = measurable.measure(constraints)
+                            layout(placeable.width, placeable.height) {
+                                if (isFullPlayerPlaced.value) {
+                                    placeable.place(0, 0)
+                                }
+                            }
+                        }
                         .graphicsLayer {
                             val lyricsFraction = lyricsFractionProvider().coerceIn(0f, 1f)
                             val expansionFraction = expansionFractionProvider().coerceIn(0f, 1f)
@@ -157,13 +175,8 @@ internal fun UnifiedPlayerSheetLayers(
                             )
 
                             alpha = controlsProgress * (1f - lyricsFraction)
-
-                            translationY = if (expansionFraction <= 0.005f) {
-                                10000f
-                            } else {
-                                (1f - controlsProgress) * (32f * density) -
-                                        (200f * density * lyricsFraction)
-                            }
+                            translationY = (1f - controlsProgress) * (32f * density) -
+                                    (200f * density * lyricsFraction)
                         }
                 ) {
                     FullPlayer(
@@ -187,6 +200,7 @@ internal fun UnifiedPlayerSheetLayers(
                         onMoreButtonBoundsChanged = onMoreButtonBoundsChanged,
                     )
                 }
+            }
 
 
             val isLyricsMounted by remember {

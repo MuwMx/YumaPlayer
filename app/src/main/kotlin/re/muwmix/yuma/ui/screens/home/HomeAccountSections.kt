@@ -41,6 +41,7 @@ import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import coil3.size.Scale
 import coil3.size.Size
 import kotlinx.coroutines.CoroutineScope
 import re.muwmix.yuma.R
@@ -58,6 +59,7 @@ import re.muwmix.yuma.ui.component.MenuState
 import re.muwmix.yuma.ui.component.RevealSeenState
 import re.muwmix.yuma.ui.component.rememberRevealSeenState
 import re.muwmix.yuma.ui.component.revealOnAppear
+import re.muwmix.yuma.ui.utils.resize
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -195,8 +197,9 @@ fun AccountPlaylistsTitle(
                     remember(accountImageUrl, avatarSizePx) {
                         ImageRequest
                             .Builder(context)
-                            .data(accountImageUrl)
+                            .data(accountImageUrl.resize(avatarSizePx, avatarSizePx))
                             .size(Size(avatarSizePx, avatarSizePx))
+                            .scale(Scale.FILL)
                             .diskCachePolicy(CachePolicy.ENABLED)
                             .diskCacheKey(accountImageUrl)
                             .crossfade(true)
@@ -244,9 +247,20 @@ fun SimilarRecommendationsTitle(
                         } else {
                             RoundedCornerShape(YumaThumbnailCornerRadius)
                         }
+                    val context = LocalContext.current
+                    val thumbSizePx = with(LocalDensity.current) { ListThumbnailSize.roundToPx().coerceAtLeast(1) }
+                    val imageRequest = remember(thumbnailUrl, thumbSizePx, context) {
+                        ImageRequest.Builder(context)
+                            .data(thumbnailUrl.resize(thumbSizePx, thumbSizePx))
+                            .size(thumbSizePx, thumbSizePx)
+                            .scale(Scale.FILL)
+                            .crossfade(true)
+                            .build()
+                    }
                     AsyncImage(
-                        model = thumbnailUrl,
+                        model = imageRequest,
                         contentDescription = null,
+                        contentScale = ContentScale.Crop,
                         modifier =
                             Modifier
                                 .size(ListThumbnailSize)

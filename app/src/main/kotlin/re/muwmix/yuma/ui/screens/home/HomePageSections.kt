@@ -29,9 +29,15 @@ import androidx.compose.runtime.remember
 import re.muwmix.yuma.ui.theme.YdsInsets
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import coil3.size.Scale
 import kotlinx.coroutines.CoroutineScope
 import re.muwmix.yuma.constants.ListThumbnailSize
 import re.muwmix.yuma.constants.YumaThumbnailCornerRadius
@@ -45,6 +51,7 @@ import re.muwmix.yuma.ui.component.rememberRevealSeenState
 import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.screens.Screens
 import re.muwmix.yuma.ui.navigation.buildBrowseRoute
+import re.muwmix.yuma.ui.utils.resize
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -149,9 +156,20 @@ fun HomePageSectionTitle(
                         } else {
                             RoundedCornerShape(YumaThumbnailCornerRadius)
                         }
+                    val context = LocalContext.current
+                    val thumbSizePx = with(LocalDensity.current) { ListThumbnailSize.roundToPx().coerceAtLeast(1) }
+                    val imageRequest = remember(thumbnailUrl, thumbSizePx, context) {
+                        ImageRequest.Builder(context)
+                            .data(thumbnailUrl.resize(thumbSizePx, thumbSizePx))
+                            .size(thumbSizePx, thumbSizePx)
+                            .scale(Scale.FILL)
+                            .crossfade(true)
+                            .build()
+                    }
                     AsyncImage(
-                        model = thumbnailUrl,
+                        model = imageRequest,
                         contentDescription = null,
+                        contentScale = ContentScale.Crop,
                         modifier =
                             Modifier
                                 .size(ListThumbnailSize)

@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -46,6 +48,12 @@ internal fun HeroPageWipe(
     val blurPx = if (blur) with(LocalDensity.current) { (HeroCarouselTokens.PageSwitchBlur * blurFactor).toPx() } else 0f
     val pageLayer = rememberGraphicsLayer()
     val sourceEdge = remember { PageWipeEdge() }
+    val isWipeActive by remember {
+        derivedStateOf {
+            val a = abs(pageOffset())
+            a >= HeroCarouselTokens.PageWipeSettled && a < HeroCarouselTokens.PageWipeHidden
+        }
+    }
 
     Box(
         modifier = modifier
@@ -69,12 +77,14 @@ internal fun HeroPageWipe(
                 },
             content = content,
         )
-        PageWipeCopy(
-            pageLayer = pageLayer,
-            pageOffset = pageOffset,
-            curve = curve,
-            blurPx = blurPx,
-        )
+        if (isWipeActive) {
+            PageWipeCopy(
+                pageLayer = pageLayer,
+                pageOffset = pageOffset,
+                curve = curve,
+                blurPx = blurPx,
+            )
+        }
     }
 }
 

@@ -426,7 +426,6 @@ class MusicServiceLifecycle(
 
         delegate.currentSong
             .debounce(500)
-            .distinctUntilChangedBy { it?.id }
             .collect(scope) { song ->
             delegate.updateNotification()
             delegate.dispatchDiscordSync(

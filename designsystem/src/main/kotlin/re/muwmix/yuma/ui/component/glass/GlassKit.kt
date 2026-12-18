@@ -134,6 +134,59 @@ fun android.graphics.Canvas.drawGlassNode(node: Any) {
     (node as? RenderNode)?.let { drawRenderNode(it) }
 }
 
+@RequiresApi(Build.VERSION_CODES.Q)
+private fun damageNode(width: Int, height: Int): Any =
+    RenderNode("DamageBoundary").apply {
+        setPosition(0, 0, width, height)
+        // Only a RenderNode that clips to its bounds restricts damage to its own rectangle;
+        // Compose's outline-clipped layers dirty the whole parent.
+        setClipToBounds(true)
+    }
+
+@RequiresApi(Build.VERSION_CODES.Q)
+private fun damageNodeBeginRecording(node: Any): android.graphics.Canvas = (node as RenderNode).beginRecording()
+
+@RequiresApi(Build.VERSION_CODES.Q)
+private fun damageNodeEndRecording(node: Any) {
+    (node as RenderNode).endRecording()
+}
+
+@RequiresApi(Build.VERSION_CODES.Q)
+private fun android.graphics.Canvas.drawDamageNode(node: Any) {
+    drawRenderNode(node as RenderNode)
+}
+
+/**
+ * Isolates animated content inside a clipped RenderNode so repaints only dirty this bounds
+ * rather than invalidating the parent glassRoot. Use only where nothing draws outside bounds.
+ */
+fun Modifier.damageBoundary(): Modifier =
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+        this
+    } else {
+        this.drawWithCache {
+            val width = size.width.toInt()
+            val height = size.height.toInt()
+            val node = if (width > 0 && height > 0) damageNode(width, height) else null
+            onDrawWithContent {
+                val target = drawContext.canvas
+                if (node == null || !target.nativeCanvas.isHardwareAccelerated) {
+                    drawContent()
+                    return@onDrawWithContent
+                }
+                drawContext.canvas = Canvas(damageNodeBeginRecording(node))
+                try {
+                    drawContent()
+                } finally {
+                    drawContext.canvas = target
+                    damageNodeEndRecording(node)
+                }
+                target.nativeCanvas.drawDamageNode(node)
+            }
+        }
+            .graphicsLayer()
+    }
+
 fun Modifier.glassRoot(state: GlassState, isActive: () -> Boolean = { true }): Modifier = this
     .onGloballyPositioned { state.rootPosition = it.positionOnScreen() }
     .drawWithCache {
@@ -241,15 +294,17 @@ fun DownscaledBlur(
     growDown: Boolean? = null,
     growAcross: Boolean = false,
     growRamp: Float = 1f,
+    obscured: (() -> Boolean)? = null,
     draw: DrawScope.(fullSize: Size) -> Unit,
 ) {
     if (growDown != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        ProgressiveBlurBands(radius, mask, modifier, offscreen, growDown, growAcross, growRamp, draw)
+        ProgressiveBlurBands(radius, mask, modifier, offscreen, growDown, growAcross, growRamp, obscured, draw)
         return
     }
     val config = LocalGlassConfig.current
     val currentRadius by rememberUpdatedState(radius)
     val currentOffscreen by rememberUpdatedState(offscreen)
+    val currentObscured by rememberUpdatedState(obscured)
     val low = config.quality == GlassBlurQuality.LOW
     val downscale by remember(low) { derivedStateOf { glassDownscale(currentRadius(), low) } }
     val maskCache = remember { MaskedEffectCache() }
@@ -275,6 +330,10 @@ fun DownscaledBlur(
             modifier = Modifier
                 .downscaledLayout({ downscale }, full)
                 .graphicsLayer {
+                    if (currentObscured?.invoke() == true) {
+                        renderEffect = null
+                        return@graphicsLayer
+                    }
                     val k = downscale.toFloat()
                     scaleX = k
                     scaleY = k
@@ -314,6 +373,7 @@ fun DownscaledBlur(
                     clip = true
                 },
         ) {
+            if (currentObscured?.invoke() == true) return@Canvas
             val k = downscale.toFloat()
             val fullSize = Size(full.width.toFloat(), full.height.toFloat())
             scale(1f / k, 1f / k, pivot = Offset.Zero) { draw(fullSize) }
@@ -335,11 +395,13 @@ fun GlassPillBackground(
     bleed: Boolean = false,
     progressive: GlassFadeDirection? = null,
     progressiveRamp: Float = 1f,
+    obscured: (() -> Boolean)? = null,
     modifier: Modifier = Modifier,
 ) {
     val config = LocalGlassConfig.current
     var position by remember { mutableStateOf(Offset.Zero) }
     val currentBlurRadius by rememberUpdatedState(blurRadius)
+    val currentObscured by rememberUpdatedState(obscured)
 
     val radius = {
         if (config.disableBlur) {
@@ -358,6 +420,7 @@ fun GlassPillBackground(
         mask = mask,
         growDown = progressive?.let { it == GlassFadeDirection.TopToBottom },
         growRamp = progressiveRamp,
+        obscured = obscured,
         modifier = modifier
             .then(if (shape != null) Modifier.clip(shape) else Modifier)
             .then(
@@ -372,7 +435,10 @@ fun GlassPillBackground(
                     Modifier
                 },
             )
-            .onGloballyPositioned { position = it.positionOnScreen() },
+            .onGloballyPositioned {
+                if (currentObscured?.invoke() == true) return@onGloballyPositioned
+                position = it.positionOnScreen()
+            },
     ) { fullSize ->
         if (foundationColor != null) {
             drawRect(color = foundationColor, size = fullSize)
@@ -416,6 +482,7 @@ fun ProgressiveGlassBackground(
     direction: GlassFadeDirection = GlassFadeDirection.TopToBottom,
     modifier: Modifier = Modifier,
     steps: Int = 5,
+    obscured: (() -> Boolean)? = null,
 ) {
     val config = LocalGlassConfig.current
 
@@ -437,6 +504,7 @@ fun ProgressiveGlassBackground(
                 foundationColor = foundationColor,
                 tileMode = Shader.TileMode.CLAMP,
                 bleed = !config.disableBlur,
+                obscured = obscured,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -460,6 +528,7 @@ fun ProgressiveGlassBackground(
                 tint = tint,
                 foundationColor = foundationColor,
                 mask = mask,
+                obscured = obscured,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -483,6 +552,7 @@ fun ProgressiveGlassBackground(
                 foundationColor = foundationColor,
                 mask = mask,
                 progressive = direction,
+                obscured = obscured,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -521,6 +591,7 @@ fun ProgressiveGlassBackground(
                     tint = tint,
                     foundationColor = foundationColor,
                     mask = mask,
+                    obscured = obscured,
                     modifier = Modifier
                         .fillMaxWidth()
                         .fillMaxHeight(heightFraction)

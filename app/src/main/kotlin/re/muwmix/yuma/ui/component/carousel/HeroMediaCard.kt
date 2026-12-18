@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import coil3.size.Scale
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.heroScrollCoverMotion
@@ -106,12 +107,24 @@ internal fun HeroMediaCard(
         ImageRequest.Builder(context)
             .data(item.thumbnailUrl?.resize(wPx, hPx))
             .size(wPx, hPx)
+            .scale(Scale.FILL)
             .crossfade(true)
             .build()
     }
     val mediaLayer = rememberGraphicsLayer()
     val scrollProgress = LocalHeroScrollProgress.current
     val animationsDisabled = LocalAnimationsDisabled.current
+    val topBlurRadius = if (edgeBlur) {
+        HeroBlurEffectCache.effectiveRadius(HeroCarouselTokens.TopBlurRadius * blurFactor)
+    } else {
+        0f
+    }
+    val bottomBlurRadius = if (edgeBlur) {
+        HeroBlurEffectCache.effectiveRadius(HeroCarouselTokens.BottomBlurRadius * blurFactor)
+    } else {
+        0f
+    }
+    val hasBlurBands = topBlurRadius > 0f || bottomBlurRadius > 0f
 
     HeroPageWipe(
         pageOffset = pageOffset,
@@ -138,7 +151,7 @@ internal fun HeroMediaCard(
                 modifier = Modifier
                     .fillMaxSize()
                     .then(
-                        if (edgeBlur) {
+                        if (hasBlurBands) {
                             Modifier.drawWithContent {
                                 mediaLayer.record { this@drawWithContent.drawContent() }
                                 drawLayer(mediaLayer)
@@ -156,18 +169,20 @@ internal fun HeroMediaCard(
                 )
             }
 
-            if (edgeBlur) {
+            if (topBlurRadius > 0f) {
                 HeroBlurBand(
                     mediaLayer = mediaLayer,
                     atTop = true,
                     heightFraction = HeroCarouselTokens.TopBlurHeightFraction,
-                    radius = HeroCarouselTokens.TopBlurRadius * blurFactor,
+                    radius = topBlurRadius,
                 )
+            }
+            if (bottomBlurRadius > 0f) {
                 HeroBlurBand(
                     mediaLayer = mediaLayer,
                     atTop = false,
                     heightFraction = HeroCarouselTokens.BottomBlurHeightFraction,
-                    radius = HeroCarouselTokens.BottomBlurRadius * blurFactor,
+                    radius = bottomBlurRadius,
                 )
             }
 
@@ -210,8 +225,16 @@ internal fun HeroMediaCard(
                             Spacer(modifier = Modifier.width(6.dp))
                         }
                         if (!seedCoverUrl.isNullOrBlank()) {
+                            val seedSizePx = with(LocalDensity.current) { 18.dp.roundToPx().coerceAtLeast(1) }
+                            val seedRequest = remember(seedCoverUrl, seedSizePx, context) {
+                                ImageRequest.Builder(context)
+                                    .data(seedCoverUrl.resize(seedSizePx, seedSizePx))
+                                    .size(seedSizePx, seedSizePx)
+                                    .scale(Scale.FILL)
+                                    .build()
+                            }
                             AsyncImage(
-                                model = seedCoverUrl,
+                                model = seedRequest,
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
@@ -319,6 +342,9 @@ private fun BoxScope.HeroBlurBand(
     heightFraction: Float,
     radius: Float,
 ) {
+    val effectiveRadius = HeroBlurEffectCache.effectiveRadius(radius)
+    if (effectiveRadius <= 0f) return
+
     val mask = remember(atTop) {
         if (atTop) {
             Brush.verticalGradient(

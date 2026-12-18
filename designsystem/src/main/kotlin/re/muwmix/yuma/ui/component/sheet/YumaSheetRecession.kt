@@ -30,15 +30,23 @@ fun Modifier.yumaSheetBackdropRecession(
         }
     } else {
         Modifier.graphicsLayer {
+            val a = alphaProvider?.invoke()?.coerceIn(0f, 1f) ?: 1f
+            if (alphaProvider != null) {
+                alpha = a
+            }
+            if (a <= 0f) {
+                scaleX = 1f
+                scaleY = 1f
+                clip = false
+                compositingStrategy = CompositingStrategy.Auto
+                return@graphicsLayer
+            }
             val p = progressProvider().coerceIn(0f, 1f)
             val scale = 1f - SheetMotionTokens.BackdropRecessionDelta * p
             scaleX = scale
             scaleY = scale
             shape = RoundedCornerShape(SheetMotionTokens.BackdropMaxCornerRadius * p)
             clip = p > 0f
-            if (alphaProvider != null) {
-                alpha = alphaProvider().coerceIn(0f, 1f)
-            }
             // Offscreen allocates a GPU buffer every frame; when the player is
             // already expanded the backdrop is fully recessed, so the buffer
             // would only duplicate work for no visual change.

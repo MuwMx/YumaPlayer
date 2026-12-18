@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -45,9 +46,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.size.Scale
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.utils.resize
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -85,7 +90,9 @@ internal fun HeroRollCard(
             val unit = maxHeight.value / HeroCarouselTokens.GachaDesignHeight
             val focus = (unit * HeroCarouselTokens.GachaFocusSize).dp
             val coverShape = RoundedCornerShape((unit * HeroCarouselTokens.GachaCornerRadius).dp)
+            val context = LocalContext.current
             val focusPx = with(LocalDensity.current) { focus.toPx() }
+            val coverSizePx = focusPx.roundToInt().coerceAtLeast(1)
 
             HeroRollWashBackground(
                 state = state,
@@ -100,8 +107,15 @@ internal fun HeroRollCard(
             val blankCover = remember { ColorPainter(Color.White.copy(alpha = 0.2f)) }
             candidates.forEachIndexed { index, song ->
                 key(song.id) {
+                    val imageRequest = remember(song.thumbnailUrl, coverSizePx, context) {
+                        ImageRequest.Builder(context)
+                            .data(song.thumbnailUrl?.resize(coverSizePx, coverSizePx))
+                            .size(coverSizePx, coverSizePx)
+                            .scale(Scale.FILL)
+                            .build()
+                    }
                     AsyncImage(
-                        model = song.thumbnailUrl,
+                        model = imageRequest,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         placeholder = blankCover,

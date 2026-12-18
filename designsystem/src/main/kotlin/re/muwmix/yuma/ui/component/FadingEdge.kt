@@ -26,7 +26,12 @@ fun Modifier.horizontalFadingEdge(
     length: Dp = 20.dp,
 ): Modifier = this
     .graphicsLayer {
-        compositingStrategy = CompositingStrategy.Offscreen
+        val needsFade = scrollState.maxValue > 0 && length.toPx() > 0f
+        compositingStrategy = if (needsFade) {
+            CompositingStrategy.Offscreen
+        } else {
+            CompositingStrategy.Auto
+        }
     }
     .drawWithContent {
         drawContent()

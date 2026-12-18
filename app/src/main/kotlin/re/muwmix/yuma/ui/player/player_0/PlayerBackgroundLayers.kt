@@ -267,7 +267,7 @@ fun PlayerBackgroundLayers(
         }
 
         val shouldRenderHeavyBackground by remember {
-            derivedStateOf { currentExpansionProvider() > 0.05f }
+            derivedStateOf { currentExpansionProvider() > 0.005f }
         }
 
         if (!shouldRenderHeavyBackground) {

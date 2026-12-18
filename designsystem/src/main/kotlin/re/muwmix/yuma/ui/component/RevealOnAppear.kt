@@ -21,16 +21,32 @@ private const val REVEAL_DURATION_MS = 520
 @Stable
 class RevealSeenState {
     private val seenKeys = mutableSetOf<Any>()
+    var isFirstPass: Boolean = true
+        private set
 
     fun hasSeen(key: Any): Boolean = key in seenKeys
 
     fun markSeen(key: Any) {
         seenKeys.add(key)
     }
+
+    fun completeFirstPass() {
+        isFirstPass = false
+    }
 }
 
 @Composable
-fun rememberRevealSeenState(): RevealSeenState = remember { RevealSeenState() }
+fun rememberRevealSeenState(
+    autoCompleteFirstPass: Boolean = true,
+): RevealSeenState {
+    val state = remember { RevealSeenState() }
+    if (autoCompleteFirstPass) {
+        LaunchedEffect(state) {
+            state.completeFirstPass()
+        }
+    }
+    return state
+}
 
 @Composable
 fun Modifier.revealOnAppear(
@@ -41,7 +57,14 @@ fun Modifier.revealOnAppear(
 ): Modifier {
     val disableAnimations = LocalDisableAnimations.current
     val shouldAnimate = remember(key, seenState, enabled, disableAnimations) {
-        !disableAnimations && enabled && !seenState.hasSeen(key)
+        if (disableAnimations || !enabled || seenState.hasSeen(key)) {
+            false
+        } else if (seenState.isFirstPass) {
+            seenState.markSeen(key)
+            false
+        } else {
+            true
+        }
     }
     if (!shouldAnimate) {
         return this

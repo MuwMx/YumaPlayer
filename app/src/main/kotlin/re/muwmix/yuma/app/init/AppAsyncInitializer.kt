@@ -27,7 +27,6 @@ import re.muwmix.yuma.utils.ProxyUtils
 import re.muwmix.yuma.utils.YTPlayerUtils
 import re.muwmix.yuma.utils.dataStore
 import re.muwmix.yuma.utils.get
-import re.muwmix.yuma.utils.potoken.BotGuardTokenGenerator
 import re.muwmix.yuma.utils.reportException
 import re.muwmix.yuma.utils.toPlaybackAuthState
 import okhttp3.Dns
@@ -155,14 +154,6 @@ internal fun App.initializeDeferredAsync() {
                 YouTube.authState = authState
                 if (previousFingerprint != authState.fingerprint) {
                     YTPlayerUtils.clearPlaybackAuthCaches()
-                    val newSessionId = authState.sessionId
-                    if (!newSessionId.isNullOrBlank()) {
-                        applicationScope.launch(Dispatchers.IO) {
-                            SplashGate.awaitSplashDone(5000L)
-                            delay(2500L)
-                            BotGuardTokenGenerator.preWarm(newSessionId)
-                        }
-                    }
                 }
             }
     }

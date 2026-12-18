@@ -190,10 +190,12 @@ internal fun ProgressiveBlurBands(
     growDown: Boolean,
     across: Boolean,
     ramp: Float,
+    obscured: (() -> Boolean)? = null,
     draw: DrawScope.(fullSize: Size) -> Unit,
 ) {
     val currentRadius by rememberUpdatedState(radius)
     val currentOffscreen by rememberUpdatedState(offscreen)
+    val currentObscured by rememberUpdatedState(obscured)
     val currentDraw by rememberUpdatedState(draw)
     val low = LocalGlassConfig.current.quality == GlassBlurQuality.LOW
     val layer0 = rememberGraphicsLayer()
@@ -207,10 +209,12 @@ internal fun ProgressiveBlurBands(
             Modifier
                 .fillMaxSize()
                 .drawBehind {
+                    if (currentObscured?.invoke() == true) return@drawBehind
                     val full = size
                     val length = if (across) full.width else full.height
                     if (length <= 0f || full.minDimension <= 0f) return@drawBehind
                     val r = currentRadius()
+                    if (r <= 0.5f) return@drawBehind
                     // Coarse quantization on animating progressive bars avoids rebuilding chained AGSL effects on every scroll tick.
                     val maxRadius = when {
                         r <= 0.5f -> 0f

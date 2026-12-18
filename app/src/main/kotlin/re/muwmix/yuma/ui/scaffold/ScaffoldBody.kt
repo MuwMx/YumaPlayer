@@ -10,7 +10,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.navigation.NavHostController
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.constants.UpdateChannel
@@ -36,7 +35,7 @@ internal fun ScaffoldBody(
     // while the continuous fraction itself stays in the draw phase below.
     val playerExpanded by remember(playerExpansionFraction, disableAnimations) {
         derivedStateOf {
-            !disableAnimations && playerExpansionFraction().coerceIn(0f, 1f) > 0.9f
+            !disableAnimations && playerExpansionFraction().coerceIn(0f, 1f) >= 0.25f
         }
     }
 
@@ -45,7 +44,12 @@ internal fun ScaffoldBody(
         topAppBarScrollBehavior = appState.scrollController.topAppBarScrollBehavior,
         glassState = scaffoldGlassState.effectiveGlassState,
         isGlassActive = {
-            if (disableAnimations) true else playerExpansionFraction() < 0.99f
+            val glassState = scaffoldGlassState.effectiveGlassState
+            if (disableAnimations) {
+                true
+            } else {
+                glassState?.hasContent != true || playerExpansionFraction() <= 0.001f
+            }
         },
         updateState = appState.updateState,
         modifier = modifier
@@ -61,15 +65,11 @@ internal fun ScaffoldBody(
                 },
                 alphaProvider = {
                     val playerProgress = if (disableAnimations) 0f else playerExpansionFraction().coerceIn(0f, 1f)
-                    if (playerProgress > 0.9f) ((1f - playerProgress) / 0.1f).coerceIn(0f, 1f) else 1f
+                    (1f - playerProgress / 0.25f).coerceIn(0f, 1f)
                 },
                 enabled = !disableAnimations,
                 disableOffscreen = playerExpanded,
-            )
-            .graphicsLayer {
-                val playerProgress = if (disableAnimations) 0f else playerExpansionFraction().coerceIn(0f, 1f)
-                alpha = if (playerProgress > 0.9f) ((1f - playerProgress) / 0.1f).coerceIn(0f, 1f) else 1f
-            },
+            ),
         homeScrollConnection = appState.scrollController.homeScrollBehavior.nestedScrollConnection,
         searchScrollConnection = appState.scrollController.searchScrollBehavior.nestedScrollConnection,
         onClearUpdateBadge = { appState.updateViewModel.dismissUpdate() },

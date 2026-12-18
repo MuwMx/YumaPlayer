@@ -56,7 +56,7 @@ fun HomeScreen(
 
     val lazyListState = rememberLazyListState()
     val forgottenFavoritesGridState = rememberLazyGridState()
-    val revealSeenState = rememberRevealSeenState()
+    val revealSeenState = rememberRevealSeenState(autoCompleteFirstPass = false)
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
     val homeBackStackEntry = remember(lifecycleOwner, navController) {

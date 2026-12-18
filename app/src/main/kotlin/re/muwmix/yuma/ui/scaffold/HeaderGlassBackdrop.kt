@@ -60,18 +60,21 @@ fun HeaderGlassBackdrop(
     val effectiveHeight = (height ?: (AppBarHeight + statusBarTop)) + SettingsDimensions.HeaderFadeFeather
 
     val effectiveSurfaceColor = if (effectivePureBlack) Color.Black else surfaceColor
+    val effectiveAlpha: () -> Float = {
+        val p = progress()
+        if (hasCollapsibleHeader) {
+            smoothstep(0.70f, 0.95f, p)
+        } else {
+            if (isBlurActive || !alwaysShowFallback) p else 1f
+        }
+    }
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(effectiveHeight)
             .graphicsLayer {
-                val p = progress()
-                alpha = if (hasCollapsibleHeader) {
-                    smoothstep(0.70f, 0.95f, p)
-                } else {
-                    if (isBlurActive || !alwaysShowFallback) p else 1f
-                }
+                alpha = effectiveAlpha()
             },
     ) {
         if (isBlurActive) {
@@ -81,6 +84,7 @@ fun HeaderGlassBackdrop(
                 tint = Color.Transparent,
                 foundationColor = null,
                 direction = GlassFadeDirection.BottomToTop,
+                obscured = { effectiveAlpha() <= 0.001f },
                 modifier = Modifier.fillMaxSize(),
             )
             Box(
