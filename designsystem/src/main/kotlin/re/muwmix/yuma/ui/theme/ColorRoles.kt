@@ -17,8 +17,6 @@ import com.google.android.material.color.utilities.Hct
 import com.google.android.material.color.utilities.MaterialDynamicColors
 import com.google.android.material.color.utilities.QuantizerCelebi
 import com.google.android.material.color.utilities.SchemeFidelity
-import re.muwmix.yuma.core.common.math.ACCURATE_CHROMA_ABOVE_WEIGHT
-import re.muwmix.yuma.core.common.math.ACCURATE_CHROMA_BELOW_WEIGHT
 import re.muwmix.yuma.core.common.math.ACCURATE_CUTOFF_CHROMA
 import re.muwmix.yuma.core.common.math.ACCURATE_FIDELITY_HUE_WINDOW
 import re.muwmix.yuma.core.common.math.ACCURATE_LOCAL_REFINEMENT_BLEND_RATIO
@@ -65,6 +63,7 @@ data class ColorExtractionConfig(
     val normalizedAccuracy: Double = 1.0 // Максимальная точность по умолчанию
 )
 
+private data class QuantizedColor(val argb: Int, val hct: Hct, val population: Int)
 private data class ScoredHct(val hct: Hct, val score: Double)
 private data class RepresentativeArtworkColor(val argb: Int, val hct: Hct)
 
@@ -141,13 +140,27 @@ fun generateLightColorSchemeFromSeed(seedColor: Color): ColorScheme {
 
 private fun selectSeedColorArgbFromPixels(pixels: IntArray, config: ColorExtractionConfig): Int {
     val fallbackArgb = averageColorArgb(pixels)
-    val quantized = QuantizerCelebi.quantize(pixels, config.quantizerMaxColors)
+    if (pixels.isEmpty()) return fallbackArgb
 
-    val representativeColor = calculateRepresentativeArtworkColor(pixels, config.normalizedAccuracy)
-    val rankedSeeds = scoreQuantizedColors(quantized, config.scoring, fallbackArgb, representativeColor, config.normalizedAccuracy)
+    val quantized = QuantizerCelebi.quantize(pixels, config.quantizerMaxColors)
+    val quantizedEntries = buildQuantizedEntries(quantized)
+    val totalPixelCount = pixels.size
+
+    val representativeColor = calculateRepresentativeArtworkColor(quantizedEntries, totalPixelCount)
+    val rankedSeeds = scoreQuantizedColors(quantizedEntries, config.scoring, fallbackArgb, representativeColor, config.normalizedAccuracy)
     val selectedSeed = rankedSeeds.firstOrNull() ?: fallbackArgb
 
-    return refineSeedColorArgb(selectedSeed, pixels, representativeColor, config.scoring.cutoffChroma, config.normalizedAccuracy)
+    return refineSeedColorArgb(selectedSeed, quantizedEntries, totalPixelCount, representativeColor)
+}
+
+private fun buildQuantizedEntries(colorsToPopulation: Map<Int, Int>): List<QuantizedColor> {
+    if (colorsToPopulation.isEmpty()) return emptyList()
+    val entries = ArrayList<QuantizedColor>(colorsToPopulation.size)
+    for ((argb, population) in colorsToPopulation) {
+        if (population <= 0) continue
+        entries.add(QuantizedColor(argb, Hct.fromInt(argb), population))
+    }
+    return entries
 }
 
 private fun resizeForExtraction(bitmap: Bitmap, maxDimension: Int): Bitmap {
@@ -162,25 +175,21 @@ private fun resizeForExtraction(bitmap: Bitmap, maxDimension: Int): Bitmap {
 }
 
 private fun scoreQuantizedColors(
-    colorsToPopulation: Map<Int, Int>,
+    quantizedEntries: List<QuantizedColor>,
     scoring: ColorScoringConfig,
     fallbackColorArgb: Int,
     representativeColor: RepresentativeArtworkColor?,
     accuracy: Double
 ): List<Int> {
-    if (colorsToPopulation.isEmpty()) return listOf(fallbackColorArgb)
+    if (quantizedEntries.isEmpty()) return listOf(fallbackColorArgb)
 
-    val colorsHct = ArrayList<Hct>(colorsToPopulation.size)
     val huePopulation = IntArray(360)
     var populationSum = 0.0
 
-    for ((argb, population) in colorsToPopulation) {
-        if (population <= 0) continue
-        val hct = Hct.fromInt(argb)
-        colorsHct.add(hct)
-        val hue = sanitizeDegreesInt(floor(hct.hue).toInt())
-        huePopulation[hue] += population
-        populationSum += population.toDouble()
+    for (entry in quantizedEntries) {
+        val hue = sanitizeDegreesInt(floor(entry.hct.hue).toInt())
+        huePopulation[hue] += entry.population
+        populationSum += entry.population.toDouble()
     }
 
     if (populationSum <= 0.0) return listOf(fallbackColorArgb)
@@ -192,14 +201,15 @@ private fun scoreQuantizedColors(
 
     val hueExcitedProportions = calculateHueExcitedProportions(huePopulation, populationSum)
 
-    val scoredColors = ArrayList<ScoredHct>(colorsHct.size)
-    for (hct in colorsHct) {
+    val scoredColors = ArrayList<ScoredHct>(quantizedEntries.size)
+    for (entry in quantizedEntries) {
+        val hct = entry.hct
         val hue = sanitizeDegreesInt(hct.hue.roundToInt())
         val excitedProportion = hueExcitedProportions[hue]
         if (hct.chroma < effectiveCutoffChroma || excitedProportion <= scoring.cutoffExcitedProportion) continue
 
-        val fidelityScore = representativeColor?.let { calculateRepresentativeFidelityScore(hct, it.hct, accuracy) } ?: 0.0
-        val excessChromaPenalty = representativeColor?.let { calculateExcessChromaPenalty(hct, it.hct, accuracy) } ?: 0.0
+        val fidelityScore = representativeColor?.let { calculateRepresentativeFidelityScore(hct, it.hct) } ?: 0.0
+        val excessChromaPenalty = representativeColor?.let { calculateExcessChromaPenalty(hct, it.hct) } ?: 0.0
 
         val score = calculateMonetScore(
             excitedProportion = excitedProportion,
@@ -217,27 +227,31 @@ private fun scoreQuantizedColors(
     return scoredColors.map { it.hct.toInt() }.takeIf { it.isNotEmpty() } ?: listOf(fallbackColorArgb)
 }
 
-private fun calculateRepresentativeArtworkColor(pixels: IntArray, accuracy: Double): RepresentativeArtworkColor? {
-    if (pixels.isEmpty()) return null
+private fun calculateRepresentativeArtworkColor(
+    quantizedEntries: List<QuantizedColor>,
+    totalPixelCount: Int
+): RepresentativeArtworkColor? {
+    if (totalPixelCount <= 0 || quantizedEntries.isEmpty()) return null
     var totalRed = 0.0; var totalGreen = 0.0; var totalBlue = 0.0; var totalWeight = 0.0
     var representativePixelCount = 0
 
-    for (argb in pixels) {
+    for (entry in quantizedEntries) {
+        val argb = entry.argb
         val alpha = (argb ushr 24) and 0xFF
         val red = (argb ushr 16) and 0xFF
         val green = (argb ushr 8) and 0xFF
         val blue = argb and 0xFF
         if (!isVisiblePixel(alpha, red, green, blue)) continue
 
-        val hct = Hct.fromInt(argb)
+        val hct = entry.hct
         if (hct.chroma < ACCURATE_REPRESENTATIVE_PIXEL_CHROMA_THRESHOLD) continue
 
-        val weight = calculateRepresentativePixelWeight(hct.chroma, hct.tone)
+        val weight = calculateRepresentativePixelWeight(hct.chroma, hct.tone) * entry.population
         totalRed += red * weight; totalGreen += green * weight; totalBlue += blue * weight
-        totalWeight += weight; representativePixelCount++
+        totalWeight += weight; representativePixelCount += entry.population
     }
 
-    if (totalWeight <= 0.0 || representativePixelCount.toDouble() / pixels.size < MIN_REPRESENTATIVE_PIXEL_RATIO) return null
+    if (totalWeight <= 0.0 || representativePixelCount.toDouble() / totalPixelCount < MIN_REPRESENTATIVE_PIXEL_RATIO) return null
 
     val argb = packArgb(
         0xFF,
@@ -248,40 +262,46 @@ private fun calculateRepresentativeArtworkColor(pixels: IntArray, accuracy: Doub
     return RepresentativeArtworkColor(argb, Hct.fromInt(argb))
 }
 
-private fun calculateRepresentativeFidelityScore(candidate: Hct, representative: Hct, accuracy: Double): Double {
+private fun calculateRepresentativeFidelityScore(candidate: Hct, representative: Hct): Double {
     return calculateRepresentativeFidelityScore(
         candidate.hue, candidate.chroma, candidate.tone,
         representative.hue, representative.chroma, representative.tone
     )
 }
 
-private fun calculateExcessChromaPenalty(candidate: Hct, representative: Hct, accuracy: Double): Double {
+private fun calculateExcessChromaPenalty(candidate: Hct, representative: Hct): Double {
     return calculateExcessChromaPenalty(candidate.chroma, representative.chroma)
 }
 
-private fun refineSeedColorArgb(candidateArgb: Int, pixels: IntArray, representativeColor: RepresentativeArtworkColor?, cutoffChroma: Double, accuracy: Double): Int {
-    if (pixels.isEmpty()) return candidateArgb
+private fun refineSeedColorArgb(
+    candidateArgb: Int,
+    quantizedEntries: List<QuantizedColor>,
+    totalPixelCount: Int,
+    representativeColor: RepresentativeArtworkColor?
+): Int {
+    if (totalPixelCount <= 0 || quantizedEntries.isEmpty()) return candidateArgb
     val candidateHct = Hct.fromInt(candidateArgb)
     var totalRed = 0.0; var totalGreen = 0.0; var totalBlue = 0.0; var totalWeight = 0.0
     var matchingPixelCount = 0
 
-    for (argb in pixels) {
+    for (entry in quantizedEntries) {
+        val argb = entry.argb
         val alpha = (argb ushr 24) and 0xFF
         val red = (argb ushr 16) and 0xFF; val green = (argb ushr 8) and 0xFF; val blue = argb and 0xFF
         if (!isVisiblePixel(alpha, red, green, blue)) continue
 
-        val hct = Hct.fromInt(argb)
+        val hct = entry.hct
         if (hct.chroma < ACCURATE_CUTOFF_CHROMA) continue
 
         val hueDistance = differenceDegrees(candidateHct.hue, hct.hue)
         if (hueDistance > ACCURATE_LOCAL_REFINEMENT_HUE_WINDOW) continue
 
-        val weight = calculateRefinementPixelWeight(hueDistance, hct.chroma)
+        val weight = calculateRefinementPixelWeight(hueDistance, hct.chroma) * entry.population
         totalRed += red * weight; totalGreen += green * weight; totalBlue += blue * weight
-        totalWeight += weight; matchingPixelCount++
+        totalWeight += weight; matchingPixelCount += entry.population
     }
 
-    if (totalWeight <= 0.0 || matchingPixelCount.toDouble() / pixels.size < MIN_REFINEMENT_PIXEL_RATIO) return candidateArgb
+    if (totalWeight <= 0.0 || matchingPixelCount.toDouble() / totalPixelCount < MIN_REFINEMENT_PIXEL_RATIO) return candidateArgb
 
     val localAverageArgb = packArgb(
         0xFF,
