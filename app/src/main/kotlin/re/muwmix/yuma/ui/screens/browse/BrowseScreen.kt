@@ -46,9 +46,10 @@ import re.muwmix.yuma.constants.GridThumbnailHeight
 import re.muwmix.yuma.innertube.models.AlbumItem
 import re.muwmix.yuma.innertube.models.ArtistItem
 import re.muwmix.yuma.innertube.models.PlaylistItem
-import re.muwmix.yuma.ui.component.EmptyPlaceholder
 import re.muwmix.yuma.ui.component.IconButton
 import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.YumaEmptyState
+import re.muwmix.yuma.ui.component.YumaMood
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.component.YouTubeGridItem
 import re.muwmix.yuma.ui.component.shimmer.GridItemPlaceHolder
@@ -147,11 +148,25 @@ fun BrowseScreen(
                     }
                 }
             }
-            YouTubeBrowseUiState.Empty -> EmptyPlaceholder(
-                icon = R.drawable.music_note,
-                text = stringResource(R.string.no_results_found),
-                modifier = Modifier.padding(LocalPlayerAwareWindowInsets.current.asPaddingValues()),
-            )
+            YouTubeBrowseUiState.Empty -> Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(LocalPlayerAwareWindowInsets.current.asPaddingValues()),
+                contentAlignment = Alignment.Center,
+            ) {
+                YumaEmptyState(
+                    title = stringResource(R.string.no_results_found),
+                    mood = YumaMood.Shrug,
+                    action = {
+                        YumaButton(
+                            onClick = viewModel::retry,
+                            variant = YumaButtonVariant.Primary,
+                        ) {
+                            Text(stringResource(R.string.retry))
+                        }
+                    },
+                )
+            }
             is YouTubeBrowseUiState.Error -> Column(
                 modifier = Modifier
                     .fillMaxSize()

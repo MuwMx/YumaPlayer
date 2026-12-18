@@ -23,7 +23,17 @@ internal object BrowseGenericOps {
         params: String?,
     ): Result<BrowseResult> =
         runCatching {
-            val response = innerTube.browse(WEB_REMIX, browseId = browseId, params = params).body<BrowseResponse>()
+            val shouldSetLogin =
+                browseId == "FEmusic_listen_again" ||
+                    browseId == "FEmusic_history" ||
+                    innerTube.cookie != null
+            val response =
+                innerTube.browse(
+                    client = WEB_REMIX,
+                    browseId = browseId,
+                    params = params,
+                    setLogin = shouldSetLogin,
+                ).body<BrowseResponse>()
             val browseItems =
                 response.contents
                     ?.singleColumnBrowseResultsRenderer
