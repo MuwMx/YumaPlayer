@@ -21,7 +21,6 @@ object MusicVideoMatcher {
     private val NON_WORD_PATTERN = Regex("""[^\p{L}\p{M}\p{N}]+""")
     private val BRACKETED_CONTENT_PATTERN = Regex("""[\(\[\{][^()\[\]{}]*[\)\]\}]""")
     private val TITLE_SUFFIX_PATTERN = Regex("""^(?:19|20)\d{2}|pt\s*\d+|part\s*\d+|vol\s*\d+$""", RegexOption.IGNORE_CASE)
-    private val ARTIST_SEPARATOR_PATTERN = Regex("""^(?:\s*:\s*|\s+[-–—~|/•]\s*|\s*[/|•]\s*)""")
     private val DELIMITER_REGEX = Regex("""\s+[-–—~]\s+|\s*[:|/•]\s*|\s*//\s*""")
 
     private val BRACKETED_DECORATOR_PATTERN =
@@ -155,7 +154,7 @@ object MusicVideoMatcher {
         }
         val baseTrack = cleanBaseVariantTitle(trackTitle)
         val baseCandidate = cleanBaseVariantTitle(candidateTitle)
-        if (baseTrack.isEmpty() || baseCandidate.isEmpty()) return true
+        if (baseTrack.isBlank() || baseCandidate.isBlank()) return false
         return baseTrack == baseCandidate ||
             levenshteinSimilarity(baseTrack, baseCandidate) >= LEVENSHTEIN_TITLE_THRESHOLD
     }
@@ -165,9 +164,10 @@ object MusicVideoMatcher {
             if (artist.isBlank()) continue
             val pattern = Regex("""^${Regex.escape(artist)}(?:\s*:\s*|\s+[-–—~|/•]\s*|\s*[/|•]\s*)""", RegexOption.IGNORE_CASE)
             pattern.find(title)?.let { return title.substring(it.range.last + 1).trim() }
-            if (normalizeTitle(title).startsWith(normalizeName(artist))) {
-                val after = title.drop(artist.length).trimStart()
-                ARTIST_SEPARATOR_PATTERN.find(after)?.let { return after.substring(it.range.last + 1).trim() }
+            val normArtist = normalizeName(artist)
+            val separator = DELIMITER_REGEX.find(title)
+            if (normArtist.isNotBlank() && separator != null && normalizeName(title.substring(0, separator.range.first)) == normArtist) {
+                return title.substring(separator.range.last + 1).trim()
             }
         }
         return title

@@ -293,6 +293,8 @@ object SpotifyPlaybackResolver {
 
             val failedSearches = AtomicInteger()
             val lastFailure = AtomicReference<Throwable?>()
+            val totalCandidates = AtomicInteger()
+            val lastDecision = AtomicReference<SpotifySearchScorer.CandidateDecision<SongItem>?>()
 
             fun decide(candidates: List<SongItem>): SpotifySearchScorer.CandidateDecision<SongItem>? {
                 if (candidates.isEmpty()) return null
@@ -351,7 +353,9 @@ object SpotifyPlaybackResolver {
                         failedSearches.incrementAndGet()
                     }
                 }
-                return decide(results.getOrNull().orEmpty().filterIsInstance<SongItem>().distinctBy { it.id })
+                val candidates = results.getOrNull().orEmpty().filterIsInstance<SongItem>().distinctBy { it.id }
+                totalCandidates.addAndGet(candidates.size)
+                return decide(candidates)?.also { lastDecision.set(it) }
             }
 
             suspend fun searchOneByOne() =
@@ -412,7 +416,12 @@ object SpotifyPlaybackResolver {
                             lastFailure.get(),
                         )
                     }
-                    Timber.tag("SpotifyMatching").w("REJECTED '${track.name}': no candidate was accepted")
+                    val candidateCount = totalCandidates.get()
+                    val reason = lastDecision.get()?.reason ?: if (candidateCount == 0) "empty search results" else "no candidate was accepted"
+                    Timber.tag("SpotifyMatching").w(
+                        "REJECTED '${track.name}': reason='$reason', candidates=$candidateCount, " +
+                            "failedSearches=${failedSearches.get()}, lastFailure=${lastFailure.get()?.message}",
+                    )
                     return@withContext null
                 }
             Timber.tag("SpotifyMatching").i(
