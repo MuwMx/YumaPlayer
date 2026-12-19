@@ -57,6 +57,8 @@ class SplashEngine {
         private set
     var currentTimeMs: Long = 0L
         private set
+    var elapsedTimeSec: Float = 0f
+        private set
 
     var memberCount: Int = 0
         private set
@@ -113,7 +115,8 @@ class SplashEngine {
 
     fun update(dt: Float, currentTimeMs: Long) {
         this.currentTimeMs = currentTimeMs
-        val step = (dt * 60f).coerceIn(0.5f, SplashPhysics.MAX_STEP)
+        elapsedTimeSec += dt
+        val step = (dt * 60f).coerceIn(0.05f, SplashPhysics.MAX_STEP)
         phaseElapsedMs += dt * 1000f
 
         if (postBurstFrames > 0) postBurstFrames--
@@ -159,7 +162,7 @@ class SplashEngine {
                 val igniteLimit = if (isShort) SplashConfig.Timings.IGNITE_SHORT_MS else SplashConfig.Timings.IGNITE_FULL_MS
                 val igniteProgress = (phaseElapsedMs / igniteLimit).coerceIn(0f, 1f)
                 gleamProgress = (igniteProgress / 0.75f).coerceIn(0f, 1f)
-                val pinchT = ((igniteProgress - 0.6f) / 0.4f).coerceIn(0f, 1f)
+                val pinchT = ((igniteProgress - 0.78f) / 0.22f).coerceIn(0f, 1f)
                 val pinch = 1f - (pinchT * pinchT) * 0.18f
                 val c = SplashSlots.center(width, height)
                 for (i in particles.indices) {
@@ -214,7 +217,12 @@ class SplashEngine {
             }
         }
 
-        if (formStrength > 0.5f) {
+        if (formStrength > 0.5f && (
+                currentPhase == SplashPhase.Ignite ||
+                currentPhase == SplashPhase.Error ||
+                currentPhase == SplashPhase.Transit
+            )
+        ) {
             pulseWave = (pulseWave + dt * SplashConfig.Effects.PULSE_WAVE_SPEED) % 1.0f
         }
 

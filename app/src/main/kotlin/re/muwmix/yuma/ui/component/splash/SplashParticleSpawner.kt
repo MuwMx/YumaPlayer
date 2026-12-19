@@ -21,7 +21,7 @@ fun SplashEngine.spawnParticles(w: Float, h: Float, d: Float) {
     val activeMembers = SplashConfig.getSlotCount(shape).coerceIn(12, SplashEngine.MAX_MEMBERS)
 
     for (i in 0 until activeMembers) {
-        val r = SplashConfig.Spawn.RING_INNER + Random.nextFloat() * SplashConfig.Spawn.RING_WIDTH
+        val r = (SplashConfig.Spawn.RING_INNER + Random.nextFloat() * SplashConfig.Spawn.RING_WIDTH) * d
         val angle = Random.nextFloat() * (Math.PI.toFloat() * 2f)
         val cosA = cos(angle)
         val sinA = sin(angle)

@@ -25,6 +25,14 @@ object SplashSlots {
 
     const val LOGO_PATH = "M353.991 673.128C341.491 673.128 151.791 605.128 113.491 586.128C75.1908 567.128 10.9905 545.499 0.490656 521.6C-10.0092 497.7 151.491 425.628 151.491 425.628C169.491 416.628 288.491 360.128 292.59 357L292.575 336.628L362.735 300.078C362.735 300.078 366.491 673.128 353.991 673.128Z M296.79 0C296.79 0 577.49 52.8 595.59 57V187.128C595.59 187.128 369.09 149.499 366.191 150.699L362.843 292.226L292.575 329.588L296.79 0Z"
 
+    private val cachedLogoPath: android.graphics.Path? by lazy {
+        try {
+            androidx.core.graphics.PathParser.createPathFromPathData(LOGO_PATH)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     data class ShapeSlots(
         val slots: List<Offset>,
         val loops: List<IntRange>,
@@ -130,11 +138,7 @@ object SplashSlots {
         if (width <= 0f || height <= 0f) return ShapeSlots(emptyList(), listOf(0 until totalSlots), emptyList(), android.graphics.Path())
         val (c, size) = boxFrame(shape, width, height, density)
         if (shape == SHAPE_LOGO || shape == SHAPE_YUMA) {
-            val sourcePath = customVectorPath ?: try {
-                androidx.core.graphics.PathParser.createPathFromPathData(LOGO_PATH)
-            } catch (_: Exception) {
-                null
-            }
+            val sourcePath = customVectorPath ?: cachedLogoPath
             if (sourcePath != null) {
                 val p = android.graphics.Path(sourcePath)
                 val bounds = android.graphics.RectF()

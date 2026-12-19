@@ -16,8 +16,13 @@ object SplashVectorLoader {
         pathCache[resId]?.let { return it }
 
         val combinedPath = Path()
+        val parser = try {
+            context.resources.getXml(resId)
+        } catch (_: Exception) {
+            pathCache[resId] = combinedPath
+            return combinedPath
+        }
         try {
-            val parser = context.resources.getXml(resId)
             var eventType = parser.eventType
             while (eventType != XmlPullParser.END_DOCUMENT) {
                 if (eventType == XmlPullParser.START_TAG && parser.name == "path") {
@@ -27,8 +32,7 @@ object SplashVectorLoader {
                             val pathData = parser.getAttributeValue(i)
                             if (!pathData.isNullOrBlank()) {
                                 try {
-                                    val subPath = PathParser.createPathFromPathData(pathData)
-                                    combinedPath.addPath(subPath)
+                                    combinedPath.addPath(PathParser.createPathFromPathData(pathData))
                                 } catch (_: Exception) {
                                 }
                             }
@@ -39,6 +43,8 @@ object SplashVectorLoader {
                 eventType = parser.next()
             }
         } catch (_: Exception) {
+        } finally {
+            parser.close()
         }
 
         pathCache[resId] = combinedPath

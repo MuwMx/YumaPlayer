@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntSize
 import kotlin.random.Random
 import kotlinx.coroutines.isActive
 import re.muwmix.yuma.LocalAnimationsDisabled
@@ -65,6 +66,7 @@ fun SplashOverlay(
         val currentOnPrewarmStart by rememberUpdatedState(onPrewarmStart)
         val currentOnDismiss by rememberUpdatedState(onDismiss)
         var isInitialized by remember { mutableStateOf(false) }
+        var canvasSize by remember { mutableStateOf(IntSize.Zero) }
         var burstTriggered by remember { mutableStateOf(false) }
         var prewarmTriggered by remember { mutableStateOf(false) }
 
@@ -95,19 +97,39 @@ fun SplashOverlay(
             if (vv > 0 && isInitialized) engine.rebuildSlots()
         }
 
-        LaunchedEffect(isReady) {
-            if (isReady) {
-                if (engine.width > 0f && engine.height > 0f && !isInitialized) {
-                    engine.density = density
-                    engine.shape = initialShape
-                    engine.init(engine.width, engine.height, density)
-                    isInitialized = true
-                }
+        LaunchedEffect(isReady, canvasSize) {
+            if (isReady && engine.width > 0f && engine.height > 0f && !isInitialized) {
+                engine.density = density
+                engine.shape = initialShape
+                engine.init(engine.width, engine.height, density)
+                renderer.prewarm(
+                    isDark = isDark,
+                    contentColor = resolvedContentColor,
+                    primaryColor = resolvedPrimaryColor,
+                    isCross = initialShape == SplashSlots.SHAPE_CROSS,
+                )
+                isInitialized = true
             }
         }
 
         LaunchedEffect(showSplash, isReady) {
             if (!showSplash || !isReady) return@LaunchedEffect
+            val animScale = try {
+                android.provider.Settings.Global.getFloat(
+                    context.contentResolver,
+                    android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+                    1f,
+                )
+            } catch (_: Exception) {
+                1f
+            }
+            if (animScale <= 0f) {
+                showSplash = false
+                currentOnPrewarmStart()
+                currentOnBurstStart()
+                currentOnDismiss()
+                return@LaunchedEffect
+            }
             while (isActive && !isInitialized) {
                 withFrameNanos { }
             }
@@ -161,16 +183,19 @@ fun SplashOverlay(
                         val w = size.width.toFloat()
                         val h = size.height.toFloat()
                         if (w > 0f && h > 0f && (engine.width != w || engine.height != h)) {
+                            engine.width = w
+                            engine.height = h
                             engine.density = density
-                            engine.shape = initialShape
-                            engine.init(w, h, density)
-                            if (isReady && !isInitialized) {
-                                isInitialized = true
+                            if (isInitialized) {
+                                engine.rebuildSlots()
+                            } else {
+                                canvasSize = size
                             }
                         }
                     }
                     .drawWithContent {
                         frameTick
+                        if (!isInitialized) return@drawWithContent
                         with(renderer) {
                             render(
                                 engine = engine,

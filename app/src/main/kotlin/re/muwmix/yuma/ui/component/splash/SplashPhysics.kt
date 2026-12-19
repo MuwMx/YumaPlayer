@@ -62,9 +62,10 @@ object SplashPhysics {
         centerX: Float = 0f,
         centerY: Float = 0f,
         dampMember: Float = -1f,
-        dampFloater: Float = -1f
+        dampFloater: Float = -1f,
+        density: Float = 1f
     ): SplashParticle {
-        val step = (dt * 60f).coerceIn(0.5f, MAX_STEP)
+        val step = (dt * 60f).coerceIn(0.05f, MAX_STEP)
         val isMember = p.isMember || (p.targetX != 0f || p.targetY != 0f)
 
         if (!isBursting && isMember && (isForming || isProcessing || formStrength > 0f)) {
@@ -110,10 +111,10 @@ object SplashPhysics {
             val pullX = dx * springForce - dy * swirlFactor
             val pullY = dy * springForce + dx * swirlFactor
 
-            p.vx = (p.vx + pullX) * friction
-            p.vy = (p.vy + pullY) * friction
+            p.vx = (p.vx + pullX * step) * friction
+            p.vy = (p.vy + pullY * step) * friction
 
-            val m = speedClamp(isBursting, isTransit, isForming, isProcessing)
+            val m = speedClamp(isBursting, isTransit, isForming, isProcessing) * density
             val speedSq = p.vx * p.vx + p.vy * p.vy
             if (speedSq > m * m && speedSq > 0f) {
                 val scale = m / sqrt(speedSq)
@@ -141,7 +142,7 @@ object SplashPhysics {
             p.vx = (p.vx + noiseAx * step) * damp
             p.vy = (p.vy + noiseAy * step) * damp
 
-            val m = speedClamp(isBursting, isTransit, isForming, isProcessing)
+            val m = speedClamp(isBursting, isTransit, isForming, isProcessing) * density
             val speedSq = p.vx * p.vx + p.vy * p.vy
             if (speedSq > m * m && speedSq > 0f) {
                 val scale = m / sqrt(speedSq)
@@ -165,7 +166,7 @@ object SplashPhysics {
         val isForming = engine.currentPhase == SplashPhase.Gather || engine.currentPhase == SplashPhase.Ignite
         val isProcessing = engine.currentPhase == SplashPhase.Error || engine.currentPhase == SplashPhase.Transit
         val isBursting = engine.currentPhase == SplashPhase.Burst || engine.postBurstFrames > 0
-        val timeSec = currentTimeMs / 1000f
+        val timeSec = engine.elapsedTimeSec
         val center = SplashSlots.center(engine.width, engine.height)
 
         val dampMember = SplashConfig.Physics.DAMPING_FORMING.pow(step)
@@ -186,7 +187,8 @@ object SplashPhysics {
                 centerX = center.x,
                 centerY = center.y,
                 dampMember = dampMember,
-                dampFloater = dampFloater
+                dampFloater = dampFloater,
+                density = engine.density
             )
 
             p.radius = p.baseRadius * (1f + sin(timeSec * p.pulse + p.phase) * p.breath) * engine.particleScale
