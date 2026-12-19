@@ -32,6 +32,18 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
         val reason: String,
     )
 
+    data class CandidateRejectInfo(
+        val id: String,
+        val title: String,
+        val artists: List<String>,
+        val durationSec: Long,
+        val pass: String,
+        val reason: String,
+        val titleSim: Double,
+        val durDeltaSec: Long?,
+        val score: Double?,
+    )
+
     fun <T> pickGeneric(
         track: TrackQuery,
         candidates: List<T>,
@@ -39,9 +51,32 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
         artistsOf: (T) -> List<String>,
         durationMsOf: (T) -> Long,
         explicitOf: (T) -> Boolean = { false },
+        idOf: (T) -> String = { "" },
+        onCandidateRejected: ((CandidateRejectInfo) -> Unit)? = null,
     ): CandidateDecision<T> {
-        val passers = candidates.filter { cand ->
-            passesGeneric(track, titleOf(cand), artistsOf(cand), durationMsOf(cand))
+        val passers = mutableListOf<T>()
+        for (cand in candidates) {
+            val candTitle = titleOf(cand)
+            val candArtists = artistsOf(cand)
+            val candDurationMs = durationMsOf(cand)
+            val reject = evaluateGeneric(track, candTitle, candArtists, candDurationMs)
+            if (reject == null) {
+                passers.add(cand)
+            } else {
+                onCandidateRejected?.invoke(
+                    CandidateRejectInfo(
+                        id = idOf(cand),
+                        title = candTitle,
+                        artists = candArtists,
+                        durationSec = candDurationMs / 1000L,
+                        pass = "strict",
+                        reason = reject.reason,
+                        titleSim = reject.titleSim,
+                        durDeltaSec = reject.durDeltaSec,
+                        score = null,
+                    ),
+                )
+            }
         }
         val targetDurationMs = track.durationMs
         val best = passers.minWithOrNull(
@@ -69,6 +104,19 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
         }
 
         if (ambiguous && (bestSim < 0.95 || bestDur > 2)) {
+            onCandidateRejected?.invoke(
+                CandidateRejectInfo(
+                    id = idOf(best),
+                    title = titleOf(best),
+                    artists = artistsOf(best),
+                    durationSec = durationMsOf(best) / 1000L,
+                    pass = "strict",
+                    reason = "ambiguous",
+                    titleSim = bestSim,
+                    durDeltaSec = bestDur,
+                    score = bestSim,
+                ),
+            )
             return CandidateDecision(null, bestSim, "ambiguous")
         }
 
@@ -93,6 +141,8 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
         artistsOf: (T) -> List<String>,
         durationMsOf: (T) -> Long,
         explicitOf: (T) -> Boolean = { false },
+        idOf: (T) -> String = { "" },
+        onCandidateRejected: ((CandidateRejectInfo) -> Unit)? = null,
     ): CandidateDecision<T>? {
         val wantsVersion = VERSION_UPLOAD_WORDS.containsMatchIn(track.title)
         val trackDurationSec = (track.durationMs ?: 0L) / 1000.0
@@ -103,11 +153,44 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
 
         for (candidate in candidates) {
             val candidateTitle = titleOf(candidate)
-            if (!wantsVersion && VERSION_UPLOAD_WORDS.containsMatchIn(candidateTitle)) continue
-            if (versionConflict(track.title, candidateTitle)) continue
-            if (!hasArtistEvidence(trackArtists, candidateTitle, artistsOf(candidate))) continue
+            val candArtistsList = artistsOf(candidate)
+            val candidateDurationMs = durationMsOf(candidate)
+            val candidateDurationSec = candidateDurationMs / 1000.0
+            val durDeltaSec =
+                if (trackDurationSec > 0.0 && candidateDurationSec > 0.0) {
+                    abs(trackDurationSec - candidateDurationSec).toLong()
+                } else {
+                    null
+                }
+            fun reportReject(reason: String, titleSim: Double, score: Double? = null) {
+                onCandidateRejected?.invoke(
+                    CandidateRejectInfo(
+                        id = idOf(candidate),
+                        title = candidateTitle,
+                        artists = candArtistsList,
+                        durationSec = candidateDurationMs / 1000L,
+                        pass = "tokenOverlap",
+                        reason = reason,
+                        titleSim = titleSim,
+                        durDeltaSec = durDeltaSec,
+                        score = score,
+                    ),
+                )
+            }
+            if (!wantsVersion && VERSION_UPLOAD_WORDS.containsMatchIn(candidateTitle)) {
+                if (onCandidateRejected != null) reportReject("uploadWords", effectiveTitleSim(track.title, candidateTitle))
+                continue
+            }
+            if (versionConflict(track.title, candidateTitle)) {
+                if (onCandidateRejected != null) reportReject("versionConflict", effectiveTitleSim(track.title, candidateTitle))
+                continue
+            }
+            if (!hasArtistEvidence(trackArtists, candidateTitle, candArtistsList)) {
+                if (onCandidateRejected != null) reportReject("artist", effectiveTitleSim(track.title, candidateTitle))
+                continue
+            }
 
-            val candidateArtists = artistsOf(candidate).joinToString(" ")
+            val candidateArtists = candArtistsList.joinToString(" ")
             val textSim =
                 matcher.tokenSimilarity(
                     "${track.title} ${track.artist}",
@@ -118,12 +201,11 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
                     matcher.tokenSimilarity(track.title, candidateTitle),
                     matcher.tokenSimilarity(track.title, stripArtists(candidateTitle, track.artist)),
                 )
-            val candidateDurationSec = durationMsOf(candidate) / 1000.0
             val durationOk =
                 trackDurationSec > 0.0 &&
                     candidateDurationSec > 0.0 &&
                     abs(trackDurationSec - candidateDurationSec) <= TOKEN_OVERLAP_DURATION_TOLERANCE_SEC
-            val credited = isCreditedTo(track.artist, artistsOf(candidate))
+            val credited = isCreditedTo(track.artist, candArtistsList)
             val explicitBonus = if (explicitOf(candidate)) 0.2 else 0.0
             val score = textSim + (if (durationOk) 0.6 else 0.0) + (if (credited) 0.5 else 0.0) + explicitBonus + titleSim * 0.3
             val accepted = titleSim >= 0.5 && (durationOk || titleSim >= 0.6 || textSim >= 0.55)
@@ -131,6 +213,9 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
                 best = candidate
                 bestScore = score
                 bestTitleSim = titleSim
+            } else if (!accepted && onCandidateRejected != null) {
+                val rejectReason = if (titleSim < 0.5) "titleSim" else "duration"
+                reportReject(rejectReason, titleSim, score)
             }
         }
 
@@ -227,24 +312,50 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
             }.replace(EDGE_SEPARATORS, "")
             .trim()
 
+    private data class GenericRejection(
+        val reason: String,
+        val titleSim: Double,
+        val durDeltaSec: Long?,
+    )
+
+    private fun evaluateGeneric(
+        track: TrackQuery,
+        candTitle: String,
+        candArtists: List<String>,
+        candDurationMs: Long,
+    ): GenericRejection? {
+        val durKnown = track.durationMs != null && track.durationMs > 0 && candDurationMs > 0
+        val durDelta = if (durKnown) abs(track.durationMs - candDurationMs) / 1000 else null
+        if (!durKnown || durDelta == null || durDelta > DUR_TOLERANCE_SEC) {
+            return GenericRejection("duration", effectiveTitleSim(track.title, candTitle), durDelta)
+        }
+
+        val titleSim = effectiveTitleSim(track.title, candTitle)
+        if (titleSim < TITLE_SIM_THRESHOLD) {
+            return GenericRejection("titleSim", titleSim, durDelta)
+        }
+
+        if (!artistOkGeneric(track.artist, candArtists, candTitle, titleSim, durDelta)) {
+            return GenericRejection("artist", titleSim, durDelta)
+        }
+        if (versionConflict(track.title, candTitle)) {
+            val allowSpeedTagMismatch =
+                isOnlySpeedVersionConflict(track.title, candTitle) &&
+                    titleSim >= 0.95 &&
+                    durDelta <= 2L
+            if (!allowSpeedTagMismatch) {
+                return GenericRejection("versionConflict", titleSim, durDelta)
+            }
+        }
+        return null
+    }
+
     fun passesGeneric(
         track: TrackQuery,
         candTitle: String,
         candArtists: List<String>,
         candDurationMs: Long,
-    ): Boolean {
-        val durKnown = track.durationMs != null && track.durationMs > 0 && candDurationMs > 0
-        if (!durKnown) return false
-        val durDelta = abs(track.durationMs - candDurationMs) / 1000
-        if (durDelta > DUR_TOLERANCE_SEC) return false
-
-        val titleSim = effectiveTitleSim(track.title, candTitle)
-        if (titleSim < TITLE_SIM_THRESHOLD) return false
-
-        if (!artistOkGeneric(track.artist, candArtists, candTitle, titleSim, durDelta)) return false
-        if (versionConflict(track.title, candTitle)) return false
-        return true
-    }
+    ): Boolean = evaluateGeneric(track, candTitle, candArtists, candDurationMs) == null
 
     private fun effectiveTitleSim(trackTitle: String, candTitle: String): Double {
         val normTrack = matcher.canonicalTitle(trackTitle)
@@ -350,6 +461,19 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
         } || KARAOKE_MARKERS.containsMatchIn(a) != KARAOKE_MARKERS.containsMatchIn(b)
     }
 
+    private fun isOnlySpeedVersionConflict(trackTitle: String, candName: String): Boolean {
+        val a = normalizeVariantText(trackTitle)
+        val b = normalizeVariantText(candName)
+        if (KARAOKE_MARKERS.containsMatchIn(a) != KARAOKE_MARKERS.containsMatchIn(b)) return false
+        val aTokens = VERSION_TOKENS.filter { containsWord(a, it) }.toSet()
+        val bTokens = VERSION_TOKENS.filter { containsWord(b, it) }.toSet()
+        val mismatched = (aTokens - bTokens) + (bTokens - aTokens)
+        if (mismatched.isEmpty() || mismatched.any { it !in SPEED_VERSION_TOKENS }) return false
+        val aSpeed = aTokens.intersect(SPEED_VERSION_TOKENS)
+        val bSpeed = bTokens.intersect(SPEED_VERSION_TOKENS)
+        return aSpeed.isEmpty() || bSpeed.isEmpty()
+    }
+
     private fun normalizeVariantText(text: String): String =
         text
             .lowercase()
@@ -362,17 +486,23 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
     }
 
     /**
-     * True when one name is written only in CJK and the other only in Latin
-     * letters (須田景凪 / Keina Suda), so a direct comparison cannot work. A
-     * name that already carries Latin letters ("Gateway ゲートウェイ") does
-     * not qualify; it has to match on those letters.
+     * True when one name is written only in CJK or Cyrillic and the other only
+     * in Latin letters (須田景凪 / Keina Suda, Кино / Kino), so a direct
+     * comparison cannot work. A name that already carries Latin letters
+     * ("Gateway ゲートウェイ") does not qualify; it has to match on those
+     * letters.
      */
     private fun isCrossScript(a: String, b: String): Boolean =
-        (isOnlyCjk(a) && isOnlyLatin(b)) || (isOnlyLatin(a) && isOnlyCjk(b))
+        (isOnlyCjk(a) && isOnlyLatin(b)) ||
+            (isOnlyLatin(a) && isOnlyCjk(b)) ||
+            (isOnlyCyrillic(a) && isOnlyLatin(b)) ||
+            (isOnlyLatin(a) && isOnlyCyrillic(b))
 
     private fun isOnlyCjk(s: String): Boolean = hasCjk(s) && !hasLatin(s)
 
-    private fun isOnlyLatin(s: String): Boolean = hasLatin(s) && !hasCjk(s)
+    private fun isOnlyCyrillic(s: String): Boolean = hasCyrillic(s) && !hasLatin(s)
+
+    private fun isOnlyLatin(s: String): Boolean = hasLatin(s) && !hasCjk(s) && !hasCyrillic(s)
 
     private fun hasLatin(s: String): Boolean = s.any { it in 'a'..'z' || it in 'A'..'Z' }
 
@@ -380,6 +510,8 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
         val code = ch.code
         (code in 0x2E80..0x9FFF) || (code in 0x3040..0x30FF) || (code in 0xF900..0xFAFF)
     }
+
+    private fun hasCyrillic(s: String): Boolean = s.any { it.code in 0x0400..0x04FF }
 
     private companion object {
         const val DUR_TOLERANCE_SEC = 5L
@@ -407,6 +539,8 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
                 """no guide melody|guide melody|off[ -]?vocal|backing track|originally performed|in the style of|カラオケ|オフボーカル|オフ・ボーカル|インスト|原曲歌手|ガイドメロディ""",
                 RegexOption.IGNORE_CASE,
             )
+
+        private val SPEED_VERSION_TOKENS = setOf("slowed", "super slowed", "ultra slowed", "sped up", "speed up")
 
         val VERSION_TOKENS = listOf(
             "live", "concert", "unplugged", "session", "acoustic", "instrumental",

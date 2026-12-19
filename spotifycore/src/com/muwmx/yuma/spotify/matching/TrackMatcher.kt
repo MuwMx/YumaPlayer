@@ -35,6 +35,8 @@ class TrackMatcher {
         private val TRAILING_DECORATION_REGEX =
             Regex("""\s+[-–—|]\s*(?:\d{4}\s+)?(?:remaster(?:ed)?|official|lyrics?|audio|video)\b.*$|\s+(?:official\s+)?(?:lyrics?|audio|video)\s*$""")
 
+        private val APOSTROPHE_REGEX = Regex("""['’‘`]""")
+        private val TITLE_PUNCTUATION_SEPARATOR_REGEX = Regex("""[\-–—./]+""")
         private val NON_WORD_REGEX = Regex("""[^\p{L}\p{N}\s]+""")
         private val WHITESPACE_REGEX = Regex("""\s+""")
 
@@ -55,7 +57,10 @@ class TrackMatcher {
         return title
             .replace(PARENTHETICAL_REGEX, "")
             .replace(FEAT_REGEX, "")
+            .replace(APOSTROPHE_REGEX, "")
+            .replace(TITLE_PUNCTUATION_SEPARATOR_REGEX, " ")
             .lowercase()
+            .replace(WHITESPACE_REGEX, " ")
             .trim()
     }
 

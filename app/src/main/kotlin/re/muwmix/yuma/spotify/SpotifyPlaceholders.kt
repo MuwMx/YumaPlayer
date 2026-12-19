@@ -132,6 +132,11 @@ object SpotifyPlaceholders {
         return false
     }
 
+    private fun remainingUnmatchedTtlSec(id: String): Long {
+        val at = unmatchedAt[id] ?: return 0L
+        return ((UNMATCHED_TTL_MS - (System.currentTimeMillis() - at)).coerceAtLeast(0L)) / 1000L
+    }
+
     suspend fun resolve(
         placeholderId: String,
         database: MusicDatabase,
@@ -142,11 +147,19 @@ object SpotifyPlaceholders {
         if (force) {
             unmatchedAt.remove(placeholderId)
         } else if (isKnownUnmatched(placeholderId)) {
+            val remainingTtlSec = remainingUnmatchedTtlSec(placeholderId)
             val hasStoredMatch = withContext(Dispatchers.IO) {
                 val cleanId = LikeSourceResolver.extractCleanSpotifyId(placeholderId) ?: placeholderId
                 database.getSpotifyMatch(cleanId) != null
             }
-            if (!hasStoredMatch) return null
+            if (!hasStoredMatch) {
+                Timber.tag("SpotifyMatching").d(
+                    "NEG CACHE HIT: %s (skipping search, ttlRemaining=%ds)",
+                    placeholderId,
+                    remainingTtlSec,
+                )
+                return null
+            }
             unmatchedAt.remove(placeholderId)
         }
         val owners = inFlight.getValue(priority)

@@ -21,7 +21,12 @@ import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.db.entities.SpotifyMatchEntity
 import re.muwmix.yuma.extensions.toMediaItem
 import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.innertube.models.AlbumItem
+import re.muwmix.yuma.innertube.models.ArtistItem
+import re.muwmix.yuma.innertube.models.PlaylistItem
 import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_OMV
+import re.muwmix.yuma.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_UGC
 import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.models.toMediaMetadata
 import re.muwmix.yuma.spotify.mapping.SpotifyEntityMapper
@@ -33,6 +38,8 @@ import re.muwmix.yuma.spotify.models.SpotifyTrack
 import re.muwmix.yuma.utils.LikeSourceResolver
 import timber.log.Timber
 import java.io.IOException
+import java.util.Collections
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
@@ -295,6 +302,7 @@ object SpotifyPlaybackResolver {
             val lastFailure = AtomicReference<Throwable?>()
             val totalCandidates = AtomicInteger()
             val lastDecision = AtomicReference<SpotifySearchScorer.CandidateDecision<SongItem>?>()
+            val rejectedDiagnostics = Collections.synchronizedList(mutableListOf<SpotifySearchScorer.CandidateRejectInfo>())
 
             fun decide(candidates: List<SongItem>): SpotifySearchScorer.CandidateDecision<SongItem>? {
                 if (candidates.isEmpty()) return null
@@ -306,6 +314,8 @@ object SpotifyPlaybackResolver {
                         artistsOf = { it.artists.map { a -> a.name } },
                         durationMsOf = { (it.duration ?: 0) * 1000L },
                         explicitOf = { it.explicit },
+                        idOf = { it.id },
+                        onCandidateRejected = { rejectedDiagnostics.add(it) },
                     )
                 if (strict.accepted != null) return strict
 
@@ -316,6 +326,8 @@ object SpotifyPlaybackResolver {
                     titleOf = { it.title },
                     artistsOf = { it.artists.map { a -> a.name } },
                     durationMsOf = { (it.duration ?: 0) * 1000L },
+                    idOf = { it.id },
+                    onCandidateRejected = { rejectedDiagnostics.add(it) },
                 ) ?: strict
             }
 
@@ -341,9 +353,23 @@ object SpotifyPlaybackResolver {
             suspend fun search(
                 searchText: String,
                 mode: SearchMode,
+                attemptIndex: Int = 0,
             ): SpotifySearchScorer.CandidateDecision<SongItem>? {
+                Timber.tag("SpotifyMatching").d(
+                    "ATTEMPT %d/%d [%s]: query='%s'",
+                    attemptIndex,
+                    attempts.size,
+                    mode,
+                    searchText,
+                )
                 var results = executeSearch(searchText, mode, useAccountContext = true)
                 if (results.isFailure) {
+                    Timber.tag("SpotifyMatching").d(
+                        "RETRY [%s] useAccountContext=false: query='%s', err=%s",
+                        mode,
+                        searchText,
+                        results.exceptionOrNull()?.message,
+                    )
                     val fallbackResults = executeSearch(searchText, mode, useAccountContext = false)
                     if (fallbackResults.isSuccess) {
                         results = fallbackResults
@@ -353,19 +379,48 @@ object SpotifyPlaybackResolver {
                         failedSearches.incrementAndGet()
                     }
                 }
-                val candidates = results.getOrNull().orEmpty().filterIsInstance<SongItem>().distinctBy { it.id }
+                val rawItems = results.getOrNull().orEmpty()
+                val songItemsRaw = rawItems.filterIsInstance<SongItem>()
+                val nonSongItemsDropped = rawItems.size - songItemsRaw.size
+                val albumsDropped = rawItems.count { it is AlbumItem }
+                val playlistsDropped = rawItems.count { it is PlaylistItem }
+                val artistsDropped = rawItems.count { it is ArtistItem }
+                val videoSongItems = songItemsRaw.count { song ->
+                    val musicVideoType =
+                        song.endpoint
+                            ?.watchEndpointMusicSupportedConfigs
+                            ?.watchEndpointMusicConfig
+                            ?.musicVideoType
+                    musicVideoType == MUSIC_VIDEO_TYPE_OMV || musicVideoType == MUSIC_VIDEO_TYPE_UGC
+                }
+                val candidates = songItemsRaw.distinctBy { it.id }
+                Timber.tag("SpotifyMatching").d(
+                    "RESULTS [%s]: raw=%d, nonSongItemsDropped=%d (albums=%d playlists=%d artists=%d), videoSongItems=%d, songItems=%d, distinctSongItems=%d",
+                    mode,
+                    rawItems.size,
+                    nonSongItemsDropped,
+                    albumsDropped,
+                    playlistsDropped,
+                    artistsDropped,
+                    videoSongItems,
+                    songItemsRaw.size,
+                    candidates.size,
+                )
                 totalCandidates.addAndGet(candidates.size)
                 return decide(candidates)?.also { lastDecision.set(it) }
             }
 
             suspend fun searchOneByOne() =
-                attempts.firstNotNullOfOrNull { (searchText, mode) ->
-                    search(searchText, mode)?.takeIf { it.accepted != null }
+                attempts.withIndex().firstNotNullOfOrNull { (idx, attempt) ->
+                    search(attempt.first, attempt.second, idx + 1)?.takeIf { it.accepted != null }
                 }
 
             suspend fun searchAllAtOnce() =
                 coroutineScope {
-                    val searches = attempts.map { (searchText, mode) -> async { search(searchText, mode) } }
+                    val searches =
+                        attempts.mapIndexed { idx, (searchText, mode) ->
+                            async { search(searchText, mode, idx + 1) }
+                        }
                     try {
                         searches.firstNotNullOfOrNull { it.await()?.takeIf { decision -> decision.accepted != null } }
                     } finally {
@@ -418,9 +473,32 @@ object SpotifyPlaybackResolver {
                     }
                     val candidateCount = totalCandidates.get()
                     val reason = lastDecision.get()?.reason ?: if (candidateCount == 0) "empty search results" else "no candidate was accepted"
+                    val topRejected =
+                        synchronized(rejectedDiagnostics) {
+                            rejectedDiagnostics
+                                .sortedWith(
+                                    compareByDescending<SpotifySearchScorer.CandidateRejectInfo> { it.score ?: it.titleSim }
+                                        .thenByDescending { it.titleSim },
+                                )
+                                .distinctBy { it.id }
+                                .take(3)
+                        }
+                    val topRejectedText =
+                        if (topRejected.isEmpty()) {
+                            ""
+                        } else {
+                            topRejected.withIndex().joinToString(separator = "\n", prefix = "\n") { (idx, c) ->
+                                val artists = c.artists.joinToString(", ")
+                                val sim = "%.3f".format(Locale.US, c.titleSim)
+                                val durDelta = c.durDeltaSec?.let { "${it}s" } ?: "n/a"
+                                val scoreText = c.score?.let { "%.3f".format(Locale.US, it) } ?: "n/a"
+                                "  #${idx + 1} [${c.pass}] id=${c.id} title='${c.title}' artists=[$artists] " +
+                                    "dur=${c.durationSec}s reason=${c.reason} titleSim=$sim durDelta=$durDelta score=$scoreText"
+                            }
+                        }
                     Timber.tag("SpotifyMatching").w(
                         "REJECTED '${track.name}': reason='$reason', candidates=$candidateCount, " +
-                            "failedSearches=${failedSearches.get()}, lastFailure=${lastFailure.get()?.message}",
+                            "failedSearches=${failedSearches.get()}, lastFailure=${lastFailure.get()?.message}$topRejectedText",
                     )
                     return@withContext null
                 }
