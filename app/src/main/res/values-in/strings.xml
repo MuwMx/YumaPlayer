@@ -1445,7 +1445,7 @@
     <string name="aod_customize_percent_value">%1$d%%</string>
     <string name="aod_customize_sample_title">Midnight Archive</string>
     <string name="aod_customize_sample_artist">moriee Ensemble</string>
-    <string name="aod_customize_sample_album">Sesi Selalu Aktif</string>
+    <string name="aod_customize_sample_album">Sesi selalu aktif</string>
     <string name="aod_customize_sample_elapsed">1:24</string>
     <string name="aod_customize_sample_duration">3:48</string>
     <string name="aod_shape_rounded">Membulat</string>
@@ -2203,7 +2203,7 @@
     <string name="audiopass_blockers_title">Bit-perfect menunggu hingga fitur ini dimatikan</string>
     <string name="audiopass_blockers_clear_title">Tidak ada yang menghalangi</string>
     <string name="audiopass_blockers_button">Matikan semua ini</string>
-    <string name="audiopass_blocker_fx">Efek Audio</string>
+    <string name="audiopass_blocker_fx">Efek audio</string>
     <string name="audiopass_blocker_volume">Volume di bawah 100%</string>
     <string name="audiopass_blocker_normalization">Setarakan volume lagu (normalisasi)</string>
     <string name="audiopass_blocker_speed">Kecepatan atau tinggi nada diubah</string>
