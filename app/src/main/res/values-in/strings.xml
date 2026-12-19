@@ -125,7 +125,7 @@
     <string name="file_size">Ukuran file</string>
     <string name="unknown">Tidak diketahui</string>
     <string name="copied">Disalin ke papan klip</string>
-    <string name="search_lyrics">Cari lirik</string>
+    <string name="search_lyrics">Telusuri lirik</string>
     <string name="edit_song">Edit lagu</string>
     <string name="song_title">Judul lagu</string>
     <string name="song_artists">Artis lagu</string>
@@ -785,7 +785,7 @@
     <string name="instant_playback">Pemutaran instan</string>
     <string name="on_device">Di perangkat ini</string>
     <string name="recently_played">Baru saja diputar</string>
-    <string name="top_mixes">Mix Teratas untuk Anda</string>
+    <string name="top_mixes">Mix teratas untuk Anda</string>
     <string name="library_top_mixes_loading">Menyiapkan mix AI Anda…</string>
     <string name="library_top_mixes_refresh">Segarkan mix</string>
     <string name="library_top_mixes_configure_ai">Konfigurasikan AI</string>
@@ -843,7 +843,7 @@
     <string name="flac_download_deleted">Dihapus: %1$s</string>
     <string name="add">Tambah</string>
     <string name="hide_playlist">Sembunyikan playlist</string>
-    <string name="lyrics_search_still_searching">Masih mencari</string>
+    <string name="lyrics_search_still_searching">Masih menelusuri</string>
     <string name="unsupported_language">Bahasa tidak didukung: %1$s</string>
     <string name="source">Sumber</string>
     <string name="app_icon_description">Pilih ikon aplikasi</string>
@@ -896,7 +896,7 @@
     <string name="together_participant_joined_notification">%1$s bergabung ke ruangan</string>
     <string name="together_participant_left_notification">%1$s keluar dari ruangan</string>
     <string name="together_unknown_participant">Seseorang</string>
-    <string name="lyrics_searching_providers">Mencari penyedia</string>
+    <string name="lyrics_searching_providers">Menelusuri penyedia</string>
     <string name="lyrics_search_result_stats">%1$d baris, %2$d karakter</string>
     <string name="app_icon_identifier">ID %1$s</string>
     <string name="blur_nav_bar">Efek blur antarmuka</string>
@@ -952,14 +952,14 @@
     <string name="cast_no_network_desc">Hubungkan ke Wi-Fi untuk menemukan perangkat Transmisi di jaringan lokal Anda.</string>
     <string name="cast_no_play_services_desc">Transmisi memerlukan Layanan Google Play untuk menemukan dan terhubung ke perangkat.</string>
     <string name="cast_route_picker_unavailable">Transmisi sedang tidak tersedia saat ini.</string>
-    <string name="search_refresh_lyrics">Cari / segarkan lirik</string>
+    <string name="search_refresh_lyrics">Telusuri / segarkan lirik</string>
     <string name="flac_downloaded_desc">Ketuk untuk menghapus file .flac</string>
     <string name="lossless_flac">FLAC lossless</string>
     <string name="lossless_flac_desc">Unduh .flac kualitas penuh</string>
     <string name="external_downloader_row_desc">Buka di pengelola unduhan eksternal</string>
     <string name="lyrics_options">Opsi lirik</string>
     <string name="lyrics_auto_download">Unduh otomatis</string>
-    <string name="lyrics_auto_download_desc">Cari dan simpan lirik ke cache secara otomatis saat lagu baru diputar.</string>
+    <string name="lyrics_auto_download_desc">Telusuri dan simpan lirik ke cache secara otomatis saat lagu baru diputar.</string>
     <string name="lyrics_player_controls">Kontrol pemutar</string>
     <string name="lyrics_player_controls_desc">Tampilkan panel kontrol pemutaran di atas lirik.</string>
     <string name="edit_lyrics">Edit lirik</string>
@@ -997,7 +997,7 @@
     <string name="device_volume_zero_playback_paused">Pemutaran dijeda karena volume perangkat 0. Naikkan volume untuk melanjutkan.</string>
     <string name="discord_reauthorize_required_title">Sesi Discord kedaluwarsa</string>
     <string name="add_another_account">Tambah akun lain</string>
-    <string name="search_refresh_lyrics_desc">Cari lirik secara online dan paksa perbarui cache</string>
+    <string name="search_refresh_lyrics_desc">Telusuri lirik secara online dan paksa perbarui cache</string>
     <string name="select_flac_download_folder">Pilih folder unduhan FLAC</string>
     <string name="system_audio_effects">Efek audio sistem</string>
     <string name="tap_to_cancel">Ketuk untuk membatalkan</string>
@@ -1113,7 +1113,7 @@
     <string name="onboarding_permission_notifications_desc">Tampilkan kontrol pemutaran dan aktivitas musik di panel notifikasi.</string>
     <string name="onboarding_permission_audio_settings_title">Setelan audio dan getaran</string>
     <string name="lastfm_service">Layanan scrobbling</string>
-    <string name="updates_channel_warning_stable_source">Didistribusikan melalui Rilis resmi GitHub.</string>
+    <string name="updates_channel_warning_stable_source">Didistribusikan melalui rilis resmi GitHub.</string>
     <string name="channel_canary">Canary</string>
     <string name="channel_canary_soon">Canary (segera)</string>
     <string name="channel_daily_nightly">Harian</string>
@@ -1164,7 +1164,7 @@
     <string name="no_hidden_playlists">Tidak ada playlist tersembunyi</string>
     <string name="unhide">Perlihatkan</string>
     <string name="update_critical_title">Pembaruan penting</string>
-    <string name="lyrics_search_hint">Cari lirik…</string>
+    <string name="lyrics_search_hint">Telusuri lirik…</string>
     <string name="automix">Automix</string>
     <string name="action_go">Lanjut</string>
     <string name="sync_offset">Offset sinkronisasi</string>
@@ -1186,7 +1186,7 @@
     <string name="updates_channel_warning_nightly_risk">Versi nightly mungkin menyertakan fitur eksperimental, perubahan yang belum selesai, atau regresi sementara.</string>
     <string name="updates_channel_warning_nightly_unstable">Versi nightly disediakan hanya untuk pengujian dan akses awal.\nStabilitas, kompatibilitas, dan fungsionalitas tidak dijamin.</string>
     <string name="updates_channel_warning_acknowledgement">Catatan: Mengunduh langsung dari GitHub akan melewati penyaringan tambahan yang dilakukan oleh toko aplikasi tempat Anda pertama kali menginstal aplikasi ini.\nDengan melanjutkan, Anda mengakui bahwa versi nightly mungkin tidak stabil dan menanggung sendiri risiko penggunaannya.</string>
-    <string name="updates_daily_channel_confirmation">Beralih ke saluran Harian untuk menerima pembaruan dari repositori daily-nightly.\n\nVersi harian dipublikasikan secara otomatis setiap hari dari branch pengembangan terbaru.\nCatatan: Mengunduh langsung dari GitHub akan melewati penyaringan tambahan yang dilakukan oleh toko aplikasi tempat Anda pertama kali menginstal aplikasi ini.</string>
+    <string name="updates_daily_channel_confirmation">Beralih ke saluran harian untuk menerima pembaruan dari repositori daily-nightly.\n\nVersi harian dipublikasikan secara otomatis setiap hari dari branch pengembangan terbaru.\nCatatan: Mengunduh langsung dari GitHub akan melewati penyaringan tambahan yang dilakukan oleh toko aplikasi tempat Anda pertama kali menginstal aplikasi ini.</string>
     <string name="lastfm_provider_custom">Kustom</string>
     <string name="lastfm_custom_endpoint">Endpoint kustom</string>
     <string name="lastfm_api_credentials">Kredensial API</string>
@@ -1311,7 +1311,7 @@
     <string name="copy_failure_item">%1$s - %2$s: %3$s</string>
     <string name="copy_retry_missing">Coba lagi yang hilang</string>
     <string name="copy_reason_no_match">tidak ada yang cocok di YouTube Music</string>
-    <string name="copy_reason_search_failed">pencarian gagal</string>
+    <string name="copy_reason_search_failed">Penelusuran gagal</string>
     <string name="copy_reason_local_file">file lokal tidak dapat diunggah ke YouTube</string>
     <string name="page_not_found_on_youtube">Tidak dapat menemukan ini di YouTube</string>
     <string name="lyrics_provider_active">Aktif</string>
@@ -1322,7 +1322,7 @@
     <string name="lyrics_provider_not_found">Tidak ditemukan</string>
     <string name="lyrics_provider_automatic">Otomatis</string>
     <string name="lyrics_provider_in_use">Sedang digunakan: %1$s</string>
-    <string name="lyrics_provider_searching">Mencari lirik…</string>
+    <string name="lyrics_provider_searching">Menelusuri lirik…</string>
     <string name="lyrics_provider_desc">Pilih penyedia untuk mengambil lirik</string>
     <string name="disable_player_cover_animations">Nonaktifkan animasi sampul</string>
     <string name="disable_player_cover_animations_desc">Nonaktifkan pantulan sampul saat putar/jeda dan pergantian lagu</string>
@@ -2530,7 +2530,7 @@
     <string name="video_fullscreen">Video layar penuh</string>
     <string name="video_exit_fullscreen">Keluar dari layar penuh</string>
     <string name="video_opus_audio_badge">OPUS</string>
-    <string name="video_mode_finding">Mencari video…</string>
+    <string name="video_mode_finding">Menelusuri video…</string>
     <string name="video_mode_no_video">Tidak ada video untuk trek ini</string>
     <string name="video_mode_no_lyrics">Tidak ada lirik</string>
     <string name="video_mode_exit_full_screen">Keluar dari layar penuh</string>
