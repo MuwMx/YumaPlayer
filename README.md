@@ -97,7 +97,7 @@ There are no ads, no subscriptions, and no analytics SDKs. Credentials stay on y
 
 ### 🎬 Quick Walkthrough
 
-https://github.com/user-attachments/assets/d363db0c-522b-4694-bd19-0dd9155ca240
+https://github.com/user-attachments/assets/b2ccca2e-7772-45c5-a5e8-ce7be90d10a0
 
 ---
 
