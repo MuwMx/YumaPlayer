@@ -55,19 +55,25 @@ class SplashParticle(
 
         fun baseRadiusFor(depth: Float, seed: Float = 0f, isRare: Boolean = false): Float {
             val m = abs(sin(seed * 311.7f + 74.7f) * 43758f) % 1f
-            return ((0.75f + depth * 2.9f + m * 1.5f) * (if (isRare) 1.5f else 1f)) * 2.25f
+            val p = SplashConfig.Look.Particle
+            return ((p.RADIUS_BASE + depth * p.RADIUS_DEPTH + m * p.RADIUS_SEED) * (if (isRare) p.RARE_RADIUS_MULT else 1f)) * p.RADIUS_SCALE
         }
 
         fun pulseFor(seed: Float): Float {
             val m = abs(sin(seed * 311.7f + 74.7f) * 43758f) % 1f
-            return 0.35f + m * 0.9f
+            val p = SplashConfig.Look.Particle
+            return p.PULSE_BASE + m * p.PULSE_SEED
         }
 
-        fun breathFor(p: Float): Float = 0.15f + p * 0.5f
+        fun breathFor(p: Float): Float {
+            val cfg = SplashConfig.Look.Particle
+            return cfg.BREATH_BASE + p * cfg.BREATH_PULSE
+        }
 
         fun lumFor(seed: Float, isRare: Boolean = false): Float {
             val m = abs(sin(seed * 311.7f + 74.7f) * 43758f) % 1f
-            return (0.55f + m * 0.55f) * (if (isRare) 1.55f else 1f)
+            val p = SplashConfig.Look.Particle
+            return (p.LUM_BASE + m * p.LUM_SEED) * (if (isRare) p.RARE_LUM_MULT else 1f)
         }
     }
 }

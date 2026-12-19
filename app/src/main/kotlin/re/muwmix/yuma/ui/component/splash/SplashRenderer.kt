@@ -320,6 +320,7 @@ class SplashRenderer {
         val bmp = sprite.asAndroidBitmap()
         val boxSize = SplashSlots.boxSize(engine.shape, engine.width, engine.height, density)
 
+        val pCfg = SplashConfig.Look.Particle
         val allowWave = engine.currentPhase == SplashPhase.Ignite ||
             engine.currentPhase == SplashPhase.Error ||
             engine.currentPhase == SplashPhase.Transit
@@ -333,7 +334,7 @@ class SplashRenderer {
                 if (isCross) Fu.fail.color else contentColor
             }
             val memberAlpha = SplashConfig.Look.Halo.MEMBER_ALPHA_BASE *
-                (0.46f + p.depth * 0.62f) * p.lum *
+                (pCfg.MEMBER_DEPTH_ALPHA_BASE + p.depth * pCfg.MEMBER_DEPTH_ALPHA_SCALE) * p.lum *
                 (SplashConfig.Look.Halo.GLOW_MIX_BASE + SplashConfig.Look.Halo.GLOW_MIX_FACTOR * glow)
             val floaterAlpha = SplashConfig.Look.Halo.FLOATER_ALPHA_BASE * p.depth * p.lum * (1f - SplashConfig.Look.Halo.GLOW_MIX_FACTOR * glow)
             val baseAlpha = if (p.isMember) memberAlpha else floaterAlpha
@@ -345,7 +346,7 @@ class SplashRenderer {
                     val slotNorm = p.slotIndex / slotCount.toFloat()
                     var waveDist = abs(slotNorm - engine.pulseWave)
                     if (waveDist > 0.5f) waveDist = 1.0f - waveDist
-                    val pulseBoost = max(0f, 1f - waveDist / 0.14f).pow(2)
+                    val pulseBoost = max(0f, 1f - waveDist / pCfg.WAVE_DIST_FACTOR).pow(2)
                     val gleamBoost = diagonalGleamBoost(
                         x = p.x,
                         y = p.y,
@@ -354,20 +355,20 @@ class SplashRenderer {
                         boxSize = boxSize,
                         gleamProgress = engine.gleamProgress,
                     )
-                    waveBoost = max(pulseBoost, gleamBoost * 1.1f)
+                    waveBoost = max(pulseBoost, gleamBoost * pCfg.GLEAM_BOOST_MULT)
                 }
 
                 val px = p.x
                 val py = p.y
-                val currentRadius = p.radius * (1f + waveBoost * 0.75f)
+                val currentRadius = p.radius * (1f + waveBoost * pCfg.WAVE_RADIUS_BOOST)
 
-                val vOuter = currentRadius * (9.0f + p.depth * 4.5f)
+                val vOuter = currentRadius * (pCfg.HALO_OUTER_BASE + p.depth * pCfg.HALO_OUTER_DEPTH)
                 val halfOuter = vOuter * 0.5f
                 dstRect.set(px - halfOuter, py - halfOuter, px + halfOuter, py + halfOuter)
                 spritePaint.alpha = (min(1f, alpha * SplashConfig.Look.Halo.OUTER_SPRITE_ALPHA) * 255f).roundToInt()
                 nativeCanvas.drawBitmap(bmp, null, dstRect, spritePaint)
 
-                val vMid = currentRadius * 4.5f
+                val vMid = currentRadius * pCfg.HALO_MID_MULT
                 val halfMid = vMid * 0.5f
                 dstRect.set(px - halfMid, py - halfMid, px + halfMid, py + halfMid)
                 spritePaint.alpha = (min(1f, alpha) * 255f).roundToInt()
@@ -376,7 +377,7 @@ class SplashRenderer {
                 val coreCol = if (waveBoost > SplashConfig.Look.Halo.CORE_WAVE_BOOST_THRESHOLD) memberCore else color
                 drawCircle(
                     color = coreCol.copy(alpha = min(1f, alpha * 1.0f)),
-                    radius = currentRadius * 0.7f,
+                    radius = currentRadius * pCfg.CORE_RADIUS_FACTOR,
                     center = Offset(px, py)
                 )
             }

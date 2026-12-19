@@ -154,6 +154,34 @@ object SplashConfig {
             var STAR_ALPHA: Float = 0.005f
             var FLASH_ALPHA: Float = 0.005f
         }
+
+        object Particle {
+            var DEPTH_MIN: Float = 0.15f
+            var DEPTH_SPAN: Float = 0.85f
+            var RADIUS_BASE: Float = 1.1f
+            var RADIUS_DEPTH: Float = 3.4f
+            var RADIUS_SEED: Float = 1.5f
+            var RARE_RADIUS_MULT: Float = 1.5f
+            var RADIUS_SCALE: Float = 1.9f
+            var CORE_RADIUS_FACTOR: Float = 0.58f
+
+            var PULSE_BASE: Float = 0.35f
+            var PULSE_SEED: Float = 0.9f
+            var BREATH_BASE: Float = 0.15f
+            var BREATH_PULSE: Float = 0.5f
+            var LUM_BASE: Float = 0.55f
+            var LUM_SEED: Float = 0.55f
+            var RARE_LUM_MULT: Float = 1.55f
+
+            var MEMBER_DEPTH_ALPHA_BASE: Float = 0.46f
+            var MEMBER_DEPTH_ALPHA_SCALE: Float = 0.62f
+            var WAVE_DIST_FACTOR: Float = 0.14f
+            var GLEAM_BOOST_MULT: Float = 1.1f
+            var WAVE_RADIUS_BOOST: Float = 0.75f
+            var HALO_OUTER_BASE: Float = 9.0f
+            var HALO_OUTER_DEPTH: Float = 4.5f
+            var HALO_MID_MULT: Float = 4.5f
+        }
     }
 
     object Reveal {

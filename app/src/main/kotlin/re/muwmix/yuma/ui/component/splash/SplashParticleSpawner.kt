@@ -34,7 +34,7 @@ fun SplashEngine.spawnParticles(w: Float, h: Float, d: Float) {
         val startVx = cosA * speed - sinA * swirlSpeed
         val startVy = sinA * speed + cosA * swirlSpeed
 
-        val depth = Random.nextFloat()
+        val depth = SplashConfig.Look.Particle.DEPTH_MIN + Random.nextFloat() * SplashConfig.Look.Particle.DEPTH_SPAN
         val seed = Random.nextFloat()
         val isRare = Random.nextFloat() < SplashParticle.wD
         val baseRadius = SplashParticle.baseRadiusFor(depth, seed, isRare)
