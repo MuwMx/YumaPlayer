@@ -185,8 +185,9 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
                 if (onCandidateRejected != null) reportReject("versionConflict", effectiveTitleSim(track.title, candidateTitle))
                 continue
             }
-            if (!hasArtistEvidence(trackArtists, candidateTitle, candArtistsList)) {
-                if (onCandidateRejected != null) reportReject("artist", effectiveTitleSim(track.title, candidateTitle))
+            val effTitleSim = effectiveTitleSim(track.title, candidateTitle)
+            if (!hasArtistEvidence(trackArtists, candidateTitle, candArtistsList, effTitleSim, durDeltaSec ?: Long.MAX_VALUE)) {
+                if (onCandidateRejected != null) reportReject("artist", effTitleSim)
                 continue
             }
 
@@ -231,6 +232,8 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
         trackArtists: List<String>,
         candidateTitle: String,
         candidateArtists: List<String>,
+        titleSim: Double = 0.0,
+        durDelta: Long = Long.MAX_VALUE,
     ): Boolean {
         val parts = trackArtists.flatMap { ArtistMatching.artistParts(it) }.distinct()
         if (parts.isEmpty()) return true
@@ -247,7 +250,7 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
                         (artist.length >= 3 && part.contains(artist)) ||
                         matcher.jaroWinklerSimilarity(part, artist) >= ARTIST_SIM_THRESHOLD
                 } ||
-                candidateArtists.any { isCrossScript(part, it) }
+                (titleSim >= TITLE_SIM_THRESHOLD && durDelta <= 2L && candidateArtists.any { isCrossScript(part, it) })
         }
     }
 
@@ -273,15 +276,17 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
     ): Boolean {
         if (trackExplicit && candidateExplicit == false) return false
         val artistKnown = candidateArtists.any { it.isNotBlank() }
-        if (artistKnown && !hasArtistEvidence(trackArtists, candidateTitle, candidateArtists)) return false
+        val durDelta =
+            if (trackDurationSec != null && candidateDurationSec != null && trackDurationSec > 0 && candidateDurationSec > 0) {
+                abs(trackDurationSec - candidateDurationSec)
+            } else {
+                Long.MAX_VALUE
+            }
+        val titleSim = effectiveTitleSim(trackTitle, candidateTitle)
+        if (artistKnown && !hasArtistEvidence(trackArtists, candidateTitle, candidateArtists, titleSim, durDelta)) return false
         if (versionConflict(trackTitle, candidateTitle)) return false
         if (!VERSION_UPLOAD_WORDS.containsMatchIn(trackTitle) && VERSION_UPLOAD_WORDS.containsMatchIn(candidateTitle)) return false
-        val sameLength =
-            trackDurationSec != null &&
-                candidateDurationSec != null &&
-                trackDurationSec > 0 &&
-                candidateDurationSec > 0 &&
-                abs(trackDurationSec - candidateDurationSec) <= DUR_TOLERANCE_SEC
+        val sameLength = durDelta <= DUR_TOLERANCE_SEC
         return sameLength || titlesResemble(trackTitle, candidateTitle)
     }
 
@@ -544,7 +549,7 @@ class SpotifySearchScorer(private val matcher: TrackMatcher) {
 
         val VERSION_TOKENS = listOf(
             "live", "concert", "unplugged", "session", "acoustic", "instrumental",
-            "karaoke", "remaster", "remastered", "sped up", "spedup", "slowed",
+            "karaoke", "remaster", "remastered", "sped up", "spedup", "super sped up", "speed up", "slowed",
             "super slowed", "ultra slowed", "mega slowed", "slowed + reverb", "reverb",
             "nightcore", "cover", "remix", "rework", "edit", "radio edit",
             "extended", "demo", "mono", "re-recorded", "rerecorded",

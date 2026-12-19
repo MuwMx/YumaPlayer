@@ -165,4 +165,146 @@ class SpotifySearchScorerSpeedTagTest {
         assertNull("Expected candidate with wrong artist to be rejected", decision.accepted)
         assertTrue(rejections.any { it.reason == "artist" })
     }
+
+    @Test
+    fun `pickByTokenOverlap rejects foreign CJK uploader when duration delta exceeds 2s`() {
+        val query = TrackQuery(
+            artist = "ICEDMANE, DYSMANE",
+            title = "MONTAGEM NOCHE - Slowed",
+            durationMs = 135_000L,
+        )
+        val candidate = Candidate(
+            id = "yt-cjk-mismatch",
+            title = "MONTAGEM NOCHE - Slowed",
+            artists = listOf("菜小花"),
+            durationSec = 140L,
+        )
+        val rejections = mutableListOf<SpotifySearchScorer.CandidateRejectInfo>()
+
+        val decision = scorer.pickByTokenOverlap(
+            track = query,
+            candidates = listOf(candidate),
+            titleOf = { it.title },
+            artistsOf = { it.artists },
+            durationMsOf = { it.durationSec * 1000L },
+            idOf = { it.id },
+            onCandidateRejected = { rejections.add(it) },
+        )
+
+        assertNull("Expected foreign CJK uploader with >2s duration delta to be rejected", decision)
+        assertTrue(rejections.any { it.reason == "artist" })
+    }
+
+    @Test
+    fun `pickGeneric rejects super sped up mismatch against normal and slowed tracks`() {
+        val artist = "SomeArtist"
+        val normalQuery = TrackQuery(artist = artist, title = "NIGHT RUN", durationMs = 120_000L)
+        val slowedQuery = TrackQuery(artist = artist, title = "NIGHT RUN - Slowed", durationMs = 120_000L)
+        val superSpedUp = Candidate(
+            id = "yt-super-sped-up",
+            title = "NIGHT RUN - Super Sped Up",
+            artists = listOf(artist),
+            durationSec = 120L,
+        )
+
+        val normalRejections = mutableListOf<SpotifySearchScorer.CandidateRejectInfo>()
+        val normalDecision = scorer.pickGeneric(
+            track = normalQuery,
+            candidates = listOf(superSpedUp),
+            titleOf = { it.title },
+            artistsOf = { it.artists },
+            durationMsOf = { it.durationSec * 1000L },
+            idOf = { it.id },
+            onCandidateRejected = { normalRejections.add(it) },
+        )
+        assertNull("Expected Super Sped Up vs normal to be rejected", normalDecision.accepted)
+        assertTrue(normalRejections.any { it.reason == "versionConflict" })
+
+        val slowedRejections = mutableListOf<SpotifySearchScorer.CandidateRejectInfo>()
+        val slowedDecision = scorer.pickGeneric(
+            track = slowedQuery,
+            candidates = listOf(superSpedUp),
+            titleOf = { it.title },
+            artistsOf = { it.artists },
+            durationMsOf = { it.durationSec * 1000L },
+            idOf = { it.id },
+            onCandidateRejected = { slowedRejections.add(it) },
+        )
+        assertNull("Expected Super Sped Up vs Slowed to be rejected", slowedDecision.accepted)
+        assertTrue(slowedRejections.any { it.reason == "versionConflict" })
+    }
+
+    @Test
+    fun `speed up mismatch against slowed or normal track is rejected with versionConflict`() {
+        val artist = "SomeArtist"
+        val speedUpCand = Candidate(
+            id = "yt-speed-up",
+            title = "NIGHT RUN - Speed Up",
+            artists = listOf(artist),
+            durationSec = 120L,
+        )
+
+        val slowedQuery = TrackQuery(artist = artist, title = "NIGHT RUN - Slowed", durationMs = 120_000L)
+        val genericRejections = mutableListOf<SpotifySearchScorer.CandidateRejectInfo>()
+        val genericDecision = scorer.pickGeneric(
+            track = slowedQuery,
+            candidates = listOf(speedUpCand),
+            titleOf = { it.title },
+            artistsOf = { it.artists },
+            durationMsOf = { it.durationSec * 1000L },
+            idOf = { it.id },
+            onCandidateRejected = { genericRejections.add(it) },
+        )
+        assertNull("Expected Speed Up vs Slowed to be rejected", genericDecision.accepted)
+        assertTrue(genericRejections.any { it.reason == "versionConflict" })
+
+        val normalQuery = TrackQuery(artist = artist, title = "NIGHT RUN", durationMs = 120_000L)
+        val overlapRejections = mutableListOf<SpotifySearchScorer.CandidateRejectInfo>()
+        val overlapDecision = scorer.pickByTokenOverlap(
+            track = normalQuery,
+            candidates = listOf(speedUpCand),
+            titleOf = { it.title },
+            artistsOf = { it.artists },
+            durationMsOf = { it.durationSec * 1000L },
+            idOf = { it.id },
+            onCandidateRejected = { overlapRejections.add(it) },
+        )
+        assertNull("Expected Speed Up vs normal to be rejected in token overlap", overlapDecision)
+        assertTrue(overlapRejections.any { it.reason == "versionConflict" })
+    }
+
+    @Test
+    fun `cross script artist match still passes when titleSim at least 0_92 and durDelta at most 2s`() {
+        assertTrue(
+            scorer.hasArtistEvidence(
+                trackArtists = listOf("Kino"),
+                candidateTitle = "Gruppa Krovi",
+                candidateArtists = listOf("Кино"),
+                titleSim = 0.95,
+                durDelta = 2L,
+            ),
+        )
+
+        val query = TrackQuery(
+            artist = "Kino",
+            title = "Gruppa Krovi",
+            durationMs = 240_000L,
+        )
+        val candidate = Candidate(
+            id = "yt-cross-script-ok",
+            title = "Gruppa Krovi",
+            artists = listOf("Кино"),
+            durationSec = 242L,
+        )
+        val decision = scorer.pickByTokenOverlap(
+            track = query,
+            candidates = listOf(candidate),
+            titleOf = { it.title },
+            artistsOf = { it.artists },
+            durationMsOf = { it.durationSec * 1000L },
+            idOf = { it.id },
+        )
+        assertNotNull("Expected valid cross-script match within 2s to pass", decision)
+        assertEquals("yt-cross-script-ok", decision?.accepted?.id)
+    }
 }
