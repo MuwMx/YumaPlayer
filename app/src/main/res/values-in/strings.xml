@@ -1311,7 +1311,7 @@
     <string name="copy_failure_item">%1$s - %2$s: %3$s</string>
     <string name="copy_retry_missing">Coba lagi yang hilang</string>
     <string name="copy_reason_no_match">tidak ada yang cocok di YouTube Music</string>
-    <string name="copy_reason_search_failed">Penelusuran gagal</string>
+    <string name="copy_reason_search_failed">penelusuran gagal</string>
     <string name="copy_reason_local_file">file lokal tidak dapat diunggah ke YouTube</string>
     <string name="page_not_found_on_youtube">Tidak dapat menemukan ini di YouTube</string>
     <string name="lyrics_provider_active">Aktif</string>
