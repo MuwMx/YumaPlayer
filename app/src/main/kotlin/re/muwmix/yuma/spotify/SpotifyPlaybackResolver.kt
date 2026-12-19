@@ -599,13 +599,34 @@ private enum class SearchMode { SONGS, SUMMARY }
 
 private const val MAX_ALBUM_FALLBACK_CANDIDATES = 2
 private val ALBUM_ARTIST_SEPARATOR = Regex("""[,;&/／・|]|\s+(?:feat\.?|ft\.?|and)\s+""", RegexOption.IGNORE_CASE)
+private val ALBUM_VARIANT_CONFLICT_TOKENS = setOf("instrumental", "karaoke", "acoustic", "remix", "cover")
+private val ALBUM_VARIANT_REGEXES =
+    ALBUM_VARIANT_CONFLICT_TOKENS.associateWith { token ->
+        Regex("""\b${Regex.escape(token)}\b""", RegexOption.IGNORE_CASE)
+    }
 
-internal fun filterMatchingAlbumCandidates(
+internal data class AlbumFallbackEvaluation(
+    val album: AlbumItem,
+    val reason: String,
+    val selected: Boolean,
+    val rank: Int = 0,
+)
+
+private fun findConflictingAlbumVariant(
+    albumTitle: String,
+    expectedTexts: List<String>,
+): String? =
+    ALBUM_VARIANT_CONFLICT_TOKENS.firstOrNull { token ->
+        val regex = ALBUM_VARIANT_REGEXES.getValue(token)
+        regex.containsMatchIn(albumTitle) && expectedTexts.none { regex.containsMatchIn(it) }
+    }
+
+internal fun evaluateAlbumCandidates(
     albumCandidates: List<AlbumItem>,
     trackTitle: String,
     trackArtists: List<String>,
     trackAlbum: String?,
-): List<AlbumItem> {
+): List<AlbumFallbackEvaluation> {
     val distinctAlbums = albumCandidates.distinctBy { it.browseId }
     val expectedArtists =
         trackArtists
@@ -613,17 +634,25 @@ internal fun filterMatchingAlbumCandidates(
             .map(SpotifyPageTargets::normalizeArtistName)
             .filter { it.length >= 2 }
             .distinct()
-    if (expectedArtists.isEmpty()) return emptyList()
-
     val titleTargets =
         listOfNotNull(trackTitle, trackAlbum)
             .map { it.trim() }
             .filter { it.isNotBlank() }
             .distinct()
-    if (titleTargets.isEmpty()) return emptyList()
 
-    return distinctAlbums
-        .mapNotNull { album ->
+    val provisional =
+        distinctAlbums.map { album ->
+            val conflictingToken = findConflictingAlbumVariant(album.title, titleTargets)
+            if (conflictingToken != null) {
+                return@map AlbumFallbackEvaluation(album = album, reason = "variantConflict:$conflictingToken", selected = false)
+            }
+            if (expectedArtists.isEmpty()) {
+                return@map AlbumFallbackEvaluation(album = album, reason = "artistMismatch", selected = false)
+            }
+            if (titleTargets.isEmpty()) {
+                return@map AlbumFallbackEvaluation(album = album, reason = "titleMismatch", selected = false)
+            }
+
             val albumArtists =
                 album.artists
                     .orEmpty()
@@ -638,7 +667,9 @@ internal fun filterMatchingAlbumCandidates(
                             cand.contains(exp) || (cand.length >= 3 && exp.contains(cand))
                         }
                     }
-            if (!partialArtistMatch) return@mapNotNull null
+            if (!partialArtistMatch) {
+                return@map AlbumFallbackEvaluation(album = album, reason = "artistMismatch", selected = false)
+            }
 
             val normAlbumTitle = SpotifyPageTargets.normalizeAlbumName(album.title)
             val cleanTitleMatch = titleTargets.any { SpotifyPageTargets.isCleanTitleMatch(album.title, it) }
@@ -649,15 +680,42 @@ internal fun filterMatchingAlbumCandidates(
                         minOf(normAlbumTitle.length, normTarget.length) >= 3 &&
                             (normAlbumTitle.contains(normTarget) || normTarget.contains(normAlbumTitle))
                     }
-            if (!substringTitleMatch) return@mapNotNull null
+            if (!substringTitleMatch) {
+                return@map AlbumFallbackEvaluation(album = album, reason = "titleMismatch", selected = false)
+            }
 
             val rank = (if (cleanTitleMatch) 2 else 0) + (if (exactArtistMatch) 1 else 0)
-            album to rank
+            AlbumFallbackEvaluation(album = album, reason = "pending", selected = false, rank = rank)
         }
-        .sortedByDescending { it.second }
-        .map { it.first }
-        .take(MAX_ALBUM_FALLBACK_CANDIDATES)
+
+    val selectedIds =
+        provisional
+            .filter { it.reason == "pending" }
+            .sortedByDescending { it.rank }
+            .take(MAX_ALBUM_FALLBACK_CANDIDATES)
+            .mapTo(mutableSetOf()) { it.album.browseId }
+
+    return provisional.map { eval ->
+        if (eval.reason != "pending") {
+            eval
+        } else if (eval.album.browseId in selectedIds) {
+            eval.copy(reason = "selected", selected = true)
+        } else {
+            eval.copy(reason = "overLimit", selected = false)
+        }
+    }
 }
+
+internal fun filterMatchingAlbumCandidates(
+    albumCandidates: List<AlbumItem>,
+    trackTitle: String,
+    trackArtists: List<String>,
+    trackAlbum: String?,
+): List<AlbumItem> =
+    evaluateAlbumCandidates(albumCandidates, trackTitle, trackArtists, trackAlbum)
+        .filter { it.selected }
+        .sortedByDescending { it.rank }
+        .map { it.album }
 
 internal suspend fun resolveFromAlbumCandidates(
     albumCandidates: List<AlbumItem>,
@@ -668,7 +726,22 @@ internal suspend fun resolveFromAlbumCandidates(
     fetchAlbumSongs: suspend (String) -> Result<List<SongItem>>,
 ): SpotifySearchScorer.CandidateDecision<SongItem>? {
     val distinctAlbums = albumCandidates.distinctBy { it.browseId }
-    val matchingAlbums = filterMatchingAlbumCandidates(distinctAlbums, trackTitle, trackArtists, trackAlbum)
+    val evaluations = evaluateAlbumCandidates(distinctAlbums, trackTitle, trackArtists, trackAlbum)
+    evaluations.forEach { eval ->
+        val artists = eval.album.artists.orEmpty().joinToString(", ") { it.name }
+        Timber.tag("SpotifyMatching").d(
+            "ALBUM FALLBACK CANDIDATE: browseId=%s title='%s' artists=[%s] decision=%s",
+            eval.album.browseId,
+            eval.album.title,
+            artists,
+            eval.reason,
+        )
+    }
+    val matchingAlbums =
+        evaluations
+            .filter { it.selected }
+            .sortedByDescending { it.rank }
+            .map { it.album }
     if (matchingAlbums.isEmpty()) return null
 
     Timber.tag("SpotifyMatching").d(

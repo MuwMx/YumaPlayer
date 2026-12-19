@@ -241,4 +241,56 @@ class SpotifyAlbumFallbackTest {
             assertEquals("yt-album-song", resolved?.id)
             coVerify(exactly = 1) { YouTube.album("MPREb_summary") }
         }
+
+    @Test
+    fun `rejects instrumental album variant for slowed track and selects clean album`() {
+        val candidates =
+            listOf(
+                album("MPREb_instrumental", "MONTAGEM ECLIPSE (Instrumental)", "Artist X"),
+                album("MPREb_clean", "MONTAGEM ECLIPSE", "Artist X"),
+            )
+
+        val evaluations =
+            evaluateAlbumCandidates(
+                albumCandidates = candidates,
+                trackTitle = "MONTAGEM ECLIPSE - Slowed",
+                trackArtists = listOf("Artist X"),
+                trackAlbum = "MONTAGEM ECLIPSE",
+            )
+        val byId = evaluations.associateBy { it.album.browseId }
+
+        assertEquals("variantConflict:instrumental", byId["MPREb_instrumental"]?.reason)
+        assertEquals(false, byId["MPREb_instrumental"]?.selected)
+        assertEquals("selected", byId["MPREb_clean"]?.reason)
+        assertEquals(true, byId["MPREb_clean"]?.selected)
+        assertEquals(
+            listOf("MPREb_clean"),
+            filterMatchingAlbumCandidates(
+                albumCandidates = candidates,
+                trackTitle = "MONTAGEM ECLIPSE - Slowed",
+                trackArtists = listOf("Artist X"),
+                trackAlbum = "MONTAGEM ECLIPSE",
+            ).map { it.browseId },
+        )
+    }
+
+    @Test
+    fun `allows instrumental album variant when spotify track title contains instrumental`() {
+        val candidates =
+            listOf(
+                album("MPREb_instrumental", "MONTAGEM ECLIPSE (Instrumental)", "Artist X"),
+            )
+
+        val evaluations =
+            evaluateAlbumCandidates(
+                albumCandidates = candidates,
+                trackTitle = "MONTAGEM ECLIPSE (Instrumental)",
+                trackArtists = listOf("Artist X"),
+                trackAlbum = "MONTAGEM ECLIPSE",
+            )
+
+        assertEquals(1, evaluations.size)
+        assertEquals("selected", evaluations.single().reason)
+        assertEquals(true, evaluations.single().selected)
+    }
 }
