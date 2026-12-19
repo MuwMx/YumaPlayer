@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.ai.AiLyricsDocumentParser
 import re.muwmix.yuma.ai.AiLyricsSegment
+import re.muwmix.yuma.network.SharedHttpClients
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -33,11 +34,11 @@ object LyricsTranslator {
     private val SAFE_CACHE_KEY_REGEX = Regex("[^a-zA-Z0-9._-]")
 
     private val client: OkHttpClient by lazy {
-        OkHttpClient.Builder()
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
-            .writeTimeout(15, TimeUnit.SECONDS)
-            .build()
+        SharedHttpClients.newOkHttpClient {
+            connectTimeout(15, TimeUnit.SECONDS)
+            readTimeout(15, TimeUnit.SECONDS)
+            writeTimeout(15, TimeUnit.SECONDS)
+        }
     }
 
     private val LEGACY_LANGUAGE_MAP: Map<String, String> = mapOf(

@@ -42,6 +42,7 @@ internal object PlaybackCandidateUrlResolver {
         fetchAttemptId: Long,
         clientAttemptStartNanos: Long,
         tryIndex: Int,
+        preferMp4: Boolean = false,
     ): ResolvedStreamCandidate? {
         val candidates =
             PlaybackFormatSelector.selectAudioFormatCandidates(
@@ -49,6 +50,7 @@ internal object PlaybackCandidateUrlResolver {
                 audioQuality,
                 isMetered,
                 pinnedFormat,
+                preferMp4 = preferMp4,
             )
 
         if (candidates.isEmpty()) {

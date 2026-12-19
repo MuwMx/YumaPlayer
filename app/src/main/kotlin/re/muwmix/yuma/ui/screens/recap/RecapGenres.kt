@@ -9,8 +9,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
 import okhttp3.Request
+import re.muwmix.yuma.network.SharedHttpClients
 import org.json.JSONObject
 import java.net.URLEncoder
 import java.util.Locale
@@ -30,10 +30,10 @@ internal object RecapGenres {
     private const val MaxLookupsPerCall = 12
 
     private val client by lazy {
-        OkHttpClient.Builder()
-            .connectTimeout(8, TimeUnit.SECONDS)
-            .readTimeout(8, TimeUnit.SECONDS)
-            .build()
+        SharedHttpClients.newOkHttpClient {
+            connectTimeout(8, TimeUnit.SECONDS)
+            readTimeout(8, TimeUnit.SECONDS)
+        }
     }
 
     private val mutex = Mutex()

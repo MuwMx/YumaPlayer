@@ -10,8 +10,6 @@ import android.content.Context
 import androidx.compose.runtime.Immutable
 import androidx.datastore.preferences.core.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
@@ -21,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.constants.GitHubContributorsJsonKey
+import re.muwmix.yuma.network.SharedHttpClients
 import re.muwmix.yuma.utils.dataStore
 import org.json.JSONArray
 import java.io.IOException
@@ -70,16 +69,14 @@ constructor(
     @ApplicationContext private val context: Context,
 ) {
     private val client =
-        HttpClient(OkHttp) {
-            engine {
-                config {
-                    connectTimeout(10, TimeUnit.SECONDS)
-                    readTimeout(10, TimeUnit.SECONDS)
-                    writeTimeout(10, TimeUnit.SECONDS)
-                    retryOnConnectionFailure(true)
-                }
-            }
-        }
+        SharedHttpClients.newKtorClient(
+            okHttpConfigure = {
+                connectTimeout(10, TimeUnit.SECONDS)
+                readTimeout(10, TimeUnit.SECONDS)
+                writeTimeout(10, TimeUnit.SECONDS)
+                retryOnConnectionFailure(true)
+            },
+        )
 
     suspend fun contributors(forceRefresh: Boolean = false): Result<AboutContributorCollection> =
         withContext(Dispatchers.IO) {

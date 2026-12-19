@@ -43,7 +43,18 @@ fun rememberCastPlayerMenuAction(): NewAction? {
     val screenState by viewModel.screenState.collectAsStateWithLifecycle()
     val isRoutePickerVisible by viewModel.isRoutePickerVisible.collectAsStateWithLifecycle()
     val routePickerState by routePickerViewModel.screenState.collectAsStateWithLifecycle()
-    val castState = (screenState as? CastScreenState.Success)?.uiState ?: return null
+    val castState =
+        when (val state = screenState) {
+            is CastScreenState.Success -> state.uiState
+            is CastScreenState.Error ->
+                CastUiState(
+                    isAvailable = true,
+                    isConnected = false,
+                    device = null,
+                    volume = 1f,
+                )
+            else -> return null
+        }
     if (!castState.isAvailable) return null
 
     if (isRoutePickerVisible) {

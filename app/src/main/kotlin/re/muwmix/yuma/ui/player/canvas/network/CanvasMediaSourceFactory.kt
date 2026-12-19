@@ -21,6 +21,7 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import re.muwmix.yuma.di.CanvasCache
 import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.network.SharedHttpClients
 import re.muwmix.yuma.ui.player.isYouTubeMediaHost
 import re.muwmix.yuma.utils.StreamClientUtils
 import okhttp3.Credentials
@@ -59,7 +60,7 @@ private fun resolveSharedOkHttpClient(context: Context): Pair<OkHttpClient, Bool
             context.applicationContext,
             CanvasArtworkPlayerEntryPoint::class.java,
         ).okHttpClient() to true
-    }.getOrElse { OkHttpClient() to false }
+    }.getOrElse { SharedHttpClients.baseOkHttpClient to true }
 
 internal fun createOkHttpClient(context: Context): OkHttpClient {
     val (baseClient, isShared) = resolveSharedOkHttpClient(context)

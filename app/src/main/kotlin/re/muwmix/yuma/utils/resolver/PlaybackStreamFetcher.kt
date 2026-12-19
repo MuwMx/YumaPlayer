@@ -41,12 +41,13 @@ object PlaybackStreamFetcher {
         networkMetered: Boolean? = null,
         pinnedFormat: PinnedStreamFormat? = null,
         allowVisionOs: Boolean = true,
+        preferMp4: Boolean = false,
     ): Result<PlaybackData> {
         if (videoId.startsWith("spotify:")) {
             Timber.tag(logTag).w("Refusing to fetch playback stream for unresolved Spotify placeholder: %s", videoId)
             return Result.failure(IllegalArgumentException("Unresolved Spotify placeholder: $videoId"))
         }
-        val coalesceKey = "$videoId:$audioQuality:${pinnedFormat?.itag}:$allowVisionOs"
+        val coalesceKey = "$videoId:$audioQuality:${pinnedFormat?.itag}:$allowVisionOs:$preferMp4"
         val deferred = CompletableDeferred<Result<PlaybackData>>()
         val existing = inFlightRequests.putIfAbsent(coalesceKey, deferred)
         if (existing != null) {
@@ -64,6 +65,7 @@ object PlaybackStreamFetcher {
                     networkMetered = networkMetered,
                     pinnedFormat = pinnedFormat,
                     allowVisionOs = allowVisionOs,
+                    preferMp4 = preferMp4,
                 )
             deferred.complete(result)
             result
@@ -87,6 +89,7 @@ object PlaybackStreamFetcher {
         networkMetered: Boolean?,
         pinnedFormat: PinnedStreamFormat?,
         allowVisionOs: Boolean,
+        preferMp4: Boolean = false,
     ): Result<PlaybackData> {
         return try {
             val attempts =
@@ -112,6 +115,7 @@ object PlaybackStreamFetcher {
                                 networkMetered = networkMetered,
                                 pinnedFormat = pinnedFormat,
                                 allowVisionOs = allowVisionOs,
+                                preferMp4 = preferMp4,
                             )
                         )
                     } catch (e: kotlinx.coroutines.CancellationException) {
@@ -255,6 +259,7 @@ object PlaybackStreamFetcher {
         networkMetered: Boolean?,
         pinnedFormat: PinnedStreamFormat? = null,
         allowVisionOs: Boolean = true,
+        preferMp4: Boolean = false,
     ): PlaybackData {
         return PlaybackFallbackLadderResolver.resolve(
             videoId = videoId,
@@ -265,6 +270,7 @@ object PlaybackStreamFetcher {
             networkMetered = networkMetered,
             pinnedFormat = pinnedFormat,
             allowVisionOs = allowVisionOs,
+            preferMp4 = preferMp4,
         )
     }
 

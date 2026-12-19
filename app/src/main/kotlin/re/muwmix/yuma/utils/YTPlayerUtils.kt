@@ -149,6 +149,7 @@ object YTPlayerUtils {
         // if provided, this preference overrides ConnectivityManager.isActiveNetworkMetered
         networkMetered: Boolean? = null,
         pinnedFormat: PinnedStreamFormat? = null,
+        preferMp4: Boolean = false,
     ): Result<PlaybackData> =
         PlaybackDataResolver.playerResponseForPlayback(
             videoId = videoId,
@@ -158,6 +159,7 @@ object YTPlayerUtils {
             preferredStreamClient = preferredStreamClient,
             networkMetered = networkMetered,
             pinnedFormat = pinnedFormat,
+            preferMp4 = preferMp4,
         )
 
     suspend fun playerResponseForDownload(

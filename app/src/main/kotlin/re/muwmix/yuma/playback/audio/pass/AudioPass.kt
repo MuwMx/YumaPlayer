@@ -77,7 +77,10 @@ class AudioPass(context: Context, private val outputs: AudioOutputs) {
 
     fun start() = usb.start()
 
-    fun release() = usb.stop()
+    fun release() {
+        usb.stop()
+        volumeWork.shutdownNow()
+    }
 
     @Synchronized
     fun update(enabled: Boolean, mode: AudioPassMode, blocked: Boolean, allowFixedVolume: Boolean) {
@@ -215,13 +218,16 @@ class AudioPass(context: Context, private val outputs: AudioOutputs) {
     }
 
     fun setDacVolume(db: Double) {
+        if (volumeWork.isShutdown) return
         if (pendingVolume.getAndSet(db) != null) return
-        volumeWork.execute {
-            val target = pendingVolume.getAndSet(null) ?: return@execute
-            val pass = synchronized(this) { active as? UsbPass } ?: return@execute
-            runCatching { pass.setVolume(target) }
-                .onSuccess { publishVolume() }
-                .onFailure { Timber.tag("AudioPass").w(it, "dac volume change failed") }
+        runCatching {
+            volumeWork.execute {
+                val target = pendingVolume.getAndSet(null) ?: return@execute
+                val pass = synchronized(this) { active as? UsbPass } ?: return@execute
+                runCatching { pass.setVolume(target) }
+                    .onSuccess { publishVolume() }
+                    .onFailure { Timber.tag("AudioPass").w(it, "dac volume change failed") }
+            }
         }
     }
 

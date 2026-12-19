@@ -21,6 +21,7 @@ import re.muwmix.yuma.lyrics.providers.UnisonLyricsProvider
 import re.muwmix.yuma.lyrics.providers.YouLyPlusLyricsProvider
 import re.muwmix.yuma.lyrics.providers.YouTubeLyricsProvider
 import re.muwmix.yuma.lyrics.providers.YouTubeSubtitleLyricsProvider
+import re.muwmix.yuma.network.SharedHttpClients
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -501,26 +502,24 @@ object SharedLyricsEngine {
     }
 
     fun createOkHttpClient(): OkHttpClient =
-        OkHttpClient.Builder()
-            .dns(YouTube.dns)
-            .proxy(YouTube.streamOkHttpProxy)
-            .apply {
-                val username = YouTube.proxyUsername
-                val password = YouTube.proxyPassword
-                if (!username.isNullOrBlank() && !password.isNullOrBlank()) {
-                    proxyAuthenticator { _, response ->
-                        val credential = Credentials.basic(username, password)
-                        response.request
-                            .newBuilder()
-                            .header("Proxy-Authorization", credential)
-                            .build()
-                    }
+        SharedHttpClients.newOkHttpClient {
+            dns(YouTube.dns)
+            proxy(YouTube.streamOkHttpProxy)
+            val username = YouTube.proxyUsername
+            val password = YouTube.proxyPassword
+            if (!username.isNullOrBlank() && !password.isNullOrBlank()) {
+                proxyAuthenticator { _, response ->
+                    val credential = Credentials.basic(username, password)
+                    response.request
+                        .newBuilder()
+                        .header("Proxy-Authorization", credential)
+                        .build()
                 }
             }
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
-            .writeTimeout(20, TimeUnit.SECONDS)
-            .build()
+            connectTimeout(15, TimeUnit.SECONDS)
+            readTimeout(20, TimeUnit.SECONDS)
+            writeTimeout(20, TimeUnit.SECONDS)
+        }
 
     fun createHttpClient(okHttp: OkHttpClient = createOkHttpClient()): HttpClient =
         HttpClient(OkHttp) {

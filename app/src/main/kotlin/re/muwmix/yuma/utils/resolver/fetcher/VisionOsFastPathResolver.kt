@@ -38,6 +38,7 @@ internal object VisionOsFastPathResolver {
         canUseLoggedInPlayback: Boolean,
         fetchAttemptId: Long,
         fetchStartNanos: Long,
+        preferMp4: Boolean = false,
     ): PlaybackData? {
         val fastPathStartNanos = re.muwmix.yuma.playback.PlaybackTiming.nowNanos()
         re.muwmix.yuma.playback.PlaybackTiming.log(
@@ -81,6 +82,7 @@ internal object VisionOsFastPathResolver {
                         audioQuality,
                         isMetered,
                         pinnedFormat,
+                        preferMp4 = preferMp4,
                     )
 
                 if (candidates.isEmpty()) {

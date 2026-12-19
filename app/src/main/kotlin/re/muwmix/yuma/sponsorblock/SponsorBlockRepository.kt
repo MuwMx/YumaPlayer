@@ -11,7 +11,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -30,6 +29,7 @@ import re.muwmix.yuma.BuildConfig
 import re.muwmix.yuma.constants.SponsorBlockApiUrlKey
 import re.muwmix.yuma.constants.SponsorBlockCategoriesKey
 import re.muwmix.yuma.constants.SponsorBlockEnabledKey
+import re.muwmix.yuma.network.SharedHttpClients
 import re.muwmix.yuma.utils.dataStore
 import java.security.MessageDigest
 import javax.inject.Inject
@@ -46,17 +46,16 @@ class SponsorBlockRepository
         @ApplicationContext private val context: Context,
     ) {
         internal var client: HttpClient =
-            HttpClient(OkHttp) {
+            SharedHttpClients.newKtorClient(
+                okHttpConfigure = {
+                    retryOnConnectionFailure(true)
+                },
+            ) {
                 expectSuccess = false
                 install(HttpTimeout) {
                     requestTimeoutMillis = REQUEST_TIMEOUT_MILLIS
                     connectTimeoutMillis = CONNECT_TIMEOUT_MILLIS
                     socketTimeoutMillis = REQUEST_TIMEOUT_MILLIS
-                }
-                engine {
-                    config {
-                        retryOnConnectionFailure(true)
-                    }
                 }
             }
 

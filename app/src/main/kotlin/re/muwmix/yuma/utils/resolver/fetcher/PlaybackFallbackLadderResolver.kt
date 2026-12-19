@@ -43,6 +43,7 @@ internal object PlaybackFallbackLadderResolver {
         networkMetered: Boolean?,
         pinnedFormat: PinnedStreamFormat?,
         allowVisionOs: Boolean = true,
+        preferMp4: Boolean = false,
     ): PlaybackData {
         Timber.tag(TAG).i("Fetching player response for videoId: $videoId, playlistId: $playlistId")
         val fetchAttemptId = if (re.muwmix.yuma.BuildConfig.DEBUG) {
@@ -92,6 +93,7 @@ internal object PlaybackFallbackLadderResolver {
                     canUseLoggedInPlayback = canUseLoggedInPlayback,
                     fetchAttemptId = fetchAttemptId,
                     fetchStartNanos = fetchStartNanos,
+                    preferMp4 = preferMp4,
                 )
             if (fastPathData != null) {
                 return fastPathData
@@ -385,6 +387,7 @@ internal object PlaybackFallbackLadderResolver {
                     fetchAttemptId = fetchAttemptId,
                     clientAttemptStartNanos = clientAttemptStartNanos,
                     tryIndex = index + 1,
+                    preferMp4 = preferMp4,
                 )
 
             if (candidate != null) {

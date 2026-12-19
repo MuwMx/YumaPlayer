@@ -9,6 +9,8 @@ import re.muwmix.yuma.playback.service.resolvePlaybackDataSpec
 
 import android.media.MediaCodecList
 import android.net.Uri
+import android.os.Bundle
+import android.webkit.MimeTypeMap
 import androidx.media3.common.MediaItem
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
@@ -19,8 +21,11 @@ import androidx.media3.datasource.cache.CacheDataSource.FLAG_IGNORE_CACHE_ON_ERR
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.extractor.DefaultExtractorsFactory
+import re.muwmix.yuma.cast.CastMediaExtras
 import re.muwmix.yuma.playback.engine.ResolvedUrlRoutingDataSource
 import re.muwmix.yuma.playback.engine.SchemeRoutingDataSource
+import re.muwmix.yuma.playback.resolvers.formatIdForSource
+import re.muwmix.yuma.utils.StreamClientUtils
 import re.muwmix.yuma.utils.isLowDataModeActive
 import java.util.Locale
 
@@ -106,25 +111,74 @@ internal fun MusicService.createMediaSourceFactory() =
 internal fun MusicService.resolveMediaItemForCast(mediaItem: MediaItem): MediaItem {
     val uri = mediaItem.localConfiguration?.uri ?: return mediaItem
     if (uri.shouldBypassYouTubeResolver()) return mediaItem
+    val cacheKey = mediaItem.localConfiguration?.customCacheKey ?: mediaItem.mediaId
     val dataSpec =
         DataSpec
             .Builder()
             .setUri(uri)
-            .setKey(mediaItem.localConfiguration?.customCacheKey ?: mediaItem.mediaId)
+            .setKey(cacheKey)
             .build()
     val resolvedDataSpec =
         resolvePlaybackDataSpec(
             dataSpec = dataSpec,
             allowCacheShortCircuit = false,
+            preferMp4 = true,
         )
-    return if (resolvedDataSpec.uri == uri) {
-        mediaItem
-    } else {
-        mediaItem
-            .buildUpon()
-            .setUri(resolvedDataSpec.uri)
-            .build()
+    val resolvedUri = resolvedDataSpec.uri
+    val mediaId = extractMediaIdFromCacheKey(resolvedDataSpec.key ?: cacheKey)
+    val actualSource = actualPlaybackSources.value[mediaId] ?: currentPlaybackSource
+    val resolvedMimeType =
+        runCatching { database.getFormatById(formatIdForSource(mediaId, actualSource))?.mimeType }
+            .getOrNull()
+            ?.substringBefore(";")
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+            ?: resolvedUri.getQueryParameter("mime")?.substringBefore(";")?.trim()?.takeIf { it.isNotEmpty() }
+            ?: mediaItem.localConfiguration?.mimeType?.substringBefore(";")?.trim()?.takeIf { it.isNotEmpty() }
+            ?: resolvedUri.path
+                ?.substringAfterLast('.', "")
+                ?.takeIf { it.isNotBlank() }
+                ?.lowercase(Locale.US)
+                ?.let(MimeTypeMap.getSingleton()::getMimeTypeFromExtension)
+
+    val headers = LinkedHashMap<String, String>()
+    headers.putAll(resolvedDataSpec.httpRequestHeaders)
+    val host = resolvedUri.host?.lowercase(Locale.US).orEmpty()
+    val isYouTubeMediaHost =
+        host.endsWith("googlevideo.com") ||
+            host.endsWith("googleusercontent.com") ||
+            host.endsWith("youtube.com") ||
+            host.endsWith("youtube-nocookie.com") ||
+            host.endsWith("ytimg.com")
+    if (isYouTubeMediaHost) {
+        val profile = StreamClientUtils.resolveRequestProfile(resolvedUri.toString())
+        headers["User-Agent"] = profile.userAgent
+        profile.origin?.let { headers["Origin"] = it }
+        profile.referer?.let { headers["Referer"] = it }
     }
+
+    val updatedExtras =
+        Bundle(mediaItem.mediaMetadata.extras ?: Bundle()).apply {
+            if (headers.isNotEmpty()) {
+                val headersBundle = Bundle().apply {
+                    headers.forEach { (key, value) -> putString(key, value) }
+                }
+                putBundle(CastMediaExtras.KEY_REQUEST_HEADERS, headersBundle)
+                headers["User-Agent"]?.let { putString(CastMediaExtras.KEY_USER_AGENT, it) }
+            }
+        }
+
+    return mediaItem
+        .buildUpon()
+        .setUri(resolvedUri)
+        .apply {
+            if (resolvedMimeType != null) setMimeType(resolvedMimeType)
+        }.setMediaMetadata(
+            mediaItem.mediaMetadata
+                .buildUpon()
+                .setExtras(updatedExtras)
+                .build(),
+        ).build()
 }
 
 internal fun MusicService.isExtractorPlaybackUri(uri: Uri): Boolean {

@@ -16,6 +16,11 @@ fun interface CastMediaItemResolver {
     fun resolveForCast(mediaItem: MediaItem): MediaItem
 }
 
+object CastMediaExtras {
+    const val KEY_REQUEST_HEADERS = "re.muwmix.yuma.cast.REQUEST_HEADERS"
+    const val KEY_USER_AGENT = "re.muwmix.yuma.cast.USER_AGENT"
+}
+
 interface CastPlaybackRepository {
     val screenState: StateFlow<CastScreenState>
 

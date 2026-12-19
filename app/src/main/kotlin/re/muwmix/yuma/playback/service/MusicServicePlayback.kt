@@ -65,6 +65,7 @@ import java.io.InterruptedIOException
 internal fun MusicService.resolvePlaybackDataSpec(
     dataSpec: DataSpec,
     allowCacheShortCircuit: Boolean,
+    preferMp4: Boolean = false,
 ): DataSpec {
     if (dataSpec.uri.shouldBypassYouTubeResolver()) return dataSpec
     val mediaId = extractMediaIdFromCacheKey(dataSpec.key ?: return dataSpec)
@@ -96,6 +97,7 @@ internal fun MusicService.resolvePlaybackDataSpec(
         return resolvePlaybackDataSpec(
             dataSpec = dataSpec.buildUpon().setUri(youtubeId).setKey(youtubeId).build(),
             allowCacheShortCircuit = allowCacheShortCircuit,
+            preferMp4 = preferMp4,
         )
     }
     val startTime = android.os.SystemClock.elapsedRealtime()
@@ -106,14 +108,19 @@ internal fun MusicService.resolvePlaybackDataSpec(
     val currentSource = currentPlaybackSource
 
     val memProbeStart = android.os.SystemClock.elapsedRealtime()
-    val memoryUrl = resolveFromMemoryUrlPolicy(
-        dataSpec = dataSpec,
-        mediaId = mediaId,
-        authFingerprint = authFingerprint,
-        effectiveSource = currentSource,
-        knownContentLength = null,
-        storedFormat = null,
-    )
+    val memoryUrl =
+        if (preferMp4) {
+            null
+        } else {
+            resolveFromMemoryUrlPolicy(
+                dataSpec = dataSpec,
+                mediaId = mediaId,
+                authFingerprint = authFingerprint,
+                effectiveSource = currentSource,
+                knownContentLength = null,
+                storedFormat = null,
+            )
+        }
     val memProbeDuration = android.os.SystemClock.elapsedRealtime() - memProbeStart
 
     if (memoryUrl != null) {
@@ -228,6 +235,7 @@ internal fun MusicService.resolvePlaybackDataSpec(
         shouldBypassFlac = shouldBypassFlac,
         isMeteredConnection = isMeteredConnection,
         qualityOverride = cacheYtOverride,
+        preferMp4 = preferMp4,
     )
     Timber.tag("PlaybackTiming").i(
         "[$mediaId] YT RESOLVE COMPLETED in ${android.os.SystemClock.elapsedRealtime() - ytResolveStart}ms (Total: ${android.os.SystemClock.elapsedRealtime() - startTime}ms)"

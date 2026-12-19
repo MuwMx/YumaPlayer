@@ -9,7 +9,6 @@ package re.muwmix.yuma.utils
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.headers
 import io.ktor.client.statement.HttpResponse
@@ -21,6 +20,7 @@ import re.muwmix.yuma.constants.GitHubReleasesEtagKey
 import re.muwmix.yuma.constants.GitHubReleasesFingerprintKey
 import re.muwmix.yuma.constants.GitHubReleasesJsonKey
 import re.muwmix.yuma.constants.GitHubReleasesLastCheckedAtKey
+import re.muwmix.yuma.network.SharedHttpClients
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -51,7 +51,7 @@ private data class ReleasesNetworkResult(
 )
 
 object Updater {
-    private val client = HttpClient()
+    private val client = SharedHttpClients.newKtorClient()
     private const val ReleaseCacheCheckIntervalMs: Long = 6 * 60 * 60 * 1000L
     private const val StableReleaseBaseUrl = "https://github.com/MuwMx/YumaPlayer/releases"
     private const val CanaryReleaseBaseUrl = "https://github.com/MuwMx/YumaCanary/releases"

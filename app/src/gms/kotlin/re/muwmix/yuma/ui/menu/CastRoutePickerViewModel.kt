@@ -27,9 +27,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.R
+import re.muwmix.yuma.cast.CastExecutor
 import re.muwmix.yuma.utils.reportException
 import timber.log.Timber
-import java.util.concurrent.Executors
 
 internal enum class CastEmptyReason {
     NO_DEVICES,
@@ -125,7 +125,7 @@ internal class CastRoutePickerViewModel(
 
         runCatching {
             CastContext
-                .getSharedInstance(app, Executors.newSingleThreadExecutor())
+                .getSharedInstance(app, CastExecutor.executor)
                 .addOnSuccessListener { context ->
                     isInitializingCastContext = false
                     if (!isDiscoveryActive) return@addOnSuccessListener

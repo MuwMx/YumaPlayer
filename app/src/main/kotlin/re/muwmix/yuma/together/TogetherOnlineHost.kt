@@ -7,8 +7,6 @@
 package re.muwmix.yuma.together
 
 import androidx.compose.runtime.Immutable
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.header
@@ -27,6 +25,7 @@ import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import re.muwmix.yuma.network.SharedHttpClients
 import re.muwmix.yuma.utils.reportException
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -56,16 +55,15 @@ class TogetherOnlineHost(
     private val bearerToken: String? = null,
 ) {
     private val client =
-        HttpClient(OkHttp) {
-            engine {
-                config {
-                    connectTimeout(15, TimeUnit.SECONDS)
-                    readTimeout(30, TimeUnit.SECONDS)
-                    writeTimeout(15, TimeUnit.SECONDS)
-                    pingInterval(25, TimeUnit.SECONDS)
-                    retryOnConnectionFailure(true)
-                }
-            }
+        SharedHttpClients.newKtorClient(
+            okHttpConfigure = {
+                connectTimeout(15, TimeUnit.SECONDS)
+                readTimeout(30, TimeUnit.SECONDS)
+                writeTimeout(15, TimeUnit.SECONDS)
+                pingInterval(25, TimeUnit.SECONDS)
+                retryOnConnectionFailure(true)
+            },
+        ) {
             install(WebSockets) {
                 pingIntervalMillis = 25_000
             }

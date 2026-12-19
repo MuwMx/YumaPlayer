@@ -8,7 +8,6 @@ package re.muwmix.yuma.together
 
 import androidx.compose.runtime.Immutable
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.header
@@ -28,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import re.muwmix.yuma.network.SharedHttpClients
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
@@ -105,16 +105,15 @@ class TogetherClient(
     private var client: HttpClient? = null
 
     private fun getOrCreateClient(): HttpClient =
-        client ?: HttpClient(OkHttp) {
-            engine {
-                config {
-                    connectTimeout(15, TimeUnit.SECONDS)
-                    readTimeout(30, TimeUnit.SECONDS)
-                    writeTimeout(15, TimeUnit.SECONDS)
-                    pingInterval(25, TimeUnit.SECONDS)
-                    retryOnConnectionFailure(true)
-                }
-            }
+        client ?: SharedHttpClients.newKtorClient(
+            okHttpConfigure = {
+                connectTimeout(15, TimeUnit.SECONDS)
+                readTimeout(30, TimeUnit.SECONDS)
+                writeTimeout(15, TimeUnit.SECONDS)
+                pingInterval(25, TimeUnit.SECONDS)
+                retryOnConnectionFailure(true)
+            },
+        ) {
             install(WebSockets) {
                 pingIntervalMillis = 25_000
             }
@@ -282,8 +281,6 @@ class TogetherClient(
         loopJob = null
         runCatching { session?.close(CloseReason(CloseReason.Codes.NORMAL, "Disconnect")) }
         session = null
-        runCatching { client?.close() }
-        client = null
         selfParticipantId = null
         _state.value = TogetherClientState.Idle
     }

@@ -12,6 +12,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import re.muwmix.yuma.network.SharedHttpClients
 import re.muwmix.yuma.utils.NetworkConnectivityObserver
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
@@ -29,9 +30,9 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(): OkHttpClient =
-        OkHttpClient.Builder()
-            .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .callTimeout(60, TimeUnit.SECONDS)
-            .build()
+        SharedHttpClients.newOkHttpClient {
+            connectTimeout(30, TimeUnit.SECONDS)
+            readTimeout(30, TimeUnit.SECONDS)
+            callTimeout(60, TimeUnit.SECONDS)
+        }
 }

@@ -56,8 +56,8 @@ object PlaybackDataResolver {
     suspend fun playerResponseForPlayback(
         videoId: String, playlistId: String? = null, audioQuality: AudioQuality, connectivityManager: ConnectivityManager,
         preferredStreamClient: PlayerStreamClient = PlayerStreamClient.ANDROID_VR, networkMetered: Boolean? = null,
-        pinnedFormat: PinnedStreamFormat? = null,
-    ): Result<PlaybackData> = PlaybackStreamFetcher.playerResponseForPlayback(videoId, playlistId, audioQuality, connectivityManager, preferredStreamClient, networkMetered, pinnedFormat)
+        pinnedFormat: PinnedStreamFormat? = null, preferMp4: Boolean = false,
+    ): Result<PlaybackData> = PlaybackStreamFetcher.playerResponseForPlayback(videoId, playlistId, audioQuality, connectivityManager, preferredStreamClient, networkMetered, pinnedFormat, preferMp4 = preferMp4)
 
     suspend fun playerResponseForDownload(
         videoId: String, playlistId: String? = null, audioQuality: AudioQuality, connectivityManager: ConnectivityManager, networkMetered: Boolean? = null,

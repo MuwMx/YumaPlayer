@@ -18,7 +18,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.BuildConfig
-import okhttp3.OkHttpClient
+import re.muwmix.yuma.network.SharedHttpClients
 import okhttp3.Request
 import java.io.File
 import java.io.IOException
@@ -40,12 +40,12 @@ object AppUpdateInstaller {
     }
 
     private val client by lazy {
-        OkHttpClient.Builder()
-            .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)
-            .retryOnConnectionFailure(true)
-            .followRedirects(true)
-            .build()
+        SharedHttpClients.newOkHttpClient {
+            connectTimeout(30, TimeUnit.SECONDS)
+            readTimeout(60, TimeUnit.SECONDS)
+            retryOnConnectionFailure(true)
+            followRedirects(true)
+        }
     }
 
     suspend fun downloadAndInstall(

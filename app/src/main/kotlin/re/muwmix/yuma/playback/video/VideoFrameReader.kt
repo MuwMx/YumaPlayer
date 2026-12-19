@@ -14,12 +14,43 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
 internal object VideoFrameReader {
-    private val handler: Handler by lazy {
-        Handler(HandlerThread("VideoFrames").apply { start() }.looper)
+    private val lock = Any()
+    private var thread: HandlerThread? = null
+    private var handler: Handler? = null
+    private var activeUsers = 0
+
+    fun acquire() {
+        synchronized(lock) { activeUsers++ }
+    }
+
+    fun release() {
+        val threadToQuit = synchronized(lock) {
+            if (activeUsers > 0) activeUsers--
+            if (activeUsers == 0) {
+                val current = thread
+                thread = null
+                handler = null
+                current
+            } else {
+                null
+            }
+        }
+        threadToQuit?.quitSafely()
+    }
+
+    private fun getOrCreateHandler(): Handler = synchronized(lock) {
+        handler?.takeIf { thread?.isAlive == true } ?: run {
+            val newThread = HandlerThread("VideoFrames").apply { start() }
+            val newHandler = Handler(newThread.looper)
+            thread = newThread
+            handler = newHandler
+            newHandler
+        }
     }
 
     suspend fun read(surface: Surface, into: Bitmap): Boolean = suspendCancellableCoroutine { done ->
-        handler.post {
+        val currentHandler = getOrCreateHandler()
+        currentHandler.post {
             if (!surface.isValid || into.isRecycled) {
                 if (done.isActive) done.resume(false)
                 return@post
@@ -29,7 +60,7 @@ internal object VideoFrameReader {
                     surface,
                     into,
                     { result -> if (done.isActive) done.resume(result == PixelCopy.SUCCESS) },
-                    handler,
+                    currentHandler,
                 )
             }.isSuccess
             if (!asked && done.isActive) done.resume(false)
@@ -43,6 +74,11 @@ internal class VideoFrameSampler(size: Int = 72) {
     private var misses = 0
     private var skipRemaining = 0
     private var useFallback = false
+    private var released = false
+
+    init {
+        VideoFrameReader.acquire()
+    }
 
     suspend fun read(surface: Surface?, fallbackView: TextureView? = null): Boolean {
         if (bitmap.isRecycled) return false
@@ -80,6 +116,10 @@ internal class VideoFrameSampler(size: Int = 72) {
         view != null && view.isAvailable && runCatching { view.getBitmap(bitmap) }.isSuccess
 
     fun recycle() {
+        if (!released) {
+            released = true
+            VideoFrameReader.release()
+        }
         if (!bitmap.isRecycled) bitmap.recycle()
     }
 

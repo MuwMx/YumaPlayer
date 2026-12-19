@@ -42,10 +42,11 @@ object PlaybackFormatSelector {
         audioQuality: AudioQuality,
         networkMetered: Boolean,
         pinnedFormat: PinnedStreamFormat? = null,
+        preferMp4: Boolean = false,
     ): List<PlayerResponse.StreamingData.Format> {
-        Timber.tag(logTag).i("Finding format with audioQuality: $audioQuality, network metered: $networkMetered")
+        Timber.tag(logTag).i("Finding format with audioQuality: $audioQuality, network metered: $networkMetered, preferMp4: $preferMp4")
 
-        val audioFormats =
+        val allAudioFormats =
             playerResponse.streamingData
                 ?.adaptiveFormats
                 ?.asSequence()
@@ -54,7 +55,14 @@ object PlaybackFormatSelector {
                 ?.toList()
                 .orEmpty()
 
-        if (audioFormats.isEmpty()) return emptyList()
+        if (allAudioFormats.isEmpty()) return emptyList()
+
+        val audioFormats =
+            if (preferMp4) {
+                allAudioFormats.filter { it.isMp4Audio() }.ifEmpty { allAudioFormats }
+            } else {
+                allAudioFormats
+            }
 
         val effectiveQuality =
             when (audioQuality) {
@@ -177,6 +185,10 @@ object PlaybackFormatSelector {
             codec.contains("mp4a", ignoreCase = true) -> 2
             else -> 1
         }
+
+    private fun PlayerResponse.StreamingData.Format.isMp4Audio(): Boolean =
+        mimeType.contains("audio/mp4", ignoreCase = true) ||
+            extractCodec(mimeType)?.contains("mp4a", ignoreCase = true) == true
 
     internal fun isLikelyPreview(
         format: PlayerResponse.StreamingData.Format,

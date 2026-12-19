@@ -43,7 +43,6 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import re.muwmix.yuma.R
 import re.muwmix.yuma.utils.reportException
 import timber.log.Timber
 import java.io.ByteArrayInputStream
@@ -57,10 +56,19 @@ import java.net.URL
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import kotlin.math.max
 import kotlin.math.min
 import com.google.android.gms.cast.MediaMetadata as CastMetadata
+
+internal object CastExecutor {
+    val executor: ExecutorService by lazy {
+        Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, "yuma-cast-init").apply { isDaemon = true }
+        }
+    }
+}
 
 class DefaultCastPlaybackRepository(
     context: Context,
@@ -138,7 +146,7 @@ class DefaultCastPlaybackRepository(
         castContextInitializing = true
         runCatching {
             CastContext
-                .getSharedInstance(context.applicationContext, Executors.newSingleThreadExecutor())
+                .getSharedInstance(context.applicationContext, CastExecutor.executor)
                 .addOnSuccessListener { contextResult ->
                     castContextInitializing = false
                     runCatching {
@@ -187,7 +195,8 @@ class DefaultCastPlaybackRepository(
             ) {
                 runCatching {
                     localMediaServer.stop()
-                    mutableScreenState.value = CastScreenState.Error(R.string.cast_route_picker_unavailable)
+                    Timber.tag("Cast").w("Cast session start failed (error=%d)", error)
+                    updateState(null)
                 }.onFailure(::reportException)
             }
 
@@ -225,7 +234,8 @@ class DefaultCastPlaybackRepository(
             ) {
                 runCatching {
                     localMediaServer.stop()
-                    mutableScreenState.value = CastScreenState.Error(R.string.cast_route_picker_unavailable)
+                    Timber.tag("Cast").w("Cast session resume failed (error=%d)", error)
+                    updateState(null)
                 }.onFailure(::reportException)
             }
 
@@ -305,16 +315,31 @@ private class GmsCastMediaItemConverter(
             return localMediaServer.prepare(resolvedItem) ?: resolvedItem
         }
         if (resolvedUri.isHttpUrl()) {
-            return if (resolvedItem.localConfiguration?.mimeType != null) {
-                resolvedItem
-            } else {
-                resolvedItem
-                    .buildUpon()
-                    .setMimeType(DEFAULT_AUDIO_MIME_TYPE)
-                    .build()
-            }
+            val itemWithMimeType = resolvedItem.withResolvedMimeType(resolvedUri)
+            return localMediaServer.prepare(itemWithMimeType, mediaItemResolver) ?: itemWithMimeType
         }
         return resolvedItem
+    }
+
+    private fun MediaItem.withResolvedMimeType(uri: Uri): MediaItem {
+        val existingMime = localConfiguration?.mimeType?.substringBefore(";")?.trim()?.takeIf { it.isNotEmpty() }
+        val inferredMime = existingMime ?: inferAudioMimeType(uri)
+        return if (inferredMime == localConfiguration?.mimeType) {
+            this
+        } else {
+            buildUpon().setMimeType(inferredMime).build()
+        }
+    }
+
+    private fun inferAudioMimeType(uri: Uri): String {
+        uri.getQueryParameter("mime")?.substringBefore(";")?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
+        uri.path
+            ?.substringAfterLast('.', "")
+            ?.takeIf { it.isNotBlank() }
+            ?.lowercase(Locale.US)
+            ?.let(MimeTypeMap.getSingleton()::getMimeTypeFromExtension)
+            ?.let { return it }
+        return DEFAULT_AUDIO_MIME_TYPE
     }
 
     private fun Uri.isHttpUrl(): Boolean {
@@ -430,10 +455,13 @@ private class LocalCastMediaServer(
         const val REMOTE_READ_TIMEOUT_MS = 45_000
         const val DEFAULT_AUDIO_MIME_TYPE = "audio/mp4"
         const val DEFAULT_IMAGE_MIME_TYPE = "image/jpeg"
+        const val DEFAULT_CAST_USER_AGENT =
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
     }
 
     private val servedItems = ConcurrentHashMap<String, ServedItem>()
     private val servedArtwork = ConcurrentHashMap<String, ServedAsset>()
+    private val serverLock = Any()
     private var engine: EmbeddedServer<*, *>? = null
     private var port: Int = 0
     private var hostAddress: String? = null
@@ -445,13 +473,17 @@ private class LocalCastMediaServer(
         val uri = mediaItem.localConfiguration?.uri ?: return null
         val host = ensureStarted() ?: return null
         val token = UUID.randomUUID().toString()
-        val mimeType = mediaItem.localConfiguration?.mimeType ?: mimeType(uri, DEFAULT_AUDIO_MIME_TYPE)
+        val mimeType =
+            mediaItem.localConfiguration?.mimeType?.substringBefore(";")?.trim()?.takeIf { it.isNotEmpty() }
+                ?: mimeType(uri, DEFAULT_AUDIO_MIME_TYPE)
+        val preResolved = if (uri.isHttpUrl()) mediaItem else null
         servedItems[token] =
             ServedItem(
                 mediaItem = mediaItem,
                 uri = uri,
                 mimeType = mimeType,
                 mediaItemResolver = mediaItemResolver,
+                resolvedMediaItem = preResolved,
             )
         return mediaItem
             .withReceiverArtwork(host)
@@ -462,64 +494,73 @@ private class LocalCastMediaServer(
     }
 
     fun stop() {
-        servedItems.clear()
-        servedArtwork.clear()
-        hostAddress = null
-        port = 0
-        val currentEngine = engine
-        engine = null
-        if (currentEngine != null) {
-            runCatching { currentEngine.stop(1000, 2000) }
-                .onFailure { Timber.tag("Cast").w(it, "Unable to stop local Cast media server") }
+        synchronized(serverLock) {
+            servedItems.clear()
+            servedArtwork.clear()
+            hostAddress = null
+            port = 0
+            val currentEngine = engine
+            engine = null
+            if (currentEngine != null) {
+                runCatching { currentEngine.stop(1000, 2000) }
+                    .onFailure { Timber.tag("Cast").w(it, "Unable to stop local Cast media server") }
+            }
         }
     }
 
-    private fun ensureStarted(): String? {
-        hostAddress?.let { return it }
-        val address = lanAddress() ?: return null
-        val selectedPort = randomFreePort()
-        val startedEngine =
-            runCatching {
-                embeddedServer(CIO, port = selectedPort, host = "0.0.0.0") {
-                    routing {
-                        get("/cast/local/{token}") {
-                            val token = call.parameters["token"]
-                            val item = token?.let(servedItems::get)
-                            if (item == null) {
-                                call.respond(HttpStatusCode.NotFound)
-                                return@get
+    private fun ensureStarted(): String? =
+        synchronized(serverLock) {
+            val currentAddress = lanAddress() ?: return null
+            if (engine != null && hostAddress == currentAddress) {
+                return currentAddress
+            }
+            if (engine != null) {
+                Timber.tag("Cast").i("LAN IP changed (%s -> %s); restarting local Cast media server", hostAddress, currentAddress)
+                stop()
+            }
+            val selectedPort = randomFreePort()
+            val startedEngine =
+                runCatching {
+                    embeddedServer(CIO, port = selectedPort, host = "0.0.0.0") {
+                        routing {
+                            get("/cast/local/{token}") {
+                                val token = call.parameters["token"]
+                                val item = token?.let(servedItems::get)
+                                if (item == null) {
+                                    call.respond(HttpStatusCode.NotFound)
+                                    return@get
+                                }
+                                val source = openSource(item, call.request.header(HttpHeaders.Range))
+                                if (source == null) {
+                                    call.respond(HttpStatusCode.NotFound)
+                                    return@get
+                                }
+                                call.respondSource(source)
                             }
-                            val source = openSource(item, call.request.header(HttpHeaders.Range))
-                            if (source == null) {
-                                call.respond(HttpStatusCode.NotFound)
-                                return@get
+                            get("/cast/artwork/{token}") {
+                                val token = call.parameters["token"]
+                                val artwork = token?.let(servedArtwork::get)
+                                if (artwork == null) {
+                                    call.respond(HttpStatusCode.NotFound)
+                                    return@get
+                                }
+                                val source = openSource(artwork, call.request.header(HttpHeaders.Range))
+                                if (source == null) {
+                                    call.respond(HttpStatusCode.NotFound)
+                                    return@get
+                                }
+                                call.respondSource(source)
                             }
-                            call.respondSource(source)
                         }
-                        get("/cast/artwork/{token}") {
-                            val token = call.parameters["token"]
-                            val artwork = token?.let(servedArtwork::get)
-                            if (artwork == null) {
-                                call.respond(HttpStatusCode.NotFound)
-                                return@get
-                            }
-                            val source = openSource(artwork, call.request.header(HttpHeaders.Range))
-                            if (source == null) {
-                                call.respond(HttpStatusCode.NotFound)
-                                return@get
-                            }
-                            call.respondSource(source)
-                        }
-                    }
-                }.also { it.start(wait = false) }
-            }.onFailure {
-                Timber.tag("Cast").w(it, "Unable to start local Cast media server")
-            }.getOrNull() ?: return null
-        engine = startedEngine
-        port = selectedPort
-        hostAddress = address
-        return address
-    }
+                    }.also { it.start(wait = false) }
+                }.onFailure {
+                    Timber.tag("Cast").w(it, "Unable to start local Cast media server")
+                }.getOrNull() ?: return null
+            engine = startedEngine
+            port = selectedPort
+            hostAddress = currentAddress
+            currentAddress
+        }
 
     private fun MediaItem.withReceiverArtwork(host: String): MediaItem {
         val artworkUri = mediaMetadata.artworkUri ?: return this
@@ -647,12 +688,30 @@ private class LocalCastMediaServer(
                 )
             return openSource(resolvedItem, rangeHeader)
         }
+        val extras = resolved.mediaMetadata.extras
+        val requestHeaders = LinkedHashMap<String, String>()
+        extras?.getBundle(CastMediaExtras.KEY_REQUEST_HEADERS)?.let { headersBundle ->
+            for (key in headersBundle.keySet()) {
+                headersBundle.getString(key)?.takeIf { it.isNotBlank() }?.let { value ->
+                    requestHeaders[key] = value
+                }
+            }
+        }
+        val explicitUserAgent =
+            extras?.getString(CastMediaExtras.KEY_USER_AGENT)?.takeIf { it.isNotBlank() }
+                ?: requestHeaders.entries.firstOrNull { it.key.equals("User-Agent", ignoreCase = true) }?.value
+        val resolvedUserAgent = explicitUserAgent ?: DEFAULT_CAST_USER_AGENT
         val connection =
             (URL(resolvedUri.toString()).openConnection() as HttpURLConnection).apply {
                 connectTimeout = REMOTE_CONNECT_TIMEOUT_MS
                 readTimeout = REMOTE_READ_TIMEOUT_MS
                 instanceFollowRedirects = true
-                setRequestProperty("User-Agent", "ArchiveTune Cast")
+                requestHeaders.forEach { (key, value) ->
+                    if (!key.equals("User-Agent", ignoreCase = true)) {
+                        setRequestProperty(key, value)
+                    }
+                }
+                setRequestProperty("User-Agent", resolvedUserAgent)
                 rangeHeader?.let { setRequestProperty(HttpHeaders.Range, it) }
             }
         return runCatching {
@@ -665,10 +724,14 @@ private class LocalCastMediaServer(
                 return@runCatching null
             }
             val responseLength = connection.getHeaderFieldLong(HttpHeaders.ContentLength, -1L).takeIf { it >= 0L }
+            val resolvedMimeType =
+                connection.contentType?.substringBefore(";")?.trim()?.takeIf { it.isNotBlank() }
+                    ?: resolved.localConfiguration?.mimeType
+                    ?: item.mimeType
             OpenSource(
                 input = connection.inputStream,
                 length = responseLength,
-                mimeType = connection.contentType?.substringBefore(";") ?: resolved.localConfiguration?.mimeType ?: item.mimeType,
+                mimeType = resolvedMimeType,
                 status =
                     if (responseCode == HttpURLConnection.HTTP_PARTIAL) {
                         HttpStatusCode.PartialContent
@@ -711,6 +774,9 @@ private class LocalCastMediaServer(
         runCatching { context.contentResolver.getType(uri) }
             .getOrNull()
             ?.substringBefore(";")
+            ?.trim()
+            ?.takeIf { it.isNotBlank() }
+            ?: uri.getQueryParameter("mime")?.substringBefore(";")?.trim()?.takeIf { it.isNotBlank() }
             ?: uri.path
                 ?.substringAfterLast('.', "")
                 ?.takeIf { it.isNotBlank() }
@@ -748,18 +814,20 @@ private class LocalCastMediaServer(
         return ParsedRange.Valid(start, end)
     }
 
-    private fun lanAddress(): String? {
-        val interfaces = NetworkInterface.getNetworkInterfaces().toList()
-        return interfaces
-            .asSequence()
-            .filter { it.isUp && !it.isLoopback }
-            .flatMap { networkInterface -> networkInterface.inetAddresses.toList().asSequence() }
-            .filterIsInstance<Inet4Address>()
-            .filterNot { it.isLoopbackAddress }
-            .sortedByDescending { it.isSiteLocalAddress }
-            .map { it.hostAddress }
-            .firstOrNull()
-    }
+    private fun lanAddress(): String? =
+        runCatching {
+            NetworkInterface.getNetworkInterfaces()
+                ?.toList()
+                .orEmpty()
+                .asSequence()
+                .filter { it.isUp && !it.isLoopback }
+                .flatMap { networkInterface -> networkInterface.inetAddresses.toList().asSequence() }
+                .filterIsInstance<Inet4Address>()
+                .filterNot { it.isLoopbackAddress }
+                .sortedByDescending { it.isSiteLocalAddress }
+                .map { it.hostAddress }
+                .firstOrNull()
+        }.getOrNull()
 
     private fun randomFreePort(): Int =
         ServerSocket(0).use { socket ->

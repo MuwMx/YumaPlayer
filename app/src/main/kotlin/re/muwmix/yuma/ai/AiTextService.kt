@@ -6,8 +6,6 @@
 
 package re.muwmix.yuma.ai
 
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
@@ -17,6 +15,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import re.muwmix.yuma.BuildConfig
 import re.muwmix.yuma.constants.AiProvider
+import re.muwmix.yuma.network.SharedHttpClients
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
@@ -40,16 +39,14 @@ object AiTextService {
     private val ReasoningModelPrefixRegex = Regex("^o[134]([.\\-_: ]|$)")
 
     private val client =
-        HttpClient(OkHttp) {
-            engine {
-                config {
-                    connectTimeout(30, TimeUnit.SECONDS)
-                    readTimeout(120, TimeUnit.SECONDS)
-                    writeTimeout(60, TimeUnit.SECONDS)
-                    retryOnConnectionFailure(true)
-                }
-            }
-        }
+        SharedHttpClients.newKtorClient(
+            okHttpConfigure = {
+                connectTimeout(30, TimeUnit.SECONDS)
+                readTimeout(120, TimeUnit.SECONDS)
+                writeTimeout(60, TimeUnit.SECONDS)
+                retryOnConnectionFailure(true)
+            },
+        )
 
     internal fun normalizeChatCompletionsEndpoint(raw: String): String {
         val base = raw.trim().trimEnd('/')

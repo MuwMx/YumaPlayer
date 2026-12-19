@@ -6,8 +6,6 @@
 
 package re.muwmix.yuma.together
 
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -17,6 +15,7 @@ import io.ktor.http.contentType
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import re.muwmix.yuma.network.SharedHttpClients
 import java.util.concurrent.TimeUnit
 
 @Serializable
@@ -71,16 +70,14 @@ class TogetherOnlineApi(
         }
 
     private val client =
-        HttpClient(OkHttp) {
-            engine {
-                config {
-                    connectTimeout(15, TimeUnit.SECONDS)
-                    readTimeout(15, TimeUnit.SECONDS)
-                    writeTimeout(15, TimeUnit.SECONDS)
-                    retryOnConnectionFailure(true)
-                }
-            }
-        }
+        SharedHttpClients.newKtorClient(
+            okHttpConfigure = {
+                connectTimeout(15, TimeUnit.SECONDS)
+                readTimeout(15, TimeUnit.SECONDS)
+                writeTimeout(15, TimeUnit.SECONDS)
+                retryOnConnectionFailure(true)
+            },
+        )
 
     private suspend fun <T> withRetry(
         maxAttempts: Int = 2,

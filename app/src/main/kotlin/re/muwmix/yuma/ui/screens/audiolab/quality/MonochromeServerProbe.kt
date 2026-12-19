@@ -22,7 +22,7 @@ import kotlinx.coroutines.withContext
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.AudioQuality
 import re.muwmix.yuma.constants.FlacQuality
-import okhttp3.OkHttpClient
+import re.muwmix.yuma.network.SharedHttpClients
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
@@ -61,12 +61,12 @@ internal fun ServerStatusText(
 
 internal object MonochromeServerProbe {
     private val client by lazy {
-        OkHttpClient.Builder()
-            .connectTimeout(5, TimeUnit.SECONDS)
-            .readTimeout(5, TimeUnit.SECONDS)
-            .callTimeout(5, TimeUnit.SECONDS)
-            .followRedirects(true)
-            .build()
+        SharedHttpClients.newOkHttpClient {
+            connectTimeout(5, TimeUnit.SECONDS)
+            readTimeout(5, TimeUnit.SECONDS)
+            callTimeout(5, TimeUnit.SECONDS)
+            followRedirects(true)
+        }
     }
 
     private const val USER_AGENT =

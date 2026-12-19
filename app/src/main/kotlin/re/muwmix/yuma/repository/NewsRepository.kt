@@ -6,14 +6,13 @@
 
 package re.muwmix.yuma.repository
 
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.request.get
 import io.ktor.client.request.headers
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import kotlinx.serialization.json.Json
 import re.muwmix.yuma.models.NewsItem
+import re.muwmix.yuma.network.SharedHttpClients
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -23,16 +22,14 @@ class NewsRepository
     @Inject
     constructor() {
         private val client =
-            HttpClient(OkHttp) {
-                engine {
-                    config {
-                        connectTimeout(15, TimeUnit.SECONDS)
-                        readTimeout(15, TimeUnit.SECONDS)
-                        writeTimeout(15, TimeUnit.SECONDS)
-                        retryOnConnectionFailure(false)
-                    }
-                }
-            }
+            SharedHttpClients.newKtorClient(
+                okHttpConfigure = {
+                    connectTimeout(15, TimeUnit.SECONDS)
+                    readTimeout(15, TimeUnit.SECONDS)
+                    writeTimeout(15, TimeUnit.SECONDS)
+                    retryOnConnectionFailure(false)
+                },
+            )
 
         private val json =
             Json {

@@ -11,8 +11,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.network.SharedHttpClients
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
@@ -25,7 +25,7 @@ object DiscordAssetRegistrar {
     private const val TAG = "DiscordAssetRegistrar"
     private const val API_BASE = "https://discord.com/api/v10"
 
-    private val client = OkHttpClient()
+    private val client = SharedHttpClients.newOkHttpClient()
     private val cache = ConcurrentHashMap<String, String>()
     private val mutex = Mutex()
 
