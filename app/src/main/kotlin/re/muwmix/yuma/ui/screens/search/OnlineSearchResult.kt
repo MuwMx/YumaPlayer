@@ -62,7 +62,10 @@ import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_VIDEO
 import re.muwmix.yuma.innertube.models.YTItem
 import re.muwmix.yuma.innertube.pages.SearchSummary
 import re.muwmix.yuma.spotify.Spotify
-import re.muwmix.yuma.spotify.SpotifyTracksQueue
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
+import re.muwmix.yuma.spotify.spotifyAwareQueue
+import re.muwmix.yuma.spotify.toPlaceholderId
+import re.muwmix.yuma.spotify.toPlaceholderMetadata
 import re.muwmix.yuma.spotify.models.SpotifyAlbum
 import re.muwmix.yuma.spotify.models.SpotifyArtist
 import re.muwmix.yuma.spotify.models.SpotifyPlaylist
@@ -182,15 +185,20 @@ fun OnlineSearchResult(
             spotifyArtists.isNotEmpty() ||
             spotifyPlaylists.isNotEmpty()
 
-    val onSpotifyTrackClick: (SpotifyTrack, List<SpotifyTrack>) -> Unit = { track, queueTracks ->
-        playerConnection.playQueue(
-            SpotifyTracksQueue(
+    val onSpotifyTrackClick: (SpotifyTrack, List<SpotifyTrack>) -> Unit = click@{ track, queueTracks ->
+        val startId = track.toPlaceholderId() ?: return@click
+        val items = queueTracks.mapNotNull { it.toPlaceholderMetadata() }
+        SpotifyPlaceholders.register(items)
+        val queueStart = items.indexOfFirst { it.id == startId }.takeIf { it >= 0 } ?: return@click
+
+        val requestToken = playerConnection.beginPlayQueueRequest()
+        playerConnection.playQueueIfCurrent(
+            spotifyAwareQueue(
                 title = viewModel.query,
-                initialTracks = queueTracks,
-                startIndex = queueTracks.indexOf(track).coerceAtLeast(0),
-                totalCount = queueTracks.size,
-                hasCustomOrder = true,
+                items = items,
+                startIndex = queueStart,
             ),
+            generation = requestToken,
         )
     }
     val onSpotifyTrackMenu: (SpotifyTrack, List<SpotifyTrack>) -> Unit = { track, queueTracks ->
