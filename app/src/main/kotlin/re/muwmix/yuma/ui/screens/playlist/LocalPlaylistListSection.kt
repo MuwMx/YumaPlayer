@@ -50,6 +50,7 @@ import re.muwmix.yuma.ui.component.YumaSortHeader
 import re.muwmix.yuma.ui.component.YumaEmptyState
 import re.muwmix.yuma.ui.component.YumaMood
 import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.component.rememberEffectiveLiked
 import re.muwmix.yuma.ui.menu.SongMenu
 import re.muwmix.yuma.ui.utils.formatCompactCount
 import sh.calvin.reorderable.ReorderableItem
@@ -215,7 +216,7 @@ fun LazyItemScope.LocalPlaylistSongItem(
                 isActive = isActive,
                 isPlaying = isPlaying,
                 showInLibraryIcon = true,
-                isLiked = song.song.song.liked,
+                isLiked = rememberEffectiveLiked(song.song.song),
                 onToggleLike = onToggleLike,
                 trailingContent =
                     if (showDragHandle) {

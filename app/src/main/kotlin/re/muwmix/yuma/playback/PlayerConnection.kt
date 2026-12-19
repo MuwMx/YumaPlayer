@@ -34,9 +34,12 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.firstOrNull
 import re.muwmix.yuma.utils.YTPlayerUtils
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.stateIn
 import re.muwmix.yuma.constants.MediaSessionConstants
+import re.muwmix.yuma.constants.SpotifySyncLikesKey
+import re.muwmix.yuma.constants.UseSpotifyHomeKey
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.db.entities.codecLabel
 import re.muwmix.yuma.db.entities.formattedQuality
@@ -50,6 +53,7 @@ import re.muwmix.yuma.playback.together.requestTogetherControl
 import re.muwmix.yuma.playback.queues.Queue
 import re.muwmix.yuma.spotify.SpotifyPlaceholders
 import re.muwmix.yuma.utils.LikeSourceResolver
+import re.muwmix.yuma.utils.dataStore
 import re.muwmix.yuma.utils.reportException
 import java.util.concurrent.ExecutionException
 import jakarta.inject.Inject
@@ -100,6 +104,16 @@ class PlayerConnection(
                 )
             }
         }
+    val isCurrentSongLiked: StateFlow<Boolean> =
+        combine(
+            currentSong,
+            appContext.dataStore.data
+                .map { prefs -> (prefs[UseSpotifyHomeKey] ?: false) to (prefs[SpotifySyncLikesKey] ?: false) }
+                .distinctUntilChanged(),
+        ) { song, (useSpotifyHome, syncSpotifyLikes) ->
+            song?.song?.effectiveLiked(useSpotifyHome, syncSpotifyLikes) == true
+        }.distinctUntilChanged()
+            .stateIn(scope, SharingStarted.Lazily, false)
     val currentLyrics =
         mediaMetadata.flatMapLatest { mediaMetadata ->
             database.lyrics(mediaMetadata?.id)

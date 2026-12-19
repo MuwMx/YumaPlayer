@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAny
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.valentinilk.shimmer.shimmer
-import kotlinx.coroutines.flow.map
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.AppBarHeight
 import re.muwmix.yuma.constants.SwipeToSongKey
@@ -55,6 +54,7 @@ import re.muwmix.yuma.ui.component.DraggableScrollbar
 import re.muwmix.yuma.ui.component.SwipeToSongBox
 import re.muwmix.yuma.ui.component.YumaEmptyState
 import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.component.rememberEffectiveLiked
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.rememberPreference
 import re.muwmix.yuma.ui.component.YumaMood
@@ -226,9 +226,10 @@ fun LazyItemScope.OnlinePlaylistSongRow(
     val database = LocalDatabase.current
     val songItem = song.item.second
     val swipeEnabled by rememberPreference(SwipeToSongKey, defaultValue = false)
-    val isFavorite by remember(songItem.id) {
-        database.song(songItem.id).map { it?.song?.liked == true }
-    }.collectAsStateWithLifecycle(initialValue = false)
+    val librarySong by remember(songItem.id) {
+        database.song(songItem.id)
+    }.collectAsStateWithLifecycle(initialValue = null)
+    val isFavorite = librarySong?.let { rememberEffectiveLiked(it.song) } == true
 
     val viewCountText =
         viewCounts[songItem.id]?.let { count ->

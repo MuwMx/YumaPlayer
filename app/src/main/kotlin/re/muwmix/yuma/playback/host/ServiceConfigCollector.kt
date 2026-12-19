@@ -35,6 +35,8 @@ import re.muwmix.yuma.constants.PlaybackSource
 import re.muwmix.yuma.constants.PlaybackSourceKey
 import re.muwmix.yuma.constants.PlayerStreamClient
 import re.muwmix.yuma.constants.PlayerStreamClientKey
+import re.muwmix.yuma.constants.SpotifySyncLikesKey
+import re.muwmix.yuma.constants.UseSpotifyHomeKey
 import re.muwmix.yuma.utils.StreamUrlCache
 import re.muwmix.yuma.constants.TogetherClientIdKey
 import re.muwmix.yuma.db.MusicDatabase
@@ -111,6 +113,17 @@ internal class ServiceConfigCollector(
                 }
             }.flowOn(Dispatchers.IO)
             .stateIn(scope, SharingStarted.Lazily, null)
+
+    private val likeModeFlow: Flow<Pair<Boolean, Boolean>> =
+        dataStore.data
+            .map { prefs -> (prefs[UseSpotifyHomeKey] ?: false) to (prefs[SpotifySyncLikesKey] ?: false) }
+            .distinctUntilChanged()
+
+    val isCurrentSongLiked: StateFlow<Boolean> =
+        combine(currentSong, likeModeFlow) { song, (useSpotifyHome, syncSpotifyLikes) ->
+            song?.song?.effectiveLiked(useSpotifyHome, syncSpotifyLikes) == true
+        }.distinctUntilChanged()
+            .stateIn(scope, SharingStarted.Lazily, false)
 
     val currentFormat: Flow<FormatEntity?> =
         combine(

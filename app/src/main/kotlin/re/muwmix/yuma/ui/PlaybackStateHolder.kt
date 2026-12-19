@@ -22,7 +22,6 @@ import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.playback.smart.TrackAnalyzer
 import re.muwmix.yuma.ui.player.findCause
 import re.muwmix.yuma.ui.state.PlayerUiState
-import re.muwmix.yuma.utils.LikeSourceResolver
 import re.muwmix.yuma.utils.YTPlayerUtils
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -178,18 +177,7 @@ class PlaybackStateHolder(
         coroutineScope.launch {
             connectionFlow
                 .filterNotNull()
-                .flatMapLatest { connection ->
-                    combine(connection.mediaMetadata, connection.currentSong) { metadata, song ->
-                        if (metadata == null) return@combine false
-                        if (song != null) return@combine song.song.liked
-                        val cleanSpotifyId = LikeSourceResolver.extractCleanSpotifyId(metadata.spotifyTrackId ?: metadata.id)
-                        connection.service.database.getSongByMetadata(
-                            songId = metadata.id,
-                            spotifyId = cleanSpotifyId,
-                            isrc = metadata.isrc?.takeIf { it.isNotBlank() },
-                        )?.song?.liked == true
-                    }
-                }
+                .flatMapLatest { connection -> connection.isCurrentSongLiked }
                 .collect { isLiked ->
                     updateUiState { currentUi ->
                         currentUi.copy(isLiked = isLiked)

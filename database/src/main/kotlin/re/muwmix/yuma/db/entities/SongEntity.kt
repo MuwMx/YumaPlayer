@@ -51,26 +51,22 @@ data class SongEntity(
     fun localToggleLike(source: LikeSource = LikeSource.YTM): SongEntity {
         return when (source) {
             LikeSource.YTM -> {
-                val wasLiked = likedYtm || liked
+                val wasLiked = likedYtm
                 val newLikedYtm = !wasLiked
-                val newLikedSpotify = if (wasLiked && !likedYtm) false else likedSpotify
-                val newLiked = newLikedYtm || newLikedSpotify
+                val newLiked = newLikedYtm || likedSpotify
                 copy(
                     likedYtm = newLikedYtm,
-                    likedSpotify = newLikedSpotify,
                     liked = newLiked,
                     likedDate = if (newLiked) (likedDate ?: LocalDateTime.now()) else null,
                     inLibrary = if (newLiked) (inLibrary ?: LocalDateTime.now()) else inLibrary,
                 )
             }
             LikeSource.SPOTIFY -> {
-                val wasLiked = likedSpotify || liked
+                val wasLiked = likedSpotify
                 val newLikedSpotify = !wasLiked
-                val newLikedYtm = if (wasLiked && !likedSpotify) false else likedYtm
-                val newLiked = newLikedYtm || newLikedSpotify
+                val newLiked = likedYtm || newLikedSpotify
                 copy(
                     likedSpotify = newLikedSpotify,
-                    likedYtm = newLikedYtm,
                     liked = newLiked,
                     likedDate = if (newLiked) (likedDate ?: LocalDateTime.now()) else null,
                     inLibrary = if (newLiked) (inLibrary ?: LocalDateTime.now()) else inLibrary,
@@ -78,6 +74,9 @@ data class SongEntity(
             }
         }
     }
+
+    fun effectiveLiked(useSpotifyHome: Boolean, syncSpotifyLikes: Boolean): Boolean =
+        if (useSpotifyHome && syncSpotifyLikes) likedSpotify else likedYtm
 
     fun toggleLibrary() =
         copy(

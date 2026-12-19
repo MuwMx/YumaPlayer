@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,9 +36,12 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.exoplayer.offline.Download
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.SpotifySyncLikesKey
+import re.muwmix.yuma.constants.UseSpotifyHomeKey
 import re.muwmix.yuma.constants.YumaThumbnailCornerRadius
 import re.muwmix.yuma.constants.YumaTrackFlatCornerRadius
 import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongEntity
 import re.muwmix.yuma.extensions.toMediaItem
 import re.muwmix.yuma.ui.main.LocalPureBlack
 import re.muwmix.yuma.ui.main.LocalSwipeToSong
@@ -50,6 +54,7 @@ import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.makeTimeString
+import re.muwmix.yuma.utils.rememberPreference
 
 enum class YumaTrackRowStyle {
     Flat,
@@ -61,6 +66,13 @@ private val TrackMenuButtonSize = 36.dp
 private val TrackRowMinHeight = 70.dp
 private const val TRACK_ROW_PRESSED_SCALE = 0.97f
 private const val TRACK_ACTION_PRESSED_SCALE = 0.88f
+
+@Composable
+fun rememberEffectiveLiked(song: SongEntity): Boolean {
+    val useSpotifyHome by rememberPreference(UseSpotifyHomeKey, false)
+    val syncSpotifyLikes by rememberPreference(SpotifySyncLikesKey, false)
+    return song.effectiveLiked(useSpotifyHome, syncSpotifyLikes)
+}
 
 @Composable
 fun YumaTrackRow(
@@ -84,7 +96,7 @@ fun YumaTrackRow(
     isDownloaded: Boolean = false,
     downloadState: Int? = if (isDownloaded) Download.STATE_COMPLETED else null,
     downloadProgress: Float = -1f,
-    isFavorite: Boolean = song.song.liked,
+    isFavorite: Boolean = rememberEffectiveLiked(song.song),
     isLiked: Boolean = isFavorite,
     inLibrary: Boolean = song.song.inLibrary != null,
     onToggleLike: (() -> Unit)? = null,

@@ -37,6 +37,7 @@ import re.muwmix.yuma.ui.component.MenuState
 import re.muwmix.yuma.ui.component.YumaEmptyState
 import re.muwmix.yuma.ui.component.YumaMood
 import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.component.rememberEffectiveLiked
 import re.muwmix.yuma.ui.haptics.YumaHaptics
 import re.muwmix.yuma.ui.menu.SongMenu
 import re.muwmix.yuma.ui.screens.playlist.CONTENT_TYPE_EMPTY
@@ -66,7 +67,7 @@ internal fun AutoPlaylistTrackRow(
         showInLibraryIcon = true,
         downloadState = downloadState,
         downloadProgress = downloadProgress,
-        isLiked = songWrapper.item.song.liked,
+        isLiked = rememberEffectiveLiked(songWrapper.item.song),
         onToggleLike = onToggleLike,
         isSelected = isSelected,
         modifier = modifier,

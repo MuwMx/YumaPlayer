@@ -106,25 +106,25 @@ constructor(
                                     targetSpotifyId,
                                     s.likedYtm,
                                 )
-                                SpotifySync.syncLikeForSong(
-                                    state.context,
-                                    state.database,
-                                    s,
-                                    s.likedYtm,
-                                    targetSpotifyId,
-                                )
                             } else if (storedMatch != null) {
                                 Timber.w(
-                                    "Skipping Spotify mirror for YTM song %s - invalid stored spotifyId=%s",
-                                    s.id,
+                                    "Invalid stored spotifyId=%s for YTM song %s — attempting fallback Spotify resolution",
                                     storedMatch.spotifyId,
+                                    s.id,
                                 )
                             } else {
                                 Timber.d(
-                                    "Skipping Spotify mirror for YTM song %s - no stored Spotify match",
+                                    "No stored Spotify match for YTM song %s — attempting fallback Spotify resolution",
                                     s.id,
                                 )
                             }
+                            SpotifySync.syncLikeForSong(
+                                state.context,
+                                state.database,
+                                s,
+                                s.likedYtm,
+                                targetSpotifyId,
+                            )
                         }
                         if (!state.isLoggedIn() || !state.isYtmSyncEnabled()) {
                             Timber.w("Skipping likeSong - user not logged in or YTM sync disabled")

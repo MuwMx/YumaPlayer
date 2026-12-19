@@ -21,6 +21,7 @@ import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.db.entities.SongEntity
 import re.muwmix.yuma.db.entities.SpotifyMatchEntity
 import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.spotify.SpotifyPageTargets
 import re.muwmix.yuma.spotify.models.SpotifyTrack
 import re.muwmix.yuma.spotify.toPlaceholderMetadata
 import re.muwmix.yuma.utils.LikeSourceResolver
@@ -255,7 +256,8 @@ object SpotifyLibraryMutations {
             )
         }
 
-        val artistsText = database.getSongById(song.id)?.artists?.joinToString(" ") { it.name }.orEmpty()
+        val artistsList = database.getSongById(song.id)?.artists?.map { it.name }.orEmpty()
+        val artistsText = artistsList.joinToString(" ")
         val query = "${song.title} $artistsText".trim()
         if (query.isBlank()) return null
         if (!SpotifyTokenManager.ensureToken(App.instance)) {
@@ -263,15 +265,32 @@ object SpotifyLibraryMutations {
             return null
         }
 
-        val searchResult = Spotify.search(query, types = listOf("track"), limit = 1)
-        val foundTrack = searchResult.getOrNull()?.tracks?.items?.firstOrNull()
-        if (foundTrack == null) {
+        val searchResult = Spotify.search(query, types = listOf("track"), limit = 5)
+        val candidates = searchResult.getOrNull()?.tracks?.items.orEmpty()
+        if (candidates.isEmpty()) {
             val error = searchResult.exceptionOrNull()
             if (error != null) {
                 Timber.tag(TAG).w(error, "Fallback Spotify.search failed for song=%s query=%s", song.id, query)
             } else {
                 Timber.tag(TAG).w("Fallback Spotify.search returned no match for song=%s query=%s", song.id, query)
             }
+            return null
+        }
+        val foundTrack = candidates.firstOrNull { candidate ->
+            isReliableTrackMatch(
+                expectedTitle = song.title,
+                expectedArtists = artistsList,
+                candidateTitle = candidate.name,
+                candidateArtists = candidate.artists.map { it.name },
+            )
+        }
+        if (foundTrack == null) {
+            Timber.tag(TAG).w(
+                "Fallback Spotify.search returned %d candidate(s) with no reliable match for song=%s query=%s",
+                candidates.size,
+                song.id,
+                query,
+            )
             return null
         }
         val spotifyId = LikeSourceResolver.extractCleanSpotifyId(foundTrack.id)
@@ -295,6 +314,28 @@ object SpotifyLibraryMutations {
             query,
         )
         return null
+    }
+
+    private fun isReliableTrackMatch(
+        expectedTitle: String,
+        expectedArtists: List<String>,
+        candidateTitle: String,
+        candidateArtists: List<String>,
+    ): Boolean {
+        if (!SpotifyPageTargets.isCleanTitleMatch(expectedTitle, candidateTitle)) return false
+        val normExpectedArtists = expectedArtists
+            .map(SpotifyPageTargets::normalizeArtistName)
+            .filter { it.isNotBlank() }
+        if (normExpectedArtists.isEmpty()) return true
+        val normCandidateArtists = candidateArtists
+            .map(SpotifyPageTargets::normalizeArtistName)
+            .filter { it.isNotBlank() }
+        if (normCandidateArtists.isEmpty()) return false
+        return normExpectedArtists.any { expected ->
+            normCandidateArtists.any { candidate ->
+                expected == candidate || (minOf(expected.length, candidate.length) >= 3 && (expected.contains(candidate) || candidate.contains(expected)))
+            }
+        }
     }
 
     private suspend fun executeSetSaved(context: Context, uri: String, saved: Boolean): Boolean {

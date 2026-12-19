@@ -39,6 +39,7 @@ import re.muwmix.yuma.db.entities.SongEntity
 import re.muwmix.yuma.innertube.models.SongItem
 import re.muwmix.yuma.models.toMediaMetadata
 import re.muwmix.yuma.ui.component.YumaIconButton
+import re.muwmix.yuma.ui.component.rememberEffectiveLiked
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.utils.SyncUtils
 import re.muwmix.yuma.utils.joinByBullet
@@ -52,6 +53,7 @@ internal fun YouTubeSongMenuHeader(
     syncUtils: SyncUtils,
 ) {
     val context = LocalContext.current
+    val isLiked = librarySong?.let { rememberEffectiveLiked(it.song) } == true
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -112,15 +114,13 @@ internal fun YouTubeSongMenuHeader(
                     Icon(
                         painter =
                             painterResource(
-                                if (librarySong?.song?.liked ==
-                                    true
-                                ) {
+                                if (isLiked) {
                                     R.drawable.favorite
                                 } else {
                                     R.drawable.favorite_border
                                 },
                             ),
-                        tint = if (librarySong?.song?.liked == true) MaterialTheme.colorScheme.error else LocalContentColor.current,
+                        tint = if (isLiked) MaterialTheme.colorScheme.error else LocalContentColor.current,
                         contentDescription = null,
                     )
                 }

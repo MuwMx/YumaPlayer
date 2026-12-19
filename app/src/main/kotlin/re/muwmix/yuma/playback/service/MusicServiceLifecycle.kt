@@ -44,6 +44,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
@@ -129,6 +130,7 @@ class MusicServiceLifecycle(
         fun updateAudioOffload(enabled: Boolean)
 
         val currentSong: StateFlow<Song?>
+        val isCurrentSongLiked: StateFlow<Boolean>
         val currentMediaMetadata: MutableStateFlow<MediaMetadata?>
         val currentFormat: Flow<FormatEntity?>
         fun updateNotification()
@@ -440,6 +442,14 @@ class MusicServiceLifecycle(
                 delegate.ensurePresenceManager()
             }
         }
+
+        delegate.isCurrentSongLiked
+            .drop(1)
+            .collect(scope) {
+                if (delegate.currentSong.value != null) {
+                    delegate.updateNotification()
+                }
+            }
 
         combine(
             delegate.currentMediaMetadata.distinctUntilChangedBy { it?.id },

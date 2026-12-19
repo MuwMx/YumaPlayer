@@ -443,6 +443,7 @@ class MusicService :
     internal var listenBrainzJob: Job? = null
     override val playerInitialized = MutableStateFlow(false)
     override val currentSong: StateFlow<Song?> get() = configCollector.currentSong
+    override val isCurrentSongLiked: StateFlow<Boolean> get() = configCollector.isCurrentSongLiked
     override val currentFormat: kotlinx.coroutines.flow.Flow<FormatEntity?> get() = configCollector.currentFormat
 
     override val normalizeFactor: MutableStateFlow<Float> get() = audioPolicyHolder.normalizeFactor
@@ -1269,14 +1270,14 @@ class MusicService :
     override fun updateNotification() {
         serviceSessionHolder.updateNotification(
             context = this, player = player, mediaMetadata = currentMediaMetadata.value ?: player.currentMetadata,
-            hasMetadata = currentMediaMetadata.value != null || player.currentMediaItem != null, isLiked = currentSong.value?.song?.liked == true,
+            hasMetadata = currentMediaMetadata.value != null || player.currentMediaItem != null, isLiked = isCurrentSongLiked.value,
         )
     }
 
     fun refreshPlaybackNotification() {
         serviceSessionHolder.refreshPlaybackNotification(
             context = this, player = player, mediaMetadata = currentMediaMetadata.value ?: player.currentMetadata,
-            hasMetadata = currentMediaMetadata.value != null || player.currentMediaItem != null, isLiked = currentSong.value?.song?.liked == true,
+            hasMetadata = currentMediaMetadata.value != null || player.currentMediaItem != null, isLiked = isCurrentSongLiked.value,
             onUpdateNotification = ::onUpdateNotification,
         )
     }

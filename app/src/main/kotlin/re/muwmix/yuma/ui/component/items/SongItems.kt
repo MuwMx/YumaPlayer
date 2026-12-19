@@ -63,7 +63,7 @@ fun SongGridItem(
     isDownloaded: Boolean = false,
     downloadState: Int? = if (isDownloaded) Download.STATE_COMPLETED else null,
     downloadProgress: Float = -1f,
-    isFavorite: Boolean = song.song.liked,
+    isFavorite: Boolean = rememberEffectiveLiked(song.song),
     inLibrary: Boolean = song.song.inLibrary != null,
     badges: @Composable RowScope.() -> Unit = {
         if (showLikedIcon && isFavorite) {
