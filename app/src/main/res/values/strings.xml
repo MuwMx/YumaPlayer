@@ -602,6 +602,7 @@
     <string name="playback_requires_youtube_music_confirmation">Confirm playback in YouTube Music, then return to Yuma.</string>
     <string name="playback_login_refresh_required">Refresh YouTube Music login</string>
     <string name="playback_requires_youtube_music_login_refresh">Refresh your YouTube Music login, then return to Yuma.</string>
+    <string name="track_skipped_no_match">No YouTube match found</string>
     <string name="could_not_open_youtube_music">Could not open YouTube Music</string>
     <string name="playback_error_code">Code</string>
     <string name="playback_error_http">HTTP</string>

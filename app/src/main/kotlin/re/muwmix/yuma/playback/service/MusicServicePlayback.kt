@@ -8,6 +8,7 @@ package re.muwmix.yuma.playback.service
 
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -23,6 +24,7 @@ import re.muwmix.yuma.constants.MaxSongCacheSizeKey
 import re.muwmix.yuma.constants.PlaybackSource
 import re.muwmix.yuma.constants.SongCacheQuality
 import re.muwmix.yuma.constants.SongCacheQualityKey
+import re.muwmix.yuma.extensions.SilentHandler
 import re.muwmix.yuma.extensions.toEnum
 import re.muwmix.yuma.constants.PlayerStreamClient
 import re.muwmix.yuma.extensions.directorySizeBytes
@@ -281,6 +283,12 @@ internal fun MusicService.createPlaybackRecoveryEngine(): PlaybackRecoveryEngine
                 playbackStreamRecoveryTracker.registerRetryAttempt(mediaId)
             override fun shouldAutoSkipOnError(): Boolean =
                 dataStore.get(AutoSkipNextOnErrorKey, false)
+            override fun showToast(messageResId: Int) {
+                val service = this@createPlaybackRecoveryEngine
+                scope.launch(Dispatchers.Main + SilentHandler) {
+                    Toast.makeText(service, service.getString(messageResId), Toast.LENGTH_SHORT).show()
+                }
+            }
         },
         cacheOps = object : PlaybackRecoveryEngine.CacheOps {
             override val playerCache: Cache get() = this@createPlaybackRecoveryEngine.playerCache

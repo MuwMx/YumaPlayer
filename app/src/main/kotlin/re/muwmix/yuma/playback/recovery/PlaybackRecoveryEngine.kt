@@ -40,6 +40,7 @@ class PlaybackRecoveryEngine(
         fun pause()
         fun registerRetryAttempt(mediaId: String): Boolean
         fun shouldAutoSkipOnError(): Boolean
+        fun showToast(messageResId: Int) {}
     }
 
     interface CacheOps {

@@ -45,7 +45,11 @@ class StreamErrorRouter(
             val now = System.nanoTime()
             if (now - lastUnmatchedSkipAt > UNMATCHED_RUN_GAP_NS) skippedUnmatched.clear()
             lastUnmatchedSkipAt = now
-            if (nextIndex == C.INDEX_UNSET || !skippedUnmatched.add(currentMediaId)) {
+            val isNewUnmatched = skippedUnmatched.add(currentMediaId)
+            if (isNewUnmatched) {
+                playerActions.showToast(R.string.track_skipped_no_match)
+            }
+            if (nextIndex == C.INDEX_UNSET || !isNewUnmatched) {
                 playerActions.pause()
                 return RecoveryDecision.Stop
             }

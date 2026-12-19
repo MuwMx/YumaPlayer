@@ -8,6 +8,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import re.muwmix.yuma.R
 import re.muwmix.yuma.spotify.SpotifyPlaceholders
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -48,6 +49,7 @@ class StreamErrorRouterUnmatchedTest {
         assertEquals(RecoveryDecision.SkipNext, failOn("spotify:unmatched-a"))
 
         verify { playerActions.seekTo(4, C.TIME_UNSET) }
+        verify(exactly = 1) { playerActions.showToast(R.string.track_skipped_no_match) }
     }
 
     @Test
@@ -57,6 +59,7 @@ class StreamErrorRouterUnmatchedTest {
         assertEquals(RecoveryDecision.Stop, failOn("spotify:unmatched-a"))
 
         verify { playerActions.pause() }
+        verify(exactly = 1) { playerActions.showToast(R.string.track_skipped_no_match) }
     }
 
     @Test
@@ -67,6 +70,7 @@ class StreamErrorRouterUnmatchedTest {
         assertEquals(RecoveryDecision.SkipNext, failOn("spotify:unmatched-b"))
         // The run is back at the first song, so nothing in the queue can play.
         assertEquals(RecoveryDecision.Stop, failOn("spotify:unmatched-a"))
+        verify(exactly = 2) { playerActions.showToast(R.string.track_skipped_no_match) }
     }
 
     private class TestPlaybackException(
