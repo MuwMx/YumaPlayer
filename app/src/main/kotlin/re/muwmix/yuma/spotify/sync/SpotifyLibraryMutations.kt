@@ -151,13 +151,13 @@ object SpotifyLibraryMutations {
 
                 val resolvedTracks = songsWithLikes.mapNotNull { song ->
                     val cleanSongId = LikeSourceResolver.extractCleanSpotifyId(song.id)
-                    val spotifyId = if (cleanSongId != null && isValidSpotifyId(cleanSongId)) {
+                    val spotifyId = if (cleanSongId != null && LikeSourceResolver.isValidSpotifyId(cleanSongId)) {
                         cleanSongId
                     } else {
                         val match = matches[song.id]
                         if (match != null) {
                             val cleanMatchId = LikeSourceResolver.extractCleanSpotifyId(match.spotifyId)
-                            if (cleanMatchId != null && isValidSpotifyId(cleanMatchId)) {
+                            if (cleanMatchId != null && LikeSourceResolver.isValidSpotifyId(cleanMatchId)) {
                                 cleanMatchId
                             } else {
                                 Timber.tag(TAG).w(
@@ -219,9 +219,6 @@ object SpotifyLibraryMutations {
         }
     }
 
-    private fun isValidSpotifyId(id: String): Boolean =
-        id.length == 22 && id.all { it.isLetterOrDigit() }
-
     private suspend fun resolveSpotifyId(
         database: MusicDatabase,
         song: SongEntity,
@@ -229,7 +226,7 @@ object SpotifyLibraryMutations {
     ): ResolvedSpotifyMatch? {
         if (!explicitSpotifyId.isNullOrBlank()) {
             val rawId = LikeSourceResolver.extractCleanSpotifyId(explicitSpotifyId)
-            if (rawId != null && isValidSpotifyId(rawId)) {
+            if (rawId != null && LikeSourceResolver.isValidSpotifyId(rawId)) {
                 val matchToPersist = if (song.id != rawId && !song.id.startsWith("spotify:")) {
                     val artistsText = database.getSongById(song.id)?.artists?.joinToString(" ") { it.name }.orEmpty()
                     val existingMatch = database.getSpotifyMatch(rawId)
@@ -248,7 +245,7 @@ object SpotifyLibraryMutations {
         val match = database.getSpotifyMatchesByYouTubeIds(listOf(song.id)).firstOrNull()
         if (match != null) {
             val cleanMatchId = LikeSourceResolver.extractCleanSpotifyId(match.spotifyId)
-            if (cleanMatchId != null && isValidSpotifyId(cleanMatchId)) {
+            if (cleanMatchId != null && LikeSourceResolver.isValidSpotifyId(cleanMatchId)) {
                 return ResolvedSpotifyMatch(cleanMatchId)
             }
             Timber.tag(TAG).w(
@@ -278,7 +275,7 @@ object SpotifyLibraryMutations {
             return null
         }
         val spotifyId = LikeSourceResolver.extractCleanSpotifyId(foundTrack.id)
-        if (spotifyId != null && isValidSpotifyId(spotifyId)) {
+        if (spotifyId != null && LikeSourceResolver.isValidSpotifyId(spotifyId)) {
             val existingMatch = database.getSpotifyMatch(spotifyId)
             return ResolvedSpotifyMatch(
                 spotifyId = spotifyId,

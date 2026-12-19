@@ -118,22 +118,32 @@ internal fun MusicService.resolveMediaItemForCast(mediaItem: MediaItem): MediaIt
             .setUri(uri)
             .setKey(cacheKey)
             .build()
+    val preferMp4 = true
     val resolvedDataSpec =
         resolvePlaybackDataSpec(
             dataSpec = dataSpec,
             allowCacheShortCircuit = false,
-            preferMp4 = true,
+            preferMp4 = preferMp4,
         )
     val resolvedUri = resolvedDataSpec.uri
     val mediaId = extractMediaIdFromCacheKey(resolvedDataSpec.key ?: cacheKey)
     val actualSource = actualPlaybackSources.value[mediaId] ?: currentPlaybackSource
-    val resolvedMimeType =
-        runCatching { database.getFormatById(formatIdForSource(mediaId, actualSource))?.mimeType }
-            .getOrNull()
+    val queryMimeType =
+        resolvedUri.getQueryParameter("mime")
             ?.substringBefore(";")
             ?.trim()
             ?.takeIf { it.isNotEmpty() }
-            ?: resolvedUri.getQueryParameter("mime")?.substringBefore(";")?.trim()?.takeIf { it.isNotEmpty() }
+    val resolvedMimeType =
+        (if (preferMp4 && queryMimeType != null) {
+            queryMimeType
+        } else {
+            runCatching { database.getFormatById(formatIdForSource(mediaId, actualSource))?.mimeType }
+                .getOrNull()
+                ?.substringBefore(";")
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+                ?: queryMimeType
+        })
             ?: mediaItem.localConfiguration?.mimeType?.substringBefore(";")?.trim()?.takeIf { it.isNotEmpty() }
             ?: resolvedUri.path
                 ?.substringAfterLast('.', "")

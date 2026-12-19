@@ -245,7 +245,7 @@ fun AiIntegrationSettings(
                     icon = { Icon(painterResource(R.drawable.auto_awesome), null) },
                     value = customModel,
                     onValueChange = {
-                        setCustomModel(it.trim())
+                        setCustomModel(it)
                         setValidationStatus(AiApiValidationStatus.UNKNOWN)
                         viewModel.clearError()
                     },

@@ -90,10 +90,14 @@ constructor(
                             state.context.dataStore.data.first()[SpotifySyncLikesKey] ?: false
                         if (isSpotifyLikesSyncEnabled) {
                             val explicitClean = LikeSourceResolver.extractCleanSpotifyId(explicitSpotifyId)
-                                ?.takeIf { it.length == 22 && it.all(Char::isLetterOrDigit) }
-                            val storedMatch = state.database.getSpotifyMatchByYouTubeId(s.id)
+                                ?.takeIf(LikeSourceResolver::isValidSpotifyId)
+                            val storedMatch = if (explicitClean == null) {
+                                state.database.getSpotifyMatchByYouTubeId(s.id)
+                            } else {
+                                null
+                            }
                             val storedClean = LikeSourceResolver.extractCleanSpotifyId(storedMatch?.spotifyId)
-                                ?.takeIf { it.length == 22 && it.all(Char::isLetterOrDigit) }
+                                ?.takeIf(LikeSourceResolver::isValidSpotifyId)
                             val targetSpotifyId = explicitClean ?: storedClean
                             if (targetSpotifyId != null) {
                                 Timber.d(

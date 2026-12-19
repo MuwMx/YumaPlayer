@@ -24,11 +24,14 @@ object LikeSourceResolver {
             .takeIf { it.isNotBlank() }
     }
 
+    fun isValidSpotifyId(id: String): Boolean =
+        id.length == 22 && id.all(Char::isLetterOrDigit)
+
     fun isSpotifyId(id: String?, isLocal: Boolean = false): Boolean {
         if (id.isNullOrBlank()) return false
         if (isLocal || id.isLocalMediaId()) return false
         if (id.startsWith("spotify:")) return true
-        return id.length == 22 && id.all { it.isLetterOrDigit() }
+        return isValidSpotifyId(id)
     }
 
     fun resolve(
