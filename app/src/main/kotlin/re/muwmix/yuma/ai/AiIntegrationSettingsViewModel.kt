@@ -160,9 +160,9 @@ class AiIntegrationSettingsViewModel
             val provider = prefs[AiProviderKey].toEnum(AiProvider.NONE)
             val model =
                 if (provider == AiProvider.CUSTOM) {
-                    prefs[AiCustomModelKey].orEmpty()
+                    prefs[AiCustomModelKey].orEmpty().trim()
                 } else {
-                    prefs[AiSelectedModelKey].orEmpty()
+                    prefs[AiSelectedModelKey].orEmpty().trim()
                 }
             return AiServiceConfig(
                 provider = provider,

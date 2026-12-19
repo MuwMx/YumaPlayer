@@ -132,7 +132,10 @@ fun AiIntegrationSettings(
     }
 
     val hasCustomEndpoint = provider != AiProvider.CUSTOM || customEndpoint.isNotBlank()
-    val hasApiConfiguration = provider != AiProvider.NONE && apiKey.isNotBlank() && hasCustomEndpoint
+    val hasApiConfiguration =
+        provider != AiProvider.NONE &&
+            hasCustomEndpoint &&
+            (provider == AiProvider.CUSTOM || apiKey.isNotBlank())
     val hasModelConfiguration =
         when (provider) {
             AiProvider.CUSTOM -> customModel.isNotBlank()
@@ -148,6 +151,7 @@ fun AiIntegrationSettings(
     if (showApiKeyDialog) {
         ApiKeyDialog(
             value = apiKey,
+            allowBlank = provider == AiProvider.CUSTOM,
             onDismiss = { showApiKeyDialog = false },
             onSave = { value ->
                 setApiKey(value.trim())
@@ -241,7 +245,7 @@ fun AiIntegrationSettings(
                     icon = { Icon(painterResource(R.drawable.auto_awesome), null) },
                     value = customModel,
                     onValueChange = {
-                        setCustomModel(it)
+                        setCustomModel(it.trim())
                         setValidationStatus(AiApiValidationStatus.UNKNOWN)
                         viewModel.clearError()
                     },
@@ -340,6 +344,7 @@ fun AiIntegrationSettings(
 @Composable
 private fun ApiKeyDialog(
     value: String,
+    allowBlank: Boolean,
     onDismiss: () -> Unit,
     onSave: (String) -> Unit,
 ) {
@@ -351,7 +356,7 @@ private fun ApiKeyDialog(
         title = { Text(stringResource(R.string.ai_api_key)) },
         buttons = {
             ApiKeyDialogButtons(
-                canSave = field.text.isNotBlank(),
+                canSave = allowBlank || field.text.isNotBlank(),
                 onDismiss = onDismiss,
                 onSave = {
                     onSave(field.text)
