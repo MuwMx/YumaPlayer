@@ -225,8 +225,6 @@ internal fun FullPlayerCoverSlot(
                                         modifier = Modifier
                                             .fillMaxSize()
                                             .graphicsLayer {
-                                                val offset = carousel.offsetOf(slot)
-                                                translationX = offset * size.width
                                                 alpha = carousel.crossfadeAlpha(slot)
                                             },
                                     )
