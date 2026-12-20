@@ -298,6 +298,7 @@ fun YouTubeGridItem(
     fillMaxWidth: Boolean = false,
     thumbnailHeight: Dp = GridThumbnailHeight,
     thumbnailCornerRadius: Dp = HomeShelfThumbnailCornerRadius,
+    thumbnailModifier: Modifier = Modifier,
     onPlayClick: (() -> Unit)? = null,
 ) = GridItem(
     title = {
@@ -340,9 +341,9 @@ fun YouTubeGridItem(
             thumbnailRatio = thumbnailRatio,
             modifier =
                 if (thumbnailRatio == 1f) {
-                    Modifier.coverBorder(shape = shape)
+                    thumbnailModifier.coverBorder(shape = shape)
                 } else {
-                    Modifier
+                    thumbnailModifier
                 },
         )
 

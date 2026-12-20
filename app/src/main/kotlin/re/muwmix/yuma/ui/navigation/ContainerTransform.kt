@@ -107,12 +107,15 @@ internal val ContainerBoundsTransform = BoundsTransform { initialBounds, targetB
 
 internal object ContainerTransformRegistry {
     val sourceWidths = mutableMapOf<String, Float>()
+    val sourceHeights = mutableMapOf<String, Float>()
     val sourceRadii = mutableMapOf<String, Float>()
+    val sourceCircles = mutableMapOf<String, Boolean>()
     val sourceCovers = mutableMapOf<String, String>()
     val hosts = mutableMapOf<String, MutableList<String>>()
     val scopedOwners = mutableMapOf<String, MutableList<TransformOwner>>()
     val claimed = mutableStateMapOf<String, TransformOwner>()
     var targetWidth: Float = 0f
+    var targetHeight: Float = 0f
 }
 
 @Composable
@@ -189,6 +192,7 @@ internal class MorphingCornerClip(
     private val key: String,
     private val sourceCornerRadiusPx: Float,
     private val targetCornerRadiusPx: Float,
+    private val isCircle: Boolean = false,
 ) : SharedTransitionScope.OverlayClip {
     override fun getClipPath(
         sharedContentState: SharedTransitionScope.SharedContentState,
@@ -196,15 +200,27 @@ internal class MorphingCornerClip(
         layoutDirection: LayoutDirection,
         density: Density,
     ): Path {
-        val sourceWidth = ContainerTransformRegistry.sourceWidths[key] ?: bounds.width
-        val targetWidth = ContainerTransformRegistry.targetWidth.takeIf { it > sourceWidth } ?: bounds.width
-        val fraction =
-            if (targetWidth > sourceWidth) {
-                ((bounds.width - sourceWidth) / (targetWidth - sourceWidth)).coerceIn(0f, 1f)
-            } else {
-                0f
+        val sourceWidth = ContainerTransformRegistry.sourceWidths[key]
+        val sourceHeight = ContainerTransformRegistry.sourceHeights[key]
+        val targetWidth = ContainerTransformRegistry.targetWidth
+        val targetHeight = ContainerTransformRegistry.targetHeight
+        val dw = if (sourceWidth != null && targetWidth > sourceWidth) targetWidth - sourceWidth else 0f
+        val dh = if (sourceHeight != null && targetHeight > sourceHeight) targetHeight - sourceHeight else 0f
+        val t =
+            when {
+                dh > dw && dh > 1f && sourceHeight != null ->
+                    ((bounds.height - sourceHeight) / dh).coerceIn(0f, 1f)
+                dw > 1f && sourceWidth != null ->
+                    ((bounds.width - sourceWidth) / dw).coerceIn(0f, 1f)
+                else -> 1f
             }
-        val radiusPx = lerp(sourceCornerRadiusPx, targetCornerRadiusPx, fraction)
+        val startRadiusPx =
+            if (isCircle && sourceWidth != null && sourceHeight != null) {
+                minOf(sourceWidth, sourceHeight) / 2f
+            } else {
+                sourceCornerRadiusPx
+            }
+        val radiusPx = lerp(startRadiusPx, targetCornerRadiusPx, t)
         return Path().apply {
             addRoundRect(RoundRect(bounds, CornerRadius(radiusPx, radiusPx)))
         }
@@ -241,6 +257,7 @@ fun Modifier.containerTransformSource(
     key: String?,
     cornerRadius: Dp = ContainerTransformTokens.DefaultCardCornerRadius,
     coverUrl: String? = null,
+    isCircle: Boolean = false,
 ): Modifier {
     if (key == null || LocalAnimationsDisabled.current) return this
     val sharedTransitionScope = LocalSharedTransitionScope.current ?: return this
@@ -262,12 +279,15 @@ fun Modifier.containerTransformSource(
                 ContainerTransformRegistry.hosts.remove(key)
             }
             ContainerTransformRegistry.sourceWidths.remove(scoped)
+            ContainerTransformRegistry.sourceHeights.remove(scoped)
             ContainerTransformRegistry.sourceRadii.remove(scoped)
+            ContainerTransformRegistry.sourceCircles.remove(scoped)
         }
     }
 
     SideEffect {
         ContainerTransformRegistry.sourceRadii[scoped] = cornerRadiusPx
+        ContainerTransformRegistry.sourceCircles[scoped] = isCircle
         if (coverUrl != null) {
             ContainerTransformRegistry.sourceCovers[key] = coverUrl
         }
@@ -286,6 +306,7 @@ fun Modifier.containerTransformSource(
             }
             .onSizeChanged { size ->
                 ContainerTransformRegistry.sourceWidths[scoped] = size.width.toFloat()
+                ContainerTransformRegistry.sourceHeights[scoped] = size.height.toFloat()
             }
 
     if (!owner.isPrimary) {
@@ -293,11 +314,12 @@ fun Modifier.containerTransformSource(
     }
 
     val clip =
-        remember(scoped, cornerRadiusPx, systemCornerRadiusPx) {
+        remember(scoped, cornerRadiusPx, systemCornerRadiusPx, isCircle) {
             MorphingCornerClip(
                 key = scoped,
                 sourceCornerRadiusPx = cornerRadiusPx,
                 targetCornerRadiusPx = systemCornerRadiusPx,
+                isCircle = isCircle,
             )
         }
 
@@ -311,11 +333,7 @@ fun Modifier.containerTransformSource(
                 enter = fadeIn(tween(220, delayMillis = 100)),
                 exit = fadeOut(tween(220, delayMillis = 40)),
                 boundsTransform = ContainerBoundsTransform,
-                resizeMode =
-                    SharedTransitionScope.ResizeMode.scaleToBounds(
-                        ContentScale.FillWidth,
-                        Alignment.TopCenter,
-                    ),
+                resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.FillBounds),
                 clipInOverlayDuringTransition = clip,
             )
     }
@@ -336,14 +354,16 @@ fun Modifier.containerTransformTarget(
     val density = LocalDensity.current
     val fallbackRadiusPx = with(density) { sourceCornerRadius.toPx() }
     val sourceRadiusPx = ContainerTransformRegistry.sourceRadii[scoped] ?: fallbackRadiusPx
+    val sourceIsCircle = ContainerTransformRegistry.sourceCircles[scoped] ?: false
     val systemCornerRadiusPx = rememberSystemCornerRadiusPx()
 
     val clip =
-        remember(scoped, sourceRadiusPx, systemCornerRadiusPx) {
+        remember(scoped, sourceRadiusPx, systemCornerRadiusPx, sourceIsCircle) {
             MorphingCornerClip(
                 key = scoped,
                 sourceCornerRadiusPx = sourceRadiusPx,
                 targetCornerRadiusPx = systemCornerRadiusPx,
+                isCircle = sourceIsCircle,
             )
         }
 
@@ -352,6 +372,7 @@ fun Modifier.containerTransformTarget(
         this@containerTransformTarget
             .onSizeChanged { size ->
                 ContainerTransformRegistry.targetWidth = size.width.toFloat()
+                ContainerTransformRegistry.targetHeight = size.height.toFloat()
             }
             .sharedBounds(
                 sharedContentState = sharedState,
@@ -367,7 +388,7 @@ fun Modifier.containerTransformTarget(
                 boundsTransform = ContainerBoundsTransform,
                 resizeMode =
                     SharedTransitionScope.ResizeMode.scaleToBounds(
-                        ContentScale.FillWidth,
+                        ContentScale.Crop,
                         Alignment.TopCenter,
                     ),
                 zIndexInOverlay = 1f,

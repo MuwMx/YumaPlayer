@@ -92,6 +92,7 @@ fun ArtistGridItem(
     },
     fillMaxWidth: Boolean = false,
     thumbnailHeight: Dp = GridThumbnailHeight,
+    thumbnailModifier: Modifier = Modifier,
 ) = GridItem(
     title = artist.artist.name,
     subtitle = pluralStringResource(R.plurals.n_song, artist.songCount, artist.songCount),
@@ -114,7 +115,7 @@ fun ArtistGridItem(
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier =
-                Modifier
+                thumbnailModifier
                     .fillMaxSize()
                     .clip(CircleShape),
         )
@@ -251,6 +252,7 @@ fun AlbumGridItem(
     fillMaxWidth: Boolean = false,
     thumbnailHeight: Dp = GridThumbnailHeight,
     thumbnailCornerRadius: Dp = HomeShelfThumbnailCornerRadius,
+    thumbnailModifier: Modifier = Modifier,
 ) = GridItem(
     title = {
         MarqueeText(
@@ -278,6 +280,7 @@ fun AlbumGridItem(
             isActive = isActive,
             isPlaying = isPlaying,
             shape = RoundedCornerShape(thumbnailCornerRadius),
+            modifier = thumbnailModifier,
         )
 
         AlbumPlayButton(

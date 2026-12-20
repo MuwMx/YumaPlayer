@@ -79,18 +79,21 @@ internal fun YouTubeGridItemWrapper(
         thumbnailRatio = 1f,
         thumbnailHeight = thumbnailHeight,
         thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
+        thumbnailModifier =
+            Modifier.containerTransformSource(
+                key =
+                    when (item) {
+                        is AlbumItem -> "album-${item.id}"
+                        is ArtistItem -> "artist-${item.id}"
+                        is PlaylistItem -> "playlist-${item.id}"
+                        else -> null
+                    },
+                cornerRadius = HomeShelfThumbnailCornerRadius,
+                coverUrl = item.thumbnail,
+                isCircle = item is ArtistItem,
+            ),
         modifier =
             modifier
-                .containerTransformSource(
-                    key =
-                        when (item) {
-                            is AlbumItem -> "album-${item.id}"
-                            is ArtistItem -> "artist-${item.id}"
-                            is PlaylistItem -> "playlist-${item.id}"
-                            else -> null
-                        },
-                    coverUrl = item.thumbnail,
-                )
                 .focusable()
                 .yumaClickable(
                     pressedScale = 0.96f,
@@ -216,13 +219,15 @@ internal fun LocalGridItem(
                 coroutineScope = scope,
                 thumbnailHeight = cardWidth,
                 thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
+                thumbnailModifier =
+                    Modifier.containerTransformSource(
+                        key = "album-${item.id}",
+                        cornerRadius = HomeShelfThumbnailCornerRadius,
+                        coverUrl = item.album.thumbnailUrl,
+                    ),
                 modifier =
                     modifier
                         .fillMaxWidth()
-                        .containerTransformSource(
-                            key = "album-${item.id}",
-                            coverUrl = item.album.thumbnailUrl,
-                        )
                         .focusable()
                         .yumaClickable(
                             pressedScale = 0.96f,
@@ -245,13 +250,15 @@ internal fun LocalGridItem(
             ArtistGridItem(
                 artist = item,
                 thumbnailHeight = artistSize,
+                thumbnailModifier =
+                    Modifier.containerTransformSource(
+                        key = "artist-${item.id}",
+                        coverUrl = item.artist.thumbnailUrl,
+                        isCircle = true,
+                    ),
                 modifier =
                     modifier
                         .fillMaxWidth()
-                        .containerTransformSource(
-                            key = "artist-${item.id}",
-                            coverUrl = item.artist.thumbnailUrl,
-                        )
                         .focusable()
                         .yumaClickable(
                             pressedScale = 0.96f,

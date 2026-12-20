@@ -167,10 +167,6 @@ internal fun SpotifyArtistSectionRow(
                         delayMillis = minOf(index, 4) * 60,
                     )
                     .scrollCurveItem()
-                    .containerTransformSource(
-                        key = "artist-${artist.id}",
-                        coverUrl = thumbnail,
-                    )
                     .yumaClickable(
                         onLongClick = onArtistLongClick?.let { cb -> { cb(artist) } },
                         onClick = { onArtistClick(artist) },
@@ -182,6 +178,11 @@ internal fun SpotifyArtistSectionRow(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(140.dp)
+                        .containerTransformSource(
+                            key = "artist-${artist.id}",
+                            coverUrl = thumbnail,
+                            isCircle = true,
+                        )
                         .clip(CircleShape)
                         .coverBorder(shape = CircleShape),
                 )
@@ -233,6 +234,11 @@ internal fun SpotifyAlbumSectionRow(
                 isPlaying = false,
                 fillMaxWidth = true,
                 thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
+                thumbnailModifier = Modifier.containerTransformSource(
+                    key = "album-${album.id}",
+                    cornerRadius = HomeShelfThumbnailCornerRadius,
+                    coverUrl = albumItem.thumbnail,
+                ),
                 onPlayClick = { onPlayAlbum(album) },
                 modifier = Modifier
                     .width(150.dp)
@@ -240,10 +246,6 @@ internal fun SpotifyAlbumSectionRow(
                         key = "spotify_album_${album.id}_$index",
                         seenState = revealSeenState,
                         delayMillis = minOf(index, 4) * 60,
-                    )
-                    .containerTransformSource(
-                        key = "album-${album.id}",
-                        coverUrl = albumItem.thumbnail,
                     )
                     .yumaClickable(
                         onLongClick = onAlbumLongClick?.let { cb -> { cb(album) } },
@@ -292,6 +294,11 @@ internal fun SpotifyPlaylistSectionRow(
                 isPlaying = false,
                 fillMaxWidth = true,
                 thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
+                thumbnailModifier = Modifier.containerTransformSource(
+                    key = "playlist-${playlist.id}",
+                    cornerRadius = HomeShelfThumbnailCornerRadius,
+                    coverUrl = playlistItem.thumbnail,
+                ),
                 onPlayClick = { onPlayPlaylist(playlist) },
                 modifier = Modifier
                     .width(150.dp)
@@ -299,10 +306,6 @@ internal fun SpotifyPlaylistSectionRow(
                         key = "spotify_playlist_${playlist.id}_$index",
                         seenState = revealSeenState,
                         delayMillis = minOf(index, 4) * 60,
-                    )
-                    .containerTransformSource(
-                        key = "playlist-${playlist.id}",
-                        coverUrl = playlistItem.thumbnail,
                     )
                     .yumaClickable(
                         onLongClick = onPlaylistLongClick?.let { cb -> { cb(playlist) } },
