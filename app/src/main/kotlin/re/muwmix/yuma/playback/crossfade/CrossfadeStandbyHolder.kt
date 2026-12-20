@@ -36,6 +36,7 @@ import re.muwmix.yuma.playback.engine.SafeTrackSelectionFactory
 import re.muwmix.yuma.playback.engine.prepareNext
 import re.muwmix.yuma.playback.audio.isPlayerInitialized
 import re.muwmix.yuma.playback.audio.playbackAudioAttributes
+import re.muwmix.yuma.playback.crossmix.CrossmixTransitionAudioProcessor
 import re.muwmix.yuma.playback.smart.TrackAnalyzer
 
 internal fun MusicService.prepareSecondaryCrossfadePlayer(
@@ -54,12 +55,13 @@ internal fun MusicService.prepareSecondaryCrossfadePlayer(
 
 internal fun MusicService.createSecondaryCrossfadePlayer(): ExoPlayer {
     val djFilter = DjFilterAudioProcessor()
+    val crossmixProcessor = CrossmixTransitionAudioProcessor()
     val inspector = createDeckStreamInspector()
     val activeSessionId = if (isPlayerInitialized()) localPlayer.audioSessionId else C.AUDIO_SESSION_ID_UNSET
     return ExoPlayer
         .Builder(applicationContext)
         .setMediaSourceFactory(createMediaSourceFactory())
-        .setRenderersFactory(createRenderersFactory(djFilter, streamInspector = inspector))
+        .setRenderersFactory(createRenderersFactory(djFilter, streamInspector = inspector, crossmixProcessor = crossmixProcessor))
         .setLoadControl(createCrossfadeLoadControl())
         .setTrackSelector(DefaultTrackSelector(this, SafeTrackSelectionFactory()))
         .setHandleAudioBecomingNoisy(false)
@@ -74,6 +76,7 @@ internal fun MusicService.createSecondaryCrossfadePlayer(): ExoPlayer {
             }
             registerStreamInspector(this, inspector)
             djFilterByPlayer[this] = djFilter
+            crossmixProcessorByPlayer[this] = crossmixProcessor
             addListener(secondaryCrossfadeListener)
             setOffloadEnabled(false)
             skipSilenceEnabled = localPlayer.skipSilenceEnabled

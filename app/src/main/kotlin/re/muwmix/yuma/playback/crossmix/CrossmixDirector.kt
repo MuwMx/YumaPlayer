@@ -152,16 +152,28 @@ class CrossmixDirector(
 
     /** called whenever the playing song, its position or its state may have changed */
     fun schedule(clearMarker: Boolean = true) {
-        if (promoting) return
-        if (running != null) return
+        if (promoting) {
+            android.util.Log.d(Tag, "schedule: skipped, promoting")
+            return
+        }
+        if (running != null) {
+            android.util.Log.d(Tag, "schedule: skipped, running")
+            return
+        }
         val player = host.currentPlayer
-        val item = player.currentMediaItem ?: return cancelPending()
+        val item = player.currentMediaItem ?: run {
+            android.util.Log.d(Tag, "schedule: skipped, currentMediaItem is null")
+            return cancelPending()
+        }
         host.crossmixBlocker()?.let { reason ->
             report(reason)
             return cancelPending()
         }
         val duration = player.duration
-        if (duration == C.TIME_UNSET) return cancelPending()
+        if (duration == C.TIME_UNSET) {
+            android.util.Log.d(Tag, "schedule: skipped, duration unset mediaId=${item.mediaId}")
+            return cancelPending()
+        }
         if (duration < MinTrackMs) {
             report("This song is too short to mix")
             return cancelPending()
@@ -175,7 +187,10 @@ class CrossmixDirector(
         val key = "${item.mediaId}→${next.mediaId}@$nextIndex"
         // decided already (planned, armed, or found it can't be mixed): only a seek or a new song
         // asks again, not every pause or buffering blip
-        if (key == planningKey) return
+        if (key == planningKey) {
+            android.util.Log.d(Tag, "schedule: skipped, key=$key")
+            return
+        }
         cancelPending(clearMarker = clearMarker)
         planningKey = key
         val jump = testJump
@@ -642,6 +657,10 @@ class CrossmixDirector(
 
         val outProcessor = host.processorFor(outgoing)
         if (outProcessor == null || !outProcessor.canRender) {
+            android.util.Log.w(
+                Tag,
+                "prepareAndStart: outProcessor unsupported mediaId=${item.mediaId} nextMediaId=${next.mediaId} outSupported=${outProcessor?.canRender ?: false} format=${outProcessor?.format} pos=${outgoing.currentPosition} firstMoveMs=$activeFirstMoveMs",
+            )
             val reason = "This song's audio (${outProcessor?.format ?: "no renderer"}) can't be mixed: played through"
             report(reason)
             host.onPlannedMarkerChanged(null)
@@ -659,6 +678,10 @@ class CrossmixDirector(
         val parameters = PlaybackParameters((base.speed * activePlan.inSpeed).coerceIn(0.25f, 4f), base.pitch)
         val incoming = runCatching { host.createIncoming(nextIndex, activePlan.inStartMs, parameters) }.getOrNull()
         if (incoming == null) {
+            android.util.Log.w(
+                Tag,
+                "prepareAndStart: createIncoming null mediaId=${item.mediaId} nextMediaId=${next.mediaId} outSupported=${outProcessor.canRender} pos=${outgoing.currentPosition} firstMoveMs=$activeFirstMoveMs",
+            )
             val reason = "Couldn't open a player for the next song: played through"
             report(reason)
             host.onPlannedMarkerChanged(null)
@@ -668,7 +691,10 @@ class CrossmixDirector(
         armed = incoming
         val inProcessor = host.processorFor(incoming)
         if (inProcessor == null) {
-            android.util.Log.i(Tag, "prepareAndStart: bailed out, processorFor(incoming) is null")
+            android.util.Log.w(
+                Tag,
+                "prepareAndStart: inProcessor null mediaId=${item.mediaId} nextMediaId=${next.mediaId} inState=${incoming.playbackState} outSupported=${outProcessor.canRender} pos=${outgoing.currentPosition} firstMoveMs=$activeFirstMoveMs",
+            )
             giveUp(incoming)
             return
         }
@@ -688,16 +714,19 @@ class CrossmixDirector(
         // player can be READY before its renderer has decoded anything and been set up for it
         val goDeadline = activeFirstMoveMs - GoMarginMs
         while (incoming.playbackState != Player.STATE_READY || !inProcessor.configured) {
-            if (failed || !stillCurrent(outgoing, item) || outgoing.currentPosition > goDeadline) {
+            val isCurrent = stillCurrent(outgoing, item)
+            if (failed || !isCurrent || outgoing.currentPosition > goDeadline) {
                 incoming.removeListener(errorListener)
-                if (stillCurrent(outgoing, item)) {
+                android.util.Log.w(
+                    Tag,
+                    "prepareAndStart: bailout mediaId=${item.mediaId} nextMediaId=${next.mediaId} inState=${incoming.playbackState} inConfigured=${inProcessor.configured} inSupported=${!inProcessor.unsupported} outSupported=${outProcessor.canRender} failed=$failed stillCurrent=$isCurrent pos=${outgoing.currentPosition} goDeadline=$goDeadline firstMoveMs=$activeFirstMoveMs",
+                )
+                if (isCurrent) {
                     when {
                         failed -> "The next song failed to load: played through"
                         incoming.playbackState == Player.STATE_READY -> "The next song's audio didn't start in time: played through"
                         else -> "The next song didn't load in time: played through"
                     }.also { report(it) }
-                } else {
-                    android.util.Log.i(Tag, "prepareAndStart: bailed out, outgoing song no longer current")
                 }
                 giveUp(incoming)
                 return
@@ -707,6 +736,10 @@ class CrossmixDirector(
         incoming.removeListener(errorListener)
         // both sides must be able to render the transition, or neither is touched
         if (inProcessor.unsupported) {
+            android.util.Log.w(
+                Tag,
+                "prepareAndStart: inProcessor unsupported mediaId=${item.mediaId} nextMediaId=${next.mediaId} inState=${incoming.playbackState} inConfigured=${inProcessor.configured} inSupported=false outSupported=${outProcessor.canRender} failed=$failed pos=${outgoing.currentPosition} goDeadline=$goDeadline firstMoveMs=$activeFirstMoveMs",
+            )
             val reason = "The next song's audio (${inProcessor.format}) can't be mixed: played through"
             report(reason)
             giveUp(incoming)
@@ -720,7 +753,10 @@ class CrossmixDirector(
         val playAt = activePlan.outMediaAt(activePlan.inStartBeat) - initialDelayMs * activePlan.outSpeed / activePlan.inSpeed -
             startLatencyMs * base.speed * activePlan.outSpeed
         if (!waitForOutgoing(outgoing, item, playAt, precise = true)) {
-            android.util.Log.i(Tag, "prepareAndStart: bailed out, waitForOutgoing at playAt failed")
+            android.util.Log.w(
+                Tag,
+                "prepareAndStart: waitForOutgoing failed mediaId=${item.mediaId} nextMediaId=${next.mediaId} inState=${incoming.playbackState} inConfigured=${inProcessor.configured} inSupported=${!inProcessor.unsupported} outSupported=${outProcessor.canRender} failed=$failed pos=${outgoing.currentPosition} goDeadline=$goDeadline firstMoveMs=$activeFirstMoveMs",
+            )
             // the song changed in the last moment: put everything back
             outProcessor.clear()
             giveUp(incoming)
@@ -751,6 +787,7 @@ class CrossmixDirector(
     }
 
     private fun giveUp(incoming: ExoPlayer) {
+        android.util.Log.w(Tag, "giveUp: incomingState=${incoming.playbackState}")
         armed = null
         resetPlanState()
         host.processorFor(incoming)?.clear()
@@ -855,18 +892,29 @@ class CrossmixDirector(
         while (scope.isActive && running === session && !session.released) {
             val itemChanged = outgoing.currentMediaItemIndex != outgoingIndex ||
                 (outgoingMediaId != null && outgoing.currentMediaItem?.mediaId != outgoingMediaId)
-            if (itemChanged) break
+            if (itemChanged) {
+                android.util.Log.i(Tag, "releaseOutgoingWhenDone: reason=itemChanged pos=${outgoing.currentPosition} outReleaseMs=${plan.outReleaseMs} state=${outgoing.playbackState}")
+                break
+            }
             val state = outgoing.playbackState
             val ended = state == Player.STATE_ENDED ||
                 state == Player.STATE_IDLE ||
                 (!outgoing.playWhenReady && outgoing.currentPosition >= plan.outStartMs + plan.lengthBeats * plan.outBeatMs)
-            if (ended || outgoing.currentPosition >= plan.outReleaseMs) break
+            if (ended) {
+                android.util.Log.i(Tag, "releaseOutgoingWhenDone: reason=ended pos=${outgoing.currentPosition} outReleaseMs=${plan.outReleaseMs} state=$state")
+                break
+            }
+            if (outgoing.currentPosition >= plan.outReleaseMs) {
+                android.util.Log.i(Tag, "releaseOutgoingWhenDone: reason=reachedReleaseMs pos=${outgoing.currentPosition} outReleaseMs=${plan.outReleaseMs} state=$state")
+                break
+            }
             // Only expire buffering while playback is intended; pausing mid-mix keeps the pill visible.
             if (state == Player.STATE_BUFFERING && outgoing.playWhenReady) {
                 val now = System.currentTimeMillis()
                 if (bufferingSinceMs == 0L) {
                     bufferingSinceMs = now
                 } else if (now - bufferingSinceMs >= OutgoingBufferingTimeoutMs) {
+                    android.util.Log.i(Tag, "releaseOutgoingWhenDone: reason=bufferingTimeout pos=${outgoing.currentPosition} outReleaseMs=${plan.outReleaseMs} state=$state")
                     break
                 }
             } else {
@@ -874,7 +922,10 @@ class CrossmixDirector(
             }
             delay(200)
         }
-        if (session.released) return
+        if (session.released) {
+            android.util.Log.i(Tag, "releaseOutgoingWhenDone: reason=alreadyReleased pos=${outgoing.currentPosition} outReleaseMs=${plan.outReleaseMs} state=${outgoing.playbackState}")
+            return
+        }
         session.outProcessor.fadeOutNow()
         delay(90)
         session.released = true

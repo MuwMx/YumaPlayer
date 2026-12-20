@@ -278,6 +278,7 @@ class ExoDeckController(
         runCatching { playerToRelease.release() }
         service.unregisterStreamInspector(playerToRelease)
         service.djFilterByPlayer.remove(playerToRelease)
+        service.crossmixProcessorByPlayer.remove(playerToRelease)
     }
 
     fun releaseReserveDeck() {
@@ -287,6 +288,7 @@ class ExoDeckController(
         val player = deck.player
         runCatching { service.unregisterStreamInspector(player) }
         runCatching { service.djFilterByPlayer.remove(player) }
+        runCatching { service.crossmixProcessorByPlayer.remove(player) }
         runCatching { player.release() }
     }
 }

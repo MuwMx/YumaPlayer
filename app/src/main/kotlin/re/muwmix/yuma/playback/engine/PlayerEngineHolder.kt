@@ -484,6 +484,7 @@ class PlayerEngineHolder {
     }
 
     fun releasePlayer() {
+        crossmixProcessorByPlayer.remove(player)
         player.release()
     }
 }
