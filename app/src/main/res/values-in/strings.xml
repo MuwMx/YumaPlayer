@@ -791,8 +791,8 @@
     <string name="library_top_mixes_configure_ai">Konfigurasikan AI</string>
     <string name="library_top_mixes_ai_not_configured_title">Konfigurasikan AI untuk membuat mix</string>
     <string name="library_top_mixes_ai_not_configured_desc">Integrasi AI diperlukan sebelum Yuma dapat membuat mix teratas pribadi.</string>
-    <string name="library_top_mixes_no_recent_history_title">Belum ada histori mix</string>
-    <string name="library_top_mixes_no_recent_history">Dengarkan lagu lainnya, kemudian segarkan untuk membuat mix AI dari histori mendengarkan Anda.</string>
+    <string name="library_top_mixes_no_recent_history_title">Belum ada mix dari lagu yang baru didengar</string>
+    <string name="library_top_mixes_no_recent_history">Dengarkan lebih banyak lagu, lalu segarkan untuk membuat mix AI dari histori terbaru Anda.</string>
     <string name="library_top_mixes_failed">Gagal membuat mix teratas</string>
     <string name="playing_desc">Sedang diputar</string>
     <string name="playback_source">Sumber</string>
@@ -922,7 +922,7 @@
     <string name="automix_duration_12s">12 dtk</string>
     <string name="automix_duration_8s">8 dtk</string>
     <string name="automix_duration_4s">4 dtk</string>
-    <string name="library_top_mixes_no_valid_mixes">AI tidak menampilkan hasil mix yang dapat diputar dari histori terbaru Anda.</string>
+    <string name="library_top_mixes_no_valid_mixes">AI tidak menghasilkan mix yang dapat diputar dari histori terbaru Anda.</string>
     <string name="device_mute_recovery_volume">Naikkan volume dari 0</string>
     <string name="player_background_style_v8_v9_desc">Tidak tersedia dengan gaya pemutar V8 dan V9</string>
     <string name="lastfm_endpoint_invalid">Masukkan endpoint HTTP atau HTTPS yang valid.</string>
@@ -990,7 +990,7 @@
     <string name="widget_listening_time_minutes">%1$d mnt</string>
     <string name="widget_no_genres">Belum ada genre</string>
     <string name="widget_no_recommendations">Belum ada rekomendasi</string>
-    <string name="widget_no_recent_songs">Belum ada lagu terbaru</string>
+    <string name="widget_no_recent_songs">Belum ada lagu yang baru diputar</string>
     <string name="save_as_playlist">Simpan sebagai playlist</string>
     <string name="save_as_playlist_desc">Simpan antrean saat ini ke playlist</string>
     <string name="device_mute_recovery_volume_disabled">Nonaktif</string>
@@ -1145,7 +1145,7 @@
         <item quantity="other">%d pemutaran</item>
     </plurals>
     <string name="widget_insights_title">Statistik mendengarkan</string>
-    <string name="widget_top_song_summary">Paling sering diputar: %1$s</string>
+    <string name="widget_top_song_summary">Teratas belakangan ini: %1$s</string>
     <string name="solana_address_copied">Alamat Solana disalin ke papan klip!</string>
     <string name="discord_reauthorize_required_description">Rich Presence tidak dapat ditampilkan sebelum Anda memberikan izin ulang ke Discord.</string>
     <string name="discord_reauthorize_action">Otorisasi ulang</string>
@@ -1520,8 +1520,8 @@
     <string name="lyrics_share_show_cover">Tampilkan sampul album</string>
     <string name="lyrics_share_show_cover_desc">Sertakan sampul di bagian header gambar yang diekspor.</string>
     <string name="lyrics_share_style_album_tint">Nuansa album</string>
-    <string name="lyrics_share_style_frosted_dark">Kaca blur gelap</string>
-    <string name="lyrics_share_style_frosted_light">Kaca blur terang</string>
+    <string name="lyrics_share_style_frosted_dark">Kaca buram gelap</string>
+    <string name="lyrics_share_style_frosted_light">Kaca buram terang</string>
     <string name="lyrics_share_style_clear_glass">Kaca bening</string>
     <string name="lyrics_share_style_deep_blur">Blur pekat</string>
     <string name="lyrics_share_style_vivid_glow">Cahaya cerah</string>
@@ -2502,7 +2502,7 @@
     <string name="song_cache_quality_same">Sama dengan streaming</string>
     <string name="song_cache_quality_low">Rendah (Opus)</string>
     <string name="song_cache_quality_high">Tinggi (Opus)</string>
-    <string name="song_cache_quality_highest">Maksimum (Opus)</string>
+    <string name="song_cache_quality_highest">Tertinggi (Opus)</string>
     <string name="song_cache_quality_flac_cd">FLAC CD (16-bit / 44.1 kHz)</string>
     <string name="song_cache_quality_flac_hi_res">FLAC resolusi tinggi (24-bit / 96 kHz)</string>
     <string name="song_cache_quality_flac_max">FLAC maksimum (hingga 24-bit / 192 kHz)</string>
@@ -2555,4 +2555,5 @@
     <string name="quick_picks_hero_roll_eyebrow">Gacha</string>
     <string name="transition_blur">Blur transisi</string>
     <string name="transition_blur_desc">Blur lembut pada layar yang menjauh saat navigasi</string>
+    <string name="track_skipped_no_match">Tidak ditemukan kecocokan di YouTube</string>
 </resources>
