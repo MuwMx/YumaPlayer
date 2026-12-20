@@ -179,4 +179,31 @@ class SongEntityLikeTest {
         assertTrue(ytmOnly.effectiveLiked(useSpotifyHome = false, syncSpotifyLikes = false))
         assertFalse(spotifyOnly.effectiveLiked(useSpotifyHome = false, syncSpotifyLikes = false))
     }
+
+    @Test
+    fun `effectiveLiked with LikeSource YTM returns likedYtm regardless of Spotify flags`() {
+        val ytmOnly = song(liked = true, likedYtm = true, likedSpotify = false)
+        val spotifyOnly = song(liked = true, likedYtm = false, likedSpotify = true)
+
+        assertTrue(ytmOnly.effectiveLiked(useSpotifyHome = true, syncSpotifyLikes = true, source = LikeSource.YTM))
+        assertFalse(spotifyOnly.effectiveLiked(useSpotifyHome = true, syncSpotifyLikes = true, source = LikeSource.YTM))
+        assertTrue(ytmOnly.effectiveLiked(useSpotifyHome = false, syncSpotifyLikes = false, source = LikeSource.YTM))
+    }
+
+    @Test
+    fun `effectiveLiked with LikeSource SPOTIFY respects Spotify flags and unliking both`() {
+        val ytmOnly = song(liked = true, likedYtm = true, likedSpotify = false)
+        val spotifyOnly = song(liked = true, likedYtm = false, likedSpotify = true)
+        val both = song(liked = true, likedYtm = true, likedSpotify = true)
+
+        assertTrue(spotifyOnly.effectiveLiked(useSpotifyHome = true, syncSpotifyLikes = true, source = LikeSource.SPOTIFY))
+        assertFalse(ytmOnly.effectiveLiked(useSpotifyHome = true, syncSpotifyLikes = true, source = LikeSource.SPOTIFY))
+        assertTrue(ytmOnly.effectiveLiked(useSpotifyHome = true, syncSpotifyLikes = false, source = LikeSource.SPOTIFY))
+        assertFalse(spotifyOnly.effectiveLiked(useSpotifyHome = true, syncSpotifyLikes = false, source = LikeSource.SPOTIFY))
+
+        val afterSpotifyUnlike = both.localToggleLike(LikeSource.SPOTIFY)
+        assertTrue(afterSpotifyUnlike.likedYtm)
+        assertFalse(afterSpotifyUnlike.likedSpotify)
+        assertFalse(afterSpotifyUnlike.effectiveLiked(useSpotifyHome = true, syncSpotifyLikes = true, source = LikeSource.SPOTIFY))
+    }
 }

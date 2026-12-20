@@ -46,6 +46,7 @@ import re.muwmix.yuma.extensions.toEnum
 import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.spotify.SpotifyPlaceholders
 import re.muwmix.yuma.utils.LikeSourceResolver
+import re.muwmix.yuma.utils.isLocalMediaId
 import re.muwmix.yuma.playback.EqSettings
 import re.muwmix.yuma.playback.resolvers.formatForSource
 import re.muwmix.yuma.together.ControlAction
@@ -120,8 +121,15 @@ internal class ServiceConfigCollector(
             .distinctUntilChanged()
 
     val isCurrentSongLiked: StateFlow<Boolean> =
-        combine(currentSong, likeModeFlow) { song, (useSpotifyHome, syncSpotifyLikes) ->
-            song?.song?.effectiveLiked(useSpotifyHome, syncSpotifyLikes) == true
+        combine(currentSong, currentMediaMetadata, likeModeFlow) { song, mediaMetadata, (useSpotifyHome, syncSpotifyLikes) ->
+            val source = mediaMetadata?.let {
+                LikeSourceResolver.resolve(
+                    mediaId = it.id,
+                    spotifyTrackId = it.spotifyTrackId,
+                    isLocal = song?.song?.isLocal ?: it.id.isLocalMediaId(),
+                )
+            }
+            song?.song?.effectiveLiked(useSpotifyHome, syncSpotifyLikes, source) == true
         }.distinctUntilChanged()
             .stateIn(scope, SharingStarted.Lazily, false)
 

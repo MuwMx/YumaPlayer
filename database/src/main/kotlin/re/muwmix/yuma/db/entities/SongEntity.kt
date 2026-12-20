@@ -75,8 +75,15 @@ data class SongEntity(
         }
     }
 
-    fun effectiveLiked(useSpotifyHome: Boolean, syncSpotifyLikes: Boolean): Boolean =
-        if (useSpotifyHome && syncSpotifyLikes) likedSpotify else likedYtm
+    fun effectiveLiked(
+        useSpotifyHome: Boolean,
+        syncSpotifyLikes: Boolean,
+        source: LikeSource? = null,
+    ): Boolean = when (source) {
+        LikeSource.YTM -> likedYtm
+        LikeSource.SPOTIFY -> if (useSpotifyHome && syncSpotifyLikes) likedSpotify else likedYtm
+        null -> if (useSpotifyHome && syncSpotifyLikes) likedSpotify else likedYtm
+    }
 
     fun toggleLibrary() =
         copy(

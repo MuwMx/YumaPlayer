@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.exoplayer.offline.Download
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.LikeSource
 import re.muwmix.yuma.constants.SpotifySyncLikesKey
 import re.muwmix.yuma.constants.UseSpotifyHomeKey
 import re.muwmix.yuma.constants.YumaThumbnailCornerRadius
@@ -52,6 +53,7 @@ import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.utils.resize
+import re.muwmix.yuma.utils.LikeSourceResolver
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.makeTimeString
 import re.muwmix.yuma.utils.rememberPreference
@@ -68,10 +70,13 @@ private const val TRACK_ROW_PRESSED_SCALE = 0.97f
 private const val TRACK_ACTION_PRESSED_SCALE = 0.88f
 
 @Composable
-fun rememberEffectiveLiked(song: SongEntity): Boolean {
+fun rememberEffectiveLiked(
+    song: SongEntity,
+    source: LikeSource = LikeSourceResolver.resolve(mediaId = song.id, isLocal = song.isLocal),
+): Boolean {
     val useSpotifyHome by rememberPreference(UseSpotifyHomeKey, false)
     val syncSpotifyLikes by rememberPreference(SpotifySyncLikesKey, false)
-    return song.effectiveLiked(useSpotifyHome, syncSpotifyLikes)
+    return song.effectiveLiked(useSpotifyHome, syncSpotifyLikes, source)
 }
 
 @Composable

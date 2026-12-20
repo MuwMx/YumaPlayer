@@ -53,6 +53,7 @@ import re.muwmix.yuma.playback.together.requestTogetherControl
 import re.muwmix.yuma.playback.queues.Queue
 import re.muwmix.yuma.spotify.SpotifyPlaceholders
 import re.muwmix.yuma.utils.LikeSourceResolver
+import re.muwmix.yuma.utils.isLocalMediaId
 import re.muwmix.yuma.utils.dataStore
 import re.muwmix.yuma.utils.reportException
 import java.util.concurrent.ExecutionException
@@ -107,11 +108,19 @@ class PlayerConnection(
     val isCurrentSongLiked: StateFlow<Boolean> =
         combine(
             currentSong,
+            mediaMetadata,
             appContext.dataStore.data
                 .map { prefs -> (prefs[UseSpotifyHomeKey] ?: false) to (prefs[SpotifySyncLikesKey] ?: false) }
                 .distinctUntilChanged(),
-        ) { song, (useSpotifyHome, syncSpotifyLikes) ->
-            song?.song?.effectiveLiked(useSpotifyHome, syncSpotifyLikes) == true
+        ) { song, metadata, (useSpotifyHome, syncSpotifyLikes) ->
+            val source = metadata?.let {
+                LikeSourceResolver.resolve(
+                    mediaId = it.id,
+                    spotifyTrackId = it.spotifyTrackId,
+                    isLocal = song?.song?.isLocal ?: it.id.isLocalMediaId(),
+                )
+            }
+            song?.song?.effectiveLiked(useSpotifyHome, syncSpotifyLikes, source) == true
         }.distinctUntilChanged()
             .stateIn(scope, SharingStarted.Lazily, false)
     val currentLyrics =
