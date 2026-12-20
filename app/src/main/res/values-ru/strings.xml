@@ -1497,6 +1497,10 @@
     <string name="swipe_action_unlike_short">Убрать</string>
     <string name="swipe_action_download_short">Скачать</string>
     <string name="swipe_action_remove_download_short">Удалить</string>
+    <string name="playing_next">Будет играть далее</string>
+    <string name="playing_next_format">Далее: %1$s</string>
+    <string name="added_to_queue">Добавлено в очередь</string>
+    <string name="added_to_queue_format">В очереди: %1$s</string>
     <string name="lyrics_click_change">Изменить текст песни по нажатию</string>
     <string name="lyrics_auto_scroll">Авто-прокрутка текста</string>
     <string name="lyrics_text_size">Размер текста песни</string>

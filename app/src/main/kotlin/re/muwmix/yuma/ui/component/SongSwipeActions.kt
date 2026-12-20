@@ -35,6 +35,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -93,6 +94,7 @@ import re.muwmix.yuma.playback.ExoDownloadService
 import re.muwmix.yuma.ui.main.LocalDatabase
 import re.muwmix.yuma.ui.main.LocalDownloadUtil
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.main.LocalSnackbarHostState
 import re.muwmix.yuma.ui.main.LocalSyncUtils
 import re.muwmix.yuma.ui.menu.AddToPlaylistDialog
 import re.muwmix.yuma.utils.LikeSourceResolver
@@ -632,6 +634,8 @@ internal fun SongSwipeMediaBox(
     val database = LocalDatabase.current
     val syncUtils = LocalSyncUtils.current
     val downloadUtil = LocalDownloadUtil.current
+    val snackbarHostState = LocalSnackbarHostState.current
+    val coroutineScope = rememberCoroutineScope()
 
     val (rightRaw) = rememberPreference(SwipeRightActionKey, defaultValue = SongSwipeAction.DefaultRight.name)
     val (leftRaw) = rememberPreference(SwipeLeftActionKey, defaultValue = SongSwipeAction.DefaultLeft.name)
@@ -665,10 +669,36 @@ internal fun SongSwipeMediaBox(
         when (action) {
             SongSwipeAction.PLAY_NEXT -> {
                 player?.playNext(listOf(mediaItem))
+                val title = mediaItem.mediaMetadata.title?.toString()?.trim().orEmpty()
+                val message = if (title.isNotEmpty()) {
+                    context.getString(R.string.playing_next_format, title)
+                } else {
+                    context.getString(R.string.playing_next)
+                }
+                coroutineScope.launch {
+                    snackbarHostState?.currentSnackbarData?.dismiss()
+                    snackbarHostState?.showSnackbar(
+                        message = message,
+                        duration = SnackbarDuration.Short,
+                    )
+                }
             }
 
             SongSwipeAction.QUEUE -> {
                 player?.addToQueue(listOf(mediaItem))
+                val title = mediaItem.mediaMetadata.title?.toString()?.trim().orEmpty()
+                val message = if (title.isNotEmpty()) {
+                    context.getString(R.string.added_to_queue_format, title)
+                } else {
+                    context.getString(R.string.added_to_queue)
+                }
+                coroutineScope.launch {
+                    snackbarHostState?.currentSnackbarData?.dismiss()
+                    snackbarHostState?.showSnackbar(
+                        message = message,
+                        duration = SnackbarDuration.Short,
+                    )
+                }
             }
 
             SongSwipeAction.ADD_TO_PLAYLIST -> {

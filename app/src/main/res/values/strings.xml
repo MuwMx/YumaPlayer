@@ -1733,6 +1733,10 @@
     <string name="swipe_action_unlike_short">Unlike</string>
     <string name="swipe_action_download_short">Save</string>
     <string name="swipe_action_remove_download_short">Remove</string>
+    <string name="playing_next">Playing next</string>
+    <string name="playing_next_format">Playing next: %1$s</string>
+    <string name="added_to_queue">Added to queue</string>
+    <string name="added_to_queue_format">Added to queue: %1$s</string>
     <string name="lyrics_click_change">Change lyrics on click</string>
     <string name="lyrics_auto_scroll">Auto scroll lyrics</string>
     <string name="lyrics_text_size">Lyrics text size</string>
