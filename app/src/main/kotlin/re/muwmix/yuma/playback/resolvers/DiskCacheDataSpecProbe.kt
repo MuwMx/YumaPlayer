@@ -19,6 +19,7 @@ import re.muwmix.yuma.utils.dataStore
 import re.muwmix.yuma.utils.get
 import re.muwmix.yuma.db.entities.FormatEntity
 import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.PlaybackConstants
 import re.muwmix.yuma.playback.engine.flacCacheKey
 import re.muwmix.yuma.playback.engine.flacStreamCacheKey
 import re.muwmix.yuma.playback.engine.getContinuousCachedLength
@@ -27,6 +28,7 @@ import re.muwmix.yuma.playback.engine.resolveCachedDataSpec
 import re.muwmix.yuma.playback.engine.streamCacheKey
 import re.muwmix.yuma.playback.engine.validateLegacyCacheKeyAcrossCaches
 import re.muwmix.yuma.playback.engine.ytStreamCacheKey
+import timber.log.Timber
 
 internal fun MusicService.getOrResolveContentLength(
     targetKey: String,
@@ -185,6 +187,18 @@ internal fun MusicService.probeDiskCacheShortCircuit(
         return null
     }
 
+    return probeOppositeSourceDiskCache(
+        dataSpec = dataSpec,
+        mediaId = mediaId,
+        currentSource = currentSource,
+    )
+}
+
+internal fun MusicService.probeOppositeSourceDiskCache(
+    dataSpec: DataSpec,
+    mediaId: String,
+    currentSource: PlaybackSource,
+): DataSpec? {
     val oppositeSource = when (currentSource) {
         PlaybackSource.FLAC -> PlaybackSource.YT_MUSIC
         PlaybackSource.YT_MUSIC -> PlaybackSource.FLAC
@@ -196,7 +210,11 @@ internal fun MusicService.probeDiskCacheShortCircuit(
             mediaId = mediaId,
             targetKey = oppositeVersionedKey,
             storedFormat = null,
-        )?.let { return it }
+        )?.let {
+            setActualPlaybackSource(mediaId, oppositeSource)
+            Timber.tag(PlaybackConstants.TAG).d("[$mediaId] Opposite-source disk cache hit: $oppositeVersionedKey")
+            return it
+        }
     }
 
     val oppositeLegacyKey = legacyDataKey(mediaId, oppositeSource)
@@ -208,7 +226,11 @@ internal fun MusicService.probeDiskCacheShortCircuit(
             mediaId = mediaId,
             targetKey = oppositeLegacyKey,
             storedFormat = null,
-        )?.let { return it }
+        )?.let {
+            setActualPlaybackSource(mediaId, oppositeSource)
+            Timber.tag(PlaybackConstants.TAG).d("[$mediaId] Opposite-source legacy disk cache hit: $oppositeLegacyKey")
+            return it
+        }
     }
 
     return null

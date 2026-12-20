@@ -29,6 +29,7 @@ import re.muwmix.yuma.playback.resolvers.buildResolvedFlacDataSpec
 import re.muwmix.yuma.playback.resolvers.getOrResolveContentLength
 import re.muwmix.yuma.playback.resolvers.isKeyFullyCached
 import re.muwmix.yuma.playback.resolvers.probeDiskCacheShortCircuit
+import re.muwmix.yuma.playback.resolvers.probeOppositeSourceDiskCache
 import re.muwmix.yuma.playback.resolvers.resolveFromDiskCache
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -230,6 +231,38 @@ class SourceIsolatedPlaybackCacheTest {
         )
         assertNotNull(completeFallback)
         assertEquals(v2YtKey, completeFallback?.key)
+    }
+
+    @Test
+    fun testOppositeSourceFallbackOnlineUsesOnlyCompleteCache() {
+        every { connectivityManager.activeNetwork } returns mockk<Network>()
+
+        every { downloadCache.getContentMetadata(v2FlacKey) } returns mockContentMetadata(20_000L)
+        every { downloadCache.isCached(v2FlacKey, 0L, 20_000L) } returns false
+        every { playerCache.isCached(v2FlacKey, 0L, 20_000L) } returns false
+        every { downloadCache.getCachedSpans(v2FlacKey) } returns createSpans(v2FlacKey, 0L, 5_000L)
+        every { playerCache.getCachedSpans(v2FlacKey) } returns TreeSet()
+        every { downloadCache.getCachedSpans(legacyFlacKey) } returns TreeSet()
+        every { playerCache.getCachedSpans(legacyFlacKey) } returns TreeSet()
+
+        val dataSpec = DataSpec.Builder().setUri("https://example.com/audio".toUri()).setKey(v2YtKey).build()
+        val partialFallback = service.probeOppositeSourceDiskCache(
+            dataSpec = dataSpec,
+            mediaId = mediaId,
+            currentSource = PlaybackSource.YT_MUSIC,
+        )
+        assertNull(partialFallback)
+
+        every { downloadCache.isCached(v2FlacKey, 0L, 20_000L) } returns true
+        every { downloadCache.getCachedSpans(v2FlacKey) } returns createSpans(v2FlacKey, 0L, 20_000L)
+
+        val completeFallback = service.probeOppositeSourceDiskCache(
+            dataSpec = dataSpec,
+            mediaId = mediaId,
+            currentSource = PlaybackSource.YT_MUSIC,
+        )
+        assertNotNull(completeFallback)
+        assertEquals(v2FlacKey, completeFallback?.key)
     }
 
     @Test

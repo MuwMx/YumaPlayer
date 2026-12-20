@@ -31,6 +31,7 @@ import re.muwmix.yuma.extensions.directorySizeBytes
 import re.muwmix.yuma.extensions.findNextMediaItemById
 import re.muwmix.yuma.innertube.YouTube
 import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.playback.PlaybackConstants
 import re.muwmix.yuma.playback.crossfade.cancelCrossfade
 import re.muwmix.yuma.playback.crossfade.isTrackFullyCached
 import re.muwmix.yuma.playback.engine.LEGACY_FLAC_CACHE_KEY_PREFIX
@@ -49,6 +50,7 @@ import re.muwmix.yuma.playback.resolvers.getOrResolveContentLength
 import re.muwmix.yuma.playback.resolvers.isKeyFullyCached
 import re.muwmix.yuma.playback.resolvers.persistPlaybackFormat
 import re.muwmix.yuma.playback.resolvers.probeDiskCacheShortCircuit
+import re.muwmix.yuma.playback.resolvers.probeOppositeSourceDiskCache
 import re.muwmix.yuma.playback.resolvers.resolveArchiveTuneExtractorDataSpec
 import re.muwmix.yuma.playback.resolvers.resolveFlacPlaybackDataSpec
 import re.muwmix.yuma.playback.resolvers.resolveFromMemoryUrlPolicy
@@ -232,13 +234,30 @@ internal fun MusicService.resolvePlaybackDataSpec(
     setActualPlaybackSource(mediaId, PlaybackSource.YT_MUSIC)
 
     val ytResolveStart = android.os.SystemClock.elapsedRealtime()
-    val playbackData = resolveYtPlaybackResponse(
-        mediaId = mediaId,
-        shouldBypassFlac = shouldBypassFlac,
-        isMeteredConnection = isMeteredConnection,
-        qualityOverride = cacheYtOverride,
-        preferMp4 = preferMp4,
-    )
+    val playbackData = try {
+        resolveYtPlaybackResponse(
+            mediaId = mediaId,
+            shouldBypassFlac = shouldBypassFlac,
+            isMeteredConnection = isMeteredConnection,
+            qualityOverride = cacheYtOverride,
+            preferMp4 = preferMp4,
+        )
+    } catch (e: Throwable) {
+        if (e is CancellationException) throw e
+        val fallbackDataSpec = probeOppositeSourceDiskCache(
+            dataSpec = dataSpec,
+            mediaId = mediaId,
+            currentSource = currentSource,
+        )
+        if (fallbackDataSpec != null) {
+            Timber.tag(PlaybackConstants.TAG).w(
+                e,
+                "[$mediaId] YT resolve failed; falling back to fully cached opposite source (${fallbackDataSpec.key})",
+            )
+            return fallbackDataSpec
+        }
+        throw e
+    }
     Timber.tag("PlaybackTiming").i(
         "[$mediaId] YT RESOLVE COMPLETED in ${android.os.SystemClock.elapsedRealtime() - ytResolveStart}ms (Total: ${android.os.SystemClock.elapsedRealtime() - startTime}ms)"
     )
