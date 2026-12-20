@@ -74,8 +74,8 @@ internal fun PlayerSheetGlassUnderlay(
 
     val defaultContainer = MaterialTheme.colorScheme.surfaceContainer
     val tintColor = remember(pureBlack, gradientColor, defaultContainer) {
-        if (gradientColor != 0) Color(gradientColor)
-        else if (pureBlack) Color.Black
+        if (pureBlack) Color.Black
+        else if (gradientColor != 0) Color(gradientColor)
         else defaultContainer
     }
     val foundationColor = if (pureBlack) Color.Black else defaultContainer
