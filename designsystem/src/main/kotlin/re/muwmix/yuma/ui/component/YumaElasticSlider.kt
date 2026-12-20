@@ -43,9 +43,11 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.dp
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.sign
+import kotlin.math.sin
 import kotlin.random.Random
 import kotlinx.coroutines.isActive
 import re.muwmix.yuma.ui.haptics.LocalYumaHaptics
@@ -55,9 +57,18 @@ import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
 import re.muwmix.yuma.ui.theme.YumaMotion
 
-private const val StardustCount = 16
+private const val StardustCount = 24
 
-private class StardustParticle(var normX: Float, var normY: Float, val vx: Float, val vy: Float, val radiusScale: Float, val alpha: Float)
+private class StardustParticle(
+    var normX: Float,
+    var normY: Float,
+    val vx: Float,
+    val vy: Float,
+    val radiusScale: Float,
+    val alpha: Float,
+    var phase: Float,
+    val twinkleSpeed: Float,
+)
 
 private fun wrapNorm(v: Float): Float = if (v < 0f) 1f else if (v > 1f) 0f else v
 
@@ -95,8 +106,18 @@ fun YumaElasticSlider(
 
     val particles = remember {
         val rng = Random(42)
+        val twoPi = (2.0 * PI).toFloat()
         List(StardustCount) {
-            StardustParticle(rng.nextFloat(), rng.nextFloat(), (rng.nextFloat() - 0.5f) * 0.45f, (rng.nextFloat() - 0.5f) * 0.65f, 0.6f + rng.nextFloat() * 0.8f, 0.35f + rng.nextFloat() * 0.65f)
+            StardustParticle(
+                normX = rng.nextFloat(),
+                normY = rng.nextFloat(),
+                vx = (rng.nextFloat() - 0.5f) * 0.14f,
+                vy = (rng.nextFloat() - 0.5f) * 0.45f,
+                radiusScale = 0.6f + rng.nextFloat() * 0.8f,
+                alpha = 0.35f + rng.nextFloat() * 0.65f,
+                phase = rng.nextFloat() * twoPi,
+                twinkleSpeed = 2.0f + rng.nextFloat() * 3.0f,
+            )
         }
     }
     var particleFrame by remember { mutableLongStateOf(0L) }
@@ -112,6 +133,7 @@ fun YumaElasticSlider(
                     val p = particles[i]
                     p.normX = wrapNorm(p.normX + p.vx * dt)
                     p.normY = wrapNorm(p.normY + p.vy * dt)
+                    p.phase += p.twinkleSpeed * dt
                 }
                 particleFrame++
             }
@@ -204,9 +226,24 @@ fun YumaElasticSlider(
                         if (filledWidth > 0.5f) {
                             drawRoundRect(activeBrush, Offset(trackLeft, trackTop), Size(filledWidth, trackHeightPx), trackRadius, alpha = alphaMul)
                             if (stardust && isDragging) {
+                                val fadePx = trackHeightPx * 1.4f
                                 for (i in particles.indices) {
                                     val p = particles[i]
-                                    drawCircle(particleColor, dotBaseRadiusPx * p.radiusScale, Offset(trackLeft + p.normX * filledWidth, trackTop + p.normY * trackHeightPx), p.alpha * alphaMul)
+                                    val relX = p.normX * usableWidth
+                                    if (relX <= 0f || relX >= filledWidth) continue
+                                    val leftFade = (relX / fadePx).coerceIn(0f, 1f)
+                                    val rightFade = ((filledWidth - relX) / fadePx).coerceIn(0f, 1f)
+                                    val yFade = (p.normY / 0.2f).coerceIn(0f, 1f) * ((1f - p.normY) / 0.2f).coerceIn(0f, 1f)
+                                    val twinkle = 0.45f + 0.55f * (0.5f + 0.5f * sin(p.phase))
+                                    val a = p.alpha * alphaMul * leftFade * rightFade * yFade * twinkle
+                                    if (a > 0.01f) {
+                                        drawCircle(
+                                            particleColor,
+                                            dotBaseRadiusPx * p.radiusScale * (0.85f + 0.25f * twinkle),
+                                            Offset(trackLeft + relX, trackTop + p.normY * trackHeightPx),
+                                            a,
+                                        )
+                                    }
                                 }
                             }
                         }

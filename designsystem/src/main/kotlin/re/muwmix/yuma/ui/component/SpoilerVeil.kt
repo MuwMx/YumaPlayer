@@ -1,6 +1,5 @@
 /*
- * YumaPlayer (2026) | Modified work by MuwMix
- * ArchiveTune (2026) | Original work by © Rukamori
+ * YumaPlayer (2026) | Original work by MuwMix
  * GPL-3.0 License | Contributors: see git history
  */
 
@@ -8,12 +7,7 @@ package re.muwmix.yuma.ui.component
 
 import android.graphics.Paint
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -27,11 +21,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.isActive
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,7 +63,7 @@ private const val MIN_PARTICLES = 24
 private const val MAX_PARTICLES = 160
 private const val PARTICLE_STRIDE = 8
 private const val TWO_PI = (2.0 * PI).toFloat()
-private val PARTICLE_ALPHAS = floatArrayOf(0.3f, 0.6f, 1.0f)
+private val PARTICLE_ALPHAS = floatArrayOf(0.08f, 0.25f, 0.48f, 0.74f, 1.0f)
 
 private class SpoilerParticleField(
     val data: FloatArray,
@@ -71,7 +71,7 @@ private class SpoilerParticleField(
     val renderCount: IntArray,
     val random: Random = Random(42),
 ) {
-    var lastDrawTimeMs: Long = 0L
+    var pendingDtMs: Float = 0f
     var lastWidth: Float = 0f
     var lastHeight: Float = 0f
 }
@@ -98,26 +98,10 @@ fun SpoilerVeil(
         label = "spoilerReveal",
     )
 
-    val sparklePhaseState: State<Float>? =
-        if (!revealed && !animationsDisabled) {
-            val veilTransition = rememberInfiniteTransition(label = "spoilerSparkle")
-            veilTransition.animateFloat(
-                initialValue = 0f,
-                targetValue = 1f,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(durationMillis = 1600, easing = LinearEasing),
-                    repeatMode = RepeatMode.Restart,
-                ),
-                label = "sparklePhase",
-            )
-        } else {
-            null
-        }
-
     val particleField = remember {
         val data = FloatArray(MAX_PARTICLES * PARTICLE_STRIDE)
-        val layerPoints = Array(3) { FloatArray(MAX_PARTICLES * 2) }
-        val renderCount = IntArray(3)
+        val layerPoints = Array(5) { FloatArray(MAX_PARTICLES * 2) }
+        val renderCount = IntArray(5)
         val random = Random(42)
 
         val g = 1.324717957244746f
@@ -139,7 +123,7 @@ fun SpoilerVeil(
             val velocity = 4.0f + random.nextFloat() * 4.0f
             val lifeTimeMs = 1000f + random.nextFloat() * 2000f
             val currentTimeMs = random.nextFloat() * lifeTimeMs
-            val layer = (i % 3).toFloat()
+            val layer = 0.55f + random.nextFloat() * 0.45f
 
             data[base] = normX
             data[base + 1] = normY
@@ -151,6 +135,23 @@ fun SpoilerVeil(
             data[base + 7] = layer
         }
         SpoilerParticleField(data, layerPoints, renderCount, random)
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var frameTick by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(lifecycleOwner, revealed, animationsDisabled) {
+        if (revealed || animationsDisabled) return@LaunchedEffect
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            var lastNanos = 0L
+            while (isActive) {
+                withFrameNanos { nanos ->
+                    val dtMs = if (lastNanos == 0L) 16f else ((nanos - lastNanos) / 1e6f).coerceAtMost(34f)
+                    lastNanos = nanos
+                    particleField.pendingDtMs = dtMs
+                    frameTick++
+                }
+            }
+        }
     }
 
     val density = LocalDensity.current
@@ -182,13 +183,15 @@ fun SpoilerVeil(
 
     val baseStrokeWidths = remember(density) {
         floatArrayOf(
-            with(density) { 1.4.dp.toPx() },
+            with(density) { 0.9.dp.toPx() },
+            with(density) { 1.05.dp.toPx() },
             with(density) { 1.2.dp.toPx() },
-            with(density) { 1.2.dp.toPx() },
+            with(density) { 1.35.dp.toPx() },
+            with(density) { 1.5.dp.toPx() },
         )
     }
     val particlePaints = remember(density) {
-        Array(3) { index ->
+        Array(5) { index ->
             Paint().apply {
                 style = Paint.Style.STROKE
                 strokeCap = Paint.Cap.ROUND
@@ -264,25 +267,17 @@ fun SpoilerVeil(
                             particleField.lastHeight = h
                         }
 
-                        val curTime = System.currentTimeMillis()
-                        val dt = if (particleField.lastDrawTimeMs == 0L || curTime - particleField.lastDrawTimeMs > 200L) {
-                            16f
-                        } else {
-                            (curTime - particleField.lastDrawTimeMs).coerceAtMost(34L).toFloat()
-                        }
-                        particleField.lastDrawTimeMs = curTime
-
-                        // Frame ticker: this read schedules the next Draw pass that advances dt-based drift.
-                        sparklePhaseState?.value
+                        @Suppress("UNUSED_EXPRESSION")
+                        frameTick
+                        val dt = particleField.pendingDtMs
+                        particleField.pendingDtMs = 0f
 
                         val widthDp = w / densityScale
                         val activeParticles = ((widthDp / 6f) * 2.5f).toInt().coerceIn(MIN_PARTICLES, MAX_PARTICLES)
 
                         val layerPoints = particleField.layerPoints
                         val renderCount = particleField.renderCount
-                        renderCount[0] = 0
-                        renderCount[1] = 0
-                        renderCount[2] = 0
+                        for (a in 0 until 5) renderCount[a] = 0
 
                         val dispersePx = revealProgress * maxDispersePx
                         val speedScale = densityScale * (dt / 1000f)
@@ -297,9 +292,9 @@ fun SpoilerVeil(
                             var velocity = data[base + 4]
                             var lifeTimeMs = data[base + 5]
                             var currentTimeMs = data[base + 6]
-                            val layer = data[base + 7].toInt()
+                            val maxAlpha = data[base + 7]
 
-                            if (!animationsDisabled) {
+                            if (!animationsDisabled && dt > 0f) {
                                 currentTimeMs += dt
                                 val outOfBounds = px < 0f || px > w || py < 0f || py > h
                                 if (currentTimeMs >= lifeTimeMs || outOfBounds) {
@@ -335,6 +330,11 @@ fun SpoilerVeil(
                                 drawY += (vecY * 0.7f + centerDirY * 1.3f) * dispersePx
                             }
 
+                            val lifeProgress = (currentTimeMs / lifeTimeMs).coerceIn(0f, 1f)
+                            val intensity = sin(lifeProgress * PI.toFloat()) * maxAlpha
+                            if (intensity <= 0.04f) continue
+                            val layer = (intensity * 4.99f).toInt().coerceIn(0, 4)
+
                             val points = layerPoints[layer]
                             val count = renderCount[layer]
                             if (count + 1 < points.size) {
@@ -345,7 +345,7 @@ fun SpoilerVeil(
                         }
 
                         val nativeCanvas = drawContext.canvas.nativeCanvas
-                        for (a in 0 until 3) {
+                        for (a in 0 until 5) {
                             val count = renderCount[a]
                             if (count > 0) {
                                 val paint = particlePaints[a]
