@@ -20,9 +20,19 @@
     "html_url": "https://github.com/Netus1m"
   },
   {
+    "login": "zelamus",
+    "avatar_url": "https://avatars.githubusercontent.com/u/176021598?v=4",
+    "html_url": "https://github.com/zelamus"
+  },
+  {
     "login": "giovannimazza",
     "avatar_url": "https://avatars.githubusercontent.com/u/122443888?v=4",
     "html_url": "https://github.com/giovannimazza"
+  },
+  {
+    "login": "official-Arvind",
+    "avatar_url": "https://avatars.githubusercontent.com/u/176302459?v=4",
+    "html_url": "https://github.com/official-Arvind"
   },
   {
     "login": "anuj990",
@@ -73,15 +83,5 @@
     "login": "mathinraj",
     "avatar_url": "https://avatars.githubusercontent.com/u/82460730?v=4",
     "html_url": "https://github.com/mathinraj"
-  },
-  {
-    "login": "ggottes",
-    "avatar_url": "https://avatars.githubusercontent.com/u/190363450?v=4",
-    "html_url": "https://github.com/ggottes"
-  },
-  {
-    "login": "nogaemer",
-    "avatar_url": "https://avatars.githubusercontent.com/u/99980854?v=4",
-    "html_url": "https://github.com/nogaemer"
   }
 ]
