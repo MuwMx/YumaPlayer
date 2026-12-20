@@ -108,13 +108,14 @@ internal class PlayerSheetMotionScope(
         }
 
     fun collapse() {
+        if (isSheetSettlingState.value) return
+        if (currentSheetState == PlayerSheetState.COLLAPSED && expansionFraction.value <= 0.01f) return
+        isSheetSettlingState.value = true
         scope.launch {
-            if (isSheetSettlingState.value) return@launch
-            isSheetSettlingState.value = true
             try {
                 motionController.animateTo(false, true, collapsedY, animationSpec = tapAnimationSpec)
-                currentSheetState = PlayerSheetState.COLLAPSED
             } finally {
+                currentSheetState = PlayerSheetState.COLLAPSED
                 isSheetSettlingState.value = false
             }
         }
@@ -352,11 +353,16 @@ internal fun rememberPlayerSheetMotionScope(
 
     LaunchedEffect(state.isSheetCollapseRequested) {
         if (state.isSheetCollapseRequested) {
-            if (currentSheetState == PlayerSheetState.EXPANDED || expansionFraction.value > 0.01f) {
+            if (!isSheetSettlingState.value && (currentSheetState == PlayerSheetState.EXPANDED || expansionFraction.value > 0.01f)) {
+                isSheetSettlingState.value = true
                 scope.launch {
-                    val spec = if (animationsDisabled) snap() else TapSheetAnimationSpec
-                    motionController.animateTo(false, true, collapsedY, animationSpec = spec)
-                    currentSheetState = PlayerSheetState.COLLAPSED
+                    try {
+                        val spec = if (animationsDisabled) snap() else TapSheetAnimationSpec
+                        motionController.animateTo(false, true, collapsedY, animationSpec = spec)
+                    } finally {
+                        currentSheetState = PlayerSheetState.COLLAPSED
+                        isSheetSettlingState.value = false
+                    }
                 }
             }
         }

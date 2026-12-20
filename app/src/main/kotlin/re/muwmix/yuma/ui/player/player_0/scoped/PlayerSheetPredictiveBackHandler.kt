@@ -66,13 +66,15 @@ internal fun PlayerSheetPredictiveBackHandler(
                 }
 
                 if (isCompleted) {
-                    val currentVisualY = lerp(sheetExpandedTargetY, sheetCollapsedTargetY, actualProgress)
-                    val currentVisualExpansionFraction = (1f - actualProgress).coerceIn(0f, 1f)
+                    if (actualProgress > 0f && currentSheetState == PlayerSheetState.EXPANDED) {
+                        val currentVisualY = lerp(sheetExpandedTargetY, sheetCollapsedTargetY, actualProgress)
+                        val currentVisualExpansionFraction = (1f - actualProgress).coerceIn(0f, 1f)
 
-                    sheetMotionController.snapTo(
-                        translationYValue = currentVisualY,
-                        expansionFractionValue = currentVisualExpansionFraction
-                    )
+                        sheetMotionController.snapTo(
+                            translationYValue = currentVisualY,
+                            expansionFractionValue = currentVisualExpansionFraction
+                        )
+                    }
 
                     onPredictiveBackFractionChanged(0f)
                     onSwipeEdgeChanged(null)
