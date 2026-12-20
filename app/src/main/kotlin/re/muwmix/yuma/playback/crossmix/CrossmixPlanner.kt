@@ -35,6 +35,8 @@ data class CrossmixPlan(
     val inStartBeat: Float,
     /** 0..1 how much the two voices would overlap, and so how far they're given bands of their own */
     val yieldAmount: Float = 0f,
+    /** outgoing track duration in ms, or 0 when unknown */
+    val outDurationMs: Long = 0L,
 ) {
     /** incoming media time heard at a transition beat */
     fun inMediaAt(beat: Float): Double = inCueMs + (beat - swapBeat) * inMediaPerBeat
@@ -46,7 +48,11 @@ data class CrossmixPlan(
     fun outMediaAt(beat: Float): Double = outStartMs + beat * outBeatMs
 
     /** the outgoing player can be let go after this (tails included) */
-    val outReleaseMs: Long get() = outMediaAt(lengthBeats + style.tailBeats + 1f).toLong()
+    val outReleaseMs: Long
+        get() {
+            val raw = outMediaAt(lengthBeats + style.tailBeats + 1f).toLong()
+            return if (outDurationMs > 0L) min(raw, outDurationMs) else raw
+        }
 
     /** after this beat the incoming song is untouched */
     val inSettledBeat: Float get() = lengthBeats + 8f
@@ -103,6 +109,7 @@ object CrossmixPlanner {
         val vocalPair: Float,
         val calmMatch: Boolean,
         val naturalEnd: Long,
+        val outDurationMs: Long,
         val windowStart: Long,
         val latestLanding: Long,
         val gesture: CrossmixStyle,
@@ -160,6 +167,7 @@ object CrossmixPlanner {
                 inVoice.average(0.0, 60_000.0),
             calmMatch = tempo != null && max(out.vibe.energy, inc?.vibe?.energy ?: 0.5f) < CalmEnergy,
             naturalEnd = naturalEnd,
+            outDurationMs = outgoing.durationMs,
             windowStart = windowStart,
             // the next song lands no deeper than two minutes in, nor past a quarter of it
             latestLanding = if (incoming.durationMs > 0L) min(MaxEntryMs, incoming.durationMs / 4) else MaxEntryMs,
@@ -251,6 +259,7 @@ object CrossmixPlanner {
                     outSpeed = match?.outSpeed ?: 1f,
                     beatMatched = match != null,
                     inStartBeat = heardFrom - preRoll,
+                    outDurationMs = ctx.outDurationMs,
                 )
                 val lengthFit = lengthFit(style, length, ctx.out, ctx.inc, ctx.keyClash)
                 // two voices at once is the one thing a mix must never do: a clash scores a blend down so a shorter one or another spot wins, and failing that the voices get bands of their own
@@ -630,6 +639,7 @@ object CrossmixPlanner {
             inSpeed = 1f,
             beatMatched = false,
             inStartBeat = 0f,
+            outDurationMs = outgoing.durationMs,
         )
     }
 
@@ -666,6 +676,7 @@ object CrossmixPlanner {
             inSpeed = 1f,
             beatMatched = false,
             inStartBeat = 0f,
+            outDurationMs = outgoing.durationMs,
         )
     }
 
@@ -703,6 +714,7 @@ object CrossmixPlanner {
             outSpeed = 1f,
             beatMatched = false,
             inStartBeat = 0f,
+            outDurationMs = durationMs,
         )
     }
 

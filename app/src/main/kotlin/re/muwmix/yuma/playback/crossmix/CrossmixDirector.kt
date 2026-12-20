@@ -846,11 +846,29 @@ class CrossmixDirector(
     private suspend fun releaseOutgoingWhenDone(session: Running) {
         val plan = session.plan
         val outgoing = session.outgoing
+        val outgoingMediaId = outgoing.currentMediaItem?.mediaId
+        val outgoingIndex = outgoing.currentMediaItemIndex
+        var bufferingSinceMs = 0L
         while (scope.isActive && running === session && !session.released) {
-            val ended = outgoing.playbackState == Player.STATE_ENDED ||
-                outgoing.playbackState == Player.STATE_IDLE ||
+            val itemChanged = outgoing.currentMediaItemIndex != outgoingIndex ||
+                (outgoingMediaId != null && outgoing.currentMediaItem?.mediaId != outgoingMediaId)
+            if (itemChanged) break
+            val state = outgoing.playbackState
+            val ended = state == Player.STATE_ENDED ||
+                state == Player.STATE_IDLE ||
                 (!outgoing.playWhenReady && outgoing.currentPosition >= plan.outStartMs + plan.lengthBeats * plan.outBeatMs)
             if (ended || outgoing.currentPosition >= plan.outReleaseMs) break
+            // Only expire buffering while playback is intended; pausing mid-mix keeps the pill visible.
+            if (state == Player.STATE_BUFFERING && outgoing.playWhenReady) {
+                val now = System.currentTimeMillis()
+                if (bufferingSinceMs == 0L) {
+                    bufferingSinceMs = now
+                } else if (now - bufferingSinceMs >= OutgoingBufferingTimeoutMs) {
+                    break
+                }
+            } else {
+                bufferingSinceMs = 0L
+            }
             delay(200)
         }
         if (session.released) return
@@ -999,5 +1017,6 @@ class CrossmixDirector(
         /** the test jump lands this long before the next song is prepared */
         const val TestRunUpMs = 4_000.0
         const val LyricsWaitMs = 1_500L
+        const val OutgoingBufferingTimeoutMs = 10_000L
     }
 }
