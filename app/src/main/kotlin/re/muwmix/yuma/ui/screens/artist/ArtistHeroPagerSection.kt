@@ -227,7 +227,7 @@ private fun ArtistLatestReleaseCard(
                 painter = painterResource(R.drawable.play),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
+                modifier = Modifier.size(24.dp),
             )
         }
     }

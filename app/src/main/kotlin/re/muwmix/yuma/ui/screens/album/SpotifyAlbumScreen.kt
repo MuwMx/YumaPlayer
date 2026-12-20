@@ -105,6 +105,8 @@ fun SpotifyAlbumScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val queueTitle by playerConnection.queueTitle.collectAsStateWithLifecycle()
+    val queueOriginRoute by playerConnection.queueOriginRoute.collectAsStateWithLifecycle()
     val (disableBlur) = rememberPreference(DisableBlurKey, false)
     val swipeEnabled by rememberPreference(SwipeToSongKey, defaultValue = false)
     val coroutineScope = rememberCoroutineScope()
@@ -216,13 +218,26 @@ fun SpotifyAlbumScreen(
                     }
                     is SpotifyAlbumUiState.Success -> {
                         item(key = "album_header") {
+                            val isCurrentAlbum =
+                                mediaMetadata?.id != null && (
+                                    mediaMetadata?.album?.id == state.album.id ||
+                                        queueOriginRoute == "spotify_album/${state.album.id}" ||
+                                        (queueTitle != null && queueTitle == state.album.name)
+                                )
                             SpotifyAlbumHeader(
                                 album = state.album,
                                 tracksCount = state.tracks.size,
                                 systemBarsTopPadding = systemBarsTopPadding,
                                 headerProgress = headerProgress,
                                 disableBlur = disableBlur,
-                                onPlayAll = { playTracks(state.tracks, startIndex = 0, shuffled = false) },
+                                isCollectionPlaying = isCurrentAlbum && isPlaying,
+                                onPlayAll = {
+                                    if (isCurrentAlbum) {
+                                        playerConnection.player.togglePlayPause()
+                                    } else {
+                                        playTracks(state.tracks, startIndex = 0, shuffled = false)
+                                    }
+                                },
                                 onShuffle = { playTracks(state.tracks, startIndex = 0, shuffled = true) },
                                 modifier = Modifier.animateItem(),
                             )

@@ -113,6 +113,7 @@ import re.muwmix.yuma.ui.component.YumaSortHeader
 import re.muwmix.yuma.ui.component.YumaEmptyState
 import re.muwmix.yuma.ui.component.YumaImmersiveArtworkHeader
 import re.muwmix.yuma.ui.component.YumaMood
+import re.muwmix.yuma.ui.component.YumaPlayActionButton
 import re.muwmix.yuma.ui.component.LocalArtworkAccentColor
 import re.muwmix.yuma.ui.component.artworkBackground
 import re.muwmix.yuma.ui.component.rememberArtworkBackground
@@ -154,6 +155,7 @@ fun TopPlaylistScreen(
     val playerConnection = LocalPlayerConnection.current ?: return
     val isPlaying by playerConnection.isPlaying.collectAsState()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    val queueTitle by playerConnection.queueTitle.collectAsState()
     val maxSize = viewModel.top
 
     val songs by viewModel.topSongs.collectAsState(null)
@@ -325,12 +327,17 @@ fun TopPlaylistScreen(
                 } else {
                     if (!isSearching) {
                         item(key = "header") {
+                            val isCurrentPlaylist =
+                                mediaMetadata?.id != null &&
+                                    queueTitle != null &&
+                                    queueTitle == name
                             TopPlaylistHeroSection(
                                 thumbnailUrl = songs!!.firstOrNull()?.song?.thumbnailUrl,
                                 name = name,
                                 songsCount = songs!!.size,
                                 likeLength = likeLength,
                                 downloadState = downloadState,
+                                isCollectionPlaying = isCurrentPlaylist && isPlaying,
                                 systemBarsTopPadding = systemBarsTopPadding,
                                 headerProgress = headerProgress,
                                 disableBlur = disableBlur,
@@ -382,12 +389,16 @@ fun TopPlaylistScreen(
                                     }
                                 },
                                 onPlay = {
-                                    playerConnection.playQueue(
-                                        ListQueue(
-                                            title = name,
-                                            items = songs!!.map { it.toMediaItem() },
-                                        ),
-                                    )
+                                    if (isCurrentPlaylist) {
+                                        playerConnection.player.togglePlayPause()
+                                    } else {
+                                        playerConnection.playQueue(
+                                            ListQueue(
+                                                title = name,
+                                                items = songs!!.map { it.toMediaItem() },
+                                            ),
+                                        )
+                                    }
                                 },
                                 onShuffle = {
                                     playerConnection.playQueue(
@@ -656,6 +667,7 @@ private fun TopPlaylistHeroSection(
     songsCount: Int,
     likeLength: Int,
     downloadState: HeaderDownloadState,
+    isCollectionPlaying: Boolean = false,
     systemBarsTopPadding: Dp,
     headerProgress: () -> Float,
     disableBlur: Boolean,
@@ -766,7 +778,6 @@ private fun TopPlaylistHeroSection(
             Spacer(modifier = Modifier.height(20.dp))
 
             val downloadLabel = stringResource(R.string.download)
-            val playLabel = stringResource(R.string.play)
             val shuffleLabel = stringResource(R.string.shuffle)
             val queueLabel = stringResource(R.string.add_to_queue)
 
@@ -830,47 +841,13 @@ private fun TopPlaylistHeroSection(
                     }
                 }
 
-                Box(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .height(48.dp)
-                            .yumaClickable(
-                                pressedScale = SettingsAnimations.PressScale,
-                                onClick = onPlay,
-                            )
-                            .background(
-                                color = playBg,
-                                shape = CircleShape,
-                            )
-                            .clip(CircleShape)
-                            .semantics(mergeDescendants = true) {
-                                role = Role.Button
-                            },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.play),
-                            contentDescription = null,
-                            tint = playFg,
-                            modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = playLabel,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = playFg,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
+                YumaPlayActionButton(
+                    onClick = onPlay,
+                    containerColor = playBg,
+                    contentColor = playFg,
+                    isPlaying = isCollectionPlaying,
+                    modifier = Modifier.weight(1f),
+                )
 
                 Box(
                     modifier =

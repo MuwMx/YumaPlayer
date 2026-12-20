@@ -12,20 +12,14 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -38,11 +32,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.LocalArtworkAccentColor
+import re.muwmix.yuma.ui.component.YumaPlayActionButton
 import re.muwmix.yuma.ui.component.rememberArtworkPlayButtonColors
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
@@ -53,6 +46,7 @@ import re.muwmix.yuma.ui.theme.yumaGlassCard
 @Composable
 internal fun SpotifyPlaylistControls(
     hasTracks: Boolean,
+    isCollectionPlaying: Boolean = false,
     isRefreshing: Boolean = false,
     onReload: () -> Unit,
     onPlay: () -> Unit,
@@ -60,7 +54,6 @@ internal fun SpotifyPlaylistControls(
     modifier: Modifier = Modifier,
 ) {
     val syncLabel = stringResource(R.string.spotify_reload_playlist)
-    val playLabel = stringResource(R.string.play)
     val shuffleLabel = stringResource(R.string.shuffle)
     val rotationAngle =
         if (isRefreshing) {
@@ -121,48 +114,14 @@ internal fun SpotifyPlaylistControls(
             )
         }
 
-        Box(
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .height(48.dp)
-                    .yumaClickable(
-                        pressedScale = SettingsAnimations.PressScale,
-                        enabled = hasTracks,
-                        onClick = onPlay,
-                    )
-                    .background(
-                        color = playBg,
-                        shape = CircleShape,
-                    )
-                    .clip(CircleShape)
-                    .semantics(mergeDescendants = true) {
-                        role = Role.Button
-                    },
-            contentAlignment = Alignment.Center,
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(horizontal = 8.dp),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.play),
-                    contentDescription = null,
-                    tint = playFg,
-                    modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = playLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = playFg,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
+        YumaPlayActionButton(
+            onClick = onPlay,
+            containerColor = playBg,
+            contentColor = playFg,
+            isPlaying = isCollectionPlaying,
+            enabled = hasTracks,
+            modifier = Modifier.weight(1f),
+        )
 
         Box(
             modifier =

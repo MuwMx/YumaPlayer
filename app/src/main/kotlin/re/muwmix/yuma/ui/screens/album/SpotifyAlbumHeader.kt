@@ -6,7 +6,6 @@
 
 package re.muwmix.yuma.ui.screens.album
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +39,7 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.spotify.SpotifyMapper
 import re.muwmix.yuma.spotify.models.SpotifyAlbum
 import re.muwmix.yuma.ui.component.YumaHeroHeaderContainer
+import re.muwmix.yuma.ui.component.YumaPlayActionButton
 import re.muwmix.yuma.ui.component.rememberArtworkPlayButtonColors
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
@@ -56,6 +55,7 @@ internal fun SpotifyAlbumHeader(
     systemBarsTopPadding: Dp,
     headerProgress: () -> Float,
     disableBlur: Boolean = false,
+    isCollectionPlaying: Boolean = false,
     onPlayAll: () -> Unit,
     onShuffle: () -> Unit,
     modifier: Modifier = Modifier,
@@ -118,44 +118,14 @@ internal fun SpotifyAlbumHeader(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .height(48.dp)
-                            .yumaClickable(
-                                pressedScale = SettingsAnimations.PressScale,
-                                enabled = tracksCount > 0,
-                                onClick = onPlayAll,
-                            )
-                            .background(
-                                color = playBg,
-                                shape = CircleShape,
-                            )
-                            .clip(CircleShape)
-                            .semantics(mergeDescendants = true) { role = Role.Button },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.play),
-                            contentDescription = null,
-                            tint = playFg,
-                            modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.play),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = playFg,
-                        )
-                    }
-                }
+                YumaPlayActionButton(
+                    onClick = onPlayAll,
+                    containerColor = playBg,
+                    contentColor = playFg,
+                    isPlaying = isCollectionPlaying,
+                    enabled = tracksCount > 0,
+                    modifier = Modifier.weight(1f),
+                )
 
                 Box(
                     modifier =

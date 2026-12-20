@@ -130,6 +130,10 @@ fun SpotifyPlaylistScreen(
         ?: remember { mutableStateOf(false) }
     val mediaMetadata by playerConnection?.mediaMetadata?.collectAsStateWithLifecycle()
         ?: remember { mutableStateOf<MediaMetadata?>(null) }
+    val queueTitle by playerConnection?.queueTitle?.collectAsStateWithLifecycle()
+        ?: remember { mutableStateOf<String?>(null) }
+    val queueOriginRoute by playerConnection?.queueOriginRoute?.collectAsStateWithLifecycle()
+        ?: remember { mutableStateOf<String?>(null) }
     val playlist = state.playlist
     val tracks = state.tracks
     val lazyListState = rememberLazyListState()
@@ -283,6 +287,11 @@ fun SpotifyPlaylistScreen(
             if (!isSearching) {
                 playlist?.let { currentPlaylist ->
                     item(key = "header") {
+                        val isCurrentPlaylist =
+                            mediaMetadata?.id != null && (
+                                (queueTitle != null && queueTitle == currentPlaylist.name) ||
+                                    queueOriginRoute == "spotify_playlist/${currentPlaylist.id}"
+                            )
                         SpotifyPlaylistHeader(
                             playlist = currentPlaylist,
                             tracksCount = tracks.size,
@@ -290,11 +299,18 @@ fun SpotifyPlaylistScreen(
                             thumbnailUrl = thumbnailUrl,
                             systemBarsTopPadding = systemBarsTopPadding,
                             hasTracks = tracks.isNotEmpty(),
+                            isCollectionPlaying = isCurrentPlaylist && isPlaying,
                             isRefreshing = state.isRefreshing,
                             headerProgress = headerProgress,
                             disableBlur = disableBlur,
                             onReload = { viewModel.reload() },
-                            onPlay = { playPlaylist() },
+                            onPlay = {
+                                if (isCurrentPlaylist) {
+                                    playerConnection?.player?.togglePlayPause()
+                                } else {
+                                    playPlaylist()
+                                }
+                            },
                             onShuffle = { playPlaylist(shuffled = true) },
                         )
                     }
