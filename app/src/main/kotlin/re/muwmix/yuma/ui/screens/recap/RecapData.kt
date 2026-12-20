@@ -19,6 +19,7 @@ import java.time.ZoneOffset
 import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
 
 /** The recap opens once a month has this many different songs in it. */
@@ -29,10 +30,35 @@ internal const val RecapFirstDay = 3
 
 internal object RecapRepository {
 
-    suspend fun homeEntrySummary(db: MusicDatabase, year: Int): RecapHomeEntrySummary? = withContext(Dispatchers.IO) {
+    private data class HomeEntryCacheKey(
+        val dbHash: Int,
+        val year: Int,
+        val accountKey: String,
+    )
+
+    private class CachedHomeEntry(val value: RecapHomeEntrySummary?)
+
+    private val homeEntryCache = ConcurrentHashMap<HomeEntryCacheKey, CachedHomeEntry>()
+
+    fun cachedHomeEntrySummary(
+        db: MusicDatabase,
+        year: Int,
+        accountKey: String = "",
+    ): RecapHomeEntrySummary? =
+        homeEntryCache[HomeEntryCacheKey(System.identityHashCode(db), year, accountKey)]?.value
+
+    suspend fun homeEntrySummary(
+        db: MusicDatabase,
+        year: Int,
+        accountKey: String = "",
+    ): RecapHomeEntrySummary? = withContext(Dispatchers.IO) {
+        val cacheKey = HomeEntryCacheKey(System.identityHashCode(db), year, accountKey)
         val range = StatsRange(StatsRange.Kind.Year, year)
         val events = db.recapEvents(range.start.toStoredMillis(), range.endExclusive.toStoredMillis())
-        if (events.isEmpty()) return@withContext null
+        if (events.isEmpty()) {
+            homeEntryCache[cacheKey] = CachedHomeEntry(null)
+            return@withContext null
+        }
 
         val perSongMs = HashMap<String, Long>()
         var totalMs = 0L
@@ -41,15 +67,20 @@ internal object RecapRepository {
             totalMs += ms
             perSongMs[e.songId] = (perSongMs[e.songId] ?: 0L) + ms
         }
-        if (perSongMs.size < 5 || totalMs < 60_000L) return@withContext null
+        if (perSongMs.size < 5 || totalMs < 60_000L) {
+            homeEntryCache[cacheKey] = CachedHomeEntry(null)
+            return@withContext null
+        }
 
         val topSongId = perSongMs.maxByOrNull { it.value }?.key
         val topThumbnail = topSongId?.let { db.getSongsByIds(listOf(it)).firstOrNull()?.thumbnailUrl }
-        RecapHomeEntrySummary(
+        val summary = RecapHomeEntrySummary(
             year = year,
             totalMs = totalMs,
             topSongThumbnailUrl = topThumbnail,
         )
+        homeEntryCache[cacheKey] = CachedHomeEntry(summary)
+        summary
     }
 
     suspend fun load(db: MusicDatabase, range: StatsRange): ListeningStats = withContext(Dispatchers.IO) {

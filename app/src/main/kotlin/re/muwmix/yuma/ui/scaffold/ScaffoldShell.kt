@@ -265,8 +265,6 @@ fun ScaffoldShell(
                             splashDone = splashDone,
                             disableAnimations = disableAnimations,
                         ) {
-                            val snackbarHostState = remember { SnackbarHostState() }
-
         CompositionLocalProvider(LocalGlassState provides scaffoldGlassState.effectiveGlassState) {
                                 Box(
                                     modifier = Modifier

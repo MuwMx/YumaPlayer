@@ -140,6 +140,7 @@ internal val SlabInset = 10.dp
 private val PillPadding = 13.dp
 private val PillIconSize = 18.dp
 private val PillLabelSpacing = 6.dp
+private val SwipeCornerRadius = 22.dp
 
 // how the fired colour pours across the row, then how long it lingers before it fades
 private val WashSpread = spring<Float>(dampingRatio = 0.9f, stiffness = 300f)
@@ -185,7 +186,7 @@ internal fun DrawScope.drawSwipeWash(color: Color, fromStart: Boolean, spread: F
         color = color.copy(alpha = color.alpha * alpha),
         topLeft = Offset(if (fromStart) inset else inset + full - width, 0f),
         size = Size(width, size.height),
-        cornerRadius = CornerRadius(size.height / 2f),
+        cornerRadius = CornerRadius(SwipeCornerRadius.toPx()),
     )
 }
 
@@ -251,7 +252,7 @@ fun SwipeActionsBox(
         if (contentBackgroundColor != Color.Transparent) {
             contentBackgroundColor
         } else {
-            colorScheme.surfaceContainerHigh
+            colorScheme.onSurface.copy(alpha = 0.12f)
         }
 
     val minThreshold = with(density) { 100.dp.toPx() }
@@ -404,7 +405,7 @@ fun SwipeActionsBox(
                                     color = highlightColor.copy(alpha = highlightColor.alpha * strength),
                                     topLeft = Offset(inset, 0f),
                                     size = Size(size.width - inset * 2f, size.height),
-                                    cornerRadius = CornerRadius(size.height / 2f),
+                                    cornerRadius = CornerRadius(SwipeCornerRadius.toPx()),
                                 )
                             }
                         }
@@ -499,7 +500,7 @@ internal fun BoxScope.SwipePill(
                 scaleX = pop
                 scaleY = pop
             }
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(SwipeCornerRadius))
             .background(fill),
     ) {
         Row(

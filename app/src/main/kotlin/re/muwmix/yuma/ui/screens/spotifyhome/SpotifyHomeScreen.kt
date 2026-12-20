@@ -70,7 +70,6 @@ import re.muwmix.yuma.ui.menu.SpotifyTrackMenu
 import re.muwmix.yuma.ui.navigation.ContainerTransformTokens
 import re.muwmix.yuma.ui.screens.home.HomeSectionHeader
 import re.muwmix.yuma.ui.screens.recap.RecapHomeEntryCard
-import re.muwmix.yuma.ui.screens.recap.RecapHomeEntrySummary
 import re.muwmix.yuma.ui.screens.recap.RecapRepository
 import re.muwmix.yuma.ui.screens.recap.RecapStoryOverlay
 import re.muwmix.yuma.ui.screens.recap.RecapTransitionState
@@ -108,13 +107,21 @@ fun SpotifyHomeScreen(
     val (spotifyAvatarUrl) = rememberPreference(SpotifyAccountAvatarUrlKey, "")
     val currentYear = remember { LocalDate.now().year }
     var dismissedYear by rememberPreference(RecapDismissedYearKey, 0)
-    var recapSummary by remember(currentYear) { mutableStateOf<RecapHomeEntrySummary?>(null) }
+    var recapSummary by remember(database, currentYear, dismissedYear, spotifyAccountName) {
+        mutableStateOf(
+            if (dismissedYear == currentYear) {
+                null
+            } else {
+                RecapRepository.cachedHomeEntrySummary(database, currentYear, spotifyAccountName)
+            }
+        )
+    }
 
-    LaunchedEffect(database, currentYear, dismissedYear) {
+    LaunchedEffect(database, currentYear, dismissedYear, spotifyAccountName) {
         recapSummary = if (dismissedYear == currentYear) {
             null
         } else {
-            RecapRepository.homeEntrySummary(database, currentYear)
+            RecapRepository.homeEntrySummary(database, currentYear, spotifyAccountName)
         }
     }
 

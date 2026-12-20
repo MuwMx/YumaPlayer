@@ -50,7 +50,6 @@ import re.muwmix.yuma.ui.component.carousel.LocalHeroScrollProgress
 import re.muwmix.yuma.ui.main.LocalDatabase
 import re.muwmix.yuma.ui.scaffold.BindHeaderScroll
 import re.muwmix.yuma.ui.screens.recap.RecapHomeEntryCard
-import re.muwmix.yuma.ui.screens.recap.RecapHomeEntrySummary
 import re.muwmix.yuma.ui.screens.recap.RecapRepository
 import re.muwmix.yuma.ui.screens.recap.RecapStoryOverlay
 import re.muwmix.yuma.ui.screens.recap.RecapTransitionState
@@ -86,17 +85,25 @@ internal fun HomeContent(
     val effectiveRecapAvatar = uiState.accountImageUrl?.takeIf { it.isNotBlank() }
         ?: spotifyAvatarUrl.takeIf { it.isNotBlank() }
     val effectiveRecapName = uiState.accountName.takeIf { it.isNotBlank() } ?: spotifyAccountName
-    var recapSummary by remember(currentYear) { mutableStateOf<RecapHomeEntrySummary?>(null) }
+    var recapSummary by remember(db, currentYear, dismissedYear, effectiveRecapName) {
+        mutableStateOf(
+            if (dismissedYear == currentYear) {
+                null
+            } else {
+                RecapRepository.cachedHomeEntrySummary(db, currentYear, effectiveRecapName)
+            }
+        )
+    }
 
     LaunchedEffect(revealSeenState) {
         revealSeenState.completeFirstPass()
     }
 
-    LaunchedEffect(db, currentYear, dismissedYear) {
+    LaunchedEffect(db, currentYear, dismissedYear, effectiveRecapName) {
         recapSummary = if (dismissedYear == currentYear) {
             null
         } else {
-            RecapRepository.homeEntrySummary(db, currentYear)
+            RecapRepository.homeEntrySummary(db, currentYear, effectiveRecapName)
         }
     }
 

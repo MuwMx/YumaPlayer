@@ -91,12 +91,6 @@ fun HomeScreen(
         }
     }
 
-    LaunchedEffect(uiState?.forgottenFavorites) {
-        if (uiState != null) {
-            forgottenFavoritesGridState.scrollToItem(0)
-        }
-    }
-
     if (selectedChip != null) {
         BackHandler {
             viewModel.onAction(HomeAction.SelectChip(selectedChip))
