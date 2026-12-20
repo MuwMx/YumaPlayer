@@ -35,7 +35,6 @@ import re.muwmix.yuma.constants.NavigationBarHideMinScale
 import re.muwmix.yuma.constants.NavigationBarHideOffsetY
 import re.muwmix.yuma.constants.NavigationBarInnerPaddingHorizontal
 import re.muwmix.yuma.constants.NavigationBarOverflowPaddingHorizontal
-import re.muwmix.yuma.ui.component.glass.FrostTintAlpha
 import re.muwmix.yuma.ui.component.glass.FrostedChromeGlass
 import re.muwmix.yuma.ui.component.glass.GlassState
 import re.muwmix.yuma.ui.component.glass.drawChromeOutline
@@ -44,7 +43,7 @@ import re.muwmix.yuma.ui.screens.Screens
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.YumaMotion
 
-private const val PureBlackNavTintAlpha = 0.48f
+internal const val ChromeGlassTintAlpha = 0.48f
 
 internal object NavBarColors {
     @Composable
@@ -165,7 +164,7 @@ fun FloatingNavigationToolbar(
                 state = glassState,
                 pureBlack = pureBlack,
                 tintColor = containerColor,
-                tintAlpha = if (pureBlack) PureBlackNavTintAlpha else FrostTintAlpha,
+                tintAlpha = ChromeGlassTintAlpha,
                 foundationColor = containerColor,
                 modifier = Modifier.matchParentSize(),
             )

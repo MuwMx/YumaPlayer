@@ -4,7 +4,6 @@
 
 package re.muwmix.yuma.ui.component
 
-import android.graphics.Shader
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.rememberTransition
@@ -27,8 +26,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -44,8 +46,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
-import re.muwmix.yuma.ui.component.glass.GlassPillBackground
+import re.muwmix.yuma.ui.component.glass.FrostedChromeGlass
 import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.component.glass.drawChromeOutline
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalDisableAnimations
 
@@ -104,16 +107,8 @@ fun YumaPopupMenu(
 
     val shape = RoundedCornerShape(20.dp)
     val surfaceColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh
-    val contentColor = if (pureBlack) Color.White else MaterialTheme.colorScheme.onSurface
     val isGlassActive = blurNavBar && glassState != null
-    val fixedTintAlpha = if (pureBlack) SettingsDimensions.HazePureBlackTintAlpha else SettingsDimensions.HazeDefaultTintAlpha
-
-    val popupBackground = if (isGlassActive) Color.Transparent else surfaceColor
-    val popupBorderColor = if (isGlassActive) {
-        contentColor.copy(alpha = 0.12f)
-    } else {
-        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-    }
+    val fallbackBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
 
     val density = LocalDensity.current
     val positionProvider = remember(density) { TopEndDropdownPositionProvider(density) }
@@ -135,11 +130,29 @@ fun YumaPopupMenu(
                 .width(IntrinsicSize.Max)
                 .shadow(SettingsDimensions.BottomSheetShadowElevation, shape)
                 .clip(shape)
-                .background(popupBackground)
-                .border(
-                    width = SettingsDimensions.GlassBorderThickness,
-                    color = popupBorderColor,
-                    shape = shape,
+                .then(
+                    if (isGlassActive) {
+                        Modifier.drawWithContent {
+                            drawContent()
+                            val cornerRadiusPx = when (val outline = shape.createOutline(size, layoutDirection, this)) {
+                                is Outline.Rounded -> outline.roundRect.topLeftCornerRadius.x
+                                else -> 20.dp.toPx()
+                            }
+                            drawChromeOutline(
+                                topLeft = Offset.Zero,
+                                size = size,
+                                cornerRadius = cornerRadiusPx,
+                            )
+                        }
+                    } else {
+                        Modifier
+                            .background(surfaceColor)
+                            .border(
+                                width = SettingsDimensions.GlassBorderThickness,
+                                color = fallbackBorderColor,
+                                shape = shape,
+                            )
+                    },
                 )
                 .then(
                     if (paneTitle != null) {
@@ -150,14 +163,12 @@ fun YumaPopupMenu(
                 ),
         ) {
             if (isGlassActive) {
-                GlassPillBackground(
+                FrostedChromeGlass(
                     state = glassState,
-                    blurRadius = { SettingsDimensions.BlurRadiusDefault },
-                    tint = surfaceColor.copy(alpha = fixedTintAlpha),
+                    pureBlack = pureBlack,
+                    tintColor = surfaceColor,
+                    tintAlpha = ChromeGlassTintAlpha,
                     foundationColor = surfaceColor,
-                    shape = shape,
-                    tileMode = Shader.TileMode.CLAMP,
-                    bleed = true,
                     modifier = Modifier.matchParentSize(),
                 )
             }
