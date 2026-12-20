@@ -2556,4 +2556,15 @@
     <string name="transition_blur">Blur transisi</string>
     <string name="transition_blur_desc">Blur lembut pada layar yang menjauh saat navigasi</string>
     <string name="track_skipped_no_match">Tidak ditemukan kecocokan di YouTube</string>
+    <string name="swipe_action_queue_short">Antrean</string>
+    <string name="swipe_action_playlist_short">Playlist</string>
+    <string name="swipe_action_like_short">Sukai</string>
+    <string name="swipe_action_unlike_short">Batal sukai</string>
+    <string name="swipe_action_download_short">Simpan</string>
+    <string name="swipe_action_remove_download_short">Hapus</string>
+    <string name="monochrome_captcha_title">Verifikasi koneksi</string>
+    <string name="monochrome_captcha_subtitle">Selesaikan pemeriksaan di bawah ini untuk melanjutkan pemutaran lossless.</string>
+    <string name="swipe_right_action">Aksi geser kanan</string>
+    <string name="swipe_left_action">Aksi geser kiri</string>
+    <string name="swipe_action_play_next_short">Berikutnya</string>
 </resources>
