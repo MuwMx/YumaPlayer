@@ -54,7 +54,7 @@ class CanvasSettingsRepository @Inject constructor(
             }.map { preferences ->
                 val source = CanvasSource.fromPreference(preferences[CanvasSourceKey])
                 CanvasSettingsConfiguration(
-                    enabled = preferences[ArchiveTuneCanvasKey] ?: false,
+                    enabled = preferences[ArchiveTuneCanvasKey] ?: true,
                     source = source,
                     cacheLimitMb = (preferences[MaxCanvasCacheSizeKey] ?: CanvasArtworkPlaybackCache.DEFAULT_MAX_SIZE_MEGABYTES).coerceAtLeast(-1),
                 )

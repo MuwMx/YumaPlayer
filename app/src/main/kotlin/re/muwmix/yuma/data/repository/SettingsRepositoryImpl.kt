@@ -5,6 +5,7 @@
 package re.muwmix.yuma.data.repository
 
 import android.content.Context
+import android.os.Build
 import androidx.datastore.preferences.core.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -23,13 +24,16 @@ import re.muwmix.yuma.constants.LyricsRomanizeJapaneseKey
 import re.muwmix.yuma.constants.LyricsRomanizeKoreanKey
 import re.muwmix.yuma.constants.LyricsRomanizeOtherLanguagesKey
 import re.muwmix.yuma.lyrics.language.LyricsRomanizationPreferences
+import re.muwmix.yuma.ui.screens.settings.graphics.DeviceGraphicsClassifier
+import re.muwmix.yuma.ui.screens.settings.graphics.GraphicsPreset
 import re.muwmix.yuma.utils.dataStore
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class SettingsRepositoryImpl @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val deviceGraphicsClassifier: DeviceGraphicsClassifier,
 ) : SettingsRepository {
     private val prefs = context.getSharedPreferences("_settings", Context.MODE_PRIVATE)
     private val sharedPrefs = context.getSharedPreferences("yuma_prefs", Context.MODE_PRIVATE)
@@ -134,14 +138,14 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override fun isAlbumCoverGlowEnabled(): Boolean =
-        prefs.getBoolean("album_cover_glow", false)
+        prefs.getBoolean("album_cover_glow", Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
 
     override fun setAlbumCoverGlowEnabled(enabled: Boolean) {
         prefs.edit().putBoolean("album_cover_glow", enabled).apply()
     }
 
     override fun isLiveBackgroundEnabled(): Boolean =
-        prefs.getBoolean("live_background_enabled", false)
+        prefs.getBoolean("live_background_enabled", deviceGraphicsClassifier.resolveDeviceTier() != GraphicsPreset.LOW)
 
     override fun setLiveBackgroundEnabled(enabled: Boolean) {
         prefs.edit().putBoolean("live_background_enabled", enabled).apply()
