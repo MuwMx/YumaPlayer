@@ -1175,7 +1175,7 @@
     <string name="spotify_discover">Temukan</string>
     <string name="spotify_login_via_token">Login melalui token</string>
     <string name="spotify_sp_dc">sp_dc</string>
-    <string name="spotify_sync_likes_desc">Sinkronkan lagu yang disukai ke koleksi Spotify Anda</string>
+    <string name="spotify_sync_likes_desc">Sinkronkan lagu yang disukai ke koleksi Spotify Anda. Sinkronisasi YouTube Music diatur secara terpisah.</string>
     <string name="hide_ytm_liked_songs">Sembunyikan lagu yang disukai dari YouTube Music</string>
     <string name="qobuz_app_id">Qobuz App ID</string>
     <string name="qobuz_app_secret">Qobuz App Secret</string>
@@ -2567,4 +2567,8 @@
     <string name="swipe_right_action">Aksi geser kanan</string>
     <string name="swipe_left_action">Aksi geser kiri</string>
     <string name="swipe_action_play_next_short">Berikutnya</string>
+    <string name="playing_next">Diputar berikutnya</string>
+    <string name="playing_next_format">Diputar berikutnya: %1$s</string>
+    <string name="added_to_queue">Ditambahkan ke antrean</string>
+    <string name="added_to_queue_format">Ditambahkan ke antrean: %1$s</string>
 </resources>
