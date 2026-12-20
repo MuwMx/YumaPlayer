@@ -144,9 +144,10 @@ internal class QueueAutomixController(
                 Timber.e(throwable, "Failed to start radio seamlessly")
             },
         ) {
+            val resolvedSeedId = SpotifyPlaceholders.youtubeIdFor(currentMediaId)
             val radioQueue =
                 YouTubeQueue(
-                    endpoint = WatchEndpoint(videoId = SpotifyPlaceholders.youtubeIdFor(currentMediaId)),
+                    endpoint = WatchEndpoint(videoId = resolvedSeedId),
                     followAutomixPreview = true,
                 )
             val ds = effectiveDataStore
@@ -186,7 +187,7 @@ internal class QueueAutomixController(
 
             val radioItems =
                 initialStatus.items.filter { item ->
-                    item.mediaId != currentMediaId
+                    item.mediaId != currentMediaId && item.mediaId != resolvedSeedId
                 }
 
             if (radioItems.isNotEmpty()) {
@@ -304,7 +305,14 @@ internal class QueueAutomixController(
                     }
 
                     val count = delegate.getMediaItemCount()
-                    val existingIds = (0 until count).map { delegate.getMediaItemAt(it).mediaId }.toSet()
+                    val existingIds = buildSet {
+                        add(seedId)
+                        for (i in 0 until count) {
+                            val mediaId = delegate.getMediaItemAt(i).mediaId
+                            add(mediaId)
+                            add(SpotifyPlaceholders.youtubeIdFor(mediaId))
+                        }
+                    }
                     val newItems = status.items.filter { it.mediaId !in existingIds }
 
                     val wasEndedBeforeMutation = delegate.getPlaybackState() == Player.STATE_ENDED

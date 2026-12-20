@@ -36,6 +36,7 @@ import re.muwmix.yuma.playback.MusicService
 import re.muwmix.yuma.playback.host.currentHistoryPlayedMs
 import re.muwmix.yuma.playback.host.historyThresholdMs
 import re.muwmix.yuma.playback.host.syncHistoryThresholdJob
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
 import re.muwmix.yuma.ui.screens.settings.ListenBrainzManager
 import re.muwmix.yuma.utils.YTPlayerUtils
 import re.muwmix.yuma.utils.dataStore
@@ -178,10 +179,13 @@ internal class PlaybackHistoryStore(
     suspend fun registerRemotePlaybackHistory(mediaId: String): Boolean {
         if (service.database.song(mediaId).first()?.song?.isLocal == true) return false
 
+        val targetId = SpotifyPlaceholders.youtubeIdFor(mediaId)
+        if (SpotifyPlaceholders.isPlaceholder(targetId)) return false
+
         val tracking =
             service.historyCoordinator.remoteTrackingCache[mediaId]
                 ?: service.retryWithoutPlaybackLoginContext {
-                    YTPlayerUtils.playerResponseForMetadata(mediaId)
+                    YTPlayerUtils.playerResponseForMetadata(targetId)
                 }.onFailure { throwable ->
                     if (throwable is CancellationException) throw throwable
                     when (throwable) {

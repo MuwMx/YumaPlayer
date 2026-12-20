@@ -22,6 +22,7 @@ import re.muwmix.yuma.playback.video.ResolvedMusicVideoCounterpart
 import re.muwmix.yuma.playback.video.VideoStreams
 import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.playback.video.resolveYouTubeVideoStreams
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.utils.rememberPreference
 import timber.log.Timber
@@ -56,16 +57,20 @@ internal fun rememberResolvedTrackVideo(
     LaunchedEffect(state.trackUrl, youtubeVideoEnabled) {
         resolvedOmv = null
         resolvedStreams = null
-        if (!youtubeVideoEnabled || state.trackUrl.isBlank() || state.trackUrl.startsWith("spotify:")) {
+        if (!youtubeVideoEnabled || state.trackUrl.isBlank()) {
             return@LaunchedEffect
         }
         delay(TRACK_SWITCH_DEBOUNCE_MS)
+        val videoLookupId = SpotifyPlaceholders.youtubeIdFor(state.trackUrl)
+        if (videoLookupId.isBlank() || videoLookupId.startsWith("spotify:")) {
+            return@LaunchedEffect
+        }
         val durationSec = (state.durationMs / 1000L).toInt().takeIf { it > 0 }
         val artists = state.artist.split(',', '&').map { it.trim() }.filter { it.isNotBlank() }
-        Timber.tag("YumaVideo").d("resolveOmv start track=${state.trackUrl}")
+        Timber.tag("YumaVideo").d("resolveOmv start track=${state.trackUrl} lookup=$videoLookupId")
         val counterpart = videoLookupMutex.withLock {
             MusicVideoResolver.resolveMusicVideo(
-                songId = state.trackUrl,
+                songId = videoLookupId,
                 title = state.title,
                 artists = artists,
                 durationSec = durationSec,
