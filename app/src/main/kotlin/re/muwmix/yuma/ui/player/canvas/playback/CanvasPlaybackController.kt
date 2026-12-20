@@ -34,6 +34,12 @@ internal class CanvasPlaybackController(
     var currentUrl: String? by mutableStateOf(initialUrl)
         private set
 
+    var primaryUrl: String? = null
+        private set
+
+    var fallbackUrl: String? = null
+        private set
+
     var isVideoReady: Boolean by mutableStateOf(false)
         private set
 
@@ -45,13 +51,40 @@ internal class CanvasPlaybackController(
     private val playerId: String = player?.let { Integer.toHexString(System.identityHashCode(it)) } ?: "none"
 
     fun updateTargets(primary: String?, fallback: String?) {
+        primaryUrl = primary
+        fallbackUrl = fallback
         val target = primary ?: fallback
-        if (target != null && target != currentUrl) {
+        if (target == null) {
+            clear()
+            return
+        }
+        if (target != currentUrl) {
             currentUrl = target
             isVideoReady = false
             hasFailed = false
             onReadyChange(false)
         }
+    }
+
+    fun clear() {
+        if (
+            currentUrl == null &&
+            primaryUrl == null &&
+            fallbackUrl == null &&
+            !isVideoReady &&
+            !hasFailed &&
+            (player?.mediaItemCount ?: 0) == 0
+        ) {
+            return
+        }
+        player?.stop()
+        player?.clearMediaItems()
+        currentUrl = null
+        primaryUrl = null
+        fallbackUrl = null
+        isVideoReady = false
+        hasFailed = false
+        onReadyChange(false)
     }
 
     fun onSurfaceDetached() {
@@ -112,6 +145,8 @@ internal class CanvasPlaybackController(
                 .setMimeType(mimeType)
                 .build()
 
+        activePlayer.stop()
+        activePlayer.clearMediaItems()
         activePlayer.setMediaItem(mediaItem)
         activePlayer.prepare()
         activePlayer.setCanvasPlayback(
@@ -196,6 +231,14 @@ internal class CanvasPlaybackController(
         isPlaying: Boolean,
         isStarted: Boolean,
     ) {
+        val expectedUrl = currentUrl?.trim()
+        val activeUri = player?.currentMediaItem?.localConfiguration?.uri?.toString()
+        if (expectedUrl.isNullOrBlank() || (activeUri != null && activeUri != expectedUrl)) {
+            Timber.tag(CanvasPlaybackLogTag).d(
+                "Ignoring stale first frame callback: player=$playerId activeUri=$activeUri currentUrl=$expectedUrl",
+            )
+            return
+        }
         Timber.tag(CanvasPlaybackLogTag).i("First video frame rendered on Canvas! player=$playerId isVideoReady = true")
         isVideoReady = true
         if (isPlaying && !hasFailed) {

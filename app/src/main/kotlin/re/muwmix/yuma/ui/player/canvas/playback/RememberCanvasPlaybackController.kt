@@ -11,7 +11,6 @@ package re.muwmix.yuma.ui.player.canvas.playback
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -47,15 +46,6 @@ internal fun rememberCanvasPlaybackController(
     val primary = primaryUrl?.takeIf { it.isNotBlank() }
     val fallback = fallbackUrl?.takeIf { it.isNotBlank() }
     val initial = primary ?: fallback
-
-    if (initial == null) {
-        SideEffect {
-            currentOnReadyChange(false)
-        }
-        return remember {
-            CanvasPlaybackController(player = null)
-        }
-    }
 
     val canvasCache =
         remember(context) {
@@ -97,7 +87,7 @@ internal fun rememberCanvasPlaybackController(
         }
 
     val controller =
-        remember(exoPlayer, initial) {
+        remember(exoPlayer) {
             CanvasPlaybackController(
                 player = exoPlayer,
                 initialUrl = initial,
@@ -116,8 +106,12 @@ internal fun rememberCanvasPlaybackController(
         }
     }
 
-    LaunchedEffect(primary, fallback) {
-        controller.updateTargets(primary, fallback)
+    LaunchedEffect(primary, fallback, controller) {
+        if (primary == null && fallback == null) {
+            controller.clear()
+        } else {
+            controller.updateTargets(primary, fallback)
+        }
     }
 
     LaunchedEffect(isPlaying, isStarted, controller, controller.hasFailed) {

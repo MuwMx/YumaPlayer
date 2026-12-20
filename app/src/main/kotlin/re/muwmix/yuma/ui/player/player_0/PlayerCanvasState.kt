@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.canvas.CanvasSource
 import re.muwmix.yuma.canvas.models.CanvasArtwork
@@ -25,6 +26,8 @@ import re.muwmix.yuma.ui.player.resolveCanvasArtworkForPlayback
 import re.muwmix.yuma.utils.rememberLowDataModeActive
 import re.muwmix.yuma.utils.rememberPreference
 import timber.log.Timber
+
+private const val CanvasNetworkLookupDebounceMs = 350L
 
 @Stable
 class PlayerCanvasState internal constructor(
@@ -102,6 +105,9 @@ fun rememberPlayerCanvasState(
         }
 
         canvasState.artwork = null
+        if (!isLowDataModeBlocked) {
+            delay(CanvasNetworkLookupDebounceMs)
+        }
         Timber.tag("PlayerCanvas").d("Cache miss, resolving for '$currentTitle' by '$currentArtist' (mediaId=$mediaId, source=$canvasSource, allowNetwork=${!isLowDataModeBlocked})...")
         val resolved =
             resolveCanvasArtworkForPlayback(

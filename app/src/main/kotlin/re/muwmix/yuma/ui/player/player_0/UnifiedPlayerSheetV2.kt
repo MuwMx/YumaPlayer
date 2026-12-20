@@ -21,7 +21,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -246,6 +245,13 @@ fun UnifiedPlayerSheetV2(
                     }
                 }
         }
+        val isCanvasPlayerMounted by remember(canvasState.isCanvasEnabled, hasVideoCandidate) {
+            derivedStateOf {
+                !hasVideoCandidate &&
+                    canvasState.isCanvasEnabled &&
+                    isCanvasMountedBySheet
+            }
+        }
         val isCanvasHostActive by remember(canvasState.isCanvasEnabled, canvasState.artwork, hasVideoCandidate) {
             derivedStateOf {
                 !hasVideoCandidate &&
@@ -274,14 +280,12 @@ fun UnifiedPlayerSheetV2(
                                     motionScope.queueFractionProvider() <= 0.80f))
             }
         }
-        val sharedCanvasController = if (isCanvasHostActive) {
-            key(state.trackUrl) {
-                rememberCanvasPlaybackController(
-                    primaryUrl = canvasState.primaryUrl,
-                    fallbackUrl = canvasState.fallbackUrl,
-                    isPlaying = canPlaySharedCanvas,
-                )
-            }
+        val sharedCanvasController = if (isCanvasPlayerMounted) {
+            rememberCanvasPlaybackController(
+                primaryUrl = if (isCanvasHostActive) canvasState.primaryUrl else null,
+                fallbackUrl = if (isCanvasHostActive) canvasState.fallbackUrl else null,
+                isPlaying = canPlaySharedCanvas,
+            )
         } else {
             null
         }
@@ -293,7 +297,7 @@ fun UnifiedPlayerSheetV2(
         val ambientColors = rememberAmbientColors()
 
         CompositionLocalProvider(
-            LocalCanvasPlaybackController provides sharedCanvasController,
+            LocalCanvasPlaybackController provides if (isCanvasHostActive) sharedCanvasController else null,
             LocalCanvasGlassState provides if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) canvasGlassState else null,
             LocalAmbientColors provides ambientColors,
         ) {
