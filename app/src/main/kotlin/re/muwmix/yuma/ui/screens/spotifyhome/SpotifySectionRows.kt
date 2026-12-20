@@ -43,12 +43,15 @@ import re.muwmix.yuma.constants.HomeShelfThumbnailCornerRadius
 import re.muwmix.yuma.innertube.models.AlbumItem
 import re.muwmix.yuma.innertube.models.Artist
 import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.spotify.SPOTIFY_PLACEHOLDER_PREFIX
 import re.muwmix.yuma.spotify.SpotifyHomeSection
 import re.muwmix.yuma.spotify.SpotifyMapper
 import re.muwmix.yuma.spotify.models.SpotifyAlbum
 import re.muwmix.yuma.spotify.models.SpotifyArtist
 import re.muwmix.yuma.spotify.models.SpotifyPlaylist
 import re.muwmix.yuma.spotify.models.SpotifyTrack
+import re.muwmix.yuma.utils.LikeSourceResolver
 import re.muwmix.yuma.utils.isTrackLiked
 import re.muwmix.yuma.ui.component.RevealSeenState
 import re.muwmix.yuma.ui.component.YouTubeGridItem
@@ -84,6 +87,8 @@ internal fun SpotifyTrackSectionRow(
     horizontalItemWidth: Dp,
     onTrackClick: (SpotifyTrack) -> Unit,
     modifier: Modifier = Modifier,
+    isPlayingProvider: () -> Boolean = { false },
+    mediaMetadataProvider: () -> MediaMetadata? = { null },
     likedKeys: Set<String> = emptySet(),
     onToggleLike: ((SpotifyTrack) -> Unit)? = null,
     onTrackLongClick: ((SpotifyTrack) -> Unit)? = null,
@@ -114,6 +119,18 @@ internal fun SpotifyTrackSectionRow(
                     ),
             ) {
                 val isLiked = remember(track, likedKeys) { likedKeys.isTrackLiked(track) }
+                val cleanTrackId = remember(track.id) { LikeSourceResolver.extractCleanSpotifyId(track.id) }
+                val currentMetadata = mediaMetadataProvider()
+                val isActive = currentMetadata != null && (
+                    currentMetadata.id == track.id ||
+                        currentMetadata.id == "$SPOTIFY_PLACEHOLDER_PREFIX${track.id}" ||
+                        (cleanTrackId != null && (
+                            currentMetadata.id == cleanTrackId ||
+                                currentMetadata.id == "$SPOTIFY_PLACEHOLDER_PREFIX$cleanTrackId" ||
+                                currentMetadata.spotifyTrackId == cleanTrackId
+                            )) ||
+                        (track.id.isNotBlank() && currentMetadata.spotifyTrackId == track.id)
+                    )
                 val openTrackMenu = onTrackLongClick?.let { cb -> { cb(track) } }
                 YumaTrackRow(
                     title = track.name,
@@ -126,6 +143,8 @@ internal fun SpotifyTrackSectionRow(
                     onMenuClick = openTrackMenu,
                     isLiked = isLiked,
                     onToggleLike = onToggleLike?.let { toggle -> { toggle(track) } },
+                    isActive = isActive,
+                    isPlaying = isPlayingProvider(),
                     showSongIconPlaceholder = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -206,6 +225,10 @@ internal fun SpotifyAlbumSectionRow(
     onAlbumClick: (SpotifyAlbum) -> Unit,
     onPlayAlbum: (SpotifyAlbum) -> Unit,
     modifier: Modifier = Modifier,
+    isPlayingProvider: () -> Boolean = { false },
+    mediaMetadataProvider: () -> MediaMetadata? = { null },
+    queueTitleProvider: () -> String? = { null },
+    queueOriginRouteProvider: () -> String? = { null },
     onAlbumLongClick: ((SpotifyAlbum) -> Unit)? = null,
     revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
@@ -228,10 +251,20 @@ internal fun SpotifyAlbumSectionRow(
                     thumbnail = SpotifyMapper.getAlbumThumbnail(album).orEmpty(),
                 )
             }
+            val currentMetadata = mediaMetadataProvider()
+            val currentQueueTitle = queueTitleProvider()
+            val currentQueueOriginRoute = queueOriginRouteProvider()
+            val isActive = currentMetadata?.id != null && (
+                currentMetadata.album?.id == album.id ||
+                    currentMetadata.id == album.id ||
+                    currentMetadata.id == "$SPOTIFY_PLACEHOLDER_PREFIX${album.id}" ||
+                    currentQueueOriginRoute == "spotify_album/${album.id}" ||
+                    (currentQueueTitle != null && currentQueueTitle == album.name)
+                )
             YouTubeGridItem(
                 item = albumItem,
-                isActive = false,
-                isPlaying = false,
+                isActive = isActive,
+                isPlaying = isPlayingProvider(),
                 fillMaxWidth = true,
                 thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
                 thumbnailModifier = Modifier.containerTransformSource(
@@ -263,6 +296,10 @@ internal fun SpotifyPlaylistSectionRow(
     onPlaylistClick: (SpotifyPlaylist) -> Unit,
     onPlayPlaylist: (SpotifyPlaylist) -> Unit,
     modifier: Modifier = Modifier,
+    isPlayingProvider: () -> Boolean = { false },
+    mediaMetadataProvider: () -> MediaMetadata? = { null },
+    queueTitleProvider: () -> String? = { null },
+    queueOriginRouteProvider: () -> String? = { null },
     onPlaylistLongClick: ((SpotifyPlaylist) -> Unit)? = null,
     revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
@@ -288,10 +325,18 @@ internal fun SpotifyPlaylistSectionRow(
                     radioEndpoint = null,
                 )
             }
+            val currentMetadata = mediaMetadataProvider()
+            val currentQueueTitle = queueTitleProvider()
+            val currentQueueOriginRoute = queueOriginRouteProvider()
+            val isActive = currentMetadata?.id != null && (
+                currentMetadata.album?.id == playlist.id ||
+                    currentQueueOriginRoute == "spotify_playlist/${playlist.id}" ||
+                    (currentQueueTitle != null && currentQueueTitle == playlist.name)
+                )
             YouTubeGridItem(
                 item = playlistItem,
-                isActive = false,
-                isPlaying = false,
+                isActive = isActive,
+                isPlaying = isPlayingProvider(),
                 fillMaxWidth = true,
                 thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
                 thumbnailModifier = Modifier.containerTransformSource(
