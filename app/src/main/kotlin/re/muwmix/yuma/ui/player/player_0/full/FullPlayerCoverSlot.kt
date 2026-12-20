@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +38,7 @@ import re.muwmix.yuma.playback.video.YouTubeVideoSessions
 import re.muwmix.yuma.ui.player.player_0.FullPlayerMotionState
 import re.muwmix.yuma.ui.player.player_0.LocalCanvasPlaybackController
 import re.muwmix.yuma.ui.player.player_0.LocalCoverMorphState
+import re.muwmix.yuma.ui.player.player_0.LocalSongCarousel
 import re.muwmix.yuma.ui.player.player_0.PlayerCanvasState
 import re.muwmix.yuma.ui.player.player_0.PlayerCoverCard
 import re.muwmix.yuma.ui.component.LikeBurstState
@@ -204,18 +206,41 @@ internal fun FullPlayerCoverSlot(
                         .fillMaxSize()
                         .playerArtworkFade(queueFractionProvider)
                 ) {
-                    val isCanvasGlassActive = !state.isImmersiveEnabled &&
-                        isSharedCanvasMounted &&
-                        canvasState.isCanvasEnabled &&
-                        canvasState.artwork != null &&
-                        LocalCanvasPlaybackController.current?.isVideoReady == true
-
-                    PlayerCoverGlow(
-                        coverUrl = state.coverUrl,
-                        enabled = isCoverGlowEnabled,
-                        preferLiveGlass = hasValidVideoAspect || isCanvasGlassActive,
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    if (isCoverGlowEnabled) {
+                        val isCanvasGlassActive = !state.isImmersiveEnabled &&
+                            isSharedCanvasMounted &&
+                            canvasState.isCanvasEnabled &&
+                            canvasState.artwork != null &&
+                            LocalCanvasPlaybackController.current?.isVideoReady == true
+                        val preferLiveGlass = hasValidVideoAspect || isCanvasGlassActive
+                        val carousel = LocalSongCarousel.current
+                        if (carousel != null && carousel.slots.isNotEmpty()) {
+                            for (slot in carousel.slots) {
+                                key(slot.uid) {
+                                    val slotUrl = slot.artworkUri?.trim()?.takeIf(String::isNotBlank)
+                                    PlayerCoverGlow(
+                                        coverUrl = slotUrl,
+                                        enabled = true,
+                                        preferLiveGlass = preferLiveGlass && slot.step == carousel.step,
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .graphicsLayer {
+                                                val offset = carousel.offsetOf(slot)
+                                                translationX = offset * size.width
+                                                alpha = carousel.crossfadeAlpha(slot)
+                                            },
+                                    )
+                                }
+                            }
+                        } else {
+                            PlayerCoverGlow(
+                                coverUrl = state.coverUrl,
+                                enabled = true,
+                                preferLiveGlass = preferLiveGlass,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
+                    }
 
                     PlayerCoverCard(
                         coverUrl = state.coverUrl,
