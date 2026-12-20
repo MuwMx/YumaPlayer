@@ -108,12 +108,14 @@ fun YumaElasticSlider(
         val rng = Random(42)
         val twoPi = (2.0 * PI).toFloat()
         List(StardustCount) {
+            val radiusScale = 0.6f + rng.nextFloat() * 0.8f
+            val depth = 0.5f + radiusScale * 0.45f
             StardustParticle(
                 normX = rng.nextFloat(),
                 normY = rng.nextFloat(),
-                vx = (rng.nextFloat() - 0.5f) * 0.14f,
-                vy = (rng.nextFloat() - 0.5f) * 0.45f,
-                radiusScale = 0.6f + rng.nextFloat() * 0.8f,
+                vx = (0.05f + rng.nextFloat() * 0.08f) * depth,
+                vy = (rng.nextFloat() - 0.5f) * 0.70f,
+                radiusScale = radiusScale,
                 alpha = 0.35f + rng.nextFloat() * 0.65f,
                 phase = rng.nextFloat() * twoPi,
                 twinkleSpeed = 2.0f + rng.nextFloat() * 3.0f,

@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -282,11 +283,20 @@ internal fun PlayerProgressSlider(
                 ) {
                     stardustCache.activeBrush!!
                 } else {
+                    val brightExcess = ((accentColor.luminance() - 0.45f) / 0.55f).coerceIn(0f, 1f)
+                    val startMul = 0.45f - brightExcess * 0.17f
+                    val midMul = 1f - brightExcess * 0.48f
+                    val endMul = 1f - brightExcess * 0.42f
+                    val endColor = lerp(
+                        lerp(Color.Black, accentColor, endMul),
+                        Color.White,
+                        0.08f * (1f - brightExcess),
+                    )
                     Brush.horizontalGradient(
                         colorStops = arrayOf(
-                            0f to lerp(Color.Black, accentColor, 0.45f),
-                            0.60f to accentColor,
-                            1f to lerp(accentColor, Color.White, 0.08f),
+                            0f to lerp(Color.Black, accentColor, startMul),
+                            0.60f to lerp(Color.Black, accentColor, midMul),
+                            1f to endColor,
                         ),
                         startX = 0f,
                         endX = activeWidth,
@@ -354,7 +364,7 @@ internal fun PlayerProgressSlider(
                             }
                         }
                     }
-                    val tipX = (fillWidth.coerceIn(0f, size.width) - trackHeightPx * 0.25f).coerceAtLeast(0f)
+                    val tipX = (fillWidth.coerceIn(0f, size.width) - trackHeightPx * 0.5f).coerceAtLeast(0f)
                     val centerY = size.height / 2f
                     translate(left = tipX, top = centerY) {
                         drawCircle(
@@ -364,7 +374,7 @@ internal fun PlayerProgressSlider(
                         )
                         drawCircle(
                             color = Color.White,
-                            radius = trackHeightPx * 0.28f,
+                            radius = trackHeightPx * 0.32f,
                             center = Offset.Zero,
                         )
                     }
