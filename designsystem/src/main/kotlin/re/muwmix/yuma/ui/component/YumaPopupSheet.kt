@@ -155,15 +155,18 @@ internal fun YumaPopupSheetContent(
 
     val sheetHeightPx = remember { mutableFloatStateOf(0f) }
     val isUserDragging = remember { mutableStateOf(false) }
+    val dragOffsetFraction = remember { mutableFloatStateOf(0f) }
+    val isDragActive = remember { mutableStateOf(false) }
     val exitVelocityFraction = remember { mutableFloatStateOf(0f) }
     val offsetAnimatable = externalOffset ?: remember { Animatable(1f) }
 
-    val contentProgressProvider = remember(offsetAnimatable, sheetHeightPx) {
+    val contentProgressProvider = remember(offsetAnimatable, dragOffsetFraction, isDragActive, sheetHeightPx) {
         {
             if (sheetHeightPx.floatValue <= 0f) {
                 0f
             } else {
-                (1f - offsetAnimatable.value).coerceIn(0f, 1f)
+                val currentOffset = currentSheetOffset(offsetAnimatable, dragOffsetFraction, isDragActive)
+                (1f - currentOffset).coerceIn(0f, 1f)
             }
         }
     }
@@ -189,6 +192,10 @@ internal fun YumaPopupSheetContent(
             }
         } else {
             isUserDragging.value = false
+            if (isDragActive.value) {
+                offsetAnimatable.snapTo(dragOffsetFraction.floatValue)
+                isDragActive.value = false
+            }
             if (animationsDisabledState.value) {
                 offsetAnimatable.snapTo(1f)
             } else {
@@ -216,6 +223,8 @@ internal fun YumaPopupSheetContent(
         settleSheetOrDismiss(
             velocityY = velocityY,
             offsetAnimatable = offsetAnimatable,
+            dragOffsetFraction = dragOffsetFraction,
+            isDragActive = isDragActive,
             sheetHeightPx = sheetHeightPx,
             extraClearancePx = extraClearancePx,
             isSettleEnabled = isSettleEnabled,
@@ -249,21 +258,23 @@ internal fun YumaPopupSheetContent(
     val nestedScrollConnection = remember(isInteractive) {
         createSheetNestedScrollConnection(
             offsetAnimatable = offsetAnimatable,
+            dragOffsetFraction = dragOffsetFraction,
+            isDragActive = isDragActive,
             sheetHeightPx = sheetHeightPx,
             extraClearancePx = extraClearancePx,
             isSettleEnabled = isSettleEnabled,
             isUserDragging = isUserDragging,
-            scope = scope,
             onSettleRequest = { velocityY -> settleOrDismiss(velocityY) },
         )
     }
 
     val sheetDraggableState = rememberSheetDraggableState(
         offsetAnimatable = offsetAnimatable,
+        dragOffsetFraction = dragOffsetFraction,
+        isDragActive = isDragActive,
         sheetHeightPx = sheetHeightPx,
         extraClearancePx = extraClearancePx,
         isSettleEnabled = isSettleEnabled,
-        scope = scope,
     )
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -297,6 +308,8 @@ internal fun YumaPopupSheetContent(
                 settleOrDismiss(velocity)
             },
             offsetAnimatable = offsetAnimatable,
+            dragOffsetFraction = dragOffsetFraction,
+            isDragActive = isDragActive,
             sheetHeightPx = sheetHeightPx,
             extraClearancePx = extraClearancePx,
             peekPx = peekPx,

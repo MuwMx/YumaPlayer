@@ -65,9 +65,19 @@ internal val SheetSpring = spring<Float>(
 internal fun sheetTravelPx(sheetHeightPx: MutableFloatState, extraClearancePx: Float): Float =
     sheetHeightPx.floatValue + extraClearancePx
 
+// Reads the live gesture offset synchronously during drags/scrolls so rapid
+// deltas never see a stale Animatable value before a coroutine frame runs.
+internal fun currentSheetOffset(
+    offsetAnimatable: Animatable<Float, AnimationVector1D>,
+    dragOffsetFraction: MutableFloatState,
+    isDragActive: MutableState<Boolean>,
+): Float = if (isDragActive.value) dragOffsetFraction.floatValue else offsetAnimatable.value
+
 internal fun settleSheetOrDismiss(
     velocityY: Float,
     offsetAnimatable: Animatable<Float, AnimationVector1D>,
+    dragOffsetFraction: MutableFloatState,
+    isDragActive: MutableState<Boolean>,
     sheetHeightPx: MutableFloatState,
     extraClearancePx: Float,
     isSettleEnabled: () -> Boolean,
@@ -80,9 +90,10 @@ internal fun settleSheetOrDismiss(
     if (!isSettleEnabled() || sheetHeightPx.floatValue <= 0f) return
     val height = sheetHeightPx.floatValue
     val travel = sheetTravelPx(sheetHeightPx, extraClearancePx)
+    val currentOffset = currentSheetOffset(offsetAnimatable, dragOffsetFraction, isDragActive)
     val shouldDismiss =
-        offsetAnimatable.value * travel > height * YumaSheetTokens.DismissDragFraction ||
-            (velocityY > YumaSheetTokens.DismissVelocityPx && offsetAnimatable.value > 0f)
+        currentOffset * travel > height * YumaSheetTokens.DismissDragFraction ||
+            (velocityY > YumaSheetTokens.DismissVelocityPx && currentOffset > 0f)
     val velocityFraction = if (travel > 0f) velocityY / travel else 0f
     if (shouldDismiss) {
         exitVelocityFraction.floatValue = velocityFraction
@@ -91,7 +102,10 @@ internal fun settleSheetOrDismiss(
         scope.launch {
             if (animationsDisabled) {
                 offsetAnimatable.snapTo(0f)
+                isDragActive.value = false
             } else {
+                offsetAnimatable.snapTo(currentOffset)
+                isDragActive.value = false
                 offsetAnimatable.animateTo(
                     targetValue = 0f,
                     animationSpec = animationSpec,
@@ -104,23 +118,26 @@ internal fun settleSheetOrDismiss(
 
 internal fun createSheetNestedScrollConnection(
     offsetAnimatable: Animatable<Float, AnimationVector1D>,
+    dragOffsetFraction: MutableFloatState,
+    isDragActive: MutableState<Boolean>,
     sheetHeightPx: MutableFloatState,
     extraClearancePx: Float,
     isSettleEnabled: () -> Boolean,
     isUserDragging: MutableState<Boolean>,
-    scope: CoroutineScope,
     onSettleRequest: (Float) -> Unit,
 ): NestedScrollConnection = object : NestedScrollConnection {
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-        if (source != NestedScrollSource.UserInput || !isSettleEnabled() || offsetAnimatable.value <= 0f) {
+        val currentOffset = currentSheetOffset(offsetAnimatable, dragOffsetFraction, isDragActive)
+        if (source != NestedScrollSource.UserInput || !isSettleEnabled() || available.y >= 0f || currentOffset <= 0f) {
             return Offset.Zero
         }
         val travel = sheetTravelPx(sheetHeightPx, extraClearancePx)
         if (travel <= 0f) return Offset.Zero
-        val newOffset = (offsetAnimatable.value + available.y / travel).coerceAtLeast(0f)
-        val consumedY = (newOffset - offsetAnimatable.value) * travel
+        val newOffset = (currentOffset + available.y / travel).coerceAtLeast(0f)
+        val consumedY = (newOffset - currentOffset) * travel
+        dragOffsetFraction.floatValue = newOffset
+        isDragActive.value = true
         isUserDragging.value = newOffset > 0f
-        scope.launch { offsetAnimatable.snapTo(newOffset) }
         return Offset(0f, consumedY)
     }
 
@@ -134,23 +151,27 @@ internal fun createSheetNestedScrollConnection(
         }
         val travel = sheetTravelPx(sheetHeightPx, extraClearancePx)
         if (travel <= 0f) return Offset.Zero
-        val newOffset = (offsetAnimatable.value + available.y / travel).coerceAtLeast(0f)
-        val consumedY = (newOffset - offsetAnimatable.value) * travel
+        val currentOffset = currentSheetOffset(offsetAnimatable, dragOffsetFraction, isDragActive)
+        val newOffset = (currentOffset + available.y / travel).coerceAtLeast(0f)
+        val consumedY = (newOffset - currentOffset) * travel
+        dragOffsetFraction.floatValue = newOffset
+        isDragActive.value = true
         isUserDragging.value = true
-        scope.launch { offsetAnimatable.snapTo(newOffset) }
         return Offset(0f, consumedY)
     }
 
     override suspend fun onPreFling(available: Velocity): Velocity {
         isUserDragging.value = false
-        if (!isSettleEnabled() || offsetAnimatable.value <= 0f) return Velocity.Zero
+        val currentOffset = currentSheetOffset(offsetAnimatable, dragOffsetFraction, isDragActive)
+        if (!isSettleEnabled() || currentOffset <= 0f) return Velocity.Zero
         onSettleRequest(available.y)
         return Velocity(0f, available.y)
     }
 
     override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
         isUserDragging.value = false
-        if (!isSettleEnabled() || offsetAnimatable.value <= 0f) return Velocity.Zero
+        val currentOffset = currentSheetOffset(offsetAnimatable, dragOffsetFraction, isDragActive)
+        if (!isSettleEnabled() || currentOffset <= 0f) return Velocity.Zero
         onSettleRequest(available.y)
         return Velocity(0f, available.y)
     }
@@ -159,17 +180,18 @@ internal fun createSheetNestedScrollConnection(
 @Composable
 internal fun rememberSheetDraggableState(
     offsetAnimatable: Animatable<Float, AnimationVector1D>,
+    dragOffsetFraction: MutableFloatState,
+    isDragActive: MutableState<Boolean>,
     sheetHeightPx: MutableFloatState,
     extraClearancePx: Float,
     isSettleEnabled: () -> Boolean,
-    scope: CoroutineScope,
 ): DraggableState = rememberDraggableState { delta ->
     if (!isSettleEnabled()) return@rememberDraggableState
     val travel = sheetTravelPx(sheetHeightPx, extraClearancePx)
     if (travel <= 0f) return@rememberDraggableState
-    scope.launch {
-        offsetAnimatable.snapTo((offsetAnimatable.value + delta / travel).coerceAtLeast(0f))
-    }
+    val currentOffset = currentSheetOffset(offsetAnimatable, dragOffsetFraction, isDragActive)
+    dragOffsetFraction.floatValue = (currentOffset + delta / travel).coerceAtLeast(0f)
+    isDragActive.value = true
 }
 
 @Composable
@@ -178,6 +200,8 @@ internal fun SheetDragHandle(
     animationLevel: AnimationLevel,
     isUserDragging: MutableState<Boolean>,
     offsetAnimatable: Animatable<Float, AnimationVector1D>,
+    dragOffsetFraction: MutableFloatState,
+    isDragActive: MutableState<Boolean>,
     sheetHeightPx: MutableFloatState,
     extraClearancePx: Float,
     modifier: Modifier = Modifier,
@@ -197,7 +221,8 @@ internal fun SheetDragHandle(
         val dragDown = if (animationLevel == AnimationLevel.OFF || !isUserDragging.value || heightPx <= 0f) {
             0f
         } else {
-            (offsetAnimatable.value * sheetTravelPx(sheetHeightPx, extraClearancePx) /
+            val currentOffset = currentSheetOffset(offsetAnimatable, dragOffsetFraction, isDragActive)
+            (currentOffset * sheetTravelPx(sheetHeightPx, extraClearancePx) /
                 (heightPx * YumaSheetTokens.DismissDragFraction)).coerceIn(0f, 1f)
         }
         val maxBendPx = YumaSheetTokens.HandleMaxBend.toPx()
@@ -232,6 +257,8 @@ internal fun sheetCardModifier(
     extraClearancePx: Float,
     peekPx: Float,
     offsetAnimatable: Animatable<Float, AnimationVector1D>,
+    dragOffsetFraction: MutableFloatState,
+    isDragActive: MutableState<Boolean>,
     abovePresenceProvider: () -> Float,
     aboveHeightProvider: () -> Float,
     effectiveDepthAboveProvider: () -> Float,
@@ -302,7 +329,8 @@ internal fun sheetCardModifier(
             } else {
                 0f
             }
-            translationY = travel * offsetAnimatable.value + heightAlignmentPx -
+            val currentOffset = currentSheetOffset(offsetAnimatable, dragOffsetFraction, isDragActive)
+            translationY = travel * currentOffset + heightAlignmentPx -
                 peekPx * effectiveDepthAbove.coerceAtMost(1f)
             if (effectiveDepthAbove > 0f) {
                 val scale = (1f - YumaSheetTokens.StackScaleStep * effectiveDepthAbove)
