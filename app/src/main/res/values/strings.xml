@@ -2239,6 +2239,8 @@
     <string name="monochrome_relay_add">Add relay</string>
     <string name="monochrome_relay_remove">Remove relay</string>
     <string name="monochrome_no_relays">No custom relays configured</string>
+    <string name="monochrome_captcha_title">Verify connection</string>
+    <string name="monochrome_captcha_subtitle">Complete the check below to continue lossless playback.</string>
     <string name="qobuz_config_title">Qobuz</string>
     <string name="qobuz_config_subtitle">Configure Qobuz API credentials and user auth token pool.</string>
     <string name="qobuz_enable">Enable Qobuz</string>
