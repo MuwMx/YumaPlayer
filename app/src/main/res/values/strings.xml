@@ -1724,6 +1724,15 @@
     <string name="secondary_color_style">Secondary</string>
     <string name="enable_swipe_thumbnail">Enable swipe to change song</string>
     <string name="swipe_song_to_add">Swipe song to the left to add it to the queue or to the right to play it next</string>
+    <string name="swipe_right_action">Right swipe action</string>
+    <string name="swipe_left_action">Left swipe action</string>
+    <string name="swipe_action_play_next_short">Next</string>
+    <string name="swipe_action_queue_short">Queue</string>
+    <string name="swipe_action_playlist_short">Playlist</string>
+    <string name="swipe_action_like_short">Like</string>
+    <string name="swipe_action_unlike_short">Unlike</string>
+    <string name="swipe_action_download_short">Save</string>
+    <string name="swipe_action_remove_download_short">Remove</string>
     <string name="lyrics_click_change">Change lyrics on click</string>
     <string name="lyrics_auto_scroll">Auto scroll lyrics</string>
     <string name="lyrics_text_size">Lyrics text size</string>

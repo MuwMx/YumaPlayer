@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -24,6 +25,7 @@ import re.muwmix.yuma.constants.ScreenOrientation
 import re.muwmix.yuma.ui.component.EnumListPreference
 import re.muwmix.yuma.ui.component.ListPreference
 import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.SongSwipeAction
 import re.muwmix.yuma.ui.component.SwitchPreference
 
 @Composable
@@ -47,6 +49,10 @@ fun AppearanceMiscSection(
         onShowTagsInLibraryChange = actions.onShowTagsInLibraryChange,
         swipeToSong = state.swipeToSong,
         onSwipeToSongChange = actions.onSwipeToSongChange,
+        swipeRightAction = state.swipeRightAction,
+        onSwipeRightActionChange = actions.onSwipeRightActionChange,
+        swipeLeftAction = state.swipeLeftAction,
+        onSwipeLeftActionChange = actions.onSwipeLeftActionChange,
         marqueeEnabled = state.marqueeEnabled,
         onMarqueeEnabledChange = actions.onMarqueeEnabledChange,
         scrollCurveEnabled = state.scrollCurveEnabled,
@@ -73,6 +79,10 @@ fun AppearanceMiscSection(
     onShowTagsInLibraryChange: (Boolean) -> Unit,
     swipeToSong: Boolean,
     onSwipeToSongChange: (Boolean) -> Unit,
+    swipeRightAction: SongSwipeAction = SongSwipeAction.DefaultRight,
+    onSwipeRightActionChange: (SongSwipeAction) -> Unit = {},
+    swipeLeftAction: SongSwipeAction = SongSwipeAction.DefaultLeft,
+    onSwipeLeftActionChange: (SongSwipeAction) -> Unit = {},
     marqueeEnabled: Boolean,
     onMarqueeEnabledChange: (Boolean) -> Unit,
     scrollCurveEnabled: Boolean = true,
@@ -181,6 +191,44 @@ fun AppearanceMiscSection(
                 icon = { Icon(painterResource(R.drawable.swipe), null, modifier = Modifier.size(24.dp)) },
                 checked = swipeToSong,
                 onCheckedChange = onSwipeToSongChange,
+            )
+        }
+
+        item {
+            EnumListPreference(
+                title = { Text(stringResource(R.string.swipe_right_action)) },
+                icon = {
+                    val accent = swipeRightAction.accentColor(MaterialTheme.colorScheme)
+                    Icon(
+                        painter = painterResource(swipeRightAction.iconRes),
+                        contentDescription = null,
+                        tint = if (swipeToSong) accent else accent.copy(alpha = 0.38f),
+                        modifier = Modifier.size(24.dp),
+                    )
+                },
+                selectedValue = swipeRightAction,
+                onValueSelected = onSwipeRightActionChange,
+                valueText = { stringResource(it.labelRes) },
+                isEnabled = swipeToSong,
+            )
+        }
+
+        item {
+            EnumListPreference(
+                title = { Text(stringResource(R.string.swipe_left_action)) },
+                icon = {
+                    val accent = swipeLeftAction.accentColor(MaterialTheme.colorScheme)
+                    Icon(
+                        painter = painterResource(swipeLeftAction.iconRes),
+                        contentDescription = null,
+                        tint = if (swipeToSong) accent else accent.copy(alpha = 0.38f),
+                        modifier = Modifier.size(24.dp),
+                    )
+                },
+                selectedValue = swipeLeftAction,
+                onValueSelected = onSwipeLeftActionChange,
+                valueText = { stringResource(it.labelRes) },
+                isEnabled = swipeToSong,
             )
         }
 

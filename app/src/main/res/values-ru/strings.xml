@@ -1488,6 +1488,15 @@
     <string name="secondary_color_style">Вторичный</string>
     <string name="enable_swipe_thumbnail">Включить смену песни перелистыванием</string>
     <string name="swipe_song_to_add">Смахните песню влево для добавления в очередь или вправо, чтобы сделать её следующей</string>
+    <string name="swipe_right_action">Свайп вправо</string>
+    <string name="swipe_left_action">Свайп влево</string>
+    <string name="swipe_action_play_next_short">Далее</string>
+    <string name="swipe_action_queue_short">Очередь</string>
+    <string name="swipe_action_playlist_short">Плейлист</string>
+    <string name="swipe_action_like_short">Лайк</string>
+    <string name="swipe_action_unlike_short">Убрать</string>
+    <string name="swipe_action_download_short">Скачать</string>
+    <string name="swipe_action_remove_download_short">Удалить</string>
     <string name="lyrics_click_change">Изменить текст песни по нажатию</string>
     <string name="lyrics_auto_scroll">Авто-прокрутка текста</string>
     <string name="lyrics_text_size">Размер текста песни</string>

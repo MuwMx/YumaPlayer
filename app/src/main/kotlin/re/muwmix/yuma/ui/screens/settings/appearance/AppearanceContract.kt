@@ -17,6 +17,7 @@ import re.muwmix.yuma.constants.ScreenOrientation
 import re.muwmix.yuma.constants.SliderStyle
 import re.muwmix.yuma.constants.SplashShapePreference
 import re.muwmix.yuma.constants.ThumbnailCornerRadius
+import re.muwmix.yuma.ui.component.SongSwipeAction
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 internal object AppearanceContract {
@@ -66,6 +67,8 @@ data class AppearanceSettingsUiState(
     val showHomeCategoryChips: Boolean = true,
     val showTagsInLibrary: Boolean = true,
     val swipeToSong: Boolean = false,
+    val swipeRightAction: SongSwipeAction = SongSwipeAction.DefaultRight,
+    val swipeLeftAction: SongSwipeAction = SongSwipeAction.DefaultLeft,
     val marqueeEnabled: Boolean = true,
     val scrollCurveEnabled: Boolean = true,
     val screenOrientation: ScreenOrientation = ScreenOrientation.AUTO,
@@ -103,6 +106,8 @@ data class AppearanceSettingsUiActions(
     val onShowHomeCategoryChipsChange: (Boolean) -> Unit = {},
     val onShowTagsInLibraryChange: (Boolean) -> Unit = {},
     val onSwipeToSongChange: (Boolean) -> Unit = {},
+    val onSwipeRightActionChange: (SongSwipeAction) -> Unit = {},
+    val onSwipeLeftActionChange: (SongSwipeAction) -> Unit = {},
     val onMarqueeEnabledChange: (Boolean) -> Unit = {},
     val onScrollCurveEnabledChange: (Boolean) -> Unit = {},
     val onScreenOrientationChange: (ScreenOrientation) -> Unit = {},

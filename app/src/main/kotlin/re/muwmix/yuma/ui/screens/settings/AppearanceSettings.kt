@@ -54,9 +54,12 @@ import re.muwmix.yuma.constants.SliderStyleKey
 import re.muwmix.yuma.constants.SplashOverlayEnabledKey
 import re.muwmix.yuma.constants.SplashShapePreference
 import re.muwmix.yuma.constants.SplashShapePreferenceKey
+import re.muwmix.yuma.constants.SwipeLeftActionKey
+import re.muwmix.yuma.constants.SwipeRightActionKey
 import re.muwmix.yuma.constants.SwipeToSongKey
 import re.muwmix.yuma.constants.ThumbnailCornerRadius
 import re.muwmix.yuma.constants.ThumbnailCornerRadiusKey
+import re.muwmix.yuma.ui.component.SongSwipeAction
 import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.CustomFontLoader
@@ -124,6 +127,18 @@ fun AppearanceSettings(navController: NavController) {
             SwipeToSongKey,
             defaultValue = false,
         )
+    val (swipeRightActionRaw, onSwipeRightActionRawChange) =
+        rememberPreference(
+            SwipeRightActionKey,
+            defaultValue = SongSwipeAction.DefaultRight.name,
+        )
+    val (swipeLeftActionRaw, onSwipeLeftActionRawChange) =
+        rememberPreference(
+            SwipeLeftActionKey,
+            defaultValue = SongSwipeAction.DefaultLeft.name,
+        )
+    val swipeRightAction = SongSwipeAction.parseOrDefault(swipeRightActionRaw, SongSwipeAction.DefaultRight)
+    val swipeLeftAction = SongSwipeAction.parseOrDefault(swipeLeftActionRaw, SongSwipeAction.DefaultLeft)
     val (showTagsInLibrary, onShowTagsInLibraryChange) =
         rememberPreference(
             ShowTagsInLibraryKey,
@@ -252,6 +267,8 @@ fun AppearanceSettings(navController: NavController) {
             showHomeCategoryChips = showHomeCategoryChips,
             showTagsInLibrary = showTagsInLibrary,
             swipeToSong = swipeToSong,
+            swipeRightAction = swipeRightAction,
+            swipeLeftAction = swipeLeftAction,
             marqueeEnabled = marqueeEnabled,
             scrollCurveEnabled = scrollCurveEnabled,
             screenOrientation = screenOrientation,
@@ -288,6 +305,8 @@ fun AppearanceSettings(navController: NavController) {
                 onShowHomeCategoryChipsChange = onShowHomeCategoryChipsChange,
                 onShowTagsInLibraryChange = onShowTagsInLibraryChange,
                 onSwipeToSongChange = onSwipeToSongChange,
+                onSwipeRightActionChange = { onSwipeRightActionRawChange(it.name) },
+                onSwipeLeftActionChange = { onSwipeLeftActionRawChange(it.name) },
                 onMarqueeEnabledChange = onMarqueeEnabledChange,
                 onScrollCurveEnabledChange = onScrollCurveEnabledChange,
                 onScreenOrientationChange = onScreenOrientationChange,
