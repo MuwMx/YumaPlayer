@@ -29,6 +29,7 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.LikeSource
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.download.FlacDownloader
 import re.muwmix.yuma.extensions.toMediaItem
 import re.muwmix.yuma.playback.ExoDownloadService
 import re.muwmix.yuma.playback.PlayerConnection
@@ -144,6 +145,13 @@ internal fun SongMenuBentoTileGrid(
                                     ExoDownloadService::class.java,
                                     song.id,
                                     false,
+                                )
+                                FlacDownloader.deleteFlac(
+                                    context,
+                                    song.id,
+                                    song.song.title,
+                                    song.artists.mapNotNull { it.name.takeIf(String::isNotBlank) }.joinToString(", "),
+                                    song.song.albumName.orEmpty(),
                                 )
                             }
 

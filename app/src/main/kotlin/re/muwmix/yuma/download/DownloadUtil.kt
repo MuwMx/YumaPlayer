@@ -454,6 +454,7 @@ class DownloadUtil
                             clearFailureReason(downloadId)
                             lastResolveFailures.remove(downloadId)
                             pendingFlacDownloadFormats.remove(downloadId)
+                            clearDownloadMetadata(downloadId)
                             updateNextDownloadPreload(downloadManager)
                         }
                     },
@@ -809,6 +810,23 @@ class DownloadUtil
                     }
                 }.onFailure {
                     Timber.tag(TAG).w(it, "Failed to persist FLAC download metadata for %s", mediaId)
+                }
+            }
+        }
+
+        private fun clearDownloadMetadata(mediaId: String) {
+            downloadScope.launch {
+                runCatching {
+                    val flacFormatId = formatIdForSource(mediaId, PlaybackSource.FLAC)
+                    database.query {
+                        deleteFormatById(flacFormatId)
+                        val existing = getSongByIdBlocking(mediaId)?.song
+                        if (existing != null && existing.dateDownload != null) {
+                            upsert(existing.copy(dateDownload = null))
+                        }
+                    }
+                }.onFailure {
+                    Timber.tag(TAG).w(it, "Failed to clear download metadata for %s", mediaId)
                 }
             }
         }
