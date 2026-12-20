@@ -357,7 +357,13 @@ fun Modifier.containerTransformTarget(
                 sharedContentState = sharedState,
                 animatedVisibilityScope = animatedContentScope,
                 enter = fadeIn(tween(220, delayMillis = 35)),
-                exit = fadeOut(tween(200, delayMillis = 120)),
+                exit = fadeOut(
+                    tween(
+                        durationMillis = 170,
+                        delayMillis = 250,
+                        easing = ContainerTransformTokens.CloseEasing,
+                    ),
+                ),
                 boundsTransform = ContainerBoundsTransform,
                 resizeMode =
                     SharedTransitionScope.ResizeMode.scaleToBounds(
