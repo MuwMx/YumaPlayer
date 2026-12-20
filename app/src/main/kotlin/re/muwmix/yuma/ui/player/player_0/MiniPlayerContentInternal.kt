@@ -44,6 +44,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
@@ -68,13 +71,16 @@ internal fun MiniPlayerContentInternal(
     isVisible: Boolean = true
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val haptics = rememberYumaHaptics()
     var progressMs by remember { mutableLongStateOf(playbackProgress.value) }
 
-    LaunchedEffect(isVisible, playbackProgress) {
+    LaunchedEffect(isVisible, playbackProgress, lifecycleOwner) {
         if (!isVisible) return@LaunchedEffect
 
-        playbackProgress.collect { progressMs = it }
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            playbackProgress.collect { progressMs = it }
+        }
     }
 
     val coverMorphState = LocalCoverMorphState.current

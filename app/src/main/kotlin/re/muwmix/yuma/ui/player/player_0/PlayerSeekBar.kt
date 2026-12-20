@@ -20,6 +20,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlin.math.abs
 import re.muwmix.yuma.R
 import re.muwmix.yuma.playback.TransitionMarker
@@ -64,6 +67,7 @@ fun PlayerSeekBar(
     codecFractionProvider: () -> Float = { 0f },
     onBadgeClick: () -> Unit = {},
 ) {
+    val lifecycleOwner = LocalLifecycleOwner.current
     var progressMs by remember { mutableLongStateOf(playbackProgress.value) }
     var sliderPosition by remember { mutableFloatStateOf(0f) }
     var isDragging by remember { mutableStateOf(false) }
@@ -76,12 +80,14 @@ fun PlayerSeekBar(
         isDragging = false
     }
 
-    LaunchedEffect(isVisible, playbackProgress, state.trackUrl) {
+    LaunchedEffect(isVisible, playbackProgress, state.trackUrl, lifecycleOwner) {
         if (!isVisible) return@LaunchedEffect
 
-        playbackProgress.collect { current ->
-            if (!isDragging && progressMs != current) {
-                progressMs = current
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            playbackProgress.collect { current ->
+                if (!isDragging && progressMs != current) {
+                    progressMs = current
+                }
             }
         }
     }
