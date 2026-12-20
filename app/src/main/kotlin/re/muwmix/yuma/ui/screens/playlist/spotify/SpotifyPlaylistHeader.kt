@@ -121,6 +121,7 @@ internal fun SpotifyPlaylistHeader(
             MetadataChip(
                 icon = R.drawable.music_note,
                 text = pluralStringResource(R.plurals.n_song, trackCount, trackCount),
+                useRollingAccent = true,
                 modifier = Modifier.weight(1f, fill = false),
             )
 
@@ -129,6 +130,7 @@ internal fun SpotifyPlaylistHeader(
                 MetadataChip(
                     icon = R.drawable.timer,
                     text = makeTimeString(loadedDurationMs, context),
+                    useRollingAccent = true,
                     modifier = Modifier.weight(1f, fill = false),
                 )
             }

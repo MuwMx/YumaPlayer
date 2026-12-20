@@ -21,6 +21,8 @@ fun LazyListScope.albumHeaderSection(
     headerProgress: () -> Float,
     disableBlur: Boolean = false,
     onArtistClick: (String) -> Unit,
+    isCollectionPlaying: Boolean = false,
+    onPlayClick: () -> Unit = actions.onPlay,
 ) {
     item(key = ALBUM_KEY_HEADER, contentType = CONTENT_TYPE_ALBUM_HEADER) {
         AlbumHeroHeader(
@@ -32,6 +34,8 @@ fun LazyListScope.albumHeaderSection(
             headerProgress = headerProgress,
             disableBlur = disableBlur,
             onArtistClick = onArtistClick,
+            isCollectionPlaying = isCollectionPlaying,
+            onPlayClick = onPlayClick,
             modifier = Modifier.animateItem(),
         )
     }

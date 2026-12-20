@@ -57,6 +57,7 @@ import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.constants.AppBarHeight
 import re.muwmix.yuma.constants.DisableBlurKey
 import re.muwmix.yuma.constants.SwipeToSongKey
+import re.muwmix.yuma.extensions.togglePlayPause
 import re.muwmix.yuma.ui.component.DraggableScrollbar
 import re.muwmix.yuma.ui.component.ExpressivePullToRefreshBox
 import re.muwmix.yuma.ui.component.ImmersiveArtworkTokens
@@ -85,6 +86,7 @@ fun LocalPlaylistScreen(
     val playerConnection = LocalPlayerConnection.current ?: return
     val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val queueTitle by playerConnection.queueTitle.collectAsStateWithLifecycle()
 
     val playlist by viewModel.playlist.collectAsStateWithLifecycle()
     val songs by viewModel.playlistSongs.collectAsStateWithLifecycle()
@@ -208,6 +210,10 @@ fun LocalPlaylistScreen(
                 if (currentPlaylist.songCount == 0 && currentPlaylist.playlist.remoteSongCount == 0) {
                     localPlaylistEmptyItem()
                 } else if (!searchState.isSearching) {
+                    val isCurrentPlaylist =
+                        queueTitle != null &&
+                            queueTitle == currentPlaylist.playlist.name &&
+                            mediaMetadata?.id != null
                     localPlaylistHeroItem(
                         playlist = currentPlaylist,
                         playlistLength = playlistLength,
@@ -216,6 +222,14 @@ fun LocalPlaylistScreen(
                         actions = actions,
                         headerProgress = headerProgress,
                         disableBlur = disableBlur,
+                        isCollectionPlaying = isCurrentPlaylist && isPlaying,
+                        onPlayClick = {
+                            if (isCurrentPlaylist) {
+                                playerConnection.player.togglePlayPause()
+                            } else {
+                                actions.onPlay()
+                            }
+                        },
                     )
 
                     localPlaylistSortHeaderItem(

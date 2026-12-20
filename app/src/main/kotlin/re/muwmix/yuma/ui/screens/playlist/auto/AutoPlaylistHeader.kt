@@ -8,7 +8,6 @@
 
 package re.muwmix.yuma.ui.screens.playlist.auto
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +22,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -33,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,15 +49,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastSumBy
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.AppBarHeight
 import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.extensions.togglePlayPause
 import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.playback.queues.ListQueue
 import re.muwmix.yuma.ui.component.ImmersiveArtworkTokens
 import re.muwmix.yuma.ui.component.LocalArtworkAccentColor
 import re.muwmix.yuma.ui.component.YumaImmersiveArtworkHeader
+import re.muwmix.yuma.ui.component.YumaPlayActionButton
 import re.muwmix.yuma.ui.component.rememberArtworkPlayButtonColors
 import re.muwmix.yuma.ui.screens.playlist.MetadataChip
 import re.muwmix.yuma.ui.settings.SettingsAnimations
@@ -171,6 +173,7 @@ internal fun AutoPlaylistHeader(
                             songs.size,
                             songs.size,
                         ),
+                    useRollingAccent = true,
                     modifier = Modifier.weight(1f, fill = false),
                 )
 
@@ -178,17 +181,22 @@ internal fun AutoPlaylistHeader(
                 MetadataChip(
                     icon = R.drawable.timer,
                     text = makeTimeString(likeLength * 1000L, context),
+                    useRollingAccent = true,
                     modifier = Modifier.weight(1f, fill = false),
                 )
             }
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            val playLabel = stringResource(R.string.play)
             val shuffleLabel = stringResource(R.string.shuffle)
             val downloadLabel = stringResource(R.string.download)
             val downloadsLabel = stringResource(R.string.downloads)
             val queueLabel = stringResource(R.string.add_to_queue)
+
+            val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
+            val queueTitle by playerConnection.queueTitle.collectAsStateWithLifecycle()
+            val isThisPlaylistActive = queueTitle != null && queueTitle == playlist && songs.isNotEmpty()
+            val isThisPlaylistPlaying = isThisPlaylistActive && isPlaying
 
             val yumaColors = LocalYumaColors.current
             val artworkAccent = LocalArtworkAccentColor.current?.value
@@ -291,54 +299,24 @@ internal fun AutoPlaylistHeader(
                     }
                 }
 
-                Box(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .height(48.dp)
-                            .yumaClickable(
-                                pressedScale = SettingsAnimations.PressScale,
-                                onClick = {
-                                    playerConnection.playQueue(
-                                        ListQueue(
-                                            title = playlist,
-                                            items = songs.map { it.toMediaItem() },
-                                        ),
-                                    )
-                                },
+                YumaPlayActionButton(
+                    onClick = {
+                        if (isThisPlaylistActive) {
+                            playerConnection.player.togglePlayPause()
+                        } else {
+                            playerConnection.playQueue(
+                                ListQueue(
+                                    title = playlist,
+                                    items = songs.map { it.toMediaItem() },
+                                ),
                             )
-                            .background(
-                                color = playBg,
-                                shape = CircleShape,
-                            )
-                            .clip(CircleShape)
-                            .semantics(mergeDescendants = true) {
-                                role = Role.Button
-                            },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.play),
-                            contentDescription = null,
-                            tint = playFg,
-                            modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = playLabel,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = playFg,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
+                        }
+                    },
+                    containerColor = playBg,
+                    contentColor = playFg,
+                    isPlaying = isThisPlaylistPlaying,
+                    modifier = Modifier.weight(1f),
+                )
 
                 Box(
                     modifier =

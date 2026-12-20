@@ -20,8 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,9 +54,12 @@ import re.muwmix.yuma.db.entities.Playlist
 import re.muwmix.yuma.ui.component.ImmersiveArtworkTokens
 import re.muwmix.yuma.ui.component.LocalArtworkAccentColor
 import re.muwmix.yuma.ui.component.YumaImmersiveArtworkHeader
+import re.muwmix.yuma.ui.component.YumaPlayActionButton
+import re.muwmix.yuma.ui.component.YumaRollingText
 import re.muwmix.yuma.ui.component.rememberArtworkPlayButtonColors
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
@@ -71,6 +72,7 @@ internal fun MetadataChip(
     icon: Int,
     text: String,
     modifier: Modifier = Modifier,
+    useRollingAccent: Boolean = false,
 ) {
     val yumaColors = LocalYumaColors.current
     Row(
@@ -92,14 +94,26 @@ internal fun MetadataChip(
             modifier = Modifier.size(16.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (useRollingAccent) {
+            YumaRollingText(
+                text = text,
+                fontFamily = LocalAccentFontFamily.current,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        } else {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -112,6 +126,8 @@ fun LocalPlaylistHeroSection(
     actions: LocalPlaylistActions,
     headerProgress: () -> Float,
     disableBlur: Boolean = false,
+    isCollectionPlaying: Boolean = false,
+    onPlayClick: () -> Unit = actions.onPlay,
     modifier: Modifier = Modifier,
 ) {
     val editable = playlist.playlist.isEditable
@@ -275,6 +291,7 @@ fun LocalPlaylistHeroSection(
             MetadataChip(
                 icon = R.drawable.music_note,
                 text = pluralStringResource(R.plurals.n_song, songCount, songCount),
+                useRollingAccent = true,
                 modifier = Modifier.weight(1f, fill = false),
             )
 
@@ -283,6 +300,7 @@ fun LocalPlaylistHeroSection(
                 MetadataChip(
                     icon = R.drawable.timer,
                     text = makeTimeString(playlistLength * 1000L, context),
+                    useRollingAccent = true,
                     modifier = Modifier.weight(1f, fill = false),
                 )
             }
@@ -290,7 +308,6 @@ fun LocalPlaylistHeroSection(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        val playLabel = stringResource(R.string.play)
         val shuffleLabel = stringResource(R.string.shuffle)
         val deleteLabel = stringResource(R.string.delete)
         val likeLabel = stringResource(R.string.liked)
@@ -375,47 +392,13 @@ fun LocalPlaylistHeroSection(
                 }
             }
 
-            Box(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .height(48.dp)
-                        .yumaClickable(
-                            pressedScale = SettingsAnimations.PressScale,
-                            onClick = actions.onPlay,
-                        )
-                        .background(
-                            color = playBg,
-                            shape = CircleShape,
-                        )
-                        .clip(CircleShape)
-                        .semantics(mergeDescendants = true) {
-                            role = Role.Button
-                        },
-                contentAlignment = Alignment.Center,
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.play),
-                        contentDescription = null,
-                        tint = playFg,
-                        modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = playLabel,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = playFg,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
+            YumaPlayActionButton(
+                onClick = onPlayClick,
+                containerColor = playBg,
+                contentColor = playFg,
+                isPlaying = isCollectionPlaying,
+                modifier = Modifier.weight(1f),
+            )
 
             Box(
                 modifier =
@@ -505,6 +488,8 @@ fun LazyListScope.localPlaylistHeroItem(
     actions: LocalPlaylistActions,
     headerProgress: () -> Float,
     disableBlur: Boolean = false,
+    isCollectionPlaying: Boolean = false,
+    onPlayClick: () -> Unit = actions.onPlay,
 ) {
     item(key = LOCAL_PLAYLIST_KEY_HEADER, contentType = CONTENT_TYPE_LOCAL_PLAYLIST_HEADER) {
         LocalPlaylistHeroSection(
@@ -515,6 +500,8 @@ fun LazyListScope.localPlaylistHeroItem(
             actions = actions,
             headerProgress = headerProgress,
             disableBlur = disableBlur,
+            isCollectionPlaying = isCollectionPlaying,
+            onPlayClick = onPlayClick,
         )
     }
 }

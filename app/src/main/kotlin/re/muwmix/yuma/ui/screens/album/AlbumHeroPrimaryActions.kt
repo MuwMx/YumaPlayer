@@ -6,7 +6,6 @@
 
 package re.muwmix.yuma.ui.screens.album
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,10 +13,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +45,7 @@ import androidx.compose.ui.util.fastForEachIndexed
 import re.muwmix.yuma.R
 import re.muwmix.yuma.db.entities.AlbumWithSongs
 import re.muwmix.yuma.ui.component.LocalArtworkAccentColor
+import re.muwmix.yuma.ui.component.YumaPlayActionButton
 import re.muwmix.yuma.ui.component.rememberArtworkPlayButtonColors
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
@@ -119,48 +117,16 @@ internal fun AlbumHeroLikeButton(
 @Composable
 internal fun RowScope.AlbumHeroPlayButton(
     actions: AlbumActions,
+    isCollectionPlaying: Boolean = false,
+    onPlayClick: () -> Unit = actions.onPlay,
     modifier: Modifier = Modifier,
 ) {
     val (playBg, playFg) = rememberArtworkPlayButtonColors()
-    Box(
-        modifier =
-            modifier
-                .weight(1f)
-                .height(48.dp)
-                .yumaClickable(
-                    pressedScale = SettingsAnimations.PressScale,
-                    onClick = { actions.onPlay() },
-                )
-                .background(
-                    color = playBg,
-                    shape = CircleShape,
-                )
-                .clip(CircleShape)
-                .semantics(mergeDescendants = true) {
-                    role = Role.Button
-                },
-        contentAlignment = Alignment.Center,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(horizontal = 8.dp),
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.play),
-                contentDescription = null,
-                tint = playFg,
-                modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = stringResource(R.string.play),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = playFg,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
+    YumaPlayActionButton(
+        onClick = onPlayClick,
+        containerColor = playBg,
+        contentColor = playFg,
+        isPlaying = isCollectionPlaying,
+        modifier = modifier.weight(1f),
+    )
 }

@@ -48,6 +48,7 @@ import re.muwmix.yuma.LocalPlayerAwareWindowInsets
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.constants.DisableBlurKey
 import re.muwmix.yuma.constants.HideExplicitKey
+import re.muwmix.yuma.extensions.togglePlayPause
 import re.muwmix.yuma.ui.component.ExpressivePullToRefreshBox
 import re.muwmix.yuma.ui.component.ImmersiveArtworkTokens
 import re.muwmix.yuma.ui.component.LocalMenuState
@@ -74,6 +75,7 @@ fun OnlinePlaylistScreen(
     val playerConnection = LocalPlayerConnection.current ?: return
     val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val queueOriginRoute by playerConnection.queueOriginRoute.collectAsStateWithLifecycle()
 
     val playlist by viewModel.playlist.collectAsStateWithLifecycle()
     val songs by viewModel.playlistSongs.collectAsStateWithLifecycle()
@@ -184,6 +186,12 @@ fun OnlinePlaylistScreen(
                 onlinePlaylistShimmerItem()
             } else if (uiState.playlist != null) {
                 if (!searchState.isSearching) {
+                    val currentPlayPlaylistId = uiState.playlist.playEndpoint?.playlistId
+                    val isCurrentPlaylist =
+                        queueOriginRoute != null && (
+                            queueOriginRoute == "online_playlist/${uiState.playlist.id}" ||
+                                (currentPlayPlaylistId != null && queueOriginRoute == "online_playlist/$currentPlayPlaylistId")
+                        )
                     onlinePlaylistHeaderItem(
                         playlist = uiState.playlist,
                         isBookmarked = uiState.isBookmarked,
@@ -192,6 +200,14 @@ fun OnlinePlaylistScreen(
                         actions = actions,
                         headerProgress = headerProgress,
                         disableBlur = disableBlur,
+                        isCollectionPlaying = isCurrentPlaylist && isPlaying,
+                        onPlayClick = {
+                            if (isCurrentPlaylist) {
+                                playerConnection.player.togglePlayPause()
+                            } else {
+                                actions.onPlay()
+                            }
+                        },
                     )
                 }
 

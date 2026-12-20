@@ -697,6 +697,7 @@ private fun CachePlaylistHeroSection(
                             songsCount,
                             songsCount,
                         ),
+                    useRollingAccent = true,
                     modifier = Modifier.weight(1f, fill = false),
                 )
 
@@ -705,6 +706,7 @@ private fun CachePlaylistHeroSection(
                     MetadataChip(
                         icon = R.drawable.timer,
                         text = makeTimeString(totalDuration * 1000L, context),
+                        useRollingAccent = true,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                 }

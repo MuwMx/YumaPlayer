@@ -748,6 +748,7 @@ private fun TopPlaylistHeroSection(
                             songsCount,
                             songsCount,
                         ),
+                    useRollingAccent = true,
                     modifier = Modifier.weight(1f, fill = false),
                 )
 
@@ -756,6 +757,7 @@ private fun TopPlaylistHeroSection(
                     MetadataChip(
                         icon = R.drawable.timer,
                         text = makeTimeString(likeLength * 1000L, context),
+                        useRollingAccent = true,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                 }

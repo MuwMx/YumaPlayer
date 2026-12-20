@@ -161,6 +161,8 @@ fun LazyListScope.onlinePlaylistHeaderItem(
     actions: OnlinePlaylistActions,
     headerProgress: () -> Float,
     disableBlur: Boolean = false,
+    isCollectionPlaying: Boolean = false,
+    onPlayClick: () -> Unit = actions.onPlay,
 ) {
     item(key = ONLINE_PLAYLIST_KEY_HEADER, contentType = CONTENT_TYPE_ONLINE_PLAYLIST_HEADER) {
         OnlinePlaylistHeroSection(
@@ -171,6 +173,8 @@ fun LazyListScope.onlinePlaylistHeaderItem(
             actions = actions,
             headerProgress = headerProgress,
             disableBlur = disableBlur,
+            isCollectionPlaying = isCollectionPlaying,
+            onPlayClick = onPlayClick,
             modifier = Modifier.animateItem(),
         )
     }

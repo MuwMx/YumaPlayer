@@ -16,22 +16,19 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import re.muwmix.yuma.ui.main.LocalDatabase
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.R
@@ -57,12 +55,14 @@ import re.muwmix.yuma.db.entities.Artist
 import re.muwmix.yuma.db.entities.ArtistEntity
 import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.extensions.toMediaItem
+import re.muwmix.yuma.extensions.togglePlayPause
 import re.muwmix.yuma.innertube.pages.ArtistPage
 import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.playback.queues.ListQueue
 import re.muwmix.yuma.playback.queues.YouTubeQueue
 import re.muwmix.yuma.ui.component.LocalArtworkAccentColor
 import re.muwmix.yuma.ui.component.YumaHeroHeaderContainer
+import re.muwmix.yuma.ui.component.YumaPlayActionButton
 import re.muwmix.yuma.ui.component.rememberArtworkPlayButtonColors
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
@@ -166,6 +166,20 @@ fun ArtistHeroContent(
         val defaultArtistName = stringResource(R.string.unknown_artist)
         val queueTitle = libraryArtist?.artist?.name ?: artistName ?: defaultArtistName
 
+        val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
+        val currentQueueTitle by playerConnection.queueTitle.collectAsStateWithLifecycle()
+        val currentQueueOriginRoute by playerConnection.queueOriginRoute.collectAsStateWithLifecycle()
+        val playPlaylistRoute = playEndpoint?.playlistId?.let { "online_playlist/$it" }
+        val shufflePlaylistRoute = artistPage?.artist?.shuffleEndpoint?.playlistId?.let { "online_playlist/$it" }
+        val isThisArtistActive =
+            if (!showLocal) {
+                (playPlaylistRoute != null && currentQueueOriginRoute == playPlaylistRoute) ||
+                    (shufflePlaylistRoute != null && currentQueueOriginRoute == shufflePlaylistRoute)
+            } else {
+                currentQueueTitle != null && currentQueueTitle == queueTitle && librarySongs.isNotEmpty()
+            }
+        val isThisArtistPlaying = isThisArtistActive && isPlaying
+
         Row(
             modifier =
                 Modifier
@@ -223,61 +237,29 @@ fun ArtistHeroContent(
                 )
             }
 
-            Box(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .height(48.dp)
-                        .yumaClickable(
-                            enabled = playEnabled,
-                            pressedScale = SettingsAnimations.PressScale,
-                            onClick = {
-                                if (!showLocal) {
-                                    playEndpoint?.let {
-                                        playerConnection.playQueue(YouTubeQueue(it))
-                                    }
-                                } else if (librarySongs.isNotEmpty()) {
-                                    playerConnection.playQueue(
-                                        ListQueue(
-                                            title = queueTitle,
-                                            items = librarySongs.map { it.toMediaItem() },
-                                        ),
-                                    )
-                                }
-                            },
+            YumaPlayActionButton(
+                onClick = {
+                    if (isThisArtistActive) {
+                        playerConnection.player.togglePlayPause()
+                    } else if (!showLocal) {
+                        playEndpoint?.let {
+                            playerConnection.playQueue(YouTubeQueue(it))
+                        }
+                    } else if (librarySongs.isNotEmpty()) {
+                        playerConnection.playQueue(
+                            ListQueue(
+                                title = queueTitle,
+                                items = librarySongs.map { it.toMediaItem() },
+                            ),
                         )
-                        .background(
-                            color = playBg,
-                            shape = CircleShape,
-                        )
-                        .clip(CircleShape)
-                        .semantics(mergeDescendants = true) {
-                            role = Role.Button
-                        },
-                contentAlignment = Alignment.Center,
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.play),
-                        contentDescription = null,
-                        tint = playFg,
-                        modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.play),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = playFg,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
+                    }
+                },
+                containerColor = playBg,
+                contentColor = playFg,
+                isPlaying = isThisArtistPlaying,
+                enabled = playEnabled,
+                modifier = Modifier.weight(1f),
+            )
 
             AnimatedVisibility(
                 visible = !showLocal,

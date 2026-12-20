@@ -8,7 +8,6 @@
 
 package re.muwmix.yuma.ui.screens.playlist
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -46,6 +44,7 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.innertube.models.PlaylistItem
 import re.muwmix.yuma.ui.component.LocalArtworkAccentColor
 import re.muwmix.yuma.ui.component.YumaHeroHeaderContainer
+import re.muwmix.yuma.ui.component.YumaPlayActionButton
 import re.muwmix.yuma.ui.component.rememberArtworkPlayButtonColors
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
@@ -64,6 +63,8 @@ fun OnlinePlaylistHeroSection(
     actions: OnlinePlaylistActions,
     headerProgress: () -> Float,
     disableBlur: Boolean = false,
+    isCollectionPlaying: Boolean = false,
+    onPlayClick: () -> Unit = actions.onPlay,
     modifier: Modifier = Modifier,
 ) {
     YumaHeroHeaderContainer(
@@ -125,6 +126,7 @@ fun OnlinePlaylistHeroSection(
                 MetadataChip(
                     icon = R.drawable.music_note,
                     text = songCountText,
+                    useRollingAccent = true,
                     modifier = Modifier.weight(1f, fill = false),
                 )
             }
@@ -151,7 +153,6 @@ fun OnlinePlaylistHeroSection(
             verticalAlignment = Alignment.CenterVertically,
         ) {
                 val hasLike = playlist.id != "LM"
-                val playLabel = stringResource(R.string.play)
                 val shuffleLabel = stringResource(R.string.shuffle)
                 val radioLabel = stringResource(R.string.radio)
                 val likeLabel = stringResource(R.string.liked)
@@ -231,47 +232,13 @@ fun OnlinePlaylistHeroSection(
                 }
 
                 playlist.playEndpoint?.let {
-                    Box(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .yumaClickable(
-                                    pressedScale = SettingsAnimations.PressScale,
-                                    onClick = actions.onPlay,
-                                )
-                                .background(
-                                    color = playBg,
-                                    shape = CircleShape,
-                                )
-                                .clip(CircleShape)
-                                .semantics(mergeDescendants = true) {
-                                    role = Role.Button
-                                },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
-                            modifier = Modifier.padding(horizontal = 8.dp),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.play),
-                                contentDescription = null,
-                                tint = playFg,
-                                modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = playLabel,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = playFg,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
+                    YumaPlayActionButton(
+                        onClick = onPlayClick,
+                        containerColor = playBg,
+                        contentColor = playFg,
+                        isPlaying = isCollectionPlaying,
+                        modifier = Modifier.weight(1f),
+                    )
                 }
 
                 playlist.shuffleEndpoint?.let {

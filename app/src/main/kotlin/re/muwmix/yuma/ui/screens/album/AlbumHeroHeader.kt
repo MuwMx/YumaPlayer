@@ -30,6 +30,8 @@ internal fun AlbumHeroHeader(
     headerProgress: () -> Float,
     disableBlur: Boolean = false,
     onArtistClick: (String) -> Unit,
+    isCollectionPlaying: Boolean = false,
+    onPlayClick: () -> Unit = actions.onPlay,
     modifier: Modifier = Modifier,
 ) {
     YumaHeroHeaderContainer(
@@ -59,6 +61,8 @@ internal fun AlbumHeroHeader(
 
             AlbumHeroPlayButton(
                 actions = actions,
+                isCollectionPlaying = isCollectionPlaying,
+                onPlayClick = onPlayClick,
             )
 
             AlbumHeroShuffleButton(

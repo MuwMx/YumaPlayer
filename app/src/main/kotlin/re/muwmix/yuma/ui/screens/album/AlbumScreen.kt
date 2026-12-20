@@ -85,6 +85,7 @@ fun AlbumScreen(
 
     val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val queueOriginRoute by playerConnection.queueOriginRoute.collectAsStateWithLifecycle()
 
     val albumWithSongs by viewModel.albumWithSongs.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -154,6 +155,9 @@ fun AlbumScreen(
                 modifier = Modifier.fillMaxSize().glassRoot(glassState),
             ) {
                 if (currentAlbumWithSongs != null && currentAlbumWithSongs.songs.isNotEmpty()) {
+                    val isCurrentAlbum =
+                        mediaMetadata?.album?.id == currentAlbumWithSongs.album.id ||
+                            queueOriginRoute == "album/${currentAlbumWithSongs.album.id}"
                     albumHeaderSection(
                         albumWithSongs = currentAlbumWithSongs,
                         songCount = selectionState.wrappedSongs.size,
@@ -163,6 +167,14 @@ fun AlbumScreen(
                         headerProgress = headerProgress,
                         disableBlur = disableBlur,
                         onArtistClick = { artistId -> navController.navigate("artist/$artistId") },
+                        isCollectionPlaying = isCurrentAlbum && isPlaying,
+                        onPlayClick = {
+                            if (isCurrentAlbum) {
+                                playerConnection.player.togglePlayPause()
+                            } else {
+                                actions.onPlay()
+                            }
+                        },
                     )
 
                     albumSongsSection(
