@@ -344,8 +344,10 @@ internal class SheetVerticalDragGestureHandler(
                                     ),
                                     verticalVelocity
                                 )
+                                if (playerContentExpansionFraction.value <= 0.001f) {
+                                    onCollapseSheetState()
+                                }
                             }
-                            onCollapseSheetState()
                         }
                     } else {
                         onExpandSheetState()
@@ -408,8 +410,10 @@ internal class SheetVerticalDragGestureHandler(
                             ),
                             verticalVelocity
                         )
+                        if (playerContentExpansionFraction.value <= 0.001f) {
+                            onCollapseSheetState()
+                        }
                     }
-                    onCollapseSheetState()
                     onCollapseLyrics()
                     onCollapseQueue()
                 }

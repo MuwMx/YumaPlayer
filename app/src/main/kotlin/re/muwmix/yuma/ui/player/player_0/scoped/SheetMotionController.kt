@@ -58,7 +58,7 @@ internal class SheetMotionController(
                 launch {
                     expansionFraction.animateTo(
                         targetValue = targetFraction,
-                        initialVelocity = initialVelocity / velocityScale,
+                        initialVelocity = -initialVelocity / velocityScale,
                         animationSpec = animationSpec
                     )
                 }
@@ -79,8 +79,9 @@ internal class SheetMotionController(
     }
 
     suspend fun syncToExpansion(collapsedY: Float) {
+        if (translationY.isRunning || expansionFraction.isRunning) return
         val adjustedY = collapsedY + (expandedY - collapsedY) * expansionFraction.value
-        if (translationY.value == adjustedY && !translationY.isRunning) return
+        if (translationY.value == adjustedY) return
         mutex.mutate {
             translationY.snapTo(adjustedY)
         }
