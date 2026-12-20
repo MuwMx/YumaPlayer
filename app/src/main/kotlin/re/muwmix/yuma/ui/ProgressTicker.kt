@@ -20,13 +20,27 @@ class ProgressTicker(
     private val onLyricsProgressUpdate: (Long) -> Unit,
 ) {
     var isUserSeeking: Boolean = false
+    private var isPlaying: Boolean = false
+    private var hasActiveCollectors: Boolean = true
 
     var tickerJob: Job? = null
         private set
 
+    fun setCollectorsActive(active: Boolean) {
+        if (hasActiveCollectors == active) return
+        hasActiveCollectors = active
+        restartTickerIfNeeded()
+    }
+
     fun manageTicker(isPlaying: Boolean) {
+        this.isPlaying = isPlaying
+        restartTickerIfNeeded()
+    }
+
+    private fun restartTickerIfNeeded() {
         tickerJob?.cancel()
-        if (isPlaying) {
+        tickerJob = null
+        if (isPlaying && hasActiveCollectors) {
             tickerJob = coroutineScope.launch {
                 while (isActive) {
                     val player = audioPlayerProvider()

@@ -154,6 +154,7 @@ internal fun BoxScope.VideoSeekRow(
             markerMs = null,
             durationMs = durationMs,
             maxRange = maxRange,
+            isPlaying = isPlaying,
             modifier = Modifier.fillMaxWidth(),
         )
     }

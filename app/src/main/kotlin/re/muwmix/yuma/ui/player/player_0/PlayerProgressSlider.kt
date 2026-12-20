@@ -38,6 +38,9 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import re.muwmix.yuma.constants.SliderStyle
@@ -86,10 +89,12 @@ internal fun PlayerProgressSlider(
     maxRange: Float,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    isPlaying: Boolean = true,
 ) {
     val sliderStyle by rememberEnumPreference(SliderStyleKey, defaultValue = SliderStyle.Stardust)
     val isStardust = sliderStyle == SliderStyle.Stardust
     val disableAnimations = LocalDisableAnimations.current
+    val lifecycleOwner = LocalLifecycleOwner.current
 
     var isPressed by remember { mutableStateOf(false) }
     var isDragged by remember { mutableStateOf(false) }
@@ -123,16 +128,18 @@ internal fun PlayerProgressSlider(
         }
     }
     var particleFrame by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(isStardust, disableAnimations) {
-        if (!isStardust || disableAnimations) return@LaunchedEffect
-        while (isActive) {
-            delay(StardustFrameDelayMs)
-            for (i in particles.indices) {
-                val p = particles[i]
-                p.normX = wrapUnit(p.normX + p.vx * 0.033f)
-                p.normY = wrapUnit(p.normY + p.vy * 0.033f)
+    LaunchedEffect(lifecycleOwner, isStardust, disableAnimations, isPlaying) {
+        if (!isStardust || disableAnimations || !isPlaying) return@LaunchedEffect
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (isActive) {
+                delay(StardustFrameDelayMs)
+                for (i in particles.indices) {
+                    val p = particles[i]
+                    p.normX = wrapUnit(p.normX + p.vx * 0.033f)
+                    p.normY = wrapUnit(p.normY + p.vy * 0.033f)
+                }
+                particleFrame++
             }
-            particleFrame++
         }
     }
     val stardustCache = remember { StardustDrawCache() }

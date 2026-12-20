@@ -151,6 +151,7 @@ fun PlayerSeekBar(
             durationMs = durationMs,
             maxRange = maxRange,
             enabled = enabled,
+            isPlaying = state.isPlaying,
             modifier = Modifier
                 .fillMaxWidth()
                 .graphicsLayer {

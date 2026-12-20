@@ -707,7 +707,7 @@ class MusicServiceLifecycle(
         scope.launch {
             while (isActive) {
                 delay(if (delegate.player.isPlaying) 10.seconds else 30.seconds)
-                val shouldSave = withContext(Dispatchers.IO) { delegate.dataStore.get(PersistentQueueKey, true) }
+                val shouldSave = delegate.dataStore.get(PersistentQueueKey, true)
                 if (shouldSave && delegate.player.mediaItemCount > 0) {
                     delegate.saveQueueToStorage()
                 }

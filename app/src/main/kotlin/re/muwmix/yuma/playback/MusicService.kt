@@ -1675,7 +1675,7 @@ class MusicService :
 
             incoming.addListener(object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    if (!crossmixDirector.isTransitioning) {
+                    if (!crossmixDirector.isTransitioning || crossmixDirector.isOutgoingReleased(outgoing)) {
                         incoming.removeListener(this)
                         return
                     }

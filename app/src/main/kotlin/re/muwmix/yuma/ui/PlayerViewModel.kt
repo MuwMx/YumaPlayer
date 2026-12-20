@@ -42,6 +42,7 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -200,6 +201,15 @@ class PlayerViewModel @Inject constructor(
                         expectedMediaId = _uiState.value.trackUrl,
                         generation = lyricsDelegate.currentGeneration,
                     )
+                }
+        }
+
+        viewModelScope.launch {
+            _playbackProgress.subscriptionCount
+                .map { it > 0 }
+                .distinctUntilChanged()
+                .collect { hasCollectors ->
+                    progressTicker.setCollectorsActive(hasCollectors)
                 }
         }
 

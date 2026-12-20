@@ -24,6 +24,9 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.constants.HideExplicitKey
@@ -340,9 +343,16 @@ class CachePlaylistViewModel
 
         init {
             viewModelScope.launch(Dispatchers.IO) {
-                runPollingLoop {
-                    updateCacheState()
-                }
+                _cachedSongs.subscriptionCount
+                    .map { it > 0 }
+                    .distinctUntilChanged()
+                    .collectLatest { active ->
+                        if (active) {
+                            runPollingLoop {
+                                updateCacheState()
+                            }
+                        }
+                    }
             }
         }
 

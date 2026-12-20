@@ -111,6 +111,9 @@ class CrossmixDirector(
 
     val isTransitioning: Boolean get() = running != null
 
+    fun isOutgoingReleased(outgoing: ExoPlayer): Boolean =
+        running?.let { it.released || it.outgoing !== outgoing } != false
+
     /**
      * every decision, as a line for the settings screen and for logcat. android.util.Log at info
      * level is kept in release builds (Timber is debug-only), so it can be read off a real phone.

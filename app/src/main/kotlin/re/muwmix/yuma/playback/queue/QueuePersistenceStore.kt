@@ -45,6 +45,7 @@ import java.io.ObjectOutputStream
 import java.io.ObjectStreamClass
 import java.io.Serializable
 import java.util.concurrent.atomic.AtomicLong
+import kotlin.math.abs
 
 internal data class QueueSaveSnapshot(
     val currentQueue: Queue,
@@ -90,7 +91,42 @@ internal class QueuePersistenceStore(
     private var restoredQueueBackfillJob: Job? = null
     private var saveJob: Job? = null
     @Volatile
+    private var lastSavedQueueSignature: QueueSignature? = null
+    @Volatile
+    private var lastSavedPlayerStateSignature: PlayerStateSignature? = null
+    @Volatile
     internal var isRestoringPersistentState = false
+
+    private data class QueueSignature(
+        val queueClassName: String,
+        val queueTitle: String?,
+        val currentMediaItemIndex: Int,
+        val mediaIds: List<String>,
+    )
+
+    private data class PlayerStateSignature(
+        val playWhenReady: Boolean,
+        val repeatMode: Int,
+        val shuffleModeEnabled: Boolean,
+        val volume: Float,
+        val currentMediaItemIndex: Int,
+        val playbackState: Int,
+        val positionMs: Long,
+    )
+
+    private fun hasPlayerStateChanged(
+        previous: PlayerStateSignature?,
+        current: PlayerStateSignature,
+    ): Boolean {
+        if (previous == null) return true
+        return previous.playWhenReady != current.playWhenReady ||
+            previous.repeatMode != current.repeatMode ||
+            previous.shuffleModeEnabled != current.shuffleModeEnabled ||
+            previous.volume != current.volume ||
+            previous.currentMediaItemIndex != current.currentMediaItemIndex ||
+            previous.playbackState != current.playbackState ||
+            abs(previous.positionMs - current.positionMs) >= POSITION_CHANGE_THRESHOLD_MS
+    }
 
     inline fun <reified T> readPersistentObject(fileName: String): T? {
         val payload = readPersistentObjectInternal(fileName) ?: return null
@@ -140,6 +176,8 @@ internal class QueuePersistenceStore(
         saveJob?.cancel()
         saveJob = null
         persistentSaveGeneration.incrementAndGet()
+        lastSavedQueueSignature = null
+        lastSavedPlayerStateSignature = null
         synchronized(persistentStateLock) {
             listOf(PERSISTENT_QUEUE_FILE, PERSISTENT_PLAYER_STATE_FILE, PERSISTENT_AUTOMIX_FILE).forEach { fileName ->
                 val persistentFile = filesDir.resolve(fileName)
@@ -182,7 +220,7 @@ internal class QueuePersistenceStore(
 
     private suspend fun performSaveQueueToDisk() {
         val saveGeneration = persistentSaveGeneration.get()
-        val snapshot = withContext(Dispatchers.Main.immediate) {
+        val payload = withContext(Dispatchers.Main.immediate) {
             if (
                 saveGeneration != persistentSaveGeneration.get() ||
                 isRestoringPersistentState ||
@@ -193,33 +231,81 @@ internal class QueuePersistenceStore(
             }
 
             val queueSnapshot = delegate.getSaveSnapshot() ?: return@withContext null
-            val mediaItemsSnapshot = queueSnapshot.mediaItems.mapNotNull { toPersistableMetadata(it) }
-            if (mediaItemsSnapshot.isEmpty()) return@withContext null
+            if (queueSnapshot.mediaItems.isEmpty()) return@withContext null
 
-            val persistQueue = queueSnapshot.currentQueue.toPersistQueue(
-                title = queueSnapshot.queueTitle,
-                items = mediaItemsSnapshot,
-                mediaItemIndex = queueSnapshot.currentMediaItemIndex,
-                position = queueSnapshot.currentPosition,
+            val queueSignature = QueueSignature(
+                queueClassName = queueSnapshot.currentQueue.javaClass.name,
+                queueTitle = queueSnapshot.queueTitle,
+                currentMediaItemIndex = queueSnapshot.currentMediaItemIndex,
+                mediaIds = queueSnapshot.mediaItems.map { it.mediaId },
             )
-            val persistPlayerState = PersistPlayerState(
+            val playerStateSignature = PlayerStateSignature(
                 playWhenReady = queueSnapshot.playWhenReady,
                 repeatMode = queueSnapshot.repeatMode,
                 shuffleModeEnabled = queueSnapshot.shuffleModeEnabled,
                 volume = queueSnapshot.volume,
-                currentPosition = queueSnapshot.currentPosition,
                 currentMediaItemIndex = queueSnapshot.currentMediaItemIndex,
                 playbackState = queueSnapshot.playbackState,
+                positionMs = queueSnapshot.currentPosition,
             )
 
-            persistQueue to persistPlayerState
+            val shouldWriteQueue = queueSignature != lastSavedQueueSignature
+            val shouldWritePlayerState = hasPlayerStateChanged(lastSavedPlayerStateSignature, playerStateSignature)
+            if (!shouldWriteQueue && !shouldWritePlayerState) {
+                return@withContext null
+            }
+
+            val persistQueue =
+                if (shouldWriteQueue) {
+                    val mediaItemsSnapshot = queueSnapshot.mediaItems.mapNotNull { toPersistableMetadata(it) }
+                    if (mediaItemsSnapshot.isEmpty()) return@withContext null
+                    queueSnapshot.currentQueue.toPersistQueue(
+                        title = queueSnapshot.queueTitle,
+                        items = mediaItemsSnapshot,
+                        mediaItemIndex = queueSnapshot.currentMediaItemIndex,
+                        position = queueSnapshot.currentPosition,
+                    )
+                } else {
+                    null
+                }
+
+            val persistPlayerState =
+                if (shouldWritePlayerState) {
+                    PersistPlayerState(
+                        playWhenReady = queueSnapshot.playWhenReady,
+                        repeatMode = queueSnapshot.repeatMode,
+                        shuffleModeEnabled = queueSnapshot.shuffleModeEnabled,
+                        volume = queueSnapshot.volume,
+                        currentPosition = queueSnapshot.currentPosition,
+                        currentMediaItemIndex = queueSnapshot.currentMediaItemIndex,
+                        playbackState = queueSnapshot.playbackState,
+                    )
+                } else {
+                    null
+                }
+
+            Triple(
+                persistQueue?.let { queueSignature to it },
+                persistPlayerState?.let { playerStateSignature to it },
+                Unit,
+            )
         } ?: return
 
         withContext(ioDispatcher) {
-            if (saveGeneration != persistentSaveGeneration.get()) return@withContext
-            writePersistentObject(PERSISTENT_QUEUE_FILE, snapshot.first)
-            if (saveGeneration != persistentSaveGeneration.get()) return@withContext
-            writePersistentObject(PERSISTENT_PLAYER_STATE_FILE, snapshot.second)
+            payload.first?.let { (queueSignature, persistQueue) ->
+                if (saveGeneration != persistentSaveGeneration.get()) return@withContext
+                writePersistentObject(PERSISTENT_QUEUE_FILE, persistQueue)
+                if (saveGeneration == persistentSaveGeneration.get()) {
+                    lastSavedQueueSignature = queueSignature
+                }
+            }
+            payload.second?.let { (playerStateSignature, persistPlayerState) ->
+                if (saveGeneration != persistentSaveGeneration.get()) return@withContext
+                writePersistentObject(PERSISTENT_PLAYER_STATE_FILE, persistPlayerState)
+                if (saveGeneration == persistentSaveGeneration.get()) {
+                    lastSavedPlayerStateSignature = playerStateSignature
+                }
+            }
         }
     }
 
@@ -304,6 +390,7 @@ internal class QueuePersistenceStore(
     companion object {
         private const val TAG = "QueuePersistenceStore"
         private const val SAVE_DEBOUNCE_MS = 500L
+        private const val POSITION_CHANGE_THRESHOLD_MS = 1_000L
         private const val LEGACY_PACKAGE_PREFIX = "moe.rukamori.archivetune."
         private const val CURRENT_PACKAGE_PREFIX = "re.muwmix.yuma."
         const val PERSISTENT_QUEUE_FILE = "queue.bin"

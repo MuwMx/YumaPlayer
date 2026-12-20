@@ -13,6 +13,7 @@ import android.net.Uri
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.mutablePreferencesOf
+import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
@@ -56,6 +57,10 @@ internal class MusicServiceWidgetUpdater(
     private val loadWidgetInsights: LoadWidgetInsightsUseCase,
 ) {
     private var progressJob: Job? = null
+    @Volatile
+    private var hasCheckedProgressWidgets: Boolean = false
+    @Volatile
+    private var cachedProgressTargets: List<Pair<WidgetTarget, List<GlanceId>>> = emptyList()
 
     fun update() {
         scope.launch(SilentHandler) {
@@ -65,11 +70,19 @@ internal class MusicServiceWidgetUpdater(
 
     fun updateProgressTracking() {
         progressJob?.cancel()
+        progressJob = null
         if (player.isPlaying && player.duration > 0) {
             progressJob =
                 scope.launch(SilentHandler) {
+                    val targets =
+                        if (hasCheckedProgressWidgets) {
+                            cachedProgressTargets
+                        } else {
+                            resolveActiveProgressTargets()
+                        }
+                    if (targets.isEmpty()) return@launch
                     while (isActive && player.isPlaying) {
-                        updateProgress(player.playbackProgress())
+                        updateProgress(player.playbackProgress(), targets)
                         delay(1_000)
                     }
                 }
@@ -93,14 +106,55 @@ internal class MusicServiceWidgetUpdater(
                 insights = WidgetInsightsSnapshot.Empty,
             )
 
+        val activeIdsByClass =
+            withContext(Dispatchers.IO) {
+                val manager = GlanceAppWidgetManager(service)
+                playbackWidgets.associate { target ->
+                    target.widgetClass to manager.getGlanceIds(target.widgetClass)
+                }
+            }
+
+        val activeProgress =
+            progressWidgets.mapNotNull { target ->
+                val ids = activeIdsByClass[target.widgetClass].orEmpty()
+                if (ids.isEmpty()) null else target to ids
+            }
+        cachedProgressTargets = activeProgress
+        hasCheckedProgressWidgets = true
+
         playbackWidgets.forEach { target ->
-            updateWidget(target, snapshot)
+            val ids = activeIdsByClass[target.widgetClass].orEmpty()
+            if (ids.isNotEmpty()) {
+                updateWidget(target, ids, snapshot)
+            }
+        }
+
+        if (activeProgress.isEmpty()) {
+            progressJob?.cancel()
+            progressJob = null
+        } else if (player.isPlaying && player.duration > 0 && progressJob?.isActive != true) {
+            updateProgressTracking()
         }
     }
 
-    private suspend fun updateProgress(progress: Float) {
-        progressWidgets.forEach { target ->
-            val ids = GlanceAppWidgetManager(service).getGlanceIds(target.widgetClass)
+    private suspend fun resolveActiveProgressTargets(): List<Pair<WidgetTarget, List<GlanceId>>> =
+        withContext(Dispatchers.IO) {
+            val manager = GlanceAppWidgetManager(service)
+            val resolved =
+                progressWidgets.mapNotNull { target ->
+                    val ids = manager.getGlanceIds(target.widgetClass)
+                    if (ids.isEmpty()) null else target to ids
+                }
+            cachedProgressTargets = resolved
+            hasCheckedProgressWidgets = true
+            resolved
+        }
+
+    private suspend fun updateProgress(
+        progress: Float,
+        targets: List<Pair<WidgetTarget, List<GlanceId>>>,
+    ) {
+        targets.forEach { (target, ids) ->
             ids.forEach { id ->
                 updateAppWidgetState(service, PreferencesGlanceStateDefinition, id) { prefs ->
                     prefs.toMutableWidgetPreferences().apply {
@@ -114,11 +168,9 @@ internal class MusicServiceWidgetUpdater(
 
     private suspend fun updateWidget(
         target: WidgetTarget,
+        ids: List<GlanceId>,
         snapshot: WidgetSnapshot,
     ) {
-        val ids = GlanceAppWidgetManager(service).getGlanceIds(target.widgetClass)
-        if (ids.isEmpty()) return
-
         val targetSnapshot =
             if (target.requiresInsights) {
                 snapshot.copy(insights = loadInsightsSnapshot())
