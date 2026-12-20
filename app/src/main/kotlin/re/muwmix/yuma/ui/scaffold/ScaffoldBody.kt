@@ -45,10 +45,10 @@ internal fun ScaffoldBody(
         topAppBarScrollBehavior = appState.scrollController.topAppBarScrollBehavior,
         glassState = scaffoldGlassState.effectiveGlassState,
         isGlassActive = {
-            val glassState = scaffoldGlassState.effectiveGlassState
             if (disableAnimations) {
                 true
             } else {
+                val glassState = scaffoldGlassState.effectiveGlassState
                 glassState?.hasContent != true || playerExpansionFraction() <= 0.001f
             }
         },
