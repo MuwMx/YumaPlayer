@@ -31,7 +31,7 @@ val GlassChromeColor = Color(0xFF131313)
 
 const val GlassChromeBlurRadius = 48f
 
-private const val FrostTintAlpha = 0.78f
+internal const val FrostTintAlpha = 0.78f
 
 val ChromeShadow = Shadow(radius = 6.3.dp, color = Color.Black.copy(alpha = 0.12f), spread = 2.dp)
 val ChromeHighlightColor = Color.White.copy(alpha = 0.1f)

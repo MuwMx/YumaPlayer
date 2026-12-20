@@ -145,11 +145,13 @@ fun YumaAmbientCanvas(
 
     val colorScheme = MaterialTheme.colorScheme
     val brightnessFactor = brightness.coerceIn(0f, 1.5f)
-    val backgroundColor = if (pureBlack) PureBlackColor else colorScheme.background
     val primaryColor = colorScheme.primary
     val secondaryColor = colorScheme.secondary
     val tertiaryColor = colorScheme.tertiary
     val containerColor = colorScheme.primaryContainer
+    val hasDynamicPalette = !primaryColor.isMutedNeutral() || !secondaryColor.isMutedNeutral() ||
+        !tertiaryColor.isMutedNeutral() || !containerColor.isMutedNeutral()
+    val backgroundColor = if (pureBlack && !hasDynamicPalette) PureBlackColor else colorScheme.background
     val auroraColors = listOf(primaryColor, secondaryColor, tertiaryColor, containerColor).mapIndexed { index, color ->
         if (color.isMutedNeutral()) AuroraFallbackColors[index] else color
     }
@@ -163,7 +165,7 @@ fun YumaAmbientCanvas(
             .clipToBounds()
             .drawWithCache {
                 val blobRadius = max(size.width, size.height).coerceAtLeast(1f) * 0.55f
-                val blobAlpha = ((if (pureBlack) 0.18f else 0.24f) * brightnessFactor).coerceIn(0f, 1f)
+                val blobAlpha = ((if (pureBlack && !hasDynamicPalette) 0.18f else 0.24f) * brightnessFactor).coerceIn(0f, 1f)
                 val auroraBrushes = listOf(
                     auroraColors[0].copy(alpha = blobAlpha),
                     auroraColors[1].copy(alpha = blobAlpha * 0.85f),
