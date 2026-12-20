@@ -383,7 +383,7 @@ fun ScaffoldShell(
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
                                 .statusBarsPadding()
-                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                                .padding(top = 36.dp, start = 16.dp, end = 16.dp),
                         )
                     }
                 }

@@ -37,7 +37,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -50,6 +57,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import kotlinx.coroutines.delay
@@ -63,10 +72,75 @@ import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.utils.rememberPreference
 
-private val PillShape = RoundedCornerShape(50)
-private val PillEnterOffset = 28.dp
-private val PillExitOffset = 24.dp
+private val PillNeckMaxHeight = 24.dp
+private val PillEnterOffset = 36.dp
+private val PillExitOffset = 30.dp
 private const val PillMaxWidthDp = 420
+
+private class DetachPillShape(
+    private val path: Path,
+    private val neckFactor: Float,
+    private val maxNeckPx: Float,
+) : Shape {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline {
+        val w = size.width
+        val h = size.height
+        val pillTop = maxNeckPx.coerceAtMost(h * 0.4f)
+        val pillHeight = (h - pillTop).coerceAtLeast(1f)
+        val r = (pillHeight / 2f).coerceAtMost(w / 2f)
+        if (neckFactor <= 0.001f) {
+            return Outline.Rounded(
+                RoundRect(
+                    left = 0f,
+                    top = pillTop,
+                    right = w,
+                    bottom = h,
+                    cornerRadius = CornerRadius(r, r),
+                ),
+            )
+        }
+        val cx = w / 2f
+        val neckTopY = pillTop - pillTop * neckFactor
+        val halfBase = (w * 0.34f).coerceAtMost(((w - 2f * r) / 2f).coerceAtLeast(0f))
+        val halfTip = halfBase * lerp(0.55f, 0.9f, neckFactor)
+        val halfWaist = halfTip * 0.42f
+        val waistY = lerp(pillTop, neckTopY, 0.52f)
+
+        path.rewind()
+        path.moveTo(r, h)
+        path.arcTo(
+            rect = Rect(0f, pillTop, 2f * r, h),
+            startAngleDegrees = 90f,
+            sweepAngleDegrees = 180f,
+            forceMoveTo = false,
+        )
+        path.lineTo(cx - halfBase, pillTop)
+        path.cubicTo(
+            x1 = cx - halfBase * 0.65f, y1 = pillTop,
+            x2 = cx - halfWaist, y2 = waistY,
+            x3 = cx - halfTip, y3 = neckTopY,
+        )
+        path.lineTo(cx + halfTip, neckTopY)
+        path.cubicTo(
+            x1 = cx + halfWaist, y1 = waistY,
+            x2 = cx + halfBase * 0.65f, y2 = pillTop,
+            x3 = cx + halfBase, y3 = pillTop,
+        )
+        path.lineTo(w - r, pillTop)
+        path.arcTo(
+            rect = Rect(w - 2f * r, pillTop, w, h),
+            startAngleDegrees = -90f,
+            sweepAngleDegrees = 180f,
+            forceMoveTo = false,
+        )
+        path.close()
+        return Outline.Generic(path)
+    }
+}
 
 @Composable
 internal fun YumaSnackbarPillHost(
@@ -118,7 +192,7 @@ internal fun YumaSnackbarPillHost(
             progress.snapTo(0f)
             progress.animateTo(
                 targetValue = 1f,
-                animationSpec = spring(dampingRatio = 0.76f, stiffness = 380f),
+                animationSpec = spring(dampingRatio = 0.78f, stiffness = 140f),
             )
         } else if (renderedData != null) {
             if (animationsDisabled) {
@@ -129,7 +203,7 @@ internal fun YumaSnackbarPillHost(
                 isExiting = true
                 progress.animateTo(
                     targetValue = 0f,
-                    animationSpec = tween(durationMillis = 180),
+                    animationSpec = tween(durationMillis = 300),
                 )
                 renderedData = null
                 isExiting = false
@@ -152,16 +226,25 @@ internal fun YumaSnackbarPillHost(
                     scaleX = lerp(0.86f, 1f, p).coerceAtLeast(0f)
                     scaleY = lerp(0.68f, 1f, p).coerceAtLeast(0f)
                     translationY = -enterOffsetPx * (1f - p)
-                    alpha = (p / 0.55f).coerceIn(0f, 1f)
+                    alpha = (p / 0.2f).coerceIn(0f, 1f)
                 }
             },
             contentAlignment = Alignment.TopCenter,
         ) {
+            val p = progress.value
+            val neckFactor = if (p >= 0.85f) 0f else (1f - p / 0.85f).coerceIn(0f, 1f)
+            val contentAlpha = if (isExiting) {
+                ((p - 0.45f) / 0.55f).coerceIn(0f, 1f)
+            } else {
+                ((p - 0.32f) / 0.48f).coerceIn(0f, 1f)
+            }
             YumaSnackbarPill(
                 data = data,
                 glassState = glassState,
                 blurRadius = blurRadius,
                 pureBlack = pureBlack,
+                neckFactor = neckFactor,
+                contentAlpha = contentAlpha,
             )
         }
     }
@@ -173,12 +256,19 @@ private fun YumaSnackbarPill(
     glassState: GlassState?,
     blurRadius: Float,
     pureBlack: Boolean,
+    neckFactor: Float,
+    contentAlpha: Float,
 ) {
     val glassConfig = LocalGlassConfig.current
     val (disableBlurPref) = rememberPreference(DisableBlurKey, false)
     val yumaColors = LocalYumaColors.current
     val colorScheme = MaterialTheme.colorScheme
     val isDark = colorScheme.surface.luminance() < 0.5f
+    val maxNeckPx = with(LocalDensity.current) { PillNeckMaxHeight.toPx() }
+    val neckPath = remember { Path() }
+    val pillShape = remember(neckFactor, maxNeckPx) {
+        DetachPillShape(neckPath, neckFactor, maxNeckPx)
+    }
 
     val isBlurActive = glassState != null &&
         !glassConfig.disableBlur &&
@@ -209,25 +299,25 @@ private fun YumaSnackbarPill(
             }
             .shadow(
                 elevation = 8.dp,
-                shape = PillShape,
+                shape = pillShape,
                 clip = false,
             )
             .yumaClickable(
                 pressedScale = 0.97f,
                 onClick = { data.dismiss() },
             )
-            .clip(PillShape)
+            .clip(pillShape)
             .then(
                 if (isBlurActive) {
                     Modifier
                 } else {
-                    Modifier.background(baseSurface, PillShape)
+                    Modifier.background(baseSurface, pillShape)
                 },
             )
             .border(
                 width = borderWidth,
                 color = borderColor,
-                shape = PillShape,
+                shape = pillShape,
             ),
         contentAlignment = Alignment.Center,
     ) {
@@ -237,7 +327,7 @@ private fun YumaSnackbarPill(
                 blurRadius = { blurRadius },
                 tint = baseSurface.copy(alpha = 0.72f),
                 foundationColor = baseSurface.copy(alpha = 0.86f),
-                shape = PillShape,
+                shape = pillShape,
                 tileMode = Shader.TileMode.CLAMP,
                 bleed = true,
                 modifier = Modifier.matchParentSize(),
@@ -245,7 +335,13 @@ private fun YumaSnackbarPill(
         }
 
         Row(
-            modifier = Modifier.padding(start = 10.dp, end = 14.dp, top = 9.dp, bottom = 9.dp),
+            modifier = Modifier
+                .padding(top = PillNeckMaxHeight)
+                .graphicsLayer {
+                    alpha = contentAlpha
+                    translationY = -8f * (1f - contentAlpha)
+                }
+                .padding(start = 10.dp, end = 14.dp, top = 9.dp, bottom = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
