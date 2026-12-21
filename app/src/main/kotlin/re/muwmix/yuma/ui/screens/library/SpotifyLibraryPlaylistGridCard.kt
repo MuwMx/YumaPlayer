@@ -28,6 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -35,6 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.allowHardware
 import re.muwmix.yuma.R
 import re.muwmix.yuma.spotify.SpotifyMapper
 import re.muwmix.yuma.spotify.models.SpotifyPlaylist
@@ -45,6 +49,7 @@ import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.utils.resize
 
 @Composable
 fun SpotifyLibraryPlaylistGridCard(
@@ -54,8 +59,18 @@ fun SpotifyLibraryPlaylistGridCard(
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
 ) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
     val yumaColors = LocalYumaColors.current
     val thumbnailUrl = remember(playlist) { SpotifyMapper.getPlaylistThumbnail(playlist) }
+    val coverSizePx = remember(density) { with(density) { 160.dp.roundToPx().coerceIn(160, 360) } }
+    val imageRequest = remember(context, thumbnailUrl, coverSizePx) {
+        ImageRequest.Builder(context)
+            .data(thumbnailUrl?.resize(coverSizePx, coverSizePx))
+            .size(coverSizePx, coverSizePx)
+            .allowHardware(true)
+            .build()
+    }
 
     Column(
         modifier =
@@ -89,7 +104,7 @@ fun SpotifyLibraryPlaylistGridCard(
                     .background(MaterialTheme.colorScheme.surfaceVariant),
         ) {
             AsyncImage(
-                model = thumbnailUrl,
+                model = imageRequest,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

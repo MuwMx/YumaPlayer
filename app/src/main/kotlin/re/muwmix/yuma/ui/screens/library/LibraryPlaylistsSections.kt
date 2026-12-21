@@ -49,6 +49,7 @@ import androidx.compose.ui.layout.ContentScale
 import re.muwmix.yuma.ui.component.YumaDropdownMenu
 import re.muwmix.yuma.ui.component.YumaDropdownMenuItem
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -86,6 +87,7 @@ import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCombinedClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
@@ -581,7 +583,18 @@ fun PlaylistListCard(
     showDragHandle: Boolean = false,
     dragHandleModifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
     val yumaColors = LocalYumaColors.current
+    val thumbnailUrl = playlist.thumbnails.getOrNull(0)
+    val coverSizePx = remember(density) { with(density) { 56.dp.roundToPx().coerceIn(112, 160) } }
+    val imageRequest = remember(context, thumbnailUrl, coverSizePx) {
+        ImageRequest.Builder(context)
+            .data(thumbnailUrl?.resize(coverSizePx, coverSizePx))
+            .size(coverSizePx, coverSizePx)
+            .allowHardware(true)
+            .build()
+    }
     val hiddenAlpha = if (playlist.playlist.isHidden) 0.45f else 1f
     val isOnlinePlaylist =
         !playlist.playlist.isEditable &&
@@ -601,7 +614,7 @@ fun PlaylistListCard(
                 .containerTransformSource(
                     key = transformKey,
                     cornerRadius = SettingsDimensions.LibraryCardRadius,
-                    coverUrl = playlist.thumbnails.getOrNull(0),
+                    coverUrl = thumbnailUrl,
                 )
                 .graphicsLayer {
                     alpha = hiddenAlpha
@@ -620,7 +633,7 @@ fun PlaylistListCard(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(
-            model = playlist.thumbnails.getOrNull(0),
+            model = imageRequest,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier =
@@ -751,7 +764,18 @@ fun PlaylistGridCard(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
     val yumaColors = LocalYumaColors.current
+    val thumbnailUrl = playlist.thumbnails.getOrNull(0)
+    val coverSizePx = remember(density) { with(density) { 160.dp.roundToPx().coerceIn(160, 360) } }
+    val imageRequest = remember(context, thumbnailUrl, coverSizePx) {
+        ImageRequest.Builder(context)
+            .data(thumbnailUrl?.resize(coverSizePx, coverSizePx))
+            .size(coverSizePx, coverSizePx)
+            .allowHardware(true)
+            .build()
+    }
     val hiddenAlpha = if (playlist.playlist.isHidden) 0.45f else 1f
     val isOnlinePlaylist =
         !playlist.playlist.isEditable &&
@@ -771,7 +795,7 @@ fun PlaylistGridCard(
                 .containerTransformSource(
                     key = transformKey,
                     cornerRadius = SettingsDimensions.LibraryCardRadius,
-                    coverUrl = playlist.thumbnails.getOrNull(0),
+                    coverUrl = thumbnailUrl,
                 )
                 .graphicsLayer {
                     alpha = hiddenAlpha
@@ -798,7 +822,7 @@ fun PlaylistGridCard(
                     .clip(RoundedCornerShape(SettingsDimensions.LibrarySmallRadius)),
         ) {
             AsyncImage(
-                model = playlist.thumbnails.getOrNull(0),
+                model = imageRequest,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

@@ -118,9 +118,19 @@ object SpotifyPlaylistQueryApi {
             val attrs = list.message(3)
             val name = attrs?.text(1)?.takeIf(String::isNotBlank) ?: ""
             val description = attrs?.text(2)
-            val imageUrl = SpotifySpclientMetadata.playlistImage(attrs)
             val ownerId = list.text(16).orEmpty()
             val total = list.number(2) ?: 0
+            val imageUrl =
+                SpotifySpclientMetadata.playlistImage(attrs)
+                    ?: if (total > 0) {
+                        playlistTracks(cleanId, limit = 16, offset = 0)
+                            .getOrNull()
+                            ?.items
+                            ?.map { it.track?.album?.images?.firstOrNull()?.url }
+                            ?.let(SpotifySpclientMetadata::playlistMosaicUrl)
+                    } else {
+                        null
+                    }
             val collaborative = list.number(4) == 1
             SpotifyPlaylist(
                 id = cleanId,

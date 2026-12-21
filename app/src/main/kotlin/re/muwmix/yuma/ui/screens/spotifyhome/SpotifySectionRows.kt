@@ -32,12 +32,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.allowHardware
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.HomeShelfThumbnailCornerRadius
 import re.muwmix.yuma.innertube.models.AlbumItem
@@ -62,6 +66,7 @@ import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.theme.coverBorder
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.utils.resize
 
 @Composable
 internal fun resolveSpotifySectionTitle(section: SpotifyHomeSection): String {
@@ -162,6 +167,10 @@ internal fun SpotifyArtistSectionRow(
     onArtistLongClick: ((SpotifyArtist) -> Unit)? = null,
     revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val artistImageSizePx = remember(density) { with(density) { 140.dp.roundToPx().coerceIn(160, 360) } }
+
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(15.dp),
@@ -174,6 +183,13 @@ internal fun SpotifyArtistSectionRow(
         ) { index, artist ->
             val thumbnail = remember(artist.id) {
                 SpotifyMapper.getArtistThumbnail(artist)
+            }
+            val imageRequest = remember(context, thumbnail, artistImageSizePx) {
+                ImageRequest.Builder(context)
+                    .data(thumbnail?.resize(artistImageSizePx, artistImageSizePx))
+                    .size(artistImageSizePx, artistImageSizePx)
+                    .allowHardware(true)
+                    .build()
             }
 
             Column(
@@ -192,7 +208,7 @@ internal fun SpotifyArtistSectionRow(
                     ),
             ) {
                 AsyncImage(
-                    model = thumbnail,
+                    model = imageRequest,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier

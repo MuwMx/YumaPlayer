@@ -28,10 +28,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -39,6 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.allowHardware
 import re.muwmix.yuma.R
 import re.muwmix.yuma.db.entities.Playlist
 import re.muwmix.yuma.spotify.models.SpotifyPlaylist
@@ -48,6 +53,7 @@ import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.utils.resize
 
 fun LazyListScope.playlistsRowSection(
     visiblePlaylists: List<Playlist>,
@@ -63,6 +69,10 @@ fun LazyListScope.playlistsRowSection(
 ) {
     if (visiblePlaylists.isNotEmpty() || visibleSpotifyPlaylists.isNotEmpty() || isSpotifyActive) {
         item(key = "your_playlists") {
+            val context = LocalContext.current
+            val density = LocalDensity.current
+            val coverSizePx = remember(density) { with(density) { 106.dp.roundToPx().coerceIn(160, 360) } }
+
             Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier =
@@ -103,6 +113,14 @@ fun LazyListScope.playlistsRowSection(
                         key = { playlist -> "playlist_${playlist.id}" },
                         contentType = { "library_playlist" },
                     ) { playlist ->
+                        val thumbnailUrl = playlist.thumbnails.getOrNull(0)
+                        val imageRequest = remember(context, thumbnailUrl, coverSizePx) {
+                            ImageRequest.Builder(context)
+                                .data(thumbnailUrl?.resize(coverSizePx, coverSizePx))
+                                .size(coverSizePx, coverSizePx)
+                                .allowHardware(true)
+                                .build()
+                        }
                         val isOnlinePlaylist =
                             !playlist.playlist.isEditable &&
                                 playlist.playlist.browseId?.startsWith("VL") == true &&
@@ -120,7 +138,7 @@ fun LazyListScope.playlistsRowSection(
                                     .containerTransformSource(
                                         key = transformKey,
                                         cornerRadius = SettingsDimensions.LibraryCardRadius,
-                                        coverUrl = playlist.thumbnails.getOrNull(0),
+                                        coverUrl = thumbnailUrl,
                                     )
                                     .yumaClickable(
                                         pressedScale = SettingsAnimations.PressScale,
@@ -139,7 +157,7 @@ fun LazyListScope.playlistsRowSection(
                                         .clip(RoundedCornerShape(SettingsDimensions.LibrarySmallRadius)),
                             ) {
                                 AsyncImage(
-                                    model = playlist.thumbnails.getOrNull(0),
+                                    model = imageRequest,
                                     contentDescription = null,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize(),

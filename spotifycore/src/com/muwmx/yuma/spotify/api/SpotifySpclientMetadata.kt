@@ -20,6 +20,7 @@ internal object SpotifySpclientMetadata {
     private const val METADATA_BATCH_SIZE = 40
     private const val BASE62 = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
     private val SPOTIFY_IMAGE_URI_REGEX = Regex("spotify:image:([a-fA-F0-9]{40})")
+    private val SCDN_IMAGE_HASH_REGEX = Regex("^https://i\\.scdn\\.co/image/([0-9a-fA-F]{40})$")
     private val SCDN_SIZE_REGEX = Regex("^https://i\\.scdn\\.co/image/([0-9a-f]{8})([0-9a-f]{8})([0-9a-f]{24})$")
     private val LARGEST_IMAGE =
         mapOf(
@@ -301,7 +302,24 @@ internal object SpotifySpclientMetadata {
         }
     }
 
-    fun spotifyArtwork(value: String?): String? = largestSpotifyImage(rawSpotifyArtwork(value))
+    fun playlistMosaicUrl(trackImageUrls: List<String?>): String? {
+        val hashes =
+            trackImageUrls
+                .asSequence()
+                .mapNotNull { url ->
+                    val trimmed = url?.trim() ?: return@mapNotNull null
+                    SCDN_IMAGE_HASH_REGEX.matchEntire(trimmed)?.groupValues?.get(1)?.lowercase()
+                }.distinct()
+                .take(4)
+                .toList()
+        return if (hashes.size == 4) {
+            "https://mosaic.scdn.co/640/${hashes.joinToString("")}"
+        } else {
+            null
+        }
+    }
+
+    fun spotifyArtwork(value: String?): String? = rawSpotifyArtwork(value)
 
     fun largestSpotifyImage(url: String?): String? {
         if (url == null) return null

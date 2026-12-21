@@ -181,6 +181,9 @@ interface PlaylistDao {
         songIds: List<String>,
     ): List<String>
 
+    @Query("SELECT thumbnailUrl FROM song WHERE id = :songId LIMIT 1")
+    fun songThumbnailUrlBlocking(songId: String): String?
+
     @Transaction
     fun addSongToPlaylist(
         playlist: Playlist,
@@ -209,7 +212,18 @@ interface PlaylistDao {
             )
         }
         if (songEntries.isNotEmpty()) {
-            update(playlist.playlist.copy(lastUpdateTime = LocalDateTime.now()))
+            val resolvedThumbnailUrl =
+                playlist.playlist.thumbnailUrl
+                    ?.takeIf(String::isNotBlank)
+                    ?: songEntries.firstNotNullOfOrNull { (songId, _) ->
+                        songThumbnailUrlBlocking(songId)?.takeIf(String::isNotBlank)
+                    }
+            update(
+                playlist.playlist.copy(
+                    thumbnailUrl = resolvedThumbnailUrl,
+                    lastUpdateTime = LocalDateTime.now(),
+                ),
+            )
         }
     }
 
