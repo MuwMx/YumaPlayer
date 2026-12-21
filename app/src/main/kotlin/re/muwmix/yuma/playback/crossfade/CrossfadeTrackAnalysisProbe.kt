@@ -148,20 +148,16 @@ internal fun MusicService.kickOffTrackAnalysis(mediaId: String, mediaItem: Media
     val currentId = runCatching { player.currentMediaItem?.mediaId }.getOrNull()
     val currentDurationMs =
         if (currentId == mediaId) runCatching { player.duration }.getOrDefault(0L) else 0L
-    val playlistDurations: Map<String, Double> = if (currentDurationMs > 0L) {
-        emptyMap()
-    } else {
-        runCatching {
-            buildMap {
-                for (i in 0 until player.mediaItemCount) {
-                    val item = player.getMediaItemAt(i)
-                    val id = item.mediaId.ifBlank { item.metadata?.id.orEmpty() }
-                    val seconds = item.metadata?.duration?.takeIf { it > 0 }?.toDouble()
-                    if (id.isNotBlank() && seconds != null) put(id, seconds)
-                }
+    val playlistDurations: Map<String, Double> = runCatching {
+        buildMap {
+            for (i in 0 until player.mediaItemCount) {
+                val item = player.getMediaItemAt(i)
+                val id = item.mediaId.ifBlank { item.metadata?.id.orEmpty() }
+                val seconds = item.metadata?.duration?.takeIf { it > 0 }?.toDouble()
+                if (id.isNotBlank() && seconds != null) put(id, seconds)
             }
-        }.getOrDefault(emptyMap())
-    }
+        }
+    }.getOrDefault(emptyMap())
 
     val service = this
     ioScope.launch {

@@ -134,14 +134,12 @@ object TrackAnalyzer : AnalysisStore {
         val file = File(filePath)
         if (!file.exists() || !file.canRead()) return null
         val durationMs = if (durationSeconds != null && durationSeconds > 0.0) (durationSeconds * 1000.0).roundToLong() else null
-        return analyzeWithSource(
+        return analyzeWithDecodedAudio(
             trackId = trackId,
             durationSeconds = durationSeconds,
             source = "filePath",
-            decodeHeadSamples = { AudioDecoder.decode(file, startMs, endMs) },
-            decodeTailSamples = if (durationMs != null && durationMs > AudioDecoder.TAIL_WINDOW_MS) {
-                { AudioDecoder.decodeTail(file, durationMs) }
-            } else null,
+            decodeHeadAudio = { AudioDecoder.decodeWithDuration(file, startMs, endMs) },
+            decodeTailForDuration = { dMs -> AudioDecoder.decodeTail(file, dMs) },
             decodeFullSamples = if (AudioDecoder.canDoFullPass(durationMs)) {
                 { AudioDecoder.decodeFull(file, durationMs!!) }
             } else null,
@@ -157,14 +155,12 @@ object TrackAnalyzer : AnalysisStore {
     ): TrackAnalysisResult? {
         if (!file.exists() || !file.canRead()) return null
         val durationMs = if (durationSeconds != null && durationSeconds > 0.0) (durationSeconds * 1000.0).roundToLong() else null
-        return analyzeWithSource(
+        return analyzeWithDecodedAudio(
             trackId = trackId,
             durationSeconds = durationSeconds,
             source = "file",
-            decodeHeadSamples = { AudioDecoder.decode(file, startMs, endMs) },
-            decodeTailSamples = if (durationMs != null && durationMs > AudioDecoder.TAIL_WINDOW_MS) {
-                { AudioDecoder.decodeTail(file, durationMs) }
-            } else null,
+            decodeHeadAudio = { AudioDecoder.decodeWithDuration(file, startMs, endMs) },
+            decodeTailForDuration = { dMs -> AudioDecoder.decodeTail(file, dMs) },
             decodeFullSamples = if (AudioDecoder.canDoFullPass(durationMs)) {
                 { AudioDecoder.decodeFull(file, durationMs!!) }
             } else null,
@@ -189,14 +185,12 @@ object TrackAnalyzer : AnalysisStore {
             return null
         }
         val durationMs = if (durationSeconds != null && durationSeconds > 0.0) (durationSeconds * 1000.0).roundToLong() else null
-        return analyzeWithSource(
+        return analyzeWithDecodedAudio(
             trackId = trackId,
             durationSeconds = durationSeconds,
             source = "uri:$uri",
-            decodeHeadSamples = { AudioDecoder.decode(context, uri, startMs, endMs) },
-            decodeTailSamples = if (durationMs != null && durationMs > AudioDecoder.TAIL_WINDOW_MS) {
-                { AudioDecoder.decodeTail(context, uri, durationMs) }
-            } else null,
+            decodeHeadAudio = { AudioDecoder.decodeWithDuration(context, uri, startMs, endMs) },
+            decodeTailForDuration = { dMs -> AudioDecoder.decodeTail(context, uri, dMs) },
             decodeFullSamples = if (AudioDecoder.canDoFullPass(durationMs)) {
                 { AudioDecoder.decodeFull(context, uri, durationMs!!) }
             } else null,
@@ -219,14 +213,12 @@ object TrackAnalyzer : AnalysisStore {
             return null
         }
         val durationMs = if (durationSeconds != null && durationSeconds > 0.0) (durationSeconds * 1000.0).roundToLong() else null
-        return analyzeWithSource(
+        return analyzeWithDecodedAudio(
             trackId = trackId,
             durationSeconds = durationSeconds,
             source = "cache:$cacheKey",
-            decodeHeadSamples = { AudioDecoder.decode(cache, cacheKey, startMs, endMs) },
-            decodeTailSamples = if (durationMs != null && durationMs > AudioDecoder.TAIL_WINDOW_MS) {
-                { AudioDecoder.decodeTail(cache, cacheKey, durationMs) }
-            } else null,
+            decodeHeadAudio = { AudioDecoder.decodeWithDuration(cache, cacheKey, startMs, endMs) },
+            decodeTailForDuration = { dMs -> AudioDecoder.decodeTail(cache, cacheKey, dMs) },
             decodeFullSamples = if (AudioDecoder.canDoFullPass(durationMs)) {
                 { AudioDecoder.decodeFull(cache, cacheKey, durationMs!!) }
             } else null,
@@ -240,15 +232,12 @@ object TrackAnalyzer : AnalysisStore {
         startMs: Long = 0L,
         endMs: Long = AudioDecoder.DEFAULT_HEAD_DECODE_MS,
     ): TrackAnalysisResult? {
-        val durationMs = if (durationSeconds != null && durationSeconds > 0.0) (durationSeconds * 1000.0).roundToLong() else null
-        return analyzeWithSource(
+        return analyzeWithDecodedAudio(
             trackId = trackId,
             durationSeconds = durationSeconds,
             source = "dataSource",
-            decodeHeadSamples = { AudioDecoder.decode(mediaDataSource, startMs, endMs) },
-            decodeTailSamples = if (durationMs != null && durationMs > AudioDecoder.TAIL_WINDOW_MS) {
-                { AudioDecoder.decodeTail(mediaDataSource, durationMs) }
-            } else null,
+            decodeHeadAudio = { AudioDecoder.decodeWithDuration(mediaDataSource, startMs, endMs) },
+            decodeTailForDuration = { dMs -> AudioDecoder.decodeTail(mediaDataSource, dMs) },
         )
     }
 
@@ -297,10 +286,26 @@ object TrackAnalyzer : AnalysisStore {
         decodeHeadSamples: () -> FloatArray?,
         decodeTailSamples: (() -> FloatArray?)? = null,
         decodeFullSamples: (() -> FloatArray?)? = null,
+    ): TrackAnalysisResult? = analyzeWithDecodedAudio(
+        trackId = trackId,
+        durationSeconds = durationSeconds,
+        source = source,
+        decodeHeadAudio = { decodeHeadSamples()?.let { AudioDecoder.DecodedAudio(it) } },
+        decodeTailForDuration = decodeTailSamples?.let { fn -> { _ -> fn() } },
+        decodeFullSamples = decodeFullSamples,
+    )
+
+    private suspend fun analyzeWithDecodedAudio(
+        trackId: String,
+        durationSeconds: Double? = null,
+        source: String = "unknown",
+        decodeHeadAudio: () -> AudioDecoder.DecodedAudio?,
+        decodeTailForDuration: ((Long) -> FloatArray?)? = null,
+        decodeFullSamples: (() -> FloatArray?)? = null,
     ): TrackAnalysisResult? = withContext(Dispatchers.Default) {
-        val isFullDurationKnown = durationSeconds != null && durationSeconds > 45.0
+        val initialIsFullDurationKnown = durationSeconds != null && durationSeconds > 45.0
         memoryCache[trackId]?.let { cached ->
-            if (!isFullDurationKnown || cached.mixOutTime > 0.0 || cached.contentEndTime > 0.0) {
+            if (!initialIsFullDurationKnown || cached.mixOutTime > 0.0 || cached.contentEndTime > 0.0) {
                 return@withContext cached
             }
         }
@@ -308,7 +313,7 @@ object TrackAnalyzer : AnalysisStore {
         var activeDeferred: Deferred<TrackAnalysisResult?>? = null
         val isNew = synchronized(inFlight) {
             memoryCache[trackId]?.let { cached ->
-                if (!isFullDurationKnown || cached.mixOutTime > 0.0 || cached.contentEndTime > 0.0) {
+                if (!initialIsFullDurationKnown || cached.mixOutTime > 0.0 || cached.contentEndTime > 0.0) {
                     return@withContext cached
                 }
             }
@@ -343,24 +348,25 @@ object TrackAnalyzer : AnalysisStore {
 
                         analysisSemaphore.withPermit {
                             memoryCache[trackId]?.let { cached ->
-                                if (!isFullDurationKnown || cached.mixOutTime > 0.0 || cached.contentEndTime > 0.0) {
+                                if (!initialIsFullDurationKnown || cached.mixOutTime > 0.0 || cached.contentEndTime > 0.0) {
                                     return@withPermit cached
                                 }
                             }
 
-                            val headSamples = runCatching { decodeHeadSamples() }.getOrNull()
+                            val headAudio = runCatching { decodeHeadAudio() }.getOrNull()
+                            val headSamples = headAudio?.samples
                             if (headSamples == null || headSamples.isEmpty()) {
                                 Timber.tag("TrackAnalyzer").w("Decode yielded no samples trackId=$trackId source=$source")
                                 return@withPermit null
                             }
 
+                            val effectiveDurationSeconds = durationSeconds?.takeIf { it.isFinite() && it > 0.0 }
+                                ?: headAudio.durationSeconds?.takeIf { it.isFinite() && it > 0.0 }
+                            val isFullDurationKnown = effectiveDurationSeconds != null && effectiveDurationSeconds > 45.0
+
                             val targetSampleRate = runCatching { TrackFeatures.sampleRate() }
                                 .getOrDefault(AudioDecoder.TARGET_SAMPLE_RATE)
-                            val duration = if (durationSeconds != null && durationSeconds > 0.0) {
-                                durationSeconds
-                            } else {
-                                0.0
-                            }
+                            val duration = effectiveDurationSeconds ?: 0.0
 
                             val headResult = runCatching { TrackFeatures.analyze(headSamples, duration) }.getOrNull()
                             if (headResult == null) {
@@ -370,14 +376,14 @@ object TrackAnalyzer : AnalysisStore {
 
                             Timber.tag("BPM_DEBUG").e("C++ RETURNED: track=$trackId, bpm=${headResult.bpm}, jsonLength=${headResult.rawJson.length}")
 
-                            val durationMs = if (durationSeconds != null && durationSeconds > 0.0) {
-                                (durationSeconds * 1000.0).roundToLong()
+                            val durationMs = if (effectiveDurationSeconds != null && effectiveDurationSeconds > 0.0) {
+                                (effectiveDurationSeconds * 1000.0).roundToLong()
                             } else {
                                 null
                             }
 
-                            val finalResult = if (decodeTailSamples != null && durationMs != null && durationMs > AudioDecoder.TAIL_WINDOW_MS) {
-                                val tailSamples = runCatching { decodeTailSamples() }.getOrNull()
+                            val finalResult = if (decodeTailForDuration != null && durationMs != null && durationMs > AudioDecoder.TAIL_WINDOW_MS) {
+                                val tailSamples = runCatching { decodeTailForDuration(durationMs) }.getOrNull()
                                 if (tailSamples != null && tailSamples.isNotEmpty()) {
                                     val tailDuration = if (targetSampleRate > 0.0) {
                                         tailSamples.size / targetSampleRate
@@ -386,7 +392,7 @@ object TrackAnalyzer : AnalysisStore {
                                     }
                                     val tailResult = runCatching { TrackFeatures.analyze(tailSamples, tailDuration) }.getOrNull()
                                     if (tailResult != null) {
-                                        mergeHeadAndTail(headResult, tailResult, durationMs, durationSeconds)
+                                        mergeHeadAndTail(headResult, tailResult, durationMs, effectiveDurationSeconds)
                                     } else {
                                         Timber.tag("TrackAnalyzer").w("Tail native analyze returned null, falling back to head result trackId=$trackId")
                                         headResult
@@ -408,7 +414,7 @@ object TrackAnalyzer : AnalysisStore {
                                 finalResult
                             }
 
-                            Timber.tag("BPM_DEBUG").w("Track: $trackId, duration: $durationSeconds, isFullDurationKnown: $isFullDurationKnown, json length: ${sanitizedResult.rawJson.length}, has beats: ${sanitizedResult.rawJson.contains("\"beats\"")}")
+                            Timber.tag("BPM_DEBUG").w("Track: $trackId, duration: $effectiveDurationSeconds, isFullDurationKnown: $isFullDurationKnown, json length: ${sanitizedResult.rawJson.length}, has beats: ${sanitizedResult.rawJson.contains("\"beats\"")}")
 
                             Timber.tag("TrackAnalyzer").d(
                                 "Analysed $trackId in ${System.currentTimeMillis() - startedMs}ms " +
@@ -423,7 +429,7 @@ object TrackAnalyzer : AnalysisStore {
                                     }
                                 }
                             } else {
-                                Timber.tag("TrackAnalyzer").w("Not saving cues to Room for $trackId: duration is unknown or too short ($durationSeconds)")
+                                Timber.tag("TrackAnalyzer").w("Not saving cues to Room for $trackId: duration is unknown or too short ($effectiveDurationSeconds)")
                             }
 
                             _analysisEvents.tryEmit(trackId to sanitizedResult)

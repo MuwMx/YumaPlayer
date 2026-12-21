@@ -33,11 +33,16 @@ object AudioDecoder {
     const val DECODE_WATCHDOG_MS: Long = 45_000L
     const val MAX_FULL_DECODE_MS: Long = 720_000L
 
-    fun decode(
+    data class DecodedAudio(
+        val samples: FloatArray,
+        val durationSeconds: Double? = null,
+    )
+
+    fun decodeWithDuration(
         filePath: String,
         startMs: Long = 0L,
         endMs: Long = DEFAULT_HEAD_DECODE_MS,
-    ): FloatArray? {
+    ): DecodedAudio? {
         if (filePath.startsWith("http://", ignoreCase = true) || filePath.startsWith("https://", ignoreCase = true)) {
             return null
         }
@@ -50,11 +55,11 @@ object AudioDecoder {
         )
     }
 
-    fun decode(
+    fun decodeWithDuration(
         file: File,
         startMs: Long = 0L,
         endMs: Long = DEFAULT_HEAD_DECODE_MS,
-    ): FloatArray? {
+    ): DecodedAudio? {
         if (!file.exists() || !file.canRead()) return null
         return decodeInternal(
             setDataSource = { it.setDataSource(file.absolutePath) },
@@ -63,12 +68,12 @@ object AudioDecoder {
         )
     }
 
-    fun decode(
+    fun decodeWithDuration(
         context: Context,
         uri: Uri,
         startMs: Long = 0L,
         endMs: Long = DEFAULT_HEAD_DECODE_MS,
-    ): FloatArray? {
+    ): DecodedAudio? {
         val scheme = uri.scheme?.lowercase()
         if (scheme == "http" || scheme == "https") return null
         if (scheme != "file" && scheme != "content" && scheme != "android.resource" && scheme != null) {
@@ -79,45 +84,45 @@ object AudioDecoder {
             if (path != null) {
                 val file = File(path)
                 if (file.exists() && file.canRead()) {
-                    return decode(file, startMs, endMs)
+                    return decodeWithDuration(file, startMs, endMs)
                 }
             }
         }
         return runCatching {
             context.contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
-                decode(pfd.fileDescriptor, 0L, Long.MAX_VALUE, startMs, endMs)
+                decodeWithDuration(pfd.fileDescriptor, 0L, Long.MAX_VALUE, startMs, endMs)
             }
         }.getOrNull()
     }
 
-    fun decode(
+    fun decodeWithDuration(
         fd: FileDescriptor,
         offset: Long = 0L,
         length: Long = Long.MAX_VALUE,
         startMs: Long = 0L,
         endMs: Long = DEFAULT_HEAD_DECODE_MS,
-    ): FloatArray? = decodeInternal(
+    ): DecodedAudio? = decodeInternal(
         setDataSource = { it.setDataSource(fd, offset, length) },
         startMs = startMs,
         endMs = endMs,
     )
 
-    fun decode(
+    fun decodeWithDuration(
         mediaDataSource: MediaDataSource,
         startMs: Long = 0L,
         endMs: Long = DEFAULT_HEAD_DECODE_MS,
-    ): FloatArray? = decodeInternal(
+    ): DecodedAudio? = decodeInternal(
         setDataSource = { it.setDataSource(mediaDataSource) },
         startMs = startMs,
         endMs = endMs,
     )
 
-    fun decode(
+    fun decodeWithDuration(
         cache: Cache,
         cacheKey: String,
         startMs: Long = 0L,
         endMs: Long = DEFAULT_HEAD_DECODE_MS,
-    ): FloatArray? {
+    ): DecodedAudio? {
         val length = runCatching {
             cache.getContentMetadata(cacheKey).get(ContentMetadata.KEY_CONTENT_LENGTH, -1L)
         }.getOrDefault(-1L)
@@ -129,11 +134,51 @@ object AudioDecoder {
         if (spans.size == 1) {
             val singleFile = spans.first().file
             if (singleFile != null && singleFile.exists() && singleFile.canRead()) {
-                return decode(singleFile, startMs, endMs)
+                return decodeWithDuration(singleFile, startMs, endMs)
             }
         }
-        return decode(CacheMediaDataSource(cache, cacheKey), startMs, endMs)
+        return decodeWithDuration(CacheMediaDataSource(cache, cacheKey), startMs, endMs)
     }
+
+    fun decode(
+        filePath: String,
+        startMs: Long = 0L,
+        endMs: Long = DEFAULT_HEAD_DECODE_MS,
+    ): FloatArray? = decodeWithDuration(filePath, startMs, endMs)?.samples
+
+    fun decode(
+        file: File,
+        startMs: Long = 0L,
+        endMs: Long = DEFAULT_HEAD_DECODE_MS,
+    ): FloatArray? = decodeWithDuration(file, startMs, endMs)?.samples
+
+    fun decode(
+        context: Context,
+        uri: Uri,
+        startMs: Long = 0L,
+        endMs: Long = DEFAULT_HEAD_DECODE_MS,
+    ): FloatArray? = decodeWithDuration(context, uri, startMs, endMs)?.samples
+
+    fun decode(
+        fd: FileDescriptor,
+        offset: Long = 0L,
+        length: Long = Long.MAX_VALUE,
+        startMs: Long = 0L,
+        endMs: Long = DEFAULT_HEAD_DECODE_MS,
+    ): FloatArray? = decodeWithDuration(fd, offset, length, startMs, endMs)?.samples
+
+    fun decode(
+        mediaDataSource: MediaDataSource,
+        startMs: Long = 0L,
+        endMs: Long = DEFAULT_HEAD_DECODE_MS,
+    ): FloatArray? = decodeWithDuration(mediaDataSource, startMs, endMs)?.samples
+
+    fun decode(
+        cache: Cache,
+        cacheKey: String,
+        startMs: Long = 0L,
+        endMs: Long = DEFAULT_HEAD_DECODE_MS,
+    ): FloatArray? = decodeWithDuration(cache, cacheKey, startMs, endMs)?.samples
 
     fun decodeTail(
         filePath: String,
@@ -219,7 +264,7 @@ object AudioDecoder {
                 maxWindowMs = MAX_FULL_DECODE_MS,
                 watchdogMs = watchdog,
                 decimateToTargetRate = true,
-            )
+            )?.samples
         } catch (e: Exception) {
             Timber.tag("AudioDecoder").e(e, "decodeFull(context-uri) failed uri=$uri durationMs=$durationMs")
             null
@@ -238,7 +283,7 @@ object AudioDecoder {
                     maxWindowMs = MAX_FULL_DECODE_MS,
                     watchdogMs = watchdog,
                     decimateToTargetRate = true,
-                )
+                )?.samples
             }
         } catch (e: Exception) {
             Timber.tag("AudioDecoder").e(e, "decodeFull(fd-fallback) failed uri=$uri durationMs=$durationMs")
@@ -259,7 +304,7 @@ object AudioDecoder {
             maxWindowMs = MAX_FULL_DECODE_MS,
             watchdogMs = fullPassWatchdogMs(durationMs),
             decimateToTargetRate = true,
-        )
+        )?.samples
     }
 
     fun decodeFull(
@@ -297,7 +342,7 @@ object AudioDecoder {
             maxWindowMs = MAX_FULL_DECODE_MS,
             watchdogMs = fullPassWatchdogMs(durationMs),
             decimateToTargetRate = true,
-        )
+        )?.samples
     }
 
     private fun decodeInternal(
@@ -307,7 +352,7 @@ object AudioDecoder {
         maxWindowMs: Long = MAX_HEAD_DECODE_MS,
         watchdogMs: Long = DECODE_WATCHDOG_MS,
         decimateToTargetRate: Boolean = false,
-    ): FloatArray? {
+    ): DecodedAudio? {
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
 
@@ -328,6 +373,16 @@ object AudioDecoder {
 
             if (audioTrackIndex == -1 || audioFormat == null) {
                 return null
+            }
+
+            val formatDurationSeconds: Double? = if (audioFormat.containsKey(MediaFormat.KEY_DURATION)) {
+                runCatching {
+                    audioFormat.getLong(MediaFormat.KEY_DURATION)
+                        .takeIf { it > 0L }
+                        ?.let { it / 1_000_000.0 }
+                }.getOrNull()
+            } else {
+                null
             }
 
             extractor.selectTrack(audioTrackIndex)
@@ -378,7 +433,7 @@ object AudioDecoder {
                 }.getOrNull()
 
                 if (kopusSamples != null && kopusSamples.isNotEmpty()) {
-                    return kopusSamples
+                    return DecodedAudio(kopusSamples, formatDurationSeconds)
                 }
 
                 if (startUs > 0L) {
@@ -543,7 +598,7 @@ object AudioDecoder {
                 val decimated = monoSamples
                 monoSamples = null
                 Timber.tag("AudioDecoder").d("decode ${android.os.SystemClock.elapsedRealtime() - decodeStartMs}ms via $decoderName (mono, ${decimated.size} samples)")
-                return decimated
+                return DecodedAudio(decimated, formatDurationSeconds)
             }
 
             val targetRate = runCatching { TrackFeatures.sampleRate() }.getOrDefault(TARGET_SAMPLE_RATE)
@@ -551,7 +606,7 @@ object AudioDecoder {
                 val direct = monoSamples
                 monoSamples = null
                 Timber.tag("AudioDecoder").d("decode ${android.os.SystemClock.elapsedRealtime() - decodeStartMs}ms via $decoderName (mono, ${direct.size} samples)")
-                return direct
+                return DecodedAudio(direct, formatDurationSeconds)
             }
             val source = monoSamples
             monoSamples = null
@@ -559,7 +614,7 @@ object AudioDecoder {
                 TrackFeatures.resample(source, sampleRate.toDouble(), targetRate)
             }.getOrNull() ?: source
             Timber.tag("AudioDecoder").d("decode ${android.os.SystemClock.elapsedRealtime() - decodeStartMs}ms via $decoderName (mono, ${resampled.size} samples)")
-            return resampled
+            return DecodedAudio(resampled, formatDurationSeconds)
         } catch (e: Exception) {
             Timber.tag("AudioDecoder").e(e, "Decode failed")
             null
