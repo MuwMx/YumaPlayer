@@ -7,6 +7,7 @@ package re.muwmix.yuma.playback.resolvers
 import re.muwmix.yuma.playback.engine.*
 
 import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.cache.ContentMetadata
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -15,6 +16,7 @@ import re.muwmix.yuma.constants.PlaybackSource
 import re.muwmix.yuma.constants.SongCacheQuality
 import re.muwmix.yuma.constants.SongCacheQualityKey
 import re.muwmix.yuma.extensions.toEnum
+import re.muwmix.yuma.utils.LikeSourceResolver
 import re.muwmix.yuma.utils.dataStore
 import re.muwmix.yuma.utils.get
 import re.muwmix.yuma.db.entities.FormatEntity
@@ -26,8 +28,10 @@ import re.muwmix.yuma.playback.engine.getContinuousCachedLength
 import re.muwmix.yuma.playback.engine.legacyDataKey
 import re.muwmix.yuma.playback.engine.resolveCachedDataSpec
 import re.muwmix.yuma.playback.engine.streamCacheKey
+import re.muwmix.yuma.playback.engine.validateLegacyCacheKey
 import re.muwmix.yuma.playback.engine.validateLegacyCacheKeyAcrossCaches
 import re.muwmix.yuma.playback.engine.ytStreamCacheKey
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
 import timber.log.Timber
 
 internal fun MusicService.getOrResolveContentLength(
@@ -124,6 +128,112 @@ internal fun MusicService.resolveFromDiskCache(
     }
 
     return null
+}
+
+internal fun MusicService.probeCompletedDownloadCache(
+    dataSpec: DataSpec,
+    mediaId: String,
+    currentSource: PlaybackSource,
+    allowCacheShortCircuit: Boolean,
+): DataSpec? {
+    if (!allowCacheShortCircuit) {
+        return null
+    }
+
+    val baseIds = buildList {
+        add(mediaId)
+        if (SpotifyPlaceholders.isPlaceholder(mediaId)) {
+            val cleanSpotifyId = LikeSourceResolver.extractCleanSpotifyId(mediaId) ?: mediaId
+            val localYoutubeId = runCatching {
+                database.getSpotifyMatch(cleanSpotifyId)?.youtubeId
+                    ?: if (cleanSpotifyId != mediaId) database.getSpotifyMatch(mediaId)?.youtubeId else null
+            }.getOrNull()?.takeIf { it.isNotBlank() }
+            if (localYoutubeId != null && localYoutubeId != mediaId) {
+                add(localYoutubeId)
+            }
+        }
+    }
+
+    val seenKeys = HashSet<String>()
+    for (id in baseIds) {
+        val candidateKeys = when (currentSource) {
+            PlaybackSource.FLAC -> listOf(
+                flacStreamCacheKey(id),
+                flacCacheKey(id),
+                id,
+                ytStreamCacheKey(id),
+            )
+            PlaybackSource.YT_MUSIC -> listOf(
+                ytStreamCacheKey(id),
+                id,
+                flacStreamCacheKey(id),
+                flacCacheKey(id),
+            )
+        }
+        for (key in candidateKeys) {
+            if (!seenKeys.add(key)) continue
+            val contentLength = completedDownloadContentLength(downloadCache, key) ?: continue
+            val detectedSource = detectCompletedDownloadSource(downloadCache, key) ?: continue
+            if (dataSpec.position < 0L || dataSpec.position >= contentLength) continue
+            val remainingLength = contentLength - dataSpec.position
+            val requestedLength = if (dataSpec.length > 0L) {
+                dataSpec.length.coerceAtMost(remainingLength)
+            } else {
+                remainingLength
+            }
+            if (requestedLength <= 0L) continue
+
+            setActualPlaybackSource(mediaId, detectedSource)
+            scope.launch(Dispatchers.IO) { recoverSong(id) }
+            val specWithKey = if (dataSpec.key != key) {
+                dataSpec.buildUpon().setKey(key).build()
+            } else {
+                dataSpec
+            }
+            return specWithKey.subrange(0L, requestedLength)
+        }
+    }
+
+    return null
+}
+
+private fun completedDownloadContentLength(
+    cache: Cache,
+    key: String,
+): Long? {
+    val contentLength = runCatching {
+        cache.getContentMetadata(key).get(ContentMetadata.KEY_CONTENT_LENGTH, -1L)
+    }.getOrNull()?.takeIf { it > 0L } ?: return null
+
+    val completeByFlag = runCatching {
+        cache.isCached(key, 0L, contentLength)
+    }.getOrDefault(false)
+    if (completeByFlag) return contentLength
+
+    var cursor = 0L
+    val spans = runCatching { cache.getCachedSpans(key).toList() }.getOrNull().orEmpty()
+        .asSequence()
+        .filter { span -> span.position.saturatingAdd(span.length) > 0L }
+        .sortedBy { span -> span.position }
+        .toList()
+    for (span in spans) {
+        if (span.position > cursor) break
+        val spanEnd = span.position.saturatingAdd(span.length)
+        if (spanEnd > cursor) {
+            cursor = minOf(spanEnd, contentLength)
+            if (cursor >= contentLength) return contentLength
+        }
+    }
+    return null
+}
+
+private fun detectCompletedDownloadSource(
+    downloadCache: Cache,
+    key: String,
+): PlaybackSource? = when {
+    validateLegacyCacheKey(downloadCache, key, PlaybackSource.FLAC) -> PlaybackSource.FLAC
+    validateLegacyCacheKey(downloadCache, key, PlaybackSource.YT_MUSIC) -> PlaybackSource.YT_MUSIC
+    else -> null
 }
 
 internal fun MusicService.probeDiskCacheShortCircuit(

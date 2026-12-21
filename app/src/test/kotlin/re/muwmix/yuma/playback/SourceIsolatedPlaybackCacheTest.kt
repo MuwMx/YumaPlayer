@@ -19,18 +19,23 @@ import androidx.media3.datasource.cache.CacheSpan
 import androidx.media3.datasource.cache.ContentMetadata
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
+import io.mockk.verify
 import re.muwmix.yuma.constants.PlaybackSource
 import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.innertube.YouTube
 import re.muwmix.yuma.playback.engine.PlayerEngineHolder
 import re.muwmix.yuma.playback.resolvers.StreamUrl
 import re.muwmix.yuma.playback.resolvers.buildResolvedFlacDataSpec
 import re.muwmix.yuma.playback.resolvers.getOrResolveContentLength
 import re.muwmix.yuma.playback.resolvers.isKeyFullyCached
+import re.muwmix.yuma.playback.resolvers.probeCompletedDownloadCache
 import re.muwmix.yuma.playback.resolvers.probeDiskCacheShortCircuit
 import re.muwmix.yuma.playback.resolvers.probeOppositeSourceDiskCache
 import re.muwmix.yuma.playback.resolvers.resolveFromDiskCache
+import re.muwmix.yuma.spotify.SpotifyPlaceholders
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -288,5 +293,68 @@ class SourceIsolatedPlaybackCacheTest {
             knownContentLength = totalLength,
         )
         assertNull(resolved)
+    }
+
+    @Test
+    fun testCompletedRawKeyFlacDownloadShortCircuitsOnlineYtMusicWithoutNetwork() {
+        val totalLength = 20_000L
+        val flacFile = File.createTempFile("yuma_flac_download_test", ".flac").apply {
+            writeBytes(byteArrayOf('f'.code.toByte(), 'L'.code.toByte(), 'a'.code.toByte(), 'C'.code.toByte(), 0, 0, 0, 34))
+        }
+        val corruptFile = File.createTempFile("yuma_corrupt_download_test", ".bin").apply {
+            writeBytes("<html>bot check</html>".toByteArray())
+        }
+        try {
+            mockkStatic(android.os.SystemClock::class)
+            every { android.os.SystemClock.elapsedRealtime() } returns 1_000L
+            mockkObject(YouTube)
+            mockkObject(SpotifyPlaceholders)
+
+            every { connectivityManager.activeNetwork } returns mockk<Network>()
+            every { service.currentPlaybackSource } returns PlaybackSource.YT_MUSIC
+
+            every { downloadCache.getContentMetadata(v2YtKey) } returns mockContentMetadata(-1L)
+            every { downloadCache.getCachedSpans(v2YtKey) } returns TreeSet()
+
+            every { downloadCache.getContentMetadata(mediaId) } returns mockContentMetadata(totalLength)
+            every { downloadCache.isCached(mediaId, 0L, totalLength) } returns true
+            every { downloadCache.getCachedSpans(mediaId) } returns TreeSet<CacheSpan>().apply {
+                add(CacheSpan(mediaId, 0L, totalLength, androidx.media3.common.C.TIME_UNSET, flacFile))
+            }
+
+            every { playerCache.getContentMetadata(any()) } returns mockContentMetadata(-1L)
+            every { playerCache.getCachedSpans(any()) } returns TreeSet()
+
+            val unresolvedUri = mockk<Uri>(relaxed = true) {
+                every { this@mockk.toString() } returns mediaId
+                every { scheme } returns null
+            }
+            val dataSpec = DataSpec.Builder().setUri(unresolvedUri).setKey(mediaId).build()
+            val resolved = service.resolvePlaybackDataSpec(
+                dataSpec = dataSpec,
+                allowCacheShortCircuit = true,
+            )
+
+            assertEquals(mediaId, resolved.key)
+            assertEquals(totalLength, resolved.length)
+            verify(exactly = 1) { service.setActualPlaybackSource(mediaId, PlaybackSource.FLAC) }
+            verify(exactly = 0) { YouTube.currentPlaybackAuthState() }
+            verify(exactly = 0) { SpotifyPlaceholders.resolveBlocking(any(), any(), any()) }
+            verify(exactly = 0) { playerCache.getCachedSpans(any()) }
+
+            every { downloadCache.getCachedSpans(mediaId) } returns TreeSet<CacheSpan>().apply {
+                add(CacheSpan(mediaId, 0L, totalLength, androidx.media3.common.C.TIME_UNSET, corruptFile))
+            }
+            val rejectedCorrupt = service.probeCompletedDownloadCache(
+                dataSpec = dataSpec,
+                mediaId = mediaId,
+                currentSource = PlaybackSource.YT_MUSIC,
+                allowCacheShortCircuit = true,
+            )
+            assertNull(rejectedCorrupt)
+        } finally {
+            flacFile.delete()
+            corruptFile.delete()
+        }
     }
 }
