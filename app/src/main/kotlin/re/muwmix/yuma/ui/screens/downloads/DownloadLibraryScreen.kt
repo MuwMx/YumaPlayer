@@ -193,6 +193,9 @@ private fun DownloadLibraryScreenContent(
             .distinctUntilChanged()
             .collect { page -> viewModel.selectTab(tabs[page]) }
     }
+    LaunchedEffect(pagerState.currentPage) {
+        if (selectionMode) clearSelection()
+    }
 
     YumaCollapsingScaffold(
         title =
