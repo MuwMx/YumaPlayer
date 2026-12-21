@@ -18,7 +18,7 @@ import re.muwmix.yuma.constants.MiniPlayerHeight
 import re.muwmix.yuma.constants.SearchSource
 import re.muwmix.yuma.ui.screens.search.LocalSearchScreen
 import re.muwmix.yuma.ui.screens.search.OnlineSearchScreen
-import re.muwmix.yuma.ui.screens.search.onlineSearchResultRoute
+import re.muwmix.yuma.ui.screens.search.navigateToOnlineSearch
 
 @Composable
 fun ScaffoldSearchResults(
@@ -52,7 +52,7 @@ fun ScaffoldSearchResults(
                 query = query.text,
                 onQueryChange = onQueryChange,
                 navController = navController,
-                onSearch = { onlineQuery -> navController.navigate(onlineSearchResultRoute(onlineQuery)) },
+                onSearch = { onlineQuery -> navController.navigateToOnlineSearch(onlineQuery) },
                 onDismiss = onDismiss,
                 pureBlack = pureBlack,
             )

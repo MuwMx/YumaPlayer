@@ -39,7 +39,7 @@ import re.muwmix.yuma.ui.screens.Screens
 import re.muwmix.yuma.ui.screens.search.OnlineSearchResultArgument
 import re.muwmix.yuma.ui.screens.search.OnlineSearchResultRoutePrefix
 import re.muwmix.yuma.ui.screens.search.decodeOnlineSearchQuery
-import re.muwmix.yuma.ui.screens.search.onlineSearchResultRoute
+import re.muwmix.yuma.ui.screens.search.navigateToOnlineSearch
 import re.muwmix.yuma.utils.rememberEnumPreference
 import re.muwmix.yuma.ui.screens.search.OnlineSearchSort
 import re.muwmix.yuma.ui.screens.search.OnlineSearchViewModel
@@ -94,7 +94,7 @@ fun rememberScaffoldSearchState(
     val onSearch: (String) -> Unit = { queryText ->
         if (queryText.isNotEmpty()) {
             onActiveChange(false)
-            navController.navigate(onlineSearchResultRoute(queryText))
+            navController.navigateToOnlineSearch(queryText)
             playerViewModel.addSearchHistory(queryText)
         }
     }

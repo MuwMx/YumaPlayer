@@ -7,6 +7,7 @@
 package re.muwmix.yuma.ui.screens.search
 
 import android.util.Base64
+import androidx.navigation.NavHostController
 
 internal const val OnlineSearchResultRoute = "search/{encodedQuery}"
 internal const val OnlineSearchResultRoutePrefix = "search/"
@@ -28,6 +29,17 @@ internal fun onlineSearchResultRoute(query: String): String {
         }
 
     return "$OnlineSearchResultRoutePrefix$encodedQuery"
+}
+
+// Replace an open search results screen instead of stacking a new one per query,
+// so one Back press leaves search no matter how many searches were run.
+internal fun NavHostController.navigateToOnlineSearch(query: String) {
+    val currentEntry = currentBackStackEntry
+    navigate(onlineSearchResultRoute(query)) {
+        if (currentEntry?.destination?.route?.startsWith(OnlineSearchResultRoutePrefix) == true) {
+            popUpTo(currentEntry.destination.id) { inclusive = true }
+        }
+    }
 }
 
 internal fun decodeOnlineSearchQuery(encodedQuery: String): String =
