@@ -361,8 +361,8 @@ fun Modifier.containerTransformTarget(
     val animatedContentScope = LocalNavAnimatedContentScope.current ?: return this
 
     val own = currentScreenId()
-    val hostScreenId =
-        rememberSaveable(key) {
+    val hostScreenId: String? =
+        remember(key) {
             ContainerTransformRegistry.hosts[key]?.lastOrNull { it != own }
         }
     if (hostScreenId == null) return this
