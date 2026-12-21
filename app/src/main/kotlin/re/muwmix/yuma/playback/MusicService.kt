@@ -1530,6 +1530,7 @@ class MusicService :
     override fun triggerServerQueueSyncOnStartup() = serverQueueSyncCoordinator.scheduleSyncIfIdle(reason = "startup", forceCheck = true)
     fun onAppForegrounded() = serverQueueSyncCoordinator.scheduleSyncIfIdle(reason = "foreground")
     override suspend fun saveQueueToStorage() = this.saveQueueToDisk(immediate = true)
+    override fun captureQueueSaveAction(): (suspend () -> Unit)? = queuePersistenceStore.captureSaveAction()
     override fun startForegroundPlaybackService(): Boolean = serviceSessionHolder.startForegroundPlaybackService(this)
     override fun stopForegroundService() = serviceSessionHolder.stopForegroundService(this)
     override fun stopSelfService() = stopSelf()

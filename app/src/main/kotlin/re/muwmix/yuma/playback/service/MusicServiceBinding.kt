@@ -13,10 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeoutOrNull
 import re.muwmix.yuma.MainActivity
-import re.muwmix.yuma.constants.PersistentQueueKey
 import re.muwmix.yuma.constants.StopMusicOnTaskClearKey
 import re.muwmix.yuma.playback.MusicService
 import re.muwmix.yuma.playback.MusicService.MusicBinder
@@ -25,7 +22,6 @@ import re.muwmix.yuma.ui.navigation.MainIntentRouter
 import re.muwmix.yuma.utils.dataStore
 import re.muwmix.yuma.utils.get
 import re.muwmix.yuma.utils.reportException
-import timber.log.Timber
 
 class MusicServiceBinding(
     private val activity: MainActivity,
@@ -108,17 +104,6 @@ class MusicServiceBinding(
 
         if (shouldStopOnTaskClear) {
             val service = conn?.service
-            if (service != null && activity.dataStore.get(PersistentQueueKey, true) && service.player.mediaItemCount > 0) {
-                val saved = runBlocking {
-                    withTimeoutOrNull(1_500L) {
-                        service.saveQueueToStorage()
-                        true
-                    } == true
-                }
-                if (!saved) {
-                    Timber.tag("MusicServiceBinding").w("Timed out saving queue in onDestroy after 1500ms")
-                }
-            }
             service?.player?.pause()
             service?.player?.stop()
             safeUnbindMusicService()

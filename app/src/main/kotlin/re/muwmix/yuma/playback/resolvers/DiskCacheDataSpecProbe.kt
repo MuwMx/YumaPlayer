@@ -184,7 +184,9 @@ internal fun MusicService.probeCompletedDownloadCache(
             if (requestedLength <= 0L) continue
 
             setActualPlaybackSource(mediaId, detectedSource)
-            scope.launch(Dispatchers.IO) { recoverSong(id) }
+            if (dataSpec.position == 0L) {
+                scope.launch(Dispatchers.IO) { recoverSong(id) }
+            }
             val specWithKey = if (dataSpec.key != key) {
                 dataSpec.buildUpon().setKey(key).build()
             } else {
