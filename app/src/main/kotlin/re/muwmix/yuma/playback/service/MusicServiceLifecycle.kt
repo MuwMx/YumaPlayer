@@ -50,7 +50,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import re.muwmix.yuma.app.init.SplashGate
@@ -749,17 +748,7 @@ class MusicServiceLifecycle(
         } catch (_: Exception) {
         }
         try {
-            if (delegate.dataStore.get(PersistentQueueKey, true) && delegate.player.mediaItemCount > 0) {
-                val saved = runBlocking {
-                    withTimeoutOrNull(1_500L) {
-                        delegate.saveQueueToStorage()
-                        true
-                    } == true
-                }
-                if (!saved) {
-                    Timber.tag("MusicServiceLifecycle").w("Timed out saving queue in onDestroy after 1500ms")
-                }
-            }
+            persistQueueSnapshotAsync(captureQueueSaveIfPersistent(delegate.player))
         } catch (e: Exception) {
             Timber.tag("MusicServiceLifecycle").w(e, "Failed to save queue in onDestroy")
         }
