@@ -20,6 +20,7 @@ import re.muwmix.yuma.db.entities.Album
 import re.muwmix.yuma.db.entities.Playlist
 import re.muwmix.yuma.db.entities.PlaylistSongMap
 import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongAlbumMap
 import re.muwmix.yuma.download.DownloadFailureReason
 import re.muwmix.yuma.download.DownloadUtil
 import re.muwmix.yuma.playback.ExoDownloadService
@@ -34,6 +35,7 @@ data class DownloadRepositorySnapshot(
     val playlistSongMaps: List<PlaylistSongMap>,
     val downloads: Map<String, Download>,
     val failureReasons: Map<String, DownloadFailureReason> = emptyMap(),
+    val songAlbumMaps: List<SongAlbumMap> = emptyList(),
 )
 
 interface DownloadRepository {
@@ -59,15 +61,17 @@ class Media3DownloadRepository
             combine(
                 database.allSongs().onStart { emit(emptyList()) },
                 database.allAlbumsForDownloads().onStart { emit(emptyList()) },
+                database.allSongAlbumMapsForDownloads().onStart { emit(emptyList()) },
                 database.allPlaylistsForDownloads().onStart { emit(emptyList()) },
                 database.allPlaylistSongMapsForDownloads().onStart { emit(emptyList()) },
-            ) { songs, albums, playlists, playlistSongMaps ->
+            ) { songs, albums, songAlbumMaps, playlists, playlistSongMaps ->
                 DownloadRepositorySnapshot(
                     songs = songs,
                     albums = albums,
                     playlists = playlists,
                     playlistSongMaps = playlistSongMaps,
                     downloads = emptyMap(),
+                    songAlbumMaps = songAlbumMaps,
                 )
             }.combine(
                 combine(

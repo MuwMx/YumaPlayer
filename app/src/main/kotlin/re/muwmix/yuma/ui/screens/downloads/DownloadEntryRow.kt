@@ -8,6 +8,7 @@
 
 package re.muwmix.yuma.ui.screens.downloads
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import coil3.compose.AsyncImage
 import re.muwmix.yuma.R
 import re.muwmix.yuma.download.DownloadFailureReason
 import re.muwmix.yuma.downloads.DownloadEntryUiModel
+import re.muwmix.yuma.ui.main.LocalPureBlack
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
@@ -65,8 +67,25 @@ internal fun DownloadEntry(
     modifier: Modifier = Modifier,
     isExpanded: Boolean = false,
     onExpandToggle: () -> Unit = {},
+    selectionMode: Boolean = false,
+    isSelected: Boolean = false,
+    onToggleSelect: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val colors = LocalYumaColors.current
+    val pureBlack = LocalPureBlack.current
+    val rowBackgroundColor =
+        if (isSelected) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (pureBlack) 0.30f else 0.45f)
+        } else {
+            colors.glassBackground
+        }
+    val onRowClick =
+        when {
+            selectionMode && onToggleSelect != null -> onToggleSelect
+            inProgress || entry.children.isEmpty() -> onOpen
+            else -> onExpandToggle
+        }
 
     Box(
         modifier =
@@ -74,11 +93,12 @@ internal fun DownloadEntry(
                 .fillMaxWidth()
                 .yumaClickable(
                     pressedScale = SettingsAnimations.PressScale,
-                    onClick = if (inProgress || entry.children.isEmpty()) onOpen else onExpandToggle,
+                    onLongClick = onLongClick,
+                    onClick = onRowClick,
                 )
                 .yumaGlassCard(
                     shape = shape,
-                    backgroundColor = colors.glassBackground,
+                    backgroundColor = rowBackgroundColor,
                     borderColor = colors.glassBorder,
                     position = position,
                     strokeWidth = SettingsDimensions.GlassBorderThickness,
@@ -90,17 +110,38 @@ internal fun DownloadEntry(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AsyncImage(
-                model = entry.thumbnailUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                placeholder = painterResource(entry.placeholderIcon()),
-                error = painterResource(entry.placeholderIcon()),
+            val thumbnailShape = RoundedCornerShape(SettingsDimensions.LibrarySmallRadius)
+            Box(
                 modifier =
                     Modifier
                         .size(56.dp)
-                        .clip(RoundedCornerShape(SettingsDimensions.LibrarySmallRadius)),
-            )
+                        .clip(thumbnailShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                AsyncImage(
+                    model = entry.thumbnailUrl,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    placeholder = painterResource(entry.placeholderIcon()),
+                    error = painterResource(entry.placeholderIcon()),
+                    modifier = Modifier.matchParentSize(),
+                )
+                if (isSelected) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .matchParentSize()
+                                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.done),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                        )
+                    }
+                }
+            }
 
             Spacer(Modifier.width(12.dp))
 

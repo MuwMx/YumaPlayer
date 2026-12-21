@@ -17,17 +17,23 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,13 +41,17 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.R
+import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.downloads.DownloadSectionUiModel
 import re.muwmix.yuma.extensions.toMediaItem
 import re.muwmix.yuma.playback.queues.ListQueue
 import re.muwmix.yuma.ui.component.EmptyPlaceholder
+import re.muwmix.yuma.ui.component.LocalMenuState
 import re.muwmix.yuma.ui.component.YumaCollapsingScaffold
 import re.muwmix.yuma.ui.component.rememberCollapseProgress
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
+import re.muwmix.yuma.ui.menu.SelectionSongMenu
 import re.muwmix.yuma.ui.utils.backToMain
 import re.muwmix.yuma.viewmodels.DownloadLibraryEvent
 import re.muwmix.yuma.viewmodels.DownloadLibraryScreenState
@@ -105,17 +115,74 @@ private fun DownloadLibraryScreenContent(
     val tabs = remember { DownloadLibraryTab.entries }
     val pagerState = rememberPagerState(initialPage = tabs.indexOf(selectedTab), pageCount = { tabs.size })
     val scope = rememberCoroutineScope()
+    val menuState = LocalMenuState.current
+    val haptics = rememberYumaHaptics()
     val downloadedListState = rememberLazyListState()
     val progressListState = rememberLazyListState()
+    val isProgressTab = pagerState.currentPage == DownloadLibraryTab.PROGRESS.ordinal
     val activeListState =
-        if (pagerState.currentPage == DownloadLibraryTab.PROGRESS.ordinal) {
+        if (isProgressTab) {
             progressListState
         } else {
             downloadedListState
         }
     val collapseProgressState = rememberCollapseProgress(activeListState)
 
-    BackHandler(enabled = isSearchActive, onBack = viewModel::closeSearch)
+    val downloadedSections = (state as? DownloadLibraryScreenState.Success)?.library?.downloadedSections.orEmpty()
+    val progressSections = (state as? DownloadLibraryScreenState.Success)?.library?.progressSections.orEmpty()
+    val activeSections = if (isProgressTab) progressSections else downloadedSections
+    val visibleSongs = remember(activeSections) { collectVisibleSongs(activeSections) }
+
+    var selectionMode by remember { mutableStateOf(false) }
+    var selectedSongIds by remember { mutableStateOf(emptySet<String>()) }
+
+    val selectedSongs =
+        remember(visibleSongs, selectedSongIds) {
+            visibleSongs.filter { it.id in selectedSongIds }
+        }
+    val selectedCount = selectedSongs.size
+    val allSelected = visibleSongs.isNotEmpty() && selectedCount == visibleSongs.size
+
+    val clearSelection = {
+        selectionMode = false
+        selectedSongIds = emptySet()
+    }
+    val toggleSongSelection = { song: Song ->
+        val nextIds =
+            if (song.id in selectedSongIds) {
+                selectedSongIds - song.id
+            } else {
+                selectedSongIds + song.id
+            }
+        selectedSongIds = nextIds
+        if (nextIds.isEmpty()) {
+            selectionMode = false
+        }
+    }
+    val enterSelection = { song: Song ->
+        haptics.longPress()
+        if (!selectionMode) {
+            selectionMode = true
+            selectedSongIds = setOf(song.id)
+        } else {
+            toggleSongSelection(song)
+        }
+    }
+    val toggleSelectAll = {
+        if (allSelected) {
+            clearSelection()
+        } else {
+            selectedSongIds = visibleSongs.mapTo(mutableSetOf()) { it.id }
+        }
+    }
+
+    BackHandler(enabled = selectionMode || isSearchActive) {
+        if (selectionMode) {
+            clearSelection()
+        } else {
+            viewModel.closeSearch()
+        }
+    }
 
     LaunchedEffect(selectedTab) {
         val targetPage = tabs.indexOf(selectedTab)
@@ -128,21 +195,68 @@ private fun DownloadLibraryScreenContent(
     }
 
     YumaCollapsingScaffold(
-        title = stringResource(R.string.downloads),
+        title =
+            if (selectionMode) {
+                pluralStringResource(R.plurals.n_song, selectedCount, selectedCount)
+            } else {
+                stringResource(R.string.downloads)
+            },
         modifier = Modifier.fillMaxSize(),
-        onBack = onBack,
-        onBackLongClick = onBackToMain,
+        onBack = if (selectionMode) clearSelection else onBack,
+        onBackLongClick = if (selectionMode) null else onBackToMain,
         progressProvider = { collapseProgressState.value },
         actions = {
-            DownloadLibraryActions(
-                sort = state.sort,
-                onSelectSortField = viewModel::selectSortField,
-                onSelectSortOrder = viewModel::selectSortOrder,
-                onActivateSearch = viewModel::activateSearch,
-            )
+            if (selectionMode) {
+                IconButton(onClick = toggleSelectAll) {
+                    Icon(
+                        painter =
+                            painterResource(
+                                if (allSelected) R.drawable.deselect else R.drawable.select_all,
+                            ),
+                        contentDescription = null,
+                    )
+                }
+                IconButton(
+                    onClick = {
+                        menuState.show {
+                            SelectionSongMenu(
+                                songSelection = selectedSongs,
+                                onDismiss = menuState::dismiss,
+                                clearAction = clearSelection,
+                            )
+                        }
+                    },
+                    enabled = selectedSongs.isNotEmpty(),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.more_vert),
+                        contentDescription = stringResource(R.string.more_options),
+                    )
+                }
+            } else {
+                if (visibleSongs.isNotEmpty()) {
+                    IconButton(
+                        onClick = {
+                            selectionMode = true
+                            selectedSongIds = emptySet()
+                        },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.select_all),
+                            contentDescription = null,
+                        )
+                    }
+                }
+                DownloadLibraryActions(
+                    sort = state.sort,
+                    onSelectSortField = viewModel::selectSortField,
+                    onSelectSortOrder = viewModel::selectSortOrder,
+                    onActivateSearch = viewModel::activateSearch,
+                )
+            }
         },
         searchBar =
-            if (isSearchActive) {
+            if (isSearchActive && !selectionMode) {
                 {
                     DownloadSearchBar(
                         query = query,
@@ -185,8 +299,6 @@ private fun DownloadLibraryScreenContent(
             is DownloadLibraryScreenState.Empty,
             is DownloadLibraryScreenState.Success,
             -> {
-                val downloadedSections = (state as? DownloadLibraryScreenState.Success)?.library?.downloadedSections.orEmpty()
-                val progressSections = (state as? DownloadLibraryScreenState.Success)?.library?.progressSections.orEmpty()
                 DownloadPager(
                     pagerState = pagerState,
                     query = query,
@@ -195,6 +307,10 @@ private fun DownloadLibraryScreenContent(
                     downloadedListState = downloadedListState,
                     progressListState = progressListState,
                     contentPadding = innerPadding,
+                    selectionMode = selectionMode,
+                    selectedSongIds = selectedSongIds,
+                    onToggleSongSelection = toggleSongSelection,
+                    onEnterSelection = enterSelection,
                     viewModel = viewModel,
                 )
             }
@@ -219,6 +335,10 @@ private fun DownloadPager(
     downloadedListState: LazyListState,
     progressListState: LazyListState,
     contentPadding: PaddingValues,
+    selectionMode: Boolean,
+    selectedSongIds: Set<String>,
+    onToggleSongSelection: (Song) -> Unit,
+    onEnterSelection: (Song) -> Unit,
     viewModel: DownloadLibraryViewModel,
 ) {
     HorizontalPager(
@@ -233,6 +353,10 @@ private fun DownloadPager(
             query = query,
             listState = if (inProgress) progressListState else downloadedListState,
             contentPadding = contentPadding,
+            selectionMode = selectionMode,
+            selectedSongIds = selectedSongIds,
+            onToggleSongSelection = onToggleSongSelection,
+            onEnterSelection = onEnterSelection,
             onOpenEntry = viewModel::open,
             onPauseEntry = viewModel::pause,
             onResumeEntry = viewModel::resume,
@@ -244,6 +368,25 @@ private fun DownloadPager(
             onRequestRemoveSection = viewModel::requestRemove,
         )
     }
+}
+
+private fun collectVisibleSongs(sections: List<DownloadSectionUiModel>): List<Song> {
+    val seenIds = mutableSetOf<String>()
+    val result = mutableListOf<Song>()
+    fun addIfNew(song: Song?) {
+        if (song != null && seenIds.add(song.id)) {
+            result.add(song)
+        }
+    }
+    sections.forEach { section ->
+        section.entries.forEach { entry ->
+            addIfNew(entry.song)
+            entry.children.forEach { child ->
+                addIfNew(child.song)
+            }
+        }
+    }
+    return result
 }
 
 private fun DownloadLibraryScreenState.selectedTab(): DownloadLibraryTab =

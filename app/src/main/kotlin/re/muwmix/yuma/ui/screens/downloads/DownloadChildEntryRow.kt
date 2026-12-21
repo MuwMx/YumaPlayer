@@ -24,6 +24,10 @@ internal fun DownloadChildEntryRow(
     onOpen: () -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
+    selectionMode: Boolean = false,
+    isSelected: Boolean = false,
+    onToggleSelect: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val failureLabel = if (child.failed) stringResource(child.failureReason.labelRes()) else null
     val subtitle =
@@ -36,7 +40,9 @@ internal fun DownloadChildEntryRow(
         subtitle = subtitle,
         thumbnailUrl = child.thumbnailUrl,
         durationMs = (child.durationSeconds ?: 0) * 1_000L,
-        onClick = onOpen,
+        onClick = if (selectionMode && onToggleSelect != null) onToggleSelect else onOpen,
+        onLongClick = onLongClick,
+        isSelected = isSelected,
         showLikedIcon = false,
         showDownloadIcon = true,
         downloadState = child.downloadState,

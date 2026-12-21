@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongAlbumMap
 import re.muwmix.yuma.download.DownloadFailureReason
 import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.models.toMediaMetadata
@@ -44,6 +45,8 @@ data class DownloadEntryUiModel(
     val downloadState: Int? = null,
     val failureReason: DownloadFailureReason? = null,
     val children: List<DownloadEntryUiModel> = emptyList(),
+    val song: Song? = null,
+    val parentAlbumId: String? = null,
 )
 
 @Immutable
@@ -105,6 +108,12 @@ class ManageDownloadsUseCase
                         val albumId = song.album?.id ?: song.song.albumId
                         albumId?.let { it to song.song.id }
                     }.groupBy({ it.first }, { it.second })
+            val albumTrackIndices =
+                snapshot.songAlbumMaps
+                    .groupBy(SongAlbumMap::albumId)
+                    .mapValues { (_, maps) ->
+                        maps.associate { it.songId to it.index }
+                    }
             val playlistSongIds =
                 snapshot.playlistSongMaps
                     .groupBy({ it.playlistId }, { it.songId })
@@ -126,6 +135,7 @@ class ManageDownloadsUseCase
                     buildAlbumEntries(
                         snapshot = snapshot,
                         groupSongIds = albumSongIds,
+                        albumTrackIndices = albumTrackIndices,
                         relevantIds = completedIds,
                         downloads = snapshot.downloads,
                         failureReasons = snapshot.failureReasons,
@@ -163,6 +173,7 @@ class ManageDownloadsUseCase
                     buildAlbumEntries(
                         snapshot = snapshot,
                         groupSongIds = albumSongIds,
+                        albumTrackIndices = albumTrackIndices,
                         relevantIds = activeIds,
                         downloads = snapshot.downloads,
                         failureReasons = snapshot.failureReasons,
@@ -225,6 +236,7 @@ class ManageDownloadsUseCase
                                 downloads = downloads,
                                 failureReasons = failureReasons,
                                 speeds = speeds,
+                                song = song,
                             )
                         }
                     } else {
@@ -251,6 +263,7 @@ class ManageDownloadsUseCase
         private fun buildAlbumEntries(
             snapshot: DownloadRepositorySnapshot,
             groupSongIds: Map<String, List<String>>,
+            albumTrackIndices: Map<String, Map<String, Int>>,
             relevantIds: Set<String>,
             downloads: Map<String, Download>,
             failureReasons: Map<String, DownloadFailureReason>,
@@ -260,7 +273,12 @@ class ManageDownloadsUseCase
         ): List<DownloadEntryUiModel> =
             snapshot.albums
                 .mapNotNull { album ->
-                    val songIds = groupSongIds[album.id].orEmpty().distinct()
+                    val trackIndices = albumTrackIndices[album.id].orEmpty()
+                    val songIds =
+                        groupSongIds[album.id]
+                            .orEmpty()
+                            .distinct()
+                            .sortedBy { songId -> trackIndices[songId] ?: Int.MAX_VALUE }
                     if (!songIds.isCollectionMatch(relevantIds, downloads, requireCompleted)) return@mapNotNull null
                     val completedSongIds = songIds.filter { it in relevantIds }
                     val children = if (requireCompleted) {
@@ -284,6 +302,8 @@ class ManageDownloadsUseCase
                                 downloads = downloads,
                                 failureReasons = failureReasons,
                                 speeds = speeds,
+                                song = song,
+                                parentAlbumId = album.id,
                             )
                         }
                     } else {
@@ -335,6 +355,7 @@ class ManageDownloadsUseCase
                         downloads = downloads,
                         failureReasons = failureReasons,
                         speeds = speeds,
+                        song = song,
                     )
                 }.sortedByDescending { downloads[it.songIds.single()]?.updateTimeMs ?: 0L }
 
@@ -351,6 +372,8 @@ class ManageDownloadsUseCase
             failureReasons: Map<String, DownloadFailureReason>,
             speeds: Map<String, Long>,
             children: List<DownloadEntryUiModel> = emptyList(),
+            song: Song? = null,
+            parentAlbumId: String? = null,
         ): DownloadEntryUiModel {
             val entries = songIds.mapNotNull(downloads::get)
             val activeEntries = entries.filter { it.isVisibleInProgress() }
@@ -405,6 +428,8 @@ class ManageDownloadsUseCase
                 downloadState = singleDownload?.state,
                 failureReason = failureReason,
                 children = children,
+                song = song,
+                parentAlbumId = parentAlbumId,
             )
         }
 

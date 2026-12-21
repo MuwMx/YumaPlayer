@@ -38,6 +38,9 @@ interface AlbumDao {
     @Query("SELECT * FROM album ORDER BY rowId")
     fun allAlbumsForDownloads(): Flow<List<Album>>
 
+    @Query("SELECT * FROM song_album_map ORDER BY albumId, `index`")
+    fun allSongAlbumMapsForDownloads(): Flow<List<SongAlbumMap>>
+
     @Transaction
     @SuppressWarnings(RoomWarnings.QUERY_MISMATCH)
     @Query(

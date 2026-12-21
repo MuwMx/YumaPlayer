@@ -167,17 +167,19 @@ class DownloadLibraryViewModel
 
         private fun createPlaySongEvent(entry: DownloadEntryUiModel): DownloadLibraryEvent.PlaySong? {
             val selectedMetadata = entry.playbackMetadata ?: return null
-            val downloadedSongQueue =
-                currentDownloadedSongEntries()
-                    .mapNotNull { queueEntry ->
-                        queueEntry.playbackMetadata?.let { metadata -> queueEntry.id to metadata }
-                    }
-            val startIndex = downloadedSongQueue.indexOfFirst { (entryId) -> entryId == entry.id }
+            val queueEntries =
+                entry.parentAlbumId?.let(::currentDownloadedAlbumChildren)
+                    ?: currentDownloadedSongEntries()
+            val queueWithIds =
+                queueEntries.mapNotNull { queueEntry ->
+                    queueEntry.playbackMetadata?.let { metadata -> queueEntry.id to metadata }
+                }
+            val startIndex = queueWithIds.indexOfFirst { (entryId) -> entryId == entry.id }
 
             return if (startIndex >= 0) {
                 DownloadLibraryEvent.PlaySong(
                     metadata = selectedMetadata,
-                    queue = ImmutableList.copyOf(downloadedSongQueue.map { (_, metadata) -> metadata }),
+                    queue = ImmutableList.copyOf(queueWithIds.map { (_, metadata) -> metadata }),
                     startIndex = startIndex,
                 )
             } else {
@@ -187,6 +189,18 @@ class DownloadLibraryViewModel
                     startIndex = 0,
                 )
             }
+        }
+
+        private fun currentDownloadedAlbumChildren(albumId: String): List<DownloadEntryUiModel> {
+            val state = screenState.value as? DownloadLibraryScreenState.Success ?: return emptyList()
+            if (state.selectedTab != DownloadLibraryTab.DOWNLOADED) return emptyList()
+
+            return state.library.downloadedSections
+                .firstOrNull { section -> section.mediaType == DownloadMediaType.ALBUM }
+                ?.entries
+                ?.firstOrNull { entry -> entry.id == "album:$albumId" }
+                ?.children
+                .orEmpty()
         }
 
         private fun currentDownloadedSongEntries(): List<DownloadEntryUiModel> {
