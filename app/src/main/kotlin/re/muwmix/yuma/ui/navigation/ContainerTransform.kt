@@ -114,8 +114,20 @@ internal object ContainerTransformRegistry {
     val hosts = mutableMapOf<String, MutableList<String>>()
     val scopedOwners = mutableMapOf<String, MutableList<TransformOwner>>()
     val claimed = mutableStateMapOf<String, TransformOwner>()
+    val activeSourceHosts = mutableMapOf<String, String>()
+    private val poppingEntryIds = mutableSetOf<String>()
     var targetWidth: Float = 0f
     var targetHeight: Float = 0f
+
+    fun markPopping(entryId: String) {
+        if (entryId.isNotEmpty()) poppingEntryIds += entryId
+    }
+
+    fun clearPopping(entryId: String) {
+        poppingEntryIds.remove(entryId)
+    }
+
+    fun isPopping(entryId: String): Boolean = entryId in poppingEntryIds
 }
 
 @Composable
@@ -349,7 +361,23 @@ fun Modifier.containerTransformTarget(
     val animatedContentScope = LocalNavAnimatedContentScope.current ?: return this
 
     val own = currentScreenId()
-    val scoped = rememberSaveable(key) { screenKey(key, ContainerTransformRegistry.hosts[key]?.lastOrNull { it != own }) }
+    val hostScreenId =
+        rememberSaveable(key) {
+            ContainerTransformRegistry.hosts[key]?.lastOrNull { it != own }
+        }
+    if (hostScreenId == null) return this
+    val scoped = screenKey(key, hostScreenId)
+
+    if (own.isNotEmpty()) {
+        DisposableEffect(own, hostScreenId) {
+            ContainerTransformRegistry.activeSourceHosts[own] = hostScreenId
+            onDispose {
+                if (ContainerTransformRegistry.activeSourceHosts[own] == hostScreenId) {
+                    ContainerTransformRegistry.activeSourceHosts.remove(own)
+                }
+            }
+        }
+    }
 
     val density = LocalDensity.current
     val fallbackRadiusPx = with(density) { sourceCornerRadius.toPx() }
@@ -395,6 +423,23 @@ fun Modifier.containerTransformTarget(
                 clipInOverlayDuringTransition = clip,
             )
     }
+}
+
+internal fun hasActiveSourceForEntry(
+    targetEntry: NavBackStackEntry,
+    sourceEntry: NavBackStackEntry,
+): Boolean {
+    val key = containerTransformKeyForEntry(targetEntry) ?: return false
+    return ContainerTransformRegistry.hosts[key]?.contains(sourceEntry.id) == true
+}
+
+internal fun hasConfirmedSharedPair(
+    initialEntry: NavBackStackEntry,
+    targetEntry: NavBackStackEntry,
+): Boolean {
+    if (containerTransformKeyForEntry(initialEntry) == null) return false
+    val hostScreenId = ContainerTransformRegistry.activeSourceHosts[initialEntry.id] ?: return false
+    return hostScreenId == targetEntry.id
 }
 
 internal fun containerTransformKeyForEntry(entry: NavBackStackEntry): String? {
@@ -454,10 +499,18 @@ internal fun NavGraphBuilder.yumaComposable(
     ) { backStackEntry ->
         CompositionLocalProvider(LocalNavAnimatedContentScope provides this) {
             val key = containerTransformKeyForEntry(backStackEntry)
+            val entryId = backStackEntry.id
+            DisposableEffect(entryId) {
+                onDispose {
+                    ContainerTransformRegistry.clearPopping(entryId)
+                }
+            }
+            val isPredictiveBackCapable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
             val transitionBlurEnabled =
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                     LocalTransitionBlurEnabled.current &&
-                    !LocalAnimationsDisabled.current
+                    !LocalAnimationsDisabled.current &&
+                    (isPredictiveBackCapable || key == null)
             val density = LocalDensity.current
             val maxBlurPx =
                 remember(density) {
@@ -490,10 +543,11 @@ internal fun NavGraphBuilder.yumaComposable(
             val blurModifier =
                 if (blurProgress != null) {
                     Modifier.graphicsLayer {
+                        val isPopping = ContainerTransformRegistry.isPopping(entryId)
                         val progress = blurProgress.value
                         val radiusPx = progress * maxBlurPx
                         renderEffect =
-                            if (progress > 0.01f && radiusPx > 0.5f) {
+                            if (!isPopping && progress > 0.01f && radiusPx > 0.5f) {
                                 BlurEffectCache.element(radiusPx)
                             } else {
                                 null
