@@ -11,6 +11,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,6 +36,9 @@ class DislikeStore
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         private val _dislikedIds = MutableStateFlow<Set<String>>(emptySet())
         val dislikedIds: StateFlow<Set<String>> = _dislikedIds.asStateFlow()
+        @Volatile private var cachedExpandedIds: Set<String> = emptySet()
+        @Volatile private var databaseRef: MusicDatabase? = null
+        @Volatile private var refreshJob: Job? = null
         private val loaded = CompletableDeferred<Set<String>>()
 
         init {
@@ -48,6 +52,7 @@ class DislikeStore
                             if (!loaded.isCompleted) {
                                 loaded.complete(ids)
                             }
+                            scheduleExpandedRefresh()
                         }
                 } catch (e: CancellationException) {
                     throw e
@@ -67,16 +72,34 @@ class DislikeStore
             return _dislikedIds.value
         }
 
-        fun isDisliked(songId: String): Boolean = songId in _dislikedIds.value
+        fun isDisliked(songId: String): Boolean =
+            songId in _dislikedIds.value || songId in cachedExpandedIds
 
         fun isDisliked(
             mediaId: String,
             spotifyTrackId: String?,
             resolvedYoutubeId: String? = null,
-        ): Boolean = _dislikedIds.value.isTrackDisliked(mediaId, spotifyTrackId, resolvedYoutubeId)
+        ): Boolean =
+            _dislikedIds.value.isTrackDisliked(mediaId, spotifyTrackId, resolvedYoutubeId) ||
+                cachedExpandedIds.isTrackDisliked(mediaId, spotifyTrackId, resolvedYoutubeId)
 
         suspend fun loadExpandedDislikedIds(database: MusicDatabase? = null): Set<String> {
+            if (database != null) {
+                databaseRef = database
+            }
             val raw = awaitLoaded()
+            val db = database ?: databaseRef
+            val expanded = computeExpandedIds(raw, db)
+            if (raw == _dislikedIds.value) {
+                cachedExpandedIds = expanded
+            }
+            return expanded
+        }
+
+        private suspend fun computeExpandedIds(
+            raw: Set<String>,
+            database: MusicDatabase?,
+        ): Set<String> {
             if (raw.isEmpty()) return emptySet()
             val expanded = LinkedHashSet<String>(raw.size * 2)
             expanded.addAll(raw)
@@ -117,10 +140,43 @@ class DislikeStore
             return expanded
         }
 
+        private fun expandLocalIds(songId: String): Set<String> {
+            if (!LikeSourceResolver.isSpotifyId(songId)) return setOf(songId)
+            val clean = LikeSourceResolver.extractCleanSpotifyId(songId) ?: return setOf(songId)
+            return setOf(songId, clean, "spotify:$clean", "spotify:track:$clean")
+        }
+
+        private fun scheduleExpandedRefresh() {
+            refreshJob?.cancel()
+            val db = databaseRef
+            refreshJob =
+                scope.launch {
+                    try {
+                        val raw = _dislikedIds.value
+                        val expanded = computeExpandedIds(raw, db)
+                        if (raw == _dislikedIds.value) {
+                            cachedExpandedIds = expanded
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Timber.w(e, "DislikeStore: failed to refresh expanded disliked IDs")
+                    }
+                }
+        }
+
         internal fun setDislikedOptimistic(songId: String, disliked: Boolean) {
             _dislikedIds.update { current ->
                 if (disliked) current + songId else current - songId
             }
+            val localForms = expandLocalIds(songId)
+            cachedExpandedIds =
+                if (disliked) {
+                    cachedExpandedIds + localForms
+                } else {
+                    cachedExpandedIds - localForms
+                }
+            scheduleExpandedRefresh()
         }
 
         suspend fun setDisliked(songId: String, disliked: Boolean) {
