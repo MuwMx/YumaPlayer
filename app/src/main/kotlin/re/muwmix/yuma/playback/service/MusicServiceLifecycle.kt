@@ -187,6 +187,7 @@ class MusicServiceLifecycle(
         fun startForegroundPlaybackService(): Boolean
         fun stopForegroundService()
         fun stopSelfService()
+        fun pauseAllPlayersAndStopSelfService()
         fun startSelfService()
         fun registerBluetoothReceiver(receiver: BroadcastReceiver)
         fun unregisterBluetoothReceiver(receiver: BroadcastReceiver)
@@ -800,6 +801,20 @@ class MusicServiceLifecycle(
         cancelIdleStop()
     }
 
+    private fun saveQueueIfPersistent(player: Player) {
+        if (delegate.dataStore.get(PersistentQueueKey, true) && player.mediaItemCount > 0) {
+            val saved = runBlocking {
+                withTimeoutOrNull(1_500L) {
+                    delegate.saveQueueToStorage()
+                    true
+                } == true
+            }
+            if (!saved) {
+                Timber.tag("MusicServiceLifecycle").w("Timed out saving queue in onTaskRemoved after 1500ms")
+            }
+        }
+    }
+
     fun onTaskRemoved(rootIntent: Intent?) {
         val stopMusicOnTaskClearEnabled = delegate.dataStore.get(StopMusicOnTaskClearKey, false)
 
@@ -810,13 +825,20 @@ class MusicServiceLifecycle(
 
             if (PlaybackConstants.shouldStopServiceOnTaskRemoved(stopMusicOnTaskClearEnabled, isHostSessionActive, isPlaybackInactive)) {
                 if (stopMusicOnTaskClearEnabled) {
+                    saveQueueIfPersistent(player)
                     delegate.setDiscordServiceStopping(true)
                     delegate.dispatchDiscordSync(
                         reason = "task_removed_stop_music_on_task_clear",
                         force = true,
                     )
-                    runCatching { delegate.stopAndClearPlaybackSession(clearPersistentState = true) }
-                    stopForegroundAndSelf()
+                    runCatching { delegate.cancelPlayerCrossfade(resetVolume = false, resetPauseAtEnd = true) }
+                    runCatching { player.pause() }
+                    runCatching { player.stop() }
+                    cancelIdleStop()
+                    delegate.stopForegroundService()
+                    hasCalledStartForeground = false
+                    runCatching { delegate.pauseAllPlayersAndStopSelfService() }
+                    delegate.stopSelfService()
                     return
                 }
 
@@ -833,17 +855,7 @@ class MusicServiceLifecycle(
                 }
             }
 
-            if (delegate.dataStore.get(PersistentQueueKey, true) && player.mediaItemCount > 0) {
-                val saved = runBlocking {
-                    withTimeoutOrNull(1_500L) {
-                        delegate.saveQueueToStorage()
-                        true
-                    } == true
-                }
-                if (!saved) {
-                    Timber.tag("MusicServiceLifecycle").w("Timed out saving queue in onTaskRemoved after 1500ms")
-                }
-            }
+            saveQueueIfPersistent(player)
         } catch (_: Exception) {
         }
     }

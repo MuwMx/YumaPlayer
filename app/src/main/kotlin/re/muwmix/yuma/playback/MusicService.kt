@@ -127,6 +127,7 @@ import re.muwmix.yuma.constants.PlaybackSource
 import re.muwmix.yuma.constants.PlayerStreamClient
 import re.muwmix.yuma.constants.PreferUsbDacKey
 import re.muwmix.yuma.constants.SkipSilenceKey
+import re.muwmix.yuma.constants.StopMusicOnTaskClearKey
 import re.muwmix.yuma.constants.TransitionMode
 import re.muwmix.yuma.constants.TransitionModeKey
 import re.muwmix.yuma.constants.UsbPassthroughKey
@@ -1449,7 +1450,9 @@ class MusicService :
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        super.onTaskRemoved(rootIntent)
+        if (!dataStore.get(StopMusicOnTaskClearKey, false)) {
+            super.onTaskRemoved(rootIntent)
+        }
         serviceLifecycle.onTaskRemoved(rootIntent)
     }
 
@@ -1530,6 +1533,7 @@ class MusicService :
     override fun startForegroundPlaybackService(): Boolean = serviceSessionHolder.startForegroundPlaybackService(this)
     override fun stopForegroundService() = serviceSessionHolder.stopForegroundService(this)
     override fun stopSelfService() = stopSelf()
+    override fun pauseAllPlayersAndStopSelfService() = pauseAllPlayersAndStopSelf()
     override fun startSelfService() { runCatching { startService(Intent(this, MusicService::class.java)) }.onFailure { reportException(it) } }
     override fun registerAudioDeviceCallback() = audioPolicyHolder.registerAudioDeviceCallback(mainLooper, currentAudioOutputDeviceSignature())
     override fun unregisterAudioDeviceCallback() = audioPolicyHolder.unregisterAudioDeviceCallback()
