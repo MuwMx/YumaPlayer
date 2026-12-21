@@ -139,7 +139,6 @@ object TrackAnalyzer : AnalysisStore {
             source = "filePath",
             decodeHeadAudio = { AudioDecoder.decodeWithDuration(file, startMs, endMs) },
             decodeTailForDuration = { dMs -> AudioDecoder.decodeTail(file, dMs) },
-            decodeFullSamples = { resolvedDurationMs -> AudioDecoder.decodeFull(file, resolvedDurationMs) },
         )
     }
 
@@ -157,7 +156,6 @@ object TrackAnalyzer : AnalysisStore {
             source = "file",
             decodeHeadAudio = { AudioDecoder.decodeWithDuration(file, startMs, endMs) },
             decodeTailForDuration = { dMs -> AudioDecoder.decodeTail(file, dMs) },
-            decodeFullSamples = { resolvedDurationMs -> AudioDecoder.decodeFull(file, resolvedDurationMs) },
         )
     }
 
@@ -184,7 +182,6 @@ object TrackAnalyzer : AnalysisStore {
             source = "uri:$uri",
             decodeHeadAudio = { AudioDecoder.decodeWithDuration(context, uri, startMs, endMs) },
             decodeTailForDuration = { dMs -> AudioDecoder.decodeTail(context, uri, dMs) },
-            decodeFullSamples = { resolvedDurationMs -> AudioDecoder.decodeFull(context, uri, resolvedDurationMs) },
         )
     }
 
@@ -209,7 +206,6 @@ object TrackAnalyzer : AnalysisStore {
             source = "cache:$cacheKey",
             decodeHeadAudio = { AudioDecoder.decodeWithDuration(cache, cacheKey, startMs, endMs) },
             decodeTailForDuration = { dMs -> AudioDecoder.decodeTail(cache, cacheKey, dMs) },
-            decodeFullSamples = { resolvedDurationMs -> AudioDecoder.decodeFull(cache, cacheKey, resolvedDurationMs) },
         )
     }
 
@@ -273,14 +269,12 @@ object TrackAnalyzer : AnalysisStore {
         source: String = "unknown",
         decodeHeadSamples: () -> FloatArray?,
         decodeTailSamples: (() -> FloatArray?)? = null,
-        decodeFullSamples: (() -> FloatArray?)? = null,
     ): TrackAnalysisResult? = analyzeWithDecodedAudio(
         trackId = trackId,
         durationSeconds = durationSeconds,
         source = source,
         decodeHeadAudio = { decodeHeadSamples()?.let { AudioDecoder.DecodedAudio(it) } },
         decodeTailForDuration = decodeTailSamples?.let { fn -> { _ -> fn() } },
-        decodeFullSamples = decodeFullSamples?.let { fn -> { _ -> fn() } },
     )
 
     private suspend fun analyzeWithDecodedAudio(
@@ -289,7 +283,6 @@ object TrackAnalyzer : AnalysisStore {
         source: String = "unknown",
         decodeHeadAudio: () -> AudioDecoder.DecodedAudio?,
         decodeTailForDuration: ((Long) -> FloatArray?)? = null,
-        decodeFullSamples: ((Long) -> FloatArray?)? = null,
     ): TrackAnalysisResult? = withContext(Dispatchers.Default) {
         val initialIsFullDurationKnown = durationSeconds != null && durationSeconds > 45.0
         memoryCache[trackId]?.let { cached ->
@@ -370,18 +363,7 @@ object TrackAnalyzer : AnalysisStore {
                                 null
                             }
 
-                            val fullResult = if (decodeFullSamples != null && durationMs != null && AudioDecoder.canDoFullPass(durationMs)) {
-                                val fullSamples = runCatching { decodeFullSamples(durationMs) }.getOrNull()
-                                if (fullSamples != null && fullSamples.isNotEmpty()) {
-                                    runCatching { TrackFeatures.analyze(fullSamples, duration) }.getOrNull()
-                                } else {
-                                    null
-                                }
-                            } else {
-                                null
-                            }
-
-                            val finalResult = fullResult ?: if (decodeTailForDuration != null && durationMs != null && durationMs > AudioDecoder.TAIL_WINDOW_MS) {
+                            val finalResult = if (decodeTailForDuration != null && durationMs != null && durationMs > AudioDecoder.TAIL_WINDOW_MS) {
                                 val tailSamples = runCatching { decodeTailForDuration(durationMs) }.getOrNull()
                                 if (tailSamples != null && tailSamples.isNotEmpty()) {
                                     val tailDuration = if (targetSampleRate > 0.0) {
