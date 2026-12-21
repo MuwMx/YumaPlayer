@@ -123,7 +123,7 @@ class DownloadUtil
         val databaseProvider: DatabaseProvider,
         @DownloadCache val downloadCache: Cache,
         @PlayerCache val playerCache: Cache,
-        private val losslessStreamResolver: LosslessStreamResolver,
+        private val losslessStreamResolver: dagger.Lazy<LosslessStreamResolver>,
     ) {
         private val connectivityManager = context.getSystemService<ConnectivityManager>()!!
         private val downloadScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -774,7 +774,7 @@ class DownloadUtil
                     .getAsync(FlacDownloadQualityKey, FlacQuality.HI_RES.name)
                     .toEnum(FlacQuality.HI_RES)
             return runCatching {
-                losslessStreamResolver.resolve(song, quality)
+                losslessStreamResolver.get().resolve(song, quality)
             }.onFailure {
                 Timber.tag(TAG).w(it, "FLAC download resolution failed for %s; falling back to YT", mediaId)
             }.getOrNull()

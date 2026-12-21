@@ -58,7 +58,7 @@ internal fun MusicService.getOrCreateStreamPrefetcher(): StreamPrefetcher {
 
             override val database get() = this@getOrCreateStreamPrefetcher.database
             override val streamingExtractionManager get() = this@getOrCreateStreamPrefetcher.streamingExtractionManager
-            override val losslessStreamResolver get() = this@getOrCreateStreamPrefetcher.losslessStreamResolver
+            override val losslessStreamResolver get() = this@getOrCreateStreamPrefetcher.losslessStreamResolver.get()
             override val dataStore get() = this@getOrCreateStreamPrefetcher.dataStore
 
             override fun createTransientSong(metadata: MediaMetadata) =

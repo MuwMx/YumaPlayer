@@ -146,15 +146,17 @@ internal fun App.initializeDeferredAsync() {
     }
 
     applicationScope.launch(Dispatchers.IO) {
+        var hasEmitted = false
         dataStore.data
             .map { it.toPlaybackAuthState() }
             .distinctUntilChanged()
             .collect { authState ->
                 val previousFingerprint = YouTube.currentPlaybackAuthState().fingerprint
                 YouTube.authState = authState
-                if (previousFingerprint != authState.fingerprint) {
+                if (hasEmitted && previousFingerprint != authState.fingerprint) {
                     YTPlayerUtils.clearPlaybackAuthCaches()
                 }
+                hasEmitted = true
             }
     }
 

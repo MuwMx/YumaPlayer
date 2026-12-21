@@ -227,7 +227,7 @@ class MusicService :
     lateinit var mediaLibrarySessionCallback: MediaLibrarySessionCallback
 
     @Inject
-    internal lateinit var losslessStreamResolver: re.muwmix.yuma.playback.resolvers.LosslessStreamResolver
+    internal lateinit var losslessStreamResolver: dagger.Lazy<re.muwmix.yuma.playback.resolvers.LosslessStreamResolver>
 
     @Inject
     internal lateinit var loadWidgetInsightsUseCase: LoadWidgetInsightsUseCase

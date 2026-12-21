@@ -60,7 +60,7 @@ internal fun MusicService.resolveFlacPlaybackDataSpec(
 
                     val result = song?.let {
                         Timber.tag("FLAC_PLAYBACK").d("Resolving FLAC for: ${it.song.title} (ISRC: ${it.song.isrc ?: "none"}, mediaId: $mediaId)")
-                        losslessStreamResolver.resolve(it, quality)
+                        losslessStreamResolver.get().resolve(it, quality)
                     }
 
                     val formatKey = formatIdForSource(mediaId, PlaybackSource.FLAC)
