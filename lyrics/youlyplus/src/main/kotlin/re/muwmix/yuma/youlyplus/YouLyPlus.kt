@@ -30,10 +30,7 @@ object YouLyPlus {
     private val baseUrls =
         listOf(
             "https://lyricsplus.binimum.org/",
-            "https://lyricsplus.prjktla.my.id/",
             "https://lyricsplus.prjktla.workers.dev/",
-            "https://lyricsplus.atomix.one/",
-            "https://lyricsplus-seven.vercel.app/",
         )
 
     private val jsonFormat by lazy {
