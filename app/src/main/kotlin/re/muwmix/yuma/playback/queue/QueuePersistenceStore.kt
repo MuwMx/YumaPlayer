@@ -32,8 +32,10 @@ import re.muwmix.yuma.models.PersistPlayerState
 import re.muwmix.yuma.models.PersistQueue
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.playback.queues.filterBlockedArtists
+import re.muwmix.yuma.playback.queues.filterDisliked
 import re.muwmix.yuma.playback.queues.Queue
 import re.muwmix.yuma.spotify.SpotifyPlaceholders
+import re.muwmix.yuma.utils.DislikeStore
 import re.muwmix.yuma.utils.get
 import re.muwmix.yuma.utils.reportException
 import timber.log.Timber
@@ -66,6 +68,7 @@ internal class QueuePersistenceStore(
     private val scope: CoroutineScope,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val database: MusicDatabase? = null,
+    private val dislikeStore: DislikeStore? = null,
     private val delegate: Delegate,
 ) {
     interface Delegate {
@@ -341,12 +344,16 @@ internal class QueuePersistenceStore(
         val hideVideo = dataStore.get(HideVideoKey, false)
         val blockedIds = database?.getBlockedArtistIds()?.toSet().orEmpty()
         val blockedNames = database?.getBlockedArtistNames()?.map { it.trim().lowercase() }?.filter { it.isNotBlank() }?.toSet().orEmpty()
+        val dislikedIds = withContext(ioDispatcher) {
+            dislikeStore?.loadExpandedDislikedIds(database).orEmpty()
+        }
         val initialStatus =
             itemQueue
                 .getInitialStatus()
                 .filterExplicit(hideExplicit)
                 .filterVideo(hideVideo)
                 .filterBlockedArtists(blockedIds, blockedNames)
+                .filterDisliked(dislikedIds)
         SpotifyPlaceholders.register(initialStatus.items.mapNotNull { it.metadata })
 
         withContext(Dispatchers.Main) {

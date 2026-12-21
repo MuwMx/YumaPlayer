@@ -75,6 +75,9 @@ internal class MusicServicePlayerListeners(
         suspend fun saveQueueToDisk()
         fun applyCurrentFirstShuffleOrder()
         fun isDisliked(songId: String): Boolean = false
+        fun isDisliked(mediaItem: MediaItem?): Boolean =
+            mediaItem != null && isDisliked(mediaItem.mediaId)
+        suspend fun loadExpandedDislikedIds(): Set<String> = emptySet()
         fun isArtistMarkedAsAi(mediaItem: MediaItem?): Boolean = false
         suspend fun loadAiContentFilterPolicy(): AiContentFilterPolicy = AiContentFilterPolicy.Disabled
         fun filterAiMediaItems(

@@ -23,6 +23,7 @@ import re.muwmix.yuma.playback.listeners.MusicServicePlayerListeners
 import re.muwmix.yuma.playback.queues.Queue
 import re.muwmix.yuma.playback.queues.SpotifyQueue
 import re.muwmix.yuma.playback.queues.filterBlockedArtists
+import re.muwmix.yuma.playback.queues.filterDisliked
 import re.muwmix.yuma.playback.queues.filterExplicit
 import re.muwmix.yuma.playback.queues.filterVideo
 import re.muwmix.yuma.utils.get
@@ -102,12 +103,14 @@ internal class QueueBackwardPaging(
                         val blockedNames = queueDelegate.database.getBlockedArtistNames().map { it.trim().lowercase() }.filter { it.isNotBlank() }.toSet()
                         val batch =
                             withContext(ioDispatcher) {
+                                val dislikedIds = queueDelegate.loadExpandedDislikedIds()
                                 val page = target.previousPage()
                                 batchGeneration = page.generation
                                 page.items
                                     .filterExplicit(queueDelegate.dataStore.get(HideExplicitKey, false))
                                     .filterVideo(queueDelegate.dataStore.get(HideVideoKey, false))
                                     .filterBlockedArtists(blockedIds, blockedNames)
+                                    .filterDisliked(dislikedIds)
                             }
                         if (!isActive || queueDelegate.currentQueue !== target) return@launch
                         if (batchGeneration != target.contextGeneration) {

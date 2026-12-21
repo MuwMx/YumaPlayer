@@ -165,6 +165,7 @@ internal class PlaybackQueueManager(
             ioDispatcher = ioDispatcher,
             loadAiContentFilterPolicy = loadAiContentFilterPolicy,
             filterAiContent = filterAiContent,
+            dislikeStore = dislikeStore,
         )
 
     private val libraryToggles: QueueLibraryToggles = QueueLibraryToggles(
@@ -175,7 +176,7 @@ internal class PlaybackQueueManager(
         QueueMutationCommands(delegate = queueDelegate)
 
     private val playOrchestrator: QueuePlayOrchestrator = QueuePlayOrchestrator(
-        queueHolder, scope, dataStore, queueDelegate, ioDispatcher, database, loadAiContentFilterPolicy, filterAiContent
+        queueHolder, scope, dataStore, queueDelegate, ioDispatcher, database, loadAiContentFilterPolicy, filterAiContent, dislikeStore
     )
 
     private val blockedArtistEvictor =

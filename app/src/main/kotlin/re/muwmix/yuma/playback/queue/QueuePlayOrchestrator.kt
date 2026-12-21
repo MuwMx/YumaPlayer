@@ -36,6 +36,7 @@ import re.muwmix.yuma.extensions.toMediaItem
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.playback.queues.SpotifyQueue
 import re.muwmix.yuma.playback.queues.filterBlockedArtists
+import re.muwmix.yuma.playback.queues.filterDisliked
 import re.muwmix.yuma.playback.queues.filterExplicit
 import re.muwmix.yuma.playback.queues.filterVideo
 import re.muwmix.yuma.playback.queues.hasBlockedArtist
@@ -43,6 +44,7 @@ import re.muwmix.yuma.playback.queue.ReadOnlyTimelineDelegate
 import re.muwmix.yuma.playback.queue.applyCurrentFirstShuffleOrder
 import re.muwmix.yuma.playback.queues.EmptyQueue
 import re.muwmix.yuma.playback.queues.Queue
+import re.muwmix.yuma.utils.DislikeStore
 import re.muwmix.yuma.utils.get
 import timber.log.Timber
 import kotlin.coroutines.coroutineContext
@@ -57,6 +59,7 @@ internal class QueuePlayOrchestrator(
     private val database: MusicDatabase? = null,
     private val loadAiContentFilterPolicy: LoadAiContentFilterPolicyUseCase? = null,
     private val filterAiContent: FilterAiContentUseCase? = null,
+    private val dislikeStore: DislikeStore? = null,
 ) {
     interface Delegate : ReadOnlyTimelineDelegate {
         fun gatePlayQueue(queue: Queue, playWhenReady: Boolean): Boolean
@@ -175,8 +178,9 @@ internal class QueuePlayOrchestrator(
                             ?.filter { it.isNotBlank() }
                             ?.toSet()
                             .orEmpty()
-                    expandForwardForShuffle(queue, generation, blockedIds, blockedNames)
-                    expandBackwardForShuffle(queue, generation, blockedIds, blockedNames)
+                    val dislikedIds = dislikeStore?.loadExpandedDislikedIds(database).orEmpty()
+                    expandForwardForShuffle(queue, generation, blockedIds, blockedNames, dislikedIds)
+                    expandBackwardForShuffle(queue, generation, blockedIds, blockedNames, dislikedIds)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -195,6 +199,7 @@ internal class QueuePlayOrchestrator(
         generation: Long,
         blockedIds: Set<String>,
         blockedNames: Set<String>,
+        dislikedIds: Set<String>,
     ) {
         var emptyBatches = 0
         while (coroutineContext.isActive && isShuffleExpansionAlive(queue, generation)) {
@@ -224,7 +229,7 @@ internal class QueuePlayOrchestrator(
                 continue
             }
             emptyBatches = 0
-            val batch = rawBatch.filterForShuffleExpansion(blockedIds, blockedNames)
+            val batch = rawBatch.filterForShuffleExpansion(blockedIds, blockedNames, dislikedIds)
             if (!isSameQueueForExpansion(queue, generation)) return
             if (batch.isEmpty()) continue
             appendBatchForShuffleExpansion(batch)
@@ -236,6 +241,7 @@ internal class QueuePlayOrchestrator(
         generation: Long,
         blockedIds: Set<String>,
         blockedNames: Set<String>,
+        dislikedIds: Set<String>,
     ) {
         val spotifyQueue = queue as? SpotifyQueue ?: return
         var emptyBatches = 0
@@ -266,7 +272,7 @@ internal class QueuePlayOrchestrator(
                 continue
             }
             emptyBatches = 0
-            val items = page.items.filterForShuffleExpansion(blockedIds, blockedNames)
+            val items = page.items.filterForShuffleExpansion(blockedIds, blockedNames, dislikedIds)
             if (!isSameQueueForExpansion(queue, generation)) return
             if (items.isEmpty()) continue
             val wasEndedBeforeAdd =
@@ -326,10 +332,12 @@ internal class QueuePlayOrchestrator(
     private suspend fun List<MediaItem>.filterForShuffleExpansion(
         blockedIds: Set<String>,
         blockedNames: Set<String>,
+        dislikedIds: Set<String>,
     ): List<MediaItem> =
         filterExplicit(dataStore.get(HideExplicitKey, false))
             .filterVideo(dataStore.get(HideVideoKey, false))
             .filterBlockedArtists(blockedIds, blockedNames)
+            .filterDisliked(dislikedIds)
 
     fun playQueue(queue: Queue, playWhenReady: Boolean = true) {
         if (delegate.gatePlayQueue(queue, playWhenReady)) return
@@ -411,11 +419,13 @@ internal class QueuePlayOrchestrator(
                         null
                     }
                 val initialStatus = withContext(ioDispatcher) {
+                    val dislikedIds = dislikeStore?.loadExpandedDislikedIds(database).orEmpty()
                     queue
                         .getInitialStatus()
                         .filterExplicit(hideExplicit)
                         .filterVideo(hideVideo)
                         .filterBlockedArtists(blockedIds, blockedNames)
+                        .filterDisliked(dislikedIds)
                         .let { status ->
                             if (aiPolicy != null && filterAiContent != null) {
                                 status.filterAiContent { metadata -> filterAiContent.matchesMediaMetadata(metadata, aiPolicy) }

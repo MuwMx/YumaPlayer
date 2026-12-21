@@ -63,6 +63,14 @@ internal fun MusicService.createMusicServicePlayerListeners(): MusicServicePlaye
             override suspend fun saveQueueToDisk() = service.saveQueueToDisk()
             override fun applyCurrentFirstShuffleOrder() = service.applyCurrentFirstShuffleOrder()
             override fun isDisliked(songId: String): Boolean = service.dislikeStore.isDisliked(songId)
+            override fun isDisliked(mediaItem: MediaItem?): Boolean =
+                mediaItem != null &&
+                    service.dislikeStore.isDisliked(
+                        mediaId = mediaItem.mediaId,
+                        spotifyTrackId = mediaItem.metadata?.spotifyTrackId,
+                    )
+            override suspend fun loadExpandedDislikedIds(): Set<String> =
+                service.dislikeStore.loadExpandedDislikedIds(service.database)
             override fun isArtistMarkedAsAi(mediaItem: MediaItem?): Boolean {
                 if (mediaItem == null) return false
                 val meta = mediaItem.metadata

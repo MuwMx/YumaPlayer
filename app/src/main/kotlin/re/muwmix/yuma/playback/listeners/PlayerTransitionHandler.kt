@@ -36,6 +36,7 @@ import re.muwmix.yuma.extensions.metadata
 import re.muwmix.yuma.playback.listeners.MusicServicePlayerListeners
 import re.muwmix.yuma.playback.queues.Queue
 import re.muwmix.yuma.playback.queues.filterBlockedArtists
+import re.muwmix.yuma.playback.queues.filterDisliked
 import re.muwmix.yuma.playback.queues.filterExplicit
 import re.muwmix.yuma.playback.queues.filterVideo
 import re.muwmix.yuma.together.TogetherRole
@@ -125,11 +126,13 @@ internal class PlayerTransitionHandler(
                             }
                         val batch =
                             withContext(Dispatchers.IO) {
+                                val dislikedIds = queueDelegate.loadExpandedDislikedIds()
                                 targetQueue
                                     .nextPage()
                                     .filterExplicit(dataStore.get(HideExplicitKey, false))
                                     .filterVideo(dataStore.get(HideVideoKey, false))
                                     .filterBlockedArtists(blockedIds, blockedNames)
+                                    .filterDisliked(dislikedIds)
                                     .let { items ->
                                         if (aiPolicy != null) {
                                             queueDelegate.filterAiMediaItems(items, aiPolicy)
@@ -198,7 +201,7 @@ internal class PlayerTransitionHandler(
         previousTransitionIndex = player.currentMediaItemIndex
 
         val transitionedMediaId = mediaItem?.mediaId
-        val isDisliked = transitionedMediaId != null && queueDelegate.isDisliked(transitionedMediaId)
+        val isDisliked = queueDelegate.isDisliked(mediaItem)
         val isMarkedAi = queueDelegate.isArtistMarkedAsAi(mediaItem)
         if (isDisliked || isMarkedAi) {
             val timeline = player.currentTimeline
@@ -224,9 +227,10 @@ internal class PlayerTransitionHandler(
                     player.repeatMode,
                     player.shuffleModeEnabled,
                     { idx -> runCatching { player.getMediaItemAt(idx).mediaId }.getOrNull() },
-                    queueDelegate::isDisliked,
+                    { id -> queueDelegate.isDisliked(id) },
                     { idx ->
-                        queueDelegate.isArtistMarkedAsAi(runCatching { player.getMediaItemAt(idx) }.getOrNull())
+                        val candidate = runCatching { player.getMediaItemAt(idx) }.getOrNull()
+                        queueDelegate.isDisliked(candidate) || queueDelegate.isArtistMarkedAsAi(candidate)
                     },
                 )
             if (targetIndex != null) {

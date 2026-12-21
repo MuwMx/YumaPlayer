@@ -26,6 +26,7 @@ internal fun MusicService.createQueuePersistenceStore(): QueuePersistenceStore {
         dataStore = dataStore,
         scope = scope,
         database = database,
+        dislikeStore = dislikeStore,
         delegate = object : QueuePersistenceStore.Delegate {
             override fun isRestoringPersistentState(): Boolean =
                 service.isRestoringPersistentState

@@ -37,8 +37,10 @@ import re.muwmix.yuma.playback.queues.EmptyQueue
 import re.muwmix.yuma.playback.queues.Queue
 import re.muwmix.yuma.playback.queues.YouTubeQueue
 import re.muwmix.yuma.playback.queues.filterBlockedArtists
+import re.muwmix.yuma.playback.queues.filterDisliked
 import re.muwmix.yuma.spotify.SpotifyPlaceholders
 import re.muwmix.yuma.together.TogetherSessionState
+import re.muwmix.yuma.utils.DislikeStore
 import re.muwmix.yuma.utils.get
 import re.muwmix.yuma.utils.isLocalMediaId
 import timber.log.Timber
@@ -53,6 +55,7 @@ internal class QueueAutomixController(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val loadAiContentFilterPolicy: LoadAiContentFilterPolicyUseCase? = null,
     private val filterAiContent: FilterAiContentUseCase? = null,
+    private val dislikeStore: DislikeStore? = null,
 ) {
     constructor(
         scope: CoroutineScope,
@@ -62,7 +65,8 @@ internal class QueueAutomixController(
         ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
         loadAiContentFilterPolicy: LoadAiContentFilterPolicyUseCase? = null,
         filterAiContent: FilterAiContentUseCase? = null,
-    ) : this(scope, delegate, dataStore, database, ioDispatcher, loadAiContentFilterPolicy, filterAiContent)
+        dislikeStore: DislikeStore? = null,
+    ) : this(scope, delegate, dataStore, database, ioDispatcher, loadAiContentFilterPolicy, filterAiContent, dislikeStore)
 
     interface Delegate : ReadOnlyTimelineDelegate {
         var currentQueue: Queue
@@ -163,11 +167,13 @@ internal class QueueAutomixController(
                 }
             val initialStatus =
                 withContext(ioDispatcher) {
+                    val dislikedIds = dislikeStore?.loadExpandedDislikedIds(database).orEmpty()
                     radioQueue
                         .getInitialStatus()
                         .filterExplicit(hideExplicit)
                         .filterVideo(hideVideo)
                         .filterBlockedArtists(blockedIds, blockedNames)
+                        .filterDisliked(dislikedIds)
                         .let { status ->
                             if (aiPolicy != null && filterAiContent != null) {
                                 status.filterAiContent { metadata -> filterAiContent.matchesMediaMetadata(metadata, aiPolicy) }
@@ -277,11 +283,13 @@ internal class QueueAutomixController(
                         }
                     val status =
                         withContext(ioDispatcher) {
+                            val dislikedIds = dislikeStore?.loadExpandedDislikedIds(database).orEmpty()
                             radioQueue
                                 .getInitialStatus()
                                 .filterExplicit(hideExplicit)
                                 .filterVideo(hideVideo)
                                 .filterBlockedArtists(blockedIds, blockedNames)
+                                .filterDisliked(dislikedIds)
                                 .let { loadedStatus ->
                                     if (aiPolicy != null && filterAiContent != null) {
                                         loadedStatus.filterAiContent { metadata ->

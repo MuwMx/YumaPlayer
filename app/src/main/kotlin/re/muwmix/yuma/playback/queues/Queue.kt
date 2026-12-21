@@ -10,6 +10,7 @@ import androidx.media3.common.MediaItem
 import re.muwmix.yuma.extensions.ExtraIsMusicVideo
 import re.muwmix.yuma.extensions.metadata
 import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.utils.isTrackDisliked
 
 interface Queue {
     val preloadItem: MediaMetadata?
@@ -63,6 +64,13 @@ interface Queue {
 
         fun filterAiContent(predicate: (MediaMetadata) -> Boolean): Status =
             filterItems { item -> item.metadata?.let { !predicate(it) } ?: true }
+
+        fun filterDisliked(dislikedIds: Set<String>): Status =
+            if (dislikedIds.isEmpty()) {
+                this
+            } else {
+                filterItems { !dislikedIds.isTrackDisliked(it.mediaId, it.metadata?.spotifyTrackId) }
+            }
 
         private inline fun filterItems(keep: (MediaItem) -> Boolean): Status {
             if (items.isEmpty()) return this
@@ -138,6 +146,13 @@ fun List<MediaItem>.filterBlockedArtists(
 
 fun List<MediaItem>.filterAiContent(predicate: (MediaMetadata) -> Boolean): List<MediaItem> =
     filterNot { item -> item.metadata?.let(predicate) == true }
+
+fun List<MediaItem>.filterDisliked(dislikedIds: Set<String>): List<MediaItem> =
+    if (dislikedIds.isEmpty()) {
+        this
+    } else {
+        filterNot { dislikedIds.isTrackDisliked(it.mediaId, it.metadata?.spotifyTrackId) }
+    }
 
 fun MediaItem.hasBlockedArtist(
     blockedArtistIds: Set<String>,
