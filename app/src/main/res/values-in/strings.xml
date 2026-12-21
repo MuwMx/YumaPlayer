@@ -285,8 +285,8 @@
     <string name="custom_value">Nilai kustom</string>
     <string name="archivetune_canvas">Kanvas Yuma</string>
     <string name="archivetune_canvas_desc">Menganimasikan sampul album saat diputar (didukung oleh BetterLyrics)</string>
-    <string name="show_button1_description">Alihkan visibilitas tombol 1 di Discord Rich Presence</string>
-    <string name="show_button2_description">Alihkan visibilitas tombol 2 di Discord Rich Presence</string>
+    <string name="show_button1_description">Tampilkan atau sembunyikan tombol 1 di Discord Rich Presence</string>
+    <string name="show_button2_description">Tampilkan atau sembunyikan tombol 2 di Discord Rich Presence</string>
     <string name="discord_activity_type">Jenis aktivitas</string>
     <string name="dark_theme_follow_system">Ikuti sistem</string>
     <string name="pure_black">Hitam pekat</string>
@@ -359,7 +359,7 @@
     <string name="low_data_mode_title">Mode hemat data</string>
     <string name="low_data_mode_description">Mengurangi penggunaan data seluler dengan menggunakan streaming berkualitas rendah dan menonaktifkan cache pemutaran, kanvas, serta pramuat lirik latar belakang pada jaringan terukur</string>
     <string name="queue">Antrean</string>
-    <string name="persistent_queue">Simpan antrean</string>
+    <string name="persistent_queue">Pertahankan antrean</string>
     <string name="persistent_queue_desc">Pulihkan antrean terakhir Anda saat aplikasi dibuka</string>
     <string name="permanent_shuffle">Mode acak permanen</string>
     <string name="permanent_shuffle_desc">Biarkan pemutaran acak tetap aktif saat memutar lagu baru</string>
@@ -569,7 +569,7 @@
     <string name="reset_to_default_levels">Reset ke default</string>
     <string name="no_logs">Tidak ada log</string>
     <string name="show_nerd_stats">Tampilkan informasi statistik</string>
-    <string name="description_show_nerd_stats">Menampilkan statistik pemutaran real-time (codec, bitrate, buffer)</string>
+    <string name="description_show_nerd_stats">Tampilkan statistik pemutaran real-time (codec, bitrate, buffer)</string>
     <string name="display_codec_on_player">Tampilkan codec di pemutar</string>
     <string name="description_display_codec_on_player">Tampilkan informasi codec audio saat ini di pemutar</string>
     <string name="nerd_stats">Informasi statistik</string>
@@ -939,7 +939,7 @@
     <string name="onboarding_permission_unavailable">Tidak tersedia</string>
     <string name="onboarding_permission_notifications_title">Notifikasi</string>
     <string name="onboarding_permission_bluetooth_connect_title">Koneksi audio Bluetooth</string>
-    <string name="onboarding_permission_bluetooth_connect_desc">Sambungkan ke perangkat audio Bluetooth di sekitar untuk pemutaran.</string>
+    <string name="onboarding_permission_bluetooth_connect_desc">Hubungkan ke perangkat audio Bluetooth di sekitar untuk pemutaran.</string>
     <string name="onboarding_permission_network_title">Akses jaringan</string>
     <string name="onboarding_permission_network_desc">Streaming musik, memuat gambar sampul, dan memeriksa konten aplikasi online.</string>
     <string name="onboarding_permission_playback_service_title">Pemutaran di latar belakang</string>
@@ -1064,7 +1064,7 @@
     <string name="together_reject">Tolak</string>
     <string name="action_translate">TERJEMAHKAN</string>
     <string name="sync_offset_desc">Geser garis waktu lirik ke belakang atau ke depan</string>
-    <string name="automix_transition_length">Panjang transisi</string>
+    <string name="automix_transition_length">Durasi transisi</string>
     <string name="lossless_integration">Lossless / FLAC</string>
     <string name="update_available_format">Pembaruan tersedia (%1$s)</string>
     <string name="update_download_telegram">Ketuk untuk mengunduh dari Telegram</string>
@@ -1096,7 +1096,7 @@
     <string name="update_action_later">Nanti</string>
     <string name="lyrics_error_loading">Terjadi kesalahan saat memuat lirik</string>
     <string name="check_for_update">Periksa pembaruan</string>
-    <string name="onboarding_community_telegram_desc">Mengobrol dengan komunitas dan dapatkan pembaruan.</string>
+    <string name="onboarding_community_telegram_desc">Berbincanglah dengan komunitas dan dapatkan pembaruan.</string>
     <string name="youtube_channels">Channel YouTube</string>
     <string name="onboarding_permission_audio_settings_desc">Sesuaikan perilaku audio pemutaran dan berikan umpan balik sentuhan ringan.</string>
     <string name="check_again">Periksa lagi</string>
@@ -1151,7 +1151,7 @@
     <string name="discord_reauthorize_action">Otorisasi ulang</string>
     <string name="duration_seconds_short">%1$d dtk</string>
     <string name="export">Ekspor</string>
-    <string name="onboarding_permission_app_installation_title">Menginstal aplikasi</string>
+    <string name="onboarding_permission_app_installation_title">Penginstalan aplikasi</string>
     <string name="onboarding_permission_app_installation_desc">Instal pembaruan APK yang diunduh dari Yuma.</string>
     <string name="onboarding_permission_bluetooth_scan_title">Pemindaian Bluetooth</string>
     <string name="onboarding_community_github_desc">Bintangi repositori dan ikuti rilis.</string>
@@ -1523,7 +1523,7 @@
     <string name="lyrics_share_style_frosted_dark">Kaca buram gelap</string>
     <string name="lyrics_share_style_frosted_light">Kaca buram terang</string>
     <string name="lyrics_share_style_clear_glass">Kaca bening</string>
-    <string name="lyrics_share_style_deep_blur">Blur pekat</string>
+    <string name="lyrics_share_style_deep_blur">Buram pekat</string>
     <string name="lyrics_share_style_vivid_glow">Cahaya cerah</string>
     <string name="lyrics_share_export_failed">Gagal membuat gambar: %1$s</string>
     <string name="lyrics_share_export_not_supported">Berbagi gambar memerlukan Android 6.0 atau yang lebih baru</string>
@@ -1593,7 +1593,7 @@
     <string name="default_style">Default</string>
     <string name="secondary_color_style">Sekunder</string>
     <string name="enable_swipe_thumbnail">Aktifkan geser untuk mengganti lagu</string>
-    <string name="swipe_song_to_add">Geser lagu ke kiri untuk menambahkannya ke antrean atau ke kanan untuk memutarnya berikutnya</string>
+    <string name="swipe_song_to_add">Geser lagu ke kiri untuk menambahkannya ke antrean atau ke kanan untuk memutarnya setelah ini</string>
     <string name="lyrics_click_change">Ubah lirik saat diketuk</string>
     <string name="lyrics_auto_scroll">Pengguliran otomatis lirik</string>
     <string name="lyrics_text_size">Ukuran teks lirik</string>
