@@ -6,9 +6,14 @@
 package re.muwmix.yuma.ui.scaffold
 
 import android.os.Build
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -83,153 +88,164 @@ fun ScaffoldTopAppBar(
     blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
     blurNavBar: Boolean = true,
 ) {
-    if (!visible) return
-
-    val newsViewModel: NewsViewModel = hiltViewModel()
-    val hasUnreadNews by newsViewModel.hasUnreadNews.collectAsStateWithLifecycle()
-    val isLibraryRoute = navBackStackEntry?.destination?.route == Screens.Library.route
-    val currentRoute = navBackStackEntry?.destination?.route
-    val isHomeRoute = currentRoute == Screens.Home.route
-    val shouldUseFloatingTopBar = remember(currentRoute) {
-        currentRoute == Screens.Home.route || currentRoute == Screens.Search.route || currentRoute == Screens.Library.route
-    }
-    val surfaceColor = MaterialTheme.colorScheme.surface
-    val (disableBlur) = rememberPreference(DisableBlurKey, false)
     val animationsDisabled = LocalAnimationsDisabled.current
-
-    val isTopBlurActive = shouldUseFloatingTopBar &&
-            blurNavBar &&
-            !disableBlur &&
-            !animationsDisabled &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            glassState != null
-
-    val currentScrollBehavior = scrollController.currentScrollBehavior(currentRoute)
-
-    var headerHeightPx by remember { mutableIntStateOf(0) }
-    LaunchedEffect(currentScrollBehavior, headerHeightPx) {
-        if (headerHeightPx > 0 && !isLibraryRoute) {
-            val limit = -headerHeightPx.toFloat()
-            val state = currentScrollBehavior.state
-            if (state.heightOffsetLimit != limit) {
-                state.heightOffsetLimit = limit
-                state.heightOffset = state.heightOffset.coerceIn(limit, 0f)
-            }
-        }
+    val incomingRoute = navBackStackEntry?.destination?.route
+    var lastVisibleRoute by remember { mutableStateOf(incomingRoute) }
+    if (visible && incomingRoute != null) {
+        lastVisibleRoute = incomingRoute
     }
+    val currentRoute = if (visible) incomingRoute else lastVisibleRoute
 
-    Box(
-        modifier = modifier
-            .onSizeChanged { if (it.height > 0) headerHeightPx = it.height }
-            .offset { IntOffset(0, if (isLibraryRoute) 0 else currentScrollBehavior.state.heightOffset.roundToInt()) },
+    AnimatedVisibility(
+        visible = visible,
+        enter = if (animationsDisabled) EnterTransition.None else fadeIn(tween(300)),
+        exit = if (animationsDisabled) ExitTransition.None else fadeOut(tween(200)),
+        modifier = modifier,
     ) {
-        if (shouldUseFloatingTopBar) {
-            val appBarHeightPx = with(LocalDensity.current) { AppBarHeight.toPx() }
-            val headerScrollConnection = currentScrollBehavior.nestedScrollConnection as? HeaderScrollConnection
-            val progressProvider: () -> Float = {
-                if (headerScrollConnection != null && headerScrollConnection.isBound) {
-                    headerScrollConnection.scrollProgress()
-                } else {
-                    val offset = currentScrollBehavior.state.heightOffset
-                    val limit = currentScrollBehavior.state.heightOffsetLimit
-                    if (limit != 0f) (-offset / -limit).coerceIn(0f, 1f) else 0f
+        val newsViewModel: NewsViewModel = hiltViewModel()
+        val hasUnreadNews by newsViewModel.hasUnreadNews.collectAsStateWithLifecycle()
+        val isLibraryRoute = currentRoute == Screens.Library.route
+        val isHomeRoute = currentRoute == Screens.Home.route
+        val shouldUseFloatingTopBar = remember(currentRoute) {
+            currentRoute == Screens.Home.route || currentRoute == Screens.Search.route || currentRoute == Screens.Library.route
+        }
+        val surfaceColor = MaterialTheme.colorScheme.surface
+        val (disableBlur) = rememberPreference(DisableBlurKey, false)
+
+        val isTopBlurActive = shouldUseFloatingTopBar &&
+                blurNavBar &&
+                !disableBlur &&
+                !animationsDisabled &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                glassState != null
+
+        val currentScrollBehavior = scrollController.currentScrollBehavior(currentRoute)
+
+        var headerHeightPx by remember { mutableIntStateOf(0) }
+        LaunchedEffect(currentScrollBehavior, headerHeightPx) {
+            if (headerHeightPx > 0 && !isLibraryRoute) {
+                val limit = -headerHeightPx.toFloat()
+                val state = currentScrollBehavior.state
+                if (state.heightOffsetLimit != limit) {
+                    state.heightOffsetLimit = limit
+                    state.heightOffset = state.heightOffset.coerceIn(limit, 0f)
                 }
             }
-
-            HeaderGlassBackdrop(
-                progress = progressProvider,
-                hasCollapsibleHeader = headerScrollConnection?.hasCollapsibleHeader == true,
-                glassState = if (isTopBlurActive) glassState else null,
-                pureBlack = pureBlack,
-                blurRadius = blurRadius,
-                alwaysShowFallback = true,
-                modifier = Modifier.offset {
-                    if (isLibraryRoute) IntOffset(0, 0) else {
-                        val raw = currentScrollBehavior.state.heightOffset
-                        IntOffset(0, (raw.coerceAtLeast(-appBarHeightPx) - raw).roundToInt())
-                    }
-                },
-            )
         }
 
-        TopAppBar(
-            windowInsets = WindowInsets.safeDrawing.only(
-                (if (useRail) WindowInsetsSides.Right else WindowInsetsSides.Horizontal) + WindowInsetsSides.Top,
-            ),
-            title = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.about_appbar),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(35.dp)
-                            .padding(end = 6.dp),
-                    )
+        Box(
+            modifier = Modifier
+                .onSizeChanged { if (it.height > 0) headerHeightPx = it.height }
+                .offset { IntOffset(0, if (isLibraryRoute) 0 else currentScrollBehavior.state.heightOffset.roundToInt()) },
+        ) {
+            if (shouldUseFloatingTopBar) {
+                val appBarHeightPx = with(LocalDensity.current) { AppBarHeight.toPx() }
+                val headerScrollConnection = currentScrollBehavior.nestedScrollConnection as? HeaderScrollConnection
+                val progressProvider: () -> Float = {
+                    if (headerScrollConnection != null && headerScrollConnection.isBound) {
+                        headerScrollConnection.scrollProgress()
+                    } else {
+                        val offset = currentScrollBehavior.state.heightOffset
+                        val limit = currentScrollBehavior.state.heightOffsetLimit
+                        if (limit != 0f) (-offset / -limit).coerceIn(0f, 1f) else 0f
+                    }
+                }
 
-                    if (currentRoute == Screens.Home.route) {
-                        var showGreeting by remember { mutableStateOf(false) }
-
-                        LaunchedEffect(Unit) {
-                            while (true) {
-                                delay(6000.milliseconds)
-                                showGreeting = !showGreeting
-                            }
+                HeaderGlassBackdrop(
+                    progress = progressProvider,
+                    hasCollapsibleHeader = headerScrollConnection?.hasCollapsibleHeader == true,
+                    glassState = if (isTopBlurActive) glassState else null,
+                    pureBlack = pureBlack,
+                    blurRadius = blurRadius,
+                    alwaysShowFallback = true,
+                    modifier = Modifier.offset {
+                        if (isLibraryRoute) IntOffset(0, 0) else {
+                            val raw = currentScrollBehavior.state.heightOffset
+                            IntOffset(0, (raw.coerceAtLeast(-appBarHeightPx) - raw).roundToInt())
                         }
+                    },
+                )
+            }
 
-                        Crossfade(
-                            targetState = showGreeting,
-                            animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing),
-                            label = "HomeTitleCrossfade",
-                            modifier = Modifier.weight(1f, fill = false),
-                        ) { isGreeting ->
+            TopAppBar(
+                windowInsets = WindowInsets.safeDrawing.only(
+                    (if (useRail) WindowInsetsSides.Right else WindowInsetsSides.Horizontal) + WindowInsetsSides.Top,
+                ),
+                title = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.about_appbar),
+                            contentDescription = null,
+                            modifier = Modifier
+                                .size(35.dp)
+                                .padding(end = 6.dp),
+                        )
+
+                        if (currentRoute == Screens.Home.route) {
+                            var showGreeting by remember { mutableStateOf(false) }
+
+                            LaunchedEffect(Unit) {
+                                while (true) {
+                                    delay(6000.milliseconds)
+                                    showGreeting = !showGreeting
+                                }
+                            }
+
+                            Crossfade(
+                                targetState = showGreeting,
+                                animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing),
+                                label = "HomeTitleCrossfade",
+                                modifier = Modifier.weight(1f, fill = false),
+                            ) { isGreeting ->
+                                Text(
+                                    text = if (isGreeting) getGreetingText() else stringResource(R.string.app_name),
+                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        } else {
                             Text(
-                                text = if (isGreeting) getGreetingText() else stringResource(R.string.app_name),
+                                text = stringResource(R.string.app_name),
                                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                    } else {
-                        Text(
-                            text = stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
                     }
-                }
-            },
-            actions = {
-                val hasUpdate = splashDone && (updateState is UpdateState.SoftUpdate || updateState is UpdateState.CriticalUpdate)
-                HomeTopBarAccountMenu(
-                    avatarUrl = avatarUrl,
-                    accountName = accountName,
-                    accentColor = accentColor,
-                    hasUnreadNews = hasUnreadNews,
-                    hasUpdate = hasUpdate,
-                    onNavigateProfile = { navController.navigate("account") },
-                    onNavigateHistory = { navController.navigate("history") },
-                    onNavigateNews = { navController.navigate("news") },
-                    onNavigateNewRelease = { navController.navigate("new_release") },
-                    onNavigateSettings = { navController.navigate("settings") },
-                    glassState = glassState,
-                    blurRadius = blurRadius,
-                    blurNavBar = blurNavBar,
-                    pureBlack = pureBlack,
-                )
-            },
-            scrollBehavior = if (isLibraryRoute || shouldUseFloatingTopBar) null else scrollController.topAppBarScrollBehavior,
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = if (shouldUseFloatingTopBar) Color.Transparent else if (pureBlack) Color.Black else surfaceColor,
-                scrolledContainerColor = if (shouldUseFloatingTopBar) Color.Transparent else if (pureBlack) Color.Black else surfaceColor,
-                titleContentColor = MaterialTheme.colorScheme.onSurface,
-                actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
-        )
+                },
+                actions = {
+                    val hasUpdate = splashDone && (updateState is UpdateState.SoftUpdate || updateState is UpdateState.CriticalUpdate)
+                    HomeTopBarAccountMenu(
+                        avatarUrl = avatarUrl,
+                        accountName = accountName,
+                        accentColor = accentColor,
+                        hasUnreadNews = hasUnreadNews,
+                        hasUpdate = hasUpdate,
+                        onNavigateProfile = { navController.navigate("account") },
+                        onNavigateHistory = { navController.navigate("history") },
+                        onNavigateNews = { navController.navigate("news") },
+                        onNavigateNewRelease = { navController.navigate("new_release") },
+                        onNavigateSettings = { navController.navigate("settings") },
+                        glassState = glassState,
+                        blurRadius = blurRadius,
+                        blurNavBar = blurNavBar,
+                        pureBlack = pureBlack,
+                    )
+                },
+                scrollBehavior = if (isLibraryRoute || shouldUseFloatingTopBar) null else scrollController.topAppBarScrollBehavior,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = if (shouldUseFloatingTopBar) Color.Transparent else if (pureBlack) Color.Black else surfaceColor,
+                    scrolledContainerColor = if (shouldUseFloatingTopBar) Color.Transparent else if (pureBlack) Color.Black else surfaceColor,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+            )
+        }
     }
 }
 
