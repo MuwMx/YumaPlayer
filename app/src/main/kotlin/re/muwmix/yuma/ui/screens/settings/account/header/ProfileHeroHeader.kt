@@ -47,6 +47,24 @@ import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.utils.LocalPlayerIsExpanded
 
+private object HeroHeaderDefaults {
+    const val OverlayZIndex = 2f
+    val ContentTopPadding = 40.dp
+    val ContentBottomPadding = 20.dp
+    val AvatarContainerSize = 140.dp
+    val NameTopPadding = 0.dp
+    val HandleTopPadding = 2.dp
+    const val ActionCornerPercent = 50
+    val ActionTopPadding = 12.dp
+    val ActionHeight = 36.dp
+    const val ActionPressedScale = 0.95f
+    val ActionBorderWidth = 1.dp
+    const val ActionBorderAlpha = 0.20f
+    val ActionHorizontalPadding = 16.dp
+    val ActionIconSpacing = 6.dp
+    val ActionIconSize = 16.dp
+}
+
 @Composable
 fun ProfileHeroHeader(
     avatarUrl: String?,
@@ -90,7 +108,7 @@ fun ProfileHeroHeader(
                     sharedContentState = rememberSharedContentState(key = avatarKey),
                     animatedVisibilityScope = navAnimatedContentScope,
                     boundsTransform = ContainerBoundsTransform,
-                    zIndexInOverlay = 2f,
+                    zIndexInOverlay = HeroHeaderDefaults.OverlayZIndex,
                     clipInOverlayDuringTransition = UnclippedOverlayClip,
                 )
             }
@@ -104,7 +122,7 @@ fun ProfileHeroHeader(
                     sharedContentState = rememberSharedContentState(key = nameKey),
                     animatedVisibilityScope = navAnimatedContentScope,
                     boundsTransform = ContainerBoundsTransform,
-                    zIndexInOverlay = 2f,
+                    zIndexInOverlay = HeroHeaderDefaults.OverlayZIndex,
                 )
             }
         } else {
@@ -117,7 +135,7 @@ fun ProfileHeroHeader(
                     sharedContentState = rememberSharedContentState(key = handleKey),
                     animatedVisibilityScope = navAnimatedContentScope,
                     boundsTransform = ContainerBoundsTransform,
-                    zIndexInOverlay = 2f,
+                    zIndexInOverlay = HeroHeaderDefaults.OverlayZIndex,
                 )
             }
         } else {
@@ -147,11 +165,11 @@ fun ProfileHeroHeader(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 40.dp, bottom = 20.dp),
+                .padding(top = HeroHeaderDefaults.ContentTopPadding, bottom = HeroHeaderDefaults.ContentBottomPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
-                modifier = Modifier.size(140.dp).then(avatarSharedModifier),
+                modifier = Modifier.size(HeroHeaderDefaults.AvatarContainerSize).then(avatarSharedModifier),
                 contentAlignment = Alignment.Center
             ) {
                 ActiveBackOrbitRing(isPaused = shouldPauseAnimation)
@@ -174,7 +192,7 @@ fun ProfileHeroHeader(
                 fontFamily = LocalAccentFontFamily.current,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 0.dp).then(nameSharedModifier)
+                modifier = Modifier.padding(top = HeroHeaderDefaults.NameTopPadding).then(nameSharedModifier)
             )
 
             if (!handle.isNullOrBlank()) {
@@ -185,33 +203,33 @@ fun ProfileHeroHeader(
                     ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 2.dp).then(handleSharedModifier)
+                    modifier = Modifier.padding(top = HeroHeaderDefaults.HandleTopPadding).then(handleSharedModifier)
                 )
             }
 
             Surface(
-                shape = RoundedCornerShape(50),
+                shape = RoundedCornerShape(HeroHeaderDefaults.ActionCornerPercent),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
-                    .padding(top = 12.dp)
-                    .height(36.dp)
-                    .yumaClickable(pressedScale = 0.95f, onClick = onAccountActionClick)
+                    .padding(top = HeroHeaderDefaults.ActionTopPadding)
+                    .height(HeroHeaderDefaults.ActionHeight)
+                    .yumaClickable(pressedScale = HeroHeaderDefaults.ActionPressedScale, onClick = onAccountActionClick)
                     .border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.20f),
-                        shape = RoundedCornerShape(50)
+                        width = HeroHeaderDefaults.ActionBorderWidth,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = HeroHeaderDefaults.ActionBorderAlpha),
+                        shape = RoundedCornerShape(HeroHeaderDefaults.ActionCornerPercent)
                     )
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier.padding(horizontal = HeroHeaderDefaults.ActionHorizontalPadding),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(HeroHeaderDefaults.ActionIconSpacing)
                 ) {
                     Icon(
                         painter = painterResource(actionIcon),
                         contentDescription = null,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(HeroHeaderDefaults.ActionIconSize),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(

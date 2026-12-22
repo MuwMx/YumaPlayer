@@ -29,6 +29,15 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.cos
 import kotlin.math.sin
 
+private object OrbitRingDefaults {
+    const val BackOrbitDurationMs = 48_000L
+    const val FrontOrbitDurationMs = 32_000L
+    const val FullCircleDegrees = 360f
+    val BackOrbitRadius = 56.dp
+    val FrontOrbitRadius = 48.dp
+    val StarBaseSize = 12.dp
+}
+
 private data class StarPoint(val angle: Float, val scale: Float, val alpha: Float)
 
 private val FrontOrbitStars = listOf(
@@ -49,15 +58,15 @@ internal fun ActiveBackOrbitRing(
     modifier: Modifier = Modifier,
 ) {
     val rotationProvider = rememberOrbitRotation(
-        durationMillis = 48000L,
-        startAngle = 360f,
+        durationMillis = OrbitRingDefaults.BackOrbitDurationMs,
+        startAngle = OrbitRingDefaults.FullCircleDegrees,
         endAngle = 0f,
         isPaused = isPaused,
     )
     OrbitRing(
         stars = BackOrbitStars,
         rotationProvider = rotationProvider,
-        radius = 56.dp,
+        radius = OrbitRingDefaults.BackOrbitRadius,
         modifier = modifier,
     )
 }
@@ -68,15 +77,15 @@ internal fun ActiveFrontOrbitRing(
     modifier: Modifier = Modifier,
 ) {
     val rotationProvider = rememberOrbitRotation(
-        durationMillis = 32000L,
+        durationMillis = OrbitRingDefaults.FrontOrbitDurationMs,
         startAngle = 0f,
-        endAngle = 360f,
+        endAngle = OrbitRingDefaults.FullCircleDegrees,
         isPaused = isPaused,
     )
     OrbitRing(
         stars = FrontOrbitStars,
         rotationProvider = rotationProvider,
-        radius = 48.dp,
+        radius = OrbitRingDefaults.FrontOrbitRadius,
         modifier = modifier,
     )
 }
@@ -127,7 +136,7 @@ private fun OrbitRing(
             val rad = Math.toRadians(star.angle.toDouble())
             val x = (cos(rad) * radius.value).dp
             val y = (sin(rad) * radius.value).dp
-            val starSize = 12.dp * star.scale
+            val starSize = OrbitRingDefaults.StarBaseSize * star.scale
 
             StarShapeIcon(
                 size = starSize,

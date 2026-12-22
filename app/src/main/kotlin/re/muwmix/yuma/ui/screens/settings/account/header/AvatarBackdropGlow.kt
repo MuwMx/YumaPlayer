@@ -11,9 +11,9 @@ import android.graphics.Matrix
 import android.graphics.RuntimeShader
 import android.graphics.Shader
 import android.os.Build
+import android.os.SystemClock
 import androidx.annotation.RequiresApi
-import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,23 +24,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
-import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import org.intellij.lang.annotations.Language
 import kotlin.math.exp
-
-// ==========================================
-// ANIMATION TIMING CONTROLS
-// ==========================================
-private const val GLOW_LOOP_DURATION_MS = 45000f
-private const val GLOW_LOOP_DISTANCE = 4.0f
-private const val GLOW_SPEED = GLOW_LOOP_DISTANCE / GLOW_LOOP_DURATION_MS
 
 @Language("AGSL")
 private const val AVATAR_WARP_SHADER = """
@@ -50,30 +43,16 @@ layout(color) uniform half4 baseColor;
 uniform float hasAvatar;
 uniform shader avatarTex;
 
-// ==========================================
-// LIGHT GEOMETRY & FALLOFF
-// ==========================================
-const float2 GLOW_CENTER = float2(0.50, 0.22);
-const float GLOW_WIDTH = 0.90;
-const float GLOW_HEIGHT = 1.10;
-const float GLOW_FALLOFF = 1.45;
-const float OPACITY = 0.65;
+uniform float2 glowCenter;
+uniform float2 glowSize;
+uniform float glowFalloff;
+uniform float opacity;
+uniform float2 fadeRange;
+uniform float3 noiseParams;
+uniform float warpAmount;
+uniform float loopDistance;
+uniform float avatarSampleScale;
 
-const float FADE_START = 0.35;
-const float FADE_END = 0.85;
-
-// ==========================================
-// WAVE CONTROLS & DOWNWARD MOTION
-// ==========================================
-const float NOISE_SCALE = 0.90;
-const float NOISE_DETAIL = 1.20;
-const float NOISE_WARP = 2.20;
-const float WARP_AMOUNT = 0.14;
-const float LOOP_DISTANCE = 4.0;
-
-// ==========================================
-// SIMPLEX NOISE
-// ==========================================
 vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
 vec2 mod289(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
 vec3 permute(vec3 x) { return mod289(((x * 34.0) + 1.0) * x); }
@@ -125,66 +104,58 @@ float snoise(vec2 v) {
     return 130.0 * dot(m, g);
 }
 
-// ==========================================
-// DOMAIN WARPING (Seamless Loop)
-// ==========================================
 vec2 warpedNoise(vec2 uv, float t) {
-    float phase = fract(t / LOOP_DISTANCE);
+    float scale = noiseParams.x;
+    float detail = noiseParams.y;
+    float warp = noiseParams.z;
+
+    float phase = fract(t / loopDistance);
     float blend = phase * phase * (3.0 - 2.0 * phase);
 
-    // Y-axis phase offset creates seamless downward flow
-    float offsetA = -phase * LOOP_DISTANCE;
-    float offsetB = (1.0 - phase) * LOOP_DISTANCE;
+    float offsetA = -phase * loopDistance;
+    float offsetB = (1.0 - phase) * loopDistance;
 
     vec2 qA = vec2(
-        snoise(uv * NOISE_SCALE + vec2(0.0, offsetA)),
-        snoise(uv * NOISE_SCALE + vec2(5.2, 1.3 + offsetA))
+        snoise(uv * scale + vec2(0.0, offsetA)),
+        snoise(uv * scale + vec2(5.2, 1.3 + offsetA))
     );
     vec2 qB = vec2(
-        snoise(uv * NOISE_SCALE + vec2(0.0, offsetB)),
-        snoise(uv * NOISE_SCALE + vec2(5.2, 1.3 + offsetB))
+        snoise(uv * scale + vec2(0.0, offsetB)),
+        snoise(uv * scale + vec2(5.2, 1.3 + offsetB))
     );
 
     vec2 rA = vec2(
-        snoise(uv * NOISE_DETAIL + NOISE_WARP * qA + vec2(1.7, 9.2 + offsetA * 0.7)),
-        snoise(uv * NOISE_DETAIL + NOISE_WARP * qA + vec2(8.3, 2.8 + offsetA * 0.6))
+        snoise(uv * detail + warp * qA + vec2(1.7, 9.2 + offsetA * 0.7)),
+        snoise(uv * detail + warp * qA + vec2(8.3, 2.8 + offsetA * 0.6))
     );
     vec2 rB = vec2(
-        snoise(uv * NOISE_DETAIL + NOISE_WARP * qB + vec2(1.7, 9.2 + offsetB * 0.7)),
-        snoise(uv * NOISE_DETAIL + NOISE_WARP * qB + vec2(8.3, 2.8 + offsetB * 0.6))
+        snoise(uv * detail + warp * qB + vec2(1.7, 9.2 + offsetB * 0.7)),
+        snoise(uv * detail + warp * qB + vec2(8.3, 2.8 + offsetB * 0.6))
     );
 
     return mix(rA, rB, blend);
 }
 
-// ==========================================
-// MAIN SHADER
-// ==========================================
 half4 main(float2 fragCoord) {
     vec2 uv = fragCoord / resolution;
+    if (uv.y >= fadeRange.y) return half4(0.0);
 
-    // Distortion vector
     vec2 warp = warpedNoise(uv, time);
+    vec2 domeUv = (uv - glowCenter) + warp * warpAmount;
 
-    // Warped glow dome coordinates
-    vec2 domeUv = (uv - GLOW_CENTER) + warp * WARP_AMOUNT;
+    float d = length(domeUv * glowSize);
+    float edge = exp(-glowFalloff * d * d) * opacity;
+    float bottomFade = 1.0 - smoothstep(fadeRange.x, fadeRange.y, uv.y);
 
-    // Broad soft elliptical Gaussian falloff
-    float d = length(domeUv * vec2(GLOW_WIDTH, GLOW_HEIGHT));
-    float edge = exp(-GLOW_FALLOFF * d * d) * OPACITY;
-
-    // Bottom edge fade-out
-    float bottomFade = smoothstep(FADE_END, FADE_START, uv.y);
-
-    // Dithering
+    // R2 sequence avoids sin() banding artifacts in dark gradients.
     float dither = (fract(dot(fragCoord, vec2(0.7548776662, 0.5698402909))) - 0.5) / 255.0;
-
     float rawAlpha = edge * bottomFade;
     float alpha = clamp(rawAlpha + (rawAlpha > 0.01 ? dither : 0.0), 0.0, 1.0);
+    if (alpha <= 0.0) return half4(0.0);
 
     half3 color;
     if (hasAvatar > 0.5) {
-        vec2 sampleUv = clamp((domeUv * 0.85) + 0.5, 0.0, 1.0);
+        vec2 sampleUv = clamp((domeUv * avatarSampleScale) + 0.5, 0.0, 1.0);
         color = avatarTex.eval(sampleUv * resolution).rgb + dither;
     } else {
         color = baseColor.rgb;
@@ -200,17 +171,20 @@ fun AvatarBackdropGlow(
     avatarBitmap: Bitmap? = null,
     modifier: Modifier = Modifier,
     isPaused: Boolean = false,
+    config: AvatarBackdropConfig = AvatarBackdropConfig.Default,
 ) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         AgslBackdropGlow(
             accentColor = accentColor,
             avatarBitmap = avatarBitmap,
             isPaused = isPaused,
+            config = config,
             modifier = modifier,
         )
     } else {
         FallbackBackdropGlow(
             accentColor = accentColor,
+            config = config,
             modifier = modifier,
         )
     }
@@ -222,92 +196,113 @@ private fun AgslBackdropGlow(
     accentColor: Color,
     avatarBitmap: Bitmap?,
     isPaused: Boolean,
+    config: AvatarBackdropConfig,
     modifier: Modifier = Modifier,
 ) {
-    var currentTime by rememberSaveable { mutableFloatStateOf(0f) }
+    var currentTime by remember { mutableFloatStateOf(0f) }
 
-    LaunchedEffect(isPaused) {
-        if (isPaused) return@LaunchedEffect
-
-        var lastFrameMs = withInfiniteAnimationFrameMillis { it }
+    LaunchedEffect(isPaused, config.loopDurationMs, config.loopDistance, config.frameIntervalMs) {
+        if (isPaused || config.loopDurationMs <= 0f || config.loopDistance <= 0f) return@LaunchedEffect
+        val speed = config.loopDistance / config.loopDurationMs
+        var lastMs = SystemClock.uptimeMillis()
         while (true) {
-            withInfiniteAnimationFrameMillis { frameMs ->
-                val delta = (frameMs - lastFrameMs).coerceAtLeast(0L)
-                lastFrameMs = frameMs
-                currentTime = (currentTime + delta * GLOW_SPEED) % GLOW_LOOP_DISTANCE
-            }
+            delay(config.frameIntervalMs)
+            val nowMs = SystemClock.uptimeMillis()
+            val delta = (nowMs - lastMs).coerceAtLeast(0L)
+            lastMs = nowMs
+            currentTime = (currentTime + delta * speed) % config.loopDistance
         }
     }
 
     val shader = remember { RuntimeShader(AVATAR_WARP_SHADER) }
+    val shaderBrush = remember(shader) { ShaderBrush(shader) }
+    val matrix = remember { Matrix() }
     val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-
     val bitmapShader = remember(avatarBitmap) {
-        avatarBitmap?.let {
-            BitmapShader(it, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
-        }
+        avatarBitmap?.let { BitmapShader(it, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
     }
 
-    Canvas(
+    Spacer(
         modifier = modifier
             .fillMaxWidth()
-            .height(260.dp + statusBarHeight)
-    ) {
-        shader.setFloatUniform("resolution", size.width, size.height)
-        shader.setFloatUniform("time", currentTime)
-        shader.setColorUniform(
-            "baseColor",
-            android.graphics.Color.valueOf(
-                accentColor.red,
-                accentColor.green,
-                accentColor.blue,
-                1.0f
-            )
-        )
+            .height(config.height + statusBarHeight)
+            .drawWithCache {
+                shader.setFloatUniform("resolution", size.width, size.height)
+                shader.setFloatUniform("glowCenter", config.glowCenterX, config.glowCenterY)
+                shader.setFloatUniform("glowSize", config.glowWidth, config.glowHeight)
+                shader.setFloatUniform("glowFalloff", config.glowFalloff)
+                shader.setFloatUniform("opacity", config.opacity)
+                shader.setFloatUniform("fadeRange", config.fadeStart, config.fadeEnd)
+                shader.setFloatUniform(
+                    "noiseParams",
+                    config.noiseScale,
+                    config.noiseDetail,
+                    config.noiseWarp,
+                )
+                shader.setFloatUniform("warpAmount", config.warpAmount)
+                shader.setFloatUniform("loopDistance", config.loopDistance)
+                shader.setFloatUniform("avatarSampleScale", config.avatarSampleScale)
+                shader.setColorUniform(
+                    "baseColor",
+                    android.graphics.Color.valueOf(
+                        accentColor.red,
+                        accentColor.green,
+                        accentColor.blue,
+                        1.0f,
+                    ),
+                )
 
-        if (bitmapShader != null && avatarBitmap != null) {
-            val matrix = Matrix()
-            matrix.setScale(
-                size.width / avatarBitmap.width.toFloat(),
-                size.height / avatarBitmap.height.toFloat()
-            )
-            bitmapShader.setLocalMatrix(matrix)
+                if (bitmapShader != null && avatarBitmap != null) {
+                    matrix.setScale(
+                        size.width / avatarBitmap.width.toFloat(),
+                        size.height / avatarBitmap.height.toFloat(),
+                    )
+                    bitmapShader.setLocalMatrix(matrix)
+                    shader.setFloatUniform("hasAvatar", 1.0f)
+                    shader.setInputShader("avatarTex", bitmapShader)
+                } else {
+                    shader.setFloatUniform("hasAvatar", 0.0f)
+                }
 
-            shader.setFloatUniform("hasAvatar", 1.0f)
-            shader.setInputShader("avatarTex", bitmapShader)
-        } else {
-            shader.setFloatUniform("hasAvatar", 0.0f)
-        }
-
-        drawRect(brush = ShaderBrush(shader))
-    }
+                onDrawBehind {
+                    shader.setFloatUniform("time", currentTime)
+                    drawRect(brush = shaderBrush)
+                }
+            },
+    )
 }
 
 @Composable
 private fun FallbackBackdropGlow(
     accentColor: Color,
+    config: AvatarBackdropConfig,
     modifier: Modifier = Modifier,
 ) {
-    val colorStops = remember(accentColor) {
-        val f = 2.6f
-        Array(6) { i ->
-            val l = i / 5.0f
-            val alpha = if (i == 5) 0f else exp((-f * l * l).toDouble()).toFloat() * 0.62f
+    val colorStops = remember(accentColor, config) {
+        val steps = config.fallbackStops.coerceAtLeast(2)
+        val last = steps - 1
+        Array(steps) { i ->
+            val l = i / last.toFloat()
+            val alpha =
+                if (i == last) 0f
+                else exp((-config.fallbackFalloff * l * l).toDouble()).toFloat() * config.fallbackMaxAlpha
             l to accentColor.copy(alpha = alpha)
         }
     }
 
-    Canvas(
+    Spacer(
         modifier = modifier
             .fillMaxWidth()
-            .height(260.dp)
-    ) {
-        drawRect(
-            brush = Brush.radialGradient(
-                colorStops = colorStops,
-                center = Offset(size.width / 2f, size.height * 0.28f),
-                radius = size.width * 0.65f
-            )
-        )
-    }
+            .height(config.height)
+            .drawWithCache {
+                val brush = Brush.radialGradient(
+                    colorStops = colorStops,
+                    center = Offset(size.width * 0.5f, size.height * config.fallbackCenterYRatio),
+                    radius = size.width * config.fallbackRadiusRatio,
+                )
+                onDrawBehind {
+                    drawRect(brush = brush)
+                }
+            },
+    )
 }
