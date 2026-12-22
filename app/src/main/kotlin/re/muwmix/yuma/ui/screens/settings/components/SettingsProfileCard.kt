@@ -26,13 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -41,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import coil3.compose.AsyncImage
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.navigation.ContainerBoundsTransform
@@ -75,7 +67,7 @@ fun SettingsProfileCard(
     accountHandle: String,
     accountEmail: String,
     avatarUrl: String?,
-    bannerUrl: String?,
+    @Suppress("UNUSED_PARAMETER") bannerUrl: String?,
     isLoggedIn: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -193,37 +185,13 @@ fun SettingsProfileCard(
                         .fillMaxWidth()
                         .height(148.dp),
             ) {
-                if (isLoggedIn && !bannerUrl.isNullOrBlank()) {
-                    AsyncImage(
-                        model = bannerUrl,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-                                .drawWithContent {
-                                    drawContent()
-                                    drawRect(
-                                        brush =
-                                            Brush.verticalGradient(
-                                                0f to Color.Black,
-                                                0.50f to Color.Black,
-                                                1f to Color.Transparent,
-                                            ),
-                                        blendMode = BlendMode.DstIn,
-                                    )
-                                },
-                    )
-                } else {
-                    AvatarBackdropGlow(
-                        accentColor = MaterialTheme.colorScheme.primary,
-                        avatarBitmap = blurredAvatar,
-                        isPaused = shouldPauseAnimation,
-                        config = SettingsCardBackdropConfig,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
+                AvatarBackdropGlow(
+                    accentColor = MaterialTheme.colorScheme.primary,
+                    avatarBitmap = blurredAvatar,
+                    isPaused = shouldPauseAnimation,
+                    config = SettingsCardBackdropConfig,
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
 
             Box(

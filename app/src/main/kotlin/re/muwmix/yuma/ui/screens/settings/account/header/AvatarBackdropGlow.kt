@@ -5,9 +5,13 @@
 
 package re.muwmix.yuma.ui.screens.settings.account.header
 
+import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
+import android.graphics.BlendMode
 import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.RenderNode
 import android.graphics.RuntimeShader
 import android.graphics.Shader
 import android.os.Build
@@ -20,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -30,10 +35,13 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.nativeCanvas
 import kotlinx.coroutines.delay
 import org.intellij.lang.annotations.Language
 import kotlin.math.exp
+import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
+import androidx.core.graphics.withScale
 
 @Language("AGSL")
 private const val AVATAR_WARP_SHADER = """
@@ -169,7 +177,7 @@ half4 main(float2 fragCoord) {
 fun AvatarBackdropGlow(
     accentColor: Color,
     avatarBitmap: Bitmap? = null,
-    modifier: Modifier = Modifier,
+    @SuppressLint("ModifierParameter") modifier: Modifier = Modifier,
     isPaused: Boolean = false,
     config: AvatarBackdropConfig = AvatarBackdropConfig.Default,
 ) {
@@ -190,6 +198,23 @@ fun AvatarBackdropGlow(
     }
 }
 
+@Composable
+private fun rememberFallbackStops(
+    accentColor: Color,
+    config: AvatarBackdropConfig,
+): Array<Pair<Float, Color>> =
+    remember(accentColor, config) {
+        val steps = config.fallbackStops.coerceAtLeast(2)
+        val last = steps - 1
+        Array(steps) { i ->
+            val l = i / last.toFloat()
+            val alpha =
+                if (i == last) 0f
+                else exp((-config.fallbackFalloff * l * l).toDouble()).toFloat() * config.fallbackMaxAlpha
+            l to accentColor.copy(alpha = alpha)
+        }
+    }
+
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
 private fun AgslBackdropGlow(
@@ -206,7 +231,7 @@ private fun AgslBackdropGlow(
         val speed = config.loopDistance / config.loopDurationMs
         var lastMs = SystemClock.uptimeMillis()
         while (true) {
-            delay(config.frameIntervalMs)
+            delay(config.frameIntervalMs.milliseconds)
             val nowMs = SystemClock.uptimeMillis()
             val delta = (nowMs - lastMs).coerceAtLeast(0L)
             lastMs = nowMs
@@ -215,19 +240,48 @@ private fun AgslBackdropGlow(
     }
 
     val shader = remember { RuntimeShader(AVATAR_WARP_SHADER) }
-    val shaderBrush = remember(shader) { ShaderBrush(shader) }
+    val shaderPaint = remember(shader) {
+        Paint().apply {
+            this.shader = shader
+            // SRC replaces the offscreen layer directly without requiring an explicit clear pass.
+            blendMode = BlendMode.SRC
+        }
+    }
+    val layerPaint = remember { Paint(Paint.FILTER_BITMAP_FLAG) }
+    val renderNode = remember {
+        RenderNode("AvatarBackdropGlow").apply {
+            setUseCompositingLayer(true, layerPaint)
+        }
+    }
+    DisposableEffect(renderNode) {
+        onDispose { renderNode.discardDisplayList() }
+    }
+
     val matrix = remember { Matrix() }
     val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bitmapShader = remember(avatarBitmap) {
         avatarBitmap?.let { BitmapShader(it, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
     }
+    val fallbackStops = rememberFallbackStops(accentColor, config)
 
     Spacer(
         modifier = modifier
             .fillMaxWidth()
             .height(config.height + statusBarHeight)
             .drawWithCache {
-                shader.setFloatUniform("resolution", size.width, size.height)
+                if (size.width < 1f || size.height < 1f) {
+                    return@drawWithCache onDrawBehind {}
+                }
+
+                val scale = config.renderScale.coerceIn(0.15f, 1f)
+                val smallW = (size.width * scale).roundToInt().coerceAtLeast(16)
+                val smallH = (size.height * scale).roundToInt().coerceAtLeast(16)
+                val scaleX = size.width / smallW.toFloat()
+                val scaleY = size.height / smallH.toFloat()
+
+                renderNode.setPosition(0, 0, smallW, smallH)
+
+                shader.setFloatUniform("resolution", smallW.toFloat(), smallH.toFloat())
                 shader.setFloatUniform("glowCenter", config.glowCenterX, config.glowCenterY)
                 shader.setFloatUniform("glowSize", config.glowWidth, config.glowHeight)
                 shader.setFloatUniform("glowFalloff", config.glowFalloff)
@@ -254,8 +308,8 @@ private fun AgslBackdropGlow(
 
                 if (bitmapShader != null && avatarBitmap != null) {
                     matrix.setScale(
-                        size.width / avatarBitmap.width.toFloat(),
-                        size.height / avatarBitmap.height.toFloat(),
+                        smallW.toFloat() / avatarBitmap.width.toFloat(),
+                        smallH.toFloat() / avatarBitmap.height.toFloat(),
                     )
                     bitmapShader.setLocalMatrix(matrix)
                     shader.setFloatUniform("hasAvatar", 1.0f)
@@ -264,9 +318,35 @@ private fun AgslBackdropGlow(
                     shader.setFloatUniform("hasAvatar", 0.0f)
                 }
 
+                val fallbackBrush = Brush.radialGradient(
+                    colorStops = fallbackStops,
+                    center = Offset(size.width * 0.5f, size.height * config.fallbackCenterYRatio),
+                    radius = size.width * config.fallbackRadiusRatio,
+                )
+
+                var lastRecordedTime = Float.NaN
+                var needsRecord = true
+
                 onDrawBehind {
-                    shader.setFloatUniform("time", currentTime)
-                    drawRect(brush = shaderBrush)
+                    val nativeCanvas = drawContext.canvas.nativeCanvas
+                    if (!nativeCanvas.isHardwareAccelerated) {
+                        drawRect(brush = fallbackBrush)
+                        return@onDrawBehind
+                    }
+
+                    val t = currentTime
+                    if (needsRecord || lastRecordedTime != t || !renderNode.hasDisplayList()) {
+                        shader.setFloatUniform("time", t)
+                        val rc = renderNode.beginRecording(smallW, smallH)
+                        rc.drawRect(0f, 0f, smallW.toFloat(), smallH.toFloat(), shaderPaint)
+                        renderNode.endRecording()
+                        lastRecordedTime = t
+                        needsRecord = false
+                    }
+
+                    nativeCanvas.withScale(scaleX, scaleY) {
+                        nativeCanvas.drawRenderNode(renderNode)
+                    }
                 }
             },
     )
@@ -278,17 +358,7 @@ private fun FallbackBackdropGlow(
     config: AvatarBackdropConfig,
     modifier: Modifier = Modifier,
 ) {
-    val colorStops = remember(accentColor, config) {
-        val steps = config.fallbackStops.coerceAtLeast(2)
-        val last = steps - 1
-        Array(steps) { i ->
-            val l = i / last.toFloat()
-            val alpha =
-                if (i == last) 0f
-                else exp((-config.fallbackFalloff * l * l).toDouble()).toFloat() * config.fallbackMaxAlpha
-            l to accentColor.copy(alpha = alpha)
-        }
-    }
+    val colorStops = rememberFallbackStops(accentColor, config)
 
     Spacer(
         modifier = modifier

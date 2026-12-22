@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 
 data class AvatarBackdropConfig(
     val height: Dp = 260.dp,
+    val renderScale: Float = 0.33f,
     val loopDurationMs: Float = 45000f,
     val loopDistance: Float = 4.0f,
     val frameIntervalMs: Long = 33L,
