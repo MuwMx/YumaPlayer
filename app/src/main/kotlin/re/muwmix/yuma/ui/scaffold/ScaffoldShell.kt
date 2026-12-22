@@ -23,6 +23,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -48,6 +49,8 @@ import re.muwmix.yuma.constants.CropThumbnailToSquareKey
 import re.muwmix.yuma.constants.DisableBlurKey
 import re.muwmix.yuma.constants.HomeBackgroundStyle
 import re.muwmix.yuma.constants.SearchSource
+import re.muwmix.yuma.constants.SplashParticleTierCeilingKey
+import re.muwmix.yuma.constants.SplashParticleTierKey
 import re.muwmix.yuma.constants.SwipeToSongKey
 import re.muwmix.yuma.constants.TransitionBlurKey
 import re.muwmix.yuma.constants.UpdateChannel
@@ -69,10 +72,14 @@ import re.muwmix.yuma.ui.component.glass.LocalGlassConfig
 import re.muwmix.yuma.ui.component.glass.LocalGlassState
 import re.muwmix.yuma.ui.component.sheet.yumaSheetBackdropRecession
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.utils.rememberEnumPreference
 import re.muwmix.yuma.utils.rememberPreference
 import re.muwmix.yuma.ui.component.shimmer.ShimmerTheme
+import re.muwmix.yuma.ui.component.splash.ParticleEngine
+import re.muwmix.yuma.ui.component.splash.ParticleTier
 import re.muwmix.yuma.ui.component.splash.SplashOverlay
 import re.muwmix.yuma.ui.component.splash.SplashRevealRiseDp
+import re.muwmix.yuma.ui.component.splash.particleRipples
 import re.muwmix.yuma.ui.haptics.LocalYumaHaptics
 import re.muwmix.yuma.ui.main.LocalCropThumbnailToSquare
 import re.muwmix.yuma.ui.main.LocalDatabase
@@ -144,8 +151,29 @@ fun ScaffoldShell(
     onHandleIntent: (Intent?, NavHostController) -> Unit,
 ) {
     val rootBackgroundColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
+    val useSeamlessParticleBg = splashEnabled && homeBackgroundStyle == HomeBackgroundStyle.PARTICLES
+    var savedParticleTier by rememberEnumPreference(SplashParticleTierKey, defaultValue = ParticleTier.MEDIUM)
+    var savedParticleCeiling by rememberEnumPreference(SplashParticleTierCeilingKey, defaultValue = ParticleTier.HIGH)
+    val sharedParticleEngine = remember(useSeamlessParticleBg) {
+        if (useSeamlessParticleBg) {
+            ParticleEngine(
+                initialTier = savedParticleTier,
+                savedCeiling = savedParticleCeiling,
+                onSaveTier = { tier, ceiling ->
+                    savedParticleTier = tier
+                    if (ceiling != null) savedParticleCeiling = ceiling
+                },
+                includeFloaters = true,
+            )
+        } else {
+            null
+        }
+    }
     BoxWithConstraints(
-        modifier = Modifier.fillMaxSize().background(rootBackgroundColor),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(rootBackgroundColor)
+            .let { if (sharedParticleEngine != null) it.particleRipples(sharedParticleEngine) else it },
     ) {
         val appState = rememberScaffoldAppState(
             activity = activity,
@@ -223,10 +251,21 @@ fun ScaffoldShell(
             LocalAppContentObscured provides isAppContentObscuredState,
             LocalPlayerBackdropAlpha provides homeBackdropAlphaProvider,
         ) {
-            ScreenBackground(
-                isVisible = LocalGlobalVisibility.current && contentVisible && !LocalAppContentObscured.current.value,
-                modifier = Modifier.fillMaxSize(),
-            )
+            if (sharedParticleEngine != null) {
+                SplashOverlay(
+                    isDark = useDarkTheme,
+                    onBurstStart = onBurstStart,
+                    onPrewarmStart = onPrewarmStart,
+                    onDismiss = onSplashDismiss,
+                    persistAsBackground = true,
+                    externalEngine = sharedParticleEngine,
+                )
+            } else {
+                ScreenBackground(
+                    isVisible = LocalGlobalVisibility.current && contentVisible && !LocalAppContentObscured.current.value,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
             if (contentMounted || !splashEnabled) {
                 Row(
                     modifier = Modifier
@@ -388,12 +427,14 @@ fun ScaffoldShell(
                     }
                 }
             }
-            if (splashEnabled) {
+            if (splashEnabled && sharedParticleEngine == null) {
                 SplashOverlay(
                     isDark = useDarkTheme,
                     onBurstStart = onBurstStart,
                     onPrewarmStart = onPrewarmStart,
                     onDismiss = onSplashDismiss,
+                    persistAsBackground = false,
+                    includeFloaters = false,
                 )
             }
         }
