@@ -71,8 +71,8 @@ import re.muwmix.yuma.ui.component.sheet.yumaSheetBackdropRecession
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.utils.rememberPreference
 import re.muwmix.yuma.ui.component.shimmer.ShimmerTheme
-import re.muwmix.yuma.ui.component.splash.SplashConfig
 import re.muwmix.yuma.ui.component.splash.SplashOverlay
+import re.muwmix.yuma.ui.component.splash.SplashRevealRiseDp
 import re.muwmix.yuma.ui.haptics.LocalYumaHaptics
 import re.muwmix.yuma.ui.main.LocalCropThumbnailToSquare
 import re.muwmix.yuma.ui.main.LocalDatabase
@@ -233,7 +233,7 @@ fun ScaffoldShell(
                         .graphicsLayer {
                             val alphaValue = contentAlpha()
                             alpha = alphaValue
-                            translationY = (1f - alphaValue) * SplashConfig.Reveal.RISE_DP.dp.toPx()
+                            translationY = (1f - alphaValue) * SplashRevealRiseDp.dp.toPx()
                             compositingStrategy = CompositingStrategy.ModulateAlpha
                         }
                         .pointerInput(contentVisible) {

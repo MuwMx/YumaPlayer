@@ -19,15 +19,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.AppLanguageKey
 import re.muwmix.yuma.constants.DisableScreenshotKey
 import re.muwmix.yuma.constants.OnboardingCompletedKey
 import re.muwmix.yuma.constants.SYSTEM_DEFAULT
 import re.muwmix.yuma.constants.ScreenOrientation
 import re.muwmix.yuma.constants.ScreenOrientationKey
-import re.muwmix.yuma.ui.component.splash.SplashSlots
-import re.muwmix.yuma.ui.component.splash.SplashVectorLoader
 import re.muwmix.yuma.utils.PreferenceStore
 import re.muwmix.yuma.utils.dataStore
 import re.muwmix.yuma.utils.get
@@ -118,13 +115,5 @@ fun setupMainActivity(
                     }
                 }
             }
-    }
-
-    activity.lifecycleScope.launch(Dispatchers.Default) {
-        val path = SplashVectorLoader.loadPath(activity, R.drawable.about_splash)
-        withContext(Dispatchers.Main) {
-            SplashSlots.customVectorPath = path
-            SplashSlots.vectorVersion++
-        }
     }
 }

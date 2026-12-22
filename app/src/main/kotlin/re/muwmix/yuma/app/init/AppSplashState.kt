@@ -14,17 +14,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import re.muwmix.yuma.constants.SplashOverlayEnabledKey
-import re.muwmix.yuma.ui.component.splash.SplashConfig
-import re.muwmix.yuma.ui.component.splash.SplashSlots
+import re.muwmix.yuma.ui.component.splash.SplashRevealDurationMs
 import re.muwmix.yuma.utils.dataStore
 import re.muwmix.yuma.utils.rememberPreference
-import kotlin.time.Duration.Companion.milliseconds
 
 data class AppSplashState(
     val splashEnabled: Boolean,
@@ -50,12 +46,6 @@ fun rememberAppSplashState(
         withContext(Dispatchers.IO) {
             activity.dataStore.data.first()
         }
-        val isEnabled = snapshotFlow { splashEnabled }.first()
-        if (isEnabled) {
-            withTimeoutOrNull(600.milliseconds) {
-                snapshotFlow { SplashSlots.vectorVersion }.first { it > 0 }
-            }
-        }
         onReadyChange(true)
     }
     var coldSplash by remember(isReady) { mutableStateOf(splashEnabled) }
@@ -70,7 +60,7 @@ fun rememberAppSplashState(
     }
     val contentAlphaState = animateFloatAsState(
         targetValue = if (contentVisible) 1f else 0f,
-        animationSpec = tween(durationMillis = if (disableAnimations) 0 else SplashConfig.Reveal.DURATION_MS, easing = EaseOut),
+        animationSpec = tween(durationMillis = if (disableAnimations) 0 else SplashRevealDurationMs, easing = EaseOut),
         label = "splashContentAlpha",
     )
 
