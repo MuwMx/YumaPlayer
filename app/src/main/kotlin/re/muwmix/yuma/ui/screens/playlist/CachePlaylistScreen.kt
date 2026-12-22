@@ -384,8 +384,8 @@ fun CachePlaylistScreen(
                                     playerConnection.playQueue(
                                         ListQueue(
                                             title = cacheQueueTitle,
-                                            items = cachedSongList.map { it.toMediaItem() },
-                                            startIndex = cachedSongList.indexOfFirst { it.id == cachedSong.id },
+                                            items = filteredSongs.map { it.item.toMediaItem() },
+                                            startIndex = index,
                                         ),
                                     )
                                 }
