@@ -1968,7 +1968,7 @@
     <string name="spoiler_hidden">Nascosti</string>
     <string name="spoiler_revealed">Visibili</string>
     <string name="network_banner_offline">Nessuna connessione internet</string>
-    <string name="network_banner_online">Torna Online</string>
+    <string name="network_banner_online">Di nuovo Online</string>
     <string name="new_releases_unavailable_title">Le nuove pubblicazioni al momento non sono disponibili</string>
     <string name="new_releases_unavailable_desc">Yuma non riesce a caricare questa sezione da YouTube Music.</string>
     <string name="palette_picker_description">Scegli il colore base dell\'app (usato quando non c\'è alcuna copertina):</string>
@@ -2608,4 +2608,5 @@
     <string name="added_to_queue_format">Aggiunto alla coda: %1$s</string>
     <string name="monochrome_captcha_title">Verifica connessione</string>
     <string name="monochrome_captcha_subtitle">Completa la verifica sottostante per continuare con la riproduzione lossless.</string>
+    <string name="splash_shape_ring">Cerchio</string>
 </resources>
