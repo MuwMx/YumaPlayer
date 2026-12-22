@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -38,8 +39,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import kotlin.random.Random
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.constants.SplashOverlayEnabledKey
 import re.muwmix.yuma.constants.SplashParticleTierCeilingKey
@@ -52,6 +55,7 @@ import re.muwmix.yuma.utils.rememberPreference
 
 const val SplashRevealDurationMs: Int = 450
 const val SplashRevealRiseDp: Float = 24f
+private const val SplashUiRevealDelayMs: Long = 175L
 
 private val CrossAccentColor = Color(255, 120, 110)
 private val CrossCoreColor = Color(0xFFFFDEDB)
@@ -231,6 +235,7 @@ fun SplashOverlay(
     var startedIntro by remember { mutableStateOf(false) }
     var prewarmTriggered by remember { mutableStateOf(false) }
     var burstTriggered by remember { mutableStateOf(false) }
+    val revealScope = rememberCoroutineScope()
 
     val context = LocalContext.current
     val isOffline = remember { !isInternetAvailable(context) }
@@ -342,7 +347,10 @@ fun SplashOverlay(
                     }
                     if (!burstTriggered) {
                         burstTriggered = true
-                        currentOnBurstStart()
+                        revealScope.launch {
+                            delay(SplashUiRevealDelayMs)
+                            currentOnBurstStart()
+                        }
                     }
                 }
                 val onDone = {
