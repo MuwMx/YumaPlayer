@@ -29,9 +29,9 @@ internal fun MusicService.resolveYtPlaybackResponse(
             retryWithoutPlaybackLoginContext {
                 YTPlayerUtils.playerResponseForPlayback(
                     mediaId,
-                    audioQuality = qualityOverride ?: if (shouldBypassFlac) AudioQuality.LOW else audioQuality,
+                    audioQuality = qualityOverride ?: if (shouldBypassFlac) AudioQuality.LOW else configCollector.audioQuality,
                     connectivityManager = connectivityManager,
-                    preferredStreamClient = preferredStreamClient,
+                    preferredStreamClient = configCollector.preferredStreamClient,
                     networkMetered = isMeteredConnection,
                     pinnedFormat = if (preferMp4) null else pinnedStreamFormat(mediaId),
                     preferMp4 = preferMp4,

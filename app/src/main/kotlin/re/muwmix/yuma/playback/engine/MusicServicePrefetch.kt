@@ -24,15 +24,15 @@ internal fun MusicService.getOrCreateStreamPrefetcher(): StreamPrefetcher {
     val prefetcher = StreamPrefetcher(
         cacheSpec = PrefetchCacheSpec(
             downloadCache = downloadCache,
-            extractorPlaybackUrlCache = extractorPlaybackUrlCache,
-            losslessUrlCache = losslessUrlCache,
-            remotePlaybackTrackingUrlCache = remotePlaybackTrackingUrlCache,
-            contentLengthCache = contentLengthCache,
-            audioNormalizationFactorCache = audioNormalizationFactorCache,
+            extractorPlaybackUrlCache = playerEngineHolder.extractorPlaybackUrlCache,
+            losslessUrlCache = playerEngineHolder.losslessUrlCache,
+            remotePlaybackTrackingUrlCache = playerEngineHolder.remotePlaybackTrackingUrlCache,
+            contentLengthCache = playerEngineHolder.contentLengthCache,
+            audioNormalizationFactorCache = audioPolicyHolder.audioNormalizationFactorCache,
         ),
         dataSourceFactories = PrefetchDataSourceFactories(
-            mediaOkHttpClient = mediaOkHttpClient,
-            extractorMediaOkHttpClient = extractorMediaOkHttpClient,
+            mediaOkHttpClient = playerEngineHolder.mediaOkHttpClient,
+            extractorMediaOkHttpClient = playerEngineHolder.extractorMediaOkHttpClient,
         ),
         scope = scope,
         delegate = object : StreamPrefetcher.Delegate {
@@ -51,12 +51,12 @@ internal fun MusicService.getOrCreateStreamPrefetcher(): StreamPrefetcher {
 
             override val isLowDataEnabled get() = this@getOrCreateStreamPrefetcher.isLowDataEnabled
             override val currentPlaybackSource get() = this@getOrCreateStreamPrefetcher.currentPlaybackSource
-            override val preferredStreamClient get() = this@getOrCreateStreamPrefetcher.preferredStreamClient
-            override val audioQuality get() = this@getOrCreateStreamPrefetcher.audioQuality
-            override val enableMemoryCache get() = this@getOrCreateStreamPrefetcher.enableMemoryCache
+            override val preferredStreamClient get() = this@getOrCreateStreamPrefetcher.configCollector.preferredStreamClient
+            override val audioQuality get() = this@getOrCreateStreamPrefetcher.configCollector.audioQuality
+            override val enableMemoryCache get() = this@getOrCreateStreamPrefetcher.configCollector.enableMemoryCache
 
             override val database get() = this@getOrCreateStreamPrefetcher.database
-            override val streamingExtractionManager get() = this@getOrCreateStreamPrefetcher.streamingExtractionManager
+            override val streamingExtractionManager get() = this@getOrCreateStreamPrefetcher.playerEngineHolder.streamingExtractionManager
             override val losslessStreamResolver get() = this@getOrCreateStreamPrefetcher.losslessStreamResolver.get()
             override val dataStore get() = this@getOrCreateStreamPrefetcher.dataStore
 

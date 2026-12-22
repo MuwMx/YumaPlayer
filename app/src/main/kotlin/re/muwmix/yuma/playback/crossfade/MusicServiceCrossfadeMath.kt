@@ -11,7 +11,7 @@ import re.muwmix.yuma.extensions.metadata
 
 @Deprecated("Use re.muwmix.yuma.audiodsp.effectiveCrossfadeDuration directly")
 internal fun MusicService.effectiveCrossfadeDuration(duration: Long): Long? =
-    re.muwmix.yuma.audiodsp.effectiveCrossfadeDuration(duration, crossfadeDurationMs)
+    re.muwmix.yuma.audiodsp.effectiveCrossfadeDuration(duration, crossfadeState.crossfadeDurationMs)
 
 @Deprecated("Use re.muwmix.yuma.audiodsp.isGaplessAlbumTransition directly")
 internal fun MusicService.isGaplessAlbumTransition(
@@ -47,4 +47,4 @@ internal fun MusicService.isGaplessAlbumTransition(
 
 @Deprecated("Use re.muwmix.yuma.audiodsp.requiredStartBufferMs directly")
 internal fun MusicService.requiredCrossfadeStartBufferMs(durationMs: Long): Long =
-    re.muwmix.yuma.audiodsp.requiredStartBufferMs(crossfadeDurationMs)
+    re.muwmix.yuma.audiodsp.requiredStartBufferMs(crossfadeState.crossfadeDurationMs)

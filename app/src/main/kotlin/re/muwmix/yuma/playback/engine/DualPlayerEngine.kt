@@ -9,6 +9,6 @@ import re.muwmix.yuma.audiodsp.CrossfadeTarget
 import re.muwmix.yuma.playback.MusicService
 
 internal fun MusicService.prepareNext(target: CrossfadeTarget): ExoPlayer? {
-    val success = controller.prepareNext(target)
+    val success = playerEngineHolder.controller.prepareNext(target)
     return if (success) transitionDeck?.player as? ExoPlayer else null
 }

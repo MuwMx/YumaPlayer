@@ -80,7 +80,7 @@ internal fun MusicService.computeCrossfadeTriggerAt(
     triggerOffset: Long,
     automixPlanTriggerAtMs: Long?,
 ): Long = resolveCrossfadeTriggerAt(
-    automixEnabled = automixEnabled,
+    automixEnabled = crossfadeState.automixEnabled,
     outgoingAnalysis = outgoingAnalysis,
     durationMs = duration,
     triggerOffsetMs = triggerOffset,
@@ -108,7 +108,7 @@ internal fun resolveIncomingCueInMs(
 }
 
 internal fun MusicService.resolveCrossfadeTarget(): CrossfadeTarget? {
-    if (!crossfadeEnabled || crossfadeDurationMs <= 0L) return null
+    if (!crossfadeState.crossfadeEnabled || crossfadeState.crossfadeDurationMs <= 0L) return null
     if (player.mediaItemCount == 0 || player.currentTimeline.isEmpty) return null
     if (player.playbackState == Player.STATE_IDLE || player.playbackState == Player.STATE_ENDED) return null
 
@@ -130,7 +130,7 @@ internal fun MusicService.resolveCrossfadeTarget(): CrossfadeTarget? {
 
     val currentItem = player.getMediaItemAt(currentIndex)
     val targetItem = player.getMediaItemAt(targetIndex)
-    if (!repeatCurrent && crossfadeGapless && isGaplessAlbumTransition(currentItem, targetItem)) return null
+    if (!repeatCurrent && crossfadeState.crossfadeGapless && isGaplessAlbumTransition(currentItem, targetItem)) return null
 
     return CrossfadeTarget(
         index = targetIndex,

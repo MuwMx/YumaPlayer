@@ -76,14 +76,14 @@ internal fun MusicService.createResolvedUpstreamDataSourceFactory(): DataSource.
         DefaultDataSource.Factory(
             applicationContext,
             ChunkedDataSource.Factory(
-                upstream = OkHttpDataSource.Factory(mediaOkHttpClient),
+                upstream = OkHttpDataSource.Factory(playerEngineHolder.mediaOkHttpClient),
                 chunkBytes = STREAM_CHUNK_BYTES,
             ),
         )
     val extractorMediaFactory =
         DefaultDataSource.Factory(
             applicationContext,
-            OkHttpDataSource.Factory(extractorMediaOkHttpClient),
+            OkHttpDataSource.Factory(playerEngineHolder.extractorMediaOkHttpClient),
         )
     val routingFactory =
         DataSource.Factory {
@@ -193,7 +193,7 @@ internal fun MusicService.resolveMediaItemForCast(mediaItem: MediaItem): MediaIt
 
 internal fun MusicService.isExtractorPlaybackUri(uri: Uri): Boolean {
     val url = uri.toString()
-    return extractorPlaybackUrlCache.values.any { it.url == url } ||
+    return playerEngineHolder.extractorPlaybackUrlCache.values.any { it.url == url } ||
         uri.path?.startsWith("/api/play/") == true
 }
 

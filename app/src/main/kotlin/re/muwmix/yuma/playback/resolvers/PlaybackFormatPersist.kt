@@ -140,7 +140,7 @@ internal fun MusicService.persistPlaybackFormat(
 ): DataSpec {
     playbackData.playbackTracking
         ?.remotePlaybackTrackingUrl()
-        ?.let { remotePlaybackTrackingUrlCache[mediaId] = it }
+        ?.let { playerEngineHolder.remotePlaybackTrackingUrlCache[mediaId] = it }
     val format = playbackData.format
     val loudnessDb = playbackData.audioConfig?.loudnessDb
     val perceptualLoudnessDb = playbackData.audioConfig?.perceptualLoudnessDb
@@ -151,7 +151,7 @@ internal fun MusicService.persistPlaybackFormat(
             .removeSurrounding("\"")
             .substringBefore("\"")
     resolvedContentLength.takeIf { it > 0L }?.let {
-        contentLengthCache[ytStreamCacheKey(mediaId)] = it
+        playerEngineHolder.contentLengthCache[ytStreamCacheKey(mediaId)] = it
     }
 
     Timber
@@ -176,7 +176,7 @@ internal fun MusicService.persistPlaybackFormat(
             playbackUrl = playbackData.playbackTracking?.videostatsPlaybackUrl?.baseUrl,
         )
     val resolvedNormalizationFactor = calculateAudioNormalizationFactor(formatEntity, normalizeAudio = true)
-    audioNormalizationFactorCache[mediaId] = resolvedNormalizationFactor
+    audioPolicyHolder.audioNormalizationFactorCache[mediaId] = resolvedNormalizationFactor
     scope.launch {
         if (currentMediaMetadata.value?.id == mediaId &&
             dataStore.get(AudioNormalizationKey, true)

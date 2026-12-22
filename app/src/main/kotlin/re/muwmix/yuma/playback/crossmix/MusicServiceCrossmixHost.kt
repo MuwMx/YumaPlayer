@@ -33,6 +33,7 @@ import re.muwmix.yuma.extensions.collect
 import re.muwmix.yuma.extensions.currentMetadata
 import re.muwmix.yuma.extensions.metadata
 import re.muwmix.yuma.extensions.setOffloadEnabled
+import re.muwmix.yuma.playback.cancelCrossfade
 import re.muwmix.yuma.playback.MusicService
 import re.muwmix.yuma.playback.PlaybackConstants
 import re.muwmix.yuma.playback.TransitionMarker
@@ -58,8 +59,8 @@ internal class MusicServiceCrossmixHost(
     internal fun updateTransitionMarker(marker: TransitionMarker?) {
         val blocked = when (service.transitionMode) {
             TransitionMode.OFF -> true
-            TransitionMode.CROSSMIX -> isCrossmixLogicallyBlocked() || service.isCrossfading
-            TransitionMode.CROSSFADE, TransitionMode.AUTOMIX -> !service.crossfadeEnabled
+            TransitionMode.CROSSMIX -> isCrossmixLogicallyBlocked() || service.crossfadeState.isCrossfading
+            TransitionMode.CROSSFADE, TransitionMode.AUTOMIX -> !service.crossfadeState.crossfadeEnabled
         }
         service._transitionMarker.value = if (blocked) null else marker?.takeIf { it.mediaId.isNotBlank() && it.positionMs > 0L }
     }
@@ -130,24 +131,24 @@ internal class MusicServiceCrossmixHost(
                 updateTransitionMarker(null)
                 when (mode) {
                     TransitionMode.CROSSMIX -> {
-                        service.crossfadeEnabled = false
-                        service.automixEnabled = false
-                        service.cancelPlayerCrossfade(resetVolume = true, resetPauseAtEnd = true)
+                        service.crossfadeState.crossfadeEnabled = false
+                        service.crossfadeState.automixEnabled = false
+                        service.cancelCrossfade(resetVolume = true, resetPauseAtEnd = true)
                         service.crossmixDirector.onSettingsChanged()
                     }
                     TransitionMode.CROSSFADE, TransitionMode.AUTOMIX -> {
                         service.crossmixDirector.release()
                         service._crossmixStatus.value = null
-                        service.crossfadeEnabled = true
-                        service.automixEnabled = (mode == TransitionMode.AUTOMIX)
+                        service.crossfadeState.crossfadeEnabled = true
+                        service.crossfadeState.automixEnabled = (mode == TransitionMode.AUTOMIX)
                         service.scheduleCrossfade()
                     }
                     TransitionMode.OFF -> {
                         service.crossmixDirector.release()
                         service._crossmixStatus.value = null
-                        service.crossfadeEnabled = false
-                        service.automixEnabled = false
-                        service.cancelPlayerCrossfade(resetVolume = true, resetPauseAtEnd = true)
+                        service.crossfadeState.crossfadeEnabled = false
+                        service.crossfadeState.automixEnabled = false
+                        service.cancelCrossfade(resetVolume = true, resetPauseAtEnd = true)
                     }
                 }
             }
@@ -176,7 +177,7 @@ internal class MusicServiceCrossmixHost(
                 setOffloadEnabled(false)
             }
         service.registerStreamInspector(incoming, incomingInspector)
-        service.djFilterByPlayer[incoming] = incomingDjFilter
+        service.playerEngineHolder.djFilterByPlayer[incoming] = incomingDjFilter
         service.crossmixProcessorByPlayer[incoming] = incomingCrossmixProcessor
 
         val queueItems = (0 until service.player.mediaItemCount).mapNotNull {
@@ -216,7 +217,7 @@ internal class MusicServiceCrossmixHost(
         service.publishStreamTelemetry(incoming)
         service.playerEngineHolder.dualForwardingPlayer.attachPlayer(incoming)
 
-        val exoDeckController = service.controller as? ExoDeckController
+        val exoDeckController = service.playerEngineHolder.controller as? ExoDeckController
         if (exoDeckController != null) {
             val filter = service.djFilterFor(incoming) ?: DjFilterAudioProcessor()
             exoDeckController.promoteDeck(incoming, filter)
@@ -255,7 +256,7 @@ internal class MusicServiceCrossmixHost(
             outgoing.release()
         }
         service.crossmixProcessorByPlayer.remove(outgoing)
-        service.djFilterByPlayer.remove(outgoing)
+        service.playerEngineHolder.djFilterByPlayer.remove(outgoing)
     }
 
     override fun discard(incoming: ExoPlayer) {
@@ -265,12 +266,12 @@ internal class MusicServiceCrossmixHost(
             incoming.release()
         }
         service.crossmixProcessorByPlayer.remove(incoming)
-        service.djFilterByPlayer.remove(incoming)
+        service.playerEngineHolder.djFilterByPlayer.remove(incoming)
     }
 
     override fun crossmixBlocker(): String? = when {
         service.transitionMode != TransitionMode.CROSSMIX -> "Crossfade is set to ${service.transitionMode.name.lowercase()}, not Crossmix"
-        service.isCrossfading -> "A plain crossfade is running"
+        service.crossfadeState.isCrossfading -> "A plain crossfade is running"
         service.player.repeatMode == Player.REPEAT_MODE_ONE -> "Repeat one plays the song straight round"
         (service.castPlaybackRepository.screenState.value as? CastScreenState.Success)?.uiState?.isConnected == true -> "Casting: Crossmix waits until you're back"
         service.sleepTimer.pauseWhenSongEnd.value -> "The sleep timer stops after this song"
@@ -301,7 +302,7 @@ internal class MusicServiceCrossmixHost(
     }
 
     override fun albumOf(index: Int): String? {
-        if (!service.crossfadeGapless || index !in 0 until service.player.mediaItemCount) return null
+        if (!service.crossfadeState.crossfadeGapless || index !in 0 until service.player.mediaItemCount) return null
         return service.player.getMediaItemAt(index).mediaMetadata.albumTitle?.toString()?.takeIf { it.isNotBlank() }
     }
 
@@ -320,5 +321,5 @@ internal class MusicServiceCrossmixHost(
     }
 
     override fun fallbackDurationMs(): Long =
-        if (service.crossfadeDurationMs > 0L) service.crossfadeDurationMs else 5_000L
+        if (service.crossfadeState.crossfadeDurationMs > 0L) service.crossfadeState.crossfadeDurationMs else 5_000L
 }

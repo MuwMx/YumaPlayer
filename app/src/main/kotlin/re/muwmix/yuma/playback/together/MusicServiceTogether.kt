@@ -10,7 +10,9 @@ import android.content.Intent
 import android.os.SystemClock
 import android.widget.Toast
 import androidx.datastore.preferences.core.edit
+import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import re.muwmix.yuma.playback.queues.Queue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -74,7 +76,7 @@ internal fun MusicService.startTogetherHost(
 
     ioScope.launch(SilentHandler) {
         stopTogetherInternal()
-        togetherIsOnlineSession = false
+        configCollector.togetherIsOnlineSession = false
 
         val localIp = getLocalIpv4Address()
         val sessionId =
@@ -103,7 +105,7 @@ internal fun MusicService.startTogetherHost(
                 sessionKey = sessionKey,
                 hostDisplayName = displayName.trim().ifBlank { getString(R.string.app_name) },
                 initialSettings = settings,
-                hostParticipantId = togetherHostId,
+                hostParticipantId = configCollector.togetherHostId,
             )
 
         server.onEvent = { event ->
@@ -113,7 +115,7 @@ internal fun MusicService.startTogetherHost(
         }
 
         server.start(port)
-        togetherServer = server
+        configCollector.togetherServer = server
 
         scope.launch(SilentHandler) {
             togetherSessionState.value =
@@ -127,11 +129,11 @@ internal fun MusicService.startTogetherHost(
                 )
         }
 
-        togetherBroadcastJob =
+        configCollector.togetherBroadcastJob =
             ioScope.launch(SilentHandler) {
-                while (togetherServer === server) {
-                    if (togetherAuthorityParticipantId == null || togetherAuthorityParticipantId == togetherHostId) {
-                        val state = buildTogetherRoomState(sessionId = sessionId, hostId = togetherHostId)
+                while (configCollector.togetherServer === server) {
+                    if (configCollector.togetherAuthorityParticipantId == null || configCollector.togetherAuthorityParticipantId == configCollector.togetherHostId) {
+                        val state = buildTogetherRoomState(sessionId = sessionId, hostId = configCollector.togetherHostId)
                         server.broadcastRoomState(state)
                         scope.launch(SilentHandler) {
                             val hosting = togetherSessionState.value as? re.muwmix.yuma.together.TogetherSessionState.Hosting
@@ -184,7 +186,7 @@ internal fun MusicService.startTogetherOnlineHost(
 
     ioScope.launch(SilentHandler) {
         stopTogetherInternal()
-        togetherIsOnlineSession = true
+        configCollector.togetherIsOnlineSession = true
 
         val baseUrl =
             re.muwmix.yuma.together.TogetherOnlineEndpoint
@@ -243,7 +245,7 @@ internal fun MusicService.startTogetherOnlineHost(
                 externalScope = ioScope,
                 sessionId = created.sessionId,
                 sessionKey = created.hostKey,
-                hostId = togetherHostId,
+                hostId = configCollector.togetherHostId,
                 hostDisplayName = hostName,
                 initialSettings = created.settings,
                 clientId = getOrCreateTogetherClientId(),
@@ -256,7 +258,7 @@ internal fun MusicService.startTogetherOnlineHost(
             }
         }
 
-        togetherOnlineHost = onlineHost
+        configCollector.togetherOnlineHost = onlineHost
 
         scope.launch(SilentHandler) {
             togetherSessionState.value =
@@ -285,20 +287,20 @@ internal fun MusicService.startTogetherOnlineHost(
             return@launch
         }
 
-        togetherOnlineConnectJob?.cancel()
-        togetherOnlineConnectJob =
+        configCollector.togetherOnlineConnectJob?.cancel()
+        configCollector.togetherOnlineConnectJob =
             ioScope.launch(SilentHandler) {
                 onlineHost.connect(wsUrl)
             }
 
-        togetherBroadcastJob =
+        configCollector.togetherBroadcastJob =
             ioScope.launch(SilentHandler) {
-                while (togetherOnlineHost === onlineHost) {
+                while (configCollector.togetherOnlineHost === onlineHost) {
                     val state =
-                        if (togetherAuthorityParticipantId == null || togetherAuthorityParticipantId == togetherHostId) {
+                        if (configCollector.togetherAuthorityParticipantId == null || configCollector.togetherAuthorityParticipantId == configCollector.togetherHostId) {
                             buildTogetherRoomState(
                                 sessionId = created.sessionId,
-                                hostId = togetherHostId,
+                                hostId = configCollector.togetherHostId,
                             )
                         } else {
                             null
@@ -355,26 +357,26 @@ internal fun MusicService.joinTogether(
 
     ioScope.launch(SilentHandler) {
         stopTogetherInternal()
-        togetherIsOnlineSession = false
+        configCollector.togetherIsOnlineSession = false
         val client =
             re.muwmix.yuma.together.TogetherClient(
                 ioScope,
                 clientId = getOrCreateTogetherClientId(),
             )
-        togetherClient = client
-        togetherClock =
+        configCollector.togetherClient = client
+        configCollector.togetherClock =
             re.muwmix.yuma.together
                 .TogetherClock()
-        togetherSelfParticipantId = null
-        togetherLastAppliedQueueHash = null
+        configCollector.togetherSelfParticipantId = null
+        configCollector.togetherLastAppliedQueueHash = null
 
-        togetherClientEventsJob?.cancel()
-        togetherClientEventsJob =
+        configCollector.togetherClientEventsJob?.cancel()
+        configCollector.togetherClientEventsJob =
             ioScope.launch(SilentHandler) {
                 client.events.collect { event ->
                     when (event) {
                         is re.muwmix.yuma.together.TogetherClientEvent.Welcome -> {
-                            togetherSelfParticipantId = event.welcome.participantId
+                            configCollector.togetherSelfParticipantId = event.welcome.participantId
                             scope.launch(SilentHandler) {
                                 val state = togetherSessionState.value
                                 if (state is re.muwmix.yuma.together.TogetherSessionState.Joining) {
@@ -382,7 +384,7 @@ internal fun MusicService.joinTogether(
                                     val initial =
                                         re.muwmix.yuma.together.TogetherRoomState(
                                             sessionId = joinInfo.sessionId,
-                                            hostId = togetherHostId,
+                                            hostId = configCollector.togetherHostId,
                                             participants =
                                                 listOf(
                                                     re.muwmix.yuma.together.TogetherParticipant(
@@ -426,7 +428,7 @@ internal fun MusicService.joinTogether(
                         is re.muwmix.yuma.together.TogetherClientEvent.ControlRequested -> {
                             val joined =
                                 togetherSessionState.value as? re.muwmix.yuma.together.TogetherSessionState.Joined
-                            if (togetherAuthorityParticipantId == togetherSelfParticipantId &&
+                            if (configCollector.togetherAuthorityParticipantId == configCollector.togetherSelfParticipantId &&
                                 joined?.roomState?.settings?.allowGuestsToControlPlayback == true
                             ) {
                                 applyHostControl(event.request.action)
@@ -436,7 +438,7 @@ internal fun MusicService.joinTogether(
                         is re.muwmix.yuma.together.TogetherClientEvent.AddTrackRequested -> {
                             val joined =
                                 togetherSessionState.value as? re.muwmix.yuma.together.TogetherSessionState.Joined
-                            if (togetherAuthorityParticipantId == togetherSelfParticipantId &&
+                            if (configCollector.togetherAuthorityParticipantId == configCollector.togetherSelfParticipantId &&
                                 joined?.roomState?.settings?.allowGuestsToAddTracks == true
                             ) {
                                 applyHostAddTrack(event.request.track, event.request.mode)
@@ -465,7 +467,7 @@ internal fun MusicService.joinTogether(
                                         togetherSessionState.value as? re.muwmix.yuma.together.TogetherSessionState.Joined
                                     if (joined?.role is re.muwmix.yuma.together.TogetherRole.Guest) {
                                         togetherPendingGuestControl = null
-                                        togetherLastSentControlAction = null
+                                        configCollector.togetherLastSentControlAction = null
                                         scope.launch(SilentHandler) { applyRemoteRoomState(joined.roomState, force = true) }
                                     }
                                 }
@@ -492,7 +494,7 @@ internal fun MusicService.joinTogether(
                         }
 
                         is re.muwmix.yuma.together.TogetherClientEvent.HeartbeatPong -> {
-                            val clock = togetherClock ?: return@collect
+                            val clock = configCollector.togetherClock ?: return@collect
                             clock.onPong(
                                 sentAtElapsedMs = event.pong.clientElapsedRealtimeMs,
                                 receivedAtElapsedMs = event.receivedAtElapsedRealtimeMs,
@@ -564,7 +566,7 @@ internal fun MusicService.joinTogetherOnline(
 
     ioScope.launch(SilentHandler) {
         stopTogetherInternal()
-        togetherIsOnlineSession = true
+        configCollector.togetherIsOnlineSession = true
 
         val baseUrl =
             re.muwmix.yuma.together.TogetherOnlineEndpoint
@@ -618,20 +620,20 @@ internal fun MusicService.joinTogetherOnline(
                 clientId = getOrCreateTogetherClientId(),
                 bearerToken = togetherToken,
             )
-        togetherClient = client
-        togetherClock =
+        configCollector.togetherClient = client
+        configCollector.togetherClock =
             re.muwmix.yuma.together
                 .TogetherClock()
-        togetherSelfParticipantId = null
-        togetherLastAppliedQueueHash = null
+        configCollector.togetherSelfParticipantId = null
+        configCollector.togetherLastAppliedQueueHash = null
 
-        togetherClientEventsJob?.cancel()
-        togetherClientEventsJob =
+        configCollector.togetherClientEventsJob?.cancel()
+        configCollector.togetherClientEventsJob =
             ioScope.launch(SilentHandler) {
                 client.events.collect { event ->
                     when (event) {
                         is re.muwmix.yuma.together.TogetherClientEvent.Welcome -> {
-                            togetherSelfParticipantId = event.welcome.participantId
+                            configCollector.togetherSelfParticipantId = event.welcome.participantId
                             scope.launch(SilentHandler) {
                                 val state = togetherSessionState.value
                                 if (state is re.muwmix.yuma.together.TogetherSessionState.JoiningOnline) {
@@ -639,7 +641,7 @@ internal fun MusicService.joinTogetherOnline(
                                     val initial =
                                         re.muwmix.yuma.together.TogetherRoomState(
                                             sessionId = resolved.sessionId,
-                                            hostId = togetherHostId,
+                                            hostId = configCollector.togetherHostId,
                                             participants =
                                                 listOf(
                                                     re.muwmix.yuma.together.TogetherParticipant(
@@ -683,7 +685,7 @@ internal fun MusicService.joinTogetherOnline(
                         is re.muwmix.yuma.together.TogetherClientEvent.ControlRequested -> {
                             val joined =
                                 togetherSessionState.value as? re.muwmix.yuma.together.TogetherSessionState.Joined
-                            if (togetherAuthorityParticipantId == togetherSelfParticipantId &&
+                            if (configCollector.togetherAuthorityParticipantId == configCollector.togetherSelfParticipantId &&
                                 joined?.roomState?.settings?.allowGuestsToControlPlayback == true
                             ) {
                                 applyHostControl(event.request.action)
@@ -693,7 +695,7 @@ internal fun MusicService.joinTogetherOnline(
                         is re.muwmix.yuma.together.TogetherClientEvent.AddTrackRequested -> {
                             val joined =
                                 togetherSessionState.value as? re.muwmix.yuma.together.TogetherSessionState.Joined
-                            if (togetherAuthorityParticipantId == togetherSelfParticipantId &&
+                            if (configCollector.togetherAuthorityParticipantId == configCollector.togetherSelfParticipantId &&
                                 joined?.roomState?.settings?.allowGuestsToAddTracks == true
                             ) {
                                 applyHostAddTrack(event.request.track, event.request.mode)
@@ -722,7 +724,7 @@ internal fun MusicService.joinTogetherOnline(
                                         togetherSessionState.value as? re.muwmix.yuma.together.TogetherSessionState.Joined
                                     if (joined?.role is re.muwmix.yuma.together.TogetherRole.Guest) {
                                         togetherPendingGuestControl = null
-                                        togetherLastSentControlAction = null
+                                        configCollector.togetherLastSentControlAction = null
                                         scope.launch(SilentHandler) { applyRemoteRoomState(joined.roomState, force = true) }
                                     }
                                 }
@@ -749,7 +751,7 @@ internal fun MusicService.joinTogetherOnline(
                         }
 
                         is re.muwmix.yuma.together.TogetherClientEvent.HeartbeatPong -> {
-                            val clock = togetherClock ?: return@collect
+                            val clock = configCollector.togetherClock ?: return@collect
                             clock.onPong(
                                 sentAtElapsedMs = event.pong.clientElapsedRealtimeMs,
                                 receivedAtElapsedMs = event.receivedAtElapsedRealtimeMs,
@@ -827,8 +829,8 @@ internal fun MusicService.leaveTogether() {
 }
 
 internal fun MusicService.updateTogetherSettings(settings: re.muwmix.yuma.together.TogetherRoomSettings) {
-    val server = togetherServer
-    val onlineHost = togetherOnlineHost
+    val server = configCollector.togetherServer
+    val onlineHost = configCollector.togetherOnlineHost
     if (server == null && onlineHost == null) return
     ioScope.launch(SilentHandler) {
         server?.updateSettings(settings)
@@ -840,8 +842,8 @@ internal fun MusicService.approveTogetherParticipant(
     participantId: String,
     approved: Boolean,
 ) {
-    val server = togetherServer
-    val onlineHost = togetherOnlineHost
+    val server = configCollector.togetherServer
+    val onlineHost = configCollector.togetherOnlineHost
     if (server == null && onlineHost == null) return
     ioScope.launch(SilentHandler) {
         server?.approveParticipant(participantId, approved)
@@ -853,7 +855,7 @@ internal fun MusicService.kickTogetherParticipant(
     participantId: String,
     reason: String? = null,
 ) {
-    val onlineHost = togetherOnlineHost ?: return
+    val onlineHost = configCollector.togetherOnlineHost ?: return
     ioScope.launch(SilentHandler) {
         onlineHost.kickParticipant(participantId, reason)
     }
@@ -863,7 +865,7 @@ internal fun MusicService.banTogetherParticipant(
     participantId: String,
     reason: String? = null,
 ) {
-    val onlineHost = togetherOnlineHost ?: return
+    val onlineHost = configCollector.togetherOnlineHost ?: return
     ioScope.launch(SilentHandler) {
         onlineHost.banParticipant(participantId, reason)
     }
@@ -871,10 +873,10 @@ internal fun MusicService.banTogetherParticipant(
 
 internal fun MusicService.transferTogetherHostOwnership(participantId: String) {
     val targetId = participantId.trim()
-    if (targetId.isBlank() || targetId == togetherHostId || targetId == togetherSelfParticipantId) return
-    val server = togetherServer
-    val onlineHost = togetherOnlineHost
-    val client = togetherClient
+    if (targetId.isBlank() || targetId == configCollector.togetherHostId || targetId == configCollector.togetherSelfParticipantId) return
+    val server = configCollector.togetherServer
+    val onlineHost = configCollector.togetherOnlineHost
+    val client = configCollector.togetherClient
     val joined = togetherSessionState.value as? re.muwmix.yuma.together.TogetherSessionState.Joined
     ioScope.launch(SilentHandler) {
         when {
@@ -895,7 +897,7 @@ internal fun MusicService.transferTogetherHostOwnership(participantId: String) {
 
 internal fun MusicService.requestTogetherControl(action: re.muwmix.yuma.together.ControlAction) {
     val client =
-        togetherClient ?: run {
+        configCollector.togetherClient ?: run {
             showTogetherNotice(getString(R.string.network_unavailable), key = "TOGETHER_CLIENT_MISSING")
             return
         }
@@ -907,13 +909,13 @@ internal fun MusicService.requestTogetherControl(action: re.muwmix.yuma.together
         return
     }
     val now = android.os.SystemClock.elapsedRealtime()
-    val lastAction = togetherLastSentControlAction
-    val lastAt = togetherLastSentControlAtElapsedMs
+    val lastAction = configCollector.togetherLastSentControlAction
+    val lastAt = configCollector.togetherLastSentControlAtElapsedMs
     if (lastAction == action && now - lastAt < 350L) return
-    togetherLastSentControlAction = action
-    togetherLastSentControlAtElapsedMs = now
+    configCollector.togetherLastSentControlAction = action
+    configCollector.togetherLastSentControlAtElapsedMs = now
 
-    val timeout = if (togetherIsOnlineSession) 5000L else 2000L
+    val timeout = if (configCollector.togetherIsOnlineSession) 5000L else 2000L
     togetherPendingGuestControl =
         when (action) {
             re.muwmix.yuma.together.ControlAction.Play -> {
@@ -952,7 +954,7 @@ internal fun MusicService.requestTogetherAddTrack(
     track: re.muwmix.yuma.together.TogetherTrack,
     mode: re.muwmix.yuma.together.AddTrackMode,
 ) {
-    val client = togetherClient ?: return
+    val client = configCollector.togetherClient ?: return
     val state = togetherSessionState.value as? re.muwmix.yuma.together.TogetherSessionState.Joined ?: return
     if (state.role !is re.muwmix.yuma.together.TogetherRole.Guest) return
     if (!state.roomState.settings.allowGuestsToAddTracks) {
@@ -1000,8 +1002,8 @@ internal suspend fun MusicService.handleTogetherHostEvent(
         }
 
         is re.muwmix.yuma.together.TogetherServerEvent.RoomStateReceived -> {
-            if (event.state.hostId != togetherHostId) {
-                togetherSelfParticipantId = togetherHostId
+            if (event.state.hostId != configCollector.togetherHostId) {
+                configCollector.togetherSelfParticipantId = configCollector.togetherHostId
                 applyRemoteRoomState(event.state, force = true)
             }
         }
@@ -1036,9 +1038,9 @@ internal fun MusicService.markTogetherHostParticipant(
     )
 
 internal fun MusicService.handleTogetherHostTransferred(participantId: String) {
-    togetherAuthorityParticipantId = participantId
-    if (participantId != togetherHostId) {
-        togetherSelfParticipantId = togetherHostId
+    configCollector.togetherAuthorityParticipantId = participantId
+    if (participantId != configCollector.togetherHostId) {
+        configCollector.togetherSelfParticipantId = configCollector.togetherHostId
     }
     scope.launch(SilentHandler) {
         when (val current = togetherSessionState.value) {
@@ -1047,13 +1049,13 @@ internal fun MusicService.handleTogetherHostTransferred(participantId: String) {
                 togetherSessionState.value =
                     re.muwmix.yuma.together.TogetherSessionState.Joined(
                         role =
-                            if (participantId == togetherHostId) {
+                            if (participantId == configCollector.togetherHostId) {
                                 re.muwmix.yuma.together.TogetherRole.Host
                             } else {
                                 re.muwmix.yuma.together.TogetherRole.Guest
                             },
                         sessionId = current.sessionId,
-                        selfParticipantId = togetherHostId,
+                        selfParticipantId = configCollector.togetherHostId,
                         roomState =
                             roomState
                                 ?: re.muwmix.yuma.together.TogetherRoomState(
@@ -1068,13 +1070,13 @@ internal fun MusicService.handleTogetherHostTransferred(participantId: String) {
                 togetherSessionState.value =
                     re.muwmix.yuma.together.TogetherSessionState.Joined(
                         role =
-                            if (participantId == togetherHostId) {
+                            if (participantId == configCollector.togetherHostId) {
                                 re.muwmix.yuma.together.TogetherRole.Host
                             } else {
                                 re.muwmix.yuma.together.TogetherRole.Guest
                             },
                         sessionId = current.sessionId,
-                        selfParticipantId = togetherHostId,
+                        selfParticipantId = configCollector.togetherHostId,
                         roomState =
                             roomState
                                 ?: re.muwmix.yuma.together.TogetherRoomState(
@@ -1107,8 +1109,8 @@ internal fun MusicService.handleTogetherHostTransferred(participantId: String) {
 internal fun MusicService.handleTogetherClientHostTransferred(transfer: re.muwmix.yuma.together.HostTransferred) {
     val participantId = transfer.participantId
     handleTogetherHostTransferred(participantId)
-    val client = togetherClient ?: return
-    if (participantId != togetherSelfParticipantId) return
+    val client = configCollector.togetherClient ?: return
+    if (participantId != configCollector.togetherSelfParticipantId) return
     startTogetherAuthorityBroadcast(transfer.sessionId, participantId, client)
 }
 
@@ -1117,10 +1119,10 @@ internal fun MusicService.startTogetherAuthorityBroadcast(
     participantId: String,
     client: re.muwmix.yuma.together.TogetherClient,
 ) {
-    togetherBroadcastJob?.cancel()
-    togetherBroadcastJob =
+    configCollector.togetherBroadcastJob?.cancel()
+    configCollector.togetherBroadcastJob =
         ioScope.launch(SilentHandler) {
-            while (togetherClient === client && togetherAuthorityParticipantId == participantId) {
+            while (configCollector.togetherClient === client && configCollector.togetherAuthorityParticipantId == participantId) {
                 val state = buildTogetherRoomState(sessionId = sessionId, hostId = participantId)
                 client.sendRoomState(state)
                 kotlinx.coroutines.delay(TogetherPlaybackSync.BroadcastIntervalMs)
@@ -1132,11 +1134,11 @@ internal fun MusicService.startTogetherHeartbeat(
     sessionId: String,
     client: re.muwmix.yuma.together.TogetherClient,
 ) {
-    togetherHeartbeatJob?.cancel()
-    togetherHeartbeatJob =
+    configCollector.togetherHeartbeatJob?.cancel()
+    configCollector.togetherHeartbeatJob =
         ioScope.launch(SilentHandler) {
             var pingId = 0L
-            while (togetherClient === client) {
+            while (configCollector.togetherClient === client) {
                 val now = android.os.SystemClock.elapsedRealtime()
                 client.sendHeartbeat(sessionId = sessionId, pingId = pingId++, clientElapsedRealtimeMs = now)
                 kotlinx.coroutines.delay(2000)
@@ -1145,50 +1147,50 @@ internal fun MusicService.startTogetherHeartbeat(
 }
 
 internal suspend fun MusicService.stopTogetherInternal() {
-    togetherBroadcastJob?.cancel()
-    togetherBroadcastJob = null
+    configCollector.togetherBroadcastJob?.cancel()
+    configCollector.togetherBroadcastJob = null
 
-    togetherOnlineConnectJob?.cancel()
-    togetherOnlineConnectJob = null
+    configCollector.togetherOnlineConnectJob?.cancel()
+    configCollector.togetherOnlineConnectJob = null
 
-    togetherClientEventsJob?.cancel()
-    togetherClientEventsJob = null
+    configCollector.togetherClientEventsJob?.cancel()
+    configCollector.togetherClientEventsJob = null
 
-    togetherHeartbeatJob?.cancel()
-    togetherHeartbeatJob = null
+    configCollector.togetherHeartbeatJob?.cancel()
+    configCollector.togetherHeartbeatJob = null
 
-    togetherClock = null
-    togetherSelfParticipantId = null
-    togetherAuthorityParticipantId = null
+    configCollector.togetherClock = null
+    configCollector.togetherSelfParticipantId = null
+    configCollector.togetherAuthorityParticipantId = null
     togetherParticipantNames.clear()
-    togetherLastAppliedQueueHash = null
-    togetherIsOnlineSession = false
-    togetherApplyingRemote = false
-    togetherSuppressEchoUntilElapsedMs = 0L
-    togetherLastAppliedRoomStateSentAtElapsedMs = 0L
-    togetherLastRemoteAppliedPlayWhenReady = null
-    togetherLastRemoteAppliedIndex = -1
-    togetherLastSentControlAtElapsedMs = 0L
-    togetherLastSentControlAction = null
+    configCollector.togetherLastAppliedQueueHash = null
+    configCollector.togetherIsOnlineSession = false
+    configCollector.togetherApplyingRemote = false
+    configCollector.togetherSuppressEchoUntilElapsedMs = 0L
+    configCollector.togetherLastAppliedRoomStateSentAtElapsedMs = 0L
+    configCollector.togetherLastRemoteAppliedPlayWhenReady = null
+    configCollector.togetherLastRemoteAppliedIndex = -1
+    configCollector.togetherLastSentControlAtElapsedMs = 0L
+    configCollector.togetherLastSentControlAction = null
     togetherPendingGuestControl = null
 
     try {
-        togetherClient?.disconnect()
+        configCollector.togetherClient?.disconnect()
     } catch (_: Exception) {
     }
-    togetherClient = null
+    configCollector.togetherClient = null
 
     try {
-        togetherOnlineHost?.disconnect()
+        configCollector.togetherOnlineHost?.disconnect()
     } catch (_: Exception) {
     }
-    togetherOnlineHost = null
+    configCollector.togetherOnlineHost = null
 
     try {
-        togetherServer?.stop()
+        configCollector.togetherServer?.stop()
     } catch (_: Exception) {
     }
-    togetherServer = null
+    configCollector.togetherServer = null
 }
 
 internal fun re.muwmix.yuma.together.TogetherTrack.toMediaMetadata(): re.muwmix.yuma.models.MediaMetadata =
@@ -1222,3 +1224,26 @@ internal fun MusicService.getLocalIpv4Address(): String? =
             .map { it.hostAddress }
             .firstOrNull { it?.isNotBlank() == true && it != "127.0.0.1" }
     }.getOrNull()
+
+internal fun MusicService.createTogetherCoordinator(): ServiceTogetherCoordinator =
+    ServiceTogetherCoordinator(
+        configCollector = configCollector,
+        playerProvider = { player },
+        delegate = object : ServiceTogetherCoordinator.Delegate {
+            override fun getString(resId: Int): String = this@createTogetherCoordinator.getString(resId)
+            override fun showTogetherNotice(message: String, key: String?) = this@createTogetherCoordinator.showTogetherNotice(message, key)
+            override fun playNext(items: List<MediaItem>) = this@createTogetherCoordinator.playNext(items)
+            override fun addToQueue(items: List<MediaItem>) = this@createTogetherCoordinator.addToQueue(items)
+            override var suppressAutoPlayback: Boolean
+                get() = this@createTogetherCoordinator.suppressAutoPlayback
+                set(value) { this@createTogetherCoordinator.suppressAutoPlayback = value }
+            override var currentQueue: Queue
+                get() = this@createTogetherCoordinator.currentQueue
+                set(value) { this@createTogetherCoordinator.currentQueue = value }
+            override var queueTitle: String?
+                get() = this@createTogetherCoordinator.queueTitle
+                set(value) { this@createTogetherCoordinator.queueTitle = value }
+            override fun getPendingGuestControl(): TogetherPendingGuestControl? = togetherPendingGuestControl
+            override fun clearPendingGuestControl() { togetherPendingGuestControl = null }
+        },
+    )

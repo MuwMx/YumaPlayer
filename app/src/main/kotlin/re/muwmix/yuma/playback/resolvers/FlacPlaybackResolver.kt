@@ -67,24 +67,24 @@ internal fun MusicService.resolveFlacPlaybackDataSpec(
 
                     if (result != null) {
                         Timber.tag("FLAC_PLAYBACK").i("FLAC resolved successfully: origin=${result.origin}, url=${result.url}")
-                        if (enableMemoryCache) {
-                            losslessUrlCache.put(formatKey, result)
+                        if (configCollector.enableMemoryCache) {
+                            playerEngineHolder.losslessUrlCache.put(formatKey, result)
                         }
                     } else {
                         Timber.tag("FLAC_PLAYBACK").w("FLAC resolver returned NULL for $mediaId")
-                        losslessUrlCache.remove(formatKey)
+                        playerEngineHolder.losslessUrlCache.remove(formatKey)
                     }
                     result
                 }
             } catch (e: InterruptedException) {
                 Timber.tag("FLAC_PLAYBACK").d("FLAC resolving interrupted by player skip")
-                losslessUrlCache.remove(formatIdForSource(mediaId, PlaybackSource.FLAC))
+                playerEngineHolder.losslessUrlCache.remove(formatIdForSource(mediaId, PlaybackSource.FLAC))
                 null
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
                 Timber.tag("FLAC_PLAYBACK").e(e, "FLAC resolve failed")
-                losslessUrlCache.remove(formatIdForSource(mediaId, PlaybackSource.FLAC))
+                playerEngineHolder.losslessUrlCache.remove(formatIdForSource(mediaId, PlaybackSource.FLAC))
                 null
             }
         }

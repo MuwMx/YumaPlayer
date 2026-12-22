@@ -200,7 +200,7 @@ internal class PlaybackHistoryStore(
                 }
 
         val playbackUrl = tracking?.remotePlaybackTrackingUrl() ?: return false
-        service.remotePlaybackTrackingUrlCache[mediaId] = playbackUrl
+        service.playerEngineHolder.remotePlaybackTrackingUrlCache[mediaId] = playbackUrl
         val cpn = PlayerClient.newCpn()
 
         val registered =
@@ -208,7 +208,7 @@ internal class PlaybackHistoryStore(
                 .onFailure { throwable ->
                     if (throwable is CancellationException) throw throwable
                     service.historyCoordinator.remoteTrackingCache.remove(mediaId, tracking)
-                    service.remotePlaybackTrackingUrlCache.remove(mediaId, playbackUrl)
+                    service.playerEngineHolder.remotePlaybackTrackingUrlCache.remove(mediaId, playbackUrl)
                     Timber.tag("MusicService").w(throwable, "Failed to register remote playback history for %s", mediaId)
                 }
                 .onSuccess { YouTube.notifyHistorySynced() }

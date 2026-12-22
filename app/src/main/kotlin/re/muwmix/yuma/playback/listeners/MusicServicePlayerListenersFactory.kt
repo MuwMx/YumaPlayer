@@ -14,6 +14,7 @@ import re.muwmix.yuma.playback.host.*
 import re.muwmix.yuma.playback.discord.*
 
 import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.utils.dataStore
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -94,9 +95,9 @@ internal fun MusicService.createMusicServicePlayerListeners(): MusicServicePlaye
 
             override val togetherSessionState: StateFlow<re.muwmix.yuma.together.TogetherSessionState>
                 get() = service.togetherSessionState
-            override val togetherSuppressEchoUntilElapsedMs: Long get() = service.togetherSuppressEchoUntilElapsedMs
-            override val togetherLastRemoteAppliedIndex: Int get() = service.togetherLastRemoteAppliedIndex
-            override val togetherLastRemoteAppliedPlayWhenReady: Boolean? get() = service.togetherLastRemoteAppliedPlayWhenReady
+            override val togetherSuppressEchoUntilElapsedMs: Long get() = service.configCollector.togetherSuppressEchoUntilElapsedMs
+            override val togetherLastRemoteAppliedIndex: Int get() = service.configCollector.togetherLastRemoteAppliedIndex
+            override val togetherLastRemoteAppliedPlayWhenReady: Boolean? get() = service.configCollector.togetherLastRemoteAppliedPlayWhenReady
             override fun isTogetherApplyingRemote(): Boolean = service.isTogetherApplyingRemote()
             override suspend fun applyRemoteRoomState(
                 roomState: re.muwmix.yuma.together.TogetherRoomState,
@@ -196,37 +197,37 @@ internal fun MusicService.createMusicServicePlayerListeners(): MusicServicePlaye
         object : MusicServicePlayerListeners.CrossfadeHooks {
             override val secondaryCrossfadePlayer: ExoPlayer? get() = service.secondaryCrossfadePlayer
             override var secondaryPreparationFailedMediaId: String?
-                get() = service.secondaryPreparationFailedMediaId
+                get() = service.crossfadeState.secondaryPreparationFailedMediaId
                 set(value) {
-                    service.secondaryPreparationFailedMediaId = value
+                    service.crossfadeState.secondaryPreparationFailedMediaId = value
                 }
             override var hasPreparedSecondaryPlayer: Boolean
-                get() = service.hasPreparedSecondaryPlayer
+                get() = service.crossfadeState.hasPreparedSecondaryPlayer
                 set(value) {
-                    service.hasPreparedSecondaryPlayer = value
+                    service.crossfadeState.hasPreparedSecondaryPlayer = value
                 }
             override var isCrossfading: Boolean
-                get() = service.isCrossfading
+                get() = service.crossfadeState.isCrossfading
                 set(value) {
-                    service.isCrossfading = value
+                    service.crossfadeState.isCrossfading = value
                 }
-            override val crossfadeHandoffInProgress: Boolean get() = service.crossfadeHandoffInProgress
+            override val crossfadeHandoffInProgress: Boolean get() = service.crossfadeState.crossfadeHandoffInProgress
             override val isCrossmixTransitioning: Boolean
                 get() = service.isCrossmixDirectorInitialized && service.crossmixDirector.isTransitioning
             override var crossfadePlaybackRequested: Boolean
-                get() = service.crossfadePlaybackRequested
+                get() = service.crossfadeState.crossfadePlaybackRequested
                 set(value) {
-                    service.crossfadePlaybackRequested = value
+                    service.crossfadeState.crossfadePlaybackRequested = value
                 }
             override var crossfadeTriggerJob: Job?
-                get() = service.crossfadeTriggerJob
+                get() = service.crossfadeState.crossfadeTriggerJob
                 set(value) {
-                    service.crossfadeTriggerJob = value
+                    service.crossfadeState.crossfadeTriggerJob = value
                 }
             override var activeCrossfadeScheduledKey: Pair<String, CrossfadeTarget>?
-                get() = service.activeCrossfadeScheduledKey
+                get() = service.crossfadeState.activeCrossfadeScheduledKey
                 set(value) {
-                    service.activeCrossfadeScheduledKey = value
+                    service.crossfadeState.activeCrossfadeScheduledKey = value
                 }
             override fun currentEffectivePlayerVolume(): Float = service.currentEffectivePlayerVolume()
             override fun audioFocusVolumeFactor(): Float = service.audioFocusVolumeFactor.value

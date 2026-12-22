@@ -40,16 +40,16 @@ internal inline fun <T> MusicService.readAudioEffectValue(
 ): T? = re.muwmix.yuma.playback.audio.readAudioEffectValue(operation, block)
 
 internal fun MusicService.updateEqCapabilitiesFromEffect(eq: Equalizer) {
-    val bandCount = readAudioEffectValue("equalizer band count") { eq.numberOfBands.toInt().coerceAtLeast(0) } ?: 0
-    val range = readAudioEffectValue("equalizer band range") { eq.bandLevelRange }
+    val bandCount = readAudioEffectValue("audioPolicyHolder.equalizer band count") { eq.numberOfBands.toInt().coerceAtLeast(0) } ?: 0
+    val range = readAudioEffectValue("audioPolicyHolder.equalizer band range") { eq.bandLevelRange }
     val minMb = range?.getOrNull(0)?.toInt() ?: -1500
     val maxMb = range?.getOrNull(1)?.toInt() ?: 1500
     val center = (0 until bandCount).map { band ->
-        (readAudioEffectValue("equalizer center frequency for band $band") { eq.getCenterFreq(band.toShort()) } ?: 0) / 1000
+        (readAudioEffectValue("audioPolicyHolder.equalizer center frequency for band $band") { eq.getCenterFreq(band.toShort()) } ?: 0) / 1000
     }
-    val presetCount = readAudioEffectValue("equalizer preset count") { eq.numberOfPresets.toInt().coerceAtLeast(0) } ?: 0
+    val presetCount = readAudioEffectValue("audioPolicyHolder.equalizer preset count") { eq.numberOfPresets.toInt().coerceAtLeast(0) } ?: 0
     val presets = (0 until presetCount).map { idx ->
-        readAudioEffectValue("equalizer preset name for preset $idx") { eq.getPresetName(idx.toShort()).toString() } ?: "Preset ${idx + 1}"
+        readAudioEffectValue("audioPolicyHolder.equalizer preset name for preset $idx") { eq.getPresetName(idx.toShort()).toString() } ?: "Preset ${idx + 1}"
     }
     eqCapabilities.value = EqCapabilities(
         bandCount = bandCount,
@@ -61,33 +61,33 @@ internal fun MusicService.updateEqCapabilitiesFromEffect(eq: Equalizer) {
 }
 
 internal fun MusicService.releaseAudioEffectInstances() {
-    audioEffectsSessionId = null
-    try { equalizer?.release() } catch (_: Exception) {}
-    try { bassBoost?.release() } catch (_: Exception) {}
-    try { virtualizer?.release() } catch (_: Exception) {}
-    try { loudnessEnhancer?.release() } catch (_: Exception) {}
-    equalizer = null
-    bassBoost = null
-    virtualizer = null
-    loudnessEnhancer = null
+    audioPolicyHolder.audioEffectsSessionId = null
+    try { audioPolicyHolder.equalizer?.release() } catch (_: Exception) {}
+    try { audioPolicyHolder.bassBoost?.release() } catch (_: Exception) {}
+    try { audioPolicyHolder.virtualizer?.release() } catch (_: Exception) {}
+    try { audioPolicyHolder.loudnessEnhancer?.release() } catch (_: Exception) {}
+    audioPolicyHolder.equalizer = null
+    audioPolicyHolder.bassBoost = null
+    audioPolicyHolder.virtualizer = null
+    audioPolicyHolder.loudnessEnhancer = null
     eqCapabilities.value = null
 }
 
 internal fun MusicService.releaseAudioEffects() {
-    audioEffectsInitializationJob?.cancel()
-    audioEffectsInitializationJob = null
+    audioPolicyHolder.audioEffectsInitializationJob?.cancel()
+    audioPolicyHolder.audioEffectsInitializationJob = null
     releaseAudioEffectInstances()
     releaseEqualizerService()
 }
 
 internal fun MusicService.ensureAudioEffects(sessionId: Int) {
     if (sessionId <= 0) return
-    val hasAnyEffect = equalizer != null || bassBoost != null || virtualizer != null || loudnessEnhancer != null
-    if (audioEffectsSessionId == sessionId && (hasAnyEffect || audioEffectsInitializationJob?.isActive == true)) return
-    audioEffectsInitializationJob?.cancel()
-    audioEffectsInitializationJob = null
+    val hasAnyEffect = audioPolicyHolder.equalizer != null || audioPolicyHolder.bassBoost != null || audioPolicyHolder.virtualizer != null || audioPolicyHolder.loudnessEnhancer != null
+    if (audioPolicyHolder.audioEffectsSessionId == sessionId && (hasAnyEffect || audioPolicyHolder.audioEffectsInitializationJob?.isActive == true)) return
+    audioPolicyHolder.audioEffectsInitializationJob?.cancel()
+    audioPolicyHolder.audioEffectsInitializationJob = null
     if (initializeAudioEffects(sessionId)) return
-    audioEffectsInitializationJob = scope.launch {
+    audioPolicyHolder.audioEffectsInitializationJob = scope.launch {
         repeat(AudioPolicyConstants.AUDIO_EFFECT_INITIALIZATION_MAX_ATTEMPTS - 1) {
             delay(AudioPolicyConstants.AUDIO_EFFECT_INITIALIZATION_RETRY_DELAY_MS)
             if (localPlayer.audioSessionId != sessionId || !shouldKeepAudioEffectSessionOpen()) return@launch
@@ -98,14 +98,14 @@ internal fun MusicService.ensureAudioEffects(sessionId: Int) {
 
 internal fun MusicService.initializeAudioEffects(sessionId: Int): Boolean {
     releaseAudioEffectInstances()
-    audioEffectsSessionId = sessionId
-    equalizer = createAudioEffect("Equalizer", sessionId) { Equalizer(0, sessionId) }
-    bassBoost = createAudioEffect("BassBoost", sessionId) { BassBoost(0, sessionId) }
-    virtualizer = createAudioEffect("Virtualizer", sessionId) { Virtualizer(0, sessionId) }
-    loudnessEnhancer = createAudioEffect("LoudnessEnhancer", sessionId) { LoudnessEnhancer(sessionId) }
-    equalizer?.let(::updateEqCapabilitiesFromEffect)
+    audioPolicyHolder.audioEffectsSessionId = sessionId
+    audioPolicyHolder.equalizer = createAudioEffect("Equalizer", sessionId) { Equalizer(0, sessionId) }
+    audioPolicyHolder.bassBoost = createAudioEffect("BassBoost", sessionId) { BassBoost(0, sessionId) }
+    audioPolicyHolder.virtualizer = createAudioEffect("Virtualizer", sessionId) { Virtualizer(0, sessionId) }
+    audioPolicyHolder.loudnessEnhancer = createAudioEffect("LoudnessEnhancer", sessionId) { LoudnessEnhancer(sessionId) }
+    audioPolicyHolder.equalizer?.let(::updateEqCapabilitiesFromEffect)
     applyEqSettingsToEffects(desiredEqSettings.value)
-    return equalizer != null
+    return audioPolicyHolder.equalizer != null
 }
 
 internal inline fun <T> MusicService.createAudioEffect(
@@ -118,32 +118,32 @@ internal inline fun <T> MusicService.createAudioEffect(
 
 internal fun MusicService.applyEqSettingsToEffects(settings: EqSettings) {
     if (isEqualizerServiceActive || audioPass.engaged) {
-        equalizer?.enabled = false
-        bassBoost?.enabled = false
-        virtualizer?.enabled = false
-        loudnessEnhancer?.enabled = false
+        audioPolicyHolder.equalizer?.enabled = false
+        audioPolicyHolder.bassBoost?.enabled = false
+        audioPolicyHolder.virtualizer?.enabled = false
+        audioPolicyHolder.loudnessEnhancer?.enabled = false
         return
     }
-    val eq = equalizer ?: return
+    val eq = audioPolicyHolder.equalizer ?: return
     val caps = eqCapabilities.value
-    val bandCount = caps?.bandCount ?: readAudioEffectValue("equalizer band count") { eq.numberOfBands.toInt() } ?: 0
-    val minMb = caps?.minBandLevelMb ?: readAudioEffectValue("equalizer minimum band level") { eq.bandLevelRange.getOrNull(0)?.toInt() } ?: -1500
-    val maxMb = caps?.maxBandLevelMb ?: readAudioEffectValue("equalizer maximum band level") { eq.bandLevelRange.getOrNull(1)?.toInt() } ?: 1500
+    val bandCount = caps?.bandCount ?: readAudioEffectValue("audioPolicyHolder.equalizer band count") { eq.numberOfBands.toInt() } ?: 0
+    val minMb = caps?.minBandLevelMb ?: readAudioEffectValue("audioPolicyHolder.equalizer minimum band level") { eq.bandLevelRange.getOrNull(0)?.toInt() } ?: -1500
+    val maxMb = caps?.maxBandLevelMb ?: readAudioEffectValue("audioPolicyHolder.equalizer maximum band level") { eq.bandLevelRange.getOrNull(1)?.toInt() } ?: 1500
     val levels = resampleLevelsByIndex(settings.bandLevelsMb, bandCount)
     runCatching { eq.enabled = settings.enabled }
     for (band in 0 until bandCount) {
         val levelMb = levels.getOrNull(band)?.coerceIn(minMb, maxMb) ?: 0
         runCatching { eq.setBandLevel(band.toShort(), levelMb.toShort()) }
     }
-    bassBoost?.let { bb ->
+    audioPolicyHolder.bassBoost?.let { bb ->
         runCatching { bb.enabled = settings.bassBoostEnabled }
         runCatching { bb.setStrength(settings.bassBoostStrength.toShort()) }
     }
-    virtualizer?.let { v ->
+    audioPolicyHolder.virtualizer?.let { v ->
         runCatching { v.enabled = settings.virtualizerEnabled }
         runCatching { v.setStrength(settings.virtualizerStrength.toShort()) }
     }
-    loudnessEnhancer?.let { le ->
+    audioPolicyHolder.loudnessEnhancer?.let { le ->
         val gainMb = if (settings.outputGainEnabled) settings.outputGainMb.coerceIn(-1500, 1500) else 0
         runCatching { le.setTargetGain(gainMb) }
         runCatching { le.enabled = settings.outputGainEnabled }
@@ -165,21 +165,21 @@ internal fun MusicService.reconcileAudioEffectSession() {
 }
 
 internal fun MusicService.openAudioEffectSession() {
-    if (isAudioEffectSessionOpened) return
+    if (audioPolicyHolder.isAudioEffectSessionOpened) return
     val sessionId = localPlayer.audioSessionId
     if (sessionId <= 0) return
-    isAudioEffectSessionOpened = true
-    openedAudioSessionId = sessionId
+    audioPolicyHolder.isAudioEffectSessionOpened = true
+    audioPolicyHolder.openedAudioSessionId = sessionId
     audioLabStore.reapplyToDsp()
     ensureAudioEffects(sessionId)
     sendOpenAudioEffectSessionBroadcast(sessionId)
 }
 
 internal fun MusicService.closeAudioEffectSession() {
-    if (!isAudioEffectSessionOpened) return
-    isAudioEffectSessionOpened = false
-    val sessionId = openedAudioSessionId ?: localPlayer.audioSessionId
-    openedAudioSessionId = null
+    if (!audioPolicyHolder.isAudioEffectSessionOpened) return
+    audioPolicyHolder.isAudioEffectSessionOpened = false
+    val sessionId = audioPolicyHolder.openedAudioSessionId ?: localPlayer.audioSessionId
+    audioPolicyHolder.openedAudioSessionId = null
     releaseAudioEffects()
     if (sessionId <= 0) return
     sendCloseAudioEffectSessionBroadcast(sessionId)
@@ -187,8 +187,8 @@ internal fun MusicService.closeAudioEffectSession() {
 
 internal fun MusicService.rebindAudioEffectSession(newSessionId: Int) {
     if (newSessionId <= 0 || !shouldKeepAudioEffectSessionOpen()) return
-    val oldSessionId = openedAudioSessionId
-    if (!isAudioEffectSessionOpened) {
+    val oldSessionId = audioPolicyHolder.openedAudioSessionId
+    if (!audioPolicyHolder.isAudioEffectSessionOpened) {
         Timber.tag(PlaybackConstants.TAG).i(
             "rebindAudioEffectSession: %s -> %d (opening session)",
             oldSessionId,
@@ -212,7 +212,7 @@ internal fun MusicService.rebindAudioEffectSession(newSessionId: Int) {
         newSessionId,
     )
     if (oldSessionId != null && oldSessionId > 0) sendCloseAudioEffectSessionBroadcast(oldSessionId)
-    openedAudioSessionId = newSessionId
+    audioPolicyHolder.openedAudioSessionId = newSessionId
     ensureAudioEffects(newSessionId)
     sendOpenAudioEffectSessionBroadcast(newSessionId)
 }
@@ -239,7 +239,7 @@ internal fun MusicService.sendCloseAudioEffectSessionBroadcast(sessionId: Int) {
 internal fun MusicService.currentEffectivePlayerVolume(): Float = calculateEffectivePlayerVolume(playerVolume.value, normalizeFactor.value, audioFocusVolumeFactor.value)
 
 internal fun MusicService.currentEffectivePlayerVolumeForMediaId(mediaId: String): Float {
-    val targetNormalizeFactor = if (audioNormalizationEnabled) audioNormalizationFactorCache[mediaId] ?: 1f else 1f
+    val targetNormalizeFactor = if (audioNormalizationEnabled) audioPolicyHolder.audioNormalizationFactorCache[mediaId] ?: 1f else 1f
     return calculateEffectivePlayerVolume(playerVolume.value, targetNormalizeFactor, audioFocusVolumeFactor.value)
 }
 
@@ -254,8 +254,8 @@ internal fun MusicService.updateEffectiveVolume(finalVolume: Float) {
         applyEffectiveVolumeImmediately(targetVolume)
         return
     }
-    effectiveVolumeRampJob?.cancel()
-    effectiveVolumeRampJob = scope.launch {
+    audioPolicyHolder.effectiveVolumeRampJob?.cancel()
+    audioPolicyHolder.effectiveVolumeRampJob = scope.launch {
         val durationMs = if (targetVolume > startVolume) AudioPolicyConstants.EFFECTIVE_VOLUME_RAMP_UP_MS else AudioPolicyConstants.EFFECTIVE_VOLUME_RAMP_DOWN_MS
         val startedAtMs = android.os.SystemClock.elapsedRealtime()
         while (isActive) {
@@ -268,12 +268,12 @@ internal fun MusicService.updateEffectiveVolume(finalVolume: Float) {
             delay(AudioPolicyConstants.EFFECTIVE_VOLUME_RAMP_FRAME_MS)
         }
         renderEffectiveVolume(targetVolume)
-        effectiveVolumeRampJob = null
+        audioPolicyHolder.effectiveVolumeRampJob = null
     }
 }
 
 internal fun MusicService.shouldRampEffectiveVolume(finalVolume: Float): Boolean {
-    if (isCrossfading || crossfadeHandoffInProgress) return false
+    if (crossfadeState.isCrossfading || crossfadeState.crossfadeHandoffInProgress) return false
     if (!shouldKeepPlaybackAudible()) return false
     if (!finalVolume.isFinite()) return false
     if (player.volume <= AudioPolicyConstants.STUCK_MUTED_VOLUME_EPSILON) return false
@@ -281,18 +281,18 @@ internal fun MusicService.shouldRampEffectiveVolume(finalVolume: Float): Boolean
 }
 
 internal fun MusicService.applyEffectiveVolumeImmediately(finalVolume: Float = currentEffectivePlayerVolume()) {
-    effectiveVolumeRampJob?.cancel()
-    effectiveVolumeRampJob = null
+    audioPolicyHolder.effectiveVolumeRampJob?.cancel()
+    audioPolicyHolder.effectiveVolumeRampJob = null
     renderEffectiveVolume(finalVolume)
 }
 
 internal fun MusicService.renderEffectiveVolume(finalVolume: Float = currentEffectivePlayerVolume()) {
-    crossfadeBaseVolume = finalVolume
+    crossfadeState.crossfadeBaseVolume = finalVolume
     val incomingPlayer = secondaryCrossfadePlayer
-    if (isCrossfading && incomingPlayer != null) {
-        val incomingBaseVolume = secondaryCrossfadeTarget?.let { currentEffectivePlayerVolumeForMediaId(it.mediaId) } ?: finalVolume
-        crossfadeIncomingBaseVolume = incomingBaseVolume
-        applyCrossfadeVolumes(crossfadeProgress, finalVolume, incomingBaseVolume, localPlayer, incomingPlayer)
+    if (crossfadeState.isCrossfading && incomingPlayer != null) {
+        val incomingBaseVolume = playerEngineHolder.secondaryCrossfadeTarget?.let { currentEffectivePlayerVolumeForMediaId(it.mediaId) } ?: finalVolume
+        crossfadeState.crossfadeIncomingBaseVolume = incomingBaseVolume
+        applyCrossfadeVolumes(crossfadeState.crossfadeProgress, finalVolume, incomingBaseVolume, localPlayer, incomingPlayer)
         return
     }
     if (isPlayerInitialized()) player.volume = finalVolume

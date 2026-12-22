@@ -8,8 +8,19 @@ import re.muwmix.yuma.playback.discord.*
 import re.muwmix.yuma.playback.history.*
 
 import re.muwmix.yuma.playback.MusicService
+import re.muwmix.yuma.utils.dataStore
 
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.os.Build
+import android.os.PowerManager
 import android.os.SystemClock
+import androidx.core.content.getSystemService
+import androidx.media3.common.Player.REPEAT_MODE_OFF
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.analytics.PlaybackStatsListener
+import androidx.media3.session.MediaNotification
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -17,21 +28,37 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import re.muwmix.yuma.BuildConfig
+import re.muwmix.yuma.cast.CastMediaItemResolver
+import re.muwmix.yuma.cast.CastPlaybackRepositoryLocator
+import re.muwmix.yuma.constants.AudioOffload
 import re.muwmix.yuma.constants.DiscordTokenKey
 import re.muwmix.yuma.constants.EnableDiscordRPCKey
 import re.muwmix.yuma.constants.ListenBrainzEnabledKey
 import re.muwmix.yuma.constants.ListenBrainzTokenKey
+import re.muwmix.yuma.constants.SkipSilenceKey
 import re.muwmix.yuma.extensions.currentMetadata
 import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.playback.audio.applyEqSettingsToEffects
+import re.muwmix.yuma.playback.audio.playbackAudioAttributes
+import re.muwmix.yuma.playback.audio.setupAudioFocusRequest
+import re.muwmix.yuma.playback.crossmix.CrossmixDirector
 import re.muwmix.yuma.playback.discord.DiscordHoldController
 import re.muwmix.yuma.playback.discord.DiscordPresenceApplier
 import re.muwmix.yuma.playback.discord.DiscordSyncOrchestrator
 import re.muwmix.yuma.playback.discord.DiscordSyncRequest
+import re.muwmix.yuma.playback.PlaybackTiming
+import re.muwmix.yuma.playback.engine.createMediaSourceFactory
+import re.muwmix.yuma.playback.engine.resolveMediaItemForCast
 import re.muwmix.yuma.playback.history.PlaybackHistoryStore
 import re.muwmix.yuma.playback.history.PlaybackHistoryTracker
 import re.muwmix.yuma.playback.history.remotePlaybackTrackingUrl as storeRemotePlaybackTrackingUrl
+import re.muwmix.yuma.playback.listeners.createMusicServicePlayerListeners
+import re.muwmix.yuma.playback.queue.moveInShuffleOrderInternal
+import re.muwmix.yuma.playback.queue.queueManager
 import re.muwmix.yuma.ui.screens.settings.DiscordPresenceManager
 import re.muwmix.yuma.ui.screens.settings.ListenBrainzManager
+import re.muwmix.yuma.utils.NetworkConnectivityObserver
 import re.muwmix.yuma.utils.get
 import timber.log.Timber
 
@@ -203,6 +230,131 @@ internal suspend fun MusicService.handlePresenceAndListenBrainzInternal(
             throw e
         } catch (e: Exception) {
             Timber.tag("MusicService").v(e, "ListenBrainz playing_now submit failed for $reason")
+        }
+    }
+}
+
+@androidx.annotation.OptIn(UnstableApi::class)
+internal fun MusicService.initializePlaybackCore(timingStartNanos: Long) {
+    val localInspector = createDeckStreamInspector()
+    playerListeners = createMusicServicePlayerListeners()
+    val localDjFilter =
+        playerEngineHolder.initializeLocalPlayer(
+            context = this,
+            mediaSourceFactory = createMediaSourceFactory(),
+            renderersFactoryProvider = { djFilter, crossmixProcessor ->
+                createRenderersFactory(djFilter, crossmixProcessor, localInspector)
+            },
+            loadControl = createPrimaryLoadControl(),
+            audioAttributes = playbackAudioAttributes(),
+            analyticsListener = PlaybackStatsListener(false, playerListeners),
+            audioEffectPlayerListener = playerListeners.audioEffectPlayerListener,
+        )
+    registerStreamInspector(localPlayer, localInspector)
+    if (BuildConfig.DEBUG) {
+        PlaybackTiming.log("PLAYER_CREATED", startNanos = timingStartNanos)
+    }
+    castPlaybackRepository = CastPlaybackRepositoryLocator.get(this)
+    val basePlayer =
+        castPlaybackRepository
+            .createPlayer(
+                context = this,
+                localPlayer = localPlayer,
+                mediaItemResolver = CastMediaItemResolver(::resolveMediaItemForCast),
+            )
+    player =
+        playerEngineHolder
+            .attachDeckController(
+                service = this,
+                basePlayer = basePlayer,
+                localDjFilter = localDjFilter,
+            ).apply {
+                addListener(playerListeners)
+                sleepTimer = AdvancedSleepTimer(scope, this)
+                addListener(sleepTimer)
+                addListener(
+                    crossmixHost.createPlayerListener(
+                        onActiveMediaIdChanged = { mediaId ->
+                            if (isMediaLibrarySessionCallbackInitialized) {
+                                mediaLibrarySessionCallback.downloadUtil.activePlayingMediaId = mediaId
+                            }
+                        },
+                    ),
+                )
+            }
+    playerInitialized.value = true
+}
+
+@androidx.annotation.OptIn(UnstableApi::class)
+internal fun MusicService.initializePlaybackIntegrations() {
+    crossmixDirector = CrossmixDirector(scope = scope, host = crossmixHost)
+    crossmixHost.observeTransitionSettings()
+    queueManager
+    widgetUpdater =
+        MusicServiceWidgetUpdater(
+            service = this,
+            player = player,
+            scope = scope,
+            loadWidgetInsights = loadWidgetInsightsUseCase,
+        )
+
+    sponsorBlockPlaybackController.attach(
+        player = player,
+        scope = scope,
+        playbackSourceProvider = { mediaId ->
+            actualPlaybackSources.value[mediaId] ?: currentPlaybackSource
+        },
+        isTransitionActive = {
+            crossfadeState.isCrossfading || crossfadeState.crossfadeHandoffInProgress || (isControllerInitialized && playerEngineHolder.controller.transitionDeck != null)
+        },
+    )
+
+    audioPolicyHolder.audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        audioPolicyHolder.audioManager.setAllowedCapturePolicy(AudioAttributes.ALLOW_CAPTURE_BY_ALL)
+    }
+    wakeLock =
+        (getSystemService(Context.POWER_SERVICE) as PowerManager)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ArchiveTune:Playback")
+            .also { it.setReferenceCounted(false) }
+    setupAudioFocusRequest()
+}
+
+@androidx.annotation.OptIn(UnstableApi::class)
+internal fun MusicService.initializeMediaSessionAndConnectivity(
+    setNotificationProvider: (MediaNotification.Provider) -> Unit,
+) {
+    mediaLibrarySessionCallback.apply {
+        toggleLike = ::toggleLike
+        toggleStartRadio = ::toggleStartRadio
+        toggleLibrary = ::toggleLibrary
+        moveInShuffleOrder = ::moveInShuffleOrderInternal
+    }
+    serviceSessionHolder.buildMediaLibrarySession(
+        service = this,
+        player = player,
+        callback = mediaLibrarySessionCallback,
+        scope = scope,
+    )
+    setNotificationProvider(
+        serviceSessionHolder.createNotificationProvider(this),
+    )
+
+    player.repeatMode = REPEAT_MODE_OFF
+
+    serviceSessionHolder.initSessionTokenAndController(this, MusicService::class.java)
+
+    connectivityManager = getSystemService()!!
+    connectivityObserver = NetworkConnectivityObserver(this)
+
+    serviceLifecycle.registerBecomingNoisyReceiver()
+
+    scope.launch {
+        equalizerService.isActiveFlow.collect {
+            val offloadEnabled = dataStore.get(AudioOffload, false)
+            val skipSilenceEnabled = dataStore.get(SkipSilenceKey, false)
+            updateAudioOffload(offloadEnabled && !skipSilenceEnabled)
+            applyEqSettingsToEffects(desiredEqSettings.value)
         }
     }
 }

@@ -85,9 +85,8 @@ class SourceIsolatedPlaybackCacheTest {
         every { service.playerCache } returns playerCache
         every { service.connectivityManager } returns connectivityManager
         every { service.database } returns database
-        every { service.contentLengthCache } returns engineHolder.contentLengthCache
-        every { service.losslessUrlCache } returns engineHolder.losslessUrlCache
-        every { service.enableMemoryCache } returns true
+        every { service.playerEngineHolder } returns engineHolder
+        every { service.configCollector.enableMemoryCache } returns true
         every { service.scope } returns kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)
     }
 

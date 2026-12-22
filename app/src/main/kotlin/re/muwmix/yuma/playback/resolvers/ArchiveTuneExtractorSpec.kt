@@ -30,7 +30,7 @@ internal fun MusicService.resolveArchiveTuneExtractorDataSpec(
     val userGvsToken = authState.resolveExtractorGvsToken()
     val userCookies = authState.resolveExtractorCookies()
 
-    extractorPlaybackUrlCache[mediaId]
+    playerEngineHolder.extractorPlaybackUrlCache[mediaId]
         ?.takeIf {
             it.isValidFor(
                 authFingerprint = authFingerprint,
@@ -57,7 +57,7 @@ internal fun MusicService.resolveArchiveTuneExtractorDataSpec(
             expiresAtMs = System.currentTimeMillis() + ArchiveTuneExtractorCacheTtlMs,
             authFingerprint = authFingerprint,
         )
-    extractorPlaybackUrlCache[mediaId] = extractorCacheValue
+    playerEngineHolder.extractorPlaybackUrlCache[mediaId] = extractorCacheValue
     scope.launch(Dispatchers.IO) { recoverSong(mediaId) }
     val targetDataKey = resolveTargetDataKey(mediaId, PlaybackSource.YT_MUSIC)
     val specWithKey = if (dataSpec.key != targetDataKey) dataSpec.buildUpon().setKey(targetDataKey).build() else dataSpec
@@ -72,7 +72,7 @@ private fun MusicService.extractAudioUrl(
 ): String =
     runCatching {
         runBlocking(Dispatchers.IO) {
-            streamingExtractionManager.extractAudioUrl(
+            playerEngineHolder.streamingExtractionManager.extractAudioUrl(
                 videoUrl = mediaId.toYouTubeWatchUrl(),
                 userPoToken = userPoToken,
                 cookies = cookies,

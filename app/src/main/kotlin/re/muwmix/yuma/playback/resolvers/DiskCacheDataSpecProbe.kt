@@ -39,7 +39,7 @@ internal fun MusicService.getOrResolveContentLength(
     mediaId: String,
     storedFormat: FormatEntity?,
 ): Long? {
-    val cached = contentLengthCache[targetKey]
+    val cached = playerEngineHolder.contentLengthCache[targetKey]
     if (cached != null && cached > 0L) return cached
 
     val isTargetMatchingFormat = when {
@@ -64,7 +64,7 @@ internal fun MusicService.getOrResolveContentLength(
                 .get(ContentMetadata.KEY_CONTENT_LENGTH, -1L)
         }.getOrNull()?.takeIf { it > 0L }
 
-    resolved?.takeIf { it > 0L }?.let { contentLengthCache[targetKey] = it }
+    resolved?.takeIf { it > 0L }?.let { playerEngineHolder.contentLengthCache[targetKey] = it }
     return resolved
 }
 

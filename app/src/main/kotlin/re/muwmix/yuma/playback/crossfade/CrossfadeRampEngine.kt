@@ -45,29 +45,29 @@ internal fun MusicService.startCrossfade(
     target: CrossfadeTarget,
     durationMs: Long,
     incomingStartMs: Long = 0L,
-    plan: AutomixPlan? = activeAutomixPlan,
+    plan: AutomixPlan? = crossfadeState.activeAutomixPlan,
     triggerAtMs: Long? = null,
 ) {
-    if (isCrossfading || !crossfadeEnabled) return
-    if (secondaryPreparationFailedMediaId == target.mediaId) return
+    if (crossfadeState.isCrossfading || !crossfadeState.crossfadeEnabled) return
+    if (crossfadeState.secondaryPreparationFailedMediaId == target.mediaId) return
 
-    val incomingAnalysis = if (automixEnabled) TrackAnalyzer.getCached(target.mediaId) else null
-    val cueInMs = resolveIncomingCueInMs(plan ?: activeAutomixPlan, incomingAnalysis, incomingStartMs)
+    val incomingAnalysis = if (crossfadeState.automixEnabled) TrackAnalyzer.getCached(target.mediaId) else null
+    val cueInMs = resolveIncomingCueInMs(plan ?: crossfadeState.activeAutomixPlan, incomingAnalysis, incomingStartMs)
 
     val incomingPlayer = prepareSecondaryCrossfadePlayer(target, cueInMs) ?: return
     val outgoingMediaId = player.currentMediaItem?.mediaId ?: return
 
-    crossfadeTriggerJob?.cancel()
-    crossfadeTriggerJob = null
-    activeCrossfadeScheduledKey = null
-    crossfadeJob?.cancel()
-    crossfadeJob =
+    crossfadeState.crossfadeTriggerJob?.cancel()
+    crossfadeState.crossfadeTriggerJob = null
+    crossfadeState.activeCrossfadeScheduledKey = null
+    crossfadeState.crossfadeJob?.cancel()
+    crossfadeState.crossfadeJob =
         scope.launch {
-            isCrossfading = true
-            crossfadeProgress = 0f
-            crossfadeBaseVolume = currentEffectivePlayerVolume()
-            crossfadeIncomingBaseVolume = currentEffectivePlayerVolumeForMediaId(target.mediaId)
-            crossfadePlaybackRequested = player.playWhenReady
+            crossfadeState.isCrossfading = true
+            crossfadeState.crossfadeProgress = 0f
+            crossfadeState.crossfadeBaseVolume = currentEffectivePlayerVolume()
+            crossfadeState.crossfadeIncomingBaseVolume = currentEffectivePlayerVolumeForMediaId(target.mediaId)
+            crossfadeState.crossfadePlaybackRequested = player.playWhenReady
 
             try {
                 if (cueInMs > 0L && kotlin.math.abs(incomingPlayer.currentPosition - cueInMs) > CrossfadeConstants.PRIME_MAX_DRIFT_MS) {
@@ -85,7 +85,7 @@ internal fun MusicService.startCrossfade(
                     incomingStartMs = cueInMs,
                     enableBassSwap = false,
                 )
-                controller.startCrossfade(effectivePlan)
+                playerEngineHolder.controller.startCrossfade(effectivePlan)
                 val standbyPlayer = incomingPlayer
 
                 val nowMs = android.os.SystemClock.elapsedRealtime()
@@ -113,7 +113,7 @@ internal fun MusicService.startCrossfade(
                         " pauseAtEnd=${localPlayer.pauseAtEndOfMediaItems} plannedMs=$durationMs" +
                         " outgoing=${player.audioTrackDescription()} incoming=${standbyPlayer.audioTrackDescription()}",
                 )
-                if (crossfadePlaybackRequested) {
+                if (crossfadeState.crossfadePlaybackRequested) {
                     standbyPlayer.play()
                 }
 
@@ -131,7 +131,7 @@ internal fun MusicService.startCrossfade(
                     if (!outgoingEndedLogged && player.playbackState == Player.STATE_ENDED) {
                         outgoingEndedLogged = true
                         Timber.tag("MusicServiceCrossfade").w(
-                            "Outgoing reached STATE_ENDED mid-fade at p=${"%.2f".format(crossfadeProgress)} " +
+                            "Outgoing reached STATE_ENDED mid-fade at p=${"%.2f".format(crossfadeState.crossfadeProgress)} " +
                                 "elapsedMs=$elapsedMs of $durationMs volume=${player.volume}",
                         )
                     }
@@ -142,7 +142,7 @@ internal fun MusicService.startCrossfade(
 
                     val nowMs = android.os.SystemClock.elapsedRealtime()
                     maxTickGapMs = maxOf(maxTickGapMs, nowMs - lastTickMs)
-                    if (crossfadePlaybackRequested) {
+                    if (crossfadeState.crossfadePlaybackRequested) {
                         standbyPlayer.playWhenReady = true
                         if (standbyPlayer.playerError != null || standbyPlayer.playbackState == Player.STATE_ENDED) {
                             cancelCrossfade(resetVolume = true, resetPauseAtEnd = true)
@@ -156,9 +156,9 @@ internal fun MusicService.startCrossfade(
                             bufferingStartMs = null
                             stallWarnedForEpisode = false
                             elapsedMs = (elapsedMs + (nowMs - lastTickMs)).coerceAtMost(durationMs)
-                            crossfadeProgress = fadeProgress(elapsedMs, elapsedBeforeStartMs, durationMs)
-                            activeDeck.applyAutomation(crossfadeProgress, effectivePlan)
-                            transitionDeck?.applyAutomation(crossfadeProgress, effectivePlan)
+                            crossfadeState.crossfadeProgress = fadeProgress(elapsedMs, elapsedBeforeStartMs, durationMs)
+                            activeDeck.applyAutomation(crossfadeState.crossfadeProgress, effectivePlan)
+                            transitionDeck?.applyAutomation(crossfadeState.crossfadeProgress, effectivePlan)
                             if (nowMs - lastSyncLogMs >= SYNC_LOG_PERIOD_MS) {
                                 lastSyncLogMs = nowMs
                                 val outPos = runCatching { player.currentPosition }.getOrDefault(-1L)
@@ -169,7 +169,7 @@ internal fun MusicService.startCrossfade(
                                 val inDuck = transitionDeck?.djFilter?.gain ?: 1.0
                                 val sum = outVol * outDuck + inVol * inDuck
                                 Timber.tag("MusicServiceCrossfade").d(
-                                    "Sync p=${"%.2f".format(crossfadeProgress)} out=$outPos in=$inPos delta=${inPos - outPos}" +
+                                    "Sync p=${"%.2f".format(crossfadeState.crossfadeProgress)} out=$outPos in=$inPos delta=${inPos - outPos}" +
                                         " outVol=${"%.3f".format(outVol)} inVol=${"%.3f".format(inVol)}" +
                                         " outDuck=${"%.3f".format(outDuck)} inDuck=${"%.3f".format(inDuck)}" +
                                         " sum=${"%.3f".format(sum)}",
@@ -185,7 +185,7 @@ internal fun MusicService.startCrossfade(
                                 stallWarnedForEpisode = true
                                 Timber.tag("MusicServiceCrossfade").w(
                                     "Incoming stalled mid-fade at p=%.2f state=%d error=%s; holding progress",
-                                    crossfadeProgress,
+                                    crossfadeState.crossfadeProgress,
                                     standbyPlayer.playbackState,
                                     standbyPlayer.playerError?.errorCodeName,
                                 )
@@ -215,7 +215,7 @@ internal fun MusicService.startCrossfade(
                 Timber.tag(PlaybackConstants.TAG).w(error, "Crossfade failed")
                 cancelCrossfade(resetVolume = true, resetPauseAtEnd = true)
             } finally {
-                if (isCrossfading) {
+                if (crossfadeState.isCrossfading) {
                     cancelCrossfade(resetVolume = true, resetPauseAtEnd = true)
                 }
             }
@@ -227,23 +227,23 @@ internal fun MusicService.cancelCrossfade(
     resetPauseAtEnd: Boolean,
 ) {
     bumpCrossfadePlanGeneration()
-    crossfadeTriggerJob?.cancel()
-    crossfadeTriggerJob = null
-    activeCrossfadeScheduledKey = null
-    crossfadeJob?.cancel()
-    crossfadeJob = null
-    isCrossfading = false
+    crossfadeState.crossfadeTriggerJob?.cancel()
+    crossfadeState.crossfadeTriggerJob = null
+    crossfadeState.activeCrossfadeScheduledKey = null
+    crossfadeState.crossfadeJob?.cancel()
+    crossfadeState.crossfadeJob = null
+    crossfadeState.isCrossfading = false
     if (transitionMode != TransitionMode.CROSSMIX) {
         updateTransitionMarker(null)
     }
-    crossfadeHandoffInProgress = false
-    activeAutomixPlan = null
-    crossfadeProgress = 0f
-    crossfadeIncomingBaseVolume = 1f
-    crossfadePlaybackRequested = false
-    hasPreparedSecondaryPlayer = false
+    crossfadeState.crossfadeHandoffInProgress = false
+    crossfadeState.activeAutomixPlan = null
+    crossfadeState.crossfadeProgress = 0f
+    crossfadeState.crossfadeIncomingBaseVolume = 1f
+    crossfadeState.crossfadePlaybackRequested = false
+    crossfadeState.hasPreparedSecondaryPlayer = false
     if (isControllerInitialized) {
-        (controller as? ExoDeckController)?.cancel(resetVolume = resetVolume, resetPauseAtEnd = resetPauseAtEnd)
+        (playerEngineHolder.controller as? ExoDeckController)?.cancel(resetVolume = resetVolume, resetPauseAtEnd = resetPauseAtEnd)
     }
 }
 

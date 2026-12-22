@@ -70,10 +70,10 @@ Example:
 ## 3. Section B — God-Objects and Architecture Debt
 
 ### B1. `MusicService.kt` coordinator and subsystem holders (Wave-3 completed, ADR-014)
-- **Path:** `app/src/main/kotlin/re/muwmix/yuma/playback/MusicService.kt` (reduced from 2415 to ~1213 lines, target <200), `playback/audio/ServiceAudioPolicyHolder.kt`, `playback/engine/PlayerEngineHolder.kt`, `playback/session/ServiceSessionHolder.kt`, `playback/host/ServiceConfigCollector.kt`.
+- **Path:** `app/src/main/kotlin/re/muwmix/yuma/playback/MusicService.kt` (reduced from 2415 to 772 lines, target <200), `playback/audio/ServiceAudioPolicyHolder.kt`, `playback/engine/PlayerEngineHolder.kt`, `playback/session/ServiceSessionHolder.kt`, `playback/host/ServiceConfigCollector.kt`.
 - **Status:** Decomposed via ADR-014. The monolithic responsibilities have been cleanly decoupled into four specialized subsystem holders (`ServiceAudioPolicyHolder`, `PlayerEngineHolder`, `ServiceSessionHolder`, `ServiceConfigCollector`). Stream resolving is partitioned into specialist classes (`DiskCacheDataSpecProbe`, `MemoryPlaybackUrlPolicy`, `FlacPlaybackResolver`, `YtPlaybackResolver`, `PlaybackFormatPersist`, `ArchiveTuneExtractorSpec`). Queue management is split into `QueuePlayOrchestrator`, `QueueMutationCommands`, and `TogetherGuestCoordinator`. Discord and History states are encapsulated in dedicated sub-packages (`playback/discord/`, `playback/history/`).
 - **Do not touch:** `onCreate` ordering (player -> session -> `ensureStartedAsForeground` -> DataStore collect) remains fragile; reordering throws `ForegroundServiceStartNotAllowedException` or drops the queue. Audio effects transfer on crossfade handoff must remain atomic.
-- **Remaining task:** Compact the remaining ~800 lines of `MusicService.kt` down to a pure 150-200 line lifecycle coordinator by inlining remaining proxy getters directly to the holders.
+- **Remaining task:** Compact the remaining ~570 lines of `MusicService.kt` down to a pure 150-200 line lifecycle coordinator by inlining remaining proxy getters directly to the holders.
 
 ### B2. `MusicDatabase.kt` Room facade (v39; SSoT: `MusicDatabase.kt`)
 - **Path:** `database/src/main/kotlin/re/muwmix/yuma/db/MusicDatabase.kt` (`CURRENT_VERSION=39`), `database/src/main/kotlin/re/muwmix/yuma/db/entities/`

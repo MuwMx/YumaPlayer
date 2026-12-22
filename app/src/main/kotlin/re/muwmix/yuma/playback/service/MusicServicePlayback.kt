@@ -9,6 +9,7 @@ package re.muwmix.yuma.playback.service
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import re.muwmix.yuma.utils.dataStore
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -180,7 +181,7 @@ internal fun MusicService.resolvePlaybackDataSpec(
         Timber.tag("PlaybackTiming").d("[$mediaId] DISK CACHE MISS (checked in ${cacheProbeDuration}ms)")
     }
 
-    if (preferredStreamClient == PlayerStreamClient.ARCHIVETUNE_EXTRACTOR) {
+    if (configCollector.preferredStreamClient == PlayerStreamClient.ARCHIVETUNE_EXTRACTOR) {
         setActualPlaybackSource(mediaId, PlaybackSource.YT_MUSIC)
         val res = resolveArchiveTuneExtractorDataSpec(dataSpec = dataSpec, mediaId = mediaId)
         Timber.tag("PlaybackTiming").i("[$mediaId] EXTRACTOR RESOLVE in ${android.os.SystemClock.elapsedRealtime() - startTime}ms")
@@ -215,10 +216,10 @@ internal fun MusicService.resolvePlaybackDataSpec(
     val cacheFlacOverride = sourcePlan.flacQualityOverride
     val cacheYtOverride = sourcePlan.ytQualityOverride
 
-    if (!audioNormalizationFactorCache.containsKey(mediaId)) {
+    if (!audioPolicyHolder.audioNormalizationFactorCache.containsKey(mediaId)) {
         scope.launch(Dispatchers.IO) {
             database.formatForSource(mediaId, effectiveSource).firstOrNull()?.let {
-                audioNormalizationFactorCache[mediaId] = calculateAudioNormalizationFactor(it, normalizeAudio = true)
+                audioPolicyHolder.audioNormalizationFactorCache[mediaId] = calculateAudioNormalizationFactor(it, normalizeAudio = true)
             }
         }
     }
@@ -310,7 +311,7 @@ internal fun MusicService.createPlaybackRecoveryEngine(): PlaybackRecoveryEngine
             override fun seekTo(mediaItemIndex: Int, positionMs: Long) = player.seekTo(mediaItemIndex, positionMs)
             override fun seekTo(positionMs: Long) = player.seekTo(positionMs)
             override fun evictMediaConnectionPools() = this@createPlaybackRecoveryEngine.evictMediaConnectionPools()
-            override val isCrossfading: Boolean get() = this@createPlaybackRecoveryEngine.isCrossfading
+            override val isCrossfading: Boolean get() = this@createPlaybackRecoveryEngine.crossfadeState.isCrossfading
             override fun cancelCrossfade(resetVolume: Boolean, resetPauseAtEnd: Boolean) =
                 this@createPlaybackRecoveryEngine.cancelCrossfade(resetVolume, resetPauseAtEnd)
             override fun registerRetryAttempt(mediaId: String): Boolean =
@@ -357,13 +358,13 @@ internal fun MusicService.createPlaybackRecoveryEngine(): PlaybackRecoveryEngine
                 }
             }
             override fun removeExtractorPlaybackUrl(mediaId: String) {
-                extractorPlaybackUrlCache.remove(mediaId)
+                playerEngineHolder.extractorPlaybackUrlCache.remove(mediaId)
             }
             override fun getCachedFailedPlaybackUrl(mediaId: String, failedUrl: String): AuthScopedCacheValue? {
                 return StreamUrlCache.getCachedStreamUrl(mediaId)?.takeIf { it.url == failedUrl }?.toAuthScopedCacheValue()
             }
             override fun getCachedExtractorFailedPlaybackUrl(mediaId: String, failedUrl: String): AuthScopedCacheValue? {
-                return extractorPlaybackUrlCache[mediaId]?.takeIf { it.url == failedUrl }
+                return playerEngineHolder.extractorPlaybackUrlCache[mediaId]?.takeIf { it.url == failedUrl }
             }
             override fun getPlayerCacheDirectorySizeBytes(): Long {
                 val cacheDir = StorageLocationRepository.cacheDirectory(this@createPlaybackRecoveryEngine, StorageFolderKind.SONG_CACHE)

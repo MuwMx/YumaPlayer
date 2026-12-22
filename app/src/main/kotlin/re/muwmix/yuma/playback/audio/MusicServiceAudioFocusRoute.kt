@@ -21,7 +21,7 @@ import timber.log.Timber
 import kotlin.time.Duration.Companion.milliseconds
 
 internal fun MusicService.setupAudioFocusRequest() {
-    audioFocusRequest = AudioManager.AUDIOFOCUS_GAIN.let { _ ->
+    audioPolicyHolder.audioFocusRequest = AudioManager.AUDIOFOCUS_GAIN.let { _ ->
         AudioManager.AUDIOFOCUS_GAIN
         android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
             .setAudioAttributes(
@@ -42,13 +42,13 @@ internal fun MusicService.shouldKeepPlaybackAudible(): Boolean {
 
 internal fun MusicService.restoreAudioFocusVolume() {
     audioFocusVolumeFactor.value = 1f
-    hasAudioFocus = true
-    lastAudioFocusState = AudioManager.AUDIOFOCUS_GAIN
+    audioPolicyHolder.hasAudioFocus = true
+    audioPolicyHolder.lastAudioFocusState = AudioManager.AUDIOFOCUS_GAIN
 }
 
 internal fun MusicService.pauseForAudioFocusLoss(resumeWhenFocusReturns: Boolean) {
     audioFocusVolumeFactor.value = 1f
-    wasPlayingBeforeAudioFocusLoss = resumeWhenFocusReturns && player.playWhenReady
+    audioPolicyHolder.wasPlayingBeforeAudioFocusLoss = resumeWhenFocusReturns && player.playWhenReady
     if (player.playWhenReady) player.pause()
 }
 
@@ -62,87 +62,87 @@ internal fun MusicService.ensureAudioFocusForActivePlayback(): Boolean {
 internal fun MusicService.handleAudioFocusChange(focusChange: Int) {
     when (focusChange) {
         AudioManager.AUDIOFOCUS_GAIN -> {
-            hasAudioFocus = true
+            audioPolicyHolder.hasAudioFocus = true
             audioFocusVolumeFactor.value = 1f
-            if (wasPlayingBeforeAudioFocusLoss) { player.play(); wasPlayingBeforeAudioFocusLoss = false }
-            lastAudioFocusState = focusChange
+            if (audioPolicyHolder.wasPlayingBeforeAudioFocusLoss) { player.play(); audioPolicyHolder.wasPlayingBeforeAudioFocusLoss = false }
+            audioPolicyHolder.lastAudioFocusState = focusChange
         }
         AudioManager.AUDIOFOCUS_LOSS -> {
-            hasAudioFocus = false
+            audioPolicyHolder.hasAudioFocus = false
             pauseForAudioFocusLoss(resumeWhenFocusReturns = false)
             abandonAudioFocus()
-            lastAudioFocusState = focusChange
+            audioPolicyHolder.lastAudioFocusState = focusChange
         }
         AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
-            hasAudioFocus = false
+            audioPolicyHolder.hasAudioFocus = false
             pauseForAudioFocusLoss(resumeWhenFocusReturns = true)
-            lastAudioFocusState = focusChange
+            audioPolicyHolder.lastAudioFocusState = focusChange
         }
         AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
-            hasAudioFocus = false
+            audioPolicyHolder.hasAudioFocus = false
             pauseForAudioFocusLoss(resumeWhenFocusReturns = true)
-            lastAudioFocusState = focusChange
+            audioPolicyHolder.lastAudioFocusState = focusChange
         }
         AudioManager.AUDIOFOCUS_GAIN_TRANSIENT -> {
-            hasAudioFocus = true
+            audioPolicyHolder.hasAudioFocus = true
             audioFocusVolumeFactor.value = 1f
-            if (wasPlayingBeforeAudioFocusLoss) { player.play(); wasPlayingBeforeAudioFocusLoss = false }
-            lastAudioFocusState = focusChange
+            if (audioPolicyHolder.wasPlayingBeforeAudioFocusLoss) { player.play(); audioPolicyHolder.wasPlayingBeforeAudioFocusLoss = false }
+            audioPolicyHolder.lastAudioFocusState = focusChange
         }
         AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK -> {
-            hasAudioFocus = true
+            audioPolicyHolder.hasAudioFocus = true
             audioFocusVolumeFactor.value = 1f
-            lastAudioFocusState = focusChange
+            audioPolicyHolder.lastAudioFocusState = focusChange
         }
     }
 }
 
 internal fun MusicService.requestAudioFocus(): Boolean {
-    if (hasAudioFocus) {
-        if (audioFocusVolumeFactor.value != 1f || lastAudioFocusState == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) restoreAudioFocusVolume()
+    if (audioPolicyHolder.hasAudioFocus) {
+        if (audioFocusVolumeFactor.value != 1f || audioPolicyHolder.lastAudioFocusState == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) restoreAudioFocusVolume()
         return true
     }
-    audioFocusRequest?.let { request ->
-        val result = audioManager.requestAudioFocus(request)
-        hasAudioFocus = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-        if (hasAudioFocus) restoreAudioFocusVolume()
-        return hasAudioFocus
+    audioPolicyHolder.audioFocusRequest?.let { request ->
+        val result = audioPolicyHolder.audioManager.requestAudioFocus(request)
+        audioPolicyHolder.hasAudioFocus = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        if (audioPolicyHolder.hasAudioFocus) restoreAudioFocusVolume()
+        return audioPolicyHolder.hasAudioFocus
     }
     return false
 }
 
 internal fun MusicService.abandonAudioFocus() {
-    if (hasAudioFocus) {
-        audioFocusRequest?.let { request ->
-            audioManager.abandonAudioFocusRequest(request)
-            hasAudioFocus = false
+    if (audioPolicyHolder.hasAudioFocus) {
+        audioPolicyHolder.audioFocusRequest?.let { request ->
+            audioPolicyHolder.audioManager.abandonAudioFocusRequest(request)
+            audioPolicyHolder.hasAudioFocus = false
         }
     }
 }
 
 internal fun MusicService.isDeviceMutedNow(): Boolean {
-    val streamVolume = runCatching { audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) }.getOrElse { error ->
+    val streamVolume = runCatching { audioPolicyHolder.audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) }.getOrElse { error ->
         reportException(error); return player.isDeviceMuted || player.deviceVolume <= 0
     }
     val isStreamMuted = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M &&
-        runCatching { audioManager.isStreamMute(AudioManager.STREAM_MUSIC) }.getOrElse { error -> reportException(error); false }
+        runCatching { audioPolicyHolder.audioManager.isStreamMute(AudioManager.STREAM_MUSIC) }.getOrElse { error -> reportException(error); false }
     return isStreamMuted || streamVolume <= 0
 }
 
 internal fun MusicService.registerMuteRecoveryObserver() {
-    if (muteRecoveryObserver != null) return
+    if (audioPolicyHolder.muteRecoveryObserver != null) return
     val observer = object : ContentObserver(Handler(mainLooper)) {
         override fun onChange(selfChange: Boolean) {
-            if (audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) > 0) handleDeviceMuteStateChanged()
+            if (audioPolicyHolder.audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) > 0) handleDeviceMuteStateChanged()
         }
     }
     contentResolver.registerContentObserver(android.provider.Settings.System.CONTENT_URI, true, observer)
-    muteRecoveryObserver = observer
+    audioPolicyHolder.muteRecoveryObserver = observer
 }
 
 internal fun MusicService.unregisterMuteRecoveryObserver() {
-    muteRecoveryObserver?.let { contentResolver.unregisterContentObserver(it) }
-    muteRecoveryObserver = null
+    audioPolicyHolder.muteRecoveryObserver?.let { contentResolver.unregisterContentObserver(it) }
+    audioPolicyHolder.muteRecoveryObserver = null
 }
 
 internal fun MusicService.handleDeviceMuteStateChanged(playbackRequestedWhileMuted: Boolean = false) {
@@ -176,19 +176,19 @@ internal fun MusicService.handleDeviceMuteStateChanged(playbackRequestedWhileMut
 internal fun MusicService.restoreDeviceMusicVolumeForPlayback(): Boolean {
     val recoveryPercent = deviceMutePlaybackRecoveryVolumePercent.coerceIn(0, 100)
     if (recoveryPercent <= 0) return false
-    val maxVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+    val maxVolume = audioPolicyHolder.audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
     if (maxVolume <= 0) return false
     val targetVolume = kotlin.math.ceil(maxVolume * (recoveryPercent / 100.0)).toInt().coerceIn(1, maxVolume)
     return runCatching {
-        audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, targetVolume, 0)
-        audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) > 0
+        audioPolicyHolder.audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, targetVolume, 0)
+        audioPolicyHolder.audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) > 0
     }.getOrElse { reportException(it); false }
 }
 
 internal fun MusicService.showDeviceMutePlaybackNotice() {
     val now = android.os.SystemClock.elapsedRealtime()
-    if (now - lastDeviceMutePlaybackNoticeAtElapsedMs < AudioPolicyConstants.DEVICE_MUTE_PLAYBACK_NOTICE_INTERVAL_MS) return
-    lastDeviceMutePlaybackNoticeAtElapsedMs = now
+    if (now - audioPolicyHolder.lastDeviceMutePlaybackNoticeAtElapsedMs < AudioPolicyConstants.DEVICE_MUTE_PLAYBACK_NOTICE_INTERVAL_MS) return
+    audioPolicyHolder.lastDeviceMutePlaybackNoticeAtElapsedMs = now
     scope.launch(re.muwmix.yuma.extensions.SilentHandler) {
         android.widget.Toast.makeText(this@showDeviceMutePlaybackNotice, re.muwmix.yuma.R.string.device_volume_zero_playback_paused, android.widget.Toast.LENGTH_SHORT).show()
     }
@@ -201,7 +201,7 @@ internal fun MusicService.isTogetherGuestSession(): Boolean {
 
 internal fun MusicService.ensureAudiblePlaybackVolume(reason: String) {
     if (!isPlayerInitialized()) return
-    if (isCrossfading || crossfadeHandoffInProgress) return
+    if (crossfadeState.isCrossfading || crossfadeState.crossfadeHandoffInProgress) return
     if (!shouldKeepPlaybackAudible()) return
     if (playerVolume.value <= 0f) return
     val expectedVolume = currentEffectivePlayerVolume()
@@ -213,29 +213,29 @@ internal fun MusicService.ensureAudiblePlaybackVolume(reason: String) {
 
 internal fun MusicService.updateAudiblePlaybackRecovery() {
     if (!isPlayerInitialized() || !shouldKeepPlaybackAudible()) {
-        audiblePlaybackRecoveryJob?.cancel()
-        audiblePlaybackRecoveryJob = null
+        audioPolicyHolder.audiblePlaybackRecoveryJob?.cancel()
+        audioPolicyHolder.audiblePlaybackRecoveryJob = null
         return
     }
-    if (audiblePlaybackRecoveryJob?.isActive == true) return
-    audiblePlaybackRecoveryJob = scope.launch {
+    if (audioPolicyHolder.audiblePlaybackRecoveryJob?.isActive == true) return
+    audioPolicyHolder.audiblePlaybackRecoveryJob = scope.launch {
         while (isActive && shouldKeepPlaybackAudible()) {
             ensureAudiblePlaybackVolume("watchdog")
             delay(AudioPolicyConstants.AUDIBLE_PLAYBACK_VOLUME_CHECK_MS.milliseconds)
         }
-        audiblePlaybackRecoveryJob = null
+        audioPolicyHolder.audiblePlaybackRecoveryJob = null
     }
 }
 
 internal fun MusicService.onAudioOutputDeviceChanged() {
     if (!isPlayerInitialized()) return
     val outputSignature = currentAudioOutputDeviceSignature()
-    if (outputSignature == lastAudioOutputDeviceSignature) return
-    lastAudioOutputDeviceSignature = outputSignature
+    if (outputSignature == audioPolicyHolder.lastAudioOutputDeviceSignature) return
+    audioPolicyHolder.lastAudioOutputDeviceSignature = outputSignature
     cancelCrossfade(resetVolume = true, resetPauseAtEnd = true)
     player.setAudioAttributes(playbackAudioAttributes(), false)
-    audioRouteRecoveryJob?.cancel()
-    audioRouteRecoveryJob = scope.launch {
+    audioPolicyHolder.audioRouteRecoveryJob?.cancel()
+    audioPolicyHolder.audioRouteRecoveryJob = scope.launch {
         delay(AudioPolicyConstants.AUDIO_ROUTE_CHANGE_DEBOUNCE_MS.milliseconds)
         recoverAudioRouteAfterDeviceChange()
     }
@@ -247,7 +247,7 @@ internal suspend fun MusicService.recoverAudioRouteAfterDeviceChange() {
 }
 
 internal suspend fun MusicService.rebindAudioEffectsAfterRouteChange() {
-    if (!isAudioEffectSessionOpened) return
+    if (!audioPolicyHolder.isAudioEffectSessionOpened) return
     closeAudioEffectSession()
     if (!player.playWhenReady) return
     delay(AudioPolicyConstants.AUDIO_EFFECT_ROUTE_REBIND_DELAY_MS.milliseconds)
@@ -256,7 +256,7 @@ internal suspend fun MusicService.rebindAudioEffectsAfterRouteChange() {
 
 
 internal fun MusicService.currentAudioOutputDeviceSignature(): String = runCatching {
-    audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).asSequence().filter { it.isSink }.sortedWith(
+    audioPolicyHolder.audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).asSequence().filter { it.isSink }.sortedWith(
         compareBy<android.media.AudioDeviceInfo>({ it.type }, { it.id }, { it.productName?.toString().orEmpty() })
     ).joinToString(separator = "|") { device -> "${device.type}:${device.id}:${device.productName?.toString().orEmpty()}" }
 }.getOrDefault("")

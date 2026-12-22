@@ -88,12 +88,12 @@ internal fun MusicService.buildResolvedFlacDataSpec(
 
     val targetKey = explicitKey ?: resolveTargetDataKey(mediaId, PlaybackSource.FLAC)
     val flacFormatId = formatIdForSource(mediaId, PlaybackSource.FLAC)
-    val inMemoryLength = contentLengthCache[targetKey]
+    val inMemoryLength = playerEngineHolder.contentLengthCache[targetKey]
     val metadataLength = resolveFlacKeyMetadataLength(targetKey, listOf(playerCache, downloadCache))
     val externalLength = inMemoryLength?.takeIf { it > 0L } ?: metadataLength
 
     if (externalLength > 0L) {
-        contentLengthCache[targetKey] = externalLength
+        playerEngineHolder.contentLengthCache[targetKey] = externalLength
     }
 
     scope.launch(Dispatchers.IO) {
@@ -106,7 +106,7 @@ internal fun MusicService.buildResolvedFlacDataSpec(
                     inMemoryLength = externalLength,
                 )
                 if (preservedLength > 0L) {
-                    contentLengthCache[targetKey] = preservedLength
+                    playerEngineHolder.contentLengthCache[targetKey] = preservedLength
                 }
 
                 val flacFormat =
@@ -173,8 +173,8 @@ internal fun MusicService.resolveFromMemoryUrlPolicy(
 ): DataSpec? {
     // 1. Если включен FLAC, сначала проверяем кэш FLAC
     if (effectiveSource == PlaybackSource.FLAC) {
-        val cachedLossless = if (enableMemoryCache) {
-            losslessUrlCache.get(formatIdForSource(mediaId, PlaybackSource.FLAC))
+        val cachedLossless = if (configCollector.enableMemoryCache) {
+            playerEngineHolder.losslessUrlCache.get(formatIdForSource(mediaId, PlaybackSource.FLAC))
         } else null
 
         if (cachedLossless != null) {

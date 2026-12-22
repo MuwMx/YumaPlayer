@@ -35,7 +35,7 @@ import re.muwmix.yuma.playback.audio.updateAudiblePlaybackRecovery
 internal suspend fun MusicService.finishCrossfade(
     target: CrossfadeTarget,
     incomingPlayer: ExoPlayer,
-    plan: AutomixPlan? = activeAutomixPlan,
+    plan: AutomixPlan? = crossfadeState.activeAutomixPlan,
 ) {
     val targetIndex = resolveCrossfadeTargetIndex(target)
     if (targetIndex == C.INDEX_UNSET) {
@@ -45,11 +45,11 @@ internal suspend fun MusicService.finishCrossfade(
 
     var handoffCompleted = false
     try {
-        crossfadeHandoffInProgress = true
+        crossfadeState.crossfadeHandoffInProgress = true
         incomingPlayer.volume = currentEffectivePlayerVolumeForMediaId(target.mediaId).coerceIn(0f, maxSafeGainFactor)
         val userPlaybackSpeed = localPlayer.playbackParameters.takeIf { it != PlaybackParameters.DEFAULT }
 
-        controller.completeHandoff()
+        playerEngineHolder.controller.completeHandoff()
 
         if (plan?.tier == TransitionTier.SMART_BEATMATCH) {
             localPlayer.playbackParameters = userPlaybackSpeed ?: PlaybackParameters.DEFAULT
@@ -65,22 +65,22 @@ internal suspend fun MusicService.finishCrossfade(
         handoffCompleted = true
     } finally {
         if (!handoffCompleted) {
-            crossfadeHandoffInProgress = false
-            isCrossfading = false
-            crossfadeProgress = 0f
-            crossfadePlaybackRequested = false
+            crossfadeState.crossfadeHandoffInProgress = false
+            crossfadeState.isCrossfading = false
+            crossfadeState.crossfadeProgress = 0f
+            crossfadeState.crossfadePlaybackRequested = false
             if (isControllerInitialized) {
-                (controller as? ExoDeckController)?.cancel(resetVolume = true, resetPauseAtEnd = true)
+                (playerEngineHolder.controller as? ExoDeckController)?.cancel(resetVolume = true, resetPauseAtEnd = true)
             }
         }
     }
 
-    isCrossfading = false
-    crossfadeHandoffInProgress = false
-    crossfadeProgress = 0f
-    crossfadeIncomingBaseVolume = 1f
-    crossfadePlaybackRequested = false
-    activeAutomixPlan = null
+    crossfadeState.isCrossfading = false
+    crossfadeState.crossfadeHandoffInProgress = false
+    crossfadeState.crossfadeProgress = 0f
+    crossfadeState.crossfadeIncomingBaseVolume = 1f
+    crossfadeState.crossfadePlaybackRequested = false
+    crossfadeState.activeAutomixPlan = null
     applyEffectiveVolumeImmediately()
     updateAudiblePlaybackRecovery()
     scheduleCrossfade()

@@ -94,9 +94,8 @@ class SourceIsolatedPolicyTest {
         every { service.downloadCache } returns downloadCache
         every { service.playerCache } returns playerCache
         every { service.database } returns database
-        every { service.contentLengthCache } returns engineHolder.contentLengthCache
-        every { service.losslessUrlCache } returns engineHolder.losslessUrlCache
-        every { service.enableMemoryCache } returns true
+        every { service.playerEngineHolder } returns engineHolder
+        every { service.configCollector.enableMemoryCache } returns true
         // A relaxed mock would hand back an Object here and the persist coroutine would die with a ClassCastException.
         every { service.currentMediaMetadata } returns
             kotlinx.coroutines.flow.MutableStateFlow<re.muwmix.yuma.models.MediaMetadata?>(null)
@@ -298,7 +297,7 @@ class SourceIsolatedPolicyTest {
         val connectivityManager = mockk<android.net.ConnectivityManager>(relaxed = true)
         every { service.connectivityManager } returns connectivityManager
         every { service.currentPlaybackSource } returns PlaybackSource.YT_MUSIC
-        every { service.audioNormalizationFactorCache } returns ConcurrentHashMap()
+        every { service.audioPolicyHolder.audioNormalizationFactorCache } returns ConcurrentHashMap()
 
         val ytData = createPlaybackData(contentLength = 4_000_000L, bitrate = 128_000)
         every { service.resolveYtPlaybackResponse(mediaId, any(), any()) } returns ytData
@@ -319,7 +318,7 @@ class SourceIsolatedPolicyTest {
         val connectivityManager = mockk<android.net.ConnectivityManager>(relaxed = true)
         every { service.connectivityManager } returns connectivityManager
         every { service.currentPlaybackSource } returns PlaybackSource.FLAC
-        every { service.audioNormalizationFactorCache } returns ConcurrentHashMap()
+        every { service.audioPolicyHolder.audioNormalizationFactorCache } returns ConcurrentHashMap()
 
         every { downloadCache.getContentMetadata(flacStreamCacheKey(mediaId)) } returns mockk { every { get(any<String>(), any<Long>()) } returns -1L }
         every { playerCache.getContentMetadata(flacStreamCacheKey(mediaId)) } returns mockk { every { get(any<String>(), any<Long>()) } returns -1L }

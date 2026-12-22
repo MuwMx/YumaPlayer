@@ -45,7 +45,7 @@ internal fun MusicService.startCrossfade(
     target: CrossfadeTarget,
     durationMs: Long,
     incomingStartMs: Long = 0L,
-    plan: AutomixPlan? = activeAutomixPlan,
+    plan: AutomixPlan? = crossfadeState.activeAutomixPlan,
     triggerAtMs: Long? = null,
 ) = startCrossfadeImpl(target, durationMs, incomingStartMs, plan, triggerAtMs)
 internal suspend fun MusicService.awaitCrossfadePlayerReady(
@@ -56,7 +56,7 @@ internal suspend fun MusicService.awaitCrossfadePlayerReady(
 internal suspend fun MusicService.finishCrossfade(
     target: CrossfadeTarget,
     incomingPlayer: ExoPlayer,
-    plan: AutomixPlan? = activeAutomixPlan,
+    plan: AutomixPlan? = crossfadeState.activeAutomixPlan,
 ) = finishCrossfadeImpl(target, incomingPlayer, plan)
 internal suspend fun MusicService.awaitPrimaryCrossfadeHandoffReady(incomingPlayer: ExoPlayer): Boolean =
     awaitPrimaryCrossfadeHandoffReadyImpl(incomingPlayer)

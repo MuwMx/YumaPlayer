@@ -98,7 +98,7 @@ class ExoDeckController(
                     p to it.djFilter
                 } ?: run {
                     val p = service.createSecondaryCrossfadePlayer()
-                    val f = service.djFilterFor(p) ?: DjFilterAudioProcessor().also { filter -> service.djFilterByPlayer[p] = filter }
+                    val f = service.djFilterFor(p) ?: DjFilterAudioProcessor().also { filter -> service.playerEngineHolder.djFilterByPlayer[p] = filter }
                     p to f
                 }
 
@@ -154,11 +154,11 @@ class ExoDeckController(
         // once, so anything above unity on a single deck already overflows the pair. The reference
         // clamps to 1f here and keeps its normalisation off by default.
         outgoing.isIncoming = false
-        outgoing.baseVolume = service.crossfadeBaseVolume
+        outgoing.baseVolume = service.crossfadeState.crossfadeBaseVolume
         outgoing.maxGainFactor = 1f
 
         incoming.isIncoming = true
-        incoming.baseVolume = service.crossfadeIncomingBaseVolume
+        incoming.baseVolume = service.crossfadeState.crossfadeIncomingBaseVolume
         incoming.maxGainFactor = 1f
 
         outgoing.partner = incoming
@@ -174,7 +174,7 @@ class ExoDeckController(
         } else {
             incoming.player.playbackParameters = service.player.playbackParameters
         }
-        incoming.player.playWhenReady = service.crossfadePlaybackRequested
+        incoming.player.playWhenReady = service.crossfadeState.crossfadePlaybackRequested
     }
 
     override fun completeHandoff() {
@@ -277,7 +277,7 @@ class ExoDeckController(
         runCatching { playerToRelease.clearMediaItems() }
         runCatching { playerToRelease.release() }
         service.unregisterStreamInspector(playerToRelease)
-        service.djFilterByPlayer.remove(playerToRelease)
+        service.playerEngineHolder.djFilterByPlayer.remove(playerToRelease)
         service.crossmixProcessorByPlayer.remove(playerToRelease)
     }
 
@@ -287,7 +287,7 @@ class ExoDeckController(
         deck.clearAutomation()
         val player = deck.player
         runCatching { service.unregisterStreamInspector(player) }
-        runCatching { service.djFilterByPlayer.remove(player) }
+        runCatching { service.playerEngineHolder.djFilterByPlayer.remove(player) }
         runCatching { service.crossmixProcessorByPlayer.remove(player) }
         runCatching { player.release() }
     }
