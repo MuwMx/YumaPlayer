@@ -1,9 +1,10 @@
 /*
- * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
+- YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
  */
 
 package re.muwmix.yuma.ui.component.splash
 
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
@@ -14,7 +15,27 @@ internal class ParticleCrossController(
     var run: CrossRun? = null
         private set
 
+    private val baseMembers = ArrayList<Particle>(32)
+    private var baseTargetX = FloatArray(0)
+    private var baseTargetY = FloatArray(0)
+    private var targetsCaptured = false
+    private var lastAppliedScale = 1f
+
+    val isAnticipating: Boolean
+        get() {
+            val current = run ?: return false
+            return engine.phaseName == ParticlePhase.CROSS &&
+                    usesAnticipation &&
+                    current.stage == CrossStage.SHOW &&
+                    current.stageElapsed >= ANTICIPATION_SHOW_MS
+        }
+
+    private val usesAnticipation: Boolean
+        get() = engine.activeStaticShape == ParticleShape.LOGO ||
+                engine.activeStaticShape == ParticleShape.BOLT
+
     fun cancel() {
+        restoreTargets()
         run?.let { prev ->
             run = null
             prev.onDone?.invoke()
@@ -51,8 +72,10 @@ internal class ParticleCrossController(
         val currentLayout = engine.layout ?: return
         val current = run
         if (current != null && current.stage != CrossStage.TAIL) {
+            restoreTargets()
             current.stage = CrossStage.TAIL
             current.stageElapsed = 0f
+            current.implodeProgress = 0f
             val cb = onBurst ?: current.onBurst
             current.onBurst = null
             engine.formStrength = 0f
@@ -64,6 +87,63 @@ internal class ParticleCrossController(
         engine.triggerBurst(currentLayout.centerX, currentLayout.centerY, 0f, 0f)
         engine.phaseName = ParticlePhase.IDLE
         onBurst?.invoke()
+    }
+
+    fun clearBaseTargets() {
+        baseMembers.clear()
+        targetsCaptured = false
+        lastAppliedScale = 1f
+    }
+
+    fun shiftBaseTargets(dy: Float) {
+        if (!targetsCaptured) return
+        for (i in baseMembers.indices) {
+            baseTargetY[i] += dy
+        }
+    }
+
+    private fun captureBaseTargets() {
+        baseMembers.clear()
+        val particles = engine.particles
+        for (i in particles.indices) {
+            val p = particles[i]
+            if (p.isMember) baseMembers.add(p)
+        }
+        if (baseTargetX.size < baseMembers.size) {
+            baseTargetX = FloatArray(baseMembers.size)
+            baseTargetY = FloatArray(baseMembers.size)
+        }
+        for (i in baseMembers.indices) {
+            val p = baseMembers[i]
+            baseTargetX[i] = p.targetX
+            baseTargetY[i] = p.targetY
+        }
+        targetsCaptured = true
+        lastAppliedScale = 1f
+    }
+
+    private fun applyTargetScale(scale: Float) {
+        val currentLayout = engine.layout ?: return
+        if (!targetsCaptured) captureBaseTargets()
+        if (abs(scale - lastAppliedScale) < 0.0005f) return
+        val cx = currentLayout.centerX
+        val cy = currentLayout.centerY
+        for (i in baseMembers.indices) {
+            val p = baseMembers[i]
+            p.targetX = cx + (baseTargetX[i] - cx) * scale
+            p.targetY = cy + (baseTargetY[i] - cy) * scale
+        }
+        lastAppliedScale = scale
+    }
+
+    private fun restoreTargets() {
+        if (!targetsCaptured) return
+        for (i in baseMembers.indices) {
+            val p = baseMembers[i]
+            p.targetX = baseTargetX[i]
+            p.targetY = baseTargetY[i]
+        }
+        clearBaseTargets()
     }
 
     private fun crossSettledRatio(): Float {
@@ -109,10 +189,8 @@ internal class ParticleCrossController(
                 }
             }
             CrossStage.SHOW -> {
-                current.implodeProgress = 0f
-                engine.formStrength = 0.94f + sin(engine.timeSec * 1.6f) * 0.06f
-                engine.pulseWave = (engine.pulseWave + 0.16f * step) % max(1, engine.memberCount)
                 if (current.stageElapsed >= CROSS_SHOW_MS) {
+                    restoreTargets()
                     current.stage = CrossStage.TAIL
                     current.stageElapsed = 0f
                     current.implodeProgress = 0f
@@ -124,6 +202,16 @@ internal class ParticleCrossController(
                     val cb = current.onBurst
                     current.onBurst = null
                     cb?.invoke()
+                } else if (usesAnticipation && current.stageElapsed >= ANTICIPATION_SHOW_MS) {
+                    val t = clamp((current.stageElapsed - ANTICIPATION_SHOW_MS) / ANTICIPATION_PULL_MS, 0f, 1f)
+                    val eased = t * t
+                    current.implodeProgress = eased
+                    engine.formStrength = 1f
+                    applyTargetScale(1f - (1f - ANTICIPATION_MIN_SCALE) * eased)
+                } else {
+                    current.implodeProgress = 0f
+                    engine.formStrength = 0.94f + sin(engine.timeSec * 1.6f) * 0.06f
+                    engine.pulseWave = (engine.pulseWave + 0.16f * step) % max(1, engine.memberCount)
                 }
             }
             CrossStage.TAIL -> {
@@ -149,6 +237,9 @@ internal class ParticleCrossController(
         const val CROSS_GATHER_MIN_MS = 320f
         const val CROSS_GATHER_MAX_MS = 840f
         const val CROSS_SHOW_MS = 680f
+        const val ANTICIPATION_SHOW_MS = 525f
+        const val ANTICIPATION_PULL_MS = 120f
+        const val ANTICIPATION_MIN_SCALE = 0.82f
         const val CROSS_TAIL_MS = 520f
         const val FADE_TAIL_MS = 760f
         const val CONVERGENCE_THRESHOLD = 0.92f

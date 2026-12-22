@@ -218,6 +218,7 @@ class ParticleEngine(
             if (particles[i].isMember) count++
         }
         if (count == 0) return
+        crossController.clearBaseTargets()
         val newLayout = ParticleFormations.buildStaticLayout(activeStaticShape, count, widthDp, heightDp)
         if (focusShift != 0f) ParticleFormations.shiftLayoutY(newLayout, focusShift)
         layout = newLayout
@@ -291,6 +292,7 @@ class ParticleEngine(
         for (i in particles.indices) {
             if (particles[i].isMember) particles[i].targetY += dy
         }
+        crossController.shiftBaseTargets(dy)
     }
 
     fun ripple(xDp: Float, yDp: Float, strength: Float = 1f) {
@@ -363,10 +365,11 @@ class ParticleEngine(
         val crossRun = crossController.run
         val isPreBurstRing = phaseName == ParticlePhase.RING && ringRun != null && ringRun.stage != RingStage.TAIL
         val isPreBurstCross = phaseName == ParticlePhase.CROSS && crossRun != null && crossRun.stage != CrossStage.TAIL
-        val isImploding = phaseName == ParticlePhase.RING && ringRun?.stage == RingStage.IMPLODE
+        val isCrossAnticipating = crossController.isAnticipating
+        val isImploding = (phaseName == ParticlePhase.RING && ringRun?.stage == RingStage.IMPLODE) || isCrossAnticipating
         val isForming = isPreBurstRing || isPreBurstCross || formStrength > 0.2f
         val wave =
-            if (phaseName == ParticlePhase.CROSS && crossRun?.stage == CrossStage.SHOW && formStrength > 0.5f) {
+            if (phaseName == ParticlePhase.CROSS && crossRun?.stage == CrossStage.SHOW && !isCrossAnticipating && formStrength > 0.5f) {
                 pulseWave
             } else {
                 -1f
@@ -381,6 +384,7 @@ class ParticleEngine(
             val springBase =
                 when {
                     isRingImplode -> 0.44f
+                    isCrossAnticipating -> 0.38f
                     run != null -> 0.3f
                     isCrossGather -> 0.21f
                     else -> 0.14f
@@ -403,7 +407,7 @@ class ParticleEngine(
                 layout = currentLayout,
                 ringSlots = activeRingSlots,
                 springK = springBase * formStrength,
-                isCrossShow = phaseName == ParticlePhase.CROSS && crossRun?.stage == CrossStage.SHOW,
+                isCrossShow = phaseName == ParticlePhase.CROSS && crossRun?.stage == CrossStage.SHOW && !isCrossAnticipating,
                 isCrossImplode = false,
                 crossImplodeProgress = crossRun?.implodeProgress ?: 0f,
                 time = timeSec,
@@ -465,8 +469,9 @@ class ParticleEngine(
         val crossRun = crossController.run
         val isPreBurstRing = phaseName == ParticlePhase.RING && ringRun != null && ringRun.stage != RingStage.TAIL
         val isPreBurstCross = phaseName == ParticlePhase.CROSS && crossRun != null && crossRun.stage != CrossStage.TAIL
+        val isCrossAnticipating = crossController.isAnticipating
         val wave =
-            if (phaseName == ParticlePhase.CROSS && crossRun?.stage == CrossStage.SHOW && formStrength > 0.5f) {
+            if (phaseName == ParticlePhase.CROSS && crossRun?.stage == CrossStage.SHOW && !isCrossAnticipating && formStrength > 0.5f) {
                 pulseWave
             } else {
                 -1f
@@ -490,10 +495,12 @@ class ParticleEngine(
 
         val ringSpinBoost = if (isPreBurstRing) ringRun.spinRatio * 0.26f else 0f
         val implodeBoost =
-            if (phaseName == ParticlePhase.RING && ringRun?.stage == RingStage.IMPLODE) {
-                (ringRun.implodeProgress) * 0.3f
-            } else {
-                0f
+            when {
+                phaseName == ParticlePhase.RING && ringRun?.stage == RingStage.IMPLODE ->
+                    ringRun.implodeProgress * 0.3f
+                isPreBurstCross ->
+                    crossRun.implodeProgress * 0.2f
+                else -> 0f
             }
 
         renderer.renderParticles(
@@ -540,14 +547,15 @@ class ParticleEngine(
                     )
                 }
             } else if (isPreBurstCross) {
+                val squeeze = crossRun.implodeProgress
                 renderer.drawFormationGlow(
                     canvas = canvas,
                     glowSprite = sprites.glowSprite,
                     formStrength = formStrength,
                     cx = currentLayout.centerX,
                     cy = currentLayout.centerY,
-                    radius = currentLayout.height * 0.9f,
-                    alphaScale = 0.65f,
+                    radius = currentLayout.height * (0.9f - squeeze * 0.14f),
+                    alphaScale = 0.65f + squeeze * 0.16f,
                 )
             }
         }
