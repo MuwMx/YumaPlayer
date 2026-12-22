@@ -2571,4 +2571,5 @@
     <string name="playing_next_format">Diputar berikutnya: %1$s</string>
     <string name="added_to_queue">Ditambahkan ke antrean</string>
     <string name="added_to_queue_format">Ditambahkan ke antrean: %1$s</string>
+    <string name="splash_shape_ring">Lingkaran</string>
 </resources>
