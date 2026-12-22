@@ -36,7 +36,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.isActive
-import kotlin.random.Random
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.constants.SplashOverlayEnabledKey
 import re.muwmix.yuma.constants.SplashParticleTierCeilingKey
@@ -154,6 +153,7 @@ fun SplashOverlay(
     shapeOverride: ParticleShape? = null,
     persistAsBackground: Boolean = false,
     externalEngine: ParticleEngine? = null,
+    includeFloaters: Boolean = true,
     onFlashAlpha: ((Float) -> Unit)? = null,
 ) {
     val splashOverlayEnabled by rememberPreference(SplashOverlayEnabledKey, defaultValue = true)
@@ -189,6 +189,7 @@ fun SplashOverlay(
                     savedCeiling = ceiling
                 }
             },
+            includeFloaters = includeFloaters,
             onFlash = onFlashAlpha,
         )
     }
@@ -209,7 +210,7 @@ fun SplashOverlay(
             ParticleShape.CROSS
         } else {
             when (splashShapePreference) {
-                SplashShapePreference.RANDOM -> if (Random.nextBoolean()) ParticleShape.RING else ParticleShape.CROSS
+                SplashShapePreference.RANDOM,
                 SplashShapePreference.LOGO,
                 SplashShapePreference.BOLT,
                     -> ParticleShape.RING

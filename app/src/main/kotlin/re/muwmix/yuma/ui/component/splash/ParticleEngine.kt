@@ -18,6 +18,7 @@ class ParticleEngine(
     savedCeiling: ParticleTier = ParticleTier.HIGH,
     onSaveTier: ((tier: ParticleTier, ceiling: ParticleTier?) -> Unit)? = null,
     private val onFlash: ((Float) -> Unit)? = null,
+    private val includeFloaters: Boolean = true,
 ) {
     private val renderer = ParticleRenderer()
     internal val particles = ArrayList<Particle>(64)
@@ -121,7 +122,7 @@ class ParticleEngine(
 
     private fun spawn() {
         val members = quality.members
-        val floaters = quality.floaters
+        val floaters = if (includeFloaters) quality.floaters else 0
         layout = ParticleFormations.buildCrossLayout(members, widthDp, heightDp)
         particles.clear()
         for (i in 0 until members + floaters) {
@@ -190,7 +191,8 @@ class ParticleEngine(
             for (i in particles.indices) {
                 if (!particles[i].isMember) currentFloaters++
             }
-            var extra = currentFloaters - preset.floaters
+            val targetFloaters = if (includeFloaters) preset.floaters else 0
+            var extra = currentFloaters - targetFloaters
             if (extra > 0) {
                 val it = particles.iterator()
                 while (it.hasNext() && extra > 0) {
