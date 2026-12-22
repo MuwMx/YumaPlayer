@@ -13,6 +13,7 @@ import re.muwmix.yuma.playback.MusicService
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import androidx.annotation.MainThread
 import androidx.core.net.toUri
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -75,10 +76,11 @@ internal class StreamPrefetcher(
     private val dataSourceFactories: PrefetchDataSourceFactories,
     private val scope: CoroutineScope,
     private val delegate: Delegate,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     interface Delegate {
         val context: Context
-        val isPlaying: Boolean; val playWhenReady: Boolean; val nextMediaItemIndex: Int; val mediaItemCount: Int; val repeatMode: Int
+        val isPlaying: Boolean; val nextMediaItemIndex: Int; val mediaItemCount: Int; val repeatMode: Int
         fun getMediaItemAt(index: Int): MediaItem?
         val connectivityManager: ConnectivityManager?; fun isLowDataModeActive(): Boolean; fun isTrackFullyCached(mediaId: String): Boolean
         fun isSourceFullyCached(mediaId: String, source: PlaybackSource): Boolean
@@ -143,6 +145,7 @@ internal class StreamPrefetcher(
         return NetworkPrefetchState(cm, isMetered, bypassFlac, effectiveSource)
     }
 
+    @MainThread
     fun prefetchAround(currentIndex: Int) {
         if (!delegate.isPlaying) return
         val netState = resolveNetworkPrefetchState() ?: return
@@ -174,6 +177,7 @@ internal class StreamPrefetcher(
         }
     }
 
+    @MainThread
     fun prefetchMedia(
         mediaId: String,
         nextMediaItem: MediaItem,
@@ -199,7 +203,6 @@ internal class StreamPrefetcher(
         val quality = delegate.audioQuality
 
         prefetchJob = scope.launch {
-            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
             var currentId = initialMediaId
             var currentItem = initialMediaItem
             var netState = initialNetState
@@ -210,7 +213,10 @@ internal class StreamPrefetcher(
                     PlaybackTiming.markPrefetchStart(currentId)
                 }
                 try {
-                    cacheMediaItem(currentId, currentItem, targetGeneration, netState, streamClient, quality)
+                    withContext(ioDispatcher) {
+                        android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+                        cacheMediaItem(currentId, currentItem, targetGeneration, netState, streamClient, quality)
+                    }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Throwable) {
@@ -224,9 +230,13 @@ internal class StreamPrefetcher(
 
                 val followUp = pendingNextTarget ?: break
                 pendingNextTarget = null
-                if (followUp.first == currentId || !delegate.isPlaying) break
-                val followUpNetState = resolveNetworkPrefetchState() ?: break
-                if (delegate.isSourceFullyCached(followUp.first, followUpNetState.effectiveSource)) break
+                if (followUp.first == currentId) break
+                if (!delegate.isPlaying) break
+                val followUpNetState = withContext(ioDispatcher) {
+                    val state = resolveNetworkPrefetchState() ?: return@withContext null
+                    if (delegate.isSourceFullyCached(followUp.first, state.effectiveSource)) return@withContext null
+                    state
+                } ?: break
                 currentId = followUp.first
                 currentItem = followUp.second
                 netState = followUpNetState

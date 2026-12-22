@@ -34,11 +34,10 @@ internal fun MusicService.getOrCreateStreamPrefetcher(): StreamPrefetcher {
             mediaOkHttpClient = mediaOkHttpClient,
             extractorMediaOkHttpClient = extractorMediaOkHttpClient,
         ),
-        scope = ioScope,
+        scope = scope,
         delegate = object : StreamPrefetcher.Delegate {
             override val context: Context get() = this@getOrCreateStreamPrefetcher
             override val isPlaying: Boolean get() = player.isPlaying
-            override val playWhenReady: Boolean get() = player.playWhenReady
             override val nextMediaItemIndex: Int get() = player.nextMediaItemIndex
             override val mediaItemCount: Int get() = player.mediaItemCount
             override val repeatMode: Int get() = player.repeatMode
