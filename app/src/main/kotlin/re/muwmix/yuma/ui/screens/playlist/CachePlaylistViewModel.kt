@@ -48,6 +48,7 @@ import re.muwmix.yuma.utils.dataStore
 import re.muwmix.yuma.utils.get
 import timber.log.Timber
 import java.time.LocalDateTime
+import java.time.ZoneId
 import javax.inject.Inject
 
 private const val TAG = "CachePlaylistViewModel"
@@ -61,6 +62,7 @@ data class CachedSong(
     val cachedBytes: Long,
     val formattedSize: String,
     val isFullyCached: Boolean,
+    val cachedAtMillis: Long = 0L,
 ) {
     val id: String get() = song.id
     val title: String get() = song.song.title
@@ -70,6 +72,11 @@ data class CachedSong(
 
     fun toMediaItem() = song.toMediaItem()
 }
+
+internal fun CachedSong.effectiveCachedAtMillis(): Long =
+    cachedAtMillis.takeIf { it > 0L }
+        ?: song.song.dateDownload?.atZone(ZoneId.systemDefault())?.toInstant()?.toEpochMilli()
+        ?: 0L
 
 internal data class CacheRange(val start: Long, val end: Long)
 
@@ -118,6 +125,7 @@ internal fun resolveKeyContentLength(
 internal data class KeyCacheResult(
     val cachedBytes: Long,
     val isFullyCached: Boolean,
+    val lastTouchTimestamp: Long = 0L,
 )
 
 internal fun evaluateKeyCache(
@@ -129,6 +137,7 @@ internal fun evaluateKeyCache(
     val spans = playerCache.getCachedSpans(key).toList() + downloadCache.getCachedSpans(key).toList()
     val merged = mergeSpans(spans)
     val cachedBytes = merged.sumOf { it.end - it.start }
+    val lastTouchTimestamp = spans.maxOfOrNull { it.lastTouchTimestamp }?.takeIf { it > 0L } ?: 0L
 
     val isFull = if (contentLength > 0L) {
         playerCache.isCached(key, 0L, contentLength) ||
@@ -137,7 +146,7 @@ internal fun evaluateKeyCache(
     } else {
         false
     }
-    return KeyCacheResult(cachedBytes, isFull)
+    return KeyCacheResult(cachedBytes, isFull, lastTouchTimestamp)
 }
 
 @Immutable
@@ -152,6 +161,7 @@ data class SongCacheEvaluation(
     val source: String,
     val formattedSize: String,
     val isFullyCached: Boolean,
+    val cachedAtMillis: Long = 0L,
 )
 
 internal fun evaluateSongCache(
@@ -167,14 +177,18 @@ internal fun evaluateSongCache(
 
     val v2YtKey = ytStreamCacheKey(mediaId)
     val legacyYtKey = mediaId
-    val (ytCachedBytes, isYtFullyCached) = if (isYtEligible) {
+    val (ytCachedBytes, isYtFullyCached, ytLastTouch) = if (isYtEligible) {
         val v2YtLength = resolveKeyContentLength(v2YtKey, playerCache, downloadCache).takeIf { it > 0L } ?: storedYtLength
         val legacyYtLength = resolveKeyContentLength(legacyYtKey, playerCache, downloadCache).takeIf { it > 0L } ?: storedYtLength
         val v2YtResult = evaluateKeyCache(v2YtKey, playerCache, downloadCache, v2YtLength)
         val legacyYtResult = evaluateKeyCache(legacyYtKey, playerCache, downloadCache, legacyYtLength)
-        Pair(v2YtResult.cachedBytes + legacyYtResult.cachedBytes, v2YtResult.isFullyCached || legacyYtResult.isFullyCached)
+        Triple(
+            v2YtResult.cachedBytes + legacyYtResult.cachedBytes,
+            v2YtResult.isFullyCached || legacyYtResult.isFullyCached,
+            maxOf(v2YtResult.lastTouchTimestamp, legacyYtResult.lastTouchTimestamp),
+        )
     } else {
-        Pair(0L, false)
+        Triple(0L, false, 0L)
     }
 
     val flacKeys = listOf(flacStreamCacheKey(mediaId), flacCacheKey(mediaId))
@@ -182,14 +196,18 @@ internal fun evaluateSongCache(
 
     val v2FlacKey = flacStreamCacheKey(mediaId)
     val legacyFlacKey = flacCacheKey(mediaId)
-    val (flacCachedBytes, isFlacFullyCached) = if (isFlacEligible) {
+    val (flacCachedBytes, isFlacFullyCached, flacLastTouch) = if (isFlacEligible) {
         val v2FlacLength = resolveKeyContentLength(v2FlacKey, playerCache, downloadCache).takeIf { it > 0L } ?: storedFlacLength
         val legacyFlacLength = resolveKeyContentLength(legacyFlacKey, playerCache, downloadCache).takeIf { it > 0L } ?: storedFlacLength
         val v2FlacResult = evaluateKeyCache(v2FlacKey, playerCache, downloadCache, v2FlacLength)
         val legacyFlacResult = evaluateKeyCache(legacyFlacKey, playerCache, downloadCache, legacyFlacLength)
-        Pair(v2FlacResult.cachedBytes + legacyFlacResult.cachedBytes, v2FlacResult.isFullyCached || legacyFlacResult.isFullyCached)
+        Triple(
+            v2FlacResult.cachedBytes + legacyFlacResult.cachedBytes,
+            v2FlacResult.isFullyCached || legacyFlacResult.isFullyCached,
+            maxOf(v2FlacResult.lastTouchTimestamp, legacyFlacResult.lastTouchTimestamp),
+        )
     } else {
-        Pair(0L, false)
+        Triple(0L, false, 0L)
     }
 
     val hasYt = isYtEligible && (ytCachedBytes > 0L || isYtFullyCached)
@@ -205,6 +223,7 @@ internal fun evaluateSongCache(
     val totalCachedBytes = ytCachedBytes + flacCachedBytes
     val formattedSize = formatFileSize(totalCachedBytes)
     val isFullyCached = isFlacFullyCached || isYtFullyCached
+    val cachedAtMillis = maxOf(ytLastTouch, flacLastTouch)
 
     return SongCacheEvaluation(
         hasYt = hasYt,
@@ -217,6 +236,7 @@ internal fun evaluateSongCache(
         source = source,
         formattedSize = formattedSize,
         isFullyCached = isFullyCached,
+        cachedAtMillis = cachedAtMillis,
     )
 }
 
@@ -243,6 +263,7 @@ internal fun evaluateEligibleCachedSong(
             cachedBytes = evaluation.totalCachedBytes,
             formattedSize = evaluation.formattedSize,
             isFullyCached = evaluation.isFullyCached,
+            cachedAtMillis = evaluation.cachedAtMillis,
         )
     } else {
         null
@@ -316,15 +337,27 @@ internal suspend fun runPollingLoop(
 internal fun removeSongResources(
     songId: String,
     playerCache: Cache,
+    downloadCache: Cache? = null,
+    completedDownloadKeys: Set<String> = emptySet(),
 ) {
-    val keys = listOf(
-        ytStreamCacheKey(songId),
-        flacStreamCacheKey(songId),
-        songId,
-        flacCacheKey(songId),
-    )
-    keys.forEach { key ->
+    val ytKeys = listOf(ytStreamCacheKey(songId), songId)
+    val flacKeys = listOf(flacStreamCacheKey(songId), flacCacheKey(songId))
+    val allKeys = ytKeys + flacKeys
+
+    allKeys.forEach { key ->
         runCatching { playerCache.removeResource(key) }
+    }
+    if (downloadCache != null) {
+        if (ytKeys.none { it in completedDownloadKeys }) {
+            ytKeys.forEach { key ->
+                runCatching { downloadCache.removeResource(key) }
+            }
+        }
+        if (flacKeys.none { it in completedDownloadKeys }) {
+            flacKeys.forEach { key ->
+                runCatching { downloadCache.removeResource(key) }
+            }
+        }
     }
 }
 
@@ -410,10 +443,11 @@ class CachePlaylistViewModel
                 updatedSongs
                     .filter { !hideExplicit || !it.song.song.explicit }
                     .filter { it.song.artists.none { artist -> artist.blockedAt != null } }
-                    .sortedByDescending { it.song.song.dateDownload }
+                    .sortedByDescending { it.effectiveCachedAtMillis() }
         }
 
         fun removeSongFromCache(songId: String) {
-            removeSongResources(songId, playerCache)
+            val completedDownloadKeys = extractCompletedDownloadKeys(downloadUtil.downloads.value.values)
+            removeSongResources(songId, playerCache, downloadCache, completedDownloadKeys)
         }
     }
