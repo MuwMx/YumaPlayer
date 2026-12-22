@@ -104,16 +104,21 @@ internal fun SpotifyQuickGridCell(
             .build()
     }
 
+    val artworkShape =
+        if (isArtist) {
+            CircleShape
+        } else {
+            RoundedCornerShape(
+                topStart = SettingsDimensions.BadgeCornerRadius,
+                bottomStart = SettingsDimensions.BadgeCornerRadius,
+            )
+        }
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .scrollCurveItem()
-            .containerTransformSource(
-                key = transformKey,
-                cornerRadius = SettingsDimensions.BadgeCornerRadius,
-                coverUrl = imageUrl,
-            )
             .yumaClickable(
                 onLongClick = onLongClick,
                 onClick = onClick,
@@ -128,16 +133,13 @@ internal fun SpotifyQuickGridCell(
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(56.dp)
-                .clip(
-                    if (isArtist) {
-                        CircleShape
-                    } else {
-                        RoundedCornerShape(
-                            topStart = SettingsDimensions.BadgeCornerRadius,
-                            bottomStart = SettingsDimensions.BadgeCornerRadius
-                        )
-                    }
+                .containerTransformSource(
+                    key = transformKey,
+                    cornerRadius = SettingsDimensions.BadgeCornerRadius,
+                    coverUrl = imageUrl,
+                    isCircle = isArtist,
                 )
+                .clip(artworkShape)
         )
         Text(
             text = title,

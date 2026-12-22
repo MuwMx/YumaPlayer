@@ -24,8 +24,6 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
@@ -87,6 +85,8 @@ internal object ContainerTransformTokens {
     val ReturnSpec = tween<Float>(CloseMillis, easing = CloseEasing)
     const val RecedeScale = 0.92f
     const val RecedeAlpha = 0.45f
+    const val SourceFadeEndRemaining = 0.17f
+    const val SourceFadeStartRemaining = 0.04f
     val MaxTransitionBlurRadius = 14.dp
     const val MaxTransitionBlurPx = 48f
 }
@@ -337,17 +337,50 @@ fun Modifier.containerTransformSource(
 
     return with(sharedTransitionScope) {
         val sharedState = rememberSharedContentState(key = scoped)
+        val sourceProgress =
+            animatedContentScope.transition.animateFloat(
+                transitionSpec = {
+                    if (targetState == EnterExitState.Visible) {
+                        tween(
+                            durationMillis = ContainerTransformTokens.CloseMillis,
+                            easing = ContainerTransformTokens.CloseEasing,
+                        )
+                    } else {
+                        tween(
+                            durationMillis = ContainerTransformTokens.OpenMillis,
+                            easing = ContainerTransformTokens.OpenEasing,
+                        )
+                    }
+                },
+                label = "ContainerSourceProgress",
+            ) { state ->
+                if (state == EnterExitState.Visible) 0f else 1f
+            }
         this@containerTransformSource
             .then(claimModifier)
             .sharedBounds(
                 sharedContentState = sharedState,
                 animatedVisibilityScope = animatedContentScope,
-                enter = fadeIn(tween(220, delayMillis = 100)),
-                exit = fadeOut(tween(220, delayMillis = 40)),
+                enter = EnterTransition.None,
+                exit = ExitTransition.None,
                 boundsTransform = ContainerBoundsTransform,
                 resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.FillBounds),
+                zIndexInOverlay = 2f,
                 clipInOverlayDuringTransition = clip,
             )
+            .graphicsLayer {
+                alpha =
+                    if (sharedTransitionScope.isTransitionActive && sharedState.isMatchFound) {
+                        val remaining = sourceProgress.value
+                        val range =
+                            ContainerTransformTokens.SourceFadeEndRemaining -
+                                ContainerTransformTokens.SourceFadeStartRemaining
+                        ((ContainerTransformTokens.SourceFadeEndRemaining - remaining) / range)
+                            .coerceIn(0f, 1f)
+                    } else {
+                        1f
+                    }
+            }
     }
 }
 
@@ -405,14 +438,8 @@ fun Modifier.containerTransformTarget(
             .sharedBounds(
                 sharedContentState = sharedState,
                 animatedVisibilityScope = animatedContentScope,
-                enter = fadeIn(tween(220, delayMillis = 35)),
-                exit = fadeOut(
-                    tween(
-                        durationMillis = 170,
-                        delayMillis = 250,
-                        easing = ContainerTransformTokens.CloseEasing,
-                    ),
-                ),
+                enter = EnterTransition.None,
+                exit = ExitTransition.None,
                 boundsTransform = ContainerBoundsTransform,
                 resizeMode =
                     SharedTransitionScope.ResizeMode.scaleToBounds(

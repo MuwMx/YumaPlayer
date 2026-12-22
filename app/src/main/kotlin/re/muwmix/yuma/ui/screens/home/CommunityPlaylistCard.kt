@@ -354,6 +354,13 @@ internal fun CommunityPlaylistCard(
         raw.map { it.resize(544, 544) }
     }
 
+    val collageShape = remember {
+        RoundedCornerShape(
+            topStart = CommunityCardCornerRadius,
+            topEnd = CommunityCardCornerRadius,
+        )
+    }
+
     Box(
         modifier = modifier
             .size(width = CommunityCardWidth, height = CommunityCardHeight)
@@ -361,11 +368,6 @@ internal fun CommunityPlaylistCard(
                 pressedScale = 0.96f,
                 onLongClick = onMore,
                 onClick = onOpen,
-            )
-            .containerTransformSource(
-                key = "playlist-${card.id}",
-                cornerRadius = CommunityCardCornerRadius,
-                coverUrl = card.thumbnail,
             )
             .clip(cardShape)
             .background(brush = surfaceBrush, shape = cardShape)
@@ -380,7 +382,13 @@ internal fun CommunityPlaylistCard(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
-                .height(CommunityCollageAreaHeight),
+                .height(CommunityCollageAreaHeight)
+                .clip(collageShape)
+                .containerTransformSource(
+                    key = "playlist-${card.id}",
+                    cornerRadius = CommunityCardCornerRadius,
+                    coverUrl = card.thumbnail,
+                ),
         )
 
         Box(
