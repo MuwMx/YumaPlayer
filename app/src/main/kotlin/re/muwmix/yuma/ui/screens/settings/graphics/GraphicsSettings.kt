@@ -88,7 +88,7 @@ fun GraphicsSettings(navController: NavController) {
     val (blurNavBar, onBlurNavBarChange) = rememberPreference(BlurNavBarKey, defaultValue = true)
     val (blurRadius, onBlurRadiusChange) = rememberPreference(BlurRadiusKey, defaultValue = SettingsDimensions.BlurRadiusDefault)
     val (transitionBlur, onTransitionBlurChange) = rememberPreference(TransitionBlurKey, defaultValue = true)
-    val (homeBackgroundStyle, onHomeBackgroundStyleChange) = rememberEnumPreference(HomeBackgroundStyleKey, defaultValue = HomeBackgroundStyle.PIXEL_SNOW)
+    val (homeBackgroundStyle, onHomeBackgroundStyleChange) = rememberEnumPreference(HomeBackgroundStyleKey, defaultValue = HomeBackgroundStyle.PARTICLES)
     val (randomHomeBackgroundOnStartup, onRandomHomeBackgroundOnStartupChange) = rememberPreference(RandomHomeBackgroundOnStartupKey, defaultValue = false)
     val (homeBackgroundParallaxEnabled, onHomeBackgroundParallaxEnabledChange) = rememberPreference(HomeBackgroundParallaxEnabledKey, defaultValue = true)
     val (homeBackgroundParallaxStrength, onHomeBackgroundParallaxStrengthChange) = rememberPreference(HomeBackgroundParallaxStrengthKey, defaultValue = 0.6f)

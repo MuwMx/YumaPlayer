@@ -77,7 +77,7 @@ data class AppearanceSettingsUiState(
     val playerDesignStyle: PlayerDesignStyle = PlayerDesignStyle.V4,
     val blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
     val disableBlur: Boolean = false,
-    val homeBackgroundStyle: HomeBackgroundStyle = HomeBackgroundStyle.PIXEL_SNOW,
+    val homeBackgroundStyle: HomeBackgroundStyle = HomeBackgroundStyle.PARTICLES,
 )
 
 typealias AppearanceUiState = AppearanceSettingsUiState

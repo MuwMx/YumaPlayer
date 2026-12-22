@@ -75,7 +75,7 @@ data class GraphicsSettingsUiState(
     val blurNavBar: Boolean = true,
     val blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
     val transitionBlur: Boolean = true,
-    val homeBackgroundStyle: HomeBackgroundStyle = HomeBackgroundStyle.PIXEL_SNOW,
+    val homeBackgroundStyle: HomeBackgroundStyle = HomeBackgroundStyle.PARTICLES,
     val randomHomeBackgroundOnStartup: Boolean = false,
     val homeBackgroundParallaxEnabled: Boolean = true,
     val homeBackgroundParallaxStrength: Float = 0.6f,

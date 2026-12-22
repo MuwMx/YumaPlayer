@@ -251,7 +251,7 @@ Dropdowns, context dialogs, and single-choice selectors follow **YDS 2.3 segment
 - **14 Background Styles (`HomeBackgroundStyle` in `PreferenceKeys.kt`):**
   `OFF`, `TONAL`, `CIRCLES`, `RINGS`, `MESH`, `GRID`, `PARTICLES`, `SNOW`, `SPACE`, `LAVA`, `AURORA_FIELD`, `PIXEL_SNOW`, `AURORA_SNOW`, `DOT_GRID`.
 - **Defaults & Controls (`HomeBackgroundSettings` in `HomeBackground.kt`):**
-  - Default style: `HomeBackgroundStyle.PIXEL_SNOW`.
+  - Default style: `HomeBackgroundStyle.PARTICLES`.
   - Default brightness: `0.5f` (`brightness = 0.5f`).
   - `dotGridWave`: `Boolean` toggle (default `false`) enabling wave animation for `HomeBackgroundStyle.DOT_GRID`.
 - **Ambient Canvas (`YumaAmbientCanvas`):**

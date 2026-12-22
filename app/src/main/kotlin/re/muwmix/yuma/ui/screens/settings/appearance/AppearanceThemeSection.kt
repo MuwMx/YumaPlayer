@@ -105,7 +105,7 @@ fun AppearanceThemeSection(
     playerDesignStyle: PlayerDesignStyle = PlayerDesignStyle.V4,
     blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
     disableBlur: Boolean = false,
-    homeBackgroundStyle: HomeBackgroundStyle = HomeBackgroundStyle.PIXEL_SNOW,
+    homeBackgroundStyle: HomeBackgroundStyle = HomeBackgroundStyle.PARTICLES,
 ) {
     PreferenceGroup(
         title = stringResource(R.string.theme),

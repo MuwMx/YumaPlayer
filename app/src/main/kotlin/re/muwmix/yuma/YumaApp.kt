@@ -148,7 +148,7 @@ fun YumaApp(
     val homeBackgroundStyle by
     rememberEnumPreference(
         HomeBackgroundStyleKey,
-        HomeBackgroundStyle.PIXEL_SNOW,
+        HomeBackgroundStyle.PARTICLES,
     )
 
     val randomHomeBackgroundOnStartup by

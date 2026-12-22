@@ -202,7 +202,7 @@ fun AppearanceSettings(navController: NavController) {
     val (homeBackgroundStyle) =
         rememberEnumPreference(
             HomeBackgroundStyleKey,
-            defaultValue = HomeBackgroundStyle.PIXEL_SNOW,
+            defaultValue = HomeBackgroundStyle.PARTICLES,
         )
 
     val coroutineScope = rememberCoroutineScope()

@@ -26,7 +26,7 @@ import re.muwmix.yuma.ui.component.YumaCanvasPreset
 import re.muwmix.yuma.ui.component.splash.ParticleBackdrop
 
 data class HomeBackgroundSettings(
-    val style: HomeBackgroundStyle = HomeBackgroundStyle.PIXEL_SNOW,
+    val style: HomeBackgroundStyle = HomeBackgroundStyle.PARTICLES,
     val parallaxEnabled: Boolean = true,
     val parallaxSensitivity: Float = 0.6f,
     val brightness: Float = 0.5f,
