@@ -547,7 +547,7 @@ class ParticleEngine(
                     cx = currentLayout.centerX,
                     cy = currentLayout.centerY,
                     radius = currentLayout.height * 0.9f,
-                    alphaScale = 1f,
+                    alphaScale = 0.65f,
                 )
             }
         }
@@ -569,7 +569,7 @@ class ParticleEngine(
         const val VANISH_Y_RATIO = 0.46f
         const val BURST_FLASH_PEAK = 0.16f
         const val UNBOUNDED_FRAMES = 95f
-        const val PROCESSING_OPACITY = 0.92f
+        const val PROCESSING_OPACITY = 0.80f
         const val IDLE_OPACITY = 0.74f
         const val RIPPLE_MAX_COUNT = 6
     }

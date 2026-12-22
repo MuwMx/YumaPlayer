@@ -239,14 +239,14 @@ internal class ParticleRenderer {
 
             if (wave >= 0f && p.isMember) {
                 val wv = ParticlePhysics.wavePulse(p.ring, wave, memberCount)
-                pop *= 1f + wv * 1.1f
-                glow += wv * 0.8f
+                pop *= 1f + wv * 0.45f
+                glow += wv * 0.35f
             }
 
             val alpha = globalOpacity * (0.46f + p.depth * 0.62f) * p.lum * (1f + glow * 0.65f)
             if (alpha <= 0.004f) continue
 
-            val haloScale = if (isRingMember) ringGlowScale else 1f
+            val haloScale = if (isRingMember) ringGlowScale else 0.72f
             val r = p.radius * pop * (1f + glow * 0.35f)
             if (wideHalo) {
                 val wide = r * (5.0f + p.depth * 2.5f) * (1f + glow * 0.85f)
