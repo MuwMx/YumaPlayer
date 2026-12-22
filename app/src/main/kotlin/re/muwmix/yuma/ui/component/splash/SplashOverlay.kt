@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -173,6 +174,7 @@ fun SplashOverlay(
     playIntro: Boolean = true,
     isBackgroundVisible: Boolean = true,
     backgroundBrightness: Float = 1f,
+    replayTrigger: Int = 0,
 ) {
     val splashOverlayEnabled by rememberPreference(SplashOverlayEnabledKey, defaultValue = true)
     if (!splashOverlayEnabled && !persistAsBackground) return
@@ -256,6 +258,16 @@ fun SplashOverlay(
 
     LaunchedEffect(engine, backgroundBrightness) {
         engine.setBackgroundBrightness(backgroundBrightness)
+    }
+
+    var lastHandledReplay by remember { mutableIntStateOf(replayTrigger) }
+    LaunchedEffect(replayTrigger) {
+        if (persistAsBackground && replayTrigger > lastHandledReplay && canvasSize != IntSize.Zero) {
+            lastHandledReplay = replayTrigger
+            engine.playShape(shape = initialShape, fadeOutOnTail = false)
+        } else {
+            lastHandledReplay = replayTrigger
+        }
     }
 
     LaunchedEffect(showSplash, isReady, persistAsBackground) {

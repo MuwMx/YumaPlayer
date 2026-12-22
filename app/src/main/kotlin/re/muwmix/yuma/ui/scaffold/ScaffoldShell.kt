@@ -20,8 +20,12 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -172,6 +176,18 @@ fun ScaffoldShell(
     val shouldPlayParticlesIntro = remember(isParticlesBg) {
         isParticlesBg && splashEnabled && !splashDone
     }
+    var previousSplashEnabled by remember { mutableStateOf(splashEnabled) }
+    var previewReplayTrigger by remember { mutableIntStateOf(0) }
+    var showPreviewOverlay by remember { mutableStateOf(false) }
+    LaunchedEffect(splashEnabled) {
+        if (splashEnabled && !previousSplashEnabled) {
+            previewReplayTrigger++
+            if (homeBackgroundStyle != HomeBackgroundStyle.PARTICLES) {
+                showPreviewOverlay = true
+            }
+        }
+        previousSplashEnabled = splashEnabled
+    }
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
@@ -266,6 +282,7 @@ fun ScaffoldShell(
                     playIntro = shouldPlayParticlesIntro,
                     isBackgroundVisible = isBgVisible,
                     backgroundBrightness = homeBackgroundBrightness,
+                    replayTrigger = previewReplayTrigger,
                 )
             } else {
                 ScreenBackground(
@@ -434,15 +451,20 @@ fun ScaffoldShell(
                     }
                 }
             }
-            if (splashEnabled && !splashDone && sharedParticleEngine == null) {
-                SplashOverlay(
-                    isDark = useDarkTheme,
-                    onBurstStart = onBurstStart,
-                    onPrewarmStart = onPrewarmStart,
-                    onDismiss = onSplashDismiss,
-                    persistAsBackground = false,
-                    includeFloaters = false,
-                )
+            if (sharedParticleEngine == null && splashEnabled && (!splashDone || showPreviewOverlay)) {
+                key(previewReplayTrigger) {
+                    SplashOverlay(
+                        isDark = useDarkTheme,
+                        onBurstStart = onBurstStart,
+                        onPrewarmStart = onPrewarmStart,
+                        onDismiss = {
+                            showPreviewOverlay = false
+                            if (!splashDone) onSplashDismiss()
+                        },
+                        persistAsBackground = false,
+                        includeFloaters = false,
+                    )
+                }
             }
         }
     }
