@@ -1106,7 +1106,7 @@
     <string name="home_switch_to_yt">Apri YouTube Music</string>
     <string name="spotify_integration">Spotify</string>
     <string name="spotify_sync_likes">Sincronizza i Mi Piace su Spotify</string>
-    <string name="spotify_sync_likes_desc">Riporta i like anche nella libreria di Spotify</string>
+    <string name="spotify_sync_likes_desc">Riporta i like anche nella libreria di Spotify.</string>
     <string name="spotify_sp_dc">sp_dc</string>
     <string name="spotify_login_via_token">Login con token</string>
     <string name="hide_ytm_liked_songs">Nascondi i like di YouTube Music</string>
@@ -2592,4 +2592,20 @@
     <string name="transition_blur">Sfocatura transizione</string>
     <string name="transition_blur_desc">Leggera sfocatura al cambio schermata durante la navigazione</string>
     <string name="quick_picks_hero_roll_eyebrow">Gacha</string>
+    <string name="track_skipped_no_match">Nessun match YouTube trovato</string>
+    <string name="swipe_right_action">Azione per swipe a destra</string>
+    <string name="swipe_left_action">Azione per swipe a sinistra</string>
+    <string name="swipe_action_play_next_short">Successivo</string>
+    <string name="swipe_action_queue_short">In coda</string>
+    <string name="swipe_action_playlist_short">Playlist</string>
+    <string name="swipe_action_like_short">Mi PIace</string>
+    <string name="swipe_action_unlike_short">Non Mi Piace</string>
+    <string name="swipe_action_download_short">Salva</string>
+    <string name="swipe_action_remove_download_short">Rimuovi</string>
+    <string name="playing_next">Riproduci successivo</string>
+    <string name="playing_next_format">Riproduci successivo: %1$s</string>
+    <string name="added_to_queue">Aggiunto alla coda</string>
+    <string name="added_to_queue_format">Aggiunto alla coda: %1$s</string>
+    <string name="monochrome_captcha_title">Verifica connessione</string>
+    <string name="monochrome_captcha_subtitle">Completa la verifica sottostante per continuare con la riproduzione lossless.</string>
 </resources>
