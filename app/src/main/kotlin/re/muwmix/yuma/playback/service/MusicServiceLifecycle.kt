@@ -846,7 +846,7 @@ class MusicServiceLifecycle(
                         reason = "task_removed_stop_music_on_task_clear",
                         force = true,
                     )
-                    runCatching { delegate.cancelPlayerCrossfade(resetVolume = false, resetPauseAtEnd = true) }
+                    runCatching { delegate.cancelPlayerCrossfade(resetVolume = true, resetPauseAtEnd = true) }
                     runCatching { player.pause() }
                     runCatching { player.stop() }
                     cancelIdleStop()
@@ -906,7 +906,14 @@ class MusicServiceLifecycle(
         val player = delegate.player
         when (intent?.action) {
             "re.muwmix.yuma.WIDGET_PLAY_PAUSE" -> {
-                if (player.isPlaying) player.pause() else player.play()
+                if (player.isPlaying) {
+                    player.pause()
+                } else {
+                    if (player.playbackState == Player.STATE_IDLE) {
+                        player.prepare()
+                    }
+                    player.play()
+                }
             }
 
             "re.muwmix.yuma.WIDGET_SKIP_NEXT" -> {

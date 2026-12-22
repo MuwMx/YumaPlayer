@@ -248,7 +248,14 @@ class PlaybackStateHolder(
             }
             return
         }
-        if (player.playWhenReady) player.pause() else player.play()
+        if (player.playWhenReady) {
+            player.pause()
+        } else {
+            if (player.playbackState == Player.STATE_IDLE) {
+                player.prepare()
+            }
+            player.play()
+        }
     }
 
     fun playNext() {
