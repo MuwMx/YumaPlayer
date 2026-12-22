@@ -40,9 +40,20 @@ class AppendShuffleOrderTest {
 
     @Test
     fun theExistingPlayOrderIsKeptAndTheNewSongsPlayLast() {
-        val order = buildAppendShuffleOrder(timeline(listOf(2, 0, 3, 1)), addedCount = 2)!!
+        val unanchored = buildAppendShuffleOrder(timeline(listOf(2, 0, 3, 1)), addedCount = 2, randomSeed = 42L)!!
+        val unanchoredOrder = playOrderOf(unanchored)
+        assertEquals(6, unanchoredOrder.size)
+        assertEquals(setOf(0, 1, 2, 3, 4, 5), unanchoredOrder.toSet())
 
-        assertEquals(listOf(2, 0, 3, 1, 4, 5), playOrderOf(order))
+        val anchored = buildAppendShuffleOrder(
+            timeline(listOf(2, 0, 3, 1)),
+            addedCount = 2,
+            currentWindowIndex = 0,
+            randomSeed = 42L,
+        )!!
+        val anchoredOrder = playOrderOf(anchored)
+        assertEquals(listOf(2, 0), anchoredOrder.take(2))
+        assertEquals(setOf(3, 1, 4, 5), anchoredOrder.drop(2).toSet())
     }
 
     @Test

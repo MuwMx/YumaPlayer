@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import io.mockk.Runs
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -75,6 +76,8 @@ class QueueBackwardPagingTest {
                 every { currentQueue } answers { this@QueueBackwardPagingTest.currentQueue }
                 every { isInitializingQueue } returns false
                 every { dataStore } returns mockk<DataStore<Preferences>>(relaxed = true)
+                every { database } returns mockk(relaxed = true)
+                coEvery { loadExpandedDislikedIds() } returns emptySet()
                 every { setPreviousQueueLoading(any()) } just Runs
             }
         currentQueue = FakeSpotifyQueue(mutableListOf())

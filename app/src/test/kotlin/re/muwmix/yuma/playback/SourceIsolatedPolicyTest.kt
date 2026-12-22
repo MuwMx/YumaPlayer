@@ -47,8 +47,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.io.File
+import java.util.Collections
 import java.util.TreeSet
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 class SourceIsolatedPolicyTest {
 
@@ -148,11 +151,16 @@ class SourceIsolatedPolicyTest {
 
     @Test
     fun testFlacYtFlacKeepsIndependentUrlContentLengthFormatEntityIds() {
-        val savedFormats = mutableListOf<FormatEntity>()
+        val savedFormats = Collections.synchronizedList(mutableListOf<FormatEntity>())
+        val flacSavedLatch = CountDownLatch(1)
         val handleDbBlock: (MusicDatabase.() -> Unit) -> Unit = { block ->
             val dbScope = mockk<MusicDatabase>(relaxed = true)
             every { dbScope.upsert(any<FormatEntity>()) } answers {
-                savedFormats.add(firstArg())
+                val entity = firstArg<FormatEntity>()
+                savedFormats.add(entity)
+                if (entity.id.endsWith(PlaybackSource.FLAC.name)) {
+                    flacSavedLatch.countDown()
+                }
             }
             dbScope.block()
         }
@@ -172,6 +180,7 @@ class SourceIsolatedPolicyTest {
             streamUrl = flacStream,
         )
         assertEquals(flacStreamCacheKey(mediaId), flacSpec.key)
+        assertTrue("Timed out waiting for FLAC FormatEntity write", flacSavedLatch.await(5, TimeUnit.SECONDS))
         val savedFlac = savedFormats.lastOrNull { it.id.endsWith(PlaybackSource.FLAC.name) }
         assertNotNull(savedFlac)
         assertEquals("${mediaId}_FLAC", savedFlac?.id)

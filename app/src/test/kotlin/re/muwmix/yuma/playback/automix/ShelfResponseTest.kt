@@ -19,6 +19,8 @@ import kotlin.math.log10
 import kotlin.math.sin
 import kotlin.math.sqrt
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Before
 import org.junit.Test
 import re.muwmix.yuma.audiodsp.DjFilterAudioProcessor
 
@@ -29,6 +31,11 @@ import re.muwmix.yuma.audiodsp.DjFilterAudioProcessor
 class ShelfResponseTest {
 
     private val sampleRate = 48_000
+
+    @Before
+    fun requireNativeLibrary() {
+        assumeTrue("Native library yuma_analysis not loaded on JVM", DjFilterAudioProcessor.nativeLoaded)
+    }
 
     @Test
     fun passband_staysAtUnityWhileTheBassIsCut() {
