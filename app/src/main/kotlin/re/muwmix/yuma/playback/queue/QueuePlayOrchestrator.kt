@@ -519,6 +519,11 @@ internal class QueuePlayOrchestrator(
                         if (delegate.isShuffleModeEnabled()) {
                             applyCurrentFirstShuffleOrder()
                         }
+                        val safeIndex = index.coerceIn(0, items.lastIndex)
+                        val remaining = items.size - 1 - safeIndex
+                        if (queue.isContextQueue && remaining <= 5 && (queue.hasNextPage() || queue.hasPendingContextItems)) {
+                            followUpAction = FollowUpAction.TriggerPaginationNearEnd
+                        }
                     }
                 } else {
                     val items = initialStatus.items
@@ -546,6 +551,11 @@ internal class QueuePlayOrchestrator(
                         followUpAction = FollowUpAction.TriggerPaginationNearEnd
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.e(e, "playQueue failed for %s", queue.javaClass.simpleName)
+                return@launch
             } finally {
                 if (generation == playGeneration) {
                     setInitializingQueue(false)
@@ -566,7 +576,7 @@ internal class QueuePlayOrchestrator(
                 null -> Unit
             }
 
-            if (queue.isContextQueue) {
+            if (queue.isContextQueue && (queue.hasNextPage() || queue.hasPendingContextItems)) {
                 return@launch
             }
             scope.launch(SilentHandler) {

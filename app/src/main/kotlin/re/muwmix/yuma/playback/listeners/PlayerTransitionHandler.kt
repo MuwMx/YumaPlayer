@@ -366,7 +366,7 @@ internal class PlayerTransitionHandler(
             player.repeatMode == REPEAT_MODE_OFF &&
             remainingTracks in 1..3 &&
             !currentQ.hasNextPage() &&
-            !currentQ.isContextQueue
+            (!currentQ.isContextQueue || (!currentQ.hasNextPage() && !currentQ.hasPendingContextItems))
         ) {
             queueDelegate.onInfiniteQueueEnabled()
         }

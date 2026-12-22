@@ -357,6 +357,9 @@ internal class QueuePersistenceStore(
         SpotifyPlaceholders.register(initialStatus.items.mapNotNull { it.metadata })
 
         withContext(Dispatchers.Main) {
+            if (!isActive || hydrationGeneration != restoredQueueHydrationGeneration.get()) {
+                return@withContext
+            }
             val items = initialStatus.items
             if (items.isEmpty()) {
                 if (hydrationGeneration == restoredQueueHydrationGeneration.get()) {

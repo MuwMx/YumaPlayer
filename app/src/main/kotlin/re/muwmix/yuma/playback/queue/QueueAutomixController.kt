@@ -253,9 +253,6 @@ internal class QueueAutomixController(
             if (!activeQueue.isFullyLoaded || activeQueue.isLoadFailed || activeQueue.isContextLoading || activeQueue.hasPendingContextItems || activeQueue.hasNextPage()) {
                 return
             }
-            if (delegate.getPlaybackState() != Player.STATE_ENDED) {
-                return
-            }
         }
         val currentMeta = delegate.getCurrentMetadata() ?: return
         if (delegate.isCurrentPlaybackItemLocal(currentMeta)) return
@@ -305,9 +302,6 @@ internal class QueueAutomixController(
                     if (currentActive !== targetQueue) return@launch
                     if (currentActive.isContextQueue) {
                         if (!currentActive.isFullyLoaded || currentActive.isLoadFailed || currentActive.isContextLoading || currentActive.hasPendingContextItems || currentActive.hasNextPage()) {
-                            return@launch
-                        }
-                        if (delegate.getPlaybackState() != Player.STATE_ENDED) {
                             return@launch
                         }
                     }
