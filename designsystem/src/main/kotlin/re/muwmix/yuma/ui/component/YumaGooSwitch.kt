@@ -35,8 +35,18 @@ import re.muwmix.yuma.ui.theme.ThemePreviews
 import re.muwmix.yuma.ui.theme.YumaMotion
 import re.muwmix.yuma.ui.theme.yumaToggleable
 
-private const val TrailDamping = 0.48f
-private const val TrailStiffness = 175f
+private object GooSwitchDefaults {
+    const val TRAIL_DAMPING = 0.48f
+    const val TRAIL_STIFFNESS = 175f
+    const val TRAIL_SHRINK_FACTOR = 0.12f
+    const val MIN_BRIDGE_DISTANCE_PX = 0.5f
+    const val BRIDGE_PINCH_RATIO = 0.30f
+    const val BRIDGE_PINCH_SPAN_MULTIPLIER = 2.4f
+    const val THUMB_GLOW_ALPHA = 0.35f
+    const val GLOW_VISIBILITY_THRESHOLD = 0.01f
+    val UncheckedThumbColor = Color.White
+    val UncheckedDotBaseColor = Color.Black
+}
 
 @Composable
 fun YumaGooSwitch(
@@ -45,7 +55,7 @@ fun YumaGooSwitch(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     checkedTrackColor: Color = MaterialTheme.colorScheme.primary,
-    checkedThumbColor: Color = MaterialTheme.colorScheme.onPrimary,
+    checkedThumbColor: Color = Color.White,
 ) {
     val disableAnimations = LocalDisableAnimations.current
     val targetFraction = if (checked) 1f else 0f
@@ -60,7 +70,10 @@ fun YumaGooSwitch(
         animationSpec = if (disableAnimations) {
             snap()
         } else {
-            spring(dampingRatio = TrailDamping, stiffness = TrailStiffness)
+            spring(
+                dampingRatio = GooSwitchDefaults.TRAIL_DAMPING,
+                stiffness = GooSwitchDefaults.TRAIL_STIFFNESS,
+            )
         },
         label = "GooSwitchTrail",
     )
@@ -69,9 +82,7 @@ fun YumaGooSwitch(
     val checkedTintedTrackColor = checkedTrackColor.copy(alpha = SettingsDimensions.SwitchCheckedTrackAlpha)
     val outlineVariantColor = MaterialTheme.colorScheme.outlineVariant
     val checkedBorderColor = checkedTrackColor.copy(alpha = SettingsDimensions.SwitchCheckedBorderAlpha)
-    val uncheckedDotColor = Color.Black.copy(alpha = SettingsDimensions.SwitchUncheckedDotAlpha)
-    @Suppress("UNUSED_VARIABLE")
-    val unusedThumbColor = checkedThumbColor
+    val uncheckedDotColor = GooSwitchDefaults.UncheckedDotBaseColor.copy(alpha = SettingsDimensions.SwitchUncheckedDotAlpha)
 
     val interactiveModifier = if (onCheckedChange != null) {
         Modifier.yumaToggleable(
@@ -104,7 +115,7 @@ fun YumaGooSwitch(
                 val borderStroke = Stroke(width = borderWidthPx)
                 val thumbGlowBrush = Brush.radialGradient(
                     colors = listOf(
-                        Color.White.copy(alpha = 0.35f),
+                        Color.White.copy(alpha = GooSwitchDefaults.THUMB_GLOW_ALPHA),
                         Color.Transparent,
                     ),
                     center = Offset.Zero,
@@ -136,17 +147,18 @@ fun YumaGooSwitch(
                     val stretchRatio = (distance / travelDistance).coerceIn(0f, 1f)
 
                     val leadRadius = thumbRadius
-                    val trailRadius = thumbRadius * (1f - 0.12f * stretchRatio)
-                    val thumbColor = lerp(Color.White, checkedTrackColor, colorProgress)
+                    val trailRadius = thumbRadius * (1f - GooSwitchDefaults.TRAIL_SHRINK_FACTOR * stretchRatio)
+                    val thumbColor = lerp(GooSwitchDefaults.UncheckedThumbColor, checkedTrackColor, colorProgress)
                         .let { it.copy(alpha = it.alpha * alphaMultiplier) }
 
-                    if (distance >= 0.5f) {
+                    if (distance >= GooSwitchDefaults.MIN_BRIDGE_DISTANCE_PX) {
                         val leftX = min(leadX, trailX)
                         val rightX = max(leadX, trailX)
                         val leftRadius = if (leadX <= trailX) leadRadius else trailRadius
                         val rightRadius = if (leadX <= trailX) trailRadius else leadRadius
                         val midX = (leftX + rightX) / 2f
-                        val pinch = thumbRadius * 0.30f * (distance / (thumbRadius * 2.4f)).coerceIn(0f, 1f)
+                        val pinch = thumbRadius * GooSwitchDefaults.BRIDGE_PINCH_RATIO *
+                                (distance / (thumbRadius * GooSwitchDefaults.BRIDGE_PINCH_SPAN_MULTIPLIER)).coerceIn(0f, 1f)
 
                         gooPath.reset()
                         gooPath.moveTo(leftX, centerY - leftRadius)
@@ -178,7 +190,7 @@ fun YumaGooSwitch(
                         center = Offset(leadX, centerY),
                     )
 
-                    if (colorProgress > 0.01f) {
+                    if (colorProgress > GooSwitchDefaults.GLOW_VISIBILITY_THRESHOLD) {
                         translate(left = leadX, top = centerY) {
                             drawCircle(
                                 brush = thumbGlowBrush,
@@ -189,7 +201,7 @@ fun YumaGooSwitch(
                         }
                     }
 
-                    val dotColor = lerp(uncheckedDotColor, Color.White, colorProgress)
+                    val dotColor = lerp(uncheckedDotColor, checkedThumbColor, colorProgress)
                         .let { it.copy(alpha = it.alpha * alphaMultiplier) }
                     drawCircle(
                         color = dotColor,
