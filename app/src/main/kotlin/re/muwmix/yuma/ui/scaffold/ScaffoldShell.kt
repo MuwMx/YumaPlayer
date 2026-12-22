@@ -55,6 +55,8 @@ import re.muwmix.yuma.constants.HomeBackgroundStyle
 import re.muwmix.yuma.constants.SearchSource
 import re.muwmix.yuma.constants.SplashParticleTierCeilingKey
 import re.muwmix.yuma.constants.SplashParticleTierKey
+import re.muwmix.yuma.constants.SplashShapePreference
+import re.muwmix.yuma.constants.SplashShapePreferenceKey
 import re.muwmix.yuma.constants.SwipeToSongKey
 import re.muwmix.yuma.constants.TransitionBlurKey
 import re.muwmix.yuma.constants.UpdateChannel
@@ -177,6 +179,11 @@ fun ScaffoldShell(
         isParticlesBg && splashEnabled && !splashDone
     }
     var previousSplashEnabled by remember { mutableStateOf(splashEnabled) }
+    val splashShapePreference by rememberEnumPreference(
+        SplashShapePreferenceKey,
+        defaultValue = SplashShapePreference.LOGO,
+    )
+    var previousSplashShape by remember { mutableStateOf(splashShapePreference) }
     var previewReplayTrigger by remember { mutableIntStateOf(0) }
     var showPreviewOverlay by remember { mutableStateOf(false) }
     LaunchedEffect(splashEnabled) {
@@ -187,6 +194,17 @@ fun ScaffoldShell(
             }
         }
         previousSplashEnabled = splashEnabled
+    }
+    LaunchedEffect(splashShapePreference) {
+        if (splashShapePreference != previousSplashShape) {
+            previousSplashShape = splashShapePreference
+            if (splashEnabled) {
+                previewReplayTrigger++
+                if (homeBackgroundStyle != HomeBackgroundStyle.PARTICLES) {
+                    showPreviewOverlay = true
+                }
+            }
+        }
     }
     BoxWithConstraints(
         modifier = Modifier

@@ -92,8 +92,6 @@ fun ParticleBackdrop(
     brightness: Float = 1f,
 ) {
     val animationsDisabled = LocalAnimationsDisabled.current
-    if (animationsDisabled) return
-
     val density = LocalDensity.current.density
     val currentVisible = rememberUpdatedState(isVisible)
     var frameTick by remember { mutableLongStateOf(0L) }
@@ -113,7 +111,21 @@ fun ParticleBackdrop(
         }
     }
 
-    LaunchedEffect(engine) {
+    LaunchedEffect(engine, animationsDisabled) {
+        if (animationsDisabled) {
+            val size = if (canvasSize.width > 0 && canvasSize.height > 0) {
+                canvasSize
+            } else {
+                snapshotFlow { canvasSize }.first { it.width > 0 && it.height > 0 }
+            }
+            engine.start(size.width / density, size.height / density)
+            if (engine.globalOpacity <= 0f) {
+                engine.globalOpacity = ParticleEngine.IDLE_OPACITY
+            }
+            engine.update(16f, System.nanoTime() / 1_000_000.0)
+            frameTick++
+            return@LaunchedEffect
+        }
         var lastNanos = 0L
         while (isActive) {
             if (!currentVisible.value) {
@@ -270,7 +282,7 @@ fun SplashOverlay(
         }
     }
 
-    LaunchedEffect(showSplash, isReady, persistAsBackground) {
+    LaunchedEffect(showSplash, isReady, persistAsBackground, animationsDisabled) {
         if ((!showSplash && !persistAsBackground) || !isReady) return@LaunchedEffect
         val animScale = try {
             Settings.Global.getFloat(
@@ -282,11 +294,33 @@ fun SplashOverlay(
             1f
         }
         if (animScale <= 0f || animationsDisabled) {
-            showSplash = false
-            introCompleted = true
-            currentOnPrewarmStart()
-            currentOnBurstStart()
-            currentOnDismiss()
+            if (!introCompleted) {
+                showSplash = false
+                introCompleted = true
+                startedIntro = true
+                if (!prewarmTriggered) {
+                    prewarmTriggered = true
+                    currentOnPrewarmStart()
+                }
+                if (!burstTriggered) {
+                    burstTriggered = true
+                    currentOnBurstStart()
+                }
+                currentOnDismiss()
+            }
+            if (!persistAsBackground) return@LaunchedEffect
+
+            val size = if (canvasSize.width > 0 && canvasSize.height > 0) {
+                canvasSize
+            } else {
+                snapshotFlow { canvasSize }.first { it.width > 0 && it.height > 0 }
+            }
+            engine.start(size.width / density, size.height / density)
+            if (engine.globalOpacity <= 0f) {
+                engine.globalOpacity = ParticleEngine.IDLE_OPACITY
+            }
+            engine.update(16f, System.nanoTime() / 1_000_000.0)
+            frameTick++
             return@LaunchedEffect
         }
 
@@ -376,10 +410,8 @@ fun SplashOverlay(
     }
 
     if (persistAsBackground) {
-        if (!animationsDisabled) {
-            Box(modifier = modifier.fillMaxSize()) {
-                canvasContent()
-            }
+        Box(modifier = modifier.fillMaxSize()) {
+            canvasContent()
         }
     } else {
         AnimatedVisibility(
