@@ -187,6 +187,7 @@ fun AppearanceThemeSection(
                     when (it) {
                         SplashShapePreference.LOGO -> stringResource(R.string.splash_shape_logo)
                         SplashShapePreference.BOLT -> stringResource(R.string.splash_shape_bolt)
+                        SplashShapePreference.RING -> stringResource(R.string.splash_shape_ring)
                         SplashShapePreference.RANDOM -> stringResource(R.string.splash_shape_random)
                     }
                 },

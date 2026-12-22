@@ -30,6 +30,7 @@ internal class ParticleRingController(
         yDp: Float,
         onBurst: (() -> Unit)?,
         onDone: (() -> Unit)?,
+        fadeOutOnTail: Boolean = false,
     ) {
         engine.cancelRuns()
         engine.screenFlash = 0f
@@ -47,7 +48,7 @@ internal class ParticleRingController(
 
         ringCacheAngle = Float.NaN
         ringCacheRadius = Float.NaN
-        run = RingRun(xDp, yDp, startAngle, onBurst, onDone)
+        run = RingRun(xDp, yDp, startAngle, onBurst, onDone, fadeOutOnTail)
         engine.phaseName = ParticlePhase.RING
     }
 
@@ -91,7 +92,9 @@ internal class ParticleRingController(
             return
         }
         current.stageElapsed += dtMs
-        engine.globalOpacity = min(ParticleEngine.PROCESSING_OPACITY, engine.globalOpacity + 0.035f * step)
+        if (!(current.stage == RingStage.TAIL && current.fadeOutOnTail)) {
+            engine.globalOpacity = min(ParticleEngine.PROCESSING_OPACITY, engine.globalOpacity + 0.035f * step)
+        }
 
         when (current.stage) {
             RingStage.GATHER -> {
@@ -140,7 +143,12 @@ internal class ParticleRingController(
             RingStage.TAIL -> {
                 engine.formStrength = 0f
                 engine.screenFlash = max(0f, engine.screenFlash - 0.014f * step)
-                if (current.stageElapsed >= RING_TAIL_MS) {
+                val tailMs = if (current.fadeOutOnTail) FADE_TAIL_MS else RING_TAIL_MS
+                if (current.fadeOutOnTail) {
+                    val t = clamp(current.stageElapsed / tailMs, 0f, 1f)
+                    engine.globalOpacity = ParticleEngine.PROCESSING_OPACITY * (1f - t) * (1f - t)
+                }
+                if (current.stageElapsed >= tailMs) {
                     val done = current.onDone
                     current.onDone = null
                     run = null
@@ -156,6 +164,7 @@ internal class ParticleRingController(
         const val RING_GATHER_MAX_MS = 720f
         const val RING_SPIN_MS = 500f
         const val RING_TAIL_MS = 520f
+        const val FADE_TAIL_MS = 760f
         const val RING_GLOW_SCALE = 0.7f
         const val IMPLODE_MS = 150f
         const val CONVERGENCE_THRESHOLD = 0.92f

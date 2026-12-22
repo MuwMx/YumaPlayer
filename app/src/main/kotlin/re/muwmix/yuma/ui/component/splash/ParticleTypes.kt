@@ -18,6 +18,8 @@ enum class ParticleTier {
 enum class ParticleShape {
     RING,
     CROSS,
+    LOGO,
+    BOLT,
 }
 
 enum class ParticlePhase {
@@ -98,6 +100,7 @@ class RingRun(
     var angle: Float,
     var onBurst: (() -> Unit)?,
     var onDone: (() -> Unit)?,
+    val fadeOutOnTail: Boolean = false,
 ) {
     var stage: RingStage = RingStage.GATHER
     var stageElapsed: Float = 0f
@@ -109,6 +112,7 @@ class RingRun(
 class CrossRun(
     var onBurst: (() -> Unit)?,
     var onDone: (() -> Unit)?,
+    val fadeOutOnTail: Boolean = false,
 ) {
     var stage: CrossStage = CrossStage.GATHER
     var stageElapsed: Float = 0f

@@ -548,6 +548,7 @@
     <string name="splash_shape_preference_desc">Select constellation shape shown on launch</string>
     <string name="splash_shape_logo">Logo</string>
     <string name="splash_shape_bolt">Lightning bolt</string>
+    <string name="splash_shape_ring">Circle</string>
     <string name="splash_shape_random">Alternate</string>
     <string name="home_background">Home background</string>
     <string name="random_home_background_on_startup">Random background on startup</string>

@@ -25,6 +25,7 @@ internal class ParticleCrossController(
     fun playCross(
         onBurst: (() -> Unit)?,
         onDone: (() -> Unit)?,
+        fadeOutOnTail: Boolean = false,
     ) {
         engine.cancelRuns()
         engine.screenFlash = 0f
@@ -42,7 +43,7 @@ internal class ParticleCrossController(
         if (engine.particles.isNotEmpty()) {
             engine.relayoutCross(rematch = true)
         }
-        run = CrossRun(onBurst, onDone)
+        run = CrossRun(onBurst, onDone, fadeOutOnTail)
         engine.phaseName = ParticlePhase.CROSS
     }
 
@@ -89,7 +90,9 @@ internal class ParticleCrossController(
             return
         }
         current.stageElapsed += dtMs
-        engine.globalOpacity = min(ParticleEngine.PROCESSING_OPACITY, engine.globalOpacity + 0.035f * step)
+        if (!(current.stage == CrossStage.TAIL && current.fadeOutOnTail)) {
+            engine.globalOpacity = min(ParticleEngine.PROCESSING_OPACITY, engine.globalOpacity + 0.035f * step)
+        }
 
         when (current.stage) {
             CrossStage.GATHER -> {
@@ -126,7 +129,12 @@ internal class ParticleCrossController(
             CrossStage.TAIL -> {
                 engine.formStrength = 0f
                 engine.screenFlash = max(0f, engine.screenFlash - 0.014f * step)
-                if (current.stageElapsed >= CROSS_TAIL_MS) {
+                val tailMs = if (current.fadeOutOnTail) FADE_TAIL_MS else CROSS_TAIL_MS
+                if (current.fadeOutOnTail) {
+                    val t = clamp(current.stageElapsed / tailMs, 0f, 1f)
+                    engine.globalOpacity = ParticleEngine.PROCESSING_OPACITY * (1f - t) * (1f - t)
+                }
+                if (current.stageElapsed >= tailMs) {
                     val done = current.onDone
                     current.onDone = null
                     run = null
@@ -142,6 +150,7 @@ internal class ParticleCrossController(
         const val CROSS_GATHER_MAX_MS = 840f
         const val CROSS_SHOW_MS = 680f
         const val CROSS_TAIL_MS = 520f
+        const val FADE_TAIL_MS = 760f
         const val CONVERGENCE_THRESHOLD = 0.92f
     }
 }

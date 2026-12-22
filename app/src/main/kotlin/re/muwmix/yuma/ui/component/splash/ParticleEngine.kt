@@ -57,6 +57,9 @@ class ParticleEngine(
     internal var timeSec = 0f
     internal var formStrength = 0f
     internal var globalOpacity = 0f
+    private var backgroundBrightness: Float = 1f
+    private var brightnessBlend: Float = 1f
+    internal var activeStaticShape: ParticleShape = ParticleShape.CROSS
     private var unboundedFrames = 0f
     internal var pulseWave = 0f
     internal var focusShift = 0f
@@ -97,6 +100,10 @@ class ParticleEngine(
         flashR = android.graphics.Color.red(fArgb)
         flashG = android.graphics.Color.green(fArgb)
         flashB = android.graphics.Color.blue(fArgb)
+    }
+
+    fun setBackgroundBrightness(brightness: Float) {
+        backgroundBrightness = brightness.coerceIn(0.15f, 2f)
     }
 
     fun start(wDp: Float, hDp: Float) {
@@ -211,7 +218,7 @@ class ParticleEngine(
             if (particles[i].isMember) count++
         }
         if (count == 0) return
-        val newLayout = ParticleFormations.buildCrossLayout(count, widthDp, heightDp)
+        val newLayout = ParticleFormations.buildStaticLayout(activeStaticShape, count, widthDp, heightDp)
         if (focusShift != 0f) ParticleFormations.shiftLayoutY(newLayout, focusShift)
         layout = newLayout
 
@@ -241,12 +248,28 @@ class ParticleEngine(
         yDp: Float = heightDp * 0.5f,
         onBurst: (() -> Unit)? = null,
         onDone: (() -> Unit)? = null,
-    ) = ringController.playRing(xDp, yDp, onBurst, onDone)
+        fadeOutOnTail: Boolean = false,
+    ) = ringController.playRing(xDp, yDp, onBurst, onDone, fadeOutOnTail)
 
     fun playCross(
         onBurst: (() -> Unit)? = null,
         onDone: (() -> Unit)? = null,
-    ) = crossController.playCross(onBurst, onDone)
+        fadeOutOnTail: Boolean = false,
+    ) = crossController.playCross(onBurst, onDone, fadeOutOnTail)
+
+    fun playShape(
+        shape: ParticleShape,
+        fadeOutOnTail: Boolean = false,
+        onBurst: (() -> Unit)? = null,
+        onDone: (() -> Unit)? = null,
+    ) {
+        if (shape == ParticleShape.RING) {
+            ringController.playRing(widthDp * 0.5f, heightDp * 0.5f, onBurst, onDone, fadeOutOnTail)
+        } else {
+            activeStaticShape = shape
+            crossController.playCross(onBurst, onDone, fadeOutOnTail)
+        }
+    }
 
     fun burstCross(onBurst: (() -> Unit)? = null) = crossController.burstCross(onBurst)
 
@@ -321,6 +344,8 @@ class ParticleEngine(
     }
 
     private fun tickPhase(dtMs: Float, step: Float) {
+        val targetBrightness = if (hasActiveRun) 1f else backgroundBrightness
+        brightnessBlend += clamp(targetBrightness - brightnessBlend, -0.025f * step, 0.025f * step)
         when (phaseName) {
             ParticlePhase.IDLE -> {
                 formStrength = max(0f, formStrength - 0.03f * step)
@@ -484,7 +509,7 @@ class ParticleEngine(
             h = heightDp,
             vanishX = vanishX,
             vanishY = vanishY,
-            globalOpacity = globalOpacity,
+            globalOpacity = (globalOpacity * brightnessBlend).coerceIn(0f, 1f),
             formStrength = formStrength,
             wideHalo = quality.wideHalo,
             isPreBurstRing = isPreBurstRing,
