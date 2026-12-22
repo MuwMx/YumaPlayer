@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableFloatState
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -130,6 +132,8 @@ internal fun YumaPopupSheetContent(
     onCoveredStripTap: (() -> Unit)? = null,
     includeScrim: Boolean = true,
     externalOffset: Animatable<Float, AnimationVector1D>? = null,
+    externalDragOffsetFraction: MutableFloatState? = null,
+    externalIsDragActive: MutableState<Boolean>? = null,
     onExitFinished: (() -> Unit)? = null,
 ) {
     val effectiveClosing = closing || !visible
@@ -155,8 +159,8 @@ internal fun YumaPopupSheetContent(
 
     val sheetHeightPx = remember { mutableFloatStateOf(0f) }
     val isUserDragging = remember { mutableStateOf(false) }
-    val dragOffsetFraction = remember { mutableFloatStateOf(0f) }
-    val isDragActive = remember { mutableStateOf(false) }
+    val dragOffsetFraction = externalDragOffsetFraction ?: remember { mutableFloatStateOf(0f) }
+    val isDragActive = externalIsDragActive ?: remember { mutableStateOf(false) }
     val exitVelocityFraction = remember { mutableFloatStateOf(0f) }
     val offsetAnimatable = externalOffset ?: remember { Animatable(1f) }
 

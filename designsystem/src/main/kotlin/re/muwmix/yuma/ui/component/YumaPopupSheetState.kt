@@ -6,6 +6,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableFloatState
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -44,7 +46,12 @@ class YumaPopupSheetFrame internal constructor(
 
     val offsetAnimatable: Animatable<Float, AnimationVector1D> = Animatable(1f)
 
-    val presence: Float get() = (1f - offsetAnimatable.value).coerceIn(0f, 1f)
+    internal val dragOffsetFraction: MutableFloatState = mutableFloatStateOf(0f)
+
+    internal val isDragActive: MutableState<Boolean> = mutableStateOf(false)
+
+    val presence: Float
+        get() = (1f - currentSheetOffset(offsetAnimatable, dragOffsetFraction, isDragActive)).coerceIn(0f, 1f)
 
     /** Exit has started; the frame stays composed until its exit animation completes. */
     var closing: Boolean by mutableStateOf(false)
