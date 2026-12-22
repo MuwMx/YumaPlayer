@@ -151,11 +151,11 @@ fun ScaffoldShell(
     onHandleIntent: (Intent?, NavHostController) -> Unit,
 ) {
     val rootBackgroundColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
-    val useSeamlessParticleBg = splashEnabled && homeBackgroundStyle == HomeBackgroundStyle.PARTICLES
+    val isParticlesBg = homeBackgroundStyle == HomeBackgroundStyle.PARTICLES
     var savedParticleTier by rememberEnumPreference(SplashParticleTierKey, defaultValue = ParticleTier.MEDIUM)
     var savedParticleCeiling by rememberEnumPreference(SplashParticleTierCeilingKey, defaultValue = ParticleTier.HIGH)
-    val sharedParticleEngine = remember(useSeamlessParticleBg) {
-        if (useSeamlessParticleBg) {
+    val sharedParticleEngine = remember(isParticlesBg) {
+        if (isParticlesBg) {
             ParticleEngine(
                 initialTier = savedParticleTier,
                 savedCeiling = savedParticleCeiling,
@@ -168,6 +168,9 @@ fun ScaffoldShell(
         } else {
             null
         }
+    }
+    val shouldPlayParticlesIntro = remember(isParticlesBg) {
+        isParticlesBg && splashEnabled && !splashDone
     }
     BoxWithConstraints(
         modifier = Modifier
@@ -251,6 +254,7 @@ fun ScaffoldShell(
             LocalAppContentObscured provides isAppContentObscuredState,
             LocalPlayerBackdropAlpha provides homeBackdropAlphaProvider,
         ) {
+            val isBgVisible = LocalGlobalVisibility.current && contentVisible && !LocalAppContentObscured.current.value
             if (sharedParticleEngine != null) {
                 SplashOverlay(
                     isDark = useDarkTheme,
@@ -259,10 +263,13 @@ fun ScaffoldShell(
                     onDismiss = onSplashDismiss,
                     persistAsBackground = true,
                     externalEngine = sharedParticleEngine,
+                    playIntro = shouldPlayParticlesIntro,
+                    isBackgroundVisible = isBgVisible,
+                    backgroundBrightness = homeBackgroundBrightness,
                 )
             } else {
                 ScreenBackground(
-                    isVisible = LocalGlobalVisibility.current && contentVisible && !LocalAppContentObscured.current.value,
+                    isVisible = isBgVisible,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -427,7 +434,7 @@ fun ScaffoldShell(
                     }
                 }
             }
-            if (splashEnabled && sharedParticleEngine == null) {
+            if (splashEnabled && !splashDone && sharedParticleEngine == null) {
                 SplashOverlay(
                     isDark = useDarkTheme,
                     onBurstStart = onBurstStart,

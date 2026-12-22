@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -35,6 +36,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
+import kotlin.random.Random
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.constants.SplashOverlayEnabledKey
@@ -84,16 +87,23 @@ fun ParticleBackdrop(
     accentColor: Color = MaterialTheme.colorScheme.primary,
     coreColor: Color = Color.White,
     engine: ParticleEngine = remember { ParticleEngine() },
+    isVisible: Boolean = true,
+    brightness: Float = 1f,
 ) {
     val animationsDisabled = LocalAnimationsDisabled.current
     if (animationsDisabled) return
 
     val density = LocalDensity.current.density
+    val currentVisible = rememberUpdatedState(isVisible)
     var frameTick by remember { mutableLongStateOf(0L) }
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
 
     LaunchedEffect(accentColor, coreColor) {
         engine.setColors(accentColor = accentColor, coreColor = coreColor, flashColor = coreColor)
+    }
+
+    LaunchedEffect(engine, brightness) {
+        engine.setBackgroundBrightness(brightness)
     }
 
     LaunchedEffect(canvasSize, density) {
@@ -105,6 +115,11 @@ fun ParticleBackdrop(
     LaunchedEffect(engine) {
         var lastNanos = 0L
         while (isActive) {
+            if (!currentVisible.value) {
+                snapshotFlow { currentVisible.value }.first { it }
+                lastNanos = 0L
+                continue
+            }
             val now = withFrameNanos { it }
             if (lastNanos == 0L) {
                 lastNanos = now
@@ -155,6 +170,9 @@ fun SplashOverlay(
     externalEngine: ParticleEngine? = null,
     includeFloaters: Boolean = true,
     onFlashAlpha: ((Float) -> Unit)? = null,
+    playIntro: Boolean = true,
+    isBackgroundVisible: Boolean = true,
+    backgroundBrightness: Float = 1f,
 ) {
     val splashOverlayEnabled by rememberPreference(SplashOverlayEnabledKey, defaultValue = true)
     if (!splashOverlayEnabled && !persistAsBackground) return
@@ -175,6 +193,7 @@ fun SplashOverlay(
     val currentOnBurstStart by rememberUpdatedState(onBurstStart)
     val currentOnPrewarmStart by rememberUpdatedState(onPrewarmStart)
     val currentOnDismiss by rememberUpdatedState(onDismiss)
+    val currentBgVisible = rememberUpdatedState(isBackgroundVisible)
 
     val density = LocalDensity.current.density
     var savedTier by rememberEnumPreference(SplashParticleTierKey, defaultValue = ParticleTier.MEDIUM)
@@ -210,10 +229,14 @@ fun SplashOverlay(
             ParticleShape.CROSS
         } else {
             when (splashShapePreference) {
-                SplashShapePreference.RANDOM,
-                SplashShapePreference.LOGO,
-                SplashShapePreference.BOLT,
-                    -> ParticleShape.RING
+                SplashShapePreference.LOGO -> ParticleShape.LOGO
+                SplashShapePreference.BOLT -> ParticleShape.BOLT
+                SplashShapePreference.RING -> ParticleShape.RING
+                SplashShapePreference.RANDOM -> when (Random.nextInt(3)) {
+                    0 -> ParticleShape.LOGO
+                    1 -> ParticleShape.BOLT
+                    else -> ParticleShape.RING
+                }
             }
         }
     }
@@ -229,6 +252,10 @@ fun SplashOverlay(
             coreColor = effectiveCoreColor,
             flashColor = effectiveFlashColor,
         )
+    }
+
+    LaunchedEffect(engine, backgroundBrightness) {
+        engine.setBackgroundBrightness(backgroundBrightness)
     }
 
     LaunchedEffect(showSplash, isReady, persistAsBackground) {
@@ -258,30 +285,30 @@ fun SplashOverlay(
 
         if (!startedIntro) {
             startedIntro = true
-            repeat(2) { withFrameNanos { } }
-            val onBurst = {
-                if (!prewarmTriggered) {
-                    prewarmTriggered = true
-                    currentOnPrewarmStart()
-                }
-                if (!burstTriggered) {
-                    burstTriggered = true
-                    currentOnBurstStart()
-                }
-            }
-            val onDone = {
+            if (!playIntro) {
                 introCompleted = true
-                if (!persistAsBackground) {
-                    showSplash = false
-                }
-                currentOnDismiss()
-            }
-            if (initialShape == ParticleShape.CROSS) {
-                engine.playCross(onBurst = onBurst, onDone = onDone)
             } else {
-                engine.playRing(
-                    xDp = engine.widthDp * 0.5f,
-                    yDp = engine.heightDp * 0.5f,
+                repeat(2) { withFrameNanos { } }
+                val onBurst = {
+                    if (!prewarmTriggered) {
+                        prewarmTriggered = true
+                        currentOnPrewarmStart()
+                    }
+                    if (!burstTriggered) {
+                        burstTriggered = true
+                        currentOnBurstStart()
+                    }
+                }
+                val onDone = {
+                    introCompleted = true
+                    if (!persistAsBackground) {
+                        showSplash = false
+                    }
+                    currentOnDismiss()
+                }
+                engine.playShape(
+                    shape = initialShape,
+                    fadeOutOnTail = !persistAsBackground,
                     onBurst = onBurst,
                     onDone = onDone,
                 )
@@ -290,6 +317,11 @@ fun SplashOverlay(
 
         var lastNanos = 0L
         while (isActive && (persistAsBackground || !introCompleted)) {
+            if (persistAsBackground && introCompleted && !currentBgVisible.value) {
+                snapshotFlow { currentBgVisible.value }.first { it }
+                lastNanos = 0L
+                continue
+            }
             val now = withFrameNanos { it }
             if (lastNanos == 0L) {
                 lastNanos = now
@@ -341,7 +373,7 @@ fun SplashOverlay(
         AnimatedVisibility(
             visible = showSplash,
             enter = EnterTransition.None,
-            exit = fadeOut(animationSpec = tween(durationMillis = 250)),
+            exit = fadeOut(animationSpec = tween(durationMillis = 120)),
             modifier = modifier.fillMaxSize(),
         ) {
             canvasContent()

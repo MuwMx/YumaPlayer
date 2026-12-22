@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.constants.HomeBackgroundStyle
 import re.muwmix.yuma.ui.component.YumaAmbientCanvas
 import re.muwmix.yuma.ui.component.YumaCanvasPreset
+import re.muwmix.yuma.ui.component.splash.ParticleBackdrop
 
 data class HomeBackgroundSettings(
     val style: HomeBackgroundStyle = HomeBackgroundStyle.PIXEL_SNOW,
@@ -92,11 +93,10 @@ fun ScreenBackground(modifier: Modifier = Modifier, isVisible: Boolean = true) {
                 )
             }
             HomeBackgroundStyle.PARTICLES -> {
-                ParticlesBackground(
-                    parallaxEnabled = homeBackground.parallaxEnabled,
-                    parallaxSensitivity = homeBackground.parallaxSensitivity,
-                    brightness = homeBackground.brightness,
+                ParticleBackdrop(
                     isVisible = true,
+                    brightness = homeBackground.brightness,
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
             HomeBackgroundStyle.SNOW -> {
