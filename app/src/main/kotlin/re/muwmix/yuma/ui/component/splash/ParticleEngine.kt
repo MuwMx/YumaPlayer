@@ -10,9 +10,7 @@ import androidx.compose.ui.graphics.toArgb
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.pow
-import kotlin.math.sin
 import kotlin.random.Random
 
 class ParticleEngine(
@@ -22,13 +20,13 @@ class ParticleEngine(
     private val onFlash: ((Float) -> Unit)? = null,
 ) {
     private val renderer = ParticleRenderer()
-    private val particles = ArrayList<Particle>(64)
-    private val membersScratch = ArrayList<Particle>(32)
+    internal val particles = ArrayList<Particle>(64)
+    internal val membersScratch = ArrayList<Particle>(32)
     private var components: List<List<Particle>> = emptyList()
-    private var layout: ShapeLayout? = null
+    internal var layout: ShapeLayout? = null
     private val ripples = ArrayList<Ripple>(RIPPLE_MAX_COUNT)
 
-    private var quality: ParticleQualityPreset = ParticleQuality.preset(initialTier)
+    internal var quality: ParticleQualityPreset = ParticleQuality.preset(initialTier)
     private val tierWatch = TierWatcher(initialTier, savedCeiling, onSaveTier)
 
     private var cachedAccentArgb: Int = 0
@@ -50,37 +48,34 @@ class ParticleEngine(
     private var vanishY = 0f
 
     var phaseName: ParticlePhase = ParticlePhase.IDLE
-        private set
+        internal set
     var screenFlash: Float = 0f
-        private set
+        internal set
     private var flashShown = 0f
 
-    private var timeSec = 0f
-    private var formStrength = 0f
-    private var globalOpacity = 0f
+    internal var timeSec = 0f
+    internal var formStrength = 0f
+    internal var globalOpacity = 0f
     private var unboundedFrames = 0f
-    private var pulseWave = 0f
-    private var focusShift = 0f
-    private var memberCount = 0
+    internal var pulseWave = 0f
+    internal var focusShift = 0f
+    internal var memberCount = 0
     private var skipFrame = false
     private var currentNowMs = 0.0
 
-    private var ringRun: RingRun? = null
-    private var crossRun: CrossRun? = null
-    private var ringCache = FloatArray(0)
-    private var ringCacheAngle = Float.NaN
-    private var ringCacheRadius = Float.NaN
+    private val ringController = ParticleRingController(this)
+    private val crossController = ParticleCrossController(this)
 
     var isStarted: Boolean = false
         private set
 
     val hasActiveRun: Boolean
-        get() = ringRun != null || crossRun != null
+        get() = ringController.run != null || crossController.run != null
 
     val isPrewarmReady: Boolean
         get() =
-            (phaseName == ParticlePhase.RING && ringRun?.stage == RingStage.SPIN) ||
-                    (phaseName == ParticlePhase.CROSS && crossRun?.stage == CrossStage.SHOW)
+            (phaseName == ParticlePhase.RING && ringController.run?.stage == RingStage.SPIN) ||
+                    (phaseName == ParticlePhase.CROSS && crossController.run?.stage == CrossStage.SHOW)
 
     fun setColors(
         accentColor: Color,
@@ -208,7 +203,7 @@ class ParticleEngine(
         }
     }
 
-    private fun relayoutCross(rematch: Boolean) {
+    internal fun relayoutCross(rematch: Boolean) {
         var count = 0
         for (i in particles.indices) {
             if (particles[i].isMember) count++
@@ -234,17 +229,9 @@ class ParticleEngine(
         applyLayout()
     }
 
-    private fun cancelRuns() {
-        ringRun?.let { prev ->
-            ringRun = null
-            prev.onDone?.invoke()
-            prev.onDone = null
-        }
-        crossRun?.let { prev ->
-            crossRun = null
-            prev.onDone?.invoke()
-            prev.onDone = null
-        }
+    internal fun cancelRuns() {
+        ringController.cancel()
+        crossController.cancel()
     }
 
     fun playRing(
@@ -252,69 +239,14 @@ class ParticleEngine(
         yDp: Float = heightDp * 0.5f,
         onBurst: (() -> Unit)? = null,
         onDone: (() -> Unit)? = null,
-    ) {
-        cancelRuns()
-        screenFlash = 0f
-
-        val startAngle = Random.nextFloat() * TWO_PI
-        val members = ParticleFormations.selectNearestMembers(
-            particles = particles,
-            memberLimit = quality.members,
-            cx = xDp,
-            cy = yDp,
-            outMembers = membersScratch,
-        )
-        memberCount = members.size
-        ParticleFormations.assignRingOrder(members, xDp, yDp, startAngle)
-
-        ringCacheAngle = Float.NaN
-        ringCacheRadius = Float.NaN
-        ringRun = RingRun(xDp, yDp, startAngle, onBurst, onDone)
-        phaseName = ParticlePhase.RING
-    }
+    ) = ringController.playRing(xDp, yDp, onBurst, onDone)
 
     fun playCross(
         onBurst: (() -> Unit)? = null,
         onDone: (() -> Unit)? = null,
-    ) {
-        cancelRuns()
-        screenFlash = 0f
-        pulseWave = 0f
+    ) = crossController.playCross(onBurst, onDone)
 
-        val cx = widthDp * 0.5f
-        val cy = heightDp * 0.5f + focusShift
-        memberCount = ParticleFormations.selectNearestMembers(
-            particles = particles,
-            memberLimit = quality.members,
-            cx = cx,
-            cy = cy,
-            outMembers = membersScratch,
-        ).size
-        if (particles.isNotEmpty()) {
-            relayoutCross(rematch = true)
-        }
-        crossRun = CrossRun(onBurst, onDone)
-        phaseName = ParticlePhase.CROSS
-    }
-
-    fun burstCross(onBurst: (() -> Unit)? = null) {
-        val currentLayout = layout ?: return
-        val run = crossRun
-        if (run != null && run.stage != CrossStage.TAIL) {
-            run.stage = CrossStage.TAIL
-            run.stageElapsed = 0f
-            val cb = onBurst ?: run.onBurst
-            run.onBurst = null
-            formStrength = 0f
-            triggerBurst(currentLayout.centerX, currentLayout.centerY, 0f, 0f)
-            cb?.invoke()
-            return
-        }
-        formStrength = 0f
-        triggerBurst(currentLayout.centerX, currentLayout.centerY, 0f, 0f)
-        phaseName = ParticlePhase.IDLE
-        onBurst?.invoke()
-    }
+    fun burstCross(onBurst: (() -> Unit)? = null) = crossController.burstCross(onBurst)
 
     fun release() {
         screenFlash = 0f
@@ -371,7 +303,7 @@ class ParticleEngine(
         return true
     }
 
-    private fun triggerBurst(originX: Float, originY: Float, angleOffset: Float, swirlCarry: Float) {
+    internal fun triggerBurst(originX: Float, originY: Float, angleOffset: Float, swirlCarry: Float) {
         unboundedFrames = UNBOUNDED_FRAMES
         screenFlash = BURST_FLASH_PEAK
         ParticlePhysics.detonateParticles(
@@ -386,55 +318,6 @@ class ParticleEngine(
         )
     }
 
-    private fun ringRadius(): Float = max(30f, min(widthDp, heightDp) * 0.072f)
-
-    private fun ringSlots(cx: Float, cy: Float, radius: Float, angle: Float): FloatArray {
-        if (ringCache.size == memberCount * 2 && ringCacheAngle == angle && ringCacheRadius == radius) {
-            return ringCache
-        }
-        ringCacheAngle = angle
-        ringCacheRadius = radius
-        ringCache = ParticleFormations.fillRingSlots(ringCache, memberCount, cx, cy, radius, angle)
-        return ringCache
-    }
-
-    private fun ringSettledRatio(run: RingRun): Float {
-        val radius = ringRadius()
-        val ring = ringSlots(run.x, run.y, radius, run.angle)
-        val tol = max(22f, radius * 0.38f)
-        val tolSq = tol * tol
-        var total = 0
-        var settled = 0
-        for (i in particles.indices) {
-            val p = particles[i]
-            if (!p.isMember) continue
-            total++
-            val baseIdx = p.ring * 2
-            if (baseIdx + 1 >= ring.size) continue
-            val dx = p.x - ring[baseIdx]
-            val dy = p.y - ring[baseIdx + 1]
-            if (dx * dx + dy * dy <= tolSq) settled++
-        }
-        return if (total > 0) settled.toFloat() / total.toFloat() else 1f
-    }
-
-    private fun crossSettledRatio(): Float {
-        val currentLayout = layout ?: return 1f
-        val tol = max(18f, currentLayout.height * 0.11f)
-        val tolSq = tol * tol
-        var total = 0
-        var settled = 0
-        for (i in particles.indices) {
-            val p = particles[i]
-            if (!p.isMember) continue
-            total++
-            val dx = p.x - p.targetX
-            val dy = p.y - p.targetY
-            if (dx * dx + dy * dy <= tolSq) settled++
-        }
-        return if (total > 0) settled.toFloat() / total.toFloat() else 1f
-    }
-
     private fun tickPhase(dtMs: Float, step: Float) {
         when (phaseName) {
             ParticlePhase.IDLE -> {
@@ -442,135 +325,17 @@ class ParticleEngine(
                 globalOpacity += clamp(IDLE_OPACITY - globalOpacity, -0.015f * step, 0.015f * step)
                 screenFlash = max(0f, screenFlash - 0.014f * step)
             }
-            ParticlePhase.CROSS -> tickCross(dtMs, step)
-            ParticlePhase.RING -> tickRing(dtMs, step)
-        }
-    }
-
-    private fun tickCross(dtMs: Float, step: Float) {
-        val run = crossRun ?: run {
-            phaseName = ParticlePhase.IDLE
-            return
-        }
-        run.stageElapsed += dtMs
-        globalOpacity = min(PROCESSING_OPACITY, globalOpacity + 0.035f * step)
-
-        when (run.stage) {
-            CrossStage.GATHER -> {
-                run.gatherElapsed += dtMs
-                run.implodeProgress = 0f
-                formStrength = smoothstep(0f, 1f, min(1f, run.gatherElapsed / 320f))
-                if (
-                    (run.gatherElapsed >= CROSS_GATHER_MIN_MS && crossSettledRatio() >= CONVERGENCE_THRESHOLD) ||
-                    run.gatherElapsed >= CROSS_GATHER_MAX_MS
-                ) {
-                    run.stage = CrossStage.SHOW
-                    run.stageElapsed = 0f
-                    pulseWave = 0f
-                }
-            }
-            CrossStage.SHOW -> {
-                run.implodeProgress = 0f
-                formStrength = 0.94f + sin(timeSec * 1.6f) * 0.06f
-                pulseWave = (pulseWave + 0.16f * step) % max(1, memberCount)
-                if (run.stageElapsed >= CROSS_SHOW_MS) {
-                    run.stage = CrossStage.TAIL
-                    run.stageElapsed = 0f
-                    run.implodeProgress = 0f
-                    formStrength = 0f
-                    val currentLayout = layout
-                    if (currentLayout != null) {
-                        triggerBurst(currentLayout.centerX, currentLayout.centerY, 0f, 0f)
-                    }
-                    val cb = run.onBurst
-                    run.onBurst = null
-                    cb?.invoke()
-                }
-            }
-            CrossStage.TAIL -> {
-                formStrength = 0f
-                screenFlash = max(0f, screenFlash - 0.014f * step)
-                if (run.stageElapsed >= CROSS_TAIL_MS) {
-                    val done = run.onDone
-                    run.onDone = null
-                    crossRun = null
-                    phaseName = ParticlePhase.IDLE
-                    done?.invoke()
-                }
-            }
-        }
-    }
-
-    private fun tickRing(dtMs: Float, step: Float) {
-        val run = ringRun ?: run {
-            phaseName = ParticlePhase.IDLE
-            return
-        }
-        run.stageElapsed += dtMs
-        globalOpacity = min(PROCESSING_OPACITY, globalOpacity + 0.035f * step)
-
-        when (run.stage) {
-            RingStage.GATHER -> {
-                run.gatherElapsed += dtMs
-                run.implodeProgress = 0f
-                formStrength = smoothstep(0f, 1f, min(1f, run.gatherElapsed / 260f))
-                run.angle += 0.08f * step
-                run.spinRatio = 0f
-                if (
-                    (run.gatherElapsed >= RING_GATHER_MIN_MS && ringSettledRatio(run) >= CONVERGENCE_THRESHOLD) ||
-                    run.gatherElapsed >= RING_GATHER_MAX_MS
-                ) {
-                    run.stage = RingStage.SPIN
-                    run.stageElapsed = 0f
-                }
-            }
-            RingStage.SPIN -> {
-                val spinRatio = clamp(run.stageElapsed / RING_SPIN_MS, 0f, 1f)
-                run.spinRatio = spinRatio
-                run.implodeProgress = 0f
-                formStrength = 1f
-                run.angle += (0.12f + spinRatio * 0.16f) * step
-                if (run.stageElapsed >= RING_SPIN_MS) {
-                    run.stage = RingStage.IMPLODE
-                    run.stageElapsed = 0f
-                }
-            }
-            RingStage.IMPLODE -> {
-                val p = clamp(run.stageElapsed / IMPLODE_MS, 0f, 1f)
-                run.implodeProgress = p
-                run.spinRatio = 1f
-                formStrength = 1f
-                run.angle += (0.28f + p * 0.14f) * step
-                if (run.stageElapsed >= IMPLODE_MS) {
-                    run.stage = RingStage.TAIL
-                    run.stageElapsed = 0f
-                    run.spinRatio = 0f
-                    run.implodeProgress = 0f
-                    formStrength = 0f
-                    triggerBurst(run.x, run.y, run.angle, 0.22f)
-                    val cb = run.onBurst
-                    run.onBurst = null
-                    cb?.invoke()
-                }
-            }
-            RingStage.TAIL -> {
-                formStrength = 0f
-                screenFlash = max(0f, screenFlash - 0.014f * step)
-                if (run.stageElapsed >= RING_TAIL_MS) {
-                    val done = run.onDone
-                    run.onDone = null
-                    ringRun = null
-                    phaseName = ParticlePhase.IDLE
-                    done?.invoke()
-                }
-            }
+            ParticlePhase.CROSS -> crossController.tickCross(dtMs, step)
+            ParticlePhase.RING -> ringController.tickRing(dtMs, step)
         }
     }
 
     private fun stepSimulation(step: Float, nowMs: Double) {
         val currentLayout = layout ?: return
-        val isPreBurstRing = phaseName == ParticlePhase.RING && ringRun != null && ringRun?.stage != RingStage.TAIL
-        val isPreBurstCross = phaseName == ParticlePhase.CROSS && crossRun != null && crossRun?.stage != CrossStage.TAIL
+        val ringRun = ringController.run
+        val crossRun = crossController.run
+        val isPreBurstRing = phaseName == ParticlePhase.RING && ringRun != null && ringRun.stage != RingStage.TAIL
+        val isPreBurstCross = phaseName == ParticlePhase.CROSS && crossRun != null && crossRun.stage != CrossStage.TAIL
         val isImploding = phaseName == ParticlePhase.RING && ringRun?.stage == RingStage.IMPLODE
         val isForming = isPreBurstRing || isPreBurstCross || formStrength > 0.2f
         val wave =
@@ -595,12 +360,16 @@ class ParticleEngine(
                 }
             val activeRingRadius =
                 if (run != null) {
-                    if (isRingImplode) ringRadius() * (1f - run.implodeProgress).pow(1.8f) else ringRadius()
+                    if (isRingImplode) {
+                        ringController.ringRadius() * (1f - run.implodeProgress).pow(1.8f)
+                    } else {
+                        ringController.ringRadius()
+                    }
                 } else {
                     0f
                 }
             val activeRingSlots =
-                if (run != null) ringSlots(run.x, run.y, activeRingRadius, run.angle) else null
+                if (run != null) ringController.ringSlots(run.x, run.y, activeRingRadius, run.angle) else null
 
             ParticlePhysics.applyFormationForces(
                 particles = particles,
@@ -665,8 +434,10 @@ class ParticleEngine(
         val currentLayout = layout ?: return
         if (!isStarted || widthDp <= 0f || heightDp <= 0f) return
 
-        val isPreBurstRing = phaseName == ParticlePhase.RING && ringRun != null && ringRun?.stage != RingStage.TAIL
-        val isPreBurstCross = phaseName == ParticlePhase.CROSS && crossRun != null && crossRun?.stage != CrossStage.TAIL
+        val ringRun = ringController.run
+        val crossRun = crossController.run
+        val isPreBurstRing = phaseName == ParticlePhase.RING && ringRun != null && ringRun.stage != RingStage.TAIL
+        val isPreBurstCross = phaseName == ParticlePhase.CROSS && crossRun != null && crossRun.stage != CrossStage.TAIL
         val wave =
             if (phaseName == ParticlePhase.CROSS && crossRun?.stage == CrossStage.SHOW && formStrength > 0.5f) {
                 pulseWave
@@ -690,10 +461,10 @@ class ParticleEngine(
             )
         }
 
-        val ringSpinBoost = if (isPreBurstRing) (ringRun?.spinRatio ?: 0f) * 0.26f else 0f
+        val ringSpinBoost = if (isPreBurstRing) ringRun.spinRatio * 0.26f else 0f
         val implodeBoost =
             if (phaseName == ParticlePhase.RING && ringRun?.stage == RingStage.IMPLODE) {
-                (ringRun?.implodeProgress ?: 0f) * 0.3f
+                (ringRun.implodeProgress) * 0.3f
             } else {
                 0f
             }
@@ -715,7 +486,7 @@ class ParticleEngine(
             formStrength = formStrength,
             wideHalo = quality.wideHalo,
             isPreBurstRing = isPreBurstRing,
-            ringGlowScale = RING_GLOW_SCALE,
+            ringGlowScale = ParticleRingController.RING_GLOW_SCALE,
             ringSpinBoost = ringSpinBoost,
             implodeBoost = implodeBoost,
             wave = wave,
@@ -724,7 +495,7 @@ class ParticleEngine(
 
         if (formStrength > 0.18f) {
             if (isPreBurstRing) {
-                ringRun?.let { run ->
+                ringRun.let { run ->
                     val shrink =
                         if (run.stage == RingStage.IMPLODE) {
                             max(0.28f, 1f - run.implodeProgress * 0.72f)
@@ -737,8 +508,8 @@ class ParticleEngine(
                         formStrength = formStrength,
                         cx = run.x,
                         cy = run.y,
-                        radius = ringRadius() * (2.15f + ringSpinBoost * 0.9f) * shrink,
-                        alphaScale = RING_GLOW_SCALE,
+                        radius = ringController.ringRadius() * (2.15f + ringSpinBoost * 0.9f) * shrink,
+                        alphaScale = ParticleRingController.RING_GLOW_SCALE,
                     )
                 }
             } else if (isPreBurstCross) {
@@ -767,21 +538,8 @@ class ParticleEngine(
         onFlash?.invoke(nextFlash)
     }
 
-    private companion object {
+    internal companion object {
         const val VANISH_Y_RATIO = 0.46f
-        const val RING_GATHER_MIN_MS = 240f
-        const val RING_GATHER_MAX_MS = 720f
-        const val RING_SPIN_MS = 500f
-        const val RING_TAIL_MS = 520f
-        const val RING_GLOW_SCALE = 0.7f
-
-        const val CROSS_GATHER_MIN_MS = 320f
-        const val CROSS_GATHER_MAX_MS = 840f
-        const val CROSS_SHOW_MS = 680f
-        const val CROSS_TAIL_MS = 520f
-
-        const val IMPLODE_MS = 150f
-        const val CONVERGENCE_THRESHOLD = 0.92f
         const val BURST_FLASH_PEAK = 0.16f
         const val UNBOUNDED_FRAMES = 95f
         const val PROCESSING_OPACITY = 0.92f
