@@ -2,7 +2,7 @@
 
 package re.muwmix.yuma.ui.screens.settings.components
 
-import androidx.compose.foundation.background
+import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +17,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +38,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil3.compose.AsyncImage
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.R
@@ -43,12 +52,22 @@ import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.navigation.rememberContainerSourceScopedKey
 import re.muwmix.yuma.ui.screens.settings.account.header.ActiveBackOrbitRing
 import re.muwmix.yuma.ui.screens.settings.account.header.ActiveFrontOrbitRing
+import re.muwmix.yuma.ui.screens.settings.account.header.AvatarBackdropConfig
+import re.muwmix.yuma.ui.screens.settings.account.header.AvatarBackdropGlow
 import re.muwmix.yuma.ui.screens.settings.account.header.ProfileHeroAvatar
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.utils.LocalAppContentObscured
+
+private val SettingsCardBackdropConfig =
+    AvatarBackdropConfig.Default.copy(
+        height = 148.dp,
+        glowCenterX = 0.22f,
+        glowCenterY = 0.45f,
+    )
 
 @Composable
 fun SettingsProfileCard(
@@ -63,6 +82,28 @@ fun SettingsProfileCard(
 ) {
     val yumaColors = LocalYumaColors.current
     val disableAnimations = LocalAnimationsDisabled.current
+    val isAppObscured by LocalAppContentObscured.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var isLifecycleResumed by remember {
+        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            isLifecycleResumed = event.targetState.isAtLeast(Lifecycle.State.RESUMED)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+    val shouldPauseAnimation = disableAnimations || !isLifecycleResumed || isAppObscured
+
+    var blurredAvatar by remember { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(isLoggedIn, avatarUrl) {
+        if (!isLoggedIn || avatarUrl.isNullOrBlank()) {
+            blurredAvatar = null
+        }
+    }
     val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
     val sharedTransitionScope = LocalSharedTransitionScope.current
     val navAnimatedContentScope = LocalNavAnimatedContentScope.current
@@ -175,19 +216,12 @@ fun SettingsProfileCard(
                                 },
                     )
                 } else {
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.verticalGradient(
-                                        colors =
-                                            listOf(
-                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-                                                Color.Transparent,
-                                            ),
-                                    ),
-                                ),
+                    AvatarBackdropGlow(
+                        accentColor = MaterialTheme.colorScheme.primary,
+                        avatarBitmap = blurredAvatar,
+                        isPaused = shouldPauseAnimation,
+                        config = SettingsCardBackdropConfig,
+                        modifier = Modifier.fillMaxSize(),
                     )
                 }
             }
@@ -202,16 +236,16 @@ fun SettingsProfileCard(
                 contentAlignment = Alignment.Center,
             ) {
                 ActiveBackOrbitRing(
-                    isPaused = disableAnimations,
+                    isPaused = shouldPauseAnimation,
                 )
 
                 ProfileHeroAvatar(
                     avatarUrl = if (isLoggedIn) avatarUrl else null,
-                    onAvatarBlurred = {},
+                    onAvatarBlurred = { blurredAvatar = it },
                 )
 
                 ActiveFrontOrbitRing(
-                    isPaused = disableAnimations,
+                    isPaused = shouldPauseAnimation,
                 )
             }
 
