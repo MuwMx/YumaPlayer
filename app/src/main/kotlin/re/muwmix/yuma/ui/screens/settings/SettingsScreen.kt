@@ -55,6 +55,10 @@ import re.muwmix.yuma.constants.AccountEmailKey
 import re.muwmix.yuma.constants.AccountNameKey
 import re.muwmix.yuma.constants.InnerTubeCookieKey
 import re.muwmix.yuma.constants.SettingsLayoutKey
+import re.muwmix.yuma.constants.SpotifyAccountAvatarUrlKey
+import re.muwmix.yuma.constants.SpotifyAccountNameKey
+import re.muwmix.yuma.constants.SpotifyConnectedKey
+import re.muwmix.yuma.constants.UseSpotifyHomeKey
 import re.muwmix.yuma.home.HomeViewModel
 import re.muwmix.yuma.innertube.utils.hasYouTubeLoginCookie
 import re.muwmix.yuma.ui.screens.settings.components.SettingsBentoGrid
@@ -150,6 +154,11 @@ fun SettingsScreen(
     val (accountChannelHandle, _) = rememberPreference(AccountChannelHandleKey, "")
     val (innerTubeCookie, _) = rememberPreference(InnerTubeCookieKey, "")
     val isLoggedIn = remember(innerTubeCookie) { hasYouTubeLoginCookie(innerTubeCookie) }
+    val (spotifyConnected, _) = rememberPreference(SpotifyConnectedKey, false)
+    val (spotifyAccountName, _) = rememberPreference(SpotifyAccountNameKey, "")
+    val (spotifyAvatarUrl, _) = rememberPreference(SpotifyAccountAvatarUrlKey, "")
+    val (useSpotifyHome, _) = rememberPreference(UseSpotifyHomeKey, false)
+    val showSpotifyProfile = spotifyConnected && (useSpotifyHome || !isLoggedIn)
     val resolvedAccountName = homeAccountName.ifBlank { accountNamePref }
     val settingsGroups = buildSettingsGroups(navController, isAndroid12OrLater, hasUpdate, context)
 
@@ -218,12 +227,12 @@ fun SettingsScreen(
         }
 
         SettingsProfileCard(
-            accountName = resolvedAccountName,
-            accountHandle = accountChannelHandle,
-            accountEmail = accountEmail,
-            avatarUrl = accountImageUrl,
+            accountName = if (showSpotifyProfile) spotifyAccountName.ifBlank { resolvedAccountName } else resolvedAccountName,
+            accountHandle = if (showSpotifyProfile) "Spotify" else accountChannelHandle,
+            accountEmail = if (showSpotifyProfile) "" else accountEmail,
+            avatarUrl = if (showSpotifyProfile) spotifyAvatarUrl.ifBlank { accountImageUrl } else accountImageUrl,
             bannerUrl = accountBannerUrl,
-            isLoggedIn = isLoggedIn,
+            isLoggedIn = isLoggedIn || showSpotifyProfile,
             onClick = { navController.navigate("settings/account") },
             modifier =
                 Modifier

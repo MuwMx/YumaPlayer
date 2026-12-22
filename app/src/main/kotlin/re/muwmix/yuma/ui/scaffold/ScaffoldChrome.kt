@@ -10,13 +10,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.constants.InnerTubeCookieKey
+import re.muwmix.yuma.constants.SpotifyAccountAvatarUrlKey
+import re.muwmix.yuma.constants.SpotifyAccountNameKey
+import re.muwmix.yuma.constants.SpotifyConnectedKey
+import re.muwmix.yuma.constants.UseSpotifyHomeKey
+import re.muwmix.yuma.innertube.utils.hasYouTubeLoginCookie
 import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 internal fun ScaffoldNavigationRailChrome(
@@ -60,6 +68,15 @@ internal fun ScaffoldTopBarChrome(
     val accountName by appState.homeViewModel.accountName.collectAsStateWithLifecycle()
     val accountImageUrl by appState.homeViewModel.accountImageUrl.collectAsStateWithLifecycle()
     val accountAccentColor by appState.homeViewModel.accountAccentColor.collectAsStateWithLifecycle()
+    val innerTubeCookie by rememberPreference(InnerTubeCookieKey, "")
+    val isYtmLoggedIn = remember(innerTubeCookie) { hasYouTubeLoginCookie(innerTubeCookie) }
+    val spotifyConnected by rememberPreference(SpotifyConnectedKey, false)
+    val spotifyAccountName by rememberPreference(SpotifyAccountNameKey, "")
+    val spotifyAvatarUrl by rememberPreference(SpotifyAccountAvatarUrlKey, "")
+    val useSpotifyHome by rememberPreference(UseSpotifyHomeKey, false)
+    val showSpotifyProfile = spotifyConnected && (useSpotifyHome || !isYtmLoggedIn)
+    val resolvedAvatarUrl = if (showSpotifyProfile) spotifyAvatarUrl.ifBlank { accountImageUrl } else accountImageUrl
+    val resolvedAccountName = if (showSpotifyProfile) spotifyAccountName.ifBlank { accountName } else accountName
 
     Box(modifier = modifier.fillMaxWidth()) {
         ScaffoldTopAppBar(
@@ -71,8 +88,8 @@ internal fun ScaffoldTopBarChrome(
             pureBlack = pureBlack,
             splashDone = splashDone,
             updateState = appState.updateState,
-            avatarUrl = accountImageUrl,
-            accountName = accountName,
+            avatarUrl = resolvedAvatarUrl,
+            accountName = resolvedAccountName,
             accentColor = accountAccentColor,
             glassState = scaffoldGlassState.effectiveGlassState,
             blurRadius = appState.blurRadius,

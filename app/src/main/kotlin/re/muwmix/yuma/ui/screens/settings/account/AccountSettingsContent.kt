@@ -36,6 +36,10 @@ import re.muwmix.yuma.ui.component.glass.GlassState
 import re.muwmix.yuma.ui.component.glass.glassRoot
 import re.muwmix.yuma.ui.component.glass.rememberGlassState
 import re.muwmix.yuma.LocalPlayerAwareWindowInsets
+import re.muwmix.yuma.constants.SpotifyAccountAvatarUrlKey
+import re.muwmix.yuma.constants.SpotifyAccountNameKey
+import re.muwmix.yuma.constants.SpotifyConnectedKey
+import re.muwmix.yuma.constants.UseSpotifyHomeKey
 import re.muwmix.yuma.ui.component.YumaBackButton
 import re.muwmix.yuma.ui.scaffold.HeaderGlassBackdrop
 import re.muwmix.yuma.ui.scaffold.rememberHeaderScrollProgress
@@ -49,6 +53,7 @@ import re.muwmix.yuma.ui.screens.settings.account.sections.AccountMiscSection
 import re.muwmix.yuma.ui.screens.settings.account.sections.VersionStamp
 import re.muwmix.yuma.ui.screens.settings.components.playerAwareBottomInset
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 internal fun AccountSettingsContent(
@@ -96,12 +101,18 @@ internal fun AccountSettingsContent(
                         }
                     }
 
+                    val spotifyConnected by rememberPreference(SpotifyConnectedKey, false)
+                    val spotifyAccountName by rememberPreference(SpotifyAccountNameKey, "")
+                    val spotifyAvatarUrl by rememberPreference(SpotifyAccountAvatarUrlKey, "")
+                    val useSpotifyHome by rememberPreference(UseSpotifyHomeKey, false)
+                    val showSpotifyProfile = spotifyConnected && (useSpotifyHome || !state.isLoggedIn)
+
                     ProfileHeroHeader(
-                        avatarUrl = state.accountImageUrl,
-                        displayName = state.displayName,
-                        handle = state.accountHandle.ifBlank { state.accountEmail },
+                        avatarUrl = if (showSpotifyProfile) spotifyAvatarUrl.ifBlank { state.accountImageUrl } else state.accountImageUrl,
+                        displayName = if (showSpotifyProfile) spotifyAccountName.ifBlank { state.displayName } else state.displayName,
+                        handle = if (showSpotifyProfile) "Spotify" else state.accountHandle.ifBlank { state.accountEmail },
                         accentColor = extractedColor ?: MaterialTheme.colorScheme.primary,
-                        isLoggedIn = state.isLoggedIn,
+                        isLoggedIn = state.isLoggedIn || showSpotifyProfile,
                         isViewportVisible = isHeaderInViewport,
                         onAccountActionClick = actions.onOpenAccountMenu,
                     )
