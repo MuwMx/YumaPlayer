@@ -95,6 +95,7 @@ import re.muwmix.yuma.ui.main.LocalPureBlack
 import re.muwmix.yuma.ui.main.LocalSnackbarHostState
 import re.muwmix.yuma.ui.main.LocalSwipeToSong
 import re.muwmix.yuma.ui.main.LocalSyncUtils
+import re.muwmix.yuma.ui.navigation.isArtworkDetailRoute
 import re.muwmix.yuma.ui.player.host.PlayerOverlayHost
 import re.muwmix.yuma.ui.player.video.LocalResolvedTrackVideo
 import re.muwmix.yuma.ui.player.video.VideoModeOverlay
@@ -288,7 +289,14 @@ fun ScaffoldShell(
             LocalAppContentObscured provides isAppContentObscuredState,
             LocalPlayerBackdropAlpha provides homeBackdropAlphaProvider,
         ) {
-            val isBgVisible = LocalGlobalVisibility.current && contentVisible && !LocalAppContentObscured.current.value
+            val currentRoute = appState.navBackStackEntry?.destination?.route
+            val isOpaqueDetailRoute = isArtworkDetailRoute(currentRoute) ||
+                currentRoute == "spotify_liked_songs" ||
+                currentRoute?.startsWith("year_in_music") == true
+            val isBgVisible = LocalGlobalVisibility.current &&
+                contentVisible &&
+                !LocalAppContentObscured.current.value &&
+                !isOpaqueDetailRoute
             if (sharedParticleEngine != null) {
                 SplashOverlay(
                     isDark = useDarkTheme,

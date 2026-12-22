@@ -18,9 +18,9 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 private const val PARTICLE_LINK_BINS = 16
-private const val HALO_ACCENT_MIX = 0.44f
-private const val LINK_ACCENT_MIX = 0.36f
-private const val GLOW_ACCENT_MIX = 0.58f
+private const val HALO_ACCENT_MIX = 0.49f
+private const val LINK_ACCENT_MIX = 0.41f
+private const val GLOW_ACCENT_MIX = 0.63f
 
 private fun argbInt(r: Int, g: Int, b: Int, alpha: Float): Int =
     android.graphics.Color.argb((alpha * 255f).roundToInt().coerceIn(0, 255), r, g, b)
