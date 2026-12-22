@@ -223,7 +223,7 @@
     <string name="palette_grape_purple">Ungu anggur</string>
     <string name="palette_violet">Violet</string>
     <string name="palette_amethyst">Amethyst</string>
-    <string name="palette_ultra_violet">Ultra violet</string>
+    <string name="palette_ultra_violet">Ultraviolet</string>
     <string name="palette_cherry_blossom">Sakura</string>
     <string name="palette_rose_quartz">Rose quartz</string>
     <string name="palette_magenta_pop">Magenta</string>
@@ -284,7 +284,7 @@
     <string name="brightness">Kecerahan</string>
     <string name="custom_value">Nilai kustom</string>
     <string name="archivetune_canvas">Kanvas Yuma</string>
-    <string name="archivetune_canvas_desc">Menganimasikan sampul album saat diputar (didukung oleh BetterLyrics)</string>
+    <string name="archivetune_canvas_desc">Animasikan sampul album saat diputar (didukung oleh BetterLyrics)</string>
     <string name="show_button1_description">Tampilkan atau sembunyikan tombol 1 di Discord Rich Presence</string>
     <string name="show_button2_description">Tampilkan atau sembunyikan tombol 2 di Discord Rich Presence</string>
     <string name="discord_activity_type">Jenis aktivitas</string>
@@ -376,7 +376,7 @@
     <string name="wakelock_desc">Mencegah sistem menginterupsi pemutaran musik dengan mempertahankan CPU wake lock</string>
     <string name="auto_start_on_bluetooth">Mulai otomatis saat Bluetooth terhubung</string>
     <string name="auto_start_on_bluetooth_desc">Lanjutkan pemutaran secara otomatis saat perangkat audio Bluetooth terhubung</string>
-    <string name="artist_separators">Simbol untuk membagi artis</string>
+    <string name="artist_separators">Simbol untuk memisahkan artis</string>
     <string name="external_downloader">Pengunduh eksternal</string>
     <string name="external_downloader_desc">Unduh lagu melalui aplikasi eksternal berdasarkan nama paket</string>
     <string name="external_downloader_package">Paket aplikasi pengunduh</string>
@@ -562,8 +562,8 @@
     <string name="experiment_settings">Setelan eksperimental</string>
     <string name="show_discord_debug_ui">Tampilkan UI debug</string>
     <string name="enable_discord_debug_lines">Aktifkan baris setelan debug</string>
-    <string name="presence_manager_running">Manajer Presence: berjalan</string>
-    <string name="presence_manager_stopped">Manajer Presence: dihentikan</string>
+    <string name="presence_manager_running">Manajer presence: berjalan</string>
+    <string name="presence_manager_stopped">Manajer presence: dihentikan</string>
     <string name="filter_levels">Tingkat filter</string>
     <string name="experimental_features">Fitur eksperimental</string>
     <string name="reset_to_default_levels">Reset ke default</string>
@@ -714,13 +714,13 @@
     <string name="web_client_po_token">Token PO klien web</string>
     <string name="web_client_po_token_desc">Aktifkan pembuatan token PO untuk klien pemutar berbasis web</string>
     <string name="po_token_gvs">Token PO (GVS)</string>
-    <string name="po_token_player">Token PO (Pemutar)</string>
+    <string name="po_token_player">Token PO (pemutar)</string>
     <string name="visitor_data">Data pengunjung</string>
     <string name="supported_clients">Klien yang didukung</string>
     <string name="generated_tokens">Token yang dibuat</string>
     <string name="token_settings">Setelan token</string>
     <string name="use_visitor_data">Gunakan data pengunjung</string>
-    <string name="use_visitor_data_desc">Gunakan data pengunjung untuk pembuatan token. Memerlukan cookie untuk dinonaktifkan.</string>
+    <string name="use_visitor_data_desc">Gunakan data pengunjung untuk pembuatan token. Cookie harus dinonaktifkan.</string>
     <string name="cookies_must_be_disabled">Cookie harus dinonaktifkan untuk menggunakan data pengunjung</string>
     <string name="regenerate">Buat ulang</string>
     <string name="regenerate_token">Buat ulang token</string>
@@ -1015,7 +1015,7 @@
     <string name="more_visual_effects_coming_soon">Efek visual lainnya akan segera hadir...</string>
     <string name="automix_duration_auto">Otomatis</string>
     <string name="enable_youlyplus_lyrics">Aktifkan lirik YouLyPlus</string>
-    <string name="enable_lossless">Aktifkan Lossless</string>
+    <string name="enable_lossless">Aktifkan lossless</string>
     <string name="percent_format">%1$d%%</string>
     <string name="minutes_unit">menit</string>
     <string name="spotify_because_you_like">Karena Anda suka %1$s</string>
@@ -1036,7 +1036,7 @@
     <string name="together_queue_count">%1$d dalam antrean</string>
     <string name="together_queue_position">%1$d/%2$d</string>
     <string name="together_activity_queue_updated">%1$s mengubah antrean</string>
-    <string name="clear_queue_desc">Hanya simpan lagu yang sedang diputar saat ini</string>
+    <string name="clear_queue_desc">Hanya pertahankan lagu yang sedang diputar</string>
     <string name="interface_and_visuals">Antarmuka &amp; visual</string>
     <string name="interface_and_visuals_desc">Gaya blur, cahaya, dan latar belakang</string>
     <string name="random_home_background_on_startup">Latar belakang beranda acak saat aplikasi dibuka</string>
@@ -1060,7 +1060,7 @@
     <string name="previous_track">Lagu sebelumnya</string>
     <string name="spotify_top_tracks">Lagu teratas</string>
     <string name="hidden_playlists_description">Playlist yang disembunyikan dari koleksi akan muncul di sini</string>
-    <string name="together_approve">Terima</string>
+    <string name="together_approve">Setujui</string>
     <string name="together_reject">Tolak</string>
     <string name="action_translate">TERJEMAHKAN</string>
     <string name="sync_offset_desc">Geser garis waktu lirik ke belakang atau ke depan</string>
@@ -1072,7 +1072,7 @@
     <string name="memory_cache_toggle">Cache memori</string>
     <string name="collapse">Ciutkan</string>
     <string name="collapse_player">Ciutkan pemutar</string>
-    <string name="play_pause">Putar/Jeda</string>
+    <string name="play_pause">Putar/jeda</string>
     <string name="repeat">Ulangi</string>
     <string name="prev">Sebelumnya</string>
     <string name="flac_downloaded">FLAC diunduh</string>
@@ -1216,7 +1216,7 @@
     <string name="sponsor_block_previews">Pratinjau</string>
     <string name="sponsor_block_fillers">Bagian pengisi</string>
     <string name="sponsor_block_subscription_reminders">Pengingat subscription</string>
-    <string name="sponsor_block_hooks">Pembuka/Salam</string>
+    <string name="sponsor_block_hooks">Pembuka/salam</string>
     <string name="stats_axis_12am">00.00</string>
     <string name="stats_axis_6am">06.00</string>
     <string name="stats_axis_12pm">12.00</string>
@@ -1265,21 +1265,21 @@
     <string name="canvas_apple_music">Apple Music</string>
     <string name="canvas_tidal">TIDAL</string>
     <string name="canvas_health_offline">Offline</string>
-    <string name="canvas_enable">Gunakan Kanvas</string>
+    <string name="canvas_enable">Gunakan kanvas</string>
     <string name="canvas_source_all">Semua</string>
     <string name="canvas_source_all_desc">Coba Spotify, BetterLyrics, Apple Music, lalu TIDAL</string>
     <string name="canvas_health_available">Tersedia</string>
     <string name="canvas_health_unavailable">Tidak tersedia</string>
     <string name="canvas_health_checking">Memeriksa…</string>
     <string name="canvas_settings_subtitle">Sumber dan cache pemutaran</string>
-    <string name="canvas_source">Sumber Kanvas</string>
+    <string name="canvas_source">Sumber kanvas</string>
     <string name="canvas_provider_health">Status penyedia</string>
     <string name="canvas_health_not_selected">Tidak dipilih</string>
     <string name="canvas_health_not_checked">Belum diperiksa</string>
     <string name="canvas_health_disabled">Kanvas nonaktif</string>
     <string name="canvas_cache_desc">Video yang disimpan dapat diputar secara offline. Entri terlama akan dihapus saat cache penuh.</string>
-    <string name="canvas_settings_load_failed">Tidak dapat memuat setelan Kanvas</string>
-    <string name="canvas_settings_update_failed">Tidak dapat memperbarui setelan Kanvas</string>
+    <string name="canvas_settings_load_failed">Tidak dapat memuat setelan kanvas</string>
+    <string name="canvas_settings_update_failed">Tidak dapat memperbarui setelan kanvas</string>
     <string name="login_browser">Browser web</string>
     <string name="settings_graphics_title">Grafis &amp; performa</string>
     <string name="settings_graphics_hud_status_optimal">Optimal</string>
@@ -1357,7 +1357,7 @@
     <string name="history_remote_empty_title">Tidak ada histori jarak jauh</string>
     <string name="history_remote_empty_desc">Histori tontonan yang disinkronkan akan muncul di sini setelah Anda mendengarkan di YouTube Music.</string>
     <string name="history_remote_error_title">Tidak dapat memuat histori jarak jauh</string>
-    <string name="history_remote_error_desc">Coba lagi sebentar lagi.</string>
+    <string name="history_remote_error_desc">Coba lagi dalam beberapa saat.</string>
     <string name="history_no_results_title">Tidak ada lagu yang cocok</string>
     <string name="history_no_results_desc">Coba nama lagu atau artis yang berbeda.</string>
     <string name="clear_selection">Hapus pilihan</string>
@@ -1373,7 +1373,7 @@
     <string name="local_songs_scan_subtitle">Segarkan lagu yang tersimpan di perangkat ini dan perbarui metadata koleksi lokal.</string>
     <string name="local_songs_latest_scan">Pemindaian terbaru</string>
     <string name="local_songs_scan_filters_title">Filter pemindaian</string>
-    <string name="local_songs_scan_filters_note">Perubahan berlaku saat Anda memindai perangkat ini berikutnya.</string>
+    <string name="local_songs_scan_filters_note">Perubahan berlaku pada pemindaian perangkat berikutnya.</string>
     <string name="local_songs_scan_duration_title">Kecualikan lagu pendek</string>
     <string name="local_songs_scan_duration_desc">Lewati lagu yang lebih pendek dari durasi yang dipilih.</string>
     <string name="local_songs_scan_included_folders_title">Folder yang disertakan</string>
@@ -1727,7 +1727,7 @@
     <string name="player_stream_client_desc">Mengatur sumber pemutaran yang digunakan untuk mengambil stream</string>
     <string name="player_stream_client_android_vr">Android VR</string>
     <string name="player_stream_client_android_vr_desc">Streaming langsung tanpa dekripsi signature sehingga kecepatannya maksimum. Cocok untuk sebagian besar pengguna.</string>
-    <string name="player_stream_client_web_remix">Remix Web</string>
+    <string name="player_stream_client_web_remix">Web Remix</string>
     <string name="player_stream_client_web_remix_desc">Dukungan format yang lebih luas dengan mengorbankan kecepatan. Dekripsi signature JavaScript menyebabkan penundaan awal sekitar 5–10 detik.</string>
     <string name="player_stream_client_archivetune_extractor">Yuma Extractor</string>
     <string name="player_stream_client_archivetune_extractor_desc">Menggunakan extractor backend Yuma untuk stream pemutaran. Disarankan memilih audio berkualitas tinggi otomatis.</string>
@@ -2143,7 +2143,7 @@
     <string name="audiopass_status_driven">Dijalankan oleh Yuma</string>
     <string name="audiopass_status_wired">Headphone</string>
     <string name="audiopass_status_none">Tidak terhubung</string>
-    <string name="audiopass_status_none_hint">Colokkan DAC USB / sambungkan headphone Anda.</string>
+    <string name="audiopass_status_none_hint">Colokkan DAC USB / hubungkan headphone Anda.</string>
     <string name="audiopass_kind_usb">DAC USB</string>
     <string name="audiopass_kind_speaker">Speaker ponsel</string>
     <string name="audiopass_info_dac">DAC</string>
@@ -2200,9 +2200,9 @@
     <string name="audiopass_mode_exclusive_dac">DAC bawaan</string>
     <string name="audiopass_mode_exclusive_dac_desc">Untuk pemutar musik dengan DAC khusus: jack headphone dibuka hanya untuk Yuma.</string>
     <string name="audiopass_mode_needs">Memerlukan Android %1$s</string>
-    <string name="audiopass_blockers_title">Bit-perfect menunggu hingga fitur ini dimatikan</string>
+    <string name="audiopass_blockers_title">Bit-perfect menunggu hingga fitur ini dinonaktifkan</string>
     <string name="audiopass_blockers_clear_title">Tidak ada yang menghalangi</string>
-    <string name="audiopass_blockers_button">Matikan semua ini</string>
+    <string name="audiopass_blockers_button">Nonaktifkan semua ini</string>
     <string name="audiopass_blocker_fx">Efek audio</string>
     <string name="audiopass_blocker_volume">Volume di bawah 100%</string>
     <string name="audiopass_blocker_normalization">Setarakan volume lagu (normalisasi)</string>
@@ -2229,7 +2229,7 @@
     <string name="audiopass_stat_off">Nonaktif, lagu melalui mixer Android</string>
     <string name="audiopass_stat_song_rate">Sample rate lagu: Android tetap melakukan mixing suara</string>
     <string name="audiopass_stat_old_android">Mode ini memerlukan Android %1$s</string>
-    <string name="audiopass_stat_blocked">Menunggu hingga fitur ini dimatikan: %1$s</string>
+    <string name="audiopass_stat_blocked">Menunggu hingga fitur ini dinonaktifkan: %1$s</string>
     <string name="audiopass_stat_skip_busy">Lagu lain dalam crossfade sedang menggunakan DAC saat ini</string>
     <string name="audiopass_stat_skip_format">Format lagu ini tidak dapat diteruskan langsung ke DAC</string>
     <string name="audiopass_stat_skip_lossy">Lagu lossy diputar seperti biasa dalam mode ini</string>
@@ -2274,7 +2274,7 @@
     <string name="crossmix_stunts_title">Stunt</string>
     <string name="crossmix_stunts_desc">Backspin, tape stop, riser, dan drop saat energi melonjak</string>
     <string name="crossmix_always_mix_title">Selalu mix</string>
-    <string name="crossmix_always_mix_desc">Tumpang tindih setiap pergantian lagu, meskipun ketukan tidak selaras</string>
+    <string name="crossmix_always_mix_desc">Tumpang tindihkan setiap pergantian lagu, meskipun ketukan tidak selaras</string>
     <string name="crossmix_status_title">Status Crossmix</string>
     <string name="crossmix_status_empty">Belum ada. Putar lagu dengan lagu lain di antrean berikutnya</string>
     <string name="crossmix_test_title">Uji pada lagu ini</string>
@@ -2301,7 +2301,7 @@
     <string name="signal_path_mode_direct_usb">USB langsung</string>
     <string name="signal_path_unknown">Tidak diketahui</string>
     <string name="signal_path_bypass">Bypass</string>
-    <string name="signal_path_bypass_bit_perfect">Bypass / Bit-perfect</string>
+    <string name="signal_path_bypass_bit_perfect">Bypass / bit-perfect</string>
     <string name="signal_path_title">Jalur sinyal audio</string>
     <string name="signal_path_stage_decoder">Decoder</string>
     <string name="signal_path_stage_resampler">Resampler</string>
@@ -2398,7 +2398,7 @@
     <string name="copy_new_spotify">Playlist Spotify baru</string>
     <string name="rename_playlist">Ganti nama playlist</string>
     <string name="not_logged_in_sign_in_settings">Belum login — login melalui Setelan</string>
-    <string name="dot_matrix_accents">Aksen Dot-Matrix</string>
+    <string name="dot_matrix_accents">Aksen dot-matrix</string>
     <string name="dot_matrix_accents_desc">Gunakan tipografi aksen monospace untuk tajuk dan penghitung</string>
     <string name="slider_style_stardust">Stardust</string>
     <string name="spotify_login_subtitle">Login langsung dengan akun Spotify Anda.</string>
@@ -2489,7 +2489,7 @@
     <string name="full_player_tutorial_visuals_desc">Sesuaikan efek blur, cahaya, dan gaya latar belakang di sini</string>
     <string name="provider_status_monochrome_working">Berfungsi · Sesi aktif</string>
     <string name="monochrome_session_title">Sesi FLAC</string>
-    <string name="monochrome_session_active_remaining">Aktif · tersisa %1$dj %2$dm</string>
+    <string name="monochrome_session_active_remaining">Aktif · tersisa %1$dj %2$dmnt</string>
     <string name="monochrome_session_inactive_desc">Tidak ada sesi aktif</string>
     <string name="video_mode_lyrics">Lirik</string>
     <string name="video_mode_queue">Antrean</string>
