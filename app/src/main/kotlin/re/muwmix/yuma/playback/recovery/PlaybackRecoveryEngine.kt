@@ -11,10 +11,13 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.datasource.cache.Cache
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import re.muwmix.yuma.db.MusicDatabase
+import re.muwmix.yuma.playback.smart.TrackAnalyzer
 import re.muwmix.yuma.utils.AuthScopedCacheValue
 import re.muwmix.yuma.utils.YTPlayerUtils
+import java.util.concurrent.ConcurrentHashMap
 
 sealed interface RecoveryDecision {
     data object Retry : RecoveryDecision
@@ -97,8 +100,26 @@ class PlaybackRecoveryEngine(
     fun stopOnError() = streamErrorRouter.stopOnError()
     fun promptLoginRecovery(mediaId: String, targetUrl: String) =
         streamErrorRouter.promptLoginRecovery(mediaId, targetUrl)
-    suspend fun recoverSong(mediaId: String, playbackData: YTPlayerUtils.PlaybackData? = null) =
-        RecoveryMaintenanceOps.recoverSong(mediaId, databaseProvider, playerActions::findNextMediaItemById, playbackData)
+    private val activeRecoveryJobs = ConcurrentHashMap<String, Job>()
+
+    suspend fun recoverSong(mediaId: String, playbackData: YTPlayerUtils.PlaybackData? = null) {
+        val currentJob = currentCoroutineContext()[Job]
+        if (currentJob == null) {
+            RecoveryMaintenanceOps.recoverSong(mediaId, databaseProvider, playerActions::findNextMediaItemById, playbackData)
+            return
+        }
+        while (true) {
+            val existing = activeRecoveryJobs.putIfAbsent(mediaId, currentJob)
+            if (existing == null) break
+            if (existing.isActive) return
+            activeRecoveryJobs.remove(mediaId, existing)
+        }
+        try {
+            RecoveryMaintenanceOps.recoverSong(mediaId, databaseProvider, playerActions::findNextMediaItemById, playbackData)
+        } finally {
+            activeRecoveryJobs.remove(mediaId, currentJob)
+        }
+    }
     suspend fun trimPlayerCacheToBytes(limitBytes: Long) =
         RecoveryMaintenanceOps.trimPlayerCacheToBytes(limitBytes, cacheOps)
 
@@ -115,4 +136,22 @@ class PlaybackRecoveryEngine(
         flacCacheKeyPrefix = flacCacheKeyPrefix,
         onSpanAdded = onSpanAdded,
     )
+
+    fun createAutomixCacheListener(
+        tag: String = "MusicService",
+        flacCacheKeyPrefix: String = "flac_",
+        onRetrySecondary: (mediaId: String) -> Unit,
+        isFullyCached: (Cache, String) -> Boolean,
+        onAnalyzeTrack: (mediaId: String) -> Unit,
+    ): Cache.Listener = createAutomixCacheListener(
+        tag = tag,
+        flacCacheKeyPrefix = flacCacheKeyPrefix,
+    ) { cache, key, mediaId ->
+        onRetrySecondary(mediaId)
+        if (cache !== cacheOps.playerCache && isFullyCached(cache, key)) {
+            if (!TrackAnalyzer.hasCached(mediaId)) {
+                onAnalyzeTrack(mediaId)
+            }
+        }
+    }
 }

@@ -15,6 +15,7 @@ import android.media.AudioFormat
 import android.media.MediaFormat
 import android.os.Build
 import android.os.Handler
+import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
@@ -28,6 +29,7 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.FormatHolder
 import androidx.media3.exoplayer.Renderer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.audio.AudioRendererEventListener
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
@@ -36,6 +38,8 @@ import androidx.media3.exoplayer.audio.SilenceSkippingAudioProcessor
 import androidx.media3.exoplayer.mediacodec.MediaCodecAdapter
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import re.muwmix.yuma.audiodsp.AudioDeck
 import re.muwmix.yuma.audiodsp.CrossfadeTarget
 import re.muwmix.yuma.audiodsp.CustomEqualizerAudioProcessor
@@ -50,9 +54,12 @@ import re.muwmix.yuma.audiodsp.SpatialAudioProcessor
 import re.muwmix.yuma.audiodsp.StageAudioProcessor
 import re.muwmix.yuma.extensions.setOffloadEnabled
 import re.muwmix.yuma.innertube.YouTube
+import re.muwmix.yuma.playback.MusicService
 import re.muwmix.yuma.playback.PlaybackConstants
 import re.muwmix.yuma.playback.audio.AudioDecoderPolicy
+import re.muwmix.yuma.playback.audio.AudioFxService
 import re.muwmix.yuma.playback.audio.AudioOutputs
+import re.muwmix.yuma.playback.audio.EqualizerService
 import re.muwmix.yuma.playback.audio.PrecisionSink
 import re.muwmix.yuma.playback.audio.StreamInspector
 import re.muwmix.yuma.playback.audio.pass.AudioPass
@@ -260,6 +267,41 @@ class PlayerEngineHolder {
                 PlaybackConstants.CROSSFADE_MIN_BUFFER_BEFORE_START_MS.toInt(),
             ).setPrioritizeTimeOverSizeThresholds(true)
             .build()
+
+    fun createRenderersFactory(
+        context: Context,
+        djFilter: DjFilterAudioProcessor,
+        equalizerService: EqualizerService?,
+        audioFxService: AudioFxService?,
+        audioOutputs: AudioOutputs?,
+        audioPass: AudioPass?,
+        crossmixProcessor: CrossmixTransitionAudioProcessor? = null,
+        streamInspector: StreamInspector? = null,
+        isEqualizerActive: () -> Boolean,
+    ): DefaultRenderersFactory {
+        val eq = CustomEqualizerAudioProcessor()
+        equalizerService?.addAudioProcessor(eq)
+        val stage = audioFxService?.let(::StageAudioProcessor)
+        val spatial = audioFxService?.let(::SpatialAudioProcessor)
+        val reverb = audioFxService?.let(::ReverbAudioProcessor)
+        val loudness = audioFxService?.let(::LoudnessAudioProcessor)
+        val eightD = audioFxService?.let(::EightDAudioProcessor)
+        return createRenderersFactory(
+            context = context,
+            djFilter = djFilter,
+            customEq = eq,
+            stage = stage,
+            spatial = spatial,
+            reverb = reverb,
+            loudness = loudness,
+            eightD = eightD,
+            audioOutputs = audioOutputs,
+            audioPass = audioPass,
+            crossmixProcessor = crossmixProcessor,
+            streamInspector = streamInspector,
+            isEqualizerActive = isEqualizerActive,
+        )
+    }
 
     fun createRenderersFactory(
         context: Context,
@@ -475,6 +517,59 @@ class PlayerEngineHolder {
         }.apply {
             setEnableDecoderFallback(true)
         }
+
+    fun initializeLocalPlayer(
+        context: Context,
+        mediaSourceFactory: MediaSource.Factory,
+        renderersFactoryProvider: (DjFilterAudioProcessor, CrossmixTransitionAudioProcessor) -> DefaultRenderersFactory,
+        loadControl: DefaultLoadControl,
+        audioAttributes: AudioAttributes,
+        analyticsListener: AnalyticsListener,
+        audioEffectPlayerListener: Player.Listener,
+    ): DjFilterAudioProcessor {
+        val localDjFilter = DjFilterAudioProcessor()
+        val localCrossmixProcessor = CrossmixTransitionAudioProcessor()
+        val createdPlayer =
+            ExoPlayer
+                .Builder(context.applicationContext)
+                .setMediaSourceFactory(mediaSourceFactory)
+                .setRenderersFactory(renderersFactoryProvider(localDjFilter, localCrossmixProcessor))
+                .setLoadControl(loadControl)
+                .setTrackSelector(DefaultTrackSelector(context, SafeTrackSelectionFactory()))
+                .setHandleAudioBecomingNoisy(false)
+                .setWakeMode(C.WAKE_MODE_NETWORK)
+                .setAudioAttributes(
+                    audioAttributes,
+                    false,
+                ).setSeekBackIncrementMs(5000)
+                .setSeekForwardIncrementMs(5000)
+                .build()
+                .apply {
+                    addAnalyticsListener(analyticsListener)
+                    addListener(audioEffectPlayerListener)
+                    setOffloadEnabled(false)
+                }
+        localPlayer = createdPlayer
+        djFilterByPlayer[createdPlayer] = localDjFilter
+        crossmixProcessorByPlayer[createdPlayer] = localCrossmixProcessor
+        return localDjFilter
+    }
+
+    fun attachDeckController(
+        service: MusicService,
+        basePlayer: Player,
+        localDjFilter: DjFilterAudioProcessor,
+    ): DualForwardingPlayer {
+        val initialDualForwardingPlayer = DualForwardingPlayer(basePlayer)
+        val initialDeck = ExoDeck(player = localPlayer, djFilter = localDjFilter)
+        controller =
+            ExoDeckController(
+                service = service,
+                initialDeck = initialDeck,
+                dualForwardingPlayer = initialDualForwardingPlayer,
+            )
+        return initialDualForwardingPlayer
+    }
 
     fun releaseReserveAndTransitionDecks() {
         if (isControllerInitialized) {

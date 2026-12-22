@@ -20,6 +20,7 @@ import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import android.os.IBinder
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -192,6 +193,8 @@ class MusicServiceLifecycle(
         fun startSelfService()
         fun registerBluetoothReceiver(receiver: BroadcastReceiver)
         fun unregisterBluetoothReceiver(receiver: BroadcastReceiver)
+        fun registerBecomingNoisyReceiver(receiver: BroadcastReceiver)
+        fun unregisterBecomingNoisyReceiver(receiver: BroadcastReceiver)
         fun hasBluetoothConnectPermission(): Boolean
         fun acquireWakeLock()
         fun releaseWakeLock()
@@ -298,6 +301,28 @@ class MusicServiceLifecycle(
         if (!bluetoothReceiverRegistered) return
         delegate.unregisterBluetoothReceiver(bluetoothReceiver)
         bluetoothReceiverRegistered = false
+    }
+
+    private var isBecomingNoisyRegistered = false
+    private val becomingNoisyReceiver =
+        object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (intent.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) {
+                    delegate.player.pause()
+                }
+            }
+        }
+
+    fun registerBecomingNoisyReceiver() {
+        if (isBecomingNoisyRegistered) return
+        delegate.registerBecomingNoisyReceiver(becomingNoisyReceiver)
+        isBecomingNoisyRegistered = true
+    }
+
+    fun unregisterBecomingNoisyReceiver() {
+        if (!isBecomingNoisyRegistered) return
+        delegate.unregisterBecomingNoisyReceiver(becomingNoisyReceiver)
+        isBecomingNoisyRegistered = false
     }
 
     fun updateWakeLock() {
