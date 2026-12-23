@@ -6,6 +6,7 @@ package re.muwmix.yuma.ui.scaffold
 
 import android.graphics.Shader
 import android.os.Build
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -26,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarVisuals
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,6 +53,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.AccessibilityManager
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.liveRegion
@@ -76,6 +79,14 @@ private val PillNeckMaxHeight = 24.dp
 private val PillEnterOffset = 36.dp
 private val PillExitOffset = 30.dp
 private const val PillMaxWidthDp = 420
+
+class YumaSnackbarVisuals(
+    override val message: String,
+    override val actionLabel: String? = null,
+    override val withDismissAction: Boolean = false,
+    override val duration: SnackbarDuration = SnackbarDuration.Short,
+    @DrawableRes val iconRes: Int? = null,
+) : SnackbarVisuals
 
 private class DetachPillShape(
     private val path: Path,
@@ -345,21 +356,33 @@ private fun YumaSnackbarPill(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(24.dp)
-                    .background(
-                        color = colorScheme.primary.copy(alpha = if (isDark) 0.22f else 0.14f),
-                        shape = CircleShape,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Check,
-                    contentDescription = null,
-                    tint = colorScheme.primary,
-                    modifier = Modifier.size(15.dp),
-                )
+            val customVisuals = data.visuals as? YumaSnackbarVisuals
+            if (customVisuals == null || customVisuals.iconRes != null) {
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .background(
+                            color = colorScheme.primary.copy(alpha = if (isDark) 0.22f else 0.14f),
+                            shape = CircleShape,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (customVisuals?.iconRes != null) {
+                        Icon(
+                            painter = painterResource(customVisuals.iconRes),
+                            contentDescription = null,
+                            tint = colorScheme.primary,
+                            modifier = Modifier.size(15.dp),
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Rounded.Check,
+                            contentDescription = null,
+                            tint = colorScheme.primary,
+                            modifier = Modifier.size(15.dp),
+                        )
+                    }
+                }
             }
 
             Text(

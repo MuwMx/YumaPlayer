@@ -37,6 +37,7 @@ import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.ui.main.LocalSnackbarHostState
 import re.muwmix.yuma.ui.player.player_0.LocalCanvasPlaybackController
 import re.muwmix.yuma.ui.player.video.LocalResolvedTrackVideo
+import re.muwmix.yuma.ui.scaffold.YumaSnackbarVisuals
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.utils.rememberPreference
@@ -108,8 +109,11 @@ fun PlayerBottomBar(
                         scope.launch {
                             snackbarHostState?.currentSnackbarData?.dismiss()
                             snackbarHostState?.showSnackbar(
-                                message = noVideoMessage,
-                                duration = SnackbarDuration.Short,
+                                YumaSnackbarVisuals(
+                                    message = noVideoMessage,
+                                    duration = SnackbarDuration.Short,
+                                    iconRes = R.drawable.close,
+                                ),
                             )
                         }
                     } else {
