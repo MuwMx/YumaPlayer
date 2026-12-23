@@ -21,7 +21,7 @@
     <string name="stats">Statistiche</string>
     <string name="mood_and_genres">Generi e mood</string>
     <string name="account">Account</string>
-    <string name="quick_picks">Mostra</string>
+    <string name="quick_picks">Scelte rapide</string>
     <string name="forgotten_favorites">Preferiti dimenticati</string>
     <string name="keep_listening">Continua ad ascoltare</string>
     <string name="your_youtube_playlists">Le tue playlist di YouTube</string>
@@ -1106,10 +1106,10 @@
     <string name="home_switch_to_yt">Apri YouTube Music</string>
     <string name="spotify_integration">Spotify</string>
     <string name="spotify_sync_likes">Sincronizza i Mi Piace su Spotify</string>
-    <string name="spotify_sync_likes_desc">Riporta i like anche nella libreria di Spotify.</string>
+    <string name="spotify_sync_likes_desc">Riporta i Mi Piace anche nella libreria di Spotify.</string>
     <string name="spotify_sp_dc">sp_dc</string>
     <string name="spotify_login_via_token">Login con token</string>
-    <string name="hide_ytm_liked_songs">Nascondi i like di YouTube Music</string>
+    <string name="hide_ytm_liked_songs">Nascondi i Mi Piace di YouTube Music</string>
     <string name="lossless_integration">Lossless / FLAC</string>
     <string name="enable_lossless">Abilita Lossless</string>
     <string name="qobuz_app_id">Qobuz App ID</string>
@@ -2453,7 +2453,7 @@
     <string name="spotify_login_use_password">Utilizza la password</string>
     <string name="spotify_login_use_code">Utilizza codice tramite mail</string>
     <string name="spotify_login_connecting">Accesso in corso…</string>
-    <string name="spotify_login_code_prompt">Inserisci il codice a %1$d cifre inviato nella tua mail.</string>
+    <string name="spotify_login_code_prompt">Inserisci il codice a %1$d cifre inviato alla tua casella email.</string>
     <string name="spotify_login_code_label">Codice di verifica</string>
     <string name="spotify_login_code_confirm">Conferma</string>
     <string name="spotify_login_continue_google">Continua con Google</string>
@@ -2484,7 +2484,7 @@
     <string name="dislike">Escludi</string>
     <string name="remove_dislike">Includi tra le preferenze</string>
     <string name="disliked_track">Brano non piaciuto</string>
-    <string name="hero_carousel_rich_cards">Cards Carosello</string>
+    <string name="hero_carousel_rich_cards">Arricchisci Carosello</string>
     <string name="hero_carousel_rich_cards_desc">Mostra consigliati, playlist e il recap annuale nel carosello della home</string>
     <string name="hero_label_continue">Continua</string>
     <string name="hero_label_on_repeat">In ripetizione</string>
@@ -2609,4 +2609,18 @@
     <string name="monochrome_captcha_title">Verifica connessione</string>
     <string name="monochrome_captcha_subtitle">Completa la verifica sottostante per continuare con la riproduzione lossless.</string>
     <string name="splash_shape_ring">Cerchio</string>
+    <string name="search_suggested_songs">Brani suggeriti</string>
+    <string name="type_song">Brano</string>
+    <string name="type_album">Album</string>
+    <string name="type_artist">Artista</string>
+    <string name="type_playlist">Playlist</string>
+    <string name="spotify_dynamic_mix">Scelti per te</string>
+    <string name="spotify_time_morning">Mix mattutino</string>
+    <string name="spotify_time_day">Mix pomeridiano</string>
+    <string name="spotify_time_evening">Mix serale</string>
+    <string name="spotify_time_night">Mix notturno</string>
+    <string name="lossless_only_mode">Solo FLAC</string>
+    <string name="lossless_only_mode_desc">Rifiuta riproduzione e download quando il formato FLAC non è disponibile</string>
+    <string name="auto_translate_lyrics">Auto-traduci testi</string>
+    <string name="auto_translate_lyrics_desc">Traduci automaticamente il testo quando inizia un brano</string>
 </resources>
