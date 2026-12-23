@@ -3,6 +3,7 @@
 package re.muwmix.yuma.ui.screens.search
 
 import android.content.Intent
+import android.graphics.Shader
 import android.os.Build
 import android.speech.RecognizerIntent
 import androidx.activity.compose.BackHandler
@@ -31,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -49,6 +51,7 @@ import re.muwmix.yuma.constants.OnlineSearchEngineKey
 import re.muwmix.yuma.constants.SearchSource
 import re.muwmix.yuma.constants.SpotifyConnectedKey
 import re.muwmix.yuma.spotify.Spotify
+import re.muwmix.yuma.ui.component.glass.GlassPillBackground
 import re.muwmix.yuma.ui.component.glass.GlassState
 import re.muwmix.yuma.ui.scaffold.HeaderGlassBackdrop
 import re.muwmix.yuma.ui.scaffold.HomeTopBarAccountMenu
@@ -171,6 +174,44 @@ internal fun SearchMorphingTopBar(
 
     Box(modifier = modifier.fillMaxWidth()) {
         if (resultsMounted) {
+            val containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer
+            val fixedTintAlpha =
+                if (pureBlack) {
+                    SettingsDimensions.HazePureBlackTintAlpha
+                } else {
+                    SettingsDimensions.HazeDefaultTintAlpha
+                }
+            val showFullscreenBlur =
+                glassState != null && !disableBlur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = activeProgressState.value.coerceIn(0f, 1f)
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
+                    },
+            ) {
+                if (showFullscreenBlur) {
+                    GlassPillBackground(
+                        state = glassState,
+                        blurRadius = { SettingsDimensions.BlurRadiusDefault },
+                        tint = containerColor.copy(alpha = fixedTintAlpha),
+                        foundationColor = containerColor,
+                        shape = RectangleShape,
+                        tileMode = Shader.TileMode.CLAMP,
+                        bleed = true,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface),
+                    )
+                }
+            }
+
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -182,11 +223,6 @@ internal fun SearchMorphingTopBar(
                         alpha = active
                     },
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface),
-                )
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -209,7 +245,7 @@ internal fun SearchMorphingTopBar(
 
         HeaderGlassBackdrop(
             progress = progress,
-            glassState = if (isTopBlurActive) glassState else null,
+            glassState = if (isTopBlurActive && !resultsMounted) glassState else null,
             pureBlack = pureBlack,
             hasCollapsibleHeader = false,
             alwaysShowFallback = false,
