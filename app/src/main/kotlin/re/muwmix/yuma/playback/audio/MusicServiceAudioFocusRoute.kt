@@ -30,6 +30,7 @@ internal fun MusicService.setupAudioFocusRequest() {
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build(),
             ).setOnAudioFocusChangeListener { focusChange -> handleAudioFocusChange(focusChange) }
+            .setWillPauseWhenDucked(true)
             .setAcceptsDelayedFocusGain(true).build()
     }
 }
@@ -79,8 +80,10 @@ internal fun MusicService.handleAudioFocusChange(focusChange: Int) {
             audioPolicyHolder.lastAudioFocusState = focusChange
         }
         AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
-            audioPolicyHolder.hasAudioFocus = false
-            pauseForAudioFocusLoss(resumeWhenFocusReturns = true)
+            // Keep playback running at full volume (paired with setWillPauseWhenDucked(true)
+            // to opt out of Android's automatic VolumeShaper ducking on transient sounds
+            // such as accessibility/navigation button click feedback).
+            audioFocusVolumeFactor.value = 1f
             audioPolicyHolder.lastAudioFocusState = focusChange
         }
         AudioManager.AUDIOFOCUS_GAIN_TRANSIENT -> {

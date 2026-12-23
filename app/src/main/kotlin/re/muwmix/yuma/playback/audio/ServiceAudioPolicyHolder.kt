@@ -118,6 +118,7 @@ class ServiceAudioPolicyHolder(
                         .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
                         .build(),
                 ).setOnAudioFocusChangeListener { focusChange -> onAudioFocusChange(focusChange) }
+                .setWillPauseWhenDucked(true)
                 .setAcceptsDelayedFocusGain(true).build()
         }
     }

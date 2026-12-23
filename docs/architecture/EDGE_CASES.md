@@ -29,7 +29,7 @@
 | Case | Trigger | Expected behavior |
 | :--- | :--- | :--- |
 | Transient call / assistant | `AUDIOFOCUS_LOSS_TRANSIENT` | Pause with position retained; resume on focus return only if playback was active before the interruption (owned by `MediaSession`, never by a ViewModel flag) |
-| Parallel media / navigation prompts | `AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK` | Duck volume without pausing the queue |
+| Parallel media / navigation prompts / system button sounds | `AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK` | Opt out of system auto-ducking (`setWillPauseWhenDucked(true)`) and ignore duckable transient focus loss so playback continues at full volume without fading or pausing |
 | Permanent focus loss / headset disconnect | `AUDIOFOCUS_LOSS`, `ACTION_AUDIO_BECOMING_NOISY` | Full pause; notification and widget stay synchronized through `MediaController` |
 | Forbidden | — | Driving pause directly from a Composable or duplicating `isPlaying` outside `MediaSession` is forbidden |
 
