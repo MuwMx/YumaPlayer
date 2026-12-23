@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -262,9 +263,7 @@ fun NewsScreen(
                             Modifier
                                 .fillMaxSize()
                                 .windowInsetsPadding(
-                                    LocalPlayerAwareWindowInsets.current.only(
-                                        WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
-                                    ),
+                                    LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal),
                                 ),
                     ) {
                         val horizontalPadding =
@@ -280,7 +279,10 @@ fun NewsScreen(
                             contentPadding =
                                 PaddingValues(
                                     top = innerPadding.calculateTopPadding() + SettingsDimensions.SectionSpacing,
-                                    bottom = innerPadding.calculateBottomPadding() + SettingsDimensions.ScreenBottomPadding,
+                                    bottom =
+                                        innerPadding.calculateBottomPadding() +
+                                            SettingsDimensions.ScreenBottomPadding +
+                                            LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding(),
                                     start = horizontalPadding,
                                     end = horizontalPadding,
                                 ),
