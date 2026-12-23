@@ -220,6 +220,10 @@ object SettingsDimensions {
     val YumaChipPaddingH = 14.dp
     val YumaChipIconSpacing = 6.dp
 
+    // -- YumaSegmentedControl (YDS) ---------------------------------------
+    val YumaSegmentedControlHeight = 44.dp
+    val YumaSegmentedControlPadding = 4.dp
+
     // -- Tactile Switch & Slider (YDS) -------------------------------------
     val SwitchWidth = 50.dp
     val SwitchHeight = 28.dp
