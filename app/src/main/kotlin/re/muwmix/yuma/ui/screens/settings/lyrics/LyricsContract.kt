@@ -7,6 +7,7 @@
 package re.muwmix.yuma.ui.screens.settings
 
 import androidx.compose.runtime.Immutable
+import re.muwmix.yuma.constants.AutoTranslateLyricsKey
 import re.muwmix.yuma.constants.EnableBetterLyricsKey
 import re.muwmix.yuma.constants.EnableKugouKey
 import re.muwmix.yuma.constants.EnableLrcLibKey
@@ -54,6 +55,7 @@ internal object LyricsContract {
     val RomanizeOtherLanguagesKey = LyricsRomanizeOtherLanguagesKey
     val PreloadQueueKey = PreloadQueueLyricsEnabledKey
     val QueueLyricsPreloadCount = QueueLyricsPreloadCountKey
+    val AutoTranslateKey = AutoTranslateLyricsKey
 }
 
 internal fun PreferredLyricsProvider.displayName(): String =
@@ -87,6 +89,7 @@ data class LyricsSettingsUiState(
     val lyricsRomanizeOtherLanguages: Boolean = true,
     val preloadQueueLyricsEnabled: Boolean = true,
     val queueLyricsPreloadCount: Int = LyricsContract.DEFAULT_QUEUE_PRELOAD_COUNT,
+    val autoTranslateLyrics: Boolean = false,
 )
 
 typealias LyricsUiState = LyricsSettingsUiState
@@ -116,6 +119,7 @@ data class LyricsSettingsUiActions(
     val onLyricsRomanizeOtherLanguagesChange: (Boolean) -> Unit = {},
     val onPreloadQueueLyricsEnabledChange: (Boolean) -> Unit = {},
     val onQueueLyricsPreloadCountChange: (Int) -> Unit = {},
+    val onAutoTranslateLyricsChange: (Boolean) -> Unit = {},
     val onClearLyricsCacheClick: () -> Unit = {},
 )
 

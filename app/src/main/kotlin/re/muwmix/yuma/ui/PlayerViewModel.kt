@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -51,9 +52,12 @@ import kotlinx.coroutines.withContext
 import re.muwmix.yuma.constants.*
 import re.muwmix.yuma.db.entities.LyricsEntity
 import re.muwmix.yuma.R
+import re.muwmix.yuma.extensions.toEnum
 import re.muwmix.yuma.spotify.SpotifyPageTargets
 import re.muwmix.yuma.utils.LikeSourceResolver
+import re.muwmix.yuma.utils.dataStore
 import re.muwmix.yuma.utils.isLocalMediaId
+import java.util.Locale
 
 
 
@@ -62,7 +66,7 @@ import re.muwmix.yuma.utils.isLocalMediaId
  */
 @HiltViewModel
 class PlayerViewModel @Inject constructor(
-    application: Application? = null,
+    private val application: Application? = null,
     private val connectionHolder: re.muwmix.yuma.playback.host.PlayerConnectionHolder,
     private val settingsRepository: SettingsRepository,
     private val lyricsHelper: LyricsHelper,
@@ -187,6 +191,8 @@ class PlayerViewModel @Inject constructor(
     private val _event = Channel<PlayerEvent>(Channel.BUFFERED)
     val event: Flow<PlayerEvent> = _event.receiveAsFlow()
 
+    private var lastAutoTranslatedSongId: String? = null
+
     init {
         // Подписка на лирику из базы данных через холдер плеера
         viewModelScope.launch {
@@ -201,6 +207,7 @@ class PlayerViewModel @Inject constructor(
                         expectedMediaId = _uiState.value.trackUrl,
                         generation = lyricsDelegate.currentGeneration,
                     )
+                    maybeAutoTranslateLyrics(cached)
                 }
         }
 
@@ -513,6 +520,31 @@ class PlayerViewModel @Inject constructor(
 
     fun translateLyrics(langCode: String, useAi: Boolean) {
         lyricsDelegate.translateLyrics(langCode, useAi)
+    }
+
+    private suspend fun maybeAutoTranslateLyrics(cached: LyricsEntity?) {
+        val app = application ?: return
+        val mediaId = _uiState.value.trackUrl
+        if (mediaId.isBlank() || lastAutoTranslatedSongId == mediaId) return
+        val prefs = app.dataStore.data.first()
+        if (prefs[AutoTranslateLyricsKey] != true) return
+        val state = _uiState.value
+        if (state.trackUrl != mediaId) return
+        if (state.lyricsList.isEmpty()) return
+        if (state.isAiTranslating || state.isStandardTranslating) return
+        if (cached?.source == LyricsEntity.Source.AI_TRANSLATION.value) return
+
+        val provider = prefs[AiProviderKey].toEnum(AiProvider.NONE)
+        val useAi = provider != AiProvider.NONE &&
+            prefs[AiApiKeyKey].orEmpty().isNotBlank() &&
+            (provider != AiProvider.CUSTOM || prefs[AiCustomEndpointKey].orEmpty().isNotBlank()) &&
+            prefs[AiApiValidationStatusKey].toEnum(AiApiValidationStatus.UNKNOWN) != AiApiValidationStatus.FAILED
+
+        val targetLang = state.lyricsTranslateLanguage
+            .ifBlank { Locale.getDefault().language.uppercase(Locale.US) }
+
+        lastAutoTranslatedSongId = mediaId
+        translateLyrics(targetLang, useAi)
     }
 
     fun fetchLyrics(force: Boolean = false) {

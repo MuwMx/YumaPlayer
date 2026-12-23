@@ -1364,6 +1364,8 @@
     <string name="edit_lyrics_desc">Modify the lyric lines of this track manually</string>
     <string name="translate_lyrics">Translate Lyrics</string>
     <string name="translate_lyrics_desc">Translate cached lyrics using AI or Translator</string>
+    <string name="auto_translate_lyrics">Auto-translate lyrics</string>
+    <string name="auto_translate_lyrics_desc">Automatically translate lyrics when a song starts</string>
     <string name="sync_offset">Sync Offset</string>
     <string name="sync_offset_desc">Shift lyrics timeline backward or forward</string>
     <string name="search_refresh_lyrics">Search / Refresh Lyrics</string>

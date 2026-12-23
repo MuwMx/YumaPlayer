@@ -101,6 +101,24 @@ internal fun LyricsRomanizationSection(
 }
 
 @Composable
+internal fun LyricsTranslationSection(
+    autoTranslateLyrics: Boolean,
+    onAutoTranslateLyricsChange: (Boolean) -> Unit,
+) {
+    PreferenceGroup(title = stringResource(R.string.lyrics_show_translation)) {
+        item {
+            SwitchPreference(
+                title = { Text(stringResource(R.string.auto_translate_lyrics)) },
+                description = stringResource(R.string.auto_translate_lyrics_desc),
+                icon = { Icon(painterResource(R.drawable.lyrics), null) },
+                checked = autoTranslateLyrics,
+                onCheckedChange = onAutoTranslateLyricsChange,
+            )
+        }
+    }
+}
+
+@Composable
 internal fun LyricsQueueSection(
     preloadQueueLyricsEnabled: Boolean,
     onPreloadQueueLyricsEnabledChange: (Boolean) -> Unit,
@@ -194,6 +212,11 @@ internal fun LyricsSettingsContent(
             onLyricsRomanizeHindiChange = actions.onLyricsRomanizeHindiChange,
             lyricsRomanizeOtherLanguages = state.lyricsRomanizeOtherLanguages,
             onLyricsRomanizeOtherLanguagesChange = actions.onLyricsRomanizeOtherLanguagesChange,
+        )
+
+        LyricsTranslationSection(
+            autoTranslateLyrics = state.autoTranslateLyrics,
+            onAutoTranslateLyricsChange = actions.onAutoTranslateLyricsChange,
         )
 
         LyricsQueueSection(

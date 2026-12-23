@@ -1248,6 +1248,8 @@
     <string name="player_background_style_v8_v9_desc">Недоступно для стилей плеера V8 и V9</string>
     <string name="codec_info">Сведения о кодеке</string>
     <string name="translate_lyrics_desc">Перевести кешированный текст через ИИ или переводчик</string>
+    <string name="auto_translate_lyrics">Автоперевод текста</string>
+    <string name="auto_translate_lyrics_desc">Автоматически переводить текст при запуске трека</string>
     <string name="ambient_glow_desc">Мягкое неоновое свечение вокруг карточки плеера</string>
     <string name="collapse_player">Свернуть плеер</string>
     <string name="account_integrations_summary">Discord, Last.fm, Libre.fm, ListenBrainz</string>

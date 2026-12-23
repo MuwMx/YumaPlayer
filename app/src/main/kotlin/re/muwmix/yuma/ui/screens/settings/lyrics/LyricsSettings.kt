@@ -35,6 +35,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import re.muwmix.yuma.LocalPlayerAwareWindowInsets
 import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.AutoTranslateLyricsKey
 import re.muwmix.yuma.constants.EnableBetterLyricsKey
 import re.muwmix.yuma.constants.EnableKugouKey
 import re.muwmix.yuma.constants.EnableLrcLibKey
@@ -119,6 +120,11 @@ fun LyricsSettings(
             QueueLyricsPreloadCountKey,
             defaultValue = LyricsContract.DEFAULT_QUEUE_PRELOAD_COUNT,
         )
+    val (autoTranslateLyrics, onAutoTranslateLyricsChange) =
+        rememberPreference(
+            AutoTranslateLyricsKey,
+            defaultValue = false,
+        )
 
     if (showClearLyricsDialog) {
         ClearLyricsDialog(
@@ -184,6 +190,7 @@ fun LyricsSettings(
             lyricsRomanizeOtherLanguages = lyricsRomanizeOtherLanguages,
             preloadQueueLyricsEnabled = preloadQueueLyricsEnabled,
             queueLyricsPreloadCount = queueLyricsPreloadCount,
+            autoTranslateLyrics = autoTranslateLyrics,
         )
 
     val actions =
@@ -211,6 +218,7 @@ fun LyricsSettings(
             onLyricsRomanizeOtherLanguagesChange = onLyricsRomanizeOtherLanguagesChange,
             onPreloadQueueLyricsEnabledChange = onPreloadQueueLyricsEnabledChange,
             onQueueLyricsPreloadCountChange = onQueueLyricsPreloadCountChange,
+            onAutoTranslateLyricsChange = onAutoTranslateLyricsChange,
             onClearLyricsCacheClick = { showClearLyricsDialog = true },
         )
 
