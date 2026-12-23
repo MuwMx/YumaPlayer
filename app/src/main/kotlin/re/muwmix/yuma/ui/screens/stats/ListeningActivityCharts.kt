@@ -6,6 +6,7 @@
 
 package re.muwmix.yuma.ui.screens.stats
 
+import android.text.format.DateFormat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -27,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -126,14 +128,20 @@ internal fun ListeningByHourChart(
     val peakSlot = remember(slots) { slots.maxByOrNull { it.timeListened }?.slot }
     val primaryColor = MaterialTheme.colorScheme.primary
     val containerColor = MaterialTheme.colorScheme.primaryContainer
+    val context = LocalContext.current
+    val is24Hour = remember(context) { DateFormat.is24HourFormat(context) }
 
     val peakLabel =
-        remember(peakSlot) {
+        remember(peakSlot, is24Hour) {
             peakSlot?.let {
-                val hour = it % 12
-                val adjusted = if (hour == 0) 12 else hour
-                val amPm = if (it < 12) "AM" else "PM"
-                "$adjusted$amPm"
+                if (is24Hour) {
+                    "%02d:00".format(it)
+                } else {
+                    val hour = it % 12
+                    val adjusted = if (hour == 0) 12 else hour
+                    val amPm = if (it < 12) "AM" else "PM"
+                    "$adjusted$amPm"
+                }
             }
         }
 
@@ -200,11 +208,21 @@ internal fun ListeningByHourChart(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(text = stringResource(R.string.stats_axis_12am), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(text = stringResource(R.string.stats_axis_6am), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(text = stringResource(R.string.stats_axis_12pm), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(text = stringResource(R.string.stats_axis_6pm), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(text = stringResource(R.string.stats_axis_12am), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val axisLabels =
+                    if (is24Hour) {
+                        listOf("00:00", "06:00", "12:00", "18:00", "00:00")
+                    } else {
+                        listOf(
+                            stringResource(R.string.stats_axis_12am),
+                            stringResource(R.string.stats_axis_6am),
+                            stringResource(R.string.stats_axis_12pm),
+                            stringResource(R.string.stats_axis_6pm),
+                            stringResource(R.string.stats_axis_12am),
+                        )
+                    }
+                for (label in axisLabels) {
+                    Text(text = label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }
