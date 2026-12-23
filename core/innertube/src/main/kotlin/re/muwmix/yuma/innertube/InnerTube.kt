@@ -104,7 +104,17 @@ class InnerTube internal constructor(
             if (!forceRefresh && (rechecked.cookie != null || !rechecked.visitorData.isNullOrBlank())) {
                 return@withLock rechecked.visitorData
             }
-            val fetched = PlayerTrackingOps.visitorData(this).getOrNull()?.takeIf { it.isNotBlank() }
+            val fetched =
+                PlayerTrackingOps
+                    .visitorData(this)
+                    .onFailure { e ->
+                        emitDiagnosticLog(
+                            tag = "InnerTube",
+                            message = "visitorData fetch failed error=${e::class.simpleName}:${e.message?.take(120)}",
+                            isError = true,
+                        )
+                    }.getOrNull()
+                    ?.takeIf { it.isNotBlank() }
             if (fetched != null) {
                 visitorData = fetched
                 onVisitorDataResolved?.invoke(fetched)
@@ -178,7 +188,7 @@ class InnerTube internal constructor(
             emitDiagnosticLog(
                 tag = "InnerTube",
                 message = "search mode=$mode client=${client.clientName} 403 refreshed visitorDataLen=${refreshed.length}",
-                isError = false,
+                isError = true,
             )
             attempt(currentAuthState())
         }
