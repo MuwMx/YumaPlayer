@@ -37,6 +37,9 @@ class SpotifyLibraryRepository
         val errorMessage: StateFlow<String?> = playlistsRepository.errorMessage
         val likedSongsTotal: StateFlow<Int> = likedRepository.likedSongsTotal
         val likedSongs: StateFlow<List<SpotifyTrack>> = likedRepository.likedSongs
+        val likedSongsHeadTrackId: StateFlow<String?> = likedRepository.likedSongsHeadTrackId
+
+        suspend fun likedSongsCachedAtMs(): Long = likedRepository.likedSongsCachedAtMs()
 
         suspend fun likedSongsPage(
             limit: Int = 50,

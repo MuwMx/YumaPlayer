@@ -71,6 +71,7 @@ class SpotifyLikedSongsViewModel
                 try {
                     repository.restoreCachedLikedSongs()
                     val cachedTracks = repository.likedSongs.value
+                    val cachedAtMs = repository.likedSongsCachedAtMs()
                     val hasCache = cachedTracks.isNotEmpty()
                     Timber.tag("SpotifySync").d(
                         "liked_songs_cache hit=%b count=%d",
@@ -88,7 +89,16 @@ class SpotifyLikedSongsViewModel
 
                     repository.refreshLikedSongsTotal()
                     val serverTotal = repository.likedSongsTotal.value
-                    if (!hasCache || (serverTotal > 0 && serverTotal != cachedTracks.size)) {
+                    val serverHeadTrackId = repository.likedSongsHeadTrackId.value
+                    if (
+                        shouldRefreshLikedSongs(
+                            cachedTracks = cachedTracks,
+                            cachedAtMs = cachedAtMs,
+                            nowMs = System.currentTimeMillis(),
+                            serverTotal = serverTotal,
+                            serverHeadTrackId = serverHeadTrackId,
+                        )
+                    ) {
                         repository.refreshLikedSongs()
                     }
                     _isLoading.value = false
@@ -158,3 +168,19 @@ class SpotifyLikedSongsViewModel
         }
 
     }
+
+internal fun shouldRefreshLikedSongs(
+    cachedTracks: List<SpotifyTrack>,
+    cachedAtMs: Long,
+    nowMs: Long,
+    serverTotal: Int?,
+    serverHeadTrackId: String?,
+    ttlMs: Long = 30L * 60L * 1000L,
+): Boolean {
+    if (cachedTracks.isEmpty()) return true
+    if (cachedAtMs <= 0L) return true
+    if (nowMs - cachedAtMs >= ttlMs) return true
+    if (serverTotal != null && serverTotal != cachedTracks.size) return true
+    if (serverHeadTrackId != null && serverHeadTrackId != cachedTracks.firstOrNull()?.id) return true
+    return false
+}

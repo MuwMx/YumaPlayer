@@ -65,19 +65,27 @@ class SpotifyProfileCache @Inject constructor(
         recentItems: List<SpotifyRecentItem>,
         topTracks: List<SpotifyTrack>,
         frequentArtists: List<SpotifyArtist>,
+        overwriteEmpty: Boolean = false,
     ) {
         context.dataStore.edit { prefs ->
-            prefs[SpotifyProfileCacheTsKey] = System.currentTimeMillis()
-            if (recentItems.isNotEmpty()) {
+            if (overwriteEmpty || recentItems.isNotEmpty() || topTracks.isNotEmpty() || frequentArtists.isNotEmpty()) {
+                prefs[SpotifyProfileCacheTsKey] = System.currentTimeMillis()
+            }
+            if (overwriteEmpty || recentItems.isNotEmpty()) {
                 runCatching { prefs[SpotifyProfileRecentItemsKey] = json.encodeToString(ListSerializer(SpotifyRecentItem.serializer()), recentItems) }
             }
-            if (topTracks.isNotEmpty()) {
+            if (overwriteEmpty || topTracks.isNotEmpty()) {
                 runCatching { prefs[SpotifyProfileTopTracksKey] = json.encodeToString(ListSerializer(SpotifyTrack.serializer()), topTracks) }
             }
-            if (frequentArtists.isNotEmpty()) {
+            if (overwriteEmpty || frequentArtists.isNotEmpty()) {
                 runCatching { prefs[SpotifyProfileArtistsKey] = json.encodeToString(ListSerializer(SpotifyArtist.serializer()), frequentArtists) }
             }
         }
+    }
+
+    companion object {
+        fun isStale(cachedAtMs: Long, nowMs: Long, ttlMs: Long): Boolean =
+            cachedAtMs <= 0L || nowMs - cachedAtMs >= ttlMs
     }
 
     suspend fun clearCache() {

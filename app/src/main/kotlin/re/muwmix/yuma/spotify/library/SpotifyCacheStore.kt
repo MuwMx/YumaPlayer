@@ -8,6 +8,7 @@ package re.muwmix.yuma.spotify.library
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -100,9 +101,15 @@ class SpotifyCacheStore
                             ListSerializer(SpotifyTrack.serializer()),
                             tracks,
                         )
+                    prefs[LikedSongsCachedAtKey] = System.currentTimeMillis()
                 }
             }
         }
+
+        suspend fun likedSongsCachedAtMs(): Long =
+            withContext(Dispatchers.IO) {
+                context.dataStore.data.first()[LikedSongsCachedAtKey] ?: 0L
+            }
 
         suspend fun clearPlaylistsCache() {
             withContext(Dispatchers.IO) {
@@ -116,6 +123,7 @@ class SpotifyCacheStore
             withContext(Dispatchers.IO) {
                 context.dataStore.edit { prefs ->
                     prefs.remove(SpotifyLikedSongsCacheKey)
+                    prefs.remove(LikedSongsCachedAtKey)
                 }
             }
         }
@@ -177,6 +185,7 @@ class SpotifyCacheStore
         companion object {
             private const val PLAYLIST_CACHE_DIR = "spotify_playlist_cache"
             private val SAFE_ID_REGEX = Regex("[^a-zA-Z0-9_-]")
+            private val LikedSongsCachedAtKey = longPreferencesKey("spotify_liked_songs_cached_at")
             private val spotifyCacheJson =
                 Json {
                     ignoreUnknownKeys = true

@@ -34,6 +34,11 @@ class SpotifyLikedRepository
         private val _likedSongs = MutableStateFlow<List<SpotifyTrack>>(emptyList())
         val likedSongs: StateFlow<List<SpotifyTrack>> = _likedSongs.asStateFlow()
 
+        private val _likedSongsHeadTrackId = MutableStateFlow<String?>(null)
+        val likedSongsHeadTrackId: StateFlow<String?> = _likedSongsHeadTrackId.asStateFlow()
+
+        suspend fun likedSongsCachedAtMs(): Long = cacheStore.likedSongsCachedAtMs()
+
         suspend fun restoreCachedLikedSongs() {
             withContext(Dispatchers.IO) {
                 if (_likedSongs.value.isNotEmpty()) return@withContext
@@ -70,10 +75,11 @@ class SpotifyLikedRepository
                 runCatching {
                     sessionRepository.ensureAuthenticated()
                     sessionRepository.spotifyCallWithTokenRetry {
-                        Spotify.likedSongs(limit = 1, offset = 0).getOrThrow().total
+                        Spotify.likedSongs(limit = 1, offset = 0).getOrThrow()
                     }
-                }.onSuccess { total ->
-                    _likedSongsTotal.value = total
+                }.onSuccess { page ->
+                    _likedSongsTotal.value = page.total
+                    _likedSongsHeadTrackId.value = page.items.firstOrNull { !it.track.isLocal }?.track?.id
                 }.onFailure { error ->
                     reportException(error)
                 }
@@ -91,7 +97,13 @@ class SpotifyLikedRepository
                         sessionRepository.spotifyCallWithTokenRetry {
                             Spotify.likedSongs(limit = limit, offset = offset).getOrThrow()
                         }
-                    if (page.items.isEmpty()) break
+                    if (page.items.isEmpty()) {
+                        if (offset == 0 && page.total == 0) {
+                            _likedSongs.value = emptyList()
+                            cacheStore.saveLikedSongs(emptyList())
+                        }
+                        break
+                    }
                     val pageTracks = page.items.mapNotNull { it.track.takeUnless(SpotifyTrack::isLocal) }
                     if (pageTracks.isNotEmpty()) {
                         accumulated += pageTracks
@@ -108,5 +120,6 @@ class SpotifyLikedRepository
         internal fun clear() {
             _likedSongs.value = emptyList()
             _likedSongsTotal.value = 0
+            _likedSongsHeadTrackId.value = null
         }
     }
