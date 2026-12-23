@@ -2577,4 +2577,13 @@
     <string name="type_playlist">Playlist</string>
     <string name="type_song">Lagu</string>
     <string name="search_suggested_songs">Lagu yang disarankan</string>
+    <string name="auto_translate_lyrics">Terjemahkan lirik otomatis</string>
+    <string name="auto_translate_lyrics_desc">Terjemahkan lirik secara otomatis saat lagu dimulai</string>
+    <string name="spotify_dynamic_mix">Dipilih untuk Anda</string>
+    <string name="spotify_time_morning">Mix pagi</string>
+    <string name="spotify_time_day">Mix siang</string>
+    <string name="spotify_time_evening">Mix malam</string>
+    <string name="spotify_time_night">Mix larut malam</string>
+    <string name="lossless_only_mode">Hanya FLAC</string>
+    <string name="lossless_only_mode_desc">Tolak pemutaran dan pengunduhan saat streaming FLAC lossless tidak tersedia</string>
 </resources>
