@@ -499,6 +499,12 @@ internal fun containerTransformKeyForEntry(entry: NavBackStackEntry): String? {
 
         "top_playlist/{top}" -> args.getString("top")?.let { "playlist-$it" }
 
+        "youtube_browse/{browseId}" ->
+            args.getString("browseId")?.let { browseId ->
+                val params = args.getString("params")?.takeIf { it.isNotBlank() }
+                if (params != null) "youtube_browse-$browseId-$params" else "youtube_browse-$browseId"
+            }
+
         else -> null
     }
 }

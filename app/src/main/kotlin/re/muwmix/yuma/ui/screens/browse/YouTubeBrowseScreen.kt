@@ -212,7 +212,10 @@ fun YouTubeBrowseScreen(
                             )
                         }
                     LazyColumn(
-                        contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
+                        contentPadding =
+                            LocalPlayerAwareWindowInsets.current
+                                .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                                .asPaddingValues(),
                     ) {
                         browseResult.items.forEachIndexed { index, section ->
                             if (section.items.isNotEmpty()) {
@@ -303,7 +306,6 @@ fun YouTubeBrowseScreen(
                                                                                 coroutineScope = coroutineScope,
                                                                                 onDismiss = menuState::dismiss,
                                                                             )
-                                                                            else -> Unit
                                                                         }
                                                                     }
                                                                 },

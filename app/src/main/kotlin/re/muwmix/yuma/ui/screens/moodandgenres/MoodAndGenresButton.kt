@@ -18,12 +18,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
@@ -36,12 +41,18 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
+import coil3.request.transformations
+import coil3.transform.RoundedCornersTransformation
 import re.muwmix.yuma.innertube.models.BrowseEndpoint
+import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.glassBorder
 import re.muwmix.yuma.ui.theme.yumaClickable
 
-private val MoodAndGenresCoverShape = RoundedCornerShape(8.dp)
+private val MoodAndGenresCoverCorner = 8.dp
+private val MoodAndGenresCoverShape = RoundedCornerShape(MoodAndGenresCoverCorner)
+private val MoodAndGenresCoverShadowOffset = 1.5.dp
+private val MoodAndGenresCoverRimWidth = 0.75.dp
 
 private data class FanCoverSpec(
     val size: Dp,
@@ -56,23 +67,23 @@ private val FanCoverSpecs =
         FanCoverSpec(
             size = 54.dp,
             rotationZ = 4f,
-            endPadding = 4.dp,
-            bottomPadding = 4.dp,
+            endPadding = 8.dp,
+            bottomPadding = 6.dp,
             alpha = 1f,
         ),
         FanCoverSpec(
             size = 48.dp,
             rotationZ = -10f,
-            endPadding = 18.dp,
-            bottomPadding = 10.dp,
+            endPadding = 22.dp,
+            bottomPadding = 12.dp,
             alpha = 0.96f,
         ),
         FanCoverSpec(
             size = 42.dp,
             rotationZ = -22f,
-            endPadding = 30.dp,
-            bottomPadding = 16.dp,
-            alpha = 0.9f,
+            endPadding = 32.dp,
+            bottomPadding = 18.dp,
+            alpha = 0.90f,
         ),
     )
 
@@ -105,14 +116,36 @@ fun MoodAndGenresButton(
             )
         }
     val artworkUrls = rememberMoodAndGenresArtworks(endpoint)
+    val firstArtworkUrl = artworkUrls.firstOrNull()
+    val transformKey =
+        remember(endpoint) {
+            endpoint
+                ?.browseId
+                ?.takeIf { it.isNotBlank() }
+                ?.let { browseId ->
+                    val params = endpoint.params?.takeIf { it.isNotBlank() }
+                    if (params != null) {
+                        "youtube_browse-$browseId-$params"
+                    } else {
+                        "youtube_browse-$browseId"
+                    }
+                }
+        }
 
     Box(
         modifier =
             modifier
                 .height(MoodAndGenresButtonHeight)
-                .yumaClickable(onClick = onClick)
+                .containerTransformSource(
+                    key = transformKey,
+                    coverUrl = firstArtworkUrl,
+                )
+                .yumaClickable(
+                    pressedScale = 0.985f,
+                    onClick = onClick,
+                )
                 .clip(MoodAndGenresButtonShape)
-                .background(cardBrush)
+                .background(cardBrush, MoodAndGenresButtonShape)
                 .glassBorder(shape = MoodAndGenresButtonShape),
     ) {
         for (index in artworkUrls.take(FanCoverSpecs.size).indices.reversed()) {
@@ -134,11 +167,32 @@ fun MoodAndGenresButton(
                             .graphicsLayer {
                                 rotationZ = spec.rotationZ
                                 alpha = spec.alpha
-                                shadowElevation = 6.dp.toPx()
-                                shape = MoodAndGenresCoverShape
-                                clip = true
+                                compositingStrategy = CompositingStrategy.ModulateAlpha
                             }
-                            .background(coverBrush),
+                            .drawBehind {
+                                val radius = MoodAndGenresCoverCorner.toPx()
+                                val rimWidth = MoodAndGenresCoverRimWidth.toPx()
+                                drawRoundRect(
+                                    color = Color.Black.copy(alpha = 0.28f),
+                                    topLeft = Offset(0f, MoodAndGenresCoverShadowOffset.toPx()),
+                                    size = size,
+                                    cornerRadius = CornerRadius(radius, radius),
+                                )
+                                drawRoundRect(
+                                    color = Color.Black.copy(alpha = 0.28f),
+                                    topLeft = Offset(-rimWidth, -rimWidth),
+                                    size = Size(size.width + rimWidth * 2f, size.height + rimWidth * 2f),
+                                    cornerRadius = CornerRadius(radius + rimWidth, radius + rimWidth),
+                                )
+                                drawRoundRect(
+                                    color = Color.White.copy(alpha = 0.20f),
+                                    topLeft = Offset(-rimWidth, -rimWidth),
+                                    size = Size(size.width + rimWidth * 2f, size.height + rimWidth * 2f),
+                                    cornerRadius = CornerRadius(radius + rimWidth, radius + rimWidth),
+                                    style = Stroke(width = rimWidth),
+                                )
+                            }
+                            .background(coverBrush, MoodAndGenresCoverShape),
                 ) {
                     AsyncImage(
                         model = artworkModel,
@@ -160,10 +214,8 @@ fun MoodAndGenresButton(
                                 colorStops =
                                     arrayOf(
                                         0f to cardStart,
-                                        0.42f to cardStart.copy(alpha = 0.94f),
-                                        0.68f to cardMid.copy(alpha = 0.68f),
-                                        0.86f to cardEnd.copy(alpha = 0.16f),
-                                        1f to Color.Transparent,
+                                        0.42f to cardStart,
+                                        0.66f to Color.Transparent,
                                     ),
                             )
                         onDrawBehind {
@@ -179,7 +231,7 @@ fun MoodAndGenresButton(
                     fontWeight = FontWeight.Bold,
                     shadow =
                         Shadow(
-                            color = Color.Black.copy(alpha = 0.35f),
+                            color = Color.Black.copy(alpha = 0.45f),
                             offset = Offset(0f, 1.5f),
                             blurRadius = 4f,
                         ),
@@ -190,7 +242,7 @@ fun MoodAndGenresButton(
             modifier =
                 Modifier
                     .align(Alignment.CenterStart)
-                    .padding(start = 14.dp, end = 52.dp, top = 10.dp, bottom = 10.dp),
+                    .padding(start = 14.dp, end = 82.dp, top = 10.dp, bottom = 10.dp),
         )
     }
 }
@@ -204,14 +256,16 @@ private fun rememberMoodAndGenresArtworkModel(
     if (artworkUrl.isBlank()) return null
 
     val context = LocalContext.current
-    val requestSizePx = with(LocalDensity.current) { MoodAndGenresArtworkRequestSize.roundToPx() }
+    val density = LocalDensity.current
+    val requestSizePx = with(density) { MoodAndGenresArtworkRequestSize.roundToPx() }
+    val cornerRadiusPx = with(density) { 8.dp.toPx() }
     val cacheKey =
         remember(endpoint, artworkUrl, index) {
             val endpointKey = endpoint?.let(::buildMoodAndGenresArtworkCacheKey) ?: artworkUrl
             "mood_and_genres:$endpointKey:$index"
         }
 
-    return remember(context, artworkUrl, cacheKey, requestSizePx) {
+    return remember(context, artworkUrl, cacheKey, requestSizePx, cornerRadiusPx) {
         ImageRequest
             .Builder(context)
             .data(artworkUrl)
@@ -219,6 +273,7 @@ private fun rememberMoodAndGenresArtworkModel(
             .diskCacheKey(cacheKey)
             .diskCachePolicy(CachePolicy.ENABLED)
             .size(requestSizePx)
+            .transformations(RoundedCornersTransformation(cornerRadiusPx))
             .build()
     }
 }

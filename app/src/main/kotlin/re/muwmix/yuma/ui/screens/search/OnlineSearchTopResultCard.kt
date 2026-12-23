@@ -240,6 +240,7 @@ internal fun OnlineSearchTopResultCard(
                     coverUrl = item.thumbnail,
                 )
                 .yumaClickable(
+                    pressedScale = 0.985f,
                     onClick = onClick,
                     onLongClick = longClick,
                 )
@@ -381,7 +382,7 @@ private fun TopResultQuickPlayButton(
                     if (isPlaying) R.string.play_pause else R.string.play,
                 ),
             tint = MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(26.dp),
         )
     }
 }
