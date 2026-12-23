@@ -4,8 +4,15 @@ package re.muwmix.yuma.spotify
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import re.muwmix.yuma.db.entities.AlbumEntity
+import re.muwmix.yuma.db.entities.Event
+import re.muwmix.yuma.db.entities.EventWithSong
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.db.entities.SongEntity
+import re.muwmix.yuma.db.entities.SpotifyMatchEntity
 import re.muwmix.yuma.spotify.models.SpotifySimpleArtist
 import re.muwmix.yuma.spotify.models.SpotifyTrack
+import java.time.LocalDateTime
 
 class SpotifyRecentMergerTest {
 
@@ -53,6 +60,83 @@ class SpotifyRecentMergerTest {
         assertEquals(listOf(localTrack.track), localOnly)
         assertEquals(listOf(remoteTrack.track), remoteOnly)
     }
+
+    @Test
+    fun `maps local recent cover art from song thumbnail and album fallback`() {
+        val songThumbEvent =
+            eventWithSong(
+                songId = "yt-1",
+                thumbnailUrl = "https://song-thumb",
+                album =
+                    AlbumEntity(
+                        id = "album-1",
+                        title = "Album One",
+                        thumbnailUrl = "https://album-thumb",
+                        songCount = 1,
+                        duration = 1,
+                    ),
+            )
+        val albumFallbackEvent =
+            eventWithSong(
+                songId = "yt-2",
+                thumbnailUrl = null,
+                album =
+                    AlbumEntity(
+                        id = "album-2",
+                        title = "Album Two",
+                        thumbnailUrl = "https://album-thumb-2",
+                        songCount = 1,
+                        duration = 1,
+                    ),
+            )
+        val albumlessEvent =
+            eventWithSong(
+                songId = "yt-3",
+                thumbnailUrl = "https://song-thumb-3",
+                album = null,
+            )
+        val matches =
+            listOf(
+                match("spotify-1", "yt-1"),
+                match("spotify-2", "yt-2"),
+                match("spotify-3", "yt-3"),
+            )
+
+        val mapped = mapLocalRecentEvents(listOf(songThumbEvent, albumFallbackEvent, albumlessEvent)) { matches }
+
+        assertEquals(3, mapped.size)
+        assertEquals(listOf("https://song-thumb"), mapped[0].track.album?.images?.map { it.url })
+        assertEquals(listOf("https://album-thumb-2"), mapped[1].track.album?.images?.map { it.url })
+        assertEquals(listOf("https://song-thumb-3"), mapped[2].track.album?.images?.map { it.url })
+    }
+
+    private fun eventWithSong(
+        songId: String,
+        thumbnailUrl: String?,
+        album: AlbumEntity?,
+    ) = EventWithSong(
+        event =
+            Event(
+                songId = songId,
+                timestamp = LocalDateTime.of(2026, 1, 1, 12, 0),
+                playTime = 1_000,
+            ),
+        song =
+            Song(
+                song = SongEntity(id = songId, title = "Song $songId", thumbnailUrl = thumbnailUrl),
+                artists = emptyList(),
+                album = album,
+            ),
+    )
+
+    private fun match(spotifyId: String, youtubeId: String) =
+        SpotifyMatchEntity(
+            spotifyId = spotifyId,
+            youtubeId = youtubeId,
+            title = "",
+            artist = "",
+            matchScore = 1.0,
+        )
 
     private fun timed(track: SpotifyTrack, timestampMs: Long) =
         TimedSpotifyTrack(track = track, timestampMs = timestampMs)

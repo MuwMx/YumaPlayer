@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -44,6 +43,7 @@ import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.HomeShelfThumbnailCornerRadius
+import re.muwmix.yuma.constants.ListItemHeight
 import re.muwmix.yuma.innertube.models.AlbumItem
 import re.muwmix.yuma.innertube.models.Artist
 import re.muwmix.yuma.innertube.models.PlaylistItem
@@ -56,7 +56,6 @@ import re.muwmix.yuma.spotify.models.SpotifyArtist
 import re.muwmix.yuma.spotify.models.SpotifyPlaylist
 import re.muwmix.yuma.spotify.models.SpotifyTrack
 import re.muwmix.yuma.utils.LikeSourceResolver
-import re.muwmix.yuma.utils.isTrackLiked
 import re.muwmix.yuma.ui.component.RevealSeenState
 import re.muwmix.yuma.ui.component.YouTubeGridItem
 import re.muwmix.yuma.ui.component.YumaTrackRow
@@ -100,18 +99,19 @@ internal fun SpotifyTrackSectionRow(
     modifier: Modifier = Modifier,
     isPlayingProvider: () -> Boolean = { false },
     mediaMetadataProvider: () -> MediaMetadata? = { null },
-    likedKeys: Set<String> = emptySet(),
-    onToggleLike: ((SpotifyTrack) -> Unit)? = null,
     onTrackLongClick: ((SpotifyTrack) -> Unit)? = null,
     revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
+    val rowCount = tracks.size.coerceIn(1, 2)
+    val verticalSpacing = 4.dp
     LazyHorizontalGrid(
         state = rememberLazyGridState(),
-        rows = GridCells.Fixed(2),
+        rows = GridCells.Fixed(rowCount),
+        verticalArrangement = Arrangement.spacedBy(verticalSpacing),
         contentPadding = PaddingValues(horizontal = 16.dp),
         modifier = modifier
             .fillMaxWidth()
-            .height(64.dp * 4)
+            .height(ListItemHeight * rowCount + verticalSpacing * (rowCount - 1)),
     ) {
         gridItemsIndexed(
             items = tracks,
@@ -121,7 +121,6 @@ internal fun SpotifyTrackSectionRow(
             Box(
                 contentAlignment = Alignment.CenterStart,
                 modifier = Modifier
-                    .fillMaxHeight()
                     .width(horizontalItemWidth)
                     .revealOnAppear(
                         key = "spotify_track_${track.id}_$index",
@@ -129,7 +128,6 @@ internal fun SpotifyTrackSectionRow(
                         delayMillis = minOf(index, 4) * 60,
                     ),
             ) {
-                val isLiked = remember(track, likedKeys) { likedKeys.isTrackLiked(track) }
                 val cleanTrackId = remember(track.id) { LikeSourceResolver.extractCleanSpotifyId(track.id) }
                 val currentMetadata = mediaMetadataProvider()
                 val isActive = currentMetadata != null && (
@@ -152,8 +150,6 @@ internal fun SpotifyTrackSectionRow(
                     onClick = { onTrackClick(track) },
                     onLongClick = openTrackMenu,
                     onMenuClick = openTrackMenu,
-                    isLiked = isLiked,
-                    onToggleLike = onToggleLike?.let { toggle -> { toggle(track) } },
                     isActive = isActive,
                     isPlaying = isPlayingProvider(),
                     showSongIconPlaceholder = true,

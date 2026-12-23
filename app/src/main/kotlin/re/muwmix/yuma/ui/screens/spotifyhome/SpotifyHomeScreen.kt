@@ -9,6 +9,7 @@ package re.muwmix.yuma.ui.screens.spotifyhome
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -30,8 +31,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.LocalMarqueeEnabled
@@ -55,7 +54,6 @@ import re.muwmix.yuma.spotify.models.SpotifyPlaylist
 import re.muwmix.yuma.spotify.models.SpotifyPlaylistTracksRef
 import re.muwmix.yuma.spotify.models.SpotifyTrack
 import re.muwmix.yuma.spotify.spotifyAwareQueue
-import re.muwmix.yuma.spotify.sync.SpotifyLibraryMutations
 import re.muwmix.yuma.spotify.toPlaceholderMetadata
 import re.muwmix.yuma.utils.rememberPreference
 import re.muwmix.yuma.utils.reportException
@@ -69,6 +67,7 @@ import re.muwmix.yuma.ui.menu.SpotifyArtistMenu
 import re.muwmix.yuma.ui.menu.SpotifyPlaylistMenu
 import re.muwmix.yuma.ui.menu.SpotifyTrackMenu
 import re.muwmix.yuma.ui.navigation.ContainerTransformTokens
+import re.muwmix.yuma.ui.screens.home.HomeFeedMaxWidth
 import re.muwmix.yuma.ui.screens.home.HomeSectionHeader
 import re.muwmix.yuma.ui.screens.recap.RecapHomeEntryCard
 import re.muwmix.yuma.ui.screens.recap.RecapRepository
@@ -93,10 +92,6 @@ fun SpotifyHomeScreen(
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val database = playerConnection.service.database
-    val syncUtils = playerConnection.service.syncUtils
-    val likedKeys by remember(database) {
-        database.likedSpotifyTrackKeys().map { it.toSet() }
-    }.collectAsStateWithLifecycle(initialValue = emptySet())
     val scope = rememberCoroutineScope()
     val menuState = LocalMenuState.current
     val haptics = rememberYumaHaptics()
@@ -190,7 +185,7 @@ fun SpotifyHomeScreen(
         }
     }
 
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .then(
@@ -201,6 +196,8 @@ fun SpotifyHomeScreen(
                 }
             )
     ) {
+        val widthFactor = if (maxWidth * 0.475f >= 320.dp) 0.475f else 0.9f
+        val horizontalTrackItemWidth = maxWidth.coerceAtMost(HomeFeedMaxWidth) * widthFactor
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -337,15 +334,19 @@ fun SpotifyHomeScreen(
                         }
 
                         state.sections.forEachIndexed { index, section ->
-                            item(
-                                key = "spotify_section_title_${section.title}_$index",
-                                contentType = "section_header"
-                            ) {
-                                HomeSectionHeader(
-                                    title = resolveSpotifySectionTitle(section),
-                                    marqueeEnabled = LocalMarqueeEnabled.current,
-                                    modifier = Modifier.animateItem()
-                                )
+                            val showSectionHeader =
+                                section.title != "spotify_recently_played" || state.recentItems.isEmpty()
+                            if (showSectionHeader) {
+                                item(
+                                    key = "spotify_section_title_${section.title}_$index",
+                                    contentType = "section_header"
+                                ) {
+                                    HomeSectionHeader(
+                                        title = resolveSpotifySectionTitle(section),
+                                        marqueeEnabled = LocalMarqueeEnabled.current,
+                                        modifier = Modifier.animateItem()
+                                    )
+                                }
                             }
 
                             item(
@@ -356,15 +357,9 @@ fun SpotifyHomeScreen(
                                     SectionType.TRACKS -> {
                                         SpotifyTrackSectionRow(
                                             tracks = section.tracks,
-                                            horizontalItemWidth = 240.dp,
+                                            horizontalItemWidth = horizontalTrackItemWidth,
                                             isPlayingProvider = isPlayingProvider,
                                             mediaMetadataProvider = mediaMetadataProvider,
-                                            likedKeys = likedKeys,
-                                            onToggleLike = { track ->
-                                                scope.launch(Dispatchers.IO) {
-                                                    SpotifyLibraryMutations.toggleTrackLike(track, database, syncUtils)
-                                                }
-                                            },
                                             onTrackClick = { track ->
                                                 playerConnection.playQueue(
                                                     SpotifyTracksQueue(

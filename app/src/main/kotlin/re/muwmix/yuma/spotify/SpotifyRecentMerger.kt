@@ -6,6 +6,7 @@ package re.muwmix.yuma.spotify
 
 import re.muwmix.yuma.db.entities.EventWithSong
 import re.muwmix.yuma.db.entities.SpotifyMatchEntity
+import re.muwmix.yuma.spotify.models.SpotifyImage
 import re.muwmix.yuma.spotify.models.SpotifySimpleAlbum
 import re.muwmix.yuma.spotify.models.SpotifySimpleArtist
 import re.muwmix.yuma.spotify.models.SpotifyTrack
@@ -88,13 +89,19 @@ fun mapLocalRecentEvents(
                 .map { it.name }
                 .filter { it.isNotBlank() }
                 .ifEmpty { listOfNotNull(match.artist.takeIf { it.isNotBlank() }) }
+        val thumbUrl =
+            song.thumbnailUrl?.takeIf { it.isNotBlank() }
+                ?: song.album?.thumbnailUrl?.takeIf { it.isNotBlank() }
+        val images = thumbUrl?.let { listOf(SpotifyImage(url = it)) }.orEmpty()
         val album =
-            song.album?.let { album ->
+            if (song.album != null || images.isNotEmpty()) {
                 SpotifySimpleAlbum(
-                    id = album.id,
-                    name = album.title,
-                    images = emptyList(),
+                    id = song.album?.id.orEmpty(),
+                    name = song.album?.title.orEmpty(),
+                    images = images,
                 )
+            } else {
+                null
             }
         TimedSpotifyTrack(
             track =

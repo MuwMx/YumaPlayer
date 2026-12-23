@@ -182,9 +182,9 @@ class SpotifyHomeViewModel @Inject constructor(
                 val homeResult = homeDeferred.await()
                 val recentlyPlayedResult = recentlyPlayedDeferred.await()
 
-                val sections = mutableListOf<SpotifyHomeSection>()
+                val topTrackSections = mutableListOf<SpotifyHomeSection>()
                 if (topTracks.isNotEmpty()) {
-                    sections.add(
+                    topTrackSections.add(
                         SpotifyHomeSection(
                             title = TITLE_TOP_TRACKS,
                             type = SectionType.TRACKS,
@@ -193,11 +193,12 @@ class SpotifyHomeViewModel @Inject constructor(
                     )
                 }
 
+                val newReleaseSections = mutableListOf<SpotifyHomeSection>()
                 newReleasesResult
                     .onSuccess { newReleases ->
                         val albums = newReleases.albums?.items.orEmpty()
                         if (albums.isNotEmpty()) {
-                            sections.add(
+                            newReleaseSections.add(
                                 SpotifyHomeSection(
                                     title = TITLE_NEW_RELEASES,
                                     type = SectionType.ALBUMS,
@@ -208,12 +209,13 @@ class SpotifyHomeViewModel @Inject constructor(
                     }
                     .onFailure { err ->
                         Timber.tag(SYNC_TAG).e(err, "new_releases_failed error=%s message=%s", err::class.simpleName, err.message)
-                        previousNewReleases?.let { sections.add(it) }
+                        previousNewReleases?.let { newReleaseSections.add(it) }
                     }
 
                 var recentItems = emptyList<SpotifyRecentItem>()
                 var homeSucceeded = false
                 var convertedHomeSections = 0
+                val homeSections = mutableListOf<SpotifyHomeSection>()
                 homeResult
                     .onSuccess { feed ->
                         homeSucceeded = true
@@ -243,7 +245,7 @@ class SpotifyHomeViewModel @Inject constructor(
                             } else if (!isRecent) {
                                 val converted = convertHomeSection(raw)
                                 if (converted != null) {
-                                    sections.add(converted)
+                                    homeSections.add(converted)
                                     convertedHomeSections++
                                 }
                             }
@@ -253,12 +255,12 @@ class SpotifyHomeViewModel @Inject constructor(
                             feed.sections.size,
                             recentItems.size,
                             convertedHomeSections,
-                            sections.size,
+                            homeSections.size,
                         )
                     }
                     .onFailure { err ->
                         Timber.tag(SYNC_TAG).e(err, "home_feed_failed error=%s message=%s", err::class.simpleName, err.message)
-                        sections.addAll(previousHomeSections)
+                        homeSections.addAll(previousHomeSections)
                     }
 
                 val finalRecentItems = if (homeSucceeded) recentItems else fallbackRecentItems
@@ -296,10 +298,11 @@ class SpotifyHomeViewModel @Inject constructor(
                             }
                         }.orEmpty()
 
+                val recentSections = mutableListOf<SpotifyHomeSection>()
                 if (recentlyPlayedSucceeded) {
                     val mergedRecentTracks = mergeRecentTracks(localRecentTracks, remoteRecentTracks, RECENT_TRACKS_LIMIT)
                     if (mergedRecentTracks.isNotEmpty()) {
-                        sections.add(
+                        recentSections.add(
                             SpotifyHomeSection(
                                 title = TITLE_RECENTLY_PLAYED,
                                 type = SectionType.TRACKS,
@@ -310,7 +313,7 @@ class SpotifyHomeViewModel @Inject constructor(
                 } else {
                     val fallbackMerged = mergeRecentTracks(localRecentTracks, emptyList(), RECENT_TRACKS_LIMIT)
                     if (fallbackMerged.isNotEmpty()) {
-                        sections.add(
+                        recentSections.add(
                             SpotifyHomeSection(
                                 title = TITLE_RECENTLY_PLAYED,
                                 type = SectionType.TRACKS,
@@ -318,21 +321,24 @@ class SpotifyHomeViewModel @Inject constructor(
                             ),
                         )
                     } else {
-                        previousRecentlyPlayed?.let { sections.add(it) }
+                        previousRecentlyPlayed?.let { recentSections.add(it) }
                     }
                 }
 
-                loadDynamicSections(
-                    force = force,
-                    nowMs = nowMs,
-                    sections = sections,
-                    records = localListenRecords,
-                    matches = localMatches,
-                ).let { dynamicSections ->
-                    if (dynamicSections.isNotEmpty()) {
-                        sections.addAll(dynamicSections)
-                    }
-                }
+                val dynamicSections =
+                    loadDynamicSections(
+                        force = force,
+                        nowMs = nowMs,
+                        sections = recentSections + topTrackSections,
+                        records = localListenRecords,
+                        matches = localMatches,
+                    )
+                val sections = mutableListOf<SpotifyHomeSection>()
+                sections.addAll(recentSections)
+                sections.addAll(dynamicSections)
+                sections.addAll(topTrackSections)
+                sections.addAll(newReleaseSections)
+                sections.addAll(homeSections)
 
                 if (homeSucceeded) {
                     profileCache.persistToDataStore(
