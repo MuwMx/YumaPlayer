@@ -12,6 +12,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -62,11 +63,12 @@ internal fun LocalHistoryFeed(
                 .fillMaxSize()
                 .padding(top = topPadding)
                 .windowInsetsPadding(
-                    LocalPlayerAwareWindowInsets.current.only(
-                        WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
-                    ),
+                    LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal),
                 ),
-        contentPadding = PaddingValues(bottom = 112.dp),
+        contentPadding =
+            PaddingValues(
+                bottom = 112.dp + LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding(),
+            ),
     ) {
         item("history_header_spacer") {
             Spacer(modifier = Modifier.height(8.dp))
