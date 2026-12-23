@@ -9,6 +9,7 @@ package re.muwmix.yuma.ui.navigation
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -51,10 +52,14 @@ fun NavGraphBuilder.navigationBuilder(
     searchScrollConnection: NestedScrollConnection? = null,
 ) {
     yumaComposable(Screens.Home.route) {
-        val useSpotify by rememberPreference(UseSpotifyHomeKey, defaultValue = false)
+        var useSpotify by rememberPreference(UseSpotifyHomeKey, defaultValue = false)
         val spotifyConnected by rememberPreference(SpotifyConnectedKey, defaultValue = false)
         if (useSpotify && spotifyConnected) {
-            SpotifyHomeScreen(navController, headerScrollConnection = homeScrollConnection)
+            SpotifyHomeScreen(
+                navController = navController,
+                headerScrollConnection = homeScrollConnection,
+                onSwitchToYoutube = { useSpotify = false },
+            )
         } else {
             HomeScreen(navController, headerScrollConnection = homeScrollConnection)
         }
