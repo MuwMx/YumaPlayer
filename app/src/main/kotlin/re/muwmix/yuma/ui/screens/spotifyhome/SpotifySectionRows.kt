@@ -86,6 +86,8 @@ import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.LikeSourceResolver
 import re.muwmix.yuma.utils.makeTimeString
 
+private const val MAX_VISIBLE_DOTS = 5
+
 @Composable
 internal fun resolveSpotifySectionTitle(section: SpotifyHomeSection): String {
     val title = section.title
@@ -212,7 +214,12 @@ internal fun SpotifyTrackSectionRow(
                     .fillMaxWidth()
                     .padding(top = 8.dp),
             ) {
-                repeat(pageCount) { index ->
+                val visibleCount = minOf(pageCount, MAX_VISIBLE_DOTS)
+                val windowStart = (currentPage - visibleCount / 2).coerceIn(
+                    0,
+                    (pageCount - visibleCount).coerceAtLeast(0),
+                )
+                for (index in windowStart until (windowStart + visibleCount)) {
                     val isSelected = index == currentPage
                     val targetWidth = if (isSelected) 18.dp else 6.dp
                     val dotWidth = if (animationsDisabled) {
