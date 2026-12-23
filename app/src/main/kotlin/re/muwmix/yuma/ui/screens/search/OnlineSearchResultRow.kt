@@ -6,13 +6,14 @@
 
 package re.muwmix.yuma.ui.screens.search
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import re.muwmix.yuma.R
 import re.muwmix.yuma.innertube.models.AlbumItem
@@ -20,20 +21,23 @@ import re.muwmix.yuma.innertube.models.ArtistItem
 import re.muwmix.yuma.innertube.models.PlaylistItem
 import re.muwmix.yuma.innertube.models.YTItem
 import re.muwmix.yuma.ui.component.YouTubeListItem
-import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.navigation.containerTransformSource
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.yumaCombinedClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun LazyItemScope.OnlineSearchResultRow(
     item: YTItem,
     isActive: Boolean,
     isPlaying: Boolean,
+    position: YumaSegmentPosition = YumaSegmentPosition.Single,
     onClick: () -> Unit,
     onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val haptics = rememberYumaHaptics()
+    val shape = remember(position) { segmentedSearchItemShape(position) }
     YouTubeListItem(
         item = item,
         isActive = isActive,
@@ -48,6 +52,7 @@ internal fun LazyItemScope.OnlineSearchResultRow(
         },
         modifier =
             modifier
+                .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
                 .containerTransformSource(
                     key =
                         when (item) {
@@ -58,12 +63,15 @@ internal fun LazyItemScope.OnlineSearchResultRow(
                         },
                     coverUrl = item.thumbnail,
                 )
-                .combinedClickable(
+                .yumaCombinedClickable(
                     onClick = onClick,
-                    onLongClick = {
-                        haptics.longPress()
-                        onMenuClick()
-                    },
-                ).animateItem(),
+                    onLongClick = onMenuClick,
+                )
+                .yumaGlassCard(
+                    shape = shape,
+                    position = position,
+                )
+                .clip(shape)
+                .animateItem(),
     )
 }

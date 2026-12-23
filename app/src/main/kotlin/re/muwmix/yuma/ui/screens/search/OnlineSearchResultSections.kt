@@ -6,9 +6,7 @@
 
 package re.muwmix.yuma.ui.screens.search
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +21,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,8 +47,11 @@ import re.muwmix.yuma.ui.component.ItemThumbnail
 import re.muwmix.yuma.ui.component.ListItem
 import re.muwmix.yuma.ui.component.shimmer.ListItemPlaceHolder
 import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
-import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.navigation.containerTransformSource
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.yumaCombinedClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.makeTimeString
 
@@ -60,7 +62,11 @@ internal fun OnlineSearchSectionHeader(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+        modifier =
+            modifier.padding(
+                horizontal = SettingsDimensions.ScreenHorizontalPadding,
+                vertical = SettingsDimensions.SpaceM,
+            ),
     ) {
         Box(
             modifier =
@@ -102,18 +108,18 @@ internal fun OnlineSearchEmptyBlock() {
     )
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun SpotifySearchTrackRow(
     track: SpotifyTrack,
     isActive: Boolean,
     isPlaying: Boolean,
+    position: YumaSegmentPosition = YumaSegmentPosition.Single,
     onClick: () -> Unit,
     onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val haptics = rememberYumaHaptics()
+    val shape = remember(position) { segmentedSearchItemShape(position) }
     val subtitle =
         joinByBullet(
             track.artists.joinToString { it.name },
@@ -144,25 +150,29 @@ internal fun SpotifySearchTrackRow(
             }
         },
         modifier =
-            modifier.combinedClickable(
-                onClick = onClick,
-                onLongClick = {
-                    haptics.longPress()
-                    onMenuClick()
-                },
-            ),
+            modifier
+                .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
+                .yumaCombinedClickable(
+                    onClick = onClick,
+                    onLongClick = onMenuClick,
+                )
+                .yumaGlassCard(
+                    shape = shape,
+                    position = position,
+                )
+                .clip(shape),
     )
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun SpotifySearchAlbumRow(
     album: SpotifyAlbum,
+    position: YumaSegmentPosition = YumaSegmentPosition.Single,
     onClick: () -> Unit,
     onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val haptics = rememberYumaHaptics()
+    val shape = remember(position) { segmentedSearchItemShape(position) }
     val thumbnailUrl = SpotifyMapper.getAlbumThumbnail(album)
     ListItem(
         title = album.name,
@@ -189,29 +199,32 @@ internal fun SpotifySearchAlbumRow(
         },
         modifier =
             modifier
+                .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
                 .containerTransformSource(
                     key = "spotify_album-${album.id}",
                     coverUrl = thumbnailUrl,
                 )
-                .combinedClickable(
+                .yumaCombinedClickable(
                     onClick = onClick,
-                    onLongClick = {
-                        haptics.longPress()
-                        onMenuClick()
-                    },
-                ),
+                    onLongClick = onMenuClick,
+                )
+                .yumaGlassCard(
+                    shape = shape,
+                    position = position,
+                )
+                .clip(shape),
     )
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun SpotifySearchArtistRow(
     artist: SpotifyArtist,
+    position: YumaSegmentPosition = YumaSegmentPosition.Single,
     onClick: () -> Unit,
     onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val haptics = rememberYumaHaptics()
+    val shape = remember(position) { segmentedSearchItemShape(position) }
     ListItem(
         title = artist.name,
         subtitle = stringResource(R.string.spotify_integration),
@@ -236,25 +249,29 @@ internal fun SpotifySearchArtistRow(
             }
         },
         modifier =
-            modifier.combinedClickable(
-                onClick = onClick,
-                onLongClick = {
-                    haptics.longPress()
-                    onMenuClick()
-                },
-            ),
+            modifier
+                .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
+                .yumaCombinedClickable(
+                    onClick = onClick,
+                    onLongClick = onMenuClick,
+                )
+                .yumaGlassCard(
+                    shape = shape,
+                    position = position,
+                )
+                .clip(shape),
     )
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun SpotifySearchPlaylistRow(
     playlist: SpotifyPlaylist,
+    position: YumaSegmentPosition = YumaSegmentPosition.Single,
     onClick: () -> Unit,
     onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val haptics = rememberYumaHaptics()
+    val shape = remember(position) { segmentedSearchItemShape(position) }
     val thumbnailUrl = SpotifyMapper.getPlaylistThumbnail(playlist)
     val trackCount = playlist.tracks?.total ?: 0
     val countText = if (trackCount > 0) pluralStringResource(R.plurals.n_track, trackCount, trackCount) else null
@@ -283,16 +300,19 @@ internal fun SpotifySearchPlaylistRow(
         },
         modifier =
             modifier
+                .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
                 .containerTransformSource(
                     key = "spotify_playlist-${playlist.id}",
                     coverUrl = thumbnailUrl,
                 )
-                .combinedClickable(
+                .yumaCombinedClickable(
                     onClick = onClick,
-                    onLongClick = {
-                        haptics.longPress()
-                        onMenuClick()
-                    },
-                ),
+                    onLongClick = onMenuClick,
+                )
+                .yumaGlassCard(
+                    shape = shape,
+                    position = position,
+                )
+                .clip(shape),
     )
 }

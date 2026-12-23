@@ -5,7 +5,6 @@
 package re.muwmix.yuma.ui.screens.search
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -48,6 +48,7 @@ import re.muwmix.yuma.innertube.models.AlbumItem
 import re.muwmix.yuma.innertube.models.ArtistItem
 import re.muwmix.yuma.innertube.models.PlaylistItem
 import re.muwmix.yuma.innertube.models.SongItem
+import re.muwmix.yuma.innertube.models.WatchEndpoint
 import re.muwmix.yuma.innertube.models.YTItem
 import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.models.toMediaMetadata
@@ -57,16 +58,15 @@ import re.muwmix.yuma.ui.component.ItemExplicitBadge
 import re.muwmix.yuma.ui.component.ItemThumbnail
 import re.muwmix.yuma.ui.component.LocalMenuState
 import re.muwmix.yuma.ui.component.MenuState
-import re.muwmix.yuma.ui.haptics.YumaHaptics
-import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.YouTubeAlbumMenu
 import re.muwmix.yuma.ui.menu.YouTubeArtistMenu
 import re.muwmix.yuma.ui.menu.YouTubePlaylistMenu
 import re.muwmix.yuma.ui.menu.YouTubeSongMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsDimensions
-import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.makeTimeString
@@ -81,7 +81,6 @@ internal fun OnlineSearchTopResultCard(
     coroutineScope: CoroutineScope,
     modifier: Modifier = Modifier,
     menuState: MenuState = LocalMenuState.current,
-    haptics: YumaHaptics = rememberYumaHaptics(),
 ) {
     val context = LocalContext.current
     val isArtist = item is ArtistItem
@@ -99,7 +98,6 @@ internal fun OnlineSearchTopResultCard(
         }
 
     val longClick: () -> Unit = {
-        haptics.longPress()
         menuState.show {
             when (item) {
                 is SongItem -> {
@@ -160,6 +158,36 @@ internal fun OnlineSearchTopResultCard(
         }
     }
 
+    val onQuickPlay: () -> Unit = {
+        when (item) {
+            is SongItem -> {
+                if (item.id == mediaMetadata?.id) {
+                    playerConnection.player.togglePlayPause()
+                } else {
+                    playerConnection.playQueue(YouTubeQueue.radio(item.toMediaMetadata()))
+                }
+            }
+
+            is AlbumItem -> {
+                playerConnection.playQueue(YouTubeQueue(WatchEndpoint(playlistId = item.playlistId)))
+            }
+
+            is ArtistItem -> {
+                item.playEndpoint?.let { playerConnection.playQueue(YouTubeQueue(it)) }
+                    ?: item.shuffleEndpoint?.let { playerConnection.playQueue(YouTubeQueue(it)) }
+                    ?: item.radioEndpoint?.let { playerConnection.playQueue(YouTubeQueue(it)) }
+                    ?: onClick()
+            }
+
+            is PlaylistItem -> {
+                item.playEndpoint?.let { playerConnection.playQueue(YouTubeQueue.playlist(it)) }
+                    ?: item.shuffleEndpoint?.let { playerConnection.playQueue(YouTubeQueue.playlist(it)) }
+                    ?: item.radioEndpoint?.let { playerConnection.playQueue(YouTubeQueue(it)) }
+                    ?: onClick()
+            }
+        }
+    }
+
     val subtitle =
         when (item) {
             is SongItem -> {
@@ -190,13 +218,15 @@ internal fun OnlineSearchTopResultCard(
 
     val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
     val thumbShape = if (isArtist) CircleShape else RoundedCornerShape(14.dp)
-    val glassBorder = LocalYumaColors.current.glassBorder
 
     Box(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .padding(
+                    horizontal = SettingsDimensions.ScreenHorizontalPadding,
+                    vertical = SettingsDimensions.SpaceXS,
+                )
                 .height(196.dp)
                 .containerTransformSource(
                     key =
@@ -213,13 +243,8 @@ internal fun OnlineSearchTopResultCard(
                     onClick = onClick,
                     onLongClick = longClick,
                 )
-                .clip(cardShape)
-                .border(
-                    width = SettingsDimensions.GlassBorderThickness,
-                    color = glassBorder,
-                    shape = cardShape,
-                )
-                .background(LocalYumaColors.current.glassBackground, cardShape),
+                .yumaGlassCard(shape = cardShape)
+                .clip(cardShape),
     ) {
         if (hasThumbnail) {
             AsyncImage(
@@ -251,16 +276,6 @@ internal fun OnlineSearchTopResultCard(
                         ),
                     ),
         )
-        Box(
-            modifier =
-                Modifier
-                    .matchParentSize()
-                    .border(
-                        width = SettingsDimensions.GlassBorderThickness,
-                        color = glassBorder,
-                        shape = cardShape,
-                    ),
-        )
         Column(
             verticalArrangement = Arrangement.SpaceBetween,
             modifier =
@@ -288,43 +303,87 @@ internal fun OnlineSearchTopResultCard(
                     )
                 }
             }
-            Column(
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+            Row(
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceM),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(
-                    text = item.title,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (!subtitle.isNullOrBlank() || item.explicit) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        if (item.explicit) {
-                            CompositionLocalProvider(
-                                LocalContentColor provides Color.White.copy(alpha = 0.7f),
-                            ) {
-                                ItemExplicitBadge()
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        text = item.title,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (!subtitle.isNullOrBlank() || item.explicit) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            if (item.explicit) {
+                                CompositionLocalProvider(
+                                    LocalContentColor provides Color.White.copy(alpha = 0.7f),
+                                ) {
+                                    ItemExplicitBadge()
+                                }
                             }
-                        }
-                        if (!subtitle.isNullOrBlank()) {
-                            Text(
-                                text = subtitle,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color.White.copy(alpha = 0.7f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false),
-                            )
+                            if (!subtitle.isNullOrBlank()) {
+                                Text(
+                                    text = subtitle,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color.White.copy(alpha = 0.7f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                )
+                            }
                         }
                     }
                 }
+                TopResultQuickPlayButton(
+                    isPlaying = item is SongItem && isActive && isPlaying,
+                    onClick = onQuickPlay,
+                )
             }
         }
     }
 }
+
+@Composable
+private fun TopResultQuickPlayButton(
+    isPlaying: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = CircleShape
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+            modifier
+                .size(TopResultQuickPlayButtonSize)
+                .yumaClickable(onClick = onClick)
+                .yumaGlassCard(
+                    shape = shape,
+                    backgroundColor = MaterialTheme.colorScheme.primary,
+                    position = YumaSegmentPosition.Single,
+                )
+                .clip(shape),
+    ) {
+        Icon(
+            painter = painterResource(if (isPlaying) R.drawable.pause else R.drawable.play),
+            contentDescription =
+                stringResource(
+                    if (isPlaying) R.string.play_pause else R.string.play,
+                ),
+            tint = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+private val TopResultQuickPlayButtonSize = 48.dp

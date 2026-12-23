@@ -6,13 +6,13 @@
 
 package re.muwmix.yuma.ui.screens.search
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
@@ -30,15 +30,16 @@ import re.muwmix.yuma.playback.queues.YouTubeQueue
 import re.muwmix.yuma.ui.component.LocalMenuState
 import re.muwmix.yuma.ui.component.MenuState
 import re.muwmix.yuma.ui.component.YouTubeListItem
-import re.muwmix.yuma.ui.haptics.YumaHaptics
-import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.YouTubeAlbumMenu
 import re.muwmix.yuma.ui.menu.YouTubeArtistMenu
 import re.muwmix.yuma.ui.menu.YouTubePlaylistMenu
 import re.muwmix.yuma.ui.menu.YouTubeSongMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.yumaCombinedClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LazyItemScope.OnlineSearchItemRow(
     item: YTItem,
@@ -47,12 +48,12 @@ fun LazyItemScope.OnlineSearchItemRow(
     isPlaying: Boolean,
     mediaMetadata: MediaMetadata?,
     coroutineScope: CoroutineScope,
+    position: YumaSegmentPosition = YumaSegmentPosition.Single,
     modifier: Modifier = Modifier,
     menuState: MenuState = LocalMenuState.current,
-    haptics: YumaHaptics = rememberYumaHaptics(),
 ) {
+    val shape = segmentedSearchItemShape(position)
     val longClick = {
-        haptics.longPress()
         menuState.show {
             when (item) {
                 is SongItem -> {
@@ -110,6 +111,7 @@ fun LazyItemScope.OnlineSearchItemRow(
         },
         modifier =
             modifier
+                .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
                 .containerTransformSource(
                     key =
                         when (item) {
@@ -120,7 +122,7 @@ fun LazyItemScope.OnlineSearchItemRow(
                         },
                     coverUrl = item.thumbnail,
                 )
-                .combinedClickable(
+                .yumaCombinedClickable(
                     onClick = {
                         when (item) {
                             is SongItem -> {
@@ -145,6 +147,12 @@ fun LazyItemScope.OnlineSearchItemRow(
                         }
                     },
                     onLongClick = longClick,
-                ).animateItem(),
+                )
+                .yumaGlassCard(
+                    shape = shape,
+                    position = position,
+                )
+                .clip(shape)
+                .animateItem(),
     )
 }

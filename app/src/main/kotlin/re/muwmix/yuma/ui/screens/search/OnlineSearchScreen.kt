@@ -8,10 +8,9 @@ package re.muwmix.yuma.ui.screens.search
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -40,6 +39,8 @@ import re.muwmix.yuma.ui.component.YouTubeListItem
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.*
 import re.muwmix.yuma.ui.screens.search.OnlineSearchSuggestionViewModel
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -180,7 +181,7 @@ fun OnlineSearchScreen(
                             .asPaddingValues()
                             .calculateBottomPadding(),
                 ),
-            verticalArrangement = Arrangement.spacedBy(SearchRowSpacing),
+            verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentGap),
             modifier =
                 Modifier
                     .widthIn(max = SearchContentMaxWidth)
@@ -209,11 +210,11 @@ fun OnlineSearchScreen(
                 }
             }
 
-            items(
+            itemsIndexed(
                 items = distinctResultItems,
-                key = { item -> "item_${item.id}" },
-                contentType = { item -> item::class },
-            ) { item ->
+                key = { _, item -> "item_${item.id}" },
+                contentType = { _, item -> item::class },
+            ) { index, item ->
                 val isActive =
                     when (item) {
                         is SongItem -> mediaMetadata?.id == item.id
@@ -224,6 +225,7 @@ fun OnlineSearchScreen(
                     item = item,
                     isActive = isActive,
                     isPlaying = isPlaying,
+                    position = yumaSegmentPosition(index, distinctResultItems.size),
                     onClick = { onSearchResultClick(item) },
                     onMenuClick = { onSearchResultMenuClick(item) },
                 )
@@ -233,4 +235,3 @@ fun OnlineSearchScreen(
 }
 
 private val SearchContentMaxWidth = 720.dp
-private val SearchRowSpacing = 2.dp

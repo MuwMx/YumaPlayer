@@ -7,30 +7,19 @@
 package re.muwmix.yuma.ui.screens.search
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -38,11 +27,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -74,12 +60,14 @@ import re.muwmix.yuma.ui.component.EmptyPlaceholder
 import re.muwmix.yuma.ui.component.LocalMenuState
 import re.muwmix.yuma.ui.component.shimmer.ListItemPlaceHolder
 import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
-import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.SpotifyAlbumMenu
 import re.muwmix.yuma.ui.menu.SpotifyArtistMenu
 import re.muwmix.yuma.ui.menu.SpotifyPlaylistMenu
 import re.muwmix.yuma.ui.menu.SpotifyTrackMenu
 import re.muwmix.yuma.ui.screens.search.OnlineSearchViewModel
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import re.muwmix.yuma.utils.rememberPreference
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
@@ -90,7 +78,6 @@ fun OnlineSearchResult(
 ) {
     val menuState = LocalMenuState.current
     val playerConnection = LocalPlayerConnection.current ?: return
-    val haptics = rememberYumaHaptics()
     val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
 
@@ -162,7 +149,7 @@ fun OnlineSearchResult(
         }
     }
 
-    val ytItemContent: @Composable LazyItemScope.(YTItem) -> Unit = { item: YTItem ->
+    val ytItemContent: @Composable LazyItemScope.(YTItem, YumaSegmentPosition) -> Unit = { item, position ->
         OnlineSearchItemRow(
             item = item,
             navController = navController,
@@ -170,8 +157,8 @@ fun OnlineSearchResult(
             isPlaying = isPlaying,
             mediaMetadata = mediaMetadata,
             coroutineScope = coroutineScope,
+            position = position,
             menuState = menuState,
-            haptics = haptics,
         )
     }
 
@@ -274,25 +261,28 @@ fun OnlineSearchResult(
                     .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
                     .add(WindowInsets(top = 8.dp))
                     .asPaddingValues(),
+            verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentGap),
             modifier = Modifier.weight(1f),
         ) {
             if (searchEngine == OnlineSearchEngine.SPOTIFY) {
                 if (searchFilter == null) {
                     if (spotifyTracks.isNotEmpty()) {
+                        val tracks = spotifyTracks.distinctBy { it.id }
                         item(key = "spotify_header_tracks", contentType = "section_header") {
                             OnlineSearchSectionHeader(
                                 summary = SearchSummary(title = stringResource(R.string.filter_songs), items = emptyList()),
                             )
                         }
-                        items(
-                            items = spotifyTracks.distinctBy { it.id },
-                            key = { "spotify_all_track_${it.id}" },
-                            contentType = { "spotify_search_track" },
-                        ) { track ->
+                        itemsIndexed(
+                            items = tracks,
+                            key = { _, track -> "spotify_all_track_${track.id}" },
+                            contentType = { _, _ -> "spotify_search_track" },
+                        ) { index, track ->
                             SpotifySearchTrackRow(
                                 track = track,
                                 isActive = mediaMetadata?.id == track.id,
                                 isPlaying = isPlaying,
+                                position = yumaSegmentPosition(index, tracks.size),
                                 onClick = { onSpotifyTrackClick(track, spotifyTracks) },
                                 onMenuClick = { onSpotifyTrackMenu(track, spotifyTracks) },
                                 modifier = Modifier.animateItem(),
@@ -300,18 +290,20 @@ fun OnlineSearchResult(
                         }
                     }
                     if (spotifyAlbums.isNotEmpty()) {
+                        val albums = spotifyAlbums.distinctBy { it.id }
                         item(key = "spotify_header_albums", contentType = "section_header") {
                             OnlineSearchSectionHeader(
                                 summary = SearchSummary(title = stringResource(R.string.filter_albums), items = emptyList()),
                             )
                         }
-                        items(
-                            items = spotifyAlbums.distinctBy { it.id },
-                            key = { "spotify_all_album_${it.id}" },
-                            contentType = { "spotify_search_album" },
-                        ) { album ->
+                        itemsIndexed(
+                            items = albums,
+                            key = { _, album -> "spotify_all_album_${album.id}" },
+                            contentType = { _, _ -> "spotify_search_album" },
+                        ) { index, album ->
                             SpotifySearchAlbumRow(
                                 album = album,
+                                position = yumaSegmentPosition(index, albums.size),
                                 onClick = { navController.navigate("spotify_album/${album.id}") },
                                 onMenuClick = { onSpotifyAlbumMenu(album) },
                                 modifier = Modifier.animateItem(),
@@ -319,18 +311,20 @@ fun OnlineSearchResult(
                         }
                     }
                     if (spotifyArtists.isNotEmpty()) {
+                        val artists = spotifyArtists.distinctBy { it.id }
                         item(key = "spotify_header_artists", contentType = "section_header") {
                             OnlineSearchSectionHeader(
                                 summary = SearchSummary(title = stringResource(R.string.filter_artists), items = emptyList()),
                             )
                         }
-                        items(
-                            items = spotifyArtists.distinctBy { it.id },
-                            key = { "spotify_all_artist_${it.id}" },
-                            contentType = { "spotify_search_artist" },
-                        ) { artist ->
+                        itemsIndexed(
+                            items = artists,
+                            key = { _, artist -> "spotify_all_artist_${artist.id}" },
+                            contentType = { _, _ -> "spotify_search_artist" },
+                        ) { index, artist ->
                             SpotifySearchArtistRow(
                                 artist = artist,
+                                position = yumaSegmentPosition(index, artists.size),
                                 onClick = { viewModel.resolveSpotifyArtist(artist.name) },
                                 onMenuClick = { onSpotifyArtistMenu(artist) },
                                 modifier = Modifier.animateItem(),
@@ -338,18 +332,20 @@ fun OnlineSearchResult(
                         }
                     }
                     if (spotifyPlaylists.isNotEmpty()) {
+                        val playlists = spotifyPlaylists.distinctBy { it.id }
                         item(key = "spotify_header_playlists", contentType = "section_header") {
                             OnlineSearchSectionHeader(
                                 summary = SearchSummary(title = stringResource(R.string.filter_playlists), items = emptyList()),
                             )
                         }
-                        items(
-                            items = spotifyPlaylists.distinctBy { it.id },
-                            key = { "spotify_all_playlist_${it.id}" },
-                            contentType = { "spotify_search_playlist" },
-                        ) { playlist ->
+                        itemsIndexed(
+                            items = playlists,
+                            key = { _, playlist -> "spotify_all_playlist_${playlist.id}" },
+                            contentType = { _, _ -> "spotify_search_playlist" },
+                        ) { index, playlist ->
                             SpotifySearchPlaylistRow(
                                 playlist = playlist,
+                                position = yumaSegmentPosition(index, playlists.size),
                                 onClick = { navController.navigate("spotify_playlist/${playlist.id}") },
                                 onMenuClick = { onSpotifyPlaylistMenu(playlist) },
                                 modifier = Modifier.animateItem(),
@@ -365,15 +361,17 @@ fun OnlineSearchResult(
                 } else {
                     when (searchFilter) {
                         FILTER_SONG -> {
-                            items(
-                                items = spotifyTracks.distinctBy { it.id },
-                                key = { "spotify_filtered_track_${it.id}" },
-                                contentType = { "spotify_search_track" },
-                            ) { track ->
+                            val tracks = spotifyTracks.distinctBy { it.id }
+                            itemsIndexed(
+                                items = tracks,
+                                key = { _, track -> "spotify_filtered_track_${track.id}" },
+                                contentType = { _, _ -> "spotify_search_track" },
+                            ) { index, track ->
                                 SpotifySearchTrackRow(
                                     track = track,
                                     isActive = mediaMetadata?.id == track.id,
                                     isPlaying = isPlaying,
+                                    position = yumaSegmentPosition(index, tracks.size),
                                     onClick = { onSpotifyTrackClick(track, spotifyTracks) },
                                     onMenuClick = { onSpotifyTrackMenu(track, spotifyTracks) },
                                     modifier = Modifier.animateItem(),
@@ -382,13 +380,15 @@ fun OnlineSearchResult(
                         }
 
                         FILTER_ALBUM -> {
-                            items(
-                                items = spotifyAlbums.distinctBy { it.id },
-                                key = { "spotify_filtered_album_${it.id}" },
-                                contentType = { "spotify_search_album" },
-                            ) { album ->
+                            val albums = spotifyAlbums.distinctBy { it.id }
+                            itemsIndexed(
+                                items = albums,
+                                key = { _, album -> "spotify_filtered_album_${album.id}" },
+                                contentType = { _, _ -> "spotify_search_album" },
+                            ) { index, album ->
                                 SpotifySearchAlbumRow(
                                     album = album,
+                                    position = yumaSegmentPosition(index, albums.size),
                                     onClick = { navController.navigate("spotify_album/${album.id}") },
                                     onMenuClick = { onSpotifyAlbumMenu(album) },
                                     modifier = Modifier.animateItem(),
@@ -397,13 +397,15 @@ fun OnlineSearchResult(
                         }
 
                         FILTER_ARTIST -> {
-                            items(
-                                items = spotifyArtists.distinctBy { it.id },
-                                key = { "spotify_filtered_artist_${it.id}" },
-                                contentType = { "spotify_search_artist" },
-                            ) { artist ->
+                            val artists = spotifyArtists.distinctBy { it.id }
+                            itemsIndexed(
+                                items = artists,
+                                key = { _, artist -> "spotify_filtered_artist_${artist.id}" },
+                                contentType = { _, _ -> "spotify_search_artist" },
+                            ) { index, artist ->
                                 SpotifySearchArtistRow(
                                     artist = artist,
+                                    position = yumaSegmentPosition(index, artists.size),
                                     onClick = { viewModel.resolveSpotifyArtist(artist.name) },
                                     onMenuClick = { onSpotifyArtistMenu(artist) },
                                     modifier = Modifier.animateItem(),
@@ -412,13 +414,15 @@ fun OnlineSearchResult(
                         }
 
                         FILTER_COMMUNITY_PLAYLIST -> {
-                            items(
-                                items = spotifyPlaylists.distinctBy { it.id },
-                                key = { "spotify_filtered_playlist_${it.id}" },
-                                contentType = { "spotify_search_playlist" },
-                            ) { playlist ->
+                            val playlists = spotifyPlaylists.distinctBy { it.id }
+                            itemsIndexed(
+                                items = playlists,
+                                key = { _, playlist -> "spotify_filtered_playlist_${playlist.id}" },
+                                contentType = { _, _ -> "spotify_search_playlist" },
+                            ) { index, playlist ->
                                 SpotifySearchPlaylistRow(
                                     playlist = playlist,
+                                    position = yumaSegmentPosition(index, playlists.size),
                                     onClick = { navController.navigate("spotify_playlist/${playlist.id}") },
                                     onMenuClick = { onSpotifyPlaylistMenu(playlist) },
                                     modifier = Modifier.animateItem(),
@@ -456,15 +460,14 @@ fun OnlineSearchResult(
             } else {
                 if (searchFilter == null) {
                     allModeSections.forEachIndexed { index, summary ->
-                        if (index > 0) {
-                            item(key = "divider_$index", contentType = "divider") {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-                                    thickness = 0.5.dp,
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-                                )
+                        val sectionItems = viewModel.sortedItems(summary.items, searchSort)
+                        val isTopResults = summary.isTopResults
+                        val rowCount =
+                            if (isTopResults) {
+                                (sectionItems.size - 1).coerceAtLeast(0)
+                            } else {
+                                sectionItems.size
                             }
-                        }
 
                         item(
                             key = "section_header_${summary.title}_$index",
@@ -474,13 +477,13 @@ fun OnlineSearchResult(
                         }
 
                         itemsIndexed(
-                            items = viewModel.sortedItems(summary.items, searchSort),
+                            items = sectionItems,
                             key = { itemIndex, item -> "${summary.title}/${item.id}/$itemIndex" },
                             contentType = { itemIndex, _ ->
-                                if (summary.isTopResults && itemIndex == 0) "top_result_card" else "search_result"
+                                if (isTopResults && itemIndex == 0) "top_result_card" else "search_result"
                             },
                         ) { itemIndex, item ->
-                            if (summary.isTopResults && itemIndex == 0) {
+                            if (isTopResults && itemIndex == 0) {
                                 OnlineSearchTopResultCard(
                                     item = item,
                                     navController = navController,
@@ -489,19 +492,12 @@ fun OnlineSearchResult(
                                     mediaMetadata = mediaMetadata,
                                     coroutineScope = coroutineScope,
                                     menuState = menuState,
-                                    haptics = haptics,
                                     modifier = Modifier.animateItem(),
                                 )
                             } else {
-                                ytItemContent(item)
+                                val rowIndex = if (isTopResults) itemIndex - 1 else itemIndex
+                                ytItemContent(item, yumaSegmentPosition(rowIndex, rowCount))
                             }
-                        }
-
-                        item(
-                            key = "section_spacer_${summary.title}_$index",
-                            contentType = "section_spacer",
-                        ) {
-                            Spacer(Modifier.height(4.dp))
                         }
                     }
 
@@ -511,12 +507,14 @@ fun OnlineSearchResult(
                         }
                     }
                 } else {
-                    items(
-                        items = viewModel.sortedItems(itemsPage?.items.orEmpty().distinctBy { it.id }, searchSort),
-                        key = { "filtered_${it.id}" },
-                        contentType = { "search_result" },
-                        itemContent = ytItemContent,
-                    )
+                    val filteredItems = viewModel.sortedItems(itemsPage?.items.orEmpty().distinctBy { it.id }, searchSort)
+                    itemsIndexed(
+                        items = filteredItems,
+                        key = { _, item -> "filtered_${item.id}" },
+                        contentType = { _, _ -> "search_result" },
+                    ) { index, item ->
+                        ytItemContent(item, yumaSegmentPosition(index, filteredItems.size))
+                    }
 
                     if (itemsPage?.continuation != null) {
                         item(key = "loading", contentType = "loading") {

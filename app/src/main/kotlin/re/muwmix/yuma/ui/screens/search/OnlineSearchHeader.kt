@@ -9,7 +9,6 @@ package re.muwmix.yuma.ui.screens.search
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.add
@@ -41,6 +40,13 @@ import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_FEATURED_PLAYLIST
 import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_SONG
 import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_VIDEO
 import re.muwmix.yuma.ui.component.YumaChip
+import re.muwmix.yuma.ui.component.YumaSegmentedControl
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+
+private val SearchProviderEngines = listOf(
+    OnlineSearchEngine.YOUTUBE_MUSIC,
+    OnlineSearchEngine.SPOTIFY,
+)
 
 @Composable
 fun SearchFilterHeader(
@@ -91,40 +97,36 @@ fun SearchFilterHeader(
         )
         Column(modifier = Modifier.fillMaxWidth()) {
             if (isSpotifyAuthenticated) {
-                Row(
+                YumaSegmentedControl(
+                    items = SearchProviderEngines,
+                    selectedItem = searchEngine,
+                    onSelect = onSearchEngineChange,
+                    label = { engine ->
+                        stringResource(
+                            when (engine) {
+                                OnlineSearchEngine.YOUTUBE_MUSIC -> R.string.home_provider_youtube_music
+                                OnlineSearchEngine.SPOTIFY -> R.string.spotify_integration
+                            },
+                        )
+                    },
+                    icon = { engine, _ ->
+                        Icon(
+                            painter = painterResource(
+                                when (engine) {
+                                    OnlineSearchEngine.YOUTUBE_MUSIC -> R.drawable.language
+                                    OnlineSearchEngine.SPOTIFY -> R.drawable.music_note
+                                },
+                            ),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp)
-                            .padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    YumaChip(
-                        label = stringResource(R.string.home_provider_youtube_music),
-                        selected = searchEngine == OnlineSearchEngine.YOUTUBE_MUSIC,
-                        onClick = { onSearchEngineChange(OnlineSearchEngine.YOUTUBE_MUSIC) },
-                        leadingIcon = {
-                            Icon(
-                                painter = painterResource(R.drawable.language),
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        },
-                    )
-                    YumaChip(
-                        label = stringResource(R.string.spotify_integration),
-                        selected = searchEngine == OnlineSearchEngine.SPOTIFY,
-                        onClick = { onSearchEngineChange(OnlineSearchEngine.SPOTIFY) },
-                        leadingIcon = {
-                            Icon(
-                                painter = painterResource(R.drawable.music_note),
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        },
-                    )
-                }
+                            .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
+                            .padding(top = SettingsDimensions.SpaceS),
+                )
             }
             LazyRow(
                 modifier = Modifier

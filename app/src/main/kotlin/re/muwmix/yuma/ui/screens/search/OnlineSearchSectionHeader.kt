@@ -16,10 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 
 internal val SearchHorizontalPadding = 12.dp
-private val SearchGroupOuterCorner = 24.dp
-private val SearchGroupInnerCorner = 6.dp
 
 @Composable
 internal fun SearchSectionHeader(
@@ -48,34 +48,23 @@ internal fun SearchSectionHeader(
     )
 }
 
-internal fun segmentedSearchItemShape(
-    index: Int,
-    count: Int,
-): Shape =
-    when {
-        count <= 1 -> {
-            RoundedCornerShape(SearchGroupOuterCorner)
-        }
-
-        index == 0 -> {
-            RoundedCornerShape(
-                topStart = SearchGroupOuterCorner,
-                topEnd = SearchGroupOuterCorner,
-                bottomEnd = SearchGroupInnerCorner,
-                bottomStart = SearchGroupInnerCorner,
-            )
-        }
-
-        index == count - 1 -> {
-            RoundedCornerShape(
-                topStart = SearchGroupInnerCorner,
-                topEnd = SearchGroupInnerCorner,
-                bottomEnd = SearchGroupOuterCorner,
-                bottomStart = SearchGroupOuterCorner,
-            )
-        }
-
-        else -> {
-            RoundedCornerShape(SearchGroupInnerCorner)
-        }
+internal fun segmentedSearchItemShape(position: YumaSegmentPosition): Shape {
+    val large = SettingsDimensions.SegmentedCornerLarge
+    val small = SettingsDimensions.SegmentedCornerSmall
+    return when (position) {
+        YumaSegmentPosition.Single -> RoundedCornerShape(large)
+        YumaSegmentPosition.First -> RoundedCornerShape(
+            topStart = large,
+            topEnd = large,
+            bottomEnd = small,
+            bottomStart = small,
+        )
+        YumaSegmentPosition.Middle -> RoundedCornerShape(small)
+        YumaSegmentPosition.Last -> RoundedCornerShape(
+            topStart = small,
+            topEnd = small,
+            bottomEnd = large,
+            bottomStart = large,
+        )
     }
+}
