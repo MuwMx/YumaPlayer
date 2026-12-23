@@ -1268,6 +1268,11 @@
     <string name="spotify_discover">Discover</string>
     <string name="spotify_your_playlists">Your Playlists</string>
     <string name="spotify_new_releases">New Releases</string>
+    <string name="spotify_dynamic_mix">Picked for you</string>
+    <string name="spotify_time_morning">Morning mix</string>
+    <string name="spotify_time_day">Afternoon mix</string>
+    <string name="spotify_time_evening">Evening mix</string>
+    <string name="spotify_time_night">Late night mix</string>
     <string name="home_switch_to_yt">Open YouTube Music</string>
 
     <string name="spotify_integration">Spotify</string>

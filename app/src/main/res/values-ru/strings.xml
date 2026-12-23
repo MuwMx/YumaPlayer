@@ -1044,6 +1044,11 @@
     <string name="your_collection">Ваша коллекция</string>
     <string name="tap_to_cancel">Нажмите, чтобы отменить</string>
     <string name="spotify_new_releases">Новые релизы</string>
+    <string name="spotify_dynamic_mix">Подобрано для вас</string>
+    <string name="spotify_time_morning">Утренний микс</string>
+    <string name="spotify_time_day">Дневной микс</string>
+    <string name="spotify_time_evening">Вечерний микс</string>
+    <string name="spotify_time_night">Ночной микс</string>
     <string name="discord_login_description">Подключите Discord через OAuth, чтобы Yuma мог публиковать Rich Presence.</string>
     <string name="player_settings">Настройки плеера</string>
     <string name="app_icon_change_failed">Не удалось сменить значок приложения</string>
