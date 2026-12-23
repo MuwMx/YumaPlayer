@@ -84,10 +84,12 @@ internal fun ScaffoldTopBarChrome(
     val resolvedAvatarUrl = if (showSpotifyProfile) spotifyAvatarUrl.ifBlank { accountImageUrl } else accountImageUrl
     val resolvedAccountName = if (showSpotifyProfile) spotifyAccountName.ifBlank { accountName } else accountName
 
+    val isSearchRoute = appState.currentRoute == Screens.Search.route
     val isSearchResultRoute = appState.currentRoute?.startsWith(OnlineSearchResultRoutePrefix) == true
+    val isUnifiedSearchRoute = isSearchRoute || isSearchResultRoute
 
     Box(modifier = modifier.fillMaxWidth()) {
-        if (appState.currentRoute == Screens.Search.route || isSearchResultRoute) {
+        if (isUnifiedSearchRoute || appState.searchState.active) {
             val newsViewModel: NewsViewModel = hiltViewModel()
             val hasUnreadNews by newsViewModel.hasUnreadNews.collectAsStateWithLifecycle()
             val hasUpdate =
@@ -95,12 +97,16 @@ internal fun ScaffoldTopBarChrome(
                     (appState.updateState is UpdateState.SoftUpdate || appState.updateState is UpdateState.CriticalUpdate)
             val searchHeaderConnection =
                 appState.scrollController.searchScrollBehavior.nestedScrollConnection as? HeaderScrollConnection
-            val collapseProgress: () -> Float = remember(searchHeaderConnection) {
+            val collapseProgress: () -> Float = remember(searchHeaderConnection, isSearchRoute) {
                 {
-                    if (searchHeaderConnection?.isBound == true) {
-                        searchHeaderConnection.scrollProgress()
+                    if (isSearchRoute) {
+                        if (searchHeaderConnection?.isBound == true) {
+                            searchHeaderConnection.scrollProgress()
+                        } else {
+                            0f
+                        }
                     } else {
-                        0f
+                        1f
                     }
                 }
             }
@@ -120,6 +126,7 @@ internal fun ScaffoldTopBarChrome(
                 hasUnreadNews = hasUnreadNews,
                 hasUpdate = hasUpdate,
                 isSearchResultRoute = isSearchResultRoute,
+                isSearchTab = isSearchRoute,
                 modifier = Modifier.align(Alignment.TopCenter),
             )
         } else {
@@ -138,18 +145,6 @@ internal fun ScaffoldTopBarChrome(
                 glassState = scaffoldGlassState.effectiveGlassState,
                 blurRadius = appState.blurRadius,
                 blurNavBar = appState.blurNavBar,
-            )
-            ScaffoldSearchBarHost(
-                searchState = appState.searchState,
-                navController = navController,
-                navBackStackEntry = appState.navBackStackEntry,
-                navigationItems = appState.navigationItems,
-                searchGlassState = scaffoldGlassState.effectiveGlassState,
-                isMiniPlayerVisible = appState.isMiniPlayerVisible,
-                disableAnimations = disableAnimations,
-                pureBlack = pureBlack,
-                blurRadius = appState.blurRadius,
-                modifier = Modifier.align(Alignment.TopCenter),
             )
         }
     }

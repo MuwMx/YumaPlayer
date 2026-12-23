@@ -80,6 +80,7 @@ internal fun SearchMorphingTopBar(
     hasUnreadNews: Boolean,
     hasUpdate: Boolean,
     isSearchResultRoute: Boolean = false,
+    isSearchTab: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val activeProgressState = animateFloatAsState(
@@ -215,7 +216,7 @@ internal fun SearchMorphingTopBar(
             modifier = Modifier.align(Alignment.TopCenter),
         )
 
-        if (!isSearchResultRoute) {
+        if (isSearchTab && !isSearchResultRoute && !searchState.active) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -283,7 +284,7 @@ internal fun SearchMorphingTopBar(
             contentAlignment = Alignment.CenterEnd,
         ) {
             AnimatedVisibility(
-                visible = !searchState.active && !isSearchResultRoute,
+                visible = isSearchTab && !searchState.active && !isSearchResultRoute,
                 enter = fadeIn(YumaMotion.morphSpec<Float>()),
                 exit = fadeOut(YumaMotion.morphSpec<Float>()),
                 modifier = Modifier.padding(end = SettingsDimensions.ScreenHorizontalPadding),
