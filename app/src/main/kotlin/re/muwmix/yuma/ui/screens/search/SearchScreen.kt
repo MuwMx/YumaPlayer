@@ -187,17 +187,11 @@ fun SearchScreen(
                                         modifier = Modifier.animateItem(),
                                     )
                                 }
-                                item(
-                                    key = "search_explore_moods",
-                                    contentType = "mood_genres_grid",
-                                ) {
-                                    SearchMoodAndGenresGrid(
-                                        data = currentState.data,
-                                        navController = navController,
-                                        revealSeenState = revealSeenState,
-                                        modifier = Modifier.animateItem(),
-                                    )
-                                }
+                                searchMoodAndGenresGrid(
+                                    data = currentState.data,
+                                    navController = navController,
+                                    revealSeenState = revealSeenState,
+                                )
                             }
                         }
 

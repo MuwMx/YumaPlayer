@@ -8,11 +8,12 @@
 package re.muwmix.yuma.ui.screens.search
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -23,10 +24,10 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.search.SearchDiscoveryUiModel
 import re.muwmix.yuma.ui.component.RevealSeenState
 import re.muwmix.yuma.ui.component.YumaSegmentedControl
-import re.muwmix.yuma.ui.component.rememberRevealSeenState
 import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.navigation.buildYouTubeBrowseRoute
 import re.muwmix.yuma.ui.screens.moodandgenres.MoodAndGenresButton
+import re.muwmix.yuma.ui.screens.moodandgenres.deriveMoodAndGenresKeys
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 @Composable
@@ -60,59 +61,57 @@ internal fun SearchDiscoveryTabs(
 
 private const val MoodAndGenresColumns = 2
 private val MoodAndGenresGridHorizontalPadding = 12.dp
-private val MoodAndGenresGridVerticalPadding = 6.dp
+private val MoodAndGenresGridVerticalPadding = 5.dp
 private val MoodAndGenresGridSpacing = 10.dp
 
-@Composable
-internal fun SearchMoodAndGenresGrid(
+internal fun LazyListScope.searchMoodAndGenresGrid(
     data: SearchDiscoveryUiModel,
     navController: NavController,
-    modifier: Modifier = Modifier,
-    revealSeenState: RevealSeenState = rememberRevealSeenState(),
+    revealSeenState: RevealSeenState,
 ) {
     if (data.moodAndGenres.isEmpty()) return
 
-    val rows = remember(data.moodAndGenres) { data.moodAndGenres.chunked(MoodAndGenresColumns) }
+    val rows = data.moodAndGenres.chunked(MoodAndGenresColumns)
+    val itemKeys = deriveMoodAndGenresKeys(data.moodAndGenres)
 
-    Column(
-        verticalArrangement = Arrangement.spacedBy(MoodAndGenresGridSpacing),
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = MoodAndGenresGridHorizontalPadding,
-                    vertical = MoodAndGenresGridVerticalPadding,
-                ),
-    ) {
-        rows.forEachIndexed { rowIndex, rowItems ->
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(MoodAndGenresGridSpacing),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                rowItems.forEachIndexed { columnIndex, item ->
-                    val index = rowIndex * MoodAndGenresColumns + columnIndex
-                    MoodAndGenresButton(
-                        title = item.title,
-                        stripeColor = item.stripeColor,
-                        endpoint = item.endpoint,
-                        onClick = {
-                            item.endpoint.browseId.takeIf { it.isNotBlank() }?.let { browseId ->
-                                navController.navigate(buildYouTubeBrowseRoute(browseId, item.endpoint.params))
-                            }
-                        },
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .revealOnAppear(
-                                    key = "search_mood_${item.title}_$index",
-                                    seenState = revealSeenState,
-                                    delayMillis = minOf(index, 4) * 60,
-                                ),
-                    )
-                }
-                if (rowItems.size < MoodAndGenresColumns) {
-                    Spacer(Modifier.weight(1f))
-                }
+    itemsIndexed(
+        items = rows,
+        key = { rowIndex, _ -> itemKeys[rowIndex * MoodAndGenresColumns] },
+        contentType = { _, _ -> "mood_genres_row" },
+    ) { rowIndex, rowItems ->
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(MoodAndGenresGridSpacing),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = MoodAndGenresGridHorizontalPadding,
+                        vertical = MoodAndGenresGridVerticalPadding,
+                    ),
+        ) {
+            rowItems.forEachIndexed { columnIndex, item ->
+                val index = rowIndex * MoodAndGenresColumns + columnIndex
+                MoodAndGenresButton(
+                    title = item.title,
+                    stripeColor = item.stripeColor,
+                    endpoint = item.endpoint,
+                    onClick = {
+                        item.endpoint.browseId.takeIf { it.isNotBlank() }?.let { browseId ->
+                            navController.navigate(buildYouTubeBrowseRoute(browseId, item.endpoint.params))
+                        }
+                    },
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .revealOnAppear(
+                                key = "search_mood_${item.title}_$index",
+                                seenState = revealSeenState,
+                                delayMillis = minOf(index, 4) * 60,
+                            ),
+                )
+            }
+            if (rowItems.size < MoodAndGenresColumns) {
+                Spacer(Modifier.weight(1f))
             }
         }
     }

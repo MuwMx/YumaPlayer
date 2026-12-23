@@ -3,6 +3,7 @@
 package re.muwmix.yuma.ui.screens.search
 
 import android.content.Intent
+import android.os.Build
 import android.speech.RecognizerIntent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -29,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -40,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.AppBarHeight
+import re.muwmix.yuma.constants.DisableBlurKey
 import re.muwmix.yuma.constants.OnlineSearchEngine
 import re.muwmix.yuma.constants.OnlineSearchEngineKey
 import re.muwmix.yuma.constants.SearchSource
@@ -95,6 +98,13 @@ internal fun SearchMorphingTopBar(
     val travelPx = remember(density) { with(density) { SearchMorphingTravel.toPx() } }
 
     val voiceSearchLauncher = rememberVoiceSearchLauncher(searchState)
+    val (disableBlur) = rememberPreference(DisableBlurKey, false)
+    val isTopBlurActive =
+        blurNavBar &&
+            !disableBlur &&
+            !disableAnimations &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            glassState != null
     val spotifyConnected by rememberPreference(SpotifyConnectedKey, false)
     val isSpotifyAuthenticated = spotifyConnected && Spotify.isAuthenticated()
     var onlineSearchEngine by rememberEnumPreference(OnlineSearchEngineKey, OnlineSearchEngine.YOUTUBE_MUSIC)
@@ -168,7 +178,7 @@ internal fun SearchMorphingTopBar(
 
         HeaderGlassBackdrop(
             progress = progress,
-            glassState = glassState,
+            glassState = if (isTopBlurActive) glassState else null,
             pureBlack = pureBlack,
             hasCollapsibleHeader = false,
             alwaysShowFallback = false,
@@ -196,6 +206,7 @@ internal fun SearchMorphingTopBar(
                         scaleY = scale
                         transformOrigin = TransformOrigin(0f, 0.5f)
                         alpha = (1f - p * 1.6f).coerceIn(0f, 1f)
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
                     },
                 ) {
                     Icon(
@@ -213,14 +224,34 @@ internal fun SearchMorphingTopBar(
                     )
                 }
             }
+        }
 
+        SearchMorphingPill(
+            searchState = searchState,
+            placeholderResId = placeholderResId,
+            effectiveSearchEngine = effectiveSearchEngine,
+            isSpotifyAuthenticated = isSpotifyAuthenticated,
+            collapseProgress = collapseProgress,
+            activeProgress = { activeProgressState.value },
+            pureBlack = pureBlack,
+            onToggleEngine = { onlineSearchEngine = effectiveSearchEngine.toggle() },
+            onVoiceSearch = launchVoiceSearch,
+        )
+
+        Box(
+            modifier =
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .height(AppBarHeight),
+            contentAlignment = Alignment.CenterEnd,
+        ) {
             AnimatedVisibility(
                 visible = !searchState.active,
                 enter = fadeIn(YumaMotion.morphSpec<Float>()),
                 exit = fadeOut(YumaMotion.morphSpec<Float>()),
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .padding(end = SettingsDimensions.ScreenHorizontalPadding),
+                modifier = Modifier.padding(end = SettingsDimensions.ScreenHorizontalPadding),
             ) {
                 HomeTopBarAccountMenu(
                     avatarUrl = avatarUrl,
@@ -240,18 +271,5 @@ internal fun SearchMorphingTopBar(
                 )
             }
         }
-
-        SearchMorphingPill(
-            searchState = searchState,
-            placeholderResId = placeholderResId,
-            effectiveSearchEngine = effectiveSearchEngine,
-            isSpotifyAuthenticated = isSpotifyAuthenticated,
-            collapseProgress = collapseProgress,
-            activeProgress = { activeProgressState.value },
-            glassState = glassState,
-            pureBlack = pureBlack,
-            onToggleEngine = { onlineSearchEngine = effectiveSearchEngine.toggle() },
-            onVoiceSearch = launchVoiceSearch,
-        )
     }
 }

@@ -22,9 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,9 +32,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
+import com.google.common.collect.ImmutableList
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.YumaThumbnailCornerRadius
 import re.muwmix.yuma.extensions.togglePlayPause
@@ -46,7 +43,6 @@ import re.muwmix.yuma.innertube.models.ArtistItem
 import re.muwmix.yuma.innertube.models.PlaylistItem
 import re.muwmix.yuma.innertube.models.SongItem
 import re.muwmix.yuma.innertube.models.YTItem
-import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.models.toMediaMetadata
 import re.muwmix.yuma.playback.queues.YouTubeQueue
 import re.muwmix.yuma.ui.component.NavigationTitle
@@ -68,7 +64,7 @@ private val SearchChartCardHeight = SettingsDimensions.SegmentedItemMinHeight
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun SearchChartsSection(
-    items: List<YTItem>,
+    items: ImmutableList<YTItem>,
     navController: NavController,
     modifier: Modifier = Modifier,
 ) {
@@ -78,13 +74,6 @@ internal fun SearchChartsSection(
     val gridState = rememberLazyGridState()
     val snapLayoutInfoProvider = remember(gridState) { buildSnapLayoutInfoProvider(lazyGridState = gridState) }
     val playerConnection = LocalPlayerConnection.current
-    val mediaMetadataState: State<MediaMetadata?> =
-        if (playerConnection != null) {
-            playerConnection.mediaMetadata.collectAsStateWithLifecycle()
-        } else {
-            remember { mutableStateOf<MediaMetadata?>(null) }
-        }
-    val mediaMetadata by mediaMetadataState
 
     NavigationTitle(
         title = stringResource(R.string.charts),
@@ -104,7 +93,7 @@ internal fun SearchChartsSection(
     ) {
         itemsIndexed(
             items = items,
-            key = { index, item -> "${item.id}_$index" },
+            key = { _, item -> item.id },
             contentType = { _, _ -> "search_chart_item" },
         ) { index, item ->
             val rowIndex = index % rows
@@ -116,7 +105,7 @@ internal fun SearchChartsSection(
                     when (item) {
                         is SongItem -> {
                             playerConnection?.let { connection ->
-                                if (item.id == mediaMetadata?.id) {
+                                if (item.id == connection.mediaMetadata.value?.id) {
                                     connection.player.togglePlayPause()
                                 } else {
                                     connection.playQueue(YouTubeQueue.radio(item.toMediaMetadata()))
@@ -169,12 +158,14 @@ private fun SearchChartCard(
             Modifier
                 .width(SearchChartCardWidth)
                 .height(SearchChartCardHeight)
-                .yumaClickable(onClick = onClick)
+                .yumaClickable(
+                    pressedScale = 0.985f,
+                    onClick = onClick,
+                )
                 .yumaGlassCard(
                     shape = shape,
                     position = position,
                 )
-                .clip(shape)
                 .padding(
                     horizontal = SettingsDimensions.SpaceM,
                     vertical = SettingsDimensions.RowVerticalPadding,

@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
@@ -80,6 +81,7 @@ fun HeaderGlassBackdrop(
             .height(effectiveHeight)
             .graphicsLayer {
                 alpha = effectiveAlpha()
+                compositingStrategy = CompositingStrategy.ModulateAlpha
             },
     ) {
         if (isBlurActive) {

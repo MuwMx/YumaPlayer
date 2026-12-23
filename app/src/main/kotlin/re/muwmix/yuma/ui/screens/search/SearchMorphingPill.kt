@@ -2,7 +2,6 @@
 
 package re.muwmix.yuma.ui.screens.search
 
-import android.graphics.Shader
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -22,15 +20,22 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,22 +43,19 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.OnlineSearchEngine
 import re.muwmix.yuma.constants.SearchSource
 import re.muwmix.yuma.ui.component.IconButton
 import re.muwmix.yuma.ui.component.InputFieldHeight
-import re.muwmix.yuma.ui.component.glass.GlassPillBackground
-import re.muwmix.yuma.ui.component.glass.GlassState
 import re.muwmix.yuma.ui.scaffold.ScaffoldSearchState
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.YumaMotion
-import re.muwmix.yuma.ui.theme.glassStroke
 import re.muwmix.yuma.ui.theme.yumaClickable
 
 private val SearchPillExpandedTop = 70.dp
-private val SearchPillAvatarReserve = 56.dp
+private val SearchPillAvatarReserve = 60.dp
 private const val SearchPillActiveHighlightAlpha = 0.08f
 
 @Composable
@@ -64,7 +66,6 @@ internal fun SearchMorphingPill(
     isSpotifyAuthenticated: Boolean,
     collapseProgress: () -> Float,
     activeProgress: () -> Float,
-    glassState: GlassState?,
     pureBlack: Boolean,
     onToggleEngine: () -> Unit,
     onVoiceSearch: () -> Unit,
@@ -72,14 +73,21 @@ internal fun SearchMorphingPill(
     val density = LocalDensity.current
     val travelPx = with(density) { SearchMorphingTravel.toPx() }
     val avatarReservePx = with(density) { SearchPillAvatarReserve.toPx() }
-    val pillShape = RoundedCornerShape(InputFieldHeight / 2f)
-    val containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer
+    val pillFillColor = if (pureBlack) Color.Black else LocalYumaColors.current.glassBackground
+    val highlightColor = MaterialTheme.colorScheme.primary
     val pillClickModifier =
         if (!searchState.active) {
             Modifier.yumaClickable(onClick = { searchState.onActiveChange(true) })
         } else {
             Modifier
         }
+    val trailingShift: () -> Float = remember(collapseProgress, activeProgress, avatarReservePx) {
+        {
+            -avatarReservePx *
+                collapseProgress().coerceIn(0f, 1f) *
+                (1f - activeProgress().coerceIn(0f, 1f))
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -90,14 +98,6 @@ internal fun SearchMorphingPill(
                 start = SettingsDimensions.ScreenHorizontalPadding,
                 end = SettingsDimensions.ScreenHorizontalPadding,
             )
-            .layout { measurable, constraints ->
-                val collapse = collapseProgress().coerceIn(0f, 1f)
-                val active = activeProgress().coerceIn(0f, 1f)
-                val reservePx = (avatarReservePx * collapse * (1f - active)).roundToInt()
-                val width = (constraints.maxWidth - reservePx).coerceAtLeast(0)
-                val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
-                layout(width, placeable.height) { placeable.placeRelative(0, 0) }
-            }
             .graphicsLayer {
                 val p = maxOf(
                     collapseProgress().coerceIn(0f, 1f),
@@ -107,54 +107,49 @@ internal fun SearchMorphingPill(
             }
             .then(pillClickModifier)
             .height(InputFieldHeight)
-            .clip(pillShape)
-            .then(
-                if (glassState != null) {
-                    Modifier.glassStroke(
-                        shape = pillShape,
-                        strokeWidth = SettingsDimensions.GlassBorderThickness,
-                        topAlpha = SettingsDimensions.GlassBorderTopAlpha,
-                        bottomAlpha = SettingsDimensions.GlassBorderBottomAlpha,
-                        topColor = Color.White,
-                        bottomColor = Color.Black,
+            .drawWithContent draw@{
+                val collapse = collapseProgress().coerceIn(0f, 1f)
+                val active = activeProgress().coerceIn(0f, 1f)
+                val currentWidth = (size.width - avatarReservePx * collapse * (1f - active)).coerceAtLeast(0f)
+                if (currentWidth > 0f) {
+                    val radius = CornerRadius(size.height / 2f)
+                    drawRoundRect(
+                        color = pillFillColor,
+                        topLeft = Offset.Zero,
+                        size = Size(currentWidth, size.height),
+                        cornerRadius = radius,
                     )
-                } else {
-                    Modifier
-                },
-            ),
-    ) {
-        if (glassState != null) {
-            GlassPillBackground(
-                state = glassState,
-                blurRadius = { SettingsDimensions.BlurRadiusDefault },
-                tint = containerColor.copy(
-                    alpha = if (pureBlack) {
-                        SettingsDimensions.HazePureBlackTintAlpha
-                    } else {
-                        SettingsDimensions.HazeDefaultTintAlpha
-                    },
-                ),
-                foundationColor = containerColor,
-                shape = pillShape,
-                tileMode = Shader.TileMode.CLAMP,
-                bleed = true,
-                modifier = Modifier.matchParentSize(),
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(containerColor),
-            )
-        }
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .graphicsLayer {
-                    alpha = activeProgress().coerceIn(0f, 1f) * SearchPillActiveHighlightAlpha
+                    if (active > 0f) {
+                        drawRoundRect(
+                            color = highlightColor.copy(alpha = active * SearchPillActiveHighlightAlpha),
+                            topLeft = Offset.Zero,
+                            size = Size(currentWidth, size.height),
+                            cornerRadius = radius,
+                        )
+                    }
+                    val strokeWidthPx = SettingsDimensions.GlassBorderThickness.toPx()
+                    if (strokeWidthPx > 0f && currentWidth > strokeWidthPx) {
+                        drawRoundRect(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.White.copy(alpha = SettingsDimensions.GlassBorderTopAlpha),
+                                    Color.Black.copy(alpha = SettingsDimensions.GlassBorderBottomAlpha),
+                                ),
+                                startY = 0f,
+                                endY = size.height,
+                            ),
+                            topLeft = Offset(strokeWidthPx / 2f, strokeWidthPx / 2f),
+                            size = Size(currentWidth - strokeWidthPx, size.height - strokeWidthPx),
+                            cornerRadius = CornerRadius((size.height - strokeWidthPx) / 2f),
+                            style = Stroke(strokeWidthPx),
+                        )
+                    }
                 }
-                .background(MaterialTheme.colorScheme.primary),
-        )
+                clipRect(left = 0f, top = 0f, right = currentWidth, bottom = size.height) {
+                    this@draw.drawContent()
+                }
+            },
+    ) {
         Crossfade(
             targetState = searchState.active,
             animationSpec = YumaMotion.morphSpec<Float>(),
@@ -167,6 +162,7 @@ internal fun SearchMorphingPill(
                     placeholderResId = placeholderResId,
                     effectiveSearchEngine = effectiveSearchEngine,
                     isSpotifyAuthenticated = isSpotifyAuthenticated,
+                    trailingShift = trailingShift,
                     onToggleEngine = onToggleEngine,
                     onVoiceSearch = onVoiceSearch,
                 )
@@ -175,6 +171,7 @@ internal fun SearchMorphingPill(
                     searchSource = searchState.searchSource,
                     effectiveSearchEngine = effectiveSearchEngine,
                     placeholderResId = placeholderResId,
+                    trailingShift = trailingShift,
                 )
             }
         }
@@ -186,6 +183,7 @@ private fun BrowseSearchPillContent(
     searchSource: SearchSource,
     effectiveSearchEngine: OnlineSearchEngine,
     placeholderResId: Int,
+    trailingShift: () -> Float,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -211,7 +209,10 @@ private fun BrowseSearchPillContent(
         SearchProviderBadge(
             searchSource = searchSource,
             effectiveSearchEngine = effectiveSearchEngine,
-            modifier = Modifier.padding(end = 12.dp),
+            modifier =
+                Modifier
+                    .graphicsLayer { translationX = trailingShift() }
+                    .padding(end = 12.dp),
         )
     }
 }
@@ -222,6 +223,7 @@ private fun ActiveSearchPillContent(
     placeholderResId: Int,
     effectiveSearchEngine: OnlineSearchEngine,
     isSpotifyAuthenticated: Boolean,
+    trailingShift: () -> Float,
     onToggleEngine: () -> Unit,
     onVoiceSearch: () -> Unit,
 ) {
@@ -273,49 +275,54 @@ private fun ActiveSearchPillContent(
                 }
             },
         )
-        if (searchState.query.text.isNotEmpty()) {
-            IconButton(
-                onClick = { searchState.onQueryChange(TextFieldValue("")) },
-                onLongClick = {},
-            ) {
-                Icon(painterResource(R.drawable.close), contentDescription = null)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.graphicsLayer { translationX = trailingShift() },
+        ) {
+            if (searchState.query.text.isNotEmpty()) {
+                IconButton(
+                    onClick = { searchState.onQueryChange(TextFieldValue("")) },
+                    onLongClick = {},
+                ) {
+                    Icon(painterResource(R.drawable.close), contentDescription = null)
+                }
+            } else {
+                IconButton(
+                    onClick = onVoiceSearch,
+                    onLongClick = {},
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.mic),
+                        contentDescription = stringResource(R.string.voice_search),
+                    )
+                }
             }
-        } else {
+            if (searchState.searchSource == SearchSource.ONLINE && isSpotifyAuthenticated) {
+                IconButton(
+                    onClick = onToggleEngine,
+                    onLongClick = {},
+                ) {
+                    SearchProviderBadge(
+                        searchSource = searchState.searchSource,
+                        effectiveSearchEngine = effectiveSearchEngine,
+                    )
+                }
+            }
             IconButton(
-                onClick = onVoiceSearch,
+                onClick = { searchState.onSearchSourceChange(searchState.searchSource.toggle()) },
                 onLongClick = {},
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.mic),
-                    contentDescription = stringResource(R.string.voice_search),
+                    painter = painterResource(
+                        if (searchState.searchSource == SearchSource.LOCAL) {
+                            R.drawable.library_music
+                        } else {
+                            R.drawable.language
+                        },
+                    ),
+                    contentDescription = null,
                 )
             }
-        }
-        if (searchState.searchSource == SearchSource.ONLINE && isSpotifyAuthenticated) {
-            IconButton(
-                onClick = onToggleEngine,
-                onLongClick = {},
-            ) {
-                SearchProviderBadge(
-                    searchSource = searchState.searchSource,
-                    effectiveSearchEngine = effectiveSearchEngine,
-                )
-            }
-        }
-        IconButton(
-            onClick = { searchState.onSearchSourceChange(searchState.searchSource.toggle()) },
-            onLongClick = {},
-        ) {
-            Icon(
-                painter = painterResource(
-                    if (searchState.searchSource == SearchSource.LOCAL) {
-                        R.drawable.library_music
-                    } else {
-                        R.drawable.language
-                    },
-                ),
-                contentDescription = null,
-            )
         }
     }
 }
