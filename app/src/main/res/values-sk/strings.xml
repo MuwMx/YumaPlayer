@@ -581,4 +581,15 @@
     <string name="refresh_suggestions">Obnoviť návrhy</string>
     <string name="suggestions">Návrhy</string>
     <string name="content_desc_suggestions_available">Dostupné návrhy</string>
+    <string name="add_count">Pridať (%1$d)</string>
+    <string name="addon_probe_online_tracks">Online · %1$d ms (%2$d skladieb)</string>
+    <string name="unsaved_account_dialog_cancel">Zrušiť prihlásenie</string>
+    <string name="tap_to_cancel">Ťuknutím zrušíte</string>
+    <string name="action_cancel">ZRUŠIŤ</string>
+    <string name="cancel">Zrušiť</string>
+    <string name="download_batch_cancel">Zrušiť</string>
+    <string name="add_to_spotify_playlist">Pridať do Spotify playlistu</string>
+    <string name="add_to_playlist_title">Pridať do playlistu</string>
+    <string name="add_to_playlist_desc">Pridať do vlastného playlistu</string>
+    <string name="playlist_add_local_to_synced_note">Poznámka: Pridávanie lokálnych skladieb do synchronizovaných/vzdialených playlistov nie je podporované. Akákoľvek iná kombinácia je prípustná.</string>
 </resources>
