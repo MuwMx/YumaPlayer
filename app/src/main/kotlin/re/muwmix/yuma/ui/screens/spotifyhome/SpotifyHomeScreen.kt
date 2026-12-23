@@ -78,6 +78,7 @@ import re.muwmix.yuma.ui.screens.spotifyhome.SpotifyAlbumSectionRow
 import re.muwmix.yuma.ui.screens.spotifyhome.SpotifyArtistSectionRow
 import re.muwmix.yuma.ui.screens.spotifyhome.SpotifyPlaylistSectionRow
 import re.muwmix.yuma.ui.screens.spotifyhome.SpotifyRecentPanel
+import re.muwmix.yuma.ui.screens.spotifyhome.SpotifyTrackCardSectionRow
 import re.muwmix.yuma.ui.screens.spotifyhome.SpotifyTrackSectionRow
 import re.muwmix.yuma.ui.screens.spotifyhome.resolveSpotifySectionTitle
 import java.time.LocalDate
@@ -334,33 +335,39 @@ fun SpotifyHomeScreen(
                         }
 
                         state.sections.forEachIndexed { index, section ->
-                            val showSectionHeader =
-                                section.title != "spotify_recently_played" || state.recentItems.isEmpty()
-                            if (showSectionHeader) {
-                                item(
-                                    key = "spotify_section_title_${section.title}_$index",
-                                    contentType = "section_header"
-                                ) {
-                                    HomeSectionHeader(
-                                        title = resolveSpotifySectionTitle(section),
-                                        marqueeEnabled = LocalMarqueeEnabled.current,
-                                        modifier = Modifier.animateItem()
-                                    )
-                                }
+                            item(
+                                key = "spotify_section_title_${section.title}_$index",
+                                contentType = "section_header"
+                            ) {
+                                HomeSectionHeader(
+                                    title = resolveSpotifySectionTitle(section),
+                                    marqueeEnabled = LocalMarqueeEnabled.current,
+                                    modifier = Modifier.animateItem()
+                                )
                             }
 
                             item(
                                 key = "spotify_section_content_${section.title}_$index",
                                 contentType = "section_content"
                             ) {
-                                when (section.type) {
-                                    SectionType.TRACKS -> {
-                                        SpotifyTrackSectionRow(
-                                            tracks = section.tracks,
-                                            horizontalItemWidth = horizontalTrackItemWidth,
-                                            isPlayingProvider = isPlayingProvider,
-                                            mediaMetadataProvider = mediaMetadataProvider,
-                                            onTrackClick = { track ->
+                                val onTrackClick: (SpotifyTrack) -> Unit = { track ->
+                                    playerConnection.playQueue(
+                                        SpotifyTracksQueue(
+                                            title = section.title,
+                                            initialTracks = section.tracks,
+                                            startIndex = section.tracks.indexOf(track),
+                                            totalCount = section.tracks.size,
+                                            hasCustomOrder = true,
+                                        )
+                                    )
+                                }
+                                val onTrackLongClick: (SpotifyTrack) -> Unit = { track ->
+                                    haptics.longPress()
+                                    menuState.show {
+                                        SpotifyTrackMenu(
+                                            track = track,
+                                            navController = navController,
+                                            onPlay = {
                                                 playerConnection.playQueue(
                                                     SpotifyTracksQueue(
                                                         title = section.title,
@@ -371,27 +378,31 @@ fun SpotifyHomeScreen(
                                                     )
                                                 )
                                             },
-                                            onTrackLongClick = { track ->
-                                                haptics.longPress()
-                                                menuState.show {
-                                                    SpotifyTrackMenu(
-                                                        track = track,
-                                                        navController = navController,
-                                                        onPlay = {
-                                                            playerConnection.playQueue(
-                                                                SpotifyTracksQueue(
-                                                                    title = section.title,
-                                                                    initialTracks = section.tracks,
-                                                                    startIndex = section.tracks.indexOf(track),
-                                                                    totalCount = section.tracks.size,
-                                                                    hasCustomOrder = true,
-                                                                )
-                                                            )
-                                                        },
-                                                        onDismiss = menuState::dismiss,
-                                                    )
-                                                }
-                                            },
+                                            onDismiss = menuState::dismiss,
+                                        )
+                                    }
+                                }
+                                when (section.type) {
+                                    SectionType.TRACKS -> {
+                                        SpotifyTrackSectionRow(
+                                            tracks = section.tracks,
+                                            horizontalItemWidth = horizontalTrackItemWidth,
+                                            widthFactor = widthFactor,
+                                            isPlayingProvider = isPlayingProvider,
+                                            mediaMetadataProvider = mediaMetadataProvider,
+                                            onTrackClick = onTrackClick,
+                                            onTrackLongClick = onTrackLongClick,
+                                            revealSeenState = revealSeenState,
+                                            modifier = Modifier.animateItem()
+                                        )
+                                    }
+                                    SectionType.TRACK_CARDS -> {
+                                        SpotifyTrackCardSectionRow(
+                                            tracks = section.tracks,
+                                            isPlayingProvider = isPlayingProvider,
+                                            mediaMetadataProvider = mediaMetadataProvider,
+                                            onTrackClick = onTrackClick,
+                                            onTrackLongClick = onTrackLongClick,
                                             revealSeenState = revealSeenState,
                                             modifier = Modifier.animateItem()
                                         )

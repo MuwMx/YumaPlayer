@@ -22,6 +22,7 @@ data class SpotifyHomeSection(
 
 enum class SectionType {
     TRACKS,
+    TRACK_CARDS,
     ARTISTS,
     ALBUMS,
     PLAYLISTS

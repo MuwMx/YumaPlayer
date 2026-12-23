@@ -6,13 +6,22 @@
 
 package re.muwmix.yuma.ui.screens.spotifyhome
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,13 +32,17 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -41,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
+import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.HomeShelfThumbnailCornerRadius
 import re.muwmix.yuma.constants.ListItemHeight
@@ -55,17 +69,22 @@ import re.muwmix.yuma.spotify.models.SpotifyAlbum
 import re.muwmix.yuma.spotify.models.SpotifyArtist
 import re.muwmix.yuma.spotify.models.SpotifyPlaylist
 import re.muwmix.yuma.spotify.models.SpotifyTrack
-import re.muwmix.yuma.utils.LikeSourceResolver
+import re.muwmix.yuma.ui.component.GridItem
+import re.muwmix.yuma.ui.component.ItemThumbnail
 import re.muwmix.yuma.ui.component.RevealSeenState
 import re.muwmix.yuma.ui.component.YouTubeGridItem
 import re.muwmix.yuma.ui.component.YumaTrackRow
 import re.muwmix.yuma.ui.component.rememberRevealSeenState
 import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.navigation.containerTransformSource
+import re.muwmix.yuma.ui.theme.YdsInsets
 import re.muwmix.yuma.ui.theme.coverBorder
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.utils.SnapLayoutInfoProvider
 import re.muwmix.yuma.ui.utils.resize
+import re.muwmix.yuma.utils.LikeSourceResolver
+import re.muwmix.yuma.utils.makeTimeString
 
 @Composable
 internal fun resolveSpotifySectionTitle(section: SpotifyHomeSection): String {
@@ -81,6 +100,7 @@ internal fun resolveSpotifySectionTitle(section: SpotifyHomeSection): String {
         title == "spotify_discover" -> stringResource(R.string.spotify_discover)
         title == "spotify_your_playlists" -> stringResource(R.string.spotify_your_playlists)
         title == "spotify_new_releases" -> stringResource(R.string.spotify_new_releases)
+        title == "spotify_quick_picks" -> stringResource(R.string.quick_picks)
         title == "spotify_recently_played" -> stringResource(R.string.spotify_recently_played)
         title == "spotify_dynamic_mix" -> stringResource(R.string.spotify_dynamic_mix)
         title == "spotify_time_morning" -> stringResource(R.string.spotify_time_morning)
@@ -91,10 +111,144 @@ internal fun resolveSpotifySectionTitle(section: SpotifyHomeSection): String {
     }
 }
 
+private fun resolveSpotifyTrackActive(
+    track: SpotifyTrack,
+    currentMetadata: MediaMetadata?,
+    cleanTrackId: String?,
+): Boolean = currentMetadata != null && (
+    currentMetadata.id == track.id ||
+        currentMetadata.id == "$SPOTIFY_PLACEHOLDER_PREFIX${track.id}" ||
+        (cleanTrackId != null && (
+            currentMetadata.id == cleanTrackId ||
+                currentMetadata.id == "$SPOTIFY_PLACEHOLDER_PREFIX$cleanTrackId" ||
+                currentMetadata.spotifyTrackId == cleanTrackId
+            )) ||
+        (track.id.isNotBlank() && currentMetadata.spotifyTrackId == track.id)
+    )
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun SpotifyTrackSectionRow(
     tracks: List<SpotifyTrack>,
     horizontalItemWidth: Dp,
+    onTrackClick: (SpotifyTrack) -> Unit,
+    modifier: Modifier = Modifier,
+    widthFactor: Float = 0.9f,
+    isPlayingProvider: () -> Boolean = { false },
+    mediaMetadataProvider: () -> MediaMetadata? = { null },
+    onTrackLongClick: ((SpotifyTrack) -> Unit)? = null,
+    revealSeenState: RevealSeenState = rememberRevealSeenState(),
+) {
+    val rowCount = tracks.size.coerceIn(1, 4)
+    val pageCount = (tracks.size + rowCount - 1) / rowCount
+    val lazyGridState = rememberLazyGridState()
+    val snapLayoutInfoProvider = remember(lazyGridState, widthFactor) {
+        SnapLayoutInfoProvider(
+            lazyGridState = lazyGridState,
+            positionInLayout = { layoutSize, itemSize ->
+                layoutSize * widthFactor / 2f - itemSize / 2f
+            },
+        )
+    }
+    Column(modifier = modifier.fillMaxWidth()) {
+        LazyHorizontalGrid(
+            state = lazyGridState,
+            rows = GridCells.Fixed(rowCount),
+            flingBehavior = rememberSnapFlingBehavior(snapLayoutInfoProvider),
+            contentPadding = YdsInsets.stableSystemBars
+                .only(WindowInsetsSides.Horizontal)
+                .asPaddingValues(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(ListItemHeight * rowCount),
+        ) {
+            gridItemsIndexed(
+                items = tracks,
+                key = { _, track -> "spotify_track_${track.id}" },
+                contentType = { _, _ -> "spotify_track" }
+            ) { index, track ->
+                Box(
+                    contentAlignment = Alignment.CenterStart,
+                    modifier = Modifier
+                        .width(horizontalItemWidth)
+                        .revealOnAppear(
+                            key = "spotify_track_${track.id}_$index",
+                            seenState = revealSeenState,
+                            delayMillis = minOf(index, 4) * 60,
+                        ),
+                ) {
+                    val cleanTrackId = remember(track.id) { LikeSourceResolver.extractCleanSpotifyId(track.id) }
+                    val currentMetadata = mediaMetadataProvider()
+                    val isActive = resolveSpotifyTrackActive(track, currentMetadata, cleanTrackId)
+                    val openTrackMenu = onTrackLongClick?.let { cb -> { cb(track) } }
+                    YumaTrackRow(
+                        title = track.name,
+                        subtitle = track.artists.joinToString { it.name },
+                        thumbnailUrl = SpotifyMapper.getTrackThumbnailMedium(track),
+                        durationMs = track.durationMs.toLong(),
+                        isExplicit = track.explicit,
+                        onClick = { onTrackClick(track) },
+                        onLongClick = openTrackMenu,
+                        onMenuClick = openTrackMenu,
+                        isActive = isActive,
+                        isPlaying = isPlayingProvider(),
+                        showSongIconPlaceholder = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+        if (pageCount > 1) {
+            val currentPage by remember(lazyGridState, rowCount, pageCount) {
+                derivedStateOf {
+                    (lazyGridState.firstVisibleItemIndex / rowCount).coerceIn(0, pageCount - 1)
+                }
+            }
+            val animationsDisabled = LocalAnimationsDisabled.current
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+            ) {
+                repeat(pageCount) { index ->
+                    val isSelected = index == currentPage
+                    val targetWidth = if (isSelected) 18.dp else 6.dp
+                    val dotWidth = if (animationsDisabled) {
+                        targetWidth
+                    } else {
+                        val animatedWidth by animateDpAsState(
+                            targetValue = targetWidth,
+                            animationSpec = tween(durationMillis = 220),
+                            label = "spotifySectionDotWidth",
+                        )
+                        animatedWidth
+                    }
+                    Box(
+                        modifier = Modifier
+                            .height(6.dp)
+                            .width(dotWidth)
+                            .clip(CircleShape)
+                            .background(
+                                color = if (isSelected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                                },
+                                shape = CircleShape,
+                            ),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun SpotifyTrackCardSectionRow(
+    tracks: List<SpotifyTrack>,
     onTrackClick: (SpotifyTrack) -> Unit,
     modifier: Modifier = Modifier,
     isPlayingProvider: () -> Boolean = { false },
@@ -102,60 +256,63 @@ internal fun SpotifyTrackSectionRow(
     onTrackLongClick: ((SpotifyTrack) -> Unit)? = null,
     revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
-    val rowCount = tracks.size.coerceIn(1, 2)
-    val verticalSpacing = 4.dp
-    LazyHorizontalGrid(
-        state = rememberLazyGridState(),
-        rows = GridCells.Fixed(rowCount),
-        verticalArrangement = Arrangement.spacedBy(verticalSpacing),
+    val cardShape = RoundedCornerShape(HomeShelfThumbnailCornerRadius)
+    LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
-        modifier = modifier
-            .fillMaxWidth()
-            .height(ListItemHeight * rowCount + verticalSpacing * (rowCount - 1)),
+        horizontalArrangement = Arrangement.spacedBy(15.dp),
+        modifier = modifier,
     ) {
-        gridItemsIndexed(
+        itemsIndexed(
             items = tracks,
-            key = { _, track -> "spotify_track_${track.id}" },
-            contentType = { _, _ -> "spotify_track" }
+            key = { _, track -> "spotify_track_card_${track.id}" },
+            contentType = { _, _ -> "spotify_track_card" }
         ) { index, track ->
-            Box(
-                contentAlignment = Alignment.CenterStart,
+            val cleanTrackId = remember(track.id) { LikeSourceResolver.extractCleanSpotifyId(track.id) }
+            val currentMetadata = mediaMetadataProvider()
+            val isActive = resolveSpotifyTrackActive(track, currentMetadata, cleanTrackId)
+            GridItem(
+                title = track.name,
+                subtitle = track.artists.joinToString { it.name },
+                fillMaxWidth = true,
                 modifier = Modifier
-                    .width(horizontalItemWidth)
+                    .width(150.dp)
                     .revealOnAppear(
-                        key = "spotify_track_${track.id}_$index",
+                        key = "spotify_track_card_${track.id}_$index",
                         seenState = revealSeenState,
                         delayMillis = minOf(index, 4) * 60,
-                    ),
-            ) {
-                val cleanTrackId = remember(track.id) { LikeSourceResolver.extractCleanSpotifyId(track.id) }
-                val currentMetadata = mediaMetadataProvider()
-                val isActive = currentMetadata != null && (
-                    currentMetadata.id == track.id ||
-                        currentMetadata.id == "$SPOTIFY_PLACEHOLDER_PREFIX${track.id}" ||
-                        (cleanTrackId != null && (
-                            currentMetadata.id == cleanTrackId ||
-                                currentMetadata.id == "$SPOTIFY_PLACEHOLDER_PREFIX$cleanTrackId" ||
-                                currentMetadata.spotifyTrackId == cleanTrackId
-                            )) ||
-                        (track.id.isNotBlank() && currentMetadata.spotifyTrackId == track.id)
                     )
-                val openTrackMenu = onTrackLongClick?.let { cb -> { cb(track) } }
-                YumaTrackRow(
-                    title = track.name,
-                    subtitle = track.artists.joinToString { it.name },
-                    thumbnailUrl = SpotifyMapper.getTrackThumbnailMedium(track),
-                    durationMs = track.durationMs.toLong(),
-                    isExplicit = track.explicit,
-                    onClick = { onTrackClick(track) },
-                    onLongClick = openTrackMenu,
-                    onMenuClick = openTrackMenu,
-                    isActive = isActive,
-                    isPlaying = isPlayingProvider(),
-                    showSongIconPlaceholder = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+                    .yumaClickable(
+                        onLongClick = onTrackLongClick?.let { cb -> { cb(track) } },
+                        onClick = { onTrackClick(track) },
+                    ),
+                thumbnailContent = {
+                    ItemThumbnail(
+                        thumbnailUrl = SpotifyMapper.getTrackThumbnailMedium(track),
+                        isActive = isActive,
+                        isPlaying = isPlayingProvider(),
+                        shape = cardShape,
+                        modifier = Modifier.coverBorder(shape = cardShape),
+                    )
+                    if (track.durationMs > 0L) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(8.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(Color.Black.copy(alpha = 0.68f), RoundedCornerShape(50)),
+                        ) {
+                            Text(
+                                text = makeTimeString(track.durationMs.toLong()),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White,
+                                maxLines = 1,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                            )
+                        }
+                    }
+                },
+            )
         }
     }
 }

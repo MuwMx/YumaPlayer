@@ -163,10 +163,10 @@ class SpotifyHomeViewModel @Inject constructor(
                     previousSections.filterNot { section ->
                         section.title == TITLE_TOP_TRACKS ||
                             section.title == TITLE_NEW_RELEASES ||
-                            section.title == TITLE_RECENTLY_PLAYED ||
+                            section.title == TITLE_QUICK_PICKS ||
                             section.title in DYNAMIC_SECTION_TITLES
                     }
-                val previousRecentlyPlayed = previousSections.firstOrNull { it.title == TITLE_RECENTLY_PLAYED }
+                val previousQuickPicks = previousSections.firstOrNull { it.title == TITLE_QUICK_PICKS }
                 val previousTopTracks = previousSections.firstOrNull { it.title == TITLE_TOP_TRACKS }
 
                 val topTracks = cachedData.topTracks.ifEmpty { previousTopTracks?.tracks.orEmpty() }
@@ -304,7 +304,7 @@ class SpotifyHomeViewModel @Inject constructor(
                     if (mergedRecentTracks.isNotEmpty()) {
                         recentSections.add(
                             SpotifyHomeSection(
-                                title = TITLE_RECENTLY_PLAYED,
+                                title = TITLE_QUICK_PICKS,
                                 type = SectionType.TRACKS,
                                 tracks = mergedRecentTracks,
                             ),
@@ -315,13 +315,13 @@ class SpotifyHomeViewModel @Inject constructor(
                     if (fallbackMerged.isNotEmpty()) {
                         recentSections.add(
                             SpotifyHomeSection(
-                                title = TITLE_RECENTLY_PLAYED,
+                                title = TITLE_QUICK_PICKS,
                                 type = SectionType.TRACKS,
                                 tracks = fallbackMerged,
                             ),
                         )
                     } else {
-                        previousRecentlyPlayed?.let { recentSections.add(it) }
+                        previousQuickPicks?.let { recentSections.add(it) }
                     }
                 }
 
@@ -335,9 +335,9 @@ class SpotifyHomeViewModel @Inject constructor(
                     )
                 val sections = mutableListOf<SpotifyHomeSection>()
                 sections.addAll(recentSections)
+                sections.addAll(newReleaseSections)
                 sections.addAll(dynamicSections)
                 sections.addAll(topTrackSections)
-                sections.addAll(newReleaseSections)
                 sections.addAll(homeSections)
 
                 if (homeSucceeded) {
@@ -468,7 +468,7 @@ class SpotifyHomeViewModel @Inject constructor(
                 add(
                     SpotifyHomeSection(
                         title = TITLE_DYNAMIC_MIX,
-                        type = SectionType.TRACKS,
+                        type = SectionType.TRACK_CARDS,
                         tracks = primaryTracks,
                     ),
                 )
@@ -477,7 +477,7 @@ class SpotifyHomeViewModel @Inject constructor(
                 add(
                     SpotifyHomeSection(
                         title = timeOfDaySectionTitle(seeds.timeOfDayBucket),
-                        type = SectionType.TRACKS,
+                        type = SectionType.TRACK_CARDS,
                         tracks = timeTracks,
                     ),
                 )
@@ -536,7 +536,7 @@ class SpotifyHomeViewModel @Inject constructor(
         const val HOME_CACHE_TTL_MS = 15L * 60L * 1000L
         const val TITLE_TOP_TRACKS = "spotify_top_tracks"
         const val TITLE_NEW_RELEASES = "spotify_new_releases"
-        const val TITLE_RECENTLY_PLAYED = "spotify_recently_played"
+        const val TITLE_QUICK_PICKS = "spotify_quick_picks"
         const val TITLE_DYNAMIC_MIX = "spotify_dynamic_mix"
         const val TITLE_TIME_MORNING = "spotify_time_morning"
         const val TITLE_TIME_DAY = "spotify_time_day"
