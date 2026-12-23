@@ -71,6 +71,7 @@ import re.muwmix.yuma.spotify.models.SpotifyPlaylist
 import re.muwmix.yuma.spotify.models.SpotifyTrack
 import re.muwmix.yuma.ui.component.GridItem
 import re.muwmix.yuma.ui.component.ItemThumbnail
+import re.muwmix.yuma.ui.component.OverlayPlayButton
 import re.muwmix.yuma.ui.component.RevealSeenState
 import re.muwmix.yuma.ui.component.YouTubeGridItem
 import re.muwmix.yuma.ui.component.YumaTrackRow
@@ -300,6 +301,7 @@ internal fun SpotifyTrackCardSectionRow(
                         shape = cardShape,
                         modifier = Modifier.coverBorder(shape = cardShape),
                     )
+                    OverlayPlayButton(visible = !isActive)
                     if (track.durationMs > 0L) {
                         Box(
                             contentAlignment = Alignment.Center,

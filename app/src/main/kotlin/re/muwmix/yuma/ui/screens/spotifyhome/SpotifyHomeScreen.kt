@@ -342,11 +342,6 @@ fun SpotifyHomeScreen(
                                 HomeSectionHeader(
                                     title = resolveSpotifySectionTitle(section),
                                     marqueeEnabled = LocalMarqueeEnabled.current,
-                                    onClick = if (section.title == "spotify_quick_picks") {
-                                        { navController.navigate("history") }
-                                    } else {
-                                        null
-                                    },
                                     modifier = Modifier.animateItem()
                                 )
                             }
