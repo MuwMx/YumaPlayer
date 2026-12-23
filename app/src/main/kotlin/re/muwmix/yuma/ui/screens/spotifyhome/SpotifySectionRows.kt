@@ -204,7 +204,20 @@ internal fun SpotifyTrackSectionRow(
         if (pageCount > 1) {
             val currentPage by remember(lazyGridState, rowCount, pageCount) {
                 derivedStateOf {
-                    (lazyGridState.firstVisibleItemIndex / rowCount).coerceIn(0, pageCount - 1)
+                    when {
+                        !lazyGridState.canScrollBackward -> 0
+                        !lazyGridState.canScrollForward -> pageCount - 1
+                        else -> {
+                            val layoutInfo = lazyGridState.layoutInfo
+                            val viewportCenter =
+                                (layoutInfo.viewportStartOffset + layoutInfo.viewportEndOffset) / 2
+                            val centeredItem = layoutInfo.visibleItemsInfo.minByOrNull { item ->
+                                kotlin.math.abs((item.offset.x + item.size.width / 2) - viewportCenter)
+                            }
+                            val idx = centeredItem?.index ?: lazyGridState.firstVisibleItemIndex
+                            (idx / rowCount).coerceIn(0, pageCount - 1)
+                        }
+                    }
                 }
             }
             val animationsDisabled = LocalAnimationsDisabled.current
