@@ -10,35 +10,71 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import re.muwmix.yuma.innertube.YouTube
 import re.muwmix.yuma.innertube.models.BrowseEndpoint
-import java.util.concurrent.ConcurrentHashMap
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.glassBorder
+import re.muwmix.yuma.ui.theme.yumaClickable
+
+private val MoodAndGenresCoverShape = RoundedCornerShape(8.dp)
+
+private data class FanCoverSpec(
+    val size: Dp,
+    val rotationZ: Float,
+    val endPadding: Dp,
+    val bottomPadding: Dp,
+    val alpha: Float,
+)
+
+private val FanCoverSpecs =
+    listOf(
+        FanCoverSpec(
+            size = 54.dp,
+            rotationZ = 4f,
+            endPadding = 4.dp,
+            bottomPadding = 4.dp,
+            alpha = 1f,
+        ),
+        FanCoverSpec(
+            size = 48.dp,
+            rotationZ = -10f,
+            endPadding = 18.dp,
+            bottomPadding = 10.dp,
+            alpha = 0.96f,
+        ),
+        FanCoverSpec(
+            size = 42.dp,
+            rotationZ = -22f,
+            endPadding = 30.dp,
+            bottomPadding = 16.dp,
+            alpha = 0.9f,
+        ),
+    )
 
 @Composable
 fun MoodAndGenresButton(
@@ -48,79 +84,62 @@ fun MoodAndGenresButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colorScheme = MaterialTheme.colorScheme
+    val yumaColors = LocalYumaColors.current
     val base = remember(stripeColor) { Color(stripeColor) }
-    val artworkUrl = rememberMoodAndGenresArtworkUrl(endpoint)
-    val artworkModel = rememberMoodAndGenresArtworkModel(endpoint = endpoint, artworkUrl = artworkUrl)
-    val cardStart =
-        remember(base, colorScheme.primaryContainer) {
-            lerp(base, colorScheme.primaryContainer, 0.18f)
-        }
-    val cardEnd =
-        remember(base, colorScheme.surfaceContainerHighest) {
-            lerp(base, colorScheme.surfaceContainerHighest, 0.34f)
-        }
-    val coverStart =
-        remember(base, colorScheme.surface) {
-            lerp(base, colorScheme.surface, 0.28f)
-        }
-    val coverEnd =
-        remember(base, colorScheme.scrim) {
-            lerp(base, colorScheme.scrim, 0.2f)
-        }
+    val darkSurface = yumaColors.cardBackgroundOpaque
+    val cardStart = remember(base, darkSurface) { lerp(darkSurface, base, 0.58f) }
+    val cardMid = remember(base, darkSurface) { lerp(darkSurface, base, 0.34f) }
+    val cardEnd = remember(base, darkSurface) { lerp(darkSurface, base, 0.18f) }
+    val coverStart = remember(base, darkSurface) { lerp(base, darkSurface, 0.25f) }
+    val coverEnd = remember(base) { lerp(base, Color.Black, 0.3f) }
     val cardBrush =
-        remember(cardStart, cardEnd) {
-            Brush.linearGradient(
-                colors = listOf(cardStart, cardEnd),
-                start = Offset.Zero,
-                end = Offset(900f, 650f),
-            )
+        remember(cardStart, cardMid, cardEnd) {
+            Brush.horizontalGradient(colors = listOf(cardStart, cardMid, cardEnd))
         }
     val coverBrush =
         remember(coverStart, coverEnd) {
             Brush.linearGradient(
                 colors = listOf(coverStart, coverEnd),
                 start = Offset.Zero,
-                end = Offset(360f, 360f),
+                end = Offset(140f, 140f),
             )
         }
-    val textScrimBrush =
-        remember(colorScheme.scrim) {
-            Brush.horizontalGradient(
-                colors =
-                    listOf(
-                        colorScheme.scrim.copy(alpha = 0.38f),
-                        colorScheme.scrim.copy(alpha = 0.18f),
-                        Color.Transparent,
-                    ),
-            )
-        }
+    val artworkUrls = rememberMoodAndGenresArtworks(endpoint)
 
-    Card(
-        onClick = onClick,
-        shape = MoodAndGenresButtonShape,
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    Box(
         modifier =
             modifier
-                .height(MoodAndGenresButtonHeight),
+                .height(MoodAndGenresButtonHeight)
+                .yumaClickable(onClick = onClick)
+                .clip(MoodAndGenresButtonShape)
+                .background(cardBrush)
+                .glassBorder(shape = MoodAndGenresButtonShape),
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .background(cardBrush),
-        ) {
-            Box(
-                modifier =
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 10.dp, end = 12.dp)
-                        .size(MoodAndGenresCoverSize)
-                        .clip(MoodAndGenresCoverShape)
-                        .background(coverBrush),
-            ) {
-                if (artworkModel != null) {
+        for (index in artworkUrls.take(FanCoverSpecs.size).indices.reversed()) {
+            val spec = FanCoverSpecs[index]
+            val artworkModel =
+                rememberMoodAndGenresArtworkModel(
+                    endpoint = endpoint,
+                    artworkUrl = artworkUrls[index],
+                    index = index,
+                )
+
+            if (artworkModel != null) {
+                Box(
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(end = spec.endPadding, bottom = spec.bottomPadding)
+                            .size(spec.size)
+                            .graphicsLayer {
+                                rotationZ = spec.rotationZ
+                                alpha = spec.alpha
+                                shadowElevation = 6.dp.toPx()
+                                shape = MoodAndGenresCoverShape
+                                clip = true
+                            }
+                            .background(coverBrush),
+                ) {
                     AsyncImage(
                         model = artworkModel,
                         contentDescription = null,
@@ -129,76 +148,77 @@ fun MoodAndGenresButton(
                     )
                 }
             }
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .background(textScrimBrush),
-            )
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
-                color = Color.White,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(start = 16.dp, end = 92.dp, bottom = 16.dp),
-            )
         }
+
+        Box(
+            modifier =
+                Modifier
+                    .matchParentSize()
+                    .drawWithCache {
+                        val brush =
+                            Brush.horizontalGradient(
+                                colorStops =
+                                    arrayOf(
+                                        0f to cardStart,
+                                        0.42f to cardStart.copy(alpha = 0.94f),
+                                        0.68f to cardMid.copy(alpha = 0.68f),
+                                        0.86f to cardEnd.copy(alpha = 0.16f),
+                                        1f to Color.Transparent,
+                                    ),
+                            )
+                        onDrawBehind {
+                            drawRect(brush = brush)
+                        }
+                    },
+        )
+
+        Text(
+            text = title,
+            style =
+                MaterialTheme.typography.titleSmall.copy(
+                    fontWeight = FontWeight.Bold,
+                    shadow =
+                        Shadow(
+                            color = Color.Black.copy(alpha = 0.35f),
+                            offset = Offset(0f, 1.5f),
+                            blurRadius = 4f,
+                        ),
+                ),
+            color = Color.White,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier =
+                Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = 14.dp, end = 52.dp, top = 10.dp, bottom = 10.dp),
+        )
     }
-}
-
-@Composable
-private fun rememberMoodAndGenresArtworkUrl(endpoint: BrowseEndpoint?): String? {
-    endpoint ?: return null
-
-    val cacheKey = buildMoodAndGenresArtworkCacheKey(endpoint)
-    val cachedArtwork = moodAndGenresArtworkCache[cacheKey]
-    val artworkUrl by produceState(initialValue = cachedArtwork, key1 = cacheKey) {
-        if (!value.isNullOrBlank()) return@produceState
-
-        val resolvedArtwork =
-            withContext(Dispatchers.IO) {
-                YouTube.browse(endpoint.browseId, endpoint.params).getOrNull()?.thumbnail
-            }
-
-        if (!resolvedArtwork.isNullOrBlank()) {
-            moodAndGenresArtworkCache[cacheKey] = resolvedArtwork
-            value = resolvedArtwork
-        }
-    }
-
-    return artworkUrl
 }
 
 @Composable
 private fun rememberMoodAndGenresArtworkModel(
     endpoint: BrowseEndpoint?,
-    artworkUrl: String?,
+    artworkUrl: String,
+    index: Int,
 ): ImageRequest? {
-    if (artworkUrl.isNullOrBlank()) return null
+    if (artworkUrl.isBlank()) return null
 
     val context = LocalContext.current
     val requestSizePx = with(LocalDensity.current) { MoodAndGenresArtworkRequestSize.roundToPx() }
     val cacheKey =
-        remember(endpoint, artworkUrl) {
-            endpoint?.let(::buildMoodAndGenresArtworkCacheKey) ?: artworkUrl
+        remember(endpoint, artworkUrl, index) {
+            val endpointKey = endpoint?.let(::buildMoodAndGenresArtworkCacheKey) ?: artworkUrl
+            "mood_and_genres:$endpointKey:$index"
         }
 
     return remember(context, artworkUrl, cacheKey, requestSizePx) {
         ImageRequest
             .Builder(context)
             .data(artworkUrl)
-            .memoryCacheKey("mood_and_genres:$cacheKey")
-            .diskCacheKey("mood_and_genres:$cacheKey")
+            .memoryCacheKey(cacheKey)
+            .diskCacheKey(cacheKey)
             .diskCachePolicy(CachePolicy.ENABLED)
             .size(requestSizePx)
             .build()
     }
 }
-
-private fun buildMoodAndGenresArtworkCacheKey(endpoint: BrowseEndpoint): String = "${endpoint.browseId}:${endpoint.params.orEmpty()}"
-
-private val moodAndGenresArtworkCache = ConcurrentHashMap<String, String>()

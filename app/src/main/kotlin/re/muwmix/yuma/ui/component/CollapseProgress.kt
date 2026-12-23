@@ -4,6 +4,7 @@
 
 package re.muwmix.yuma.ui.component
 
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -28,6 +29,7 @@ fun rememberCollapseProgress(
     listState: LazyListState,
     enterThreshold: Dp = 10.dp,
     exitThreshold: Dp = 2.dp,
+    animationSpec: FiniteAnimationSpec<Float>? = null,
 ): State<Float> {
     val density = LocalDensity.current
     val enterPx = remember(density, enterThreshold) { with(density) { enterThreshold.toPx() } }
@@ -53,11 +55,12 @@ fun rememberCollapseProgress(
 
     return animateFloatAsState(
         targetValue = if (isCollapsed) 1f else 0f,
-        animationSpec = if (animationsDisabled) {
-            snap()
-        } else {
-            spring(dampingRatio = 0.62f, stiffness = 320f)
-        },
+        animationSpec =
+            animationSpec ?: if (animationsDisabled) {
+                snap()
+            } else {
+                spring(dampingRatio = 0.62f, stiffness = 320f)
+            },
         label = "yumaCollapseProgress",
     )
 }

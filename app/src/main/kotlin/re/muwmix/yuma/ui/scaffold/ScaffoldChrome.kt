@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import re.muwmix.yuma.LocalAnimationsDisabled
@@ -24,6 +25,10 @@ import re.muwmix.yuma.constants.SpotifyConnectedKey
 import re.muwmix.yuma.constants.UseSpotifyHomeKey
 import re.muwmix.yuma.innertube.utils.hasYouTubeLoginCookie
 import re.muwmix.yuma.ui.component.glass.GlassState
+import re.muwmix.yuma.ui.screens.Screens
+import re.muwmix.yuma.ui.screens.news.NewsViewModel
+import re.muwmix.yuma.ui.screens.search.SearchMorphingTopBar
+import re.muwmix.yuma.ui.state.UpdateState
 import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
@@ -79,34 +84,70 @@ internal fun ScaffoldTopBarChrome(
     val resolvedAccountName = if (showSpotifyProfile) spotifyAccountName.ifBlank { accountName } else accountName
 
     Box(modifier = modifier.fillMaxWidth()) {
-        ScaffoldTopAppBar(
-            visible = appState.shouldShowTopBar,
-            navController = navController,
-            navBackStackEntry = appState.navBackStackEntry,
-            scrollController = appState.scrollController,
-            useRail = appState.useRail,
-            pureBlack = pureBlack,
-            splashDone = splashDone,
-            updateState = appState.updateState,
-            avatarUrl = resolvedAvatarUrl,
-            accountName = resolvedAccountName,
-            accentColor = accountAccentColor,
-            glassState = scaffoldGlassState.effectiveGlassState,
-            blurRadius = appState.blurRadius,
-            blurNavBar = appState.blurNavBar,
-        )
-        ScaffoldSearchBarHost(
-            searchState = appState.searchState,
-            navController = navController,
-            navBackStackEntry = appState.navBackStackEntry,
-            navigationItems = appState.navigationItems,
-            searchGlassState = scaffoldGlassState.effectiveGlassState,
-            isMiniPlayerVisible = appState.isMiniPlayerVisible,
-            disableAnimations = disableAnimations,
-            pureBlack = pureBlack,
-            blurRadius = appState.blurRadius,
-            modifier = Modifier.align(Alignment.TopCenter),
-        )
+        if (appState.currentRoute == Screens.Search.route) {
+            val newsViewModel: NewsViewModel = hiltViewModel()
+            val hasUnreadNews by newsViewModel.hasUnreadNews.collectAsStateWithLifecycle()
+            val hasUpdate =
+                splashDone &&
+                    (appState.updateState is UpdateState.SoftUpdate || appState.updateState is UpdateState.CriticalUpdate)
+            val searchHeaderConnection =
+                appState.scrollController.searchScrollBehavior.nestedScrollConnection as? HeaderScrollConnection
+            val collapseProgress: () -> Float = remember(searchHeaderConnection) {
+                {
+                    if (searchHeaderConnection?.isBound == true) {
+                        searchHeaderConnection.scrollProgress()
+                    } else {
+                        0f
+                    }
+                }
+            }
+            SearchMorphingTopBar(
+                searchState = appState.searchState,
+                navController = navController,
+                collapseProgress = collapseProgress,
+                glassState = scaffoldGlassState.effectiveGlassState,
+                isMiniPlayerVisible = appState.isMiniPlayerVisible,
+                disableAnimations = disableAnimations,
+                pureBlack = pureBlack,
+                blurRadius = appState.blurRadius,
+                blurNavBar = appState.blurNavBar,
+                avatarUrl = resolvedAvatarUrl,
+                accountName = resolvedAccountName,
+                accentColor = accountAccentColor,
+                hasUnreadNews = hasUnreadNews,
+                hasUpdate = hasUpdate,
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
+        } else {
+            ScaffoldTopAppBar(
+                visible = appState.shouldShowTopBar,
+                navController = navController,
+                navBackStackEntry = appState.navBackStackEntry,
+                scrollController = appState.scrollController,
+                useRail = appState.useRail,
+                pureBlack = pureBlack,
+                splashDone = splashDone,
+                updateState = appState.updateState,
+                avatarUrl = resolvedAvatarUrl,
+                accountName = resolvedAccountName,
+                accentColor = accountAccentColor,
+                glassState = scaffoldGlassState.effectiveGlassState,
+                blurRadius = appState.blurRadius,
+                blurNavBar = appState.blurNavBar,
+            )
+            ScaffoldSearchBarHost(
+                searchState = appState.searchState,
+                navController = navController,
+                navBackStackEntry = appState.navBackStackEntry,
+                navigationItems = appState.navigationItems,
+                searchGlassState = scaffoldGlassState.effectiveGlassState,
+                isMiniPlayerVisible = appState.isMiniPlayerVisible,
+                disableAnimations = disableAnimations,
+                pureBlack = pureBlack,
+                blurRadius = appState.blurRadius,
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
+        }
     }
 }
 

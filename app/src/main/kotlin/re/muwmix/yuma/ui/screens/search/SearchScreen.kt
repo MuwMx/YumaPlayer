@@ -9,10 +9,11 @@ package re.muwmix.yuma.ui.screens.search
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import re.muwmix.yuma.ui.component.YumaButton
@@ -22,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -34,8 +36,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import re.muwmix.yuma.LocalPlayerAwareWindowInsets
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.NavigationTitle
+import re.muwmix.yuma.ui.component.rememberCollapseProgress
 import re.muwmix.yuma.ui.component.rememberRevealSeenState
 import re.muwmix.yuma.ui.scaffold.BindHeaderScroll
+import re.muwmix.yuma.ui.theme.YumaMotion
 import re.muwmix.yuma.ui.screens.search.SearchDiscoveryScreenState
 import re.muwmix.yuma.ui.screens.search.SearchDiscoveryTab
 import re.muwmix.yuma.ui.screens.search.SearchDiscoveryViewModel
@@ -44,7 +48,6 @@ import re.muwmix.yuma.ui.screens.search.SearchDiscoveryViewModel
 @Composable
 fun SearchScreen(
     navController: NavController,
-    onSearchClick: () -> Unit,
     headerScrollConnection: NestedScrollConnection? = null,
     viewModel: SearchDiscoveryViewModel = hiltViewModel(),
 ) {
@@ -52,12 +55,19 @@ fun SearchScreen(
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val lazyListState = rememberLazyListState()
     val revealSeenState = rememberRevealSeenState()
+    val collapseProgress =
+        rememberCollapseProgress(
+            listState = lazyListState,
+            enterThreshold = 24.dp,
+            exitThreshold = 6.dp,
+            animationSpec = YumaMotion.morphSpec<Float>(),
+        )
+    val collapseProgressProvider = remember(collapseProgress) { { collapseProgress.value } }
 
     BindHeaderScroll(
         connection = headerScrollConnection,
-        lazyListState = lazyListState,
-        hasCollapsibleHeader = false,
-        standardThreshold = 48.dp,
+        hasCollapsibleHeader = true,
+        progressProvider = collapseProgressProvider,
     )
 
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -90,23 +100,12 @@ fun SearchScreen(
     ) {
         LazyColumn(
             state = lazyListState,
-            contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
+            contentPadding =
+                LocalPlayerAwareWindowInsets.current
+                    .add(WindowInsets(top = SearchMorphingTravel))
+                    .asPaddingValues(),
             modifier = Modifier.fillMaxSize(),
         ) {
-            item(
-                key = "search_field",
-                contentType = "search_field",
-            ) {
-                SearchEntryField(
-                    onClick = onSearchClick,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                            .animateItem(),
-                )
-            }
-
             item(
                 key = "search_tabs",
                 contentType = "search_tabs",
@@ -166,6 +165,18 @@ fun SearchScreen(
                 is SearchDiscoveryScreenState.Success -> {
                     when (selectedTab) {
                         SearchDiscoveryTab.EXPLORE -> {
+                            if (currentState.data.chartItems.isNotEmpty()) {
+                                item(
+                                    key = "search_explore_charts",
+                                    contentType = "charts_section",
+                                ) {
+                                    SearchChartsSection(
+                                        items = currentState.data.chartItems,
+                                        navController = navController,
+                                        modifier = Modifier.animateItem(),
+                                    )
+                                }
+                            }
                             if (currentState.data.moodAndGenres.isNotEmpty()) {
                                 item(
                                     key = "search_explore_moods_title",

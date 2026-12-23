@@ -66,11 +66,6 @@ fun NavGraphBuilder.navigationBuilder(
     yumaComposable(Screens.Search.route) {
         SearchScreen(
             navController = navController,
-            onSearchClick = {
-                navController.currentBackStackEntry
-                    ?.savedStateHandle
-                    ?.set("openSearch", true)
-            },
             headerScrollConnection = searchScrollConnection,
         )
     }
