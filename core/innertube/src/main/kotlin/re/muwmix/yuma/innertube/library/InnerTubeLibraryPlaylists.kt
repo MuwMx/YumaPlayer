@@ -28,7 +28,7 @@ internal class InnerTubeLibraryPlaylists(private val http: InnerTubeHttp) {
     ): HttpResponse = http.withRetry {
         http.client.post("browse/edit_playlist") {
             with(http) {
-                ytClient(client, setLogin = true, authState = authState)
+                ytClient(client, setLogin = true, authState = authState, locale = locale)
             }
             setBody(
                 EditPlaylistBody(
@@ -52,7 +52,7 @@ internal class InnerTubeLibraryPlaylists(private val http: InnerTubeHttp) {
     ): HttpResponse = http.withRetry {
         http.client.post("browse/edit_playlist") {
             with(http) {
-                ytClient(client, setLogin = true, authState = authState)
+                ytClient(client, setLogin = true, authState = authState, locale = locale)
             }
             setBody(
                 EditPlaylistBody(
@@ -76,7 +76,7 @@ internal class InnerTubeLibraryPlaylists(private val http: InnerTubeHttp) {
     ): HttpResponse = http.withRetry {
         http.client.post("browse/edit_playlist") {
             with(http) {
-                ytClient(client, setLogin = true, authState = authState)
+                ytClient(client, setLogin = true, authState = authState, locale = locale)
             }
             setBody(
                 EditPlaylistBody(
@@ -101,7 +101,7 @@ internal class InnerTubeLibraryPlaylists(private val http: InnerTubeHttp) {
     ): HttpResponse = http.withRetry {
         http.client.post("browse/edit_playlist") {
             with(http) {
-                ytClient(client, setLogin = true, authState = authState)
+                ytClient(client, setLogin = true, authState = authState, locale = locale)
             }
             setBody(
                 EditPlaylistBody(
@@ -129,7 +129,7 @@ internal class InnerTubeLibraryPlaylists(private val http: InnerTubeHttp) {
     ): HttpResponse = http.withRetry {
         http.client.post("browse/edit_playlist") {
             with(http) {
-                ytClient(client, setLogin = true, authState = authState)
+                ytClient(client, setLogin = true, authState = authState, locale = locale)
             }
             setBody(
                 EditPlaylistBody(
@@ -156,7 +156,7 @@ internal class InnerTubeLibraryPlaylists(private val http: InnerTubeHttp) {
     ): HttpResponse = http.withRetry {
         http.client.post("playlist/create") {
             with(http) {
-                ytClient(client, setLogin = true, authState = authState)
+                ytClient(client, setLogin = true, authState = authState, locale = locale)
             }
             setBody(
                 CreatePlaylistBody(
@@ -177,7 +177,7 @@ internal class InnerTubeLibraryPlaylists(private val http: InnerTubeHttp) {
     ): HttpResponse = http.withRetry {
         http.client.post("browse/edit_playlist") {
             with(http) {
-                ytClient(client, setLogin = true, authState = authState)
+                ytClient(client, setLogin = true, authState = authState, locale = locale)
             }
             setBody(
                 EditPlaylistBody(
@@ -203,7 +203,7 @@ internal class InnerTubeLibraryPlaylists(private val http: InnerTubeHttp) {
         http.client.post("playlist/delete") {
             println("deleting $playlistId")
             with(http) {
-                ytClient(client, setLogin = true, authState = authState)
+                ytClient(client, setLogin = true, authState = authState, locale = locale)
             }
             setBody(
                 PlaylistDeleteBody(

@@ -30,6 +30,7 @@ import kotlinx.coroutines.delay
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import re.muwmix.yuma.innertube.models.YouTubeClient
+import re.muwmix.yuma.innertube.models.YouTubeLocale
 import re.muwmix.yuma.innertube.proxy.RotatingProxySelector
 import re.muwmix.yuma.innertube.utils.sha1
 import re.muwmix.yuma.innertube.utils.youtubeLoginCookieValue
@@ -165,6 +166,7 @@ internal class InnerTubeHttp(
         setLogin: Boolean = false,
         authState: PlaybackAuthState,
         includeVisitorData: Boolean = true,
+        locale: YouTubeLocale,
     ) {
         val requestOrigin = client.requestOrigin()
         val requestReferer = client.requestReferer()
@@ -173,8 +175,18 @@ internal class InnerTubeHttp(
             append("X-Goog-Api-Format-Version", "1")
             append("X-YouTube-Client-Name", client.clientId)
             append("X-YouTube-Client-Version", client.clientVersion)
+            append("Origin", requestOrigin)
             append("X-Origin", requestOrigin)
             append("Referer", requestReferer)
+            if (locale.hl.isNotBlank()) {
+                val acceptLanguage =
+                    if (!locale.hl.contains('-') && locale.gl.isNotBlank()) {
+                        "${locale.hl}-${locale.gl},${locale.hl};q=0.9"
+                    } else {
+                        locale.hl
+                    }
+                append(HTTP_HEADER_ACCEPT_LANGUAGE, acceptLanguage)
+            }
             if (includeVisitorData) {
                 authState.visitorData?.let { append("X-Goog-Visitor-Id", it) }
             }

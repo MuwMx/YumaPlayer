@@ -13,6 +13,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.db.entities.Artist
@@ -44,6 +46,8 @@ class SearchDiscoveryRepository
     constructor(
         private val database: MusicDatabase,
     ) {
+        private val searchSemaphore = Semaphore(2)
+
         suspend fun loadDiscovery(): Result<SearchDiscoveryData> =
             withContext(Dispatchers.IO) {
                 val startTime = System.currentTimeMillis()
@@ -117,14 +121,16 @@ class SearchDiscoveryRepository
             filter: YouTube.SearchFilter,
         ): List<T> =
             try {
-                YouTube
-                    .search(
-                        query = query,
-                        filter = filter,
-                        useAccountContext = false,
-                    ).getOrThrow()
-                    .items
-                    .filterIsInstance<T>()
+                searchSemaphore.withPermit {
+                    YouTube
+                        .search(
+                            query = query,
+                            filter = filter,
+                            useAccountContext = false,
+                        ).getOrThrow()
+                        .items
+                        .filterIsInstance<T>()
+                }
             } catch (throwable: Throwable) {
                 if (throwable is CancellationException) throw throwable
                 emptyList()

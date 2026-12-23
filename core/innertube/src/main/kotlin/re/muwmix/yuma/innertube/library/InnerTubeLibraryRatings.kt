@@ -26,7 +26,7 @@ internal class InnerTubeLibraryRatings(private val http: InnerTubeHttp) {
         val response =
             http.client.post("like/like") {
                 with(http) {
-                    ytClient(client, setLogin = true, authState = authState)
+                    ytClient(client, setLogin = true, authState = authState, locale = locale)
                 }
                 setBody(
                     LikeBody(
@@ -49,7 +49,7 @@ internal class InnerTubeLibraryRatings(private val http: InnerTubeHttp) {
         val response =
             http.client.post("like/removelike") {
                 with(http) {
-                    ytClient(client, setLogin = true, authState = authState)
+                    ytClient(client, setLogin = true, authState = authState, locale = locale)
                 }
                 setBody(
                     LikeBody(
@@ -72,7 +72,7 @@ internal class InnerTubeLibraryRatings(private val http: InnerTubeHttp) {
         val response =
             http.client.post("like/dislike") {
                 with(http) {
-                    ytClient(client, setLogin = true, authState = authState)
+                    ytClient(client, setLogin = true, authState = authState, locale = locale)
                 }
                 setBody(
                     LikeBody(
@@ -94,7 +94,7 @@ internal class InnerTubeLibraryRatings(private val http: InnerTubeHttp) {
     ): HttpResponse = http.withRetry {
         http.client.post("subscription/subscribe") {
             with(http) {
-                ytClient(client, setLogin = true, authState = authState)
+                ytClient(client, setLogin = true, authState = authState, locale = locale)
             }
             setBody(
                 SubscribeBody(
@@ -113,7 +113,7 @@ internal class InnerTubeLibraryRatings(private val http: InnerTubeHttp) {
     ): HttpResponse = http.withRetry {
         http.client.post("subscription/unsubscribe") {
             with(http) {
-                ytClient(client, setLogin = true, authState = authState)
+                ytClient(client, setLogin = true, authState = authState, locale = locale)
             }
             setBody(
                 SubscribeBody(
@@ -132,7 +132,7 @@ internal class InnerTubeLibraryRatings(private val http: InnerTubeHttp) {
     ): HttpResponse = http.withRetry {
         http.client.post("like/like") {
             with(http) {
-                ytClient(client, setLogin = true, authState = authState)
+                ytClient(client, setLogin = true, authState = authState, locale = locale)
             }
             setBody(
                 LikeBody(
@@ -151,7 +151,7 @@ internal class InnerTubeLibraryRatings(private val http: InnerTubeHttp) {
     ): HttpResponse = http.withRetry {
         http.client.post("like/removelike") {
             with(http) {
-                ytClient(client, setLogin = true, authState = authState)
+                ytClient(client, setLogin = true, authState = authState, locale = locale)
             }
             setBody(
                 LikeBody(

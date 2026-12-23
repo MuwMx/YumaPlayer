@@ -78,7 +78,7 @@ internal class InnerTubePlayback(private val http: InnerTubeHttp) {
     ): HttpResponse =
         http.client.post(client.requestApiUrl("player")) {
             with(http) {
-                ytClient(client, setLogin = setLogin, authState = authState)
+                ytClient(client, setLogin = setLogin, authState = authState, locale = locale)
             }
             setBody(
                 PlayerBody(

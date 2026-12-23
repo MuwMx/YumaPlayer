@@ -44,6 +44,7 @@ internal class InnerTubeBrowse(private val http: InnerTubeHttp) {
                     setLogin = useAccountContext && useLoginForBrowse,
                     authState = authState,
                     includeVisitorData = true,
+                    locale = locale,
                 )
             }
             setBody(
@@ -79,6 +80,7 @@ internal class InnerTubeBrowse(private val http: InnerTubeHttp) {
                     client = client,
                     setLogin = setLogin || useLoginForBrowse,
                     authState = authState,
+                    locale = locale,
                 )
             }
             setBody(
@@ -114,7 +116,7 @@ internal class InnerTubeBrowse(private val http: InnerTubeHttp) {
     ): HttpResponse = http.withRetry {
         http.client.post(client.requestApiUrl("next")) {
             with(http) {
-                ytClient(client, setLogin = true, authState = authState)
+                ytClient(client, setLogin = true, authState = authState, locale = queueLocale)
             }
             setBody(
                 NextBody(
@@ -142,7 +144,7 @@ internal class InnerTubeBrowse(private val http: InnerTubeHttp) {
     ): HttpResponse = http.withRetry {
         http.client.post("music/get_search_suggestions") {
             with(http) {
-                ytClient(client, authState = authState)
+                ytClient(client, authState = authState, locale = locale)
             }
             setBody(
                 GetSearchSuggestionsBody(
@@ -162,7 +164,7 @@ internal class InnerTubeBrowse(private val http: InnerTubeHttp) {
     ): HttpResponse = http.withRetry {
         http.client.post("music/get_queue") {
             with(http) {
-                ytClient(client, authState = authState)
+                ytClient(client, authState = authState, locale = locale)
             }
             setBody(
                 GetQueueBody(

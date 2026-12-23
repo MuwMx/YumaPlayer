@@ -42,9 +42,7 @@ import re.muwmix.yuma.constants.SpotifyConnectedKey
 import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_ALBUM
 import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_ARTIST
 import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_COMMUNITY_PLAYLIST
-import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_FEATURED_PLAYLIST
 import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_SONG
-import re.muwmix.yuma.innertube.SearchFilter.Companion.FILTER_VIDEO
 import re.muwmix.yuma.innertube.models.YTItem
 import re.muwmix.yuma.innertube.pages.SearchSummary
 import re.muwmix.yuma.spotify.Spotify
@@ -91,7 +89,9 @@ fun OnlineSearchResult(
     val isSpotifyAuthenticated = spotifyConnected && Spotify.isAuthenticated()
     val spotifyResult by viewModel.spotifyResult.collectAsStateWithLifecycle()
     val isSpotifyLoading by viewModel.isSpotifyLoading.collectAsStateWithLifecycle()
+    val spotifyError by viewModel.spotifyError.collectAsStateWithLifecycle()
     val searchSummary = viewModel.summaryPage
+    val summaryError = viewModel.summaryError
 
     LaunchedEffect(viewModel) {
         viewModel.openArtistEvents.collect { artistId ->
@@ -106,39 +106,19 @@ fun OnlineSearchResult(
         }
     }
     val allModeSections =
-        buildList<SearchSummary> {
-            searchSummary
-                ?.summaries
-                ?.firstOrNull()
-                ?.takeIf { it.items.isNotEmpty() }
-                ?.let(::add)
-
-            listOf(
-                FILTER_SONG to stringResource(R.string.filter_songs),
-                FILTER_VIDEO to stringResource(R.string.filter_videos),
-                FILTER_ALBUM to stringResource(R.string.filter_albums),
-                FILTER_ARTIST to stringResource(R.string.filter_artists),
-                FILTER_COMMUNITY_PLAYLIST to stringResource(R.string.filter_community_playlists),
-                FILTER_FEATURED_PLAYLIST to stringResource(R.string.filter_featured_playlists),
-            ).forEach { (sectionFilter, sectionTitle) ->
-                viewModel.viewStateMap[sectionFilter.value]
-                    ?.items
-                    ?.takeIf { it.isNotEmpty() }
-                    ?.let { items ->
-                        add(SearchSummary(title = sectionTitle, items = viewModel.sortedItems(items, searchSort)))
-                    }
+        searchSummary
+            ?.summaries
+            .orEmpty()
+            .mapNotNull { summary ->
+                if (summary.isTopResults) {
+                    summary.takeIf { it.items.isNotEmpty() }
+                } else {
+                    val sorted = viewModel.sortedItems(summary.items, searchSort)
+                    sorted.takeIf { it.isNotEmpty() }?.let { summary.copy(items = it) }
+                }
             }
-        }
-    val isAllModeLoaded =
-        searchSummary != null ||
-            listOf(
-                FILTER_SONG,
-                FILTER_VIDEO,
-                FILTER_ALBUM,
-                FILTER_ARTIST,
-                FILTER_COMMUNITY_PLAYLIST,
-                FILTER_FEATURED_PLAYLIST,
-            ).all { viewModel.viewStateMap.containsKey(it.value) }
+    val isAllModeLoaded = searchSummary != null
+    val activeFilterError = searchFilter?.let { viewModel.filterErrorMap[it.value] }
 
     LaunchedEffect(lazyListState) {
         snapshotFlow {
@@ -353,7 +333,12 @@ fun OnlineSearchResult(
                         }
                     }
 
-                    if (!hasAnySpotifyResults && !isSpotifyLoading) {
+                    spotifyError?.takeIf { !hasAnySpotifyResults }?.let { error ->
+                        item(key = "error_spotify_all", contentType = "error") {
+                            OnlineSearchErrorBlock(error = error, onRetry = viewModel::retry)
+                        }
+                    }
+                    if (!hasAnySpotifyResults && !isSpotifyLoading && spotifyError == null) {
                         item(key = "empty_spotify_all", contentType = "empty") {
                             OnlineSearchEmptyBlock()
                         }
@@ -441,14 +426,19 @@ fun OnlineSearchResult(
                             FILTER_COMMUNITY_PLAYLIST -> spotifyPlaylists.isNotEmpty()
                             else -> false
                         }
-                    if (!hasFilteredSpotifyItems && !isSpotifyLoading) {
+                    spotifyError?.takeIf { !hasAnySpotifyResults }?.let { error ->
+                        item(key = "error_spotify_filtered", contentType = "error") {
+                            OnlineSearchErrorBlock(error = error, onRetry = viewModel::retry)
+                        }
+                    }
+                    if (!hasFilteredSpotifyItems && !isSpotifyLoading && spotifyError == null) {
                         item(key = "empty_spotify_filtered", contentType = "empty") {
                             OnlineSearchEmptyBlock()
                         }
                     }
                 }
 
-                if (isSpotifyLoading && !hasAnySpotifyResults) {
+                if (isSpotifyLoading && !hasAnySpotifyResults && spotifyError == null) {
                     item(key = "initial_loading_spotify", contentType = "loading") {
                         ShimmerHost {
                             repeat(8) {
@@ -501,7 +491,11 @@ fun OnlineSearchResult(
                         }
                     }
 
-                    if (allModeSections.isEmpty() && isAllModeLoaded) {
+                    if (allModeSections.isEmpty() && summaryError != null) {
+                        item(key = "error_all", contentType = "error") {
+                            OnlineSearchErrorBlock(error = summaryError, onRetry = viewModel::retry)
+                        }
+                    } else if (allModeSections.isEmpty() && isAllModeLoaded) {
                         item(key = "empty_all", contentType = "empty") {
                             OnlineSearchEmptyBlock()
                         }
@@ -527,9 +521,16 @@ fun OnlineSearchResult(
                             OnlineSearchEmptyBlock()
                         }
                     }
+                    if (itemsPage == null && activeFilterError != null) {
+                        item(key = "error_filtered", contentType = "error") {
+                            OnlineSearchErrorBlock(error = activeFilterError, onRetry = viewModel::retry)
+                        }
+                    }
                 }
 
-                if ((searchFilter == null && allModeSections.isEmpty() && !isAllModeLoaded) || (searchFilter != null && itemsPage == null)) {
+                if ((searchFilter == null && allModeSections.isEmpty() && !isAllModeLoaded && summaryError == null) ||
+                    (searchFilter != null && itemsPage == null && activeFilterError == null)
+                ) {
                     item(key = "initial_loading", contentType = "loading") {
                         ShimmerHost {
                             repeat(8) {

@@ -45,6 +45,10 @@ import re.muwmix.yuma.ui.component.ItemExplicitBadge
 import re.muwmix.yuma.ui.component.ItemSpotifySourceBadge
 import re.muwmix.yuma.ui.component.ItemThumbnail
 import re.muwmix.yuma.ui.component.ListItem
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
+import re.muwmix.yuma.ui.component.YumaEmptyState
+import re.muwmix.yuma.ui.component.YumaMood
 import re.muwmix.yuma.ui.component.shimmer.ListItemPlaceHolder
 import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
 import re.muwmix.yuma.ui.navigation.containerTransformSource
@@ -105,6 +109,35 @@ internal fun OnlineSearchEmptyBlock() {
     EmptyPlaceholder(
         icon = R.drawable.ic_search,
         text = stringResource(R.string.no_results_found),
+    )
+}
+
+@Composable
+internal fun OnlineSearchErrorBlock(
+    error: SearchLoadError,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    YumaEmptyState(
+        title =
+            when (error) {
+                SearchLoadError.OFFLINE -> stringResource(R.string.error_no_internet)
+                SearchLoadError.FAILED -> stringResource(R.string.error_unknown)
+            },
+        mood =
+            when (error) {
+                SearchLoadError.OFFLINE -> YumaMood.Alert
+                SearchLoadError.FAILED -> YumaMood.Shrug
+            },
+        modifier = modifier,
+        action = {
+            YumaButton(
+                onClick = onRetry,
+                variant = YumaButtonVariant.Primary,
+            ) {
+                Text(stringResource(R.string.retry))
+            }
+        },
     )
 }
 

@@ -40,7 +40,7 @@ object AuthSessionStore {
 
     init {
         innerTube.onVisitorDataResolved = { resolved ->
-            if (authState.visitorData.isNullOrBlank()) {
+            if (resolved.isNotBlank()) {
                 visitorData = resolved
             }
         }

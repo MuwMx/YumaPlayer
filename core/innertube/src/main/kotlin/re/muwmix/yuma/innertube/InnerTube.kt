@@ -6,6 +6,7 @@
 
 package re.muwmix.yuma.innertube
 
+import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.statement.HttpResponse
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
@@ -93,14 +94,14 @@ class InnerTube internal constructor(
     fun currentAuthState(): PlaybackAuthState = authState
     fun applyAuthState(value: PlaybackAuthState) { authState = value.normalized() }
 
-    suspend fun ensureVisitorData(): String? {
+    suspend fun ensureVisitorData(forceRefresh: Boolean = false): String? {
         val current = authState
-        if (current.cookie != null || !current.visitorData.isNullOrBlank()) {
+        if (!forceRefresh && (current.cookie != null || !current.visitorData.isNullOrBlank())) {
             return current.visitorData
         }
         return visitorDataMutex.withLock {
             val rechecked = authState
-            if (rechecked.cookie != null || !rechecked.visitorData.isNullOrBlank()) {
+            if (!forceRefresh && (rechecked.cookie != null || !rechecked.visitorData.isNullOrBlank())) {
                 return@withLock rechecked.visitorData
             }
             val fetched = PlayerTrackingOps.visitorData(this).getOrNull()?.takeIf { it.isNotBlank() }
@@ -122,11 +123,11 @@ class InnerTube internal constructor(
         localeOverride: YouTubeLocale? = null,
     ): HttpResponse {
         ensureVisitorData()
-        val auth = currentAuthState()
-        val mode = if (useAccountContext && useLoginForBrowse && !auth.cookie.isNullOrBlank()) "auth" else "guest"
-        val visitorLen = auth.visitorData?.length ?: 0
-        val hasVisitorData = !auth.visitorData.isNullOrBlank()
-        return try {
+        val initialAuth = currentAuthState()
+        val mode = if (useAccountContext && useLoginForBrowse && !initialAuth.cookie.isNullOrBlank()) "auth" else "guest"
+        val resolvedLocale = localeOverride ?: locale
+
+        suspend fun perform(auth: PlaybackAuthState): HttpResponse =
             browseDelegate.search(
                 client = client,
                 query = query,
@@ -134,9 +135,14 @@ class InnerTube internal constructor(
                 continuation = continuation,
                 useAccountContext = useAccountContext,
                 authState = auth,
-                locale = localeOverride ?: locale,
+                locale = resolvedLocale,
                 useLoginForBrowse = useLoginForBrowse,
-            ).also { response ->
+            )
+
+        suspend fun attempt(auth: PlaybackAuthState): HttpResponse = try {
+            perform(auth).also { response ->
+                val visitorLen = auth.visitorData?.length ?: 0
+                val hasVisitorData = !auth.visitorData.isNullOrBlank()
                 emitDiagnosticLog(
                     tag = "InnerTube",
                     message = "search mode=$mode client=${client.clientName} hasVisitorData=$hasVisitorData visitorDataLen=$visitorLen status=${response.status.value}",
@@ -146,12 +152,35 @@ class InnerTube internal constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
+            val visitorLen = auth.visitorData?.length ?: 0
+            val hasVisitorData = !auth.visitorData.isNullOrBlank()
             emitDiagnosticLog(
                 tag = "InnerTube",
                 message = "search mode=$mode client=${client.clientName} hasVisitorData=$hasVisitorData visitorDataLen=$visitorLen error=${e::class.simpleName}:${e.message?.take(120)}",
                 isError = true,
             )
             throw e
+        }
+
+        return try {
+            attempt(initialAuth)
+        } catch (e: ClientRequestException) {
+            if (mode != "guest" || e.response.status.value != 403) throw e
+            val refreshed = ensureVisitorData(forceRefresh = true)
+            if (refreshed.isNullOrBlank()) {
+                emitDiagnosticLog(
+                    tag = "InnerTube",
+                    message = "search mode=$mode client=${client.clientName} 403 visitorData refresh failed",
+                    isError = true,
+                )
+                throw e
+            }
+            emitDiagnosticLog(
+                tag = "InnerTube",
+                message = "search mode=$mode client=${client.clientName} 403 refreshed visitorDataLen=${refreshed.length}",
+                isError = false,
+            )
+            attempt(currentAuthState())
         }
     }
 
@@ -227,8 +256,10 @@ class InnerTube internal constructor(
         )
     }
 
-    suspend fun getSearchSuggestions(client: YouTubeClient, input: String) =
-        browseDelegate.getSearchSuggestions(client, input, currentAuthState(), locale)
+    suspend fun getSearchSuggestions(client: YouTubeClient, input: String): HttpResponse {
+        ensureVisitorData()
+        return browseDelegate.getSearchSuggestions(client, input, currentAuthState(), locale)
+    }
 
     suspend fun getQueue(client: YouTubeClient, videoIds: List<String>?, playlistId: String?) =
         browseDelegate.getQueue(client, videoIds, playlistId, currentAuthState(), locale)

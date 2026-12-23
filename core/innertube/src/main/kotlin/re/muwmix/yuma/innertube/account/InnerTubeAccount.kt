@@ -34,7 +34,7 @@ internal class InnerTubeAccount(private val http: InnerTubeHttp) {
     ): HttpResponse = http.withRetry {
         http.client.post("account/account_menu") {
             with(http) {
-                ytClient(client, setLogin = true, authState = authState)
+                ytClient(client, setLogin = true, authState = authState, locale = locale)
             }
             setBody(AccountMenuBody(client.toContext(locale, authState.visitorData, authState.dataSyncId)))
         }
@@ -49,7 +49,7 @@ internal class InnerTubeAccount(private val http: InnerTubeHttp) {
         val requestUrl = client.requestApiUrl("account/accounts_list")
         http.client.post(requestUrl) {
             with(http) {
-                ytClient(client, setLogin = true, authState = authState)
+                ytClient(client, setLogin = true, authState = authState, locale = locale)
             }
             headers {
                 append("X-Goog-AuthUser", "0")
@@ -69,7 +69,7 @@ internal class InnerTubeAccount(private val http: InnerTubeHttp) {
     ): HttpResponse = http.withRetry {
         http.client.post(client.requestApiUrl("navigation/resolve_url")) {
             with(http) {
-                ytClient(client, setLogin = false, authState = authState)
+                ytClient(client, setLogin = false, authState = authState, locale = locale)
             }
             setBody(ResolveUrlBody(client.toContext(locale, authState.visitorData, null), url))
         }
@@ -83,7 +83,7 @@ internal class InnerTubeAccount(private val http: InnerTubeHttp) {
     ): HttpResponse = http.withRetry {
         http.client.post(client.requestApiUrl("browse")) {
             with(http) {
-                ytClient(client, setLogin = false, authState = authState)
+                ytClient(client, setLogin = false, authState = authState, locale = locale)
             }
             setBody(
                 BrowseBody(

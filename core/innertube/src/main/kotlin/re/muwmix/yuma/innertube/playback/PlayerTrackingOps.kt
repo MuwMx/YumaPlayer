@@ -9,6 +9,9 @@ package re.muwmix.yuma.innertube.playback
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
@@ -18,7 +21,7 @@ import re.muwmix.yuma.innertube.network.PlaybackAuthState
 import kotlin.random.Random
 
 internal object PlayerTrackingOps {
-    private val VISITOR_DATA_REGEX = Regex("^Cg[t|s]")
+    private val VISITOR_DATA_REGEX = Regex("^Cg[ts][A-Za-z0-9_%-]{20,}")
 
     fun newCpn(): String =
         (1..16)
@@ -75,15 +78,27 @@ internal object PlayerTrackingOps {
     }
 
     suspend fun visitorData(innerTube: InnerTube): Result<String> = runCatching {
-        Json
-            .parseToJsonElement(innerTube.getSwJsData().bodyAsText().substring(5))
-            .jsonArray[0]
-            .jsonArray[2]
-            .jsonArray
-            .first {
-                (it as? JsonPrimitive)?.contentOrNull?.let { candidate ->
-                    VISITOR_DATA_REGEX.containsMatchIn(candidate)
-                } ?: false
-            }.jsonPrimitive.content
+        val root =
+            Json.parseToJsonElement(
+                innerTube.getSwJsData().bodyAsText().substring(5),
+            )
+        val direct =
+            runCatching {
+                root.jsonArray[0]
+                    .jsonArray[2]
+                    .jsonArray
+                    .firstOrNull { candidate ->
+                        (candidate as? JsonPrimitive)?.contentOrNull?.let { VISITOR_DATA_REGEX.containsMatchIn(it) } ?: false
+                    }?.jsonPrimitive
+                    ?.content
+            }.getOrNull()
+        direct ?: findVisitorData(root) ?: error("visitorData not found in sw.js_data")
     }
+
+    private fun findVisitorData(element: JsonElement): String? =
+        when (element) {
+            is JsonPrimitive -> element.contentOrNull?.takeIf { VISITOR_DATA_REGEX.containsMatchIn(it) }
+            is JsonArray -> element.firstNotNullOfOrNull(::findVisitorData)
+            is JsonObject -> element.values.firstNotNullOfOrNull(::findVisitorData)
+        }
 }
