@@ -17,7 +17,12 @@ enum class YumaMood(@DrawableRes val drawableRes: Int) {
     Alert(R.drawable.yuma_alert),
     Stress(R.drawable.yuma_stress),
     Panic(R.drawable.yuma_panic),
-    Shrug(R.drawable.yuma_shrug)
+    Oops(R.drawable.yuma_oops),
+    Search(R.drawable.yuma_search),
+    NoInternet(R.drawable.yuma_no_internet),
+    NoMusic(R.drawable.yuma_nmusic),
+    Thinking(R.drawable.yuma_thinking),
+    Welcome(R.drawable.yuma_welcome)
 }
 
 @Composable

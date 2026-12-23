@@ -37,12 +37,14 @@ fun LibraryEmptyState(
     @StringRes titleRes: Int,
     @StringRes subtitleRes: Int? = null,
     modifier: Modifier = Modifier,
+    mood: YumaMood? = YumaMood.NoMusic,
 ) {
     LibraryEmptyState(
         iconRes = iconRes,
         title = stringResource(titleRes),
         subtitle = subtitleRes?.let { stringResource(it) },
         modifier = modifier,
+        mood = mood,
     )
 }
 
@@ -52,6 +54,7 @@ fun LibraryEmptyState(
     title: String,
     subtitle: String? = null,
     modifier: Modifier = Modifier,
+    mood: YumaMood? = YumaMood.NoMusic,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -64,19 +67,26 @@ fun LibraryEmptyState(
             .clip(RoundedCornerShape(SettingsDimensions.LibrarySheetRadius))
             .padding(horizontal = 20.dp, vertical = 32.dp),
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(SettingsDimensions.LibraryBadgeSize)
-                .clip(RoundedCornerShape(SettingsDimensions.LibrarySmallRadius))
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
-        ) {
-            Icon(
-                painter = painterResource(iconRes),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(SettingsDimensions.BannerIconInnerSize),
+        if (mood != null) {
+            YumaMascot(
+                mood = mood,
+                modifier = Modifier.size(132.dp),
             )
+        } else {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(SettingsDimensions.LibraryBadgeSize)
+                    .clip(RoundedCornerShape(SettingsDimensions.LibrarySmallRadius))
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+            ) {
+                Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(SettingsDimensions.BannerIconInnerSize),
+                )
+            }
         }
         Spacer(modifier = Modifier.height(16.dp))
         Text(

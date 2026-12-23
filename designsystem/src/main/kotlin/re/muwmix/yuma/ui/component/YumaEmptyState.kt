@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 fun YumaEmptyState(
     title: String,
     modifier: Modifier = Modifier,
-    mood: YumaMood = YumaMood.Shrug,
+    mood: YumaMood = YumaMood.Oops,
     subtitle: String? = null,
     action: (@Composable () -> Unit)? = null,
 ) {
