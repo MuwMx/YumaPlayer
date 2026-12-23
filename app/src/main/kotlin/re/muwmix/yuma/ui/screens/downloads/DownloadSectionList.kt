@@ -45,7 +45,8 @@ import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.downloads.DownloadEntryUiModel
 import re.muwmix.yuma.downloads.DownloadMediaType
 import re.muwmix.yuma.downloads.DownloadSectionUiModel
-import re.muwmix.yuma.ui.component.EmptyPlaceholder
+import re.muwmix.yuma.ui.component.YumaEmptyState
+import re.muwmix.yuma.ui.component.YumaMood
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
@@ -83,16 +84,8 @@ internal fun DownloadSections(
 ) {
     var expandedItemIds by remember { mutableStateOf(emptySet<String>()) }
     if (sections.isEmpty()) {
-        EmptyPlaceholder(
-            icon =
-                if (query.isNotBlank()) {
-                    R.drawable.search
-                } else if (inProgress) {
-                    R.drawable.download
-                } else {
-                    R.drawable.offline
-                },
-            text =
+        YumaEmptyState(
+            title =
                 stringResource(
                     if (query.isNotBlank()) {
                         R.string.no_matching_downloads
@@ -102,6 +95,7 @@ internal fun DownloadSections(
                         R.string.no_downloads
                     },
                 ),
+            mood = if (query.isNotBlank()) YumaMood.Search else YumaMood.NoMusic,
             modifier = Modifier.padding(contentPadding),
         )
         return

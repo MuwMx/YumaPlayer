@@ -185,7 +185,7 @@ fun LazyListScope.onlinePlaylistEmptyItem() {
         YumaEmptyState(
             title = stringResource(R.string.empty_playlist),
             subtitle = stringResource(R.string.empty_playlist_desc),
-            mood = YumaMood.Shrug,
+            mood = YumaMood.Oops,
         )
     }
 }
@@ -294,7 +294,7 @@ fun LazyListScope.onlinePlaylistErrorItem(
             YumaEmptyState(
                 title = stringResource(R.string.playlist_private_title),
                 subtitle = stringResource(R.string.playlist_private_desc),
-                mood = YumaMood.Shrug,
+                mood = YumaMood.Oops,
             )
         } else {
             Column(

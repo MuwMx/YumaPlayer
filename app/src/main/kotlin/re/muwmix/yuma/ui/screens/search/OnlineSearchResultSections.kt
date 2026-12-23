@@ -40,7 +40,6 @@ import re.muwmix.yuma.spotify.models.SpotifyAlbum
 import re.muwmix.yuma.spotify.models.SpotifyArtist
 import re.muwmix.yuma.spotify.models.SpotifyPlaylist
 import re.muwmix.yuma.spotify.models.SpotifyTrack
-import re.muwmix.yuma.ui.component.EmptyPlaceholder
 import re.muwmix.yuma.ui.component.ItemExplicitBadge
 import re.muwmix.yuma.ui.component.ItemSpotifySourceBadge
 import re.muwmix.yuma.ui.component.ItemThumbnail
@@ -106,9 +105,9 @@ internal fun OnlineSearchLoadingBlock() {
 
 @Composable
 internal fun OnlineSearchEmptyBlock() {
-    EmptyPlaceholder(
-        icon = R.drawable.ic_search,
-        text = stringResource(R.string.no_results_found),
+    YumaEmptyState(
+        title = stringResource(R.string.no_results_found),
+        mood = YumaMood.Search,
     )
 }
 
@@ -126,8 +125,8 @@ internal fun OnlineSearchErrorBlock(
             },
         mood =
             when (error) {
-                SearchLoadError.OFFLINE -> YumaMood.Alert
-                SearchLoadError.FAILED -> YumaMood.Shrug
+                SearchLoadError.OFFLINE -> YumaMood.NoInternet
+                SearchLoadError.FAILED -> YumaMood.Oops
             },
         modifier = modifier,
         action = {

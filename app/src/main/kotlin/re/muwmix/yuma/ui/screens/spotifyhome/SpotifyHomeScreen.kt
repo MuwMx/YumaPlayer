@@ -61,6 +61,7 @@ import re.muwmix.yuma.utils.rememberPreference
 import re.muwmix.yuma.utils.reportException
 import re.muwmix.yuma.ui.component.ExpressivePullToRefreshBox
 import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.YumaMood
 import re.muwmix.yuma.ui.component.rememberRevealSeenState
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.SpotifyAlbumMenu
@@ -223,6 +224,7 @@ fun SpotifyHomeScreen(
                     messageResId = R.string.no_results_found,
                     actionResId = R.string.retry,
                     onAction = { viewModel.onAction(SpotifyHomeAction.Refresh) },
+                    mood = YumaMood.NoMusic,
                 )
             }
             is SpotifyHomeScreenState.Error -> {
@@ -232,6 +234,7 @@ fun SpotifyHomeScreen(
                         messageResId = R.string.spotify_not_connected,
                         actionResId = R.string.home_switch_to_yt,
                         onAction = onSwitchToYoutube,
+                        mood = YumaMood.Oops,
                     )
                 } else {
                     HomeStatePane(
@@ -239,6 +242,12 @@ fun SpotifyHomeScreen(
                         messageResId = state.messageResId,
                         actionResId = R.string.retry,
                         onAction = { viewModel.onAction(SpotifyHomeAction.Refresh) },
+                        mood =
+                            if (state.messageResId == R.string.error_no_internet) {
+                                YumaMood.NoInternet
+                            } else {
+                                YumaMood.Oops
+                            },
                     )
                 }
             }

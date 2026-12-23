@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
+import re.muwmix.yuma.ui.component.YumaMascot
+import re.muwmix.yuma.ui.component.YumaMood
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +47,7 @@ internal fun HomeStatePane(
     actionResId: Int? = null,
     showLoadingIndicator: Boolean = false,
     onAction: (() -> Unit)? = null,
+    mood: YumaMood? = null,
 ) {
     Box(
         contentAlignment = Alignment.Center,
@@ -59,13 +62,20 @@ internal fun HomeStatePane(
             if (showLoadingIndicator) {
                 LoadingIndicator()
             } else {
-                iconResId?.let {
-                    Icon(
-                        painter = painterResource(it),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(48.dp),
+                if (mood != null) {
+                    YumaMascot(
+                        mood = mood,
+                        modifier = Modifier.size(148.dp),
                     )
+                } else {
+                    iconResId?.let {
+                        Icon(
+                            painter = painterResource(it),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(48.dp),
+                        )
+                    }
                 }
                 messageResId?.let {
                     Spacer(Modifier.height(16.dp))

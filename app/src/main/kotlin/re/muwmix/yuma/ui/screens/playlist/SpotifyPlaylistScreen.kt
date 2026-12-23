@@ -363,7 +363,7 @@ fun SpotifyPlaylistScreen(
                                     R.string.ai_model_no_results
                                 },
                             ),
-                        mood = YumaMood.Shrug,
+                        mood = if (query.text.isBlank()) YumaMood.Oops else YumaMood.Search,
                     )
                 }
             }

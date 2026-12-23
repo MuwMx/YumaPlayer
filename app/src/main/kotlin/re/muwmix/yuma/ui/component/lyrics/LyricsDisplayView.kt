@@ -6,9 +6,14 @@
 
 package re.muwmix.yuma.ui.component.lyrics
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,6 +28,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
+import re.muwmix.yuma.ui.component.YumaMascot
+import re.muwmix.yuma.ui.component.YumaMood
 import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
 import re.muwmix.yuma.ui.component.shimmer.TextPlaceholder
 
@@ -54,7 +61,16 @@ internal fun LyricsDisplayView(
     ) {
         when {
             lyrics == LYRICS_NOT_FOUND -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    YumaMascot(
+                        mood = YumaMood.Thinking,
+                        modifier = Modifier.size(120.dp),
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = stringResource(R.string.lyrics_not_found),
                         style = MaterialTheme.typography.bodyLarge,

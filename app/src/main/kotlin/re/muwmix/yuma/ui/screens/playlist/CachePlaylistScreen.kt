@@ -278,7 +278,7 @@ fun CachePlaylistScreen(
                 item(key = "empty") {
                     YumaEmptyState(
                         title = stringResource(R.string.playlist_is_empty),
-                        mood = YumaMood.Shrug,
+                        mood = YumaMood.Oops,
                     )
                 }
             }
@@ -287,7 +287,7 @@ fun CachePlaylistScreen(
                 item(key = "empty_search") {
                     YumaEmptyState(
                         title = stringResource(R.string.no_results_found),
-                        mood = YumaMood.Shrug,
+                        mood = YumaMood.Search,
                     )
                 }
             } else {

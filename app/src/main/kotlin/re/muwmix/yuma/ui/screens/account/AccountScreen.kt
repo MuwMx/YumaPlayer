@@ -49,10 +49,11 @@ import androidx.navigation.NavController
 import re.muwmix.yuma.LocalPlayerAwareWindowInsets
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.GridThumbnailHeight
-import re.muwmix.yuma.ui.component.EmptyPlaceholder
 import re.muwmix.yuma.ui.component.LocalMenuState
 import re.muwmix.yuma.ui.component.YouTubeGridItem
 import re.muwmix.yuma.ui.component.YumaChip
+import re.muwmix.yuma.ui.component.YumaEmptyState
+import re.muwmix.yuma.ui.component.YumaMood
 import re.muwmix.yuma.ui.component.shimmer.GridItemPlaceHolder
 import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
 import re.muwmix.yuma.ui.navigation.containerTransformSource
@@ -145,9 +146,9 @@ fun AccountScreen(
                     contentType = "account_empty",
                     span = { GridItemSpan(maxLineSpan) },
                 ) {
-                    EmptyPlaceholder(
-                        icon = R.drawable.account,
-                        text = stringResource(R.string.no_title),
+                    YumaEmptyState(
+                        title = stringResource(R.string.no_title),
+                        mood = YumaMood.Welcome,
                     )
                 }
             }
@@ -158,9 +159,9 @@ fun AccountScreen(
                     contentType = "account_error",
                     span = { GridItemSpan(maxLineSpan) },
                 ) {
-                    EmptyPlaceholder(
-                        icon = R.drawable.error,
-                        text = state.message ?: stringResource(R.string.error_unknown),
+                    YumaEmptyState(
+                        title = state.message ?: stringResource(R.string.error_unknown),
+                        mood = YumaMood.Oops,
                     )
                 }
             }

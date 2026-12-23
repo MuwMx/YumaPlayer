@@ -9,9 +9,7 @@ package re.muwmix.yuma.ui.screens.charts
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -26,7 +24,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -57,6 +53,8 @@ import re.muwmix.yuma.playback.queues.YouTubeQueue
 import re.muwmix.yuma.ui.component.LocalMenuState
 import re.muwmix.yuma.ui.component.NavigationTitle
 import re.muwmix.yuma.ui.component.YouTubeGridItem
+import re.muwmix.yuma.ui.component.YumaEmptyState
+import re.muwmix.yuma.ui.component.YumaMood
 import re.muwmix.yuma.ui.component.YumaCollapsingScaffold
 import re.muwmix.yuma.ui.component.rememberCollapseProgress
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
@@ -172,55 +170,35 @@ fun ChartsScreen(
                 }
 
                 ChartsUiState.Empty -> {
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .padding(combinedPadding)
-                                .padding(32.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.no_results_found),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        YumaButton(
-                            onClick = viewModel::retry,
-                            variant = YumaButtonVariant.Primary,
-                        ) {
-                            Text(stringResource(R.string.retry))
-                        }
-                    }
+                    YumaEmptyState(
+                        title = stringResource(R.string.no_results_found),
+                        mood = YumaMood.Oops,
+                        modifier = Modifier.padding(combinedPadding),
+                        action = {
+                            YumaButton(
+                                onClick = viewModel::retry,
+                                variant = YumaButtonVariant.Primary,
+                            ) {
+                                Text(stringResource(R.string.retry))
+                            }
+                        },
+                    )
                 }
 
                 is ChartsUiState.Error -> {
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .padding(combinedPadding)
-                                .padding(32.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        Text(
-                            text = stringResource(state.messageResId),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.error,
-                            textAlign = TextAlign.Center,
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        YumaButton(
-                            onClick = viewModel::retry,
-                            variant = YumaButtonVariant.Primary,
-                        ) {
-                            Text(stringResource(R.string.retry))
-                        }
-                    }
+                    YumaEmptyState(
+                        title = stringResource(state.messageResId),
+                        mood = YumaMood.Oops,
+                        modifier = Modifier.padding(combinedPadding),
+                        action = {
+                            YumaButton(
+                                onClick = viewModel::retry,
+                                variant = YumaButtonVariant.Primary,
+                            ) {
+                                Text(stringResource(R.string.retry))
+                            }
+                        },
+                    )
                 }
 
                 is ChartsUiState.Success -> {

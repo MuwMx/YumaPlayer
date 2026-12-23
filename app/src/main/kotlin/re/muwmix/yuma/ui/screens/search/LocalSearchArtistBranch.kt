@@ -29,10 +29,11 @@ import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.playback.queues.ListQueue
 import re.muwmix.yuma.ui.component.AlbumListItem
 import re.muwmix.yuma.ui.component.ArtistListItem
-import re.muwmix.yuma.ui.component.EmptyPlaceholder
 import re.muwmix.yuma.ui.component.ItemLocalSourceBadge
 import re.muwmix.yuma.ui.component.MenuState
 import re.muwmix.yuma.ui.component.PlaylistListItem
+import re.muwmix.yuma.ui.component.YumaEmptyState
+import re.muwmix.yuma.ui.component.YumaMood
 import re.muwmix.yuma.ui.component.YumaTrackRow
 import re.muwmix.yuma.ui.menu.SongMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
@@ -202,9 +203,9 @@ internal fun LazyItemScope.LocalSearchPlaylistItem(
 }
 internal fun LazyListScope.localSearchEmptyItem() {
     item(key = KEY_LOCAL_SEARCH_EMPTY) {
-        EmptyPlaceholder(
-            icon = R.drawable.ic_search,
-            text = stringResource(R.string.no_results_found),
+        YumaEmptyState(
+            title = stringResource(R.string.no_results_found),
+            mood = YumaMood.Search,
         )
     }
 }

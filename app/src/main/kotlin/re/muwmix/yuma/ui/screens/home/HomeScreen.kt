@@ -33,6 +33,7 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.home.HomeAction
 import re.muwmix.yuma.home.HomeScreenState
 import re.muwmix.yuma.ui.component.LocalMenuState
+import re.muwmix.yuma.ui.component.YumaMood
 import re.muwmix.yuma.ui.component.rememberRevealSeenState
 import re.muwmix.yuma.ui.screens.home.HomeContent
 import re.muwmix.yuma.ui.screens.home.HomeStatePane
@@ -133,6 +134,7 @@ fun HomeScreen(
                     messageResId = R.string.no_results_found,
                     actionResId = R.string.retry,
                     onAction = { viewModel.onAction(HomeAction.Refresh) },
+                    mood = YumaMood.NoMusic,
                 )
             }
 
@@ -142,6 +144,12 @@ fun HomeScreen(
                     messageResId = state.messageResId,
                     actionResId = R.string.retry,
                     onAction = { viewModel.onAction(HomeAction.Refresh) },
+                    mood =
+                        if (state.messageResId == R.string.error_no_internet) {
+                            YumaMood.NoInternet
+                        } else {
+                            YumaMood.Oops
+                        },
                 )
             }
 

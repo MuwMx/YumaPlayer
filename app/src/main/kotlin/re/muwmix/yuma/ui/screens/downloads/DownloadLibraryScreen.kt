@@ -45,9 +45,10 @@ import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.downloads.DownloadSectionUiModel
 import re.muwmix.yuma.extensions.toMediaItem
 import re.muwmix.yuma.playback.queues.ListQueue
-import re.muwmix.yuma.ui.component.EmptyPlaceholder
 import re.muwmix.yuma.ui.component.LocalMenuState
 import re.muwmix.yuma.ui.component.YumaCollapsingScaffold
+import re.muwmix.yuma.ui.component.YumaEmptyState
+import re.muwmix.yuma.ui.component.YumaMood
 import re.muwmix.yuma.ui.component.rememberCollapseProgress
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
@@ -292,9 +293,9 @@ private fun DownloadLibraryScreenContent(
             }
 
             is DownloadLibraryScreenState.Error -> {
-                EmptyPlaceholder(
-                    icon = R.drawable.error,
-                    text = stringResource(state.messageRes),
+                YumaEmptyState(
+                    title = stringResource(state.messageRes),
+                    mood = YumaMood.Oops,
                     modifier = Modifier.padding(innerPadding),
                 )
             }

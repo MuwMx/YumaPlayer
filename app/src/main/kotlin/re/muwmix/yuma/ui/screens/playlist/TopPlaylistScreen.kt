@@ -321,7 +321,7 @@ fun TopPlaylistScreen(
                     item(key = "empty") {
                         YumaEmptyState(
                             title = stringResource(R.string.playlist_is_empty),
-                            mood = YumaMood.Shrug,
+                            mood = YumaMood.Oops,
                         )
                     }
                 } else {
