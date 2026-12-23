@@ -39,6 +39,7 @@
     <string name="search">Поиск</string>
     <string name="search_yt_music">Поиск на YouTube Music…</string>
     <string name="search_library">Поиск в библиотеке…</string>
+    <string name="search_suggested_songs">Рекомендованные треки</string>
     <string name="filter_library">Библиотека</string>
     <string name="filter_liked">Понравившиеся</string>
     <string name="filter_downloaded">Скачанные</string>

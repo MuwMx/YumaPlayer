@@ -7,33 +7,22 @@
 
 package re.muwmix.yuma.ui.screens.search
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import re.muwmix.yuma.LocalPlayerAwareWindowInsets
-import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.R
 import re.muwmix.yuma.extensions.togglePlayPause
 import re.muwmix.yuma.innertube.models.AlbumItem
@@ -46,17 +35,21 @@ import re.muwmix.yuma.ui.component.NavigationTitle
 import re.muwmix.yuma.ui.component.RevealSeenState
 import re.muwmix.yuma.ui.component.YouTubeGridItem
 import re.muwmix.yuma.ui.component.YumaTrackRow
+import re.muwmix.yuma.ui.component.YumaTrackRowStyle
 import re.muwmix.yuma.ui.component.rememberRevealSeenState
 import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.menu.YouTubeAlbumMenu
 import re.muwmix.yuma.ui.menu.YouTubeArtistMenu
 import re.muwmix.yuma.ui.menu.YouTubeSongMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.screens.home.HomeLayoutConfig
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.yumaCombinedClickable
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import re.muwmix.yuma.utils.joinByBullet
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun SuggestedSongsSection(
     songs: List<SongItem>,
@@ -71,7 +64,7 @@ internal fun SuggestedSongsSection(
     val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
 
-    val sectionTitle = stringResource(R.string.stats_unique_songs)
+    val sectionTitle = stringResource(R.string.search_suggested_songs)
     SectionContainer(
         title = sectionTitle,
         modifier = modifier,
@@ -79,7 +72,7 @@ internal fun SuggestedSongsSection(
         val visibleSongs = remember(songs) { songs.take(6) }
 
         Column(
-            verticalArrangement = Arrangement.spacedBy(SuggestedSongGroupItemSpacing),
+            verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentGap),
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -98,44 +91,40 @@ internal fun SuggestedSongsSection(
                         )
                     }
                 }
-                Card(
-                    shape = segmentedSuggestedSongShape(index = index, count = visibleSongs.size),
-                    colors =
-                        CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                        ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                val segmentPosition =
+                    remember(index, visibleSongs.size) {
+                        yumaSegmentPosition(index, visibleSongs.size)
+                    }
+                YumaTrackRow(
+                    title = song.title,
+                    subtitle = joinByBullet(song.artists.joinToString { it.name }, song.viewCountText),
+                    thumbnailUrl = song.thumbnail,
+                    durationMs = (song.duration ?: 0) * 1000L,
+                    isExplicit = song.explicit,
+                    onClick = {
+                        if (song.id == mediaMetadata?.id) {
+                            playerConnection.player.togglePlayPause()
+                        } else {
+                            playerConnection.playQueue(YouTubeQueue.radio(song.toMediaMetadata()))
+                        }
+                    },
+                    onLongClick = {
+                        haptics.longPress()
+                        openSongMenu()
+                    },
+                    onMenuClick = openSongMenu,
+                    isActive = song.id == mediaMetadata?.id,
+                    isPlaying = isPlaying,
+                    style = YumaTrackRowStyle.Segmented,
+                    segmentPosition = segmentPosition,
+                    segmentIndex = index,
+                    segmentCount = visibleSongs.size,
                     modifier = Modifier.fillMaxWidth(),
-                ) {
-                    YumaTrackRow(
-                        title = song.title,
-                        subtitle = joinByBullet(song.artists.joinToString { it.name }, song.viewCountText),
-                        thumbnailUrl = song.thumbnail,
-                        durationMs = (song.duration ?: 0) * 1000L,
-                        isExplicit = song.explicit,
-                        albumIndex = index + 1,
-                        onClick = {
-                            if (song.id == mediaMetadata?.id) {
-                                playerConnection.player.togglePlayPause()
-                            } else {
-                                playerConnection.playQueue(YouTubeQueue.radio(song.toMediaMetadata()))
-                            }
-                        },
-                        onLongClick = {
-                            haptics.longPress()
-                            openSongMenu()
-                        },
-                        onMenuClick = openSongMenu,
-                        isActive = song.id == mediaMetadata?.id,
-                        isPlaying = isPlaying,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+                )
             }
         }
     }
 }
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun TrendingAlbumsSection(
     albums: List<AlbumItem>,
@@ -147,7 +136,6 @@ internal fun TrendingAlbumsSection(
 
     val playerConnection = LocalPlayerConnection.current ?: return
     val menuState = LocalMenuState.current
-    val haptics = rememberYumaHaptics()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
     val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
     val coroutineScope = rememberCoroutineScope()
@@ -187,12 +175,11 @@ internal fun TrendingAlbumsSection(
                                 key = "album-${album.id}",
                                 coverUrl = album.thumbnail,
                             )
-                            .combinedClickable(
+                            .yumaCombinedClickable(
                                 onClick = {
                                     navController.navigate("album/${album.id}")
                                 },
                                 onLongClick = {
-                                    haptics.longPress()
                                     menuState.show {
                                         YouTubeAlbumMenu(
                                             albumItem = album,
@@ -208,7 +195,6 @@ internal fun TrendingAlbumsSection(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun SuggestedArtistsSection(
     artists: List<ArtistItem>,
@@ -219,7 +205,6 @@ internal fun SuggestedArtistsSection(
     if (artists.isEmpty()) return
 
     val menuState = LocalMenuState.current
-    val haptics = rememberYumaHaptics()
 
     NavigationTitle(
         title = stringResource(R.string.stats_unique_artists),
@@ -249,12 +234,11 @@ internal fun SuggestedArtistsSection(
                                 seenState = revealSeenState,
                                 delayMillis = minOf(index, 4) * 60,
                             )
-                            .combinedClickable(
+                            .yumaCombinedClickable(
                                 onClick = {
                                     navController.navigate("artist/${artist.id}")
                                 },
                                 onLongClick = {
-                                    haptics.longPress()
                                     menuState.show {
                                         YouTubeArtistMenu(
                                             artist = artist,
