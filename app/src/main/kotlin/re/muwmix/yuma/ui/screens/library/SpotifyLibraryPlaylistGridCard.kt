@@ -45,6 +45,7 @@ import re.muwmix.yuma.spotify.models.SpotifyPlaylist
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaClickable
@@ -144,6 +145,7 @@ fun SpotifyLibraryPlaylistGridCard(
             text = pluralStringResource(R.plurals.n_track, trackCount, trackCount),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontFamily = LocalAccentFontFamily.current,
         )
     }
 }

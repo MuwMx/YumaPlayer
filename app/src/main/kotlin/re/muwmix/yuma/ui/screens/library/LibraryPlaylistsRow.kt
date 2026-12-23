@@ -50,6 +50,7 @@ import re.muwmix.yuma.spotify.models.SpotifyPlaylist
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
@@ -192,6 +193,7 @@ fun LazyListScope.playlistsRowSection(
                             Text(
                                 text = pluralStringResource(R.plurals.n_track, playlist.songCount, playlist.songCount),
                                 style = MaterialTheme.typography.bodySmall,
+                                fontFamily = LocalAccentFontFamily.current,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),

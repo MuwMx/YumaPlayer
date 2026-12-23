@@ -87,6 +87,7 @@ import re.muwmix.yuma.ui.component.MenuState
 import re.muwmix.yuma.ui.haptics.YumaHaptics
 import re.muwmix.yuma.ui.menu.SelectionSongMenu
 import re.muwmix.yuma.ui.menu.removeSongFromRemotePlaylist
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.utils.HeaderDownloadItem
 import re.muwmix.yuma.ui.utils.HeaderDownloadState
 import re.muwmix.yuma.ui.utils.activeDownloadIds
@@ -1198,6 +1199,7 @@ fun LocalPlaylistTopBar(
                 Text(
                     text = pluralStringResource(R.plurals.n_song, selectedCount, selectedCount),
                     style = MaterialTheme.typography.titleLarge,
+                    fontFamily = LocalAccentFontFamily.current,
                 )
             } else if (isSearching) {
                 TextField(

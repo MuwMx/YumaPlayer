@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.util.fastSumBy
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
@@ -469,6 +470,7 @@ fun CachePlaylistScreen(
                             Text(
                                 text = pluralStringResource(R.plurals.n_song, count, count),
                                 style = MaterialTheme.typography.titleLarge,
+                                fontFamily = LocalAccentFontFamily.current,
                             )
                         }
 

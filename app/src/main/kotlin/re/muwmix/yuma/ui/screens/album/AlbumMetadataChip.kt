@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.ui.component.YumaRollingText
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 
@@ -59,6 +60,7 @@ internal fun MetadataChip(
         if (useRollingText) {
             YumaRollingText(
                 text = text,
+                fontFamily = LocalAccentFontFamily.current,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -66,6 +68,7 @@ internal fun MetadataChip(
         } else {
             Text(
                 text = text,
+                fontFamily = LocalAccentFontFamily.current,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

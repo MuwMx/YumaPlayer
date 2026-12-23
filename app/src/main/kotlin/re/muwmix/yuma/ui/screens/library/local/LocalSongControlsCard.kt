@@ -33,6 +33,7 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.YumaSortHeader
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
@@ -111,6 +112,7 @@ internal fun LocalSongControlsCard(
             text = pluralStringResource(R.plurals.n_song, visibleSongCount, visibleSongCount),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.secondary,
+            fontFamily = LocalAccentFontFamily.current,
         )
     }
 }

@@ -81,6 +81,7 @@ import re.muwmix.yuma.ui.menu.YouTubePlaylistMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.PlayerColorExtractor
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
@@ -662,6 +663,7 @@ fun PlaylistListCard(
                     text = pluralStringResource(R.plurals.n_track, playlist.songCount, playlist.songCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontFamily = LocalAccentFontFamily.current,
                 )
 
                 val source = playlist.playlist.playlistSource()
@@ -875,6 +877,7 @@ fun PlaylistGridCard(
             text = pluralStringResource(R.plurals.n_track, playlist.songCount, playlist.songCount),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontFamily = LocalAccentFontFamily.current,
         )
     }
 }

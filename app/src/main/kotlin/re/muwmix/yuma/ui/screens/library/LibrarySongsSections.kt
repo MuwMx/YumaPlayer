@@ -58,6 +58,7 @@ import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.ui.component.ItemThumbnail
 import re.muwmix.yuma.ui.component.LibraryEmptyState
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaClickable
@@ -260,6 +261,7 @@ fun SongsSpotlightCard(
                         } else {
                             songsCountText
                         },
+                        fontFamily = LocalAccentFontFamily.current,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -414,6 +416,7 @@ fun LazyItemScope.SongRow(
             ) {
                 Text(
                     text = durationText,
+                    fontFamily = LocalAccentFontFamily.current,
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,

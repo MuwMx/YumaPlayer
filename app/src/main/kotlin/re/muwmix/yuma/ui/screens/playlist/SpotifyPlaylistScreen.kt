@@ -102,6 +102,7 @@ import re.muwmix.yuma.ui.scaffold.rememberHeaderScrollProgress
 import re.muwmix.yuma.ui.menu.PlaylistCopyDialog
 import re.muwmix.yuma.ui.screens.playlist.spotify.SpotifyPlaylistHeader
 import re.muwmix.yuma.ui.screens.playlist.spotify.spotifyPlaylistTrackRows
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.utils.backToMain
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.rememberPreference
@@ -485,6 +486,7 @@ fun SpotifyPlaylistScreen(
                     Text(
                         text = pluralStringResource(R.plurals.n_song, selectedCount, selectedCount),
                         style = MaterialTheme.typography.titleLarge,
+                        fontFamily = LocalAccentFontFamily.current,
                     )
                 } else if (isSearching) {
                     TextField(

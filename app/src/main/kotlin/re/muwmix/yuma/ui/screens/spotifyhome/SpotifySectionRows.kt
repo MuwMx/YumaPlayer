@@ -78,6 +78,7 @@ import re.muwmix.yuma.ui.component.YumaTrackRow
 import re.muwmix.yuma.ui.component.rememberRevealSeenState
 import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.navigation.containerTransformSource
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.YdsInsets
 import re.muwmix.yuma.ui.theme.coverBorder
 import re.muwmix.yuma.ui.theme.scrollCurveItem
@@ -326,6 +327,7 @@ internal fun SpotifyTrackCardSectionRow(
                         ) {
                             Text(
                                 text = makeTimeString(track.durationMs.toLong()),
+                                fontFamily = LocalAccentFontFamily.current,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color.White,
                                 maxLines = 1,

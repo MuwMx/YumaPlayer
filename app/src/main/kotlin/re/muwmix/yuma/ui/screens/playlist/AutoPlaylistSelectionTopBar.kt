@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.IconButton
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 
 @Immutable
 data class SelectionTopBarUiState(
@@ -80,6 +81,7 @@ fun AutoPlaylistSelectionTopBar(
                     Text(
                         text = pluralStringResource(R.plurals.n_song, state.selectedCount, state.selectedCount),
                         style = MaterialTheme.typography.titleLarge,
+                        fontFamily = LocalAccentFontFamily.current,
                     )
                 }
 

@@ -38,6 +38,7 @@ import re.muwmix.yuma.innertube.models.PlaylistItem
 import re.muwmix.yuma.ui.component.IconButton
 import re.muwmix.yuma.ui.component.MenuState
 import re.muwmix.yuma.ui.menu.SelectionMediaMetadataMenu
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.utils.backToMain
 
 @Composable
@@ -61,6 +62,7 @@ fun OnlinePlaylistTopBar(
                 Text(
                     text = pluralStringResource(R.plurals.n_song, count, count),
                     style = MaterialTheme.typography.titleLarge,
+                    fontFamily = LocalAccentFontFamily.current,
                 )
             } else if (searchState.isSearching) {
                 TextField(

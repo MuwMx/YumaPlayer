@@ -47,6 +47,7 @@ import re.muwmix.yuma.extensions.toMediaItem
 import re.muwmix.yuma.ui.main.LocalPureBlack
 import re.muwmix.yuma.ui.main.LocalSwipeToSong
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.scrollCurveItem
@@ -360,6 +361,7 @@ fun YumaTrackRow(
                         ) {
                             Text(
                                 text = durationText,
+                                fontFamily = LocalAccentFontFamily.current,
                                 style =
                                     MaterialTheme.typography.labelSmall.copy(
                                         fontFeatureSettings = "tnum",
