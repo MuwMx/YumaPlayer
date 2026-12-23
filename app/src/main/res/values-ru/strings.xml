@@ -1008,6 +1008,8 @@
     <string name="font_preference_desc">Выберите источник шрифта приложения</string>
     <string name="custom_order">Свой порядок</string>
     <string name="enable_lossless">Включить Lossless</string>
+    <string name="lossless_only_mode">Только FLAC</string>
+    <string name="lossless_only_mode_desc">Не переключаться на сжатый звук, если FLAC недоступен</string>
     <string name="onboarding_community_title">Оставайтесь на связи</string>
     <string name="download_complete">Загрузка завершена</string>
     <string name="local_files">Локальные файлы</string>

@@ -42,6 +42,7 @@ import re.muwmix.yuma.constants.EnableQobuzKey
 import re.muwmix.yuma.constants.FlacDownloadQualityKey
 import re.muwmix.yuma.constants.FlacQuality
 import re.muwmix.yuma.constants.FlacStreamingQualityKey
+import re.muwmix.yuma.constants.LosslessOnlyModeKey
 import re.muwmix.yuma.constants.LosslessProviderOrderKey
 import re.muwmix.yuma.constants.MemoryCacheToggleKey
 import re.muwmix.yuma.constants.MonochromeServersKey
@@ -74,6 +75,7 @@ fun AudioQualitySourcesScreen(
     val addonsState by addonsViewModel.uiState.collectAsStateWithLifecycle()
     val qobuzAccountState by qobuzAccountViewModel.uiState.collectAsStateWithLifecycle()
     val (enableLossless, onEnableLosslessChange) = rememberPreference(EnableLosslessKey, false)
+    val (losslessOnlyMode, onLosslessOnlyModeChange) = rememberPreference(LosslessOnlyModeKey, false)
     val (playbackSource, onPlaybackSourceChange) = rememberEnumPreference(PlaybackSourceKey, PlaybackSource.YT_MUSIC)
     val (enableMonochrome, onEnableMonochromeChange) = rememberPreference(EnableMonochromeKey, true)
     val (monochromeServers, onMonochromeServersChange) = rememberPreference(MonochromeServersKey, "")
@@ -193,6 +195,15 @@ fun AudioQualitySourcesScreen(
                 )
             }
             if (losslessEnabled) {
+                item {
+                    SwitchPreference(
+                        title = { Text(stringResource(R.string.lossless_only_mode)) },
+                        description = stringResource(R.string.lossless_only_mode_desc),
+                        icon = { Icon(painterResource(R.drawable.album), null) },
+                        checked = losslessOnlyMode,
+                        onCheckedChange = onLosslessOnlyModeChange,
+                    )
+                }
                 item {
                     EnumListPreference(
                         title = { Text(stringResource(R.string.flac_streaming_quality)) },

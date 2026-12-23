@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.MainActivity
 import re.muwmix.yuma.constants.AutoSkipNextOnErrorKey
+import re.muwmix.yuma.constants.LosslessOnlyModeKey
 import re.muwmix.yuma.constants.MaxSongCacheSizeKey
 import re.muwmix.yuma.constants.PlaybackSource
 import re.muwmix.yuma.constants.SongCacheQuality
@@ -245,6 +246,10 @@ internal fun MusicService.resolvePlaybackDataSpec(
             )
             return flacDataSpec
         }
+    }
+
+    if (effectiveSource == PlaybackSource.FLAC && dataStore.get(LosslessOnlyModeKey, false)) {
+        throw IOException("Lossless stream unavailable (FLAC-only mode)")
     }
 
     setActualPlaybackSource(mediaId, PlaybackSource.YT_MUSIC)

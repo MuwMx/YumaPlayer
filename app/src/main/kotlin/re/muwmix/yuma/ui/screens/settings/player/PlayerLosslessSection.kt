@@ -626,6 +626,15 @@ internal fun PlayerLosslessSection(
         }
         if (state.playbackSource == PlaybackSource.FLAC) {
             item {
+                SwitchPreference(
+                    title = { Text(stringResource(R.string.lossless_only_mode)) },
+                    description = stringResource(R.string.lossless_only_mode_desc),
+                    icon = { Icon(painterResource(R.drawable.album), null) },
+                    checked = state.losslessOnlyMode,
+                    onCheckedChange = actions.onLosslessOnlyModeChange,
+                )
+            }
+            item {
                 EnumListPreference(
                     title = { Text(stringResource(R.string.flac_streaming_quality)) },
                     icon = { Icon(painterResource(R.drawable.graphic_eq), null) },
