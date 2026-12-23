@@ -11,12 +11,14 @@ package re.muwmix.yuma.ui.screens.browse
 import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
@@ -42,6 +44,7 @@ import re.muwmix.yuma.playback.queues.YouTubeQueue
 import re.muwmix.yuma.ui.component.MenuState
 import re.muwmix.yuma.ui.component.YouTubeListItem
 import re.muwmix.yuma.ui.menu.YouTubeSongMenu
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.yumaCombinedClickable
 
 internal fun LazyListScope.youtubeBrowseSongGridItem(
@@ -66,7 +69,8 @@ internal fun LazyListScope.youtubeBrowseSongGridItem(
             contentPadding =
                 WindowInsets.systemBars
                     .only(WindowInsetsSides.Horizontal)
-                    .asPaddingValues(),
+                    .asPaddingValues()
+                    .plus(PaddingValues(horizontal = SettingsDimensions.ScreenHorizontalPadding)),
             modifier =
                 Modifier
                     .fillMaxWidth()

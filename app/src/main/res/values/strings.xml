@@ -53,6 +53,10 @@
     <string name="filter_albums">Albums</string>
     <string name="filter_artists">Artists</string>
     <string name="filter_playlists">Playlists</string>
+    <string name="type_song">Song</string>
+    <string name="type_album">Album</string>
+    <string name="type_artist">Artist</string>
+    <string name="type_playlist">Playlist</string>
     <string name="filter_community_playlists">Community playlists</string>
     <string-array name="community_label_markers">
         <item>сообществ</item>

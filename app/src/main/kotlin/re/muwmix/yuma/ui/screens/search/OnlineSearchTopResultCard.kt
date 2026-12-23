@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -221,10 +220,10 @@ internal fun OnlineSearchTopResultCard(
     val typeLabel =
         stringResource(
             when (item) {
-                is SongItem -> R.string.filter_songs
-                is AlbumItem -> R.string.filter_albums
-                is ArtistItem -> R.string.filter_artists
-                is PlaylistItem -> R.string.filter_playlists
+                is SongItem -> R.string.type_song
+                is AlbumItem -> R.string.type_album
+                is ArtistItem -> R.string.type_artist
+                is PlaylistItem -> R.string.type_playlist
             },
         )
 
@@ -266,37 +265,36 @@ internal fun OnlineSearchTopResultCard(
                 contentScale = ContentScale.Crop,
                 modifier =
                     Modifier
-                        .fillMaxSize()
+                        .matchParentSize()
                         .blur(24.dp),
             )
         }
         Box(
             modifier =
                 Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.32f)),
+                    .matchParentSize()
+                    .background(Color.Black.copy(alpha = 0.48f)),
         )
         Box(
             modifier =
                 Modifier
-                    .fillMaxSize()
+                    .matchParentSize()
                     .background(
-                        Brush.horizontalGradient(
+                        Brush.verticalGradient(
                             listOf(
-                                Color.Black.copy(alpha = 0.58f),
-                                Color.Black.copy(alpha = 0.28f),
-                                Color.Black.copy(alpha = 0.52f),
+                                Color.Black.copy(alpha = 0.35f),
+                                Color.Black.copy(alpha = 0.72f),
                             ),
                         ),
                     ),
         )
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 14.dp),
+                    .padding(start = 12.dp, top = 12.dp, end = 6.dp, bottom = 12.dp),
         ) {
             ItemThumbnail(
                 thumbnailUrl = item.thumbnail,
@@ -305,7 +303,7 @@ internal fun OnlineSearchTopResultCard(
                 shape = thumbShape,
                 modifier =
                     Modifier
-                        .size(74.dp)
+                        .size(66.dp)
                         .border(
                             width = 1.dp,
                             color = Color.White.copy(alpha = 0.18f),
@@ -374,7 +372,7 @@ internal fun OnlineSearchTopResultCard(
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(0.dp),
             ) {
                 TopResultQuickPlayButton(
                     isPlaying = item is SongItem && isActive && isPlaying,
