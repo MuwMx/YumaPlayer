@@ -81,14 +81,7 @@ object SearchClient : YouTubeSearchFacade {
 
             contents.forEach { content ->
                 content.musicCardShelfRenderer?.let { renderer ->
-                    topItems +=
-                        listOfNotNull(SearchSummaryPage.fromMusicCardShelfRenderer(renderer))
-                            .plus(
-                                renderer.contents
-                                    ?.mapNotNull { it.musicResponsiveListItemRenderer }
-                                    ?.mapNotNull { SearchSummaryPage.fromMusicResponsiveListItemRenderer(it) }
-                                    .orEmpty(),
-                            )
+                    topItems += SearchSummaryPage.fromMusicCardShelfRendererContents(renderer)
                     return@forEach
                 }
 
@@ -147,13 +140,9 @@ object SearchClient : YouTubeSearchFacade {
                     .orEmpty()
             val topCardItems =
                 contents.flatMap { content ->
-                    content.musicCardShelfRenderer?.let { renderer ->
-                        listOfNotNull(SearchSummaryPage.fromMusicCardShelfRenderer(renderer)) +
-                            renderer.contents
-                                ?.mapNotNull { it.musicResponsiveListItemRenderer }
-                                ?.mapNotNull { SearchPage.toYTItem(it) }
-                                .orEmpty()
-                    }.orEmpty()
+                    content.musicCardShelfRenderer
+                        ?.let(SearchSummaryPage::fromMusicCardShelfRendererContents)
+                        .orEmpty()
                 }
             val shelves =
                 contents.flatMap { content ->

@@ -178,11 +178,15 @@ private fun MusicResponsiveListItemRenderer.watchEndpoint(): WatchEndpoint? =
 private fun List<Run>?.toArtists(): List<Artist> =
     this
         ?.oddElements()
-        ?.map {
-            Artist(
-                name = it.text,
-                id = it.navigationEndpoint?.browseEndpoint?.browseId,
-            )
+        ?.mapNotNull { run ->
+            run.text
+                .takeIf { it.isNotBlank() && it.parseTime() == null }
+                ?.let { name ->
+                    Artist(
+                        name = name,
+                        id = run.navigationEndpoint?.browseEndpoint?.browseId,
+                    )
+                }
         }.orEmpty()
 
 private fun List<List<Run>>.duration(): Int? {

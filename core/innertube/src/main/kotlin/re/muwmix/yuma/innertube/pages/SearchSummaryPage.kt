@@ -192,6 +192,23 @@ data class SearchSummaryPage(
             }
         }
 
+        fun fromMusicCardShelfRendererContents(renderer: MusicCardShelfRenderer): List<YTItem> {
+            val topResult = fromMusicCardShelfRenderer(renderer)
+            val topArtist = topResult as? ArtistItem
+            val children =
+                renderer.contents
+                    ?.mapNotNull { it.musicResponsiveListItemRenderer }
+                    ?.mapNotNull { child ->
+                        val item = SearchPage.toYTItem(child) ?: return@mapNotNull null
+                        if (topArtist != null && item is SongItem && item.artists.isEmpty()) {
+                            item.copy(artists = listOf(Artist(name = topArtist.title, id = topArtist.id)))
+                        } else {
+                            item
+                        }
+                    }.orEmpty()
+            return listOfNotNull(topResult) + children
+        }
+
         fun fromMusicResponsiveListItemRenderer(renderer: MusicResponsiveListItemRenderer): YTItem? = SearchPage.toYTItem(renderer)
     }
 }
