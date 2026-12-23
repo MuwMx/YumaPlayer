@@ -2572,4 +2572,9 @@
     <string name="added_to_queue">Ditambahkan ke antrean</string>
     <string name="added_to_queue_format">Ditambahkan ke antrean: %1$s</string>
     <string name="splash_shape_ring">Lingkaran</string>
+    <string name="type_album">Album</string>
+    <string name="type_artist">Artis</string>
+    <string name="type_playlist">Playlist</string>
+    <string name="type_song">Lagu</string>
+    <string name="search_suggested_songs">Lagu yang disarankan</string>
 </resources>
