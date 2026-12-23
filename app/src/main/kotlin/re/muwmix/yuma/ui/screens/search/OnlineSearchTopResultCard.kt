@@ -5,13 +5,14 @@
 package re.muwmix.yuma.ui.screens.search
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -37,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -216,6 +218,16 @@ internal fun OnlineSearchTopResultCard(
             else -> false
         }
 
+    val typeLabel =
+        stringResource(
+            when (item) {
+                is SongItem -> R.string.filter_songs
+                is AlbumItem -> R.string.filter_albums
+                is ArtistItem -> R.string.filter_artists
+                is PlaylistItem -> R.string.filter_playlists
+            },
+        )
+
     val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
     val thumbShape = if (isArtist) CircleShape else RoundedCornerShape(14.dp)
 
@@ -227,7 +239,7 @@ internal fun OnlineSearchTopResultCard(
                     horizontal = SettingsDimensions.ScreenHorizontalPadding,
                     vertical = SettingsDimensions.SpaceXS,
                 )
-                .height(196.dp)
+                .heightIn(min = 104.dp)
                 .containerTransformSource(
                     key =
                         when (item) {
@@ -262,39 +274,111 @@ internal fun OnlineSearchTopResultCard(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.45f)),
+                    .background(Color.Black.copy(alpha = 0.32f)),
         )
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .background(
-                        Brush.verticalGradient(
+                        Brush.horizontalGradient(
                             listOf(
-                                Color.Transparent,
-                                Color.Black.copy(alpha = 0.85f),
+                                Color.Black.copy(alpha = 0.58f),
+                                Color.Black.copy(alpha = 0.28f),
+                                Color.Black.copy(alpha = 0.52f),
                             ),
                         ),
                     ),
         )
-        Column(
-            verticalArrangement = Arrangement.SpaceBetween,
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
             modifier =
                 Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 14.dp),
         ) {
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
+            ItemThumbnail(
+                thumbnailUrl = item.thumbnail,
+                isActive = isActive,
+                isPlaying = isPlaying,
+                shape = thumbShape,
+                modifier =
+                    Modifier
+                        .size(74.dp)
+                        .border(
+                            width = 1.dp,
+                            color = Color.White.copy(alpha = 0.18f),
+                            shape = thumbShape,
+                        ),
+            )
+            Column(
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+                modifier = Modifier.weight(1f),
             ) {
-                ItemThumbnail(
-                    thumbnailUrl = item.thumbnail,
-                    isActive = isActive,
-                    isPlaying = isPlaying,
-                    shape = thumbShape,
-                    modifier = Modifier.size(88.dp),
+                Box(
+                    modifier =
+                        Modifier
+                            .background(
+                                color = MaterialTheme.colorScheme.primary,
+                                shape = RoundedCornerShape(6.dp),
+                            )
+                            .padding(horizontal = 7.dp, vertical = 2.dp),
+                ) {
+                    Text(
+                        text = typeLabel.uppercase(),
+                        style =
+                            MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.8.sp,
+                            ),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Text(
+                    text = item.title,
+                    style =
+                        MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold,
+                        ),
+                    color = Color.White,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (!subtitle.isNullOrBlank() || item.explicit) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        if (item.explicit) {
+                            CompositionLocalProvider(
+                                LocalContentColor provides Color.White.copy(alpha = 0.78f),
+                            ) {
+                                ItemExplicitBadge()
+                            }
+                        }
+                        if (!subtitle.isNullOrBlank()) {
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.White.copy(alpha = 0.78f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                        }
+                    }
+                }
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                TopResultQuickPlayButton(
+                    isPlaying = item is SongItem && isActive && isPlaying,
+                    onClick = onQuickPlay,
                 )
                 IconButton(onClick = longClick) {
                     Icon(
@@ -303,53 +387,6 @@ internal fun OnlineSearchTopResultCard(
                         tint = Color.White,
                     )
                 }
-            }
-            Row(
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceM),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text(
-                        text = item.title,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (!subtitle.isNullOrBlank() || item.explicit) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            if (item.explicit) {
-                                CompositionLocalProvider(
-                                    LocalContentColor provides Color.White.copy(alpha = 0.7f),
-                                ) {
-                                    ItemExplicitBadge()
-                                }
-                            }
-                            if (!subtitle.isNullOrBlank()) {
-                                Text(
-                                    text = subtitle,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = Color.White.copy(alpha = 0.7f),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f, fill = false),
-                                )
-                            }
-                        }
-                    }
-                }
-                TopResultQuickPlayButton(
-                    isPlaying = item is SongItem && isActive && isPlaying,
-                    onClick = onQuickPlay,
-                )
             }
         }
     }
