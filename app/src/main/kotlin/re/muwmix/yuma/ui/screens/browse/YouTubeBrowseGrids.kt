@@ -8,7 +8,6 @@
 
 package re.muwmix.yuma.ui.screens.browse
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Box
@@ -43,6 +42,7 @@ import re.muwmix.yuma.playback.queues.YouTubeQueue
 import re.muwmix.yuma.ui.component.MenuState
 import re.muwmix.yuma.ui.component.YouTubeListItem
 import re.muwmix.yuma.ui.menu.YouTubeSongMenu
+import re.muwmix.yuma.ui.theme.yumaCombinedClickable
 
 internal fun LazyListScope.youtubeBrowseSongGridItem(
     sectionItems: List<YTItem>,
@@ -103,17 +103,29 @@ internal fun LazyListScope.youtubeBrowseSongGridItem(
                         },
                         modifier =
                             Modifier
-                                .clickable {
-                                    if (song.id == mediaMetadata?.id) {
-                                        playerConnection.player.togglePlayPause()
-                                    } else {
-                                        playerConnection.playQueue(
-                                            YouTubeQueue.radio(
-                                                song.toMediaMetadata(),
-                                            ),
-                                        )
-                                    }
-                                }
+                                .yumaCombinedClickable(
+                                    pressedScale = 0.985f,
+                                    onClick = {
+                                        if (song.id == mediaMetadata?.id) {
+                                            playerConnection.player.togglePlayPause()
+                                        } else {
+                                            playerConnection.playQueue(
+                                                YouTubeQueue.radio(
+                                                    song.toMediaMetadata(),
+                                                ),
+                                            )
+                                        }
+                                    },
+                                    onLongClick = {
+                                        menuState.show {
+                                            YouTubeSongMenu(
+                                                song = song,
+                                                navController = navController,
+                                                onDismiss = menuState::dismiss,
+                                            )
+                                        }
+                                    },
+                                )
                                 .animateItem(),
                     )
                 }

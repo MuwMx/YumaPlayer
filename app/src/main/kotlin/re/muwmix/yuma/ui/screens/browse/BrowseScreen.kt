@@ -6,8 +6,6 @@
 
 package re.muwmix.yuma.ui.screens.browse
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -43,6 +41,7 @@ import re.muwmix.yuma.LocalPlayerAwareWindowInsets
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.GridThumbnailHeight
+import re.muwmix.yuma.constants.HomeShelfThumbnailCornerRadius
 import re.muwmix.yuma.innertube.models.AlbumItem
 import re.muwmix.yuma.innertube.models.ArtistItem
 import re.muwmix.yuma.innertube.models.PlaylistItem
@@ -58,11 +57,12 @@ import re.muwmix.yuma.ui.menu.YouTubeAlbumMenu
 import re.muwmix.yuma.ui.menu.YouTubeArtistMenu
 import re.muwmix.yuma.ui.menu.YouTubePlaylistMenu
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.yumaCombinedClickable
 import re.muwmix.yuma.ui.utils.backToMain
 import re.muwmix.yuma.ui.screens.browse.BrowseViewModel
 import re.muwmix.yuma.ui.screens.browse.YouTubeBrowseUiState
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BrowseScreen(
     navController: NavController,
@@ -101,6 +101,7 @@ fun BrowseScreen(
                             item = item,
                             isPlaying = isPlaying,
                             fillMaxWidth = true,
+                            thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
                             coroutineScope = coroutineScope,
                             modifier = Modifier
                                 .containerTransformSource(
@@ -113,7 +114,8 @@ fun BrowseScreen(
                                         },
                                     coverUrl = item.thumbnail,
                                 )
-                                .combinedClickable(
+                                .yumaCombinedClickable(
+                                pressedScale = 0.96f,
                                 onClick = {
                                     when (item) {
                                         is AlbumItem -> navController.navigate("album/${item.id}")

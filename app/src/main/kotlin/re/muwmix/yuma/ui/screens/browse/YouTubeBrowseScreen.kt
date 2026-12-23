@@ -9,13 +9,12 @@
 package re.muwmix.yuma.ui.screens.browse
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -63,6 +62,7 @@ import androidx.navigation.NavController
 import re.muwmix.yuma.LocalPlayerAwareWindowInsets
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.HomeShelfThumbnailCornerRadius
 import re.muwmix.yuma.constants.ListItemHeight
 import re.muwmix.yuma.extensions.togglePlayPause
 import re.muwmix.yuma.innertube.models.AlbumItem
@@ -80,12 +80,14 @@ import re.muwmix.yuma.ui.component.YouTubeListItem
 import re.muwmix.yuma.ui.component.shimmer.GridItemPlaceHolder
 import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
 import re.muwmix.yuma.ui.component.shimmer.TextPlaceholder
-import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.YouTubeAlbumMenu
 import re.muwmix.yuma.ui.menu.YouTubeArtistMenu
 import re.muwmix.yuma.ui.menu.YouTubePlaylistMenu
 import re.muwmix.yuma.ui.menu.YouTubeSongMenu
 import re.muwmix.yuma.ui.screens.browse.youtubeBrowseSongGridItem
+import re.muwmix.yuma.ui.screens.home.HomeLayoutConfig
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.yumaCombinedClickable
 import re.muwmix.yuma.ui.utils.SnapLayoutInfoProvider
 import re.muwmix.yuma.ui.utils.backToMain
 import re.muwmix.yuma.ui.screens.browse.YouTubeBrowseUiState
@@ -98,7 +100,6 @@ fun YouTubeBrowseScreen(
     viewModel: YouTubeBrowseViewModel = hiltViewModel(),
 ) {
     val menuState = LocalMenuState.current
-    val haptics = rememberYumaHaptics()
     val playerConnection = LocalPlayerConnection.current ?: return
     val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
     val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
@@ -200,6 +201,7 @@ fun YouTubeBrowseScreen(
 
                 is YouTubeBrowseUiState.Success -> {
                     val browseResult = state.result
+                    val cardWidth = HomeLayoutConfig.cardWidth(maxWidth)
                     val horizontalLazyGridItemWidthFactor = if (maxWidth * 0.475f >= 320.dp) 0.475f else 0.9f
                     val lazyGridState = rememberLazyGridState()
                     val snapLayoutInfoProvider =
@@ -247,7 +249,10 @@ fun YouTubeBrowseScreen(
                                         key = "row_$sectionKey",
                                         contentType = "media_row",
                                     ) {
-                                        LazyRow {
+                                        LazyRow(
+                                            contentPadding = PaddingValues(horizontal = SettingsDimensions.ScreenHorizontalPadding),
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                        ) {
                                             items(
                                                 items = section.items,
                                                 key = { it.id },
@@ -262,6 +267,9 @@ fun YouTubeBrowseScreen(
                                                         },
                                                     isPlaying = isPlaying,
                                                     coroutineScope = coroutineScope,
+                                                    fillMaxWidth = false,
+                                                    thumbnailHeight = cardWidth,
+                                                    thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
                                                     modifier =
                                                         Modifier
                                                             .containerTransformSource(
@@ -274,7 +282,8 @@ fun YouTubeBrowseScreen(
                                                                     },
                                                                 coverUrl = item.thumbnail,
                                                             )
-                                                            .combinedClickable(
+                                                            .yumaCombinedClickable(
+                                                                pressedScale = 0.96f,
                                                                 onClick = {
                                                                     when (item) {
                                                                         is AlbumItem -> navController.navigate("album/${item.id}")
@@ -284,7 +293,6 @@ fun YouTubeBrowseScreen(
                                                                     }
                                                                 },
                                                                 onLongClick = {
-                                                                    haptics.longPress()
                                                                     menuState.show {
                                                                         when (item) {
                                                                             is SongItem -> YouTubeSongMenu(
