@@ -27,6 +27,7 @@ import re.muwmix.yuma.innertube.utils.hasYouTubeLoginCookie
 import re.muwmix.yuma.ui.component.glass.GlassState
 import re.muwmix.yuma.ui.screens.Screens
 import re.muwmix.yuma.ui.screens.news.NewsViewModel
+import re.muwmix.yuma.ui.screens.search.OnlineSearchResultRoutePrefix
 import re.muwmix.yuma.ui.screens.search.SearchMorphingTopBar
 import re.muwmix.yuma.ui.state.UpdateState
 import re.muwmix.yuma.utils.rememberPreference
@@ -83,8 +84,10 @@ internal fun ScaffoldTopBarChrome(
     val resolvedAvatarUrl = if (showSpotifyProfile) spotifyAvatarUrl.ifBlank { accountImageUrl } else accountImageUrl
     val resolvedAccountName = if (showSpotifyProfile) spotifyAccountName.ifBlank { accountName } else accountName
 
+    val isSearchResultRoute = appState.currentRoute?.startsWith(OnlineSearchResultRoutePrefix) == true
+
     Box(modifier = modifier.fillMaxWidth()) {
-        if (appState.currentRoute == Screens.Search.route) {
+        if (appState.currentRoute == Screens.Search.route || isSearchResultRoute) {
             val newsViewModel: NewsViewModel = hiltViewModel()
             val hasUnreadNews by newsViewModel.hasUnreadNews.collectAsStateWithLifecycle()
             val hasUpdate =
@@ -116,6 +119,7 @@ internal fun ScaffoldTopBarChrome(
                 accentColor = accountAccentColor,
                 hasUnreadNews = hasUnreadNews,
                 hasUpdate = hasUpdate,
+                isSearchResultRoute = isSearchResultRoute,
                 modifier = Modifier.align(Alignment.TopCenter),
             )
         } else {

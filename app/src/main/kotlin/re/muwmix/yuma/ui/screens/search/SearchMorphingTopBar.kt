@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.AppBarHeight
 import re.muwmix.yuma.constants.DisableBlurKey
@@ -53,6 +54,7 @@ import re.muwmix.yuma.ui.scaffold.HeaderGlassBackdrop
 import re.muwmix.yuma.ui.scaffold.HomeTopBarAccountMenu
 import re.muwmix.yuma.ui.scaffold.ScaffoldSearchResults
 import re.muwmix.yuma.ui.scaffold.ScaffoldSearchState
+import re.muwmix.yuma.ui.scaffold.rememberOnlineSearchSort
 import re.muwmix.yuma.ui.scaffold.rememberVoiceSearchLauncher
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.YumaMotion
@@ -77,6 +79,7 @@ internal fun SearchMorphingTopBar(
     accentColor: Color?,
     hasUnreadNews: Boolean,
     hasUpdate: Boolean,
+    isSearchResultRoute: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val activeProgressState = animateFloatAsState(
@@ -84,9 +87,16 @@ internal fun SearchMorphingTopBar(
         animationSpec = YumaMotion.morphSpec<Float>(),
         label = "SearchMorphingActiveProgress",
     )
-    val progress: () -> Float = remember(collapseProgress, activeProgressState) {
+    val effectiveCollapseProgress: () -> Float = remember(collapseProgress, isSearchResultRoute) {
+        if (isSearchResultRoute) {
+            { 1f }
+        } else {
+            collapseProgress
+        }
+    }
+    val progress: () -> Float = remember(effectiveCollapseProgress, activeProgressState) {
         {
-            val collapse = collapseProgress().coerceIn(0f, 1f)
+            val collapse = effectiveCollapseProgress().coerceIn(0f, 1f)
             val active = activeProgressState.value.coerceIn(0f, 1f)
             maxOf(collapse, active)
         }
@@ -133,6 +143,26 @@ internal fun SearchMorphingTopBar(
             runCatching { voiceSearchLauncher.launch(intent) }
         }
     }
+
+    val currentBackStackEntry by navController.currentBackStackEntryAsState()
+    val (onlineSearchViewModel, onlineSearchSortState) = rememberOnlineSearchSort(currentBackStackEntry)
+    val onlineSearchSort by onlineSearchSortState
+    val searchViewModel = onlineSearchViewModel
+    val sortMenu: (@Composable () -> Unit)? =
+        if (
+            isSearchResultRoute &&
+                searchViewModel != null &&
+                effectiveSearchEngine == OnlineSearchEngine.YOUTUBE_MUSIC
+        ) {
+            {
+                OnlineSearchSortMenu(
+                    selectedSort = onlineSearchSort,
+                    onSortSelected = searchViewModel::updateSort,
+                )
+            }
+        } else {
+            null
+        }
 
     BackHandler(enabled = searchState.active) {
         searchState.onActiveChange(false)
@@ -185,43 +215,45 @@ internal fun SearchMorphingTopBar(
             modifier = Modifier.align(Alignment.TopCenter),
         )
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .height(AppBarHeight),
-        ) {
+        if (!isSearchResultRoute) {
             Box(
                 modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(start = SettingsDimensions.ScreenHorizontalPadding),
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .height(AppBarHeight),
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.graphicsLayer {
-                        val p = progress()
-                        translationY = -travelPx * p
-                        val scale = 1f - 0.18f * p
-                        scaleX = scale
-                        scaleY = scale
-                        transformOrigin = TransformOrigin(0f, 0.5f)
-                        alpha = (1f - p * 1.6f).coerceIn(0f, 1f)
-                        compositingStrategy = CompositingStrategy.ModulateAlpha
-                    },
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .padding(start = SettingsDimensions.ScreenHorizontalPadding),
                 ) {
-                    Icon(
-                        painter = painterResource(R.drawable.about_appbar),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(35.dp)
-                            .padding(end = 6.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.graphicsLayer {
+                            val p = progress()
+                            translationY = -travelPx * p
+                            val scale = 1f - 0.18f * p
+                            scaleX = scale
+                            scaleY = scale
+                            transformOrigin = TransformOrigin(0f, 0.5f)
+                            alpha = (1f - p * 1.6f).coerceIn(0f, 1f)
+                            compositingStrategy = CompositingStrategy.ModulateAlpha
+                        },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.about_appbar),
+                            contentDescription = null,
+                            modifier = Modifier
+                                .size(35.dp)
+                                .padding(end = 6.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
         }
@@ -231,11 +263,14 @@ internal fun SearchMorphingTopBar(
             placeholderResId = placeholderResId,
             effectiveSearchEngine = effectiveSearchEngine,
             isSpotifyAuthenticated = isSpotifyAuthenticated,
-            collapseProgress = collapseProgress,
+            collapseProgress = effectiveCollapseProgress,
             activeProgress = { activeProgressState.value },
             pureBlack = pureBlack,
             onToggleEngine = { onlineSearchEngine = effectiveSearchEngine.toggle() },
             onVoiceSearch = launchVoiceSearch,
+            isSearchResultRoute = isSearchResultRoute,
+            onNavigateBack = { navController.popBackStack() },
+            sortMenu = sortMenu,
         )
 
         Box(
@@ -248,7 +283,7 @@ internal fun SearchMorphingTopBar(
             contentAlignment = Alignment.CenterEnd,
         ) {
             AnimatedVisibility(
-                visible = !searchState.active,
+                visible = !searchState.active && !isSearchResultRoute,
                 enter = fadeIn(YumaMotion.morphSpec<Float>()),
                 exit = fadeOut(YumaMotion.morphSpec<Float>()),
                 modifier = Modifier.padding(end = SettingsDimensions.ScreenHorizontalPadding),

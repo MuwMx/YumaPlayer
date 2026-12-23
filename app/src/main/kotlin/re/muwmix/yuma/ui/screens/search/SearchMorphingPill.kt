@@ -69,10 +69,13 @@ internal fun SearchMorphingPill(
     pureBlack: Boolean,
     onToggleEngine: () -> Unit,
     onVoiceSearch: () -> Unit,
+    isSearchResultRoute: Boolean = false,
+    onNavigateBack: () -> Unit = {},
+    sortMenu: (@Composable () -> Unit)? = null,
 ) {
     val density = LocalDensity.current
     val travelPx = with(density) { SearchMorphingTravel.toPx() }
-    val avatarReservePx = with(density) { SearchPillAvatarReserve.toPx() }
+    val avatarReservePx = if (isSearchResultRoute) 0f else with(density) { SearchPillAvatarReserve.toPx() }
     val pillFillColor = if (pureBlack) Color.Black else LocalYumaColors.current.glassBackground
     val highlightColor = MaterialTheme.colorScheme.primary
     val pillClickModifier =
@@ -166,6 +169,17 @@ internal fun SearchMorphingPill(
                     onToggleEngine = onToggleEngine,
                     onVoiceSearch = onVoiceSearch,
                 )
+            } else if (isSearchResultRoute) {
+                ResultSearchPillContent(
+                    searchState = searchState,
+                    placeholderResId = placeholderResId,
+                    effectiveSearchEngine = effectiveSearchEngine,
+                    isSpotifyAuthenticated = isSpotifyAuthenticated,
+                    trailingShift = trailingShift,
+                    onToggleEngine = onToggleEngine,
+                    onNavigateBack = onNavigateBack,
+                    sortMenu = sortMenu,
+                )
             } else {
                 BrowseSearchPillContent(
                     searchSource = searchState.searchSource,
@@ -174,6 +188,71 @@ internal fun SearchMorphingPill(
                     trailingShift = trailingShift,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun ResultSearchPillContent(
+    searchState: ScaffoldSearchState,
+    placeholderResId: Int,
+    effectiveSearchEngine: OnlineSearchEngine,
+    isSpotifyAuthenticated: Boolean,
+    trailingShift: () -> Float,
+    onToggleEngine: () -> Unit,
+    onNavigateBack: () -> Unit,
+    sortMenu: (@Composable () -> Unit)?,
+) {
+    val hasQuery = searchState.query.text.isNotBlank()
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        IconButton(
+            onClick = onNavigateBack,
+            onLongClick = {},
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_arrow_right),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(22.dp)
+                    .graphicsLayer(scaleX = -1f),
+            )
+        }
+        Text(
+            text = if (hasQuery) searchState.query.text else stringResource(placeholderResId),
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (hasQuery) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 4.dp),
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.graphicsLayer { translationX = trailingShift() },
+        ) {
+            val canToggleEngine = searchState.searchSource == SearchSource.ONLINE && isSpotifyAuthenticated
+            if (canToggleEngine) {
+                IconButton(
+                    onClick = onToggleEngine,
+                    onLongClick = {},
+                ) {
+                    SearchProviderBadge(
+                        searchSource = searchState.searchSource,
+                        effectiveSearchEngine = effectiveSearchEngine,
+                    )
+                }
+            } else {
+                SearchProviderBadge(
+                    searchSource = searchState.searchSource,
+                    effectiveSearchEngine = effectiveSearchEngine,
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                )
+            }
+            sortMenu?.invoke()
         }
     }
 }
