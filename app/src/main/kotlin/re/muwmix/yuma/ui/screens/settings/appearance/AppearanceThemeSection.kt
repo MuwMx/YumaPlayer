@@ -162,7 +162,6 @@ fun AppearanceThemeSection(
                 icon = { Icon(painterResource(R.drawable.speed), null, modifier = Modifier.size(24.dp)) },
                 onClick = onNavigateGraphics,
                 showChevron = true,
-                backgroundGlyphRes = R.drawable.speed,
             )
         }
 

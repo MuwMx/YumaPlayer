@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -194,18 +192,6 @@ fun SettingsSegmentedItem(
             .yumaGlassCard(shape = shape, backgroundColor = colors.glassBackground, borderColor = colors.glassBorder, position = position)
             .clip(shape),
     ) {
-        if (item.showBackgroundGlyph) {
-            Icon(
-                painter = item.iconRes?.let { painterResource(id = it) } ?: item.icon,
-                contentDescription = null,
-                tint = effectiveAccent.copy(alpha = SettingsDimensions.BackgroundGlyphAlpha),
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .offset(x = SettingsDimensions.BackgroundGlyphOffset)
-                    .size(SettingsDimensions.BackgroundGlyphSize)
-                    .graphicsLayer { rotationZ = -12f },
-            )
-        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
