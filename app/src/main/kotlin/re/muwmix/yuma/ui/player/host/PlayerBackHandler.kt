@@ -5,8 +5,6 @@
 package re.muwmix.yuma.ui.player.host
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -18,7 +16,7 @@ import re.muwmix.yuma.ui.PlayerViewModel
 @Composable
 internal fun PlayerBackHandler(
     playerViewModel: PlayerViewModel,
-    playerExpansionAnimatable: Animatable<Float, AnimationVector1D>,
+    isSheetExpanded: Boolean,
 ) {
     val isPlayerLyricsVisible by remember(playerViewModel) {
         playerViewModel.uiState
@@ -31,7 +29,7 @@ internal fun PlayerBackHandler(
             .distinctUntilChanged()
     }.collectAsStateWithLifecycle(initialValue = false)
 
-    BackHandler(enabled = playerExpansionAnimatable.value > 0.5f) {
+    BackHandler(enabled = isSheetExpanded) {
         when {
             isPlayerLyricsVisible -> {
                 playerViewModel.setLyricsVisible(false)

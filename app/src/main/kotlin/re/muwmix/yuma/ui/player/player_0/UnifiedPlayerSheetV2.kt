@@ -23,6 +23,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
@@ -91,6 +92,7 @@ fun UnifiedPlayerSheetV2(
     pureBlack: Boolean = false,
     blurRadius: Float = SettingsDimensions.BlurRadiusDefault,
     onExpansionFractionChanged: (Float) -> Unit = {},
+    onSheetExpandedChanged: (Boolean) -> Unit = {},
     onLyricsClick: () -> Unit = {},
     onOpenQueue: () -> Unit = {},
     onCloseQueueClick: () -> Unit = {},
@@ -147,6 +149,12 @@ fun UnifiedPlayerSheetV2(
             onOpenQueue = onOpenQueue,
             onCloseQueueClick = onCloseQueueClick,
         )
+
+        val currentOnSheetExpandedChanged by rememberUpdatedState(onSheetExpandedChanged)
+        LaunchedEffect(motionScope) {
+            snapshotFlow { motionScope.currentSheetState == PlayerSheetState.EXPANDED }
+                .collect { currentOnSheetExpandedChanged(it) }
+        }
 
         val isExpandedForTutorial by remember(motionScope) {
             derivedStateOf { motionScope.expansionFraction.value > 0.95f }
@@ -304,6 +312,7 @@ fun UnifiedPlayerSheetV2(
             PlayerSheetScaffold(
                 sheetVisualState = motionScope.sheetVisualState,
                 currentSheetState = motionScope.currentSheetState,
+                isSheetSettling = motionScope.isSheetSettling,
                 expansionFraction = motionScope.expansionFraction,
                 offsetAnimatable = motionScope.offsetAnimatable,
                 visualOvershootScaleY = motionScope.visualOvershootScaleY,

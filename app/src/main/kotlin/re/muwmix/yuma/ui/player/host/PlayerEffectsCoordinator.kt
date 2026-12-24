@@ -7,8 +7,6 @@ package re.muwmix.yuma.ui.player.host
 import android.app.Activity
 import android.content.ContextWrapper
 import android.view.Window
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -28,7 +26,7 @@ internal fun PlayerEffectsCoordinator(
     playerConnection: PlayerConnection?,
     navController: NavController,
     sheetState: BottomSheetState,
-    playerExpansionAnimatable: Animatable<Float, AnimationVector1D>,
+    isSheetExpanded: Boolean,
     window: Window? = null,
     systemBarController: SystemBarController? = null,
     useDarkTheme: Boolean = false,
@@ -48,7 +46,7 @@ internal fun PlayerEffectsCoordinator(
 
     PlayerBackHandler(
         playerViewModel = playerViewModel,
-        playerExpansionAnimatable = playerExpansionAnimatable,
+        isSheetExpanded = isSheetExpanded,
     )
 
     val aodModeEnabled by remember(playerConnection) {

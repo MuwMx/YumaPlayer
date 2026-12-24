@@ -32,7 +32,10 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.constants.FloatingToolbarHorizontalPadding
@@ -107,31 +110,36 @@ internal class PlayerSheetMotionScope(
             isSheetSettlingState.value = value
         }
 
-    fun collapse() {
-        if (isSheetSettlingState.value) return
-        if (currentSheetState == PlayerSheetState.COLLAPSED && expansionFraction.value <= 0.01f) return
-        isSheetSettlingState.value = true
-        scope.launch {
+    private var settleJob: Job? = null
+
+    private fun settleTo(expand: Boolean) {
+        val previousJob = settleJob
+        val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
-                motionController.animateTo(false, true, collapsedY, animationSpec = tapAnimationSpec)
+                motionController.animateTo(expand, true, collapsedY, animationSpec = tapAnimationSpec)
             } finally {
-                currentSheetState = PlayerSheetState.COLLAPSED
-                isSheetSettlingState.value = false
+                if (settleJob === coroutineContext[Job]) {
+                    settleJob = null
+                    isSheetSettlingState.value = false
+                }
             }
         }
+        settleJob = job
+        isSheetSettlingState.value = true
+        previousJob?.cancel()
+        job.start()
+    }
+
+    fun collapse() {
+        if (currentSheetState == PlayerSheetState.COLLAPSED) return
+        currentSheetState = PlayerSheetState.COLLAPSED
+        settleTo(expand = false)
     }
 
     fun expand() {
-        scope.launch {
-            if (isSheetSettlingState.value) return@launch
-            isSheetSettlingState.value = true
-            try {
-                motionController.animateTo(true, true, collapsedY, animationSpec = tapAnimationSpec)
-                currentSheetState = PlayerSheetState.EXPANDED
-            } finally {
-                isSheetSettlingState.value = false
-            }
-        }
+        if (currentSheetState == PlayerSheetState.EXPANDED) return
+        currentSheetState = PlayerSheetState.EXPANDED
+        settleTo(expand = true)
     }
 }
 
@@ -351,23 +359,6 @@ internal fun rememberPlayerSheetMotionScope(
         }
     }
 
-    LaunchedEffect(state.isSheetCollapseRequested) {
-        if (state.isSheetCollapseRequested) {
-            if (!isSheetSettlingState.value && (currentSheetState == PlayerSheetState.EXPANDED || expansionFraction.value > 0.01f)) {
-                isSheetSettlingState.value = true
-                scope.launch {
-                    try {
-                        val spec = if (animationsDisabled) snap() else TapSheetAnimationSpec
-                        motionController.animateTo(false, true, collapsedY, animationSpec = spec)
-                    } finally {
-                        currentSheetState = PlayerSheetState.COLLAPSED
-                        isSheetSettlingState.value = false
-                    }
-                }
-            }
-        }
-    }
-
     val sheetVisualState = rememberSheetVisualState(
         showPlayerContentArea = true,
         collapsedStateHorizontalPadding = collapsedHorizontalInset,
@@ -386,7 +377,7 @@ internal fun rememberPlayerSheetMotionScope(
         initialOffsetY = 150f
     )
 
-    return remember(
+    val motionScope = remember(
         density,
         screenHeightDp,
         screenHeightPx,
@@ -444,4 +435,12 @@ internal fun rememberPlayerSheetMotionScope(
             animationsDisabled = animationsDisabled,
         )
     }
+
+    LaunchedEffect(state.isSheetCollapseRequested, motionScope.currentSheetState, motionScope) {
+        if (state.isSheetCollapseRequested && motionScope.currentSheetState == PlayerSheetState.EXPANDED) {
+            motionScope.collapse()
+        }
+    }
+
+    return motionScope
 }

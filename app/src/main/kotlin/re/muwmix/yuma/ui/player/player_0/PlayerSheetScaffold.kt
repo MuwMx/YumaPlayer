@@ -44,6 +44,7 @@ private const val PillMaxTilt = 3.5f
 internal fun PlayerSheetScaffold(
     sheetVisualState: SheetVisualState,
     currentSheetState: PlayerSheetState,
+    isSheetSettling: Boolean,
     expansionFraction: Animatable<Float, *>,
     offsetAnimatable: Animatable<Float, *>,
     visualOvershootScaleY: Animatable<Float, *>,
@@ -80,7 +81,7 @@ internal fun PlayerSheetScaffold(
                 IntOffset(0, sheetVisualState.visualSheetTranslationYProvider().roundToInt() + dropOffsetPx)
             }
             .graphicsLayer {
-                translationX = if (currentSheetState == PlayerSheetState.COLLAPSED || expansionFraction.value < 0.01f) offsetAnimatable.value else 0f
+                translationX = if ((currentSheetState == PlayerSheetState.COLLAPSED && !isSheetSettling) || expansionFraction.value < 0.01f) offsetAnimatable.value else 0f
                 scaleY = visualOvershootScaleY.value
             }
     ) {
@@ -160,7 +161,7 @@ internal fun PlayerSheetScaffold(
                     }
                 )
                 .miniPlayerDismissHorizontalGesture(
-                    enabled = currentSheetState == PlayerSheetState.COLLAPSED,
+                    enabled = currentSheetState == PlayerSheetState.COLLAPSED && !isSheetSettling,
                     handler = miniDismissGestureHandler
                 )
                 .playerSheetVerticalDragGesture(

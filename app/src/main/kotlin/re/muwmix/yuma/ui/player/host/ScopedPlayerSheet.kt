@@ -41,6 +41,7 @@ internal fun ScopedPlayerSheet(
     useRail: Boolean = false,
     dropState: MiniPlayerDropState = MiniPlayerDropState.Default,
     onExpansionFractionChanged: (Float) -> Unit,
+    onSheetExpandedChanged: (Boolean) -> Unit,
 ) {
     val uiState by playerViewModel.uiState.collectAsStateWithLifecycle()
     val queueState by playerViewModel.queueState.collectAsStateWithLifecycle()
@@ -153,6 +154,7 @@ internal fun ScopedPlayerSheet(
         blurRadius = blurRadius,
         dropState = dropState,
         onExpansionFractionChanged = onExpansionFractionChanged,
+        onSheetExpandedChanged = onSheetExpandedChanged,
         )
     }
 

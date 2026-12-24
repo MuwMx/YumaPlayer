@@ -15,8 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -84,6 +86,7 @@ fun PlayerOverlayHost(
     val playerExpansionAnimatable = remember { Animatable(0f) }
     val expansionFraction: () -> Float = remember { { playerExpansionAnimatable.value } }
     val isPlayerExpandedForZIndex by remember { derivedStateOf { playerExpansionAnimatable.value > 0.001f } }
+    var isSheetExpanded by remember { mutableStateOf(false) }
 
     SideEffect {
         onExpansionFraction(expansionFraction)
@@ -111,7 +114,7 @@ fun PlayerOverlayHost(
         playerConnection = playerConnection,
         navController = navController,
         sheetState = sheetState,
-        playerExpansionAnimatable = playerExpansionAnimatable,
+        isSheetExpanded = isSheetExpanded,
         window = window,
         systemBarController = systemBarController,
         useDarkTheme = useDarkTheme,
@@ -157,6 +160,7 @@ fun PlayerOverlayHost(
                         playerExpansionAnimatable.snapTo(fraction)
                     }
                 },
+                onSheetExpandedChanged = { isSheetExpanded = it },
             )
         }
 
