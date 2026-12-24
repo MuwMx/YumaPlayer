@@ -168,7 +168,6 @@ fun AppearanceMiscSection(
         item {
             SwitchPreference(
                 title = { Text(stringResource(R.string.show_home_category_chips)) },
-                description = stringResource(R.string.show_home_category_chips_desc),
                 icon = { Icon(painterResource(R.drawable.ic_home_outline), null, modifier = Modifier.size(24.dp)) },
                 checked = showHomeCategoryChips,
                 onCheckedChange = onShowHomeCategoryChipsChange,
@@ -178,7 +177,6 @@ fun AppearanceMiscSection(
         item {
             SwitchPreference(
                 title = { Text(stringResource(R.string.show_tags_in_library)) },
-                description = stringResource(R.string.show_tags_in_library_desc),
                 icon = { Icon(painterResource(R.drawable.filter_alt), null, modifier = Modifier.size(24.dp)) },
                 checked = showTagsInLibrary,
                 onCheckedChange = onShowTagsInLibraryChange,
@@ -235,7 +233,6 @@ fun AppearanceMiscSection(
         item {
             SwitchPreference(
                 title = { Text(stringResource(R.string.marquee_enabled)) },
-                description = stringResource(R.string.marquee_enabled_desc),
                 icon = { Icon(painterResource(R.drawable.text_fields), null, modifier = Modifier.size(24.dp)) },
                 checked = marqueeEnabled,
                 onCheckedChange = onMarqueeEnabledChange,

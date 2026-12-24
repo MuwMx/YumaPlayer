@@ -283,16 +283,18 @@ private fun SettingsBentoTile(
             )
             .clip(shape),
     ) {
-        Icon(
-            painter = item.iconRes?.let { painterResource(id = it) } ?: item.icon,
-            contentDescription = null,
-            tint = effectiveAccent.copy(alpha = 0.20f),
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .offset(x = 14.dp, y = 14.dp)
-                .size(72.dp)
-                .graphicsLayer { rotationZ = -12f },
-        )
+        if (item.showBackgroundGlyph) {
+            Icon(
+                painter = item.iconRes?.let { painterResource(id = it) } ?: item.icon,
+                contentDescription = null,
+                tint = effectiveAccent.copy(alpha = SettingsDimensions.BackgroundGlyphTileAlpha),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(x = 14.dp, y = 14.dp)
+                    .size(72.dp)
+                    .graphicsLayer { rotationZ = -12f },
+            )
+        }
         if (isWide) {
             Row(
                 modifier = Modifier

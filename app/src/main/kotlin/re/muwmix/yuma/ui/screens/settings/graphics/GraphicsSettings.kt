@@ -202,7 +202,6 @@ internal fun GraphicsSettingsScreen(
                 item {
                     SwitchPreference(
                         title = { Text(stringResource(R.string.transition_blur)) },
-                        description = stringResource(R.string.transition_blur_desc),
                         icon = { Icon(painterResource(R.drawable.blur_on), null, modifier = Modifier.size(24.dp)) },
                         checked = state.transitionBlur,
                         onCheckedChange = actions.onTransitionBlurChange,
@@ -220,7 +219,6 @@ internal fun GraphicsSettingsScreen(
                 item {
                     SwitchPreference(
                         title = { Text(stringResource(R.string.random_home_background_on_startup)) },
-                        description = stringResource(R.string.random_home_background_on_startup_desc),
                         icon = { Icon(painterResource(R.drawable.shuffle), null, modifier = Modifier.size(24.dp)) },
                         checked = state.randomHomeBackgroundOnStartup,
                         onCheckedChange = actions.onRandomHomeBackgroundOnStartupChange,
@@ -260,7 +258,6 @@ internal fun GraphicsSettingsScreen(
                 item(visible = state.homeBackgroundStyle == HomeBackgroundStyle.DOT_GRID) {
                     SwitchPreference(
                         title = { Text(stringResource(R.string.home_background_dot_grid_wave)) },
-                        description = stringResource(R.string.home_background_dot_grid_wave_desc),
                         icon = { Icon(painterResource(R.drawable.waves), null, modifier = Modifier.size(24.dp)) },
                         checked = state.homeBackgroundDotGridWave,
                         onCheckedChange = actions.onHomeBackgroundDotGridWaveChange,
@@ -297,7 +294,6 @@ internal fun GraphicsSettingsScreen(
                 item {
                     SwitchPreference(
                         title = { Text(stringResource(R.string.disable_player_cover_animations)) },
-                        description = stringResource(R.string.disable_player_cover_animations_desc),
                         icon = { Icon(painterResource(R.drawable.animation), null, modifier = Modifier.size(24.dp)) },
                         checked = state.disablePlayerCoverAnimations,
                         onCheckedChange = actions.onDisablePlayerCoverAnimationsChange,

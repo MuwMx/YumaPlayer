@@ -109,7 +109,6 @@ internal fun LyricsTranslationSection(
         item {
             SwitchPreference(
                 title = { Text(stringResource(R.string.auto_translate_lyrics)) },
-                description = stringResource(R.string.auto_translate_lyrics_desc),
                 icon = { Icon(painterResource(R.drawable.lyrics), null) },
                 checked = autoTranslateLyrics,
                 onCheckedChange = onAutoTranslateLyricsChange,

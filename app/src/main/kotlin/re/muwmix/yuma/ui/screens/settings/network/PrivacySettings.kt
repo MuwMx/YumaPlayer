@@ -197,7 +197,6 @@ fun PrivacySettings(navController: NavController) {
                 item {
                     SwitchPreference(
                         title = { Text(stringResource(R.string.haptics)) },
-                        description = stringResource(R.string.haptics_desc),
                         icon = { Icon(painterResource(R.drawable.vibration), null) },
                         checked = enableHapticFeedback,
                         onCheckedChange = onEnableHapticFeedbackChange,
@@ -207,7 +206,6 @@ fun PrivacySettings(navController: NavController) {
                 item {
                     SwitchPreference(
                         title = { Text(stringResource(R.string.disable_screenshot)) },
-                        description = stringResource(R.string.disable_screenshot_desc),
                         icon = { Icon(painterResource(R.drawable.screenshot), null) },
                         checked = disableScreenshot,
                         onCheckedChange = onDisableScreenshotChange,

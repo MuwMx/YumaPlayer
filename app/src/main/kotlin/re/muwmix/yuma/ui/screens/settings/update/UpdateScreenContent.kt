@@ -104,7 +104,6 @@ internal fun UpdateScreenContent(
                 item {
                     SwitchPreference(
                         title = { Text(text = stringResource(R.string.enable_update_notification)) },
-                        description = stringResource(R.string.enable_update_notification_desc),
                         icon = { Icon(painter = painterResource(R.drawable.new_release), contentDescription = null) },
                         checked = enableUpdateNotification, onCheckedChange = onEnableNotificationCheckedChange,
                     )

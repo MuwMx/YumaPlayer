@@ -81,7 +81,7 @@ object SettingsDimensions {
     val SegmentGap = SegmentedItemGap
     val SegmentedCornerLarge = 22.dp
     val SegmentedCornerSmall = 6.dp
-    val SegmentedItemMinHeight = 72.dp
+    val SegmentedItemMinHeight = 62.dp
     val SegmentedItemPaddingHorizontal = 18.dp
     val SegmentedItemPaddingVertical = 12.dp
     val SegmentedIconBoxSize = 46.dp
@@ -93,6 +93,12 @@ object SettingsDimensions {
     val SegmentedBadgeCornerPercent = 50
     val SegmentedBadgePaddingH = 8.dp
     val SegmentedBadgePaddingV = 4.dp
+
+    // -- Decorative background glyph ---------------------------------------
+    val BackgroundGlyphSize = 56.dp
+    val BackgroundGlyphOffset = 12.dp
+    const val BackgroundGlyphAlpha = 0.10f
+    const val BackgroundGlyphTileAlpha = 0.14f
 
     // -- Settings row ------------------------------------------------------
     val RowIconBgAlpha = 0.12f

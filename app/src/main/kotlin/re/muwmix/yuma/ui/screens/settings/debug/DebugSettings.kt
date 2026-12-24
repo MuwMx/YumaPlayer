@@ -166,7 +166,6 @@ fun DebugSettings(navController: NavController) {
                 item {
                     SwitchPreference(
                         title = { Text(stringResource(R.string.show_discord_debug_ui)) },
-                        description = stringResource(R.string.enable_discord_debug_lines),
                         icon = { Icon(painterResource(R.drawable.discord), null) },
                         checked = showDevDebug,
                         onCheckedChange = onShowDevDebugChange,
