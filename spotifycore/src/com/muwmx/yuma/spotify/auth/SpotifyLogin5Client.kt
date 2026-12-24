@@ -47,21 +47,14 @@ class Login5UnsupportedChallengeException(
 
 class SpotifyLogin5Client(
     private val authLogger: (level: String, stage: String, message: String) -> Unit = { _, _, _ -> },
+    httpClientProvider: () -> HttpClient = { createHttpClient() },
 ) {
-    private val httpClient by lazy {
-        HttpClient(OkHttp) {
-            engine {
-                config {
-                    followRedirects(false)
-                    followSslRedirects(false)
-                    connectTimeout(10, TimeUnit.SECONDS)
-                    readTimeout(15, TimeUnit.SECONDS)
-                    writeTimeout(10, TimeUnit.SECONDS)
-                }
-            }
-            expectSuccess = false
-        }
-    }
+    constructor(
+        httpClient: HttpClient,
+        authLogger: (level: String, stage: String, message: String) -> Unit = { _, _, _ -> },
+    ) : this(authLogger = authLogger, httpClientProvider = { httpClient })
+
+    private val httpClient: HttpClient by lazy(httpClientProvider)
 
     suspend fun loginWithEmailCode(
         clientToken: String,
@@ -81,33 +74,6 @@ class SpotifyLogin5Client(
                 credentials = credential,
                 version = 4,
                 flowId = flowId,
-                onCodeChallenge = onCodeChallenge,
-            )
-        } finally {
-            credential.fill(0)
-        }
-    }
-
-    suspend fun loginWithPassword(
-        clientToken: String,
-        deviceId: String,
-        userAgent: String,
-        usernameOrEmail: String,
-        password: String,
-        onCodeChallenge: suspend (codeLength: Int) -> String,
-    ): SpotifyLoginGrant {
-        val credential =
-            proto {
-                writeString(1, usernameOrEmail.trim())
-                writeString(2, password)
-            }
-        return try {
-            exchangeWithV3Fallback(
-                clientToken = clientToken,
-                deviceId = deviceId,
-                userAgent = userAgent,
-                method = METHOD_PASSWORD,
-                credentials = credential,
                 onCodeChallenge = onCodeChallenge,
             )
         } finally {
@@ -378,15 +344,16 @@ class SpotifyLogin5Client(
                                     "unsupported challenge field=${unsupportedField ?: -1} version=v$version",
                                 )
                                 throw Login5UnsupportedChallengeException(
-                                    if (method == METHOD_PASSWORD) {
-                                        "Spotify requested an unsupported verification challenge. Try email code sign-in instead."
-                                    } else {
-                                        "Spotify requested an unsupported verification challenge."
-                                    },
+                                    "Spotify requested an unsupported verification challenge.",
                                 )
                             }
+                        val method = codeChallenge.number(1) ?: 0
                         val length = codeChallenge.number(2)?.takeIf { it in 1..12 } ?: 6
-                        authLogger("D", "challenge", "login5 codeChallenge length=$length round=$round")
+                        authLogger(
+                            "D",
+                            "challenge",
+                            "login5 codeChallenge method=$method length=$length round=$round",
+                        )
                         val code = onCodeChallenge(length)
                         codeSubmitted = true
                         proto {
@@ -471,17 +438,29 @@ class SpotifyLogin5Client(
     private fun methodLabel(method: Int): String =
         when (method) {
             METHOD_STORED_CREDENTIAL -> "restore"
-            METHOD_PASSWORD -> "password"
             METHOD_GOOGLE -> "google"
             METHOD_EMAIL -> "email"
             else -> "unknown"
         }
 
     private companion object {
+        fun createHttpClient(): HttpClient =
+            HttpClient(OkHttp) {
+                engine {
+                    config {
+                        followRedirects(false)
+                        followSslRedirects(false)
+                        connectTimeout(10, TimeUnit.SECONDS)
+                        readTimeout(15, TimeUnit.SECONDS)
+                        writeTimeout(10, TimeUnit.SECONDS)
+                    }
+                }
+                expectSuccess = false
+            }
+
         const val PROTOBUF_MIME = "application/x-protobuf"
         val PROTOBUF_CONTENT_TYPE = ContentType.parse(PROTOBUF_MIME)
         const val METHOD_STORED_CREDENTIAL = 100
-        const val METHOD_PASSWORD = 101
         const val METHOD_GOOGLE = 108
         const val METHOD_EMAIL = 111
         const val MAX_ROUNDS = 4

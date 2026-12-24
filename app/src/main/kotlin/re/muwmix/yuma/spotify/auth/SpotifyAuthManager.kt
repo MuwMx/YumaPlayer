@@ -244,27 +244,6 @@ internal class SpotifyAuthManager private constructor(
         }
     }
 
-    suspend fun loginWithPassword(
-        usernameOrEmail: String,
-        password: String,
-        onCodeChallenge: suspend (codeLength: Int) -> String,
-    ) = withContext(Dispatchers.IO) {
-        authLock.withLock {
-            configureClients()
-            val cToken = ensureClientTokenLocked()
-            val grant =
-                login5Client.loginWithPassword(
-                    clientToken = cToken.token,
-                    deviceId = deviceId,
-                    userAgent = platformInfo.userAgent,
-                    usernameOrEmail = usernameOrEmail,
-                    password = password,
-                    onCodeChallenge = onCodeChallenge,
-                )
-            saveInteractiveGrantLocked(grant, cToken)
-        }
-    }
-
     suspend fun loginWithGoogle(
         authCode: String?,
         idToken: String?,

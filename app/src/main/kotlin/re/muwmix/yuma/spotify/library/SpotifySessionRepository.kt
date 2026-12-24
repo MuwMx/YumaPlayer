@@ -71,27 +71,6 @@ class SpotifySessionRepository
                 )
             }
 
-        suspend fun loginWithPassword(
-            usernameOrEmail: String,
-            password: String,
-            onCodeChallenge: suspend (codeLength: Int) -> String,
-        ): SpotifyAccountSession =
-            withContext(Dispatchers.IO) {
-                profileCache.clearCache()
-                authManager.loginWithPassword(
-                    usernameOrEmail = usernameOrEmail,
-                    password = password,
-                    onCodeChallenge = onCodeChallenge,
-                )
-                refreshProfile()
-                val prefs = context.dataStore.data.first()
-                SpotifyAccountSession(
-                    isAuthenticated = true,
-                    accountName = prefs[SpotifyAccountNameKey].orEmpty(),
-                    accountAvatarUrl = prefs[SpotifyAccountAvatarUrlKey],
-                )
-            }
-
         suspend fun loginWithGoogle(
             authCode: String?,
             idToken: String?,

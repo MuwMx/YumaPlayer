@@ -2021,12 +2021,7 @@
     <string name="spotify_waiting_for_login">Waiting for Spotify login</string>
     <string name="spotify_login_subtitle">Sign in to Spotify</string>
     <string name="spotify_login_email_label">Email</string>
-    <string name="spotify_login_user_label">Email or username</string>
-    <string name="spotify_login_password_label">Password</string>
     <string name="spotify_login_send_code">Send sign-in code</string>
-    <string name="spotify_login_with_password">Sign in with password</string>
-    <string name="spotify_login_use_password">Use password instead</string>
-    <string name="spotify_login_use_code">Use email code instead</string>
     <string name="spotify_login_connecting">Signing in…</string>
     <string name="spotify_login_code_prompt">Enter the %1$d-digit code sent to your email.</string>
     <string name="spotify_login_code_label">Verification code</string>

@@ -2446,12 +2446,7 @@
     <string name="slider_style_stardust">Polvere di stelle</string>
     <string name="spotify_login_subtitle">Accedi con il tuo account Spotify.</string>
     <string name="spotify_login_email_label">Email</string>
-    <string name="spotify_login_user_label">Email o username</string>
-    <string name="spotify_login_password_label">Password</string>
     <string name="spotify_login_send_code">Invia codice di accesso</string>
-    <string name="spotify_login_with_password">Accedi con password</string>
-    <string name="spotify_login_use_password">Utilizza la password</string>
-    <string name="spotify_login_use_code">Utilizza codice tramite mail</string>
     <string name="spotify_login_connecting">Accesso in corso…</string>
     <string name="spotify_login_code_prompt">Inserisci il codice a %1$d cifre inviato alla tua casella email.</string>
     <string name="spotify_login_code_label">Codice di verifica</string>

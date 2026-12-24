@@ -2403,12 +2403,7 @@
     <string name="slider_style_stardust">Stardust</string>
     <string name="spotify_login_subtitle">Login langsung dengan akun Spotify Anda.</string>
     <string name="spotify_login_email_label">Email</string>
-    <string name="spotify_login_user_label">Email atau nama pengguna</string>
-    <string name="spotify_login_password_label">Kata sandi</string>
     <string name="spotify_login_send_code">Kirim kode login</string>
-    <string name="spotify_login_with_password">Login dengan kata sandi</string>
-    <string name="spotify_login_use_password">Atau gunakan kata sandi</string>
-    <string name="spotify_login_use_code">Atau gunakan kode email</string>
     <string name="spotify_login_connecting">Sedang login…</string>
     <string name="spotify_login_code_prompt">Masukkan kode %1$d digit yang dikirim ke email Anda.</string>
     <string name="spotify_login_code_label">Kode verifikasi</string>

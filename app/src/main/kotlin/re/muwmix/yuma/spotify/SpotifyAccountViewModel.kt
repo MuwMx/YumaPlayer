@@ -76,19 +76,6 @@ class SpotifyAccountViewModel
             }
         }
 
-        fun loginWithPassword(
-            usernameOrEmail: String,
-            password: String,
-        ) {
-            val trimmed = usernameOrEmail.trim()
-            if (trimmed.isBlank() || password.isEmpty()) return
-            startLoginFlow {
-                repository.loginWithPassword(trimmed, password) { codeLength ->
-                    awaitOtpCode(codeLength)
-                }
-            }
-        }
-
         fun loginWithGoogle(
             authCode: String?,
             idToken: String?,

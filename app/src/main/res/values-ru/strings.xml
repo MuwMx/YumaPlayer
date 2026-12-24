@@ -2055,6 +2055,13 @@
     <string name="settings_storage_subtitle">Кэш и загрузки</string>
     <string name="settings_updates_subtitle">Канал обновлений</string>
     <string name="spotify_login_subtitle">Вход в Spotify</string>
+    <string name="spotify_login_send_code">Отправить код</string>
+    <string name="spotify_login_email_label">Почта</string>
+    <string name="spotify_login_connecting">Вход…</string>
+    <string name="spotify_login_code_prompt">Введите %1$d-значный код, отправленный на почту.</string>
+    <string name="spotify_login_code_label">Код подтверждения</string>
+    <string name="spotify_login_code_confirm">Подтвердить код</string>
+    <string name="spotify_login_continue_google">Продолжить с Google</string>
     <string name="spotify_show_playlist_desc">Показывать плейлисты Spotify</string>
     <string name="video_auto_start_desc">Запуск в режиме видео</string>
     <string name="video_keep_screen_on_desc">Не выключать экран</string>

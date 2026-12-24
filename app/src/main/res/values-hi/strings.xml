@@ -1962,12 +1962,7 @@
     <string name="spotify_waiting_for_login">Spotify लॉगिन की प्रतीक्षा है</string>
     <string name="spotify_login_subtitle">अपने Spotify अकाउंट से सीधे साइन इन करें।</string>
     <string name="spotify_login_email_label">ईमेल</string>
-    <string name="spotify_login_user_label">ईमेल या यूज़रनेम</string>
-    <string name="spotify_login_password_label">पासवर्ड</string>
     <string name="spotify_login_send_code">साइन-इन कोड भेजें</string>
-    <string name="spotify_login_with_password">पासवर्ड से साइन इन करें</string>
-    <string name="spotify_login_use_password">इसके बजाय पासवर्ड उपयोग करें</string>
-    <string name="spotify_login_use_code">इसके बजाय ईमेल कोड उपयोग करें</string>
     <string name="spotify_login_connecting">साइन इन हो रहा है…</string>
     <string name="spotify_login_code_prompt">अपने ईमेल पर भेजा गया %1$d-अंकों का कोड दर्ज करें।</string>
     <string name="spotify_login_code_label">सत्यापन कोड</string>
