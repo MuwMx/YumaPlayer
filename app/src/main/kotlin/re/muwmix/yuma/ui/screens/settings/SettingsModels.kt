@@ -38,6 +38,5 @@ data class SettingsItem(
     val accentColor: Color = Color.Unspecified,
     val keywords: List<String> = emptyList(),
     val transformKey: String? = null,
-    val showBackgroundGlyph: Boolean = false,
     val onClick: () -> Unit,
 )

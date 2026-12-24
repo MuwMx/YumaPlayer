@@ -95,10 +95,7 @@ object SettingsDimensions {
     val SegmentedBadgePaddingV = 4.dp
 
     // -- Decorative background glyph ---------------------------------------
-    val BackgroundGlyphSize = 56.dp
-    val BackgroundGlyphOffset = 12.dp
     const val BackgroundGlyphAlpha = 0.10f
-    const val BackgroundGlyphTileAlpha = 0.14f
 
     // -- Settings row ------------------------------------------------------
     val RowIconBgAlpha = 0.12f
