@@ -16,6 +16,7 @@ import androidx.room.withTransaction
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -23,6 +24,7 @@ import kotlinx.coroutines.withContext
 import re.muwmix.yuma.aicontentfilter.AiMarkedArtistsStore
 import re.muwmix.yuma.aicontentfilter.normalizeChannelKey
 import re.muwmix.yuma.constants.AutoDownloadOnLikeKey
+import re.muwmix.yuma.constants.SpotifySyncLikesKey
 import re.muwmix.yuma.extensions.metadata
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.db.entities.Song
@@ -226,6 +228,7 @@ internal class QueueLibraryToggles(
         val cleanSpotifyId = LikeSourceResolver.extractCleanSpotifyId(mediaMetadata.spotifyTrackId ?: mediaMetadata.id)
         ioScope.launch {
             try {
+                val syncSpotifyLikes = dataStore.data.first()[SpotifySyncLikesKey] ?: false
                 val song =
                     toggleLikeMutex.withLock {
                         database.withTransaction {
@@ -246,7 +249,7 @@ internal class QueueLibraryToggles(
                                         ) ?: getSongById(mediaMetadata.id)
                                     }
                                     ?: return@withTransaction null
-                            currentSongEntity.song.localToggleLike(source).also(::update)
+                            currentSongEntity.song.localToggleLike(source, syncSpotifyLikes).also(::update)
                         }
                     } ?: return@launch
 

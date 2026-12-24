@@ -19,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.constants.SpotifySyncLikesKey
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.extensions.toMediaItem
 import re.muwmix.yuma.models.MediaMetadata
@@ -27,6 +28,7 @@ import re.muwmix.yuma.utils.SyncUtils
 import re.muwmix.yuma.ui.component.MenuSurfaceSection
 import re.muwmix.yuma.ui.component.NewMenuItem
 import re.muwmix.yuma.utils.LikeSourceResolver
+import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 internal fun SelectionMediaMetadataPrimaryMenuItems(
@@ -50,6 +52,7 @@ internal fun SelectionMediaMetadataPrimaryMenuItems(
             1
     val removeHistoryOffset = if (onRemoveFromHistory != null) 1 else 0
     val removeQueueOffset = removeHistoryOffset + (if (currentItems.isNotEmpty()) 1 else 0)
+    val (syncSpotifyLikes) = rememberPreference(SpotifySyncLikesKey, false)
 
     MenuSurfaceSection {
         if (onRemoveFromHistory != null) {
@@ -163,7 +166,7 @@ internal fun SelectionMediaMetadataPrimaryMenuItems(
                         }
                         .map { entity ->
                             val src = likeSourceHint ?: LikeSourceResolver.resolve(mediaId = entity.id, isLocal = entity.isLocal)
-                            entity.localToggleLike(src)
+                            entity.localToggleLike(src, syncSpotifyLikes)
                         }
                         .toList()
 

@@ -56,6 +56,7 @@ object SpotifyLibraryMutations {
         database: MusicDatabase,
         syncUtils: SyncUtils,
     ) {
+        val syncSpotifyLikes = App.instance.dataStore.data.first()[SpotifySyncLikesKey] ?: false
         val cleanSpotifyId = LikeSourceResolver.extractCleanSpotifyId(track.id)
         val isrc = track.externalIds?.isrc?.takeIf { it.isNotBlank() }
         val song = database.withTransaction {
@@ -74,7 +75,7 @@ object SpotifyLibraryMutations {
                     ) ?: meta?.let { database.getSongById(it.id) } ?: database.getSongById(track.id)
                 } ?: return@withTransaction null
 
-            currentSongEntity.song.localToggleLike(LikeSource.SPOTIFY).also(database::update)
+            currentSongEntity.song.localToggleLike(LikeSource.SPOTIFY, syncSpotifyLikes).also(database::update)
         } ?: return
 
         val spotifyId = cleanSpotifyId ?: if (LikeSourceResolver.isSpotifyId(song.id, song.isLocal)) song.id else null

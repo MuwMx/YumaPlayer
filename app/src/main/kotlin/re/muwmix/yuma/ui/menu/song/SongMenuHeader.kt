@@ -27,6 +27,7 @@ import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.constants.SpotifySyncLikesKey
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.download.FlacDownloader
@@ -40,6 +41,7 @@ import re.muwmix.yuma.ui.menu.MenuSecondaryTileItem
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.utils.LikeSourceResolver
 import re.muwmix.yuma.utils.SyncUtils
+import re.muwmix.yuma.utils.rememberPreference
 import re.muwmix.yuma.utils.shareLocalAudio
 
 @Composable
@@ -50,6 +52,7 @@ internal fun SongMenuHeader(
     database: MusicDatabase,
     syncUtils: SyncUtils,
 ) {
+    val (syncSpotifyLikes) = rememberPreference(SpotifySyncLikesKey, false)
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -62,7 +65,7 @@ internal fun SongMenuHeader(
             trailingContent = {
                 YumaIconButton(
                     onClick = {
-                        val s = song.song.localToggleLike(likeSource)
+                        val s = song.song.localToggleLike(likeSource, syncSpotifyLikes)
                         database.query {
                             update(s)
                         }

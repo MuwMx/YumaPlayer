@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.LikeSource
+import re.muwmix.yuma.constants.SpotifySyncLikesKey
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.db.entities.PlaylistSongMap
 import re.muwmix.yuma.db.entities.Song
@@ -31,6 +32,7 @@ import re.muwmix.yuma.utils.SyncUtils
 import re.muwmix.yuma.ui.component.MenuSurfaceSection
 import re.muwmix.yuma.ui.component.NewMenuItem
 import re.muwmix.yuma.utils.LikeSourceResolver
+import re.muwmix.yuma.utils.rememberPreference
 import java.time.LocalDateTime
 
 @Composable
@@ -48,6 +50,7 @@ internal fun SelectionSongPrimaryMenuItems(
     clearAction: () -> Unit,
 ) {
     val actionCount = 3
+    val (syncSpotifyLikes) = rememberPreference(SpotifySyncLikesKey, false)
     MenuSurfaceSection {
         NewMenuItem(
             headlineContent = { Text(text = stringResource(R.string.add_to_queue)) },
@@ -168,7 +171,7 @@ internal fun SelectionSongPrimaryMenuItems(
                         }
                         .map { song ->
                             val src = likeSourceHint ?: LikeSourceResolver.resolve(mediaId = song.id, isLocal = song.isLocal)
-                            song.localToggleLike(src)
+                            song.localToggleLike(src, syncSpotifyLikes)
                         }
                         .toList()
 

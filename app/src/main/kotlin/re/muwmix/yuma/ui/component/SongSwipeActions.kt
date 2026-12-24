@@ -19,8 +19,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -65,6 +65,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -87,6 +92,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.SpotifySyncLikesKey
 import re.muwmix.yuma.constants.SwipeLeftActionKey
 import re.muwmix.yuma.constants.SwipeRightActionKey
 import re.muwmix.yuma.extensions.metadata
@@ -134,6 +140,9 @@ internal const val SwipeHoldMillis = 650L
 
 // past the line the row only follows a third of the finger, so it feels like it's straining
 private const val SwipeResistance = 0.35f
+
+// sideways drags only take over once they clearly dominate the vertical movement, so list scrolling keeps priority
+private const val SwipeHorizontalDominance = 1.75f
 
 // the pill lives in the gap the swipe opens: this far in from the screen edge, this far from the row
 internal val PillEdgeInset = 10.dp
@@ -231,6 +240,83 @@ private class SwipeRowState {
     }
 }
 
+private fun Modifier.swipeHorizontalDrag(
+    enabled: Boolean,
+    onDragStarted: () -> Unit,
+    onDrag: (Float) -> Unit,
+    onDragStopped: (Float) -> Unit,
+): Modifier {
+    if (!enabled) return this
+    return pointerInput(enabled) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            val touchSlop = viewConfiguration.touchSlop
+            var pointerId = down.id
+            var totalDx = 0f
+            var totalDy = 0f
+            var lockedHorizontal = false
+            val velocityTracker = VelocityTracker()
+            velocityTracker.addPointerInputChange(down)
+
+            while (true) {
+                val event = awaitPointerEvent()
+                val change = event.changes.firstOrNull { it.id == pointerId }
+                if (change == null) {
+                    val other = event.changes.firstOrNull { it.pressed }
+                    if (other == null) {
+                        if (lockedHorizontal) onDragStopped(0f)
+                        return@awaitEachGesture
+                    }
+                    pointerId = other.id
+                    continue
+                }
+
+                if (change.isConsumed) {
+                    if (lockedHorizontal) onDragStopped(0f)
+                    return@awaitEachGesture
+                }
+
+                if (!change.pressed) {
+                    val other = event.changes.firstOrNull { it.pressed }
+                    if (other != null) {
+                        pointerId = other.id
+                        continue
+                    }
+                    if (lockedHorizontal) {
+                        velocityTracker.addPointerInputChange(change)
+                        onDragStopped(velocityTracker.calculateVelocity().x)
+                    }
+                    return@awaitEachGesture
+                }
+
+                if (lockedHorizontal) {
+                    val delta = change.positionChange()
+                    change.consume()
+                    velocityTracker.addPointerInputChange(change)
+                    onDrag(delta.x)
+                    continue
+                }
+
+                val delta = change.positionChangeIgnoreConsumed()
+                totalDx += delta.x
+                totalDy += delta.y
+                if (abs(totalDx) <= touchSlop && abs(totalDy) <= touchSlop) continue
+
+                if (abs(totalDx) > touchSlop && abs(totalDx) > abs(totalDy) * SwipeHorizontalDominance) {
+                    lockedHorizontal = true
+                    onDragStarted()
+                    change.consume()
+                    velocityTracker.addPointerInputChange(change)
+                    val overSlop = totalDx - sign(totalDx) * touchSlop
+                    if (overSlop != 0f) onDrag(overSlop)
+                } else {
+                    return@awaitEachGesture
+                }
+            }
+        }
+    }
+}
+
 // a row you can drag sideways: it slides on a rounded slab and the action for that side grows out of the edge as a dot, then a circle, then a pill that keeps pace with your finger, past the line it fills with the action's colour with a tick you can feel and letting go does it, both sides only compose while showing, and rows that are a pill already turn the slab off
 @Composable
 fun SwipeActionsBox(
@@ -323,48 +409,50 @@ fun SwipeActionsBox(
     val showStart by remember(state) { derivedStateOf { state.offset > 0.5f } }
     val showEnd by remember(state) { derivedStateOf { state.offset < -0.5f } }
 
+    val onDragStartedState = rememberUpdatedState<() -> Unit>({
+        state.settleJob?.cancel()
+        state.stopWash()
+        state.fired = 0
+        state.travel = unresisted(state.offset)
+    })
+    val onDragStoppedState = rememberUpdatedState<(Float) -> Unit>({ velocity ->
+        val side = state.armed
+        val action = when (side) {
+            1 -> state.startAction
+            -1 -> state.endAction
+            else -> null
+        }
+        if (action != null) {
+            state.fired = side
+            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+            // a row that's its own card would hide the colour under itself, so only slab rows get it
+            if (currentSlab) state.playWash(scope, action.color, fromStart = side == 1)
+            action.onTrigger()
+        }
+        state.armed = 0
+        state.settleJob = scope.launch {
+            animate(
+                initialValue = state.offset,
+                targetValue = 0f,
+                initialVelocity = velocity.coerceIn(-3000f, 3000f) * 0.35f,
+                animationSpec = spring(dampingRatio = 0.62f, stiffness = 380f),
+            ) { value, _ ->
+                state.offset = value
+                state.travel = value
+            }
+            state.fired = 0
+        }
+    })
+
     val boxContent: @Composable () -> Unit = {
         Box(
             modifier = modifier
                 .onSizeChanged { state.rowSize = it }
-                .draggable(
-                    state = dragState,
-                    orientation = Orientation.Horizontal,
+                .swipeHorizontalDrag(
                     enabled = enabled,
-                    onDragStarted = {
-                        state.settleJob?.cancel()
-                        state.stopWash()
-                        state.fired = 0
-                        state.travel = unresisted(state.offset)
-                    },
-                    onDragStopped = { velocity ->
-                        val side = state.armed
-                        val action = when (side) {
-                            1 -> state.startAction
-                            -1 -> state.endAction
-                            else -> null
-                        }
-                        if (action != null) {
-                            state.fired = side
-                            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                            // a row that's its own card would hide the colour under itself, so only slab rows get it
-                            if (currentSlab) state.playWash(scope, action.color, fromStart = side == 1)
-                            action.onTrigger()
-                        }
-                        state.armed = 0
-                        state.settleJob = scope.launch {
-                            animate(
-                                initialValue = state.offset,
-                                targetValue = 0f,
-                                initialVelocity = velocity.coerceIn(-3000f, 3000f) * 0.35f,
-                                animationSpec = spring(dampingRatio = 0.62f, stiffness = 380f),
-                            ) { value, _ ->
-                                state.offset = value
-                                state.travel = value
-                            }
-                            state.fired = 0
-                        }
-                    },
+                    onDragStarted = { onDragStartedState.value() },
+                    onDrag = { delta -> dragState.dispatchRawDelta(delta) },
+                    onDragStopped = { velocity -> onDragStoppedState.value(velocity) },
                 ),
         ) {
             if (showStart && start != null) {
@@ -639,6 +727,7 @@ internal fun SongSwipeMediaBox(
 
     val (rightRaw) = rememberPreference(SwipeRightActionKey, defaultValue = SongSwipeAction.DefaultRight.name)
     val (leftRaw) = rememberPreference(SwipeLeftActionKey, defaultValue = SongSwipeAction.DefaultLeft.name)
+    val (syncSpotifyLikes) = rememberPreference(SpotifySyncLikesKey, false)
     val rightAction = SongSwipeAction.parseOrDefault(rightRaw, SongSwipeAction.DefaultRight)
     val leftAction = SongSwipeAction.parseOrDefault(leftRaw, SongSwipeAction.DefaultLeft)
 
@@ -715,14 +804,14 @@ internal fun SongSwipeMediaBox(
                     )
                 val existing = song
                 if (existing != null) {
-                    val toggled = existing.song.localToggleLike(likeSource)
+                    val toggled = existing.song.localToggleLike(likeSource, syncSpotifyLikes)
                     database.query { update(toggled) }
                     val spotifyId = if (LikeSourceResolver.isSpotifyId(toggled.id, toggled.isLocal)) toggled.id else null
                     syncUtils.likeSong(toggled, likeSource, spotifyId)
                 } else if (mediaMetadata != null) {
-                    val toggled = mediaMetadata.toSongEntity().localToggleLike(likeSource)
+                    val toggled = mediaMetadata.toSongEntity().localToggleLike(likeSource, syncSpotifyLikes)
                     database.query {
-                        insert(mediaMetadata) { it.localToggleLike(likeSource) }
+                        insert(mediaMetadata) { it.localToggleLike(likeSource, syncSpotifyLikes) }
                     }
                     val spotifyId = if (LikeSourceResolver.isSpotifyId(toggled.id, toggled.isLocal)) toggled.id else null
                     syncUtils.likeSong(toggled, likeSource, spotifyId)

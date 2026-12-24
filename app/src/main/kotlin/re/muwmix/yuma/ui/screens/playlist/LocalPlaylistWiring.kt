@@ -521,6 +521,7 @@ fun LazyListScope.localPlaylistSongs(
     context: Context,
     playerConnection: PlayerConnection,
     haptics: YumaHaptics,
+    syncSpotifyLikes: Boolean,
 ) {
     localPlaylistSongs(
         songs = if (searchState.selection || searchState.isSearching) searchState.filteredSongs else downloadUiState.mutableSongs,
@@ -578,7 +579,7 @@ fun LazyListScope.localPlaylistSongs(
                         isLocal = song.song.isLocal,
                     )
                 }
-            val s = song.song.localToggleLike(source)
+            val s = song.song.localToggleLike(source, syncSpotifyLikes)
             database.query { update(s) }
             val spotifyId = if (LikeSourceResolver.isSpotifyId(s.id, s.isLocal)) s.id else null
             playerConnection.service.syncUtils.likeSong(s, source, spotifyId)

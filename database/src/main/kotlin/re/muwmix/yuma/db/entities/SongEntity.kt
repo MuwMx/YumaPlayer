@@ -48,7 +48,10 @@ data class SongEntity(
     @ColumnInfo(defaultValue = "0")
     val likedSpotify: Boolean = false,
 ) {
-    fun localToggleLike(source: LikeSource = LikeSource.YTM): SongEntity {
+    fun localToggleLike(
+        source: LikeSource = LikeSource.YTM,
+        syncSpotifyLikes: Boolean = true,
+    ): SongEntity {
         return when (source) {
             LikeSource.YTM -> {
                 val wasLiked = likedYtm
@@ -62,15 +65,28 @@ data class SongEntity(
                 )
             }
             LikeSource.SPOTIFY -> {
-                val wasLiked = likedSpotify
-                val newLikedSpotify = !wasLiked
-                val newLiked = likedYtm || newLikedSpotify
-                copy(
-                    likedSpotify = newLikedSpotify,
-                    liked = newLiked,
-                    likedDate = if (newLiked) (likedDate ?: LocalDateTime.now()) else null,
-                    inLibrary = if (newLiked) (inLibrary ?: LocalDateTime.now()) else inLibrary,
-                )
+                if (!syncSpotifyLikes) {
+                    // Mirroring is off, so a Spotify-origin like is a local like and must
+                    // stay visible to both effectiveLiked and the YTM-scoped Liked playlist.
+                    val newLiked = !likedYtm
+                    copy(
+                        likedYtm = newLiked,
+                        likedSpotify = newLiked,
+                        liked = newLiked,
+                        likedDate = if (newLiked) (likedDate ?: LocalDateTime.now()) else null,
+                        inLibrary = if (newLiked) (inLibrary ?: LocalDateTime.now()) else inLibrary,
+                    )
+                } else {
+                    val wasLiked = likedSpotify
+                    val newLikedSpotify = !wasLiked
+                    val newLiked = likedYtm || newLikedSpotify
+                    copy(
+                        likedSpotify = newLikedSpotify,
+                        liked = newLiked,
+                        likedDate = if (newLiked) (likedDate ?: LocalDateTime.now()) else null,
+                        inLibrary = if (newLiked) (inLibrary ?: LocalDateTime.now()) else inLibrary,
+                    )
+                }
             }
         }
     }

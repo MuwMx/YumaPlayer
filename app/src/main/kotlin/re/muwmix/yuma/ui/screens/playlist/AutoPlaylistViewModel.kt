@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -36,6 +37,7 @@ import re.muwmix.yuma.constants.HideVideoKey
 import re.muwmix.yuma.constants.HideYtmLikedSongsKey
 import re.muwmix.yuma.constants.LikeSource
 import re.muwmix.yuma.constants.SongSortType
+import re.muwmix.yuma.constants.SpotifySyncLikesKey
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.extensions.filterExplicit
 import re.muwmix.yuma.extensions.reversed
@@ -179,15 +181,18 @@ class AutoPlaylistViewModel
         }
 
         fun toggleLike(song: Song) {
-            val source =
-                LikeSourceResolver.resolve(
-                    mediaId = song.song.id,
-                    isLocal = song.song.isLocal,
-                )
-            val updated = song.song.localToggleLike(source)
-            database.query { update(updated) }
-            val spotifyId = if (LikeSourceResolver.isSpotifyId(updated.id, updated.isLocal)) updated.id else null
-            syncUtils.likeSong(updated, source, spotifyId)
+            viewModelScope.launch(Dispatchers.IO) {
+                val syncSpotifyLikes = context.dataStore.data.first()[SpotifySyncLikesKey] ?: false
+                val source =
+                    LikeSourceResolver.resolve(
+                        mediaId = song.song.id,
+                        isLocal = song.song.isLocal,
+                    )
+                val updated = song.song.localToggleLike(source, syncSpotifyLikes)
+                database.query { update(updated) }
+                val spotifyId = if (LikeSourceResolver.isSpotifyId(updated.id, updated.isLocal)) updated.id else null
+                syncUtils.likeSong(updated, source, spotifyId)
+            }
         }
 
         private companion object {

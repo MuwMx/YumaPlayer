@@ -56,6 +56,7 @@ import re.muwmix.yuma.LocalPlayerAwareWindowInsets
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.constants.AppBarHeight
 import re.muwmix.yuma.constants.DisableBlurKey
+import re.muwmix.yuma.constants.SpotifySyncLikesKey
 import re.muwmix.yuma.constants.SwipeToSongKey
 import re.muwmix.yuma.extensions.togglePlayPause
 import re.muwmix.yuma.ui.component.DraggableScrollbar
@@ -99,6 +100,7 @@ fun LocalPlaylistScreen(
     var locked by rememberSaveable { mutableStateOf(true) }
     val swipeToSongEnabled by rememberPreference(SwipeToSongKey, defaultValue = false)
     val (disableBlur) = rememberPreference(DisableBlurKey, false)
+    val (syncSpotifyLikes) = rememberPreference(SpotifySyncLikesKey, false)
 
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -263,6 +265,7 @@ fun LocalPlaylistScreen(
                 context = context,
                 playerConnection = playerConnection,
                 haptics = haptics,
+                syncSpotifyLikes = syncSpotifyLikes,
             )
 
             if (!searchState.selection && !searchState.isSearching) {

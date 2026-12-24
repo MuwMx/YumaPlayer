@@ -55,6 +55,36 @@ class SongEntityLikeTest {
     }
 
     @Test
+    fun `unliked Spotify song toggle with mirroring off persists effective local like`() {
+        val result = song().localToggleLike(LikeSource.SPOTIFY, syncSpotifyLikes = false)
+
+        assertTrue(result.likedYtm)
+        assertTrue(result.likedSpotify)
+        assertTrue(result.liked)
+        assertNotNull(result.likedDate)
+        assertNotNull(result.inLibrary)
+        assertTrue(result.effectiveLiked(useSpotifyHome = true, syncSpotifyLikes = false, source = LikeSource.SPOTIFY))
+    }
+
+    @Test
+    fun `liked Spotify song toggle with mirroring off clears local like flags`() {
+        val now = LocalDateTime.now()
+        val result = song(
+            liked = true,
+            likedYtm = true,
+            likedSpotify = true,
+            likedDate = now,
+            inLibrary = now,
+        ).localToggleLike(LikeSource.SPOTIFY, syncSpotifyLikes = false)
+
+        assertFalse(result.likedYtm)
+        assertFalse(result.likedSpotify)
+        assertFalse(result.liked)
+        assertNull(result.likedDate)
+        assertEquals(now, result.inLibrary)
+    }
+
+    @Test
     fun `liked only on YTM toggle YTM clears YTM and liked`() {
         val now = LocalDateTime.now()
         val result = song(
