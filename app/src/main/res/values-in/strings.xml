@@ -2586,5 +2586,4 @@
     <string name="spotify_time_night">Mix larut malam</string>
     <string name="lossless_only_mode">Hanya FLAC</string>
     <string name="lossless_only_mode_desc">Tolak pemutaran dan pengunduhan saat streaming FLAC lossless tidak tersedia</string>
-    <string name="canvas_spotify" translatable="false"></string>
 </resources>

@@ -2623,5 +2623,4 @@
     <string name="lossless_only_mode_desc">Rifiuta riproduzione e download quando il formato FLAC non è disponibile</string>
     <string name="auto_translate_lyrics">Auto-traduci testi</string>
     <string name="auto_translate_lyrics_desc">Traduci automaticamente il testo quando inizia un brano</string>
-    <string name="canvas_spotify" translatable="false"></string>
 </resources>
