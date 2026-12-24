@@ -13,6 +13,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -77,8 +78,9 @@ fun HomeCompactLocalList(
     val pagerState = rememberPagerState(pageCount = { pages.size })
     HorizontalPager(
         state = pagerState,
-        contentPadding = PaddingValues(horizontal = HomeLayoutConfig.shelfHorizontalPadding),
+        contentPadding = PaddingValues(start = 16.dp, end = 40.dp),
         pageSpacing = 12.dp,
+        verticalAlignment = Alignment.Top,
         modifier = modifier.fillMaxWidth(),
     ) { pageIndex ->
         HomeCompactLocalPage(
