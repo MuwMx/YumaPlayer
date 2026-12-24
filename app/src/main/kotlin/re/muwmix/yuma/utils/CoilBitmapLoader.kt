@@ -10,7 +10,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
-import androidx.core.graphics.createBitmap
 import androidx.media3.common.util.BitmapLoader
 import coil3.imageLoader
 import coil3.request.ErrorResult
@@ -19,6 +18,7 @@ import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
 import com.google.common.util.concurrent.ListenableFuture
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.guava.future
@@ -37,14 +37,13 @@ class CoilBitmapLoader(
                     throw IllegalArgumentException("Empty image data")
                 }
 
-                BitmapFactory.decodeByteArray(data, 0, data.size)?.also { bitmap ->
-                    return@future bitmap
-                }
-
-                throw IllegalStateException("Could not decode image data")
+                BitmapFactory.decodeByteArray(data, 0, data.size)
+                    ?: throw IllegalStateException("Could not decode image data")
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 reportException(e)
-                return@future createBitmap(64, 64)
+                throw e
             }
         }
 
@@ -60,25 +59,15 @@ class CoilBitmapLoader(
                         .memoryCacheKey("notification:$uri")
                         .build()
 
-                val result = context.imageLoader.execute(request)
-
-                when (result) {
-                    is SuccessResult -> {
-                        try {
-                            return@future result.image.toBitmap().copy(Bitmap.Config.ARGB_8888, false)
-                        } catch (e: Exception) {
-                            reportException(e)
-                        }
-                    }
-
-                    is ErrorResult -> {
-                        reportException(result.throwable)
-                    }
+                when (val result = context.imageLoader.execute(request)) {
+                    is SuccessResult -> result.image.toBitmap().copy(Bitmap.Config.ARGB_8888, false)
+                    is ErrorResult -> throw result.throwable
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 reportException(e)
+                throw e
             }
-
-            createBitmap(1, 1)
         }
 }
