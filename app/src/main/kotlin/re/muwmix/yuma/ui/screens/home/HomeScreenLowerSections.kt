@@ -104,7 +104,7 @@ internal fun LazyListScope.homeSimilarRecommendationsSection(
     uiState: HomeUiState,
     mediaContext: HomeFeedMediaContext,
 ) {
-    uiState.similarRecommendations.forEach { recommendation ->
+    uiState.similarRecommendations.forEachIndexed { index, recommendation ->
         sectionSpacer("similar_${recommendation.title.id}")
         item(
             key = "home_similar_header_${recommendation.title.id}",
@@ -130,6 +130,7 @@ internal fun LazyListScope.homeSimilarRecommendationsSection(
                 scope = mediaContext.scope,
                 revealSeenState = mediaContext.revealSeenState,
                 modifier = homeShelfAnimateItem(mediaContext.revealSeenState.isFirstPass),
+                recommendationIndex = index,
             )
         }
     }
@@ -170,6 +171,7 @@ internal fun LazyListScope.homeRemoteSections(
                 scope = mediaContext.scope,
                 revealSeenState = mediaContext.revealSeenState,
                 modifier = homeShelfAnimateItem(mediaContext.revealSeenState.isFirstPass),
+                sectionIndex = index,
             )
         }
     }

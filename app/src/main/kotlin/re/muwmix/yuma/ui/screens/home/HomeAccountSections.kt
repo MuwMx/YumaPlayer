@@ -52,6 +52,7 @@ import re.muwmix.yuma.db.entities.Artist
 import re.muwmix.yuma.db.entities.Playlist
 import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.models.SongItem
 import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.models.SimilarRecommendation
 import re.muwmix.yuma.playback.PlayerConnection
@@ -61,7 +62,6 @@ import re.muwmix.yuma.ui.component.rememberRevealSeenState
 import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.utils.resize
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AccountPlaylistsSection(
     accountPlaylists: List<PlaylistItem>,
@@ -75,47 +75,18 @@ fun AccountPlaylistsSection(
     revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
     val distinctPlaylists = remember(accountPlaylists) { accountPlaylists.distinctBy { it.id } }
-
-    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val cardWidth = HomeLayoutConfig.cardWidth(maxWidth)
-        val artistSize = HomeLayoutConfig.artistSize(maxWidth)
-        val horizontalInsets = YdsInsets.stableSystemBars.only(WindowInsetsSides.Horizontal).asPaddingValues()
-        val layoutDirection = LocalLayoutDirection.current
-        val startPadding = horizontalInsets.calculateStartPadding(layoutDirection) + HomeLayoutConfig.shelfHorizontalPadding
-        val endPadding = horizontalInsets.calculateEndPadding(layoutDirection) + HomeLayoutConfig.shelfHorizontalPadding
-        val listState = rememberLazyListState(
-            prefetchStrategy = remember { LazyListPrefetchStrategy(nestedPrefetchItemCount = 4) },
-        )
-
-        LazyRow(
-            state = listState,
-            contentPadding = PaddingValues(start = startPadding, end = endPadding),
-            horizontalArrangement = Arrangement.spacedBy(HomeLayoutConfig.shelfSpacing),
-        ) {
-            itemsIndexed(
-                items = distinctPlaylists,
-                key = { index, item -> "${item.id}_$index" },
-                contentType = { _, _ -> "account_playlist" },
-            ) { index, item ->
-                YouTubeGridItemWrapper(
-                    item = item,
-                    mediaMetadata = mediaMetadata,
-                    isPlaying = isPlaying,
-                    navController = navController,
-                    playerConnection = playerConnection,
-                    menuState = menuState,
-                    scope = scope,
-                    cardWidth = cardWidth,
-                    artistSize = artistSize,
-                    modifier = Modifier.revealOnAppear(
-                        key = "account_playlist_${item.id}_$index",
-                        seenState = revealSeenState,
-                        delayMillis = minOf(index, 4) * 60,
-                    ),
-                )
-            }
-        }
-    }
+    HomeCompactYouTubeGrid(
+        items = distinctPlaylists,
+        mediaMetadata = mediaMetadata,
+        isPlaying = isPlaying,
+        navController = navController,
+        playerConnection = playerConnection,
+        menuState = menuState,
+        scope = scope,
+        modifier = modifier,
+        revealSeenState = revealSeenState,
+        revealKeyPrefix = "account_playlist",
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -130,7 +101,40 @@ fun SimilarRecommendationsSection(
     scope: CoroutineScope,
     modifier: Modifier = Modifier,
     revealSeenState: RevealSeenState = rememberRevealSeenState(),
+    recommendationIndex: Int = 0,
 ) {
+    val displayItems = recommendation.items
+    val useAlternateLayout = recommendationIndex % 2 == 1
+    if (useAlternateLayout && displayItems.isNotEmpty() && displayItems.all { it is SongItem }) {
+        HomeCompactRemoteSongList(
+            songs = displayItems.filterIsInstance<SongItem>(),
+            mediaMetadata = mediaMetadata,
+            isPlaying = isPlaying,
+            navController = navController,
+            playerConnection = playerConnection,
+            menuState = menuState,
+            modifier = modifier,
+            revealSeenState = revealSeenState,
+            revealKeyPrefix = "similar_${recommendation.title.id}",
+        )
+        return
+    }
+    if (useAlternateLayout && displayItems.isNotEmpty()) {
+        HomeCompactYouTubeGrid(
+            items = displayItems,
+            mediaMetadata = mediaMetadata,
+            isPlaying = isPlaying,
+            navController = navController,
+            playerConnection = playerConnection,
+            menuState = menuState,
+            scope = scope,
+            modifier = modifier,
+            revealSeenState = revealSeenState,
+            revealKeyPrefix = "similar_grid_${recommendation.title.id}",
+        )
+        return
+    }
+
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val cardWidth = HomeLayoutConfig.cardWidth(maxWidth)
         val artistSize = HomeLayoutConfig.artistSize(maxWidth)

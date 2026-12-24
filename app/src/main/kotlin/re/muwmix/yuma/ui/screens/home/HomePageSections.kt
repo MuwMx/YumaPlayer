@@ -41,7 +41,10 @@ import coil3.size.Scale
 import kotlinx.coroutines.CoroutineScope
 import re.muwmix.yuma.constants.ListThumbnailSize
 import re.muwmix.yuma.constants.YumaThumbnailCornerRadius
+import re.muwmix.yuma.innertube.models.AlbumItem
 import re.muwmix.yuma.innertube.models.BrowseEndpoint
+import re.muwmix.yuma.innertube.models.PlaylistItem
+import re.muwmix.yuma.innertube.models.SongItem
 import re.muwmix.yuma.innertube.pages.HomePage
 import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.playback.PlayerConnection
@@ -65,6 +68,7 @@ fun HomePageSectionContent(
     scope: CoroutineScope,
     modifier: Modifier = Modifier,
     revealSeenState: RevealSeenState = rememberRevealSeenState(),
+    sectionIndex: Int = 0,
 ) {
     if (section.featuredCards.isNotEmpty()) {
         CommunityPlaylistSection(
@@ -80,6 +84,43 @@ fun HomePageSectionContent(
                     revealSeenState = revealSeenState,
                 ),
             modifier = modifier,
+        )
+        return
+    }
+
+    val previewItems = remember(section.items) { section.items.take(8) }
+    val isMostlySongs = previewItems.isNotEmpty() && previewItems.count { it is SongItem } > previewItems.size / 2
+    val hasCollectionItems = previewItems.any { it is AlbumItem || it is PlaylistItem }
+    val slot = sectionIndex % 3
+    val sectionKey = section.endpoint?.browseId ?: section.title
+
+    if (slot == 1 && isMostlySongs) {
+        val songs = remember(section.items) { section.items.filterIsInstance<SongItem>() }
+        HomeCompactRemoteSongList(
+            songs = songs,
+            mediaMetadata = mediaMetadata,
+            isPlaying = isPlaying,
+            navController = navController,
+            playerConnection = playerConnection,
+            menuState = menuState,
+            modifier = modifier,
+            revealSeenState = revealSeenState,
+            revealKeyPrefix = "remote_songs_$sectionKey",
+        )
+        return
+    }
+    if (slot == 2 && hasCollectionItems) {
+        HomeCompactYouTubeGrid(
+            items = section.items,
+            mediaMetadata = mediaMetadata,
+            isPlaying = isPlaying,
+            navController = navController,
+            playerConnection = playerConnection,
+            menuState = menuState,
+            scope = scope,
+            modifier = modifier,
+            revealSeenState = revealSeenState,
+            revealKeyPrefix = "remote_grid_$sectionKey",
         )
         return
     }

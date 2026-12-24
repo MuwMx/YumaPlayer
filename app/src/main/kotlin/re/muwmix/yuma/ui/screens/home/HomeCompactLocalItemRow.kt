@@ -1,0 +1,243 @@
+/*
+ * YumaPlayer (2026) | Original work by MuwMix / GPL-3.0 License
+ */
+
+package re.muwmix.yuma.ui.screens.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import coil3.compose.AsyncImage
+import kotlinx.coroutines.CoroutineScope
+import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.YumaThumbnailCornerRadius
+import re.muwmix.yuma.db.entities.Album
+import re.muwmix.yuma.db.entities.Artist
+import re.muwmix.yuma.db.entities.LocalItem
+import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.models.MediaMetadata
+import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.PlayingIndicator
+import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
+import re.muwmix.yuma.ui.menu.AlbumMenu
+import re.muwmix.yuma.ui.menu.ArtistMenu
+import re.muwmix.yuma.ui.menu.PlaylistMenu
+import re.muwmix.yuma.ui.menu.SongMenu
+import re.muwmix.yuma.ui.navigation.containerTransformSource
+import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
+import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+
+@Composable
+internal fun HomeCompactLocalItemRow(
+    item: LocalItem,
+    index: Int,
+    count: Int,
+    position: YumaSegmentPosition,
+    mediaMetadata: () -> MediaMetadata?,
+    isPlaying: () -> Boolean,
+    navController: NavController,
+    menuState: MenuState,
+    scope: CoroutineScope,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalYumaColors.current
+    val shape = remember(index, count) { segmentedSettingsItemShape(index, count) }
+    val haptics = rememberYumaHaptics()
+    val currentMetadata = mediaMetadata()
+    val isActive =
+        when (item) {
+            is Album -> item.id == currentMetadata?.album?.id
+            is Artist -> currentMetadata?.artists?.any { it.id == item.id } == true
+            else -> false
+        }
+    val isPlayingNow = isPlaying()
+    val thumbnailUrl =
+        when (item) {
+            is Album -> item.album.thumbnailUrl
+            is Artist -> item.artist.thumbnailUrl
+            is Playlist -> item.thumbnails.firstOrNull()
+            is Song -> item.song.thumbnailUrl
+        }
+    val subtitle =
+        when (item) {
+            is Album -> item.artists.joinToString { it.name }
+            is Artist -> pluralStringResource(R.plurals.n_track, item.songCount, item.songCount)
+            is Playlist -> pluralStringResource(R.plurals.n_track, item.songCount, item.songCount)
+            is Song -> item.artists.joinToString { it.name }
+        }
+    val thumbnailShape =
+        if (item is Artist) {
+            CircleShape
+        } else {
+            RoundedCornerShape(YumaThumbnailCornerRadius)
+        }
+    val anchorModifier =
+        when (item) {
+            is Album ->
+                Modifier.containerTransformSource(
+                    key = "album-${item.id}",
+                    cornerRadius = YumaThumbnailCornerRadius,
+                    coverUrl = item.album.thumbnailUrl,
+                )
+            is Artist ->
+                Modifier.containerTransformSource(
+                    key = "artist-${item.id}",
+                    coverUrl = item.artist.thumbnailUrl,
+                    isCircle = true,
+                )
+            else -> Modifier
+        }
+    val onClick: () -> Unit =
+        when (item) {
+            is Album -> { { navController.navigate("album/${item.id}") } }
+            is Artist -> { { navController.navigate("artist/${item.id}") } }
+            is Playlist -> {
+                {
+                    val browseId = item.playlist.browseId
+                    navController.navigate(
+                        if (browseId != null) "online_playlist/$browseId" else "local_playlist/${item.id}",
+                    )
+                }
+            }
+            is Song -> { {} }
+        }
+    val onLongClick: () -> Unit = {
+        haptics.longPress()
+        menuState.show {
+            when (item) {
+                is Album ->
+                    AlbumMenu(
+                        originalAlbum = item,
+                        navController = navController,
+                        onDismiss = menuState::dismiss,
+                    )
+                is Artist ->
+                    ArtistMenu(
+                        originalArtist = item,
+                        coroutineScope = scope,
+                        onDismiss = menuState::dismiss,
+                    )
+                is Playlist ->
+                    PlaylistMenu(
+                        playlist = item,
+                        coroutineScope = scope,
+                        onDismiss = menuState::dismiss,
+                    )
+                is Song ->
+                    SongMenu(
+                        originalSong = item,
+                        navController = navController,
+                        onDismiss = menuState::dismiss,
+                    )
+            }
+        }
+    }
+
+    Box(
+        modifier =
+            modifier
+                .yumaClickable(
+                    pressedScale = 0.97f,
+                    onLongClick = onLongClick,
+                    onClick = onClick,
+                )
+                .yumaGlassCard(
+                    shape = shape,
+                    backgroundColor =
+                        if (isActive) {
+                            colors.glassBorder.copy(alpha = 0.22f)
+                        } else {
+                            colors.glassBackground
+                        },
+                    borderColor = colors.glassBorder,
+                    position = position,
+                    strokeWidth = SettingsDimensions.GlassBorderThickness,
+                )
+                .clip(shape)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                    Modifier
+                        .size(52.dp)
+                        .then(anchorModifier)
+                        .clip(thumbnailShape),
+            ) {
+                if (thumbnailUrl != null) {
+                    AsyncImage(
+                        model = thumbnailUrl,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(52.dp),
+                    )
+                } else {
+                    Icon(
+                        painter = painterResource(R.drawable.music_note),
+                        contentDescription = null,
+                        tint = colors.glassBorder.copy(alpha = 0.8f),
+                        modifier = Modifier.size(26.dp),
+                    )
+                }
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (subtitle.isNotBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            if (isActive) {
+                PlayingIndicator(
+                    color = MaterialTheme.colorScheme.primary,
+                    isActive = isPlayingNow,
+                    modifier = Modifier.height(16.dp),
+                )
+            }
+        }
+    }
+}
