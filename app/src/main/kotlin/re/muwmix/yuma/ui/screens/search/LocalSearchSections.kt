@@ -9,7 +9,6 @@ package re.muwmix.yuma.ui.screens.search
 import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -26,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,6 +43,9 @@ import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.ui.component.MenuState
 import re.muwmix.yuma.ui.screens.search.LocalFilter
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 internal fun LazyListScope.localSearchSectionHeader(
     filter: LocalFilter,
@@ -50,15 +53,20 @@ internal fun LazyListScope.localSearchSectionHeader(
     onClick: () -> Unit,
 ) {
     item(key = filter) {
+        val colors = LocalYumaColors.current
         val filterIcon = localFilterIcon(filter)
+        val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
                     .focusable()
-                    .clickable(onClick = onClick)
+                    .yumaClickable(onClick = onClick)
+                    .yumaGlassCard(shape = cardShape)
+                    .clip(cardShape)
                     .padding(horizontal = SettingsDimensions.SpaceL, vertical = SettingsDimensions.SpaceM),
         ) {
             Box(
@@ -75,7 +83,7 @@ internal fun LazyListScope.localSearchSectionHeader(
                                 } else {
                                     MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
                                 },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerSmall),
                         ),
             ) {
                 Icon(
@@ -91,8 +99,8 @@ internal fun LazyListScope.localSearchSectionHeader(
             Text(
                 text = stringResource(localFilterTitle(filter)),
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = if (pureBlack) Color.White.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Bold,
+                color = if (pureBlack) Color.White.copy(alpha = 0.92f) else colors.textPrimary,
                 modifier = Modifier.weight(1f),
             )
 
@@ -105,7 +113,7 @@ internal fun LazyListScope.localSearchSectionHeader(
                             alpha = 0.3f,
                         )
                     } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        colors.textSecondary.copy(alpha = 0.6f)
                     },
             )
         }

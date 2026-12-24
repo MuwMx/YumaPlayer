@@ -15,8 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 
 internal val SearchHorizontalPadding = 12.dp
@@ -27,14 +29,16 @@ internal fun SearchSectionHeader(
     pureBlack: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val colors = LocalYumaColors.current
     Text(
         text = title,
         style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
         color =
             if (pureBlack) {
-                Color.White.copy(alpha = 0.72f)
+                Color.White.copy(alpha = 0.92f)
             } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
+                colors.textPrimary
             },
         modifier =
             modifier

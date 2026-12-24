@@ -52,6 +52,7 @@ fun SearchScreen(
     viewModel: SearchDiscoveryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val recentQueries by viewModel.recentQueries.collectAsStateWithLifecycle()
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val lazyListState = rememberLazyListState()
     val revealSeenState = rememberRevealSeenState()
@@ -120,6 +121,30 @@ fun SearchScreen(
                 )
             }
 
+            if (selectedTab == SearchDiscoveryTab.EXPLORE && recentQueries.isNotEmpty()) {
+                item(
+                    key = "search_explore_recent_title",
+                    contentType = "section_title",
+                ) {
+                    SearchSectionHeader(
+                        title = stringResource(R.string.search_history),
+                        pureBlack = false,
+                        modifier = Modifier.animateItem(),
+                    )
+                }
+                item(
+                    key = "search_explore_recent_queries",
+                    contentType = "recent_queries",
+                ) {
+                    RecentQueriesRow(
+                        queries = recentQueries,
+                        onQueryClick = { query -> navController.navigate(onlineSearchResultRoute(query)) },
+                        onDelete = { viewModel.deleteHistory(it) },
+                        modifier = Modifier.animateItem(),
+                    )
+                }
+            }
+
             when (val currentState = state) {
                 SearchDiscoveryScreenState.Loading -> {
                     item(
@@ -131,14 +156,16 @@ fun SearchScreen(
                 }
 
                 SearchDiscoveryScreenState.Empty -> {
-                    item(
-                        key = "search_empty",
-                        contentType = "search_empty",
-                    ) {
-                        SearchStateMessage(
-                            message = stringResource(R.string.no_results_found),
-                            modifier = Modifier.animateItem(),
-                        )
+                    if (recentQueries.isEmpty()) {
+                        item(
+                            key = "search_empty",
+                            contentType = "search_empty",
+                        ) {
+                            SearchStateMessage(
+                                message = stringResource(R.string.no_results_found),
+                                modifier = Modifier.animateItem(),
+                            )
+                        }
                     }
                 }
 
@@ -165,18 +192,6 @@ fun SearchScreen(
                 is SearchDiscoveryScreenState.Success -> {
                     when (selectedTab) {
                         SearchDiscoveryTab.EXPLORE -> {
-                            if (currentState.data.chartItems.isNotEmpty()) {
-                                item(
-                                    key = "search_explore_charts",
-                                    contentType = "charts_section",
-                                ) {
-                                    SearchChartsSection(
-                                        items = currentState.data.chartItems,
-                                        navController = navController,
-                                        modifier = Modifier.animateItem(),
-                                    )
-                                }
-                            }
                             if (currentState.data.moodAndGenres.isNotEmpty()) {
                                 item(
                                     key = "search_explore_moods_title",
@@ -192,6 +207,18 @@ fun SearchScreen(
                                     navController = navController,
                                     revealSeenState = revealSeenState,
                                 )
+                            }
+                            if (currentState.data.chartItems.isNotEmpty()) {
+                                item(
+                                    key = "search_explore_charts",
+                                    contentType = "charts_section",
+                                ) {
+                                    SearchChartsSection(
+                                        items = currentState.data.chartItems,
+                                        navController = navController,
+                                        modifier = Modifier.animateItem(),
+                                    )
+                                }
                             }
                         }
 

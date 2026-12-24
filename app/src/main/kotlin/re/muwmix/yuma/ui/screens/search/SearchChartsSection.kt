@@ -45,9 +45,9 @@ import re.muwmix.yuma.innertube.models.SongItem
 import re.muwmix.yuma.innertube.models.YTItem
 import re.muwmix.yuma.models.toMediaMetadata
 import re.muwmix.yuma.playback.queues.YouTubeQueue
-import re.muwmix.yuma.ui.component.NavigationTitle
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaClickable
@@ -75,10 +75,7 @@ internal fun SearchChartsSection(
     val snapLayoutInfoProvider = remember(gridState) { buildSnapLayoutInfoProvider(lazyGridState = gridState) }
     val playerConnection = LocalPlayerConnection.current
 
-    NavigationTitle(
-        title = stringResource(R.string.charts),
-        modifier = modifier,
-    )
+    SearchChartsHeader(modifier = modifier)
     LazyHorizontalGrid(
         rows = GridCells.Fixed(rows),
         state = gridState,
@@ -126,6 +123,29 @@ internal fun SearchChartsSection(
 }
 
 @Composable
+private fun SearchChartsHeader(modifier: Modifier = Modifier) {
+    val colors = LocalYumaColors.current
+    Text(
+        text = stringResource(R.string.charts),
+        style = MaterialTheme.typography.titleLarge,
+        fontFamily = LocalAccentFontFamily.current,
+        fontWeight = FontWeight.Bold,
+        color = colors.textPrimary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(
+                    start = SettingsDimensions.ScreenHorizontalPadding,
+                    top = SettingsDimensions.SpaceL,
+                    end = SettingsDimensions.ScreenHorizontalPadding,
+                    bottom = SettingsDimensions.SpaceS,
+                ),
+    )
+}
+
+@Composable
 private fun SearchChartCard(
     item: YTItem,
     shape: Shape,
@@ -133,6 +153,10 @@ private fun SearchChartCard(
     onClick: () -> Unit,
 ) {
     val colors = LocalYumaColors.current
+    val cardBackground =
+        remember(colors.glassBackground) {
+            colors.glassBackground.copy(alpha = (colors.glassBackground.alpha + 0.16f).coerceAtMost(1f))
+        }
     val subtitle =
         when (item) {
             is SongItem -> item.artists.joinToString(separator = ", ") { it.name }
@@ -164,8 +188,11 @@ private fun SearchChartCard(
                 )
                 .yumaGlassCard(
                     shape = shape,
+                    backgroundColor = cardBackground,
+                    borderColor = colors.glassBorder,
                     position = position,
                 )
+                .clip(shape)
                 .padding(
                     horizontal = SettingsDimensions.SpaceM,
                     vertical = SettingsDimensions.RowVerticalPadding,
@@ -188,7 +215,7 @@ private fun SearchChartCard(
             Text(
                 text = item.title,
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 color = colors.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

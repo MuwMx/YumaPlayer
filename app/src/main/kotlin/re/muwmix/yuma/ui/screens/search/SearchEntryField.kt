@@ -68,6 +68,7 @@ internal fun LazyListScope.searchMoodAndGenresGrid(
     data: SearchDiscoveryUiModel,
     navController: NavController,
     revealSeenState: RevealSeenState,
+    onDismiss: () -> Unit = {},
 ) {
     if (data.moodAndGenres.isEmpty()) return
 
@@ -98,6 +99,7 @@ internal fun LazyListScope.searchMoodAndGenresGrid(
                     onClick = {
                         item.endpoint.browseId.takeIf { it.isNotBlank() }?.let { browseId ->
                             navController.navigate(buildYouTubeBrowseRoute(browseId, item.endpoint.params))
+                            onDismiss()
                         }
                     },
                     modifier =

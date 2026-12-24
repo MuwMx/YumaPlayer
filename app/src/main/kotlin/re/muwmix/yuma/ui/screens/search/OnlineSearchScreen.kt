@@ -197,38 +197,40 @@ fun OnlineSearchScreen(
                 onQueryChange = onQueryChange,
             )
 
-            if (viewState.items.isNotEmpty()) {
-                item(
-                    key = "top_results_header",
-                    contentType = "section_header",
-                ) {
-                    SearchSectionHeader(
-                        title = stringResource(R.string.top_results),
-                        pureBlack = pureBlack,
-                        modifier = Modifier.animateItem(),
+            if (query.isNotBlank()) {
+                if (viewState.items.isNotEmpty()) {
+                    item(
+                        key = "top_results_header",
+                        contentType = "section_header",
+                    ) {
+                        SearchSectionHeader(
+                            title = stringResource(R.string.top_results),
+                            pureBlack = pureBlack,
+                            modifier = Modifier.animateItem(),
+                        )
+                    }
+                }
+
+                itemsIndexed(
+                    items = distinctResultItems,
+                    key = { _, item -> "item_${item.id}" },
+                    contentType = { _, item -> item::class },
+                ) { index, item ->
+                    val isActive =
+                        when (item) {
+                            is SongItem -> mediaMetadata?.id == item.id
+                            is AlbumItem -> mediaMetadata?.album?.id == item.id
+                            else -> false
+                        }
+                    OnlineSearchResultRow(
+                        item = item,
+                        isActive = isActive,
+                        isPlaying = isPlaying,
+                        position = yumaSegmentPosition(index, distinctResultItems.size),
+                        onClick = { onSearchResultClick(item) },
+                        onMenuClick = { onSearchResultMenuClick(item) },
                     )
                 }
-            }
-
-            itemsIndexed(
-                items = distinctResultItems,
-                key = { _, item -> "item_${item.id}" },
-                contentType = { _, item -> item::class },
-            ) { index, item ->
-                val isActive =
-                    when (item) {
-                        is SongItem -> mediaMetadata?.id == item.id
-                        is AlbumItem -> mediaMetadata?.album?.id == item.id
-                        else -> false
-                    }
-                OnlineSearchResultRow(
-                    item = item,
-                    isActive = isActive,
-                    isPlaying = isPlaying,
-                    position = yumaSegmentPosition(index, distinctResultItems.size),
-                    onClick = { onSearchResultClick(item) },
-                    onMenuClick = { onSearchResultMenuClick(item) },
-                )
             }
         }
     }

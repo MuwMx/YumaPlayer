@@ -40,6 +40,7 @@ fun YumaChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     leadingIcon: (@Composable () -> Unit)? = null,
+    trailingIcon: (@Composable () -> Unit)? = null,
 ) {
     val animationsDisabled = LocalAnimationsDisabled.current
     val cornerRadius by animateDpAsState(
@@ -103,6 +104,12 @@ fun YumaChip(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+
+        if (trailingIcon != null) {
+            CompositionLocalProvider(LocalContentColor provides contentColor) {
+                trailingIcon()
+            }
+        }
     }
 }
 

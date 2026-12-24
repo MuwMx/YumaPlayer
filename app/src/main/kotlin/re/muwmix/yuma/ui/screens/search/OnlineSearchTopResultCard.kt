@@ -65,6 +65,7 @@ import re.muwmix.yuma.ui.menu.YouTubePlaylistMenu
 import re.muwmix.yuma.ui.menu.YouTubeSongMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
@@ -227,6 +228,7 @@ internal fun OnlineSearchTopResultCard(
             },
         )
 
+    val colors = LocalYumaColors.current
     val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
     val thumbShape = if (isArtist) CircleShape else RoundedCornerShape(14.dp)
 
@@ -255,7 +257,11 @@ internal fun OnlineSearchTopResultCard(
                     onClick = onClick,
                     onLongClick = longClick,
                 )
-                .yumaGlassCard(shape = cardShape)
+                .yumaGlassCard(
+                    shape = cardShape,
+                    backgroundColor = colors.glassBackground,
+                    borderColor = colors.glassBorder,
+                )
                 .clip(cardShape),
     ) {
         if (hasThumbnail) {
