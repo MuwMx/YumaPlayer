@@ -7,7 +7,6 @@
 package re.muwmix.yuma.ui.screens.library
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -79,28 +78,39 @@ fun LazyListScope.playlistsRowSection(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 24.dp, vertical = 8.dp),
+                            .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding, vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = stringResource(R.string.your_playlists),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onBackground,
+                        fontFamily = LocalAccentFontFamily.current,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
-                    Text(
-                        text = stringResource(R.string.see_all),
-                        style =
-                            MaterialTheme.typography.labelMedium.copy(
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary,
-                            ),
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
                         modifier =
                             Modifier
-                                .clip(CircleShape)
-                                .clickable { onSeeAll() }
+                                .yumaClickable { onSeeAll() }
                                 .padding(horizontal = 8.dp, vertical = 4.dp),
-                    )
+                    ) {
+                        Text(
+                            text = stringResource(R.string.see_all),
+                            style =
+                                MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                ),
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_arrow_right),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = SettingsDimensions.RowChevronAlpha),
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
                 }
 
                 LazyRow(
@@ -138,7 +148,7 @@ fun LazyListScope.playlistsRowSection(
                                     .width(130.dp)
                                     .containerTransformSource(
                                         key = transformKey,
-                                        cornerRadius = SettingsDimensions.LibraryCardRadius,
+                                        cornerRadius = SettingsDimensions.SegmentedCornerLarge,
                                         coverUrl = thumbnailUrl,
                                     )
                                     .yumaClickable(
@@ -146,9 +156,10 @@ fun LazyListScope.playlistsRowSection(
                                         onClick = { onOpenPlaylist(playlist) },
                                     )
                                     .yumaGlassCard(
-                                        shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
+                                        shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
                                         position = YumaSegmentPosition.Single,
                                     )
+                                    .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
                                     .padding(SettingsDimensions.SectionSpacing),
                         ) {
                             Box(
@@ -169,9 +180,9 @@ fun LazyListScope.playlistsRowSection(
                                             .align(Alignment.BottomEnd)
                                             .padding(6.dp)
                                             .size(28.dp)
+                                            .yumaClickable { onPlayPlaylist(playlist) }
                                             .clip(CircleShape)
-                                            .background(MaterialTheme.colorScheme.primary)
-                                            .clickable { onPlayPlaylist(playlist) },
+                                            .background(MaterialTheme.colorScheme.primary),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
@@ -188,7 +199,7 @@ fun LazyListScope.playlistsRowSection(
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                color = MaterialTheme.colorScheme.onBackground,
+                                color = MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
                                 text = pluralStringResource(R.plurals.n_track, playlist.songCount, playlist.songCount),
@@ -196,7 +207,7 @@ fun LazyListScope.playlistsRowSection(
                                 fontFamily = LocalAccentFontFamily.current,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
@@ -212,9 +223,10 @@ fun LazyListScope.playlistsRowSection(
                                             onClick = onOpenSpotifyLiked,
                                         )
                                         .yumaGlassCard(
-                                            shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
+                                            shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
                                             position = YumaSegmentPosition.Single,
                                         )
+                                        .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
                                         .padding(SettingsDimensions.SectionSpacing),
                             ) {
                                 Box(
@@ -237,9 +249,9 @@ fun LazyListScope.playlistsRowSection(
                                                 .align(Alignment.BottomEnd)
                                                 .padding(6.dp)
                                                 .size(28.dp)
+                                                .yumaClickable { onPlaySpotifyLiked() }
                                                 .clip(CircleShape)
-                                                .background(MaterialTheme.colorScheme.primary)
-                                                .clickable { onPlaySpotifyLiked() },
+                                                .background(MaterialTheme.colorScheme.primary),
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Icon(
@@ -256,14 +268,14 @@ fun LazyListScope.playlistsRowSection(
                                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
-                                    color = MaterialTheme.colorScheme.onBackground,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                 )
                                 Text(
                                     text = pluralStringResource(R.plurals.n_track, likedSongsTotal, likedSongsTotal),
                                     style = MaterialTheme.typography.bodySmall,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
-                                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
@@ -291,9 +303,10 @@ fun LazyListScope.playlistsRowSection(
                                         onClick = onSeeAll,
                                     )
                                     .yumaGlassCard(
-                                        shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
+                                        shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
                                         position = YumaSegmentPosition.Single,
-                                    ),
+                                    )
+                                    .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)),
                             verticalArrangement = Arrangement.Center,
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
@@ -316,7 +329,7 @@ fun LazyListScope.playlistsRowSection(
                             Text(
                                 text = stringResource(R.string.more_label),
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onBackground,
+                                color = MaterialTheme.colorScheme.onSurface,
                             )
                         }
                     }

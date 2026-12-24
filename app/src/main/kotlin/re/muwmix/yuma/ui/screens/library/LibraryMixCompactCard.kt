@@ -58,7 +58,7 @@ internal fun SpotifyPlaylistCompactCard(
                 .width(130.dp)
                 .containerTransformSource(
                     key = "playlist-${playlist.id}",
-                    cornerRadius = SettingsDimensions.LibraryCardRadius,
+                    cornerRadius = SettingsDimensions.SegmentedCornerLarge,
                     coverUrl = thumbnailUrl,
                 )
                 .yumaClickable(
@@ -66,9 +66,10 @@ internal fun SpotifyPlaylistCompactCard(
                     onClick = onClick,
                 )
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
+                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
                     position = YumaSegmentPosition.Single,
                 )
+                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
                 .padding(SettingsDimensions.SectionSpacing),
     ) {
         Box(

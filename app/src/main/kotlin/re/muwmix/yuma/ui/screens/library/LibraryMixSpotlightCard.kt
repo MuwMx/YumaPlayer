@@ -72,28 +72,27 @@ internal fun MostPlayedAlbumSpotlightCard(
                     cornerRadius = SettingsDimensions.SegmentedCornerLarge,
                     coverUrl = album.thumbnailUrl,
                 )
+                .yumaClickable(
+                    pressedScale = SettingsAnimations.PressScale,
+                    onClick = onOpenAlbum,
+                )
                 .yumaGlassCard(
                     shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
                     position = YumaSegmentPosition.Single,
                 )
+                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
                 .padding(SettingsDimensions.ScreenHorizontalPadding),
     ) {
         Column {
             Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .yumaClickable(
-                            pressedScale = SettingsAnimations.PressScale,
-                            onClick = onOpenAlbum,
-                        ),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
                     modifier =
                         Modifier
                             .size(64.dp)
-                            .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius))
+                            .clip(RoundedCornerShape(SettingsDimensions.LibrarySmallRadius))
                             .background(primaryColor.copy(alpha = 0.16f)),
                     contentAlignment = Alignment.Center,
                 ) {

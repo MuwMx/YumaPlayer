@@ -7,7 +7,6 @@
 package re.muwmix.yuma.ui.screens.library
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -79,7 +78,7 @@ fun SpotifyLibraryPlaylistGridCard(
                 .fillMaxWidth()
                 .containerTransformSource(
                     key = "playlist-${playlist.id}",
-                    cornerRadius = SettingsDimensions.LibraryCardRadius,
+                    cornerRadius = SettingsDimensions.SegmentedCornerLarge,
                     coverUrl = thumbnailUrl,
                 )
                 .yumaClickable(
@@ -88,12 +87,12 @@ fun SpotifyLibraryPlaylistGridCard(
                     onClick = onClick,
                 )
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
+                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
                     backgroundColor = yumaColors.glassBackground,
                     borderColor = yumaColors.glassBorder,
                     position = YumaSegmentPosition.Single,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius))
+                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
                 .padding(12.dp),
     ) {
         Box(
@@ -116,9 +115,9 @@ fun SpotifyLibraryPlaylistGridCard(
                         .align(Alignment.BottomEnd)
                         .padding(8.dp)
                         .size(32.dp)
+                        .yumaClickable(onClick = onPlay)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary)
-                        .clickable(onClick = onPlay),
+                        .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(

@@ -72,7 +72,7 @@ fun FeaturedAlbumCard(
                 .fillMaxWidth()
                 .containerTransformSource(
                     key = "album-${album.id}",
-                    cornerRadius = SettingsDimensions.LibrarySheetRadius,
+                    cornerRadius = SettingsDimensions.SegmentedCornerLarge,
                     coverUrl = album.album.thumbnailUrl,
                 )
                 .yumaClickable(
@@ -80,12 +80,12 @@ fun FeaturedAlbumCard(
                     onClick = onClick,
                 )
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.LibrarySheetRadius),
+                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
                     backgroundColor = yumaColors.glassBackground,
                     borderColor = yumaColors.glassBorder,
                     position = YumaSegmentPosition.Single,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.LibrarySheetRadius))
+                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
                 .padding(20.dp),
     ) {
         Column {
@@ -100,7 +100,7 @@ fun FeaturedAlbumCard(
                     modifier =
                         Modifier
                             .size(80.dp)
-                            .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius)),
+                            .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)),
                 )
 
                 Spacer(modifier = Modifier.width(16.dp))

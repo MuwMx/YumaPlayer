@@ -6,9 +6,7 @@
 
 package re.muwmix.yuma.ui.screens.library
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,12 +55,16 @@ import re.muwmix.yuma.constants.SongSortType
 import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.ui.component.ItemThumbnail
 import re.muwmix.yuma.ui.component.LibraryEmptyState
+import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCombinedClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
+import re.muwmix.yuma.ui.theme.yumaSegmentShape
 import re.muwmix.yuma.utils.makeTimeString
 
 @Composable
@@ -235,10 +237,10 @@ fun SongsSpotlightCard(
             .fillMaxWidth()
             .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
             .yumaGlassCard(
-                shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
+                shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
                 position = YumaSegmentPosition.Single,
             )
-            .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius))
+            .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
             .padding(20.dp),
     ) {
         Column {
@@ -326,7 +328,6 @@ fun SongsEmptySection(
     )
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LazyItemScope.SongRow(
     song: Song,
@@ -336,24 +337,37 @@ fun LazyItemScope.SongRow(
     onLongClick: () -> Unit,
     onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
+    index: Int = 0,
+    count: Int = 1,
 ) {
+    val yumaColors = LocalYumaColors.current
+    val position = yumaSegmentPosition(index, count)
+    val segmentedShape = yumaSegmentShape(position)
+    val backgroundColor =
+        if (isActive) {
+            MaterialTheme.colorScheme.primary.copy(alpha = SettingsDimensions.AlphaSubtle)
+        } else {
+            yumaColors.glassBackground
+        }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
             .animateItem()
-            .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius))
-            .then(
-                if (isActive) {
-                    Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = SettingsDimensions.AlphaSubtle))
-                } else {
-                    Modifier
-                }
-            )
-            .combinedClickable(
+            .yumaCombinedClickable(
+                pressedScale = SettingsAnimations.PressScale,
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
+            .yumaGlassCard(
+                shape = segmentedShape,
+                backgroundColor = backgroundColor,
+                borderColor = yumaColors.glassBorder,
+                strokeWidth = SettingsDimensions.GlassBorderThickness,
+                position = position,
+            )
+            .clip(segmentedShape)
             .padding(horizontal = SettingsDimensions.SpaceM, vertical = SettingsDimensions.SpaceS),
         verticalAlignment = Alignment.CenterVertically,
     ) {

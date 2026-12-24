@@ -91,7 +91,7 @@ fun SpotlightSection(
                     .fillMaxHeight()
                     .containerTransformSource(
                         key = topArtist?.let { "artist-${it.id}" },
-                        cornerRadius = SettingsDimensions.LibrarySheetRadius,
+                        cornerRadius = SettingsDimensions.SegmentedCornerLarge,
                         coverUrl = topArtist?.artist?.thumbnailUrl,
                     )
                     .yumaClickable(
@@ -99,12 +99,12 @@ fun SpotlightSection(
                         onClick = onOpenTopArtist,
                     )
                     .yumaGlassCard(
-                        shape = RoundedCornerShape(SettingsDimensions.LibrarySheetRadius),
+                        shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
                         backgroundColor = yumaColors.glassBackground,
                         borderColor = yumaColors.glassBorder,
                         position = YumaSegmentPosition.Single,
                     )
-                    .clip(RoundedCornerShape(SettingsDimensions.LibrarySheetRadius))
+                    .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
                     .padding(SettingsDimensions.SpaceL),
         ) {
             Column(
@@ -195,12 +195,12 @@ fun SpotlightSection(
                         onClick = onFilterToggle,
                     )
                     .yumaGlassCard(
-                        shape = RoundedCornerShape(SettingsDimensions.LibrarySheetRadius),
+                        shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
                         backgroundColor = yumaColors.glassBackground,
                         borderColor = yumaColors.glassBorder,
                         position = YumaSegmentPosition.Single,
                     )
-                    .clip(RoundedCornerShape(SettingsDimensions.LibrarySheetRadius))
+                    .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
                     .padding(SettingsDimensions.SpaceL),
         ) {
             Column(
@@ -433,7 +433,7 @@ fun ArtistGridCard(
                 .scrollCurveItem()
                 .containerTransformSource(
                     key = "artist-${artist.id}",
-                    cornerRadius = SettingsDimensions.LibraryCardRadius,
+                    cornerRadius = SettingsDimensions.SegmentedCornerLarge,
                     coverUrl = artist.thumbnailUrl,
                 )
                 .yumaCombinedClickable(
@@ -442,11 +442,11 @@ fun ArtistGridCard(
                     onLongClick = onLongClick,
                 )
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
+                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
                     backgroundColor = yumaColors.glassBackground,
                     borderColor = yumaColors.glassBorder,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius))
+                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
                 .padding(horizontal = SettingsDimensions.SpaceS, vertical = SettingsDimensions.SpaceS),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -513,7 +513,7 @@ fun RecentArtistsRow(
             Column(
                 modifier =
                     Modifier
-                        .width(72.dp)
+                        .width(84.dp)
                         .scrollCurveItem()
                         .containerTransformSource(
                             key = "artist-${artist.id}",
@@ -522,7 +522,16 @@ fun RecentArtistsRow(
                         .yumaClickable(
                             pressedScale = SettingsAnimations.PressScale,
                             onClick = { onArtistClick(artistWrapper) },
-                        ),
+                        )
+                        .yumaGlassCard(
+                            shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
+                            backgroundColor = LocalYumaColors.current.glassBackground,
+                            borderColor = LocalYumaColors.current.glassBorder,
+                            strokeWidth = SettingsDimensions.GlassBorderThickness,
+                            position = YumaSegmentPosition.Single,
+                        )
+                        .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                        .padding(horizontal = 4.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 AsyncImage(

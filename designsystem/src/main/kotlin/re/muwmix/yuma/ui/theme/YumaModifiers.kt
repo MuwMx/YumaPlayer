@@ -49,6 +49,27 @@ fun yumaSegmentPosition(index: Int, count: Int): YumaSegmentPosition = when {
     else -> YumaSegmentPosition.Middle
 }
 
+fun yumaSegmentShape(position: YumaSegmentPosition): RoundedCornerShape {
+    val large = SettingsDimensions.SegmentedCornerLarge
+    val small = SettingsDimensions.SegmentedCornerSmall
+    return when (position) {
+        YumaSegmentPosition.Single -> RoundedCornerShape(large)
+        YumaSegmentPosition.First -> RoundedCornerShape(
+            topStart = large,
+            topEnd = large,
+            bottomStart = small,
+            bottomEnd = small,
+        )
+        YumaSegmentPosition.Middle -> RoundedCornerShape(small)
+        YumaSegmentPosition.Last -> RoundedCornerShape(
+            topStart = small,
+            topEnd = small,
+            bottomStart = large,
+            bottomEnd = large,
+        )
+    }
+}
+
 fun yumaSegmentAlphas(position: YumaSegmentPosition): Pair<Float, Float> = when (position) {
     YumaSegmentPosition.Single -> 0.20f to 0.04f
     YumaSegmentPosition.First -> 0.20f to 0.08f

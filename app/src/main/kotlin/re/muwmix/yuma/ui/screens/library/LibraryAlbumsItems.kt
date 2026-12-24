@@ -7,7 +7,6 @@
 package re.muwmix.yuma.ui.screens.library
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,6 +55,7 @@ import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCombinedClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 
@@ -73,22 +73,27 @@ fun AlbumGridItem(
                 .fillMaxWidth()
                 .containerTransformSource(
                     key = "album-${album.id}",
-                    cornerRadius = SettingsDimensions.LibraryCardRadius,
+                    cornerRadius = SettingsDimensions.SegmentedCornerLarge,
                     coverUrl = album.album.thumbnailUrl,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius))
                 .yumaCombinedClickable(
                     pressedScale = SettingsAnimations.PressScale,
                     onClick = onClick,
                     onLongClick = onLongClick,
-                ),
+                )
+                .yumaGlassCard(
+                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
+                    position = YumaSegmentPosition.Single,
+                )
+                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                .padding(SettingsDimensions.SpaceS),
     ) {
         Box(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f)
-                    .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius)),
+                    .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)),
         ) {
             AsyncImage(
                 model = album.album.thumbnailUrl,
@@ -102,9 +107,9 @@ fun AlbumGridItem(
                         .align(Alignment.BottomEnd)
                         .padding(6.dp)
                         .size(24.dp)
+                        .yumaClickable(onClick = onPlayClick)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary)
-                        .clickable(onClick = onPlayClick),
+                        .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -185,7 +190,7 @@ fun AlbumListRow(
                 .fillMaxWidth()
                 .containerTransformSource(
                     key = "album-${album.id}",
-                    cornerRadius = SettingsDimensions.LibraryCardRadius,
+                    cornerRadius = SettingsDimensions.SegmentedCornerLarge,
                     coverUrl = album.album.thumbnailUrl,
                 )
                 .yumaCombinedClickable(
@@ -194,12 +199,12 @@ fun AlbumListRow(
                     onLongClick = onLongClick,
                 )
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
+                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
                     backgroundColor = yumaColors.glassBackground,
                     borderColor = yumaColors.glassBorder,
                     position = YumaSegmentPosition.Single,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius))
+                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
                 .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

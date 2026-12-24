@@ -45,6 +45,7 @@ import coil3.compose.AsyncImage
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
@@ -172,9 +173,10 @@ private fun TopMixesEmptySection(
                     .fillMaxWidth()
                     .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
                     .yumaGlassCard(
-                        shape = RoundedCornerShape(SettingsDimensions.LibrarySheetRadius),
+                        shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
                         position = YumaSegmentPosition.Single,
                     )
+                    .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
                     .padding(20.dp),
             contentAlignment = Alignment.Center,
         ) {
@@ -243,7 +245,8 @@ private fun TopMixesHeader(
         Text(
             text = stringResource(R.string.top_mixes),
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onBackground,
+            fontFamily = LocalAccentFontFamily.current,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         if (showRefresh) {
             IconButton(
@@ -283,9 +286,10 @@ private fun LibraryTopMixCard(
                     onClick = onPlay,
                 )
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.LibrarySheetRadius),
+                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
                     position = YumaSegmentPosition.Single,
-                ),
+                )
+                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)),
     ) {
         Column(
             modifier =

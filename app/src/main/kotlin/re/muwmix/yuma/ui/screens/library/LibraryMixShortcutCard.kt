@@ -78,7 +78,7 @@ fun ShortcutCard(
                 iconColor.copy(alpha = 0.10f)
             }
         }
-    val tileShape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius)
+    val tileShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
 
     Box(
         modifier =
@@ -86,7 +86,7 @@ fun ShortcutCard(
                 .heightIn(min = 108.dp)
                 .containerTransformSource(
                     key = transformKey,
-                    cornerRadius = SettingsDimensions.LibraryCardRadius,
+                    cornerRadius = SettingsDimensions.SegmentedCornerLarge,
                 )
                 .yumaClickable(
                     pressedScale = SettingsAnimations.PressScale,

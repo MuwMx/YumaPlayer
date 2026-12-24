@@ -234,9 +234,9 @@ fun AlbumsControlsRow(
                 modifier =
                     Modifier
                         .size(32.dp)
+                        .yumaClickable { onViewModeChange(false) }
                         .clip(CircleShape)
-                        .background(if (!isGridView) MaterialTheme.colorScheme.primary else Color.Transparent)
-                        .yumaClickable { onViewModeChange(false) },
+                        .background(if (!isGridView) MaterialTheme.colorScheme.primary else Color.Transparent),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -250,9 +250,9 @@ fun AlbumsControlsRow(
                 modifier =
                     Modifier
                         .size(32.dp)
+                        .yumaClickable { onViewModeChange(true) }
                         .clip(CircleShape)
-                        .background(if (isGridView) MaterialTheme.colorScheme.primary else Color.Transparent)
-                        .yumaClickable { onViewModeChange(true) },
+                        .background(if (isGridView) MaterialTheme.colorScheme.primary else Color.Transparent),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(

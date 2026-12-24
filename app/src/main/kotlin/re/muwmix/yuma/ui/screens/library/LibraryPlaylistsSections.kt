@@ -13,7 +13,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -292,9 +291,9 @@ fun ControlRow(
                         modifier =
                             Modifier
                                 .size(32.dp)
+                                .yumaClickable { onGridViewChange(false) }
                                 .clip(CircleShape)
-                                .background(if (!isGridView) MaterialTheme.colorScheme.primary else Color.Transparent)
-                                .yumaClickable { onGridViewChange(false) },
+                                .background(if (!isGridView) MaterialTheme.colorScheme.primary else Color.Transparent),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
@@ -308,9 +307,9 @@ fun ControlRow(
                         modifier =
                             Modifier
                                 .size(32.dp)
+                                .yumaClickable { onGridViewChange(true) }
                                 .clip(CircleShape)
-                                .background(if (isGridView) MaterialTheme.colorScheme.primary else Color.Transparent)
-                                .yumaClickable { onGridViewChange(true) },
+                                .background(if (isGridView) MaterialTheme.colorScheme.primary else Color.Transparent),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
@@ -342,9 +341,9 @@ fun ControlRow(
                         modifier =
                             Modifier
                                 .size(32.dp)
+                                .yumaClickable { onShowHiddenChange(!showHidden) }
                                 .clip(CircleShape)
-                                .background(if (showHidden) MaterialTheme.colorScheme.primary else Color.Transparent)
-                                .yumaClickable { onShowHiddenChange(!showHidden) },
+                                .background(if (showHidden) MaterialTheme.colorScheme.primary else Color.Transparent),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
@@ -358,9 +357,9 @@ fun ControlRow(
                         modifier =
                             Modifier
                                 .size(32.dp)
+                                .yumaClickable { onCreatePlaylistClick() }
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary)
-                                .yumaClickable { onCreatePlaylistClick() },
+                                .background(MaterialTheme.colorScheme.primary),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
@@ -614,7 +613,7 @@ fun PlaylistListCard(
                 .fillMaxWidth()
                 .containerTransformSource(
                     key = transformKey,
-                    cornerRadius = SettingsDimensions.LibraryCardRadius,
+                    cornerRadius = SettingsDimensions.SegmentedCornerLarge,
                     coverUrl = thumbnailUrl,
                 )
                 .graphicsLayer {
@@ -625,11 +624,11 @@ fun PlaylistListCard(
                     onClick = onClick,
                 )
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
+                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
                     backgroundColor = yumaColors.glassBackground,
                     borderColor = yumaColors.glassBorder,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius))
+                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
                 .padding(horizontal = SettingsDimensions.SpaceS, vertical = SettingsDimensions.SpaceS),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -685,8 +684,13 @@ fun PlaylistListCard(
                     modifier =
                         Modifier
                             .height(20.dp)
+                            .yumaGlassCard(
+                                shape = CircleShape,
+                                backgroundColor = yumaColors.glassBackground,
+                                borderColor = yumaColors.glassBorder,
+                                strokeWidth = SettingsDimensions.GlassBorderThickness,
+                            )
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                             .padding(horizontal = SettingsDimensions.SpaceS),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -796,7 +800,7 @@ fun PlaylistGridCard(
                 .fillMaxWidth()
                 .containerTransformSource(
                     key = transformKey,
-                    cornerRadius = SettingsDimensions.LibraryCardRadius,
+                    cornerRadius = SettingsDimensions.SegmentedCornerLarge,
                     coverUrl = thumbnailUrl,
                 )
                 .graphicsLayer {
@@ -808,12 +812,12 @@ fun PlaylistGridCard(
                     onLongClick = onLongClick,
                 )
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
+                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
                     backgroundColor = yumaColors.glassBackground,
                     borderColor = yumaColors.glassBorder,
                     position = YumaSegmentPosition.Single,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius))
+                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
                 .padding(SettingsDimensions.SpaceM),
     ) {
         Box(
@@ -836,9 +840,9 @@ fun PlaylistGridCard(
                         .align(Alignment.BottomEnd)
                         .padding(SettingsDimensions.SpaceS)
                         .size(32.dp)
+                        .yumaClickable(onClick = onPlay)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary)
-                        .clickable(onClick = onPlay),
+                        .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(

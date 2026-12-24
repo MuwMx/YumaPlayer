@@ -182,9 +182,9 @@ internal fun SpotifyLibrarySortControls(
                 modifier =
                     Modifier
                         .size(32.dp)
+                        .yumaClickable { onGridViewChange(false) }
                         .clip(CircleShape)
-                        .background(if (!isGridView) MaterialTheme.colorScheme.primary else Color.Transparent)
-                        .yumaClickable { onGridViewChange(false) },
+                        .background(if (!isGridView) MaterialTheme.colorScheme.primary else Color.Transparent),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -198,9 +198,9 @@ internal fun SpotifyLibrarySortControls(
                 modifier =
                     Modifier
                         .size(32.dp)
+                        .yumaClickable { onGridViewChange(true) }
                         .clip(CircleShape)
-                        .background(if (isGridView) MaterialTheme.colorScheme.primary else Color.Transparent)
-                        .yumaClickable { onGridViewChange(true) },
+                        .background(if (isGridView) MaterialTheme.colorScheme.primary else Color.Transparent),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(

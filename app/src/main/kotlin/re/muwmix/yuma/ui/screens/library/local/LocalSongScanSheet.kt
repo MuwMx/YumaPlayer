@@ -38,7 +38,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -63,6 +62,7 @@ import re.muwmix.yuma.ui.component.YumaPopupSheet
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.localmedia.LocalSongsScanState
 
 @OptIn(
@@ -187,27 +187,28 @@ internal fun LocalSongScanSheet(
                     .verticalScroll(rememberScrollState()),
         ) {
 
-                Surface(
-                    shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
-                    color = heroContainerColor,
-                    modifier = Modifier.size(80.dp),
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier =
+                        Modifier
+                            .size(80.dp)
+                            .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                            .background(heroContainerColor),
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        AnimatedContent(
-                            targetState = heroIcon,
-                            transitionSpec = {
-                                fadeIn(spring(stiffness = Spring.StiffnessLow)) togetherWith
-                                    fadeOut(spring(stiffness = Spring.StiffnessMedium))
-                            },
-                            label = "heroIcon",
-                        ) { icon ->
-                            Icon(
-                                painter = painterResource(icon),
-                                contentDescription = null,
-                                tint = heroTint,
-                                modifier = Modifier.size(36.dp),
-                            )
-                        }
+                    AnimatedContent(
+                        targetState = heroIcon,
+                        transitionSpec = {
+                            fadeIn(spring(stiffness = Spring.StiffnessLow)) togetherWith
+                                fadeOut(spring(stiffness = Spring.StiffnessMedium))
+                        },
+                        label = "heroIcon",
+                    ) { icon ->
+                        Icon(
+                            painter = painterResource(icon),
+                            contentDescription = null,
+                            tint = heroTint,
+                            modifier = Modifier.size(36.dp),
+                        )
                     }
                 }
 
@@ -236,236 +237,230 @@ internal fun LocalSongScanSheet(
                     enter = expandVertically(spring(stiffness = Spring.StiffnessLow)) + fadeIn(),
                     exit = shrinkVertically(spring(stiffness = Spring.StiffnessLow)) + fadeOut(),
                 ) {
-                    Surface(
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .alpha(contentAlpha),
-                        shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
-                        color = MaterialTheme.colorScheme.surfaceContainer,
+                                .alpha(contentAlpha)
+                                .yumaGlassCard(shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                                .padding(horizontal = SettingsDimensions.BottomSheetContentPaddingH, vertical = SettingsDimensions.SpaceL),
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
-                            modifier = Modifier.padding(horizontal = SettingsDimensions.BottomSheetContentPaddingH, vertical = SettingsDimensions.SpaceL),
-                        ) {
-                            CircularWavyProgressIndicator(
-                                modifier = Modifier.size(24.dp),
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                            Spacer(modifier = Modifier.width(14.dp))
-                            Text(
-                                text = stringResource(R.string.scanning_device),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
+                        CircularWavyProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(modifier = Modifier.width(14.dp))
+                        Text(
+                            text = stringResource(R.string.scanning_device),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
                     }
                 }
 
-                Surface(
+                Column(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .alpha(contentAlpha),
-                    shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
+                            .alpha(contentAlpha)
+                            .yumaGlassCard(shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                            .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                            .padding(vertical = 6.dp),
                 ) {
-                    Column(modifier = Modifier.padding(vertical = 6.dp)) {
-                        ScanSheetInfoRow(
-                            iconRes = R.drawable.storage,
-                            title = stringResource(R.string.permission_storage_title),
-                            description = stringResource(R.string.permission_storage_desc),
-                            trailing = {
-                                Surface(
-                                    shape = RoundedCornerShape(SettingsDimensions.RadiusL),
-                                    color =
-                                        if (hasStoragePermission) {
-                                            MaterialTheme.colorScheme.primaryContainer
-                                        } else {
-                                            MaterialTheme.colorScheme.errorContainer
-                                        },
+                    ScanSheetInfoRow(
+                        iconRes = R.drawable.storage,
+                        title = stringResource(R.string.permission_storage_title),
+                        description = stringResource(R.string.permission_storage_desc),
+                        trailing = {
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                                        .background(
+                                            if (hasStoragePermission) {
+                                                MaterialTheme.colorScheme.primaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.errorContainer
+                                            },
+                                        ),
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.padding(horizontal = SettingsDimensions.SpaceM, vertical = 6.dp),
                                 ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                        modifier = Modifier.padding(horizontal = SettingsDimensions.SpaceM, vertical = 6.dp),
-                                    ) {
-                                        Icon(
-                                            painter =
-                                                painterResource(
-                                                    if (hasStoragePermission) R.drawable.done else R.drawable.close,
-                                                ),
-                                            contentDescription = null,
-                                            tint =
-                                                if (hasStoragePermission) {
-                                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                                } else {
-                                                    MaterialTheme.colorScheme.onErrorContainer
-                                                },
-                                            modifier = Modifier.size(14.dp),
-                                        )
-                                        Text(
-                                            text =
-                                                if (hasStoragePermission) {
-                                                    stringResource(R.string.permission_status_allowed)
-                                                } else {
-                                                    stringResource(R.string.not_allowed)
-                                                },
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color =
-                                                if (hasStoragePermission) {
-                                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                                } else {
-                                                    MaterialTheme.colorScheme.onErrorContainer
-                                                },
-                                        )
-                                    }
+                                    Icon(
+                                        painter =
+                                            painterResource(
+                                                if (hasStoragePermission) R.drawable.done else R.drawable.close,
+                                            ),
+                                        contentDescription = null,
+                                        tint =
+                                            if (hasStoragePermission) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.onErrorContainer
+                                            },
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                    Text(
+                                        text =
+                                            if (hasStoragePermission) {
+                                                stringResource(R.string.permission_status_allowed)
+                                            } else {
+                                                stringResource(R.string.not_allowed)
+                                            },
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color =
+                                            if (hasStoragePermission) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.onErrorContainer
+                                            },
+                                    )
                                 }
-                            },
-                        )
+                            }
+                        },
+                    )
 
-                        Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
+                    Spacer(modifier = Modifier.height(SettingsDimensions.SegmentedItemGap))
 
-                        ScanSheetInfoRow(
-                            iconRes = R.drawable.ic_about,
-                            title = stringResource(R.string.local_songs_latest_scan),
-                            description = statusText,
-                            trailing = null,
-                        )
-                    }
+                    ScanSheetInfoRow(
+                        iconRes = R.drawable.ic_about,
+                        title = stringResource(R.string.local_songs_latest_scan),
+                        description = statusText,
+                        trailing = null,
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Surface(
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .alpha(contentAlpha),
-                    shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
+                            .alpha(contentAlpha)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
                 ) {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp),
+                    Text(
+                        text = stringResource(R.string.local_songs_scan_filters_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = stringResource(R.string.local_songs_scan_filters_note),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+
+                    LocalSongScanSettingCard(
+                        iconRes = R.drawable.timer,
+                        title = stringResource(R.string.local_songs_scan_duration_title),
+                        description = stringResource(R.string.local_songs_scan_duration_desc),
                     ) {
                         Text(
-                            text = stringResource(R.string.local_songs_scan_filters_title),
-                            style = MaterialTheme.typography.titleMedium,
+                            text = durationLabel,
+                            style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.secondary,
                         )
-                        Text(
-                            text = stringResource(R.string.local_songs_scan_filters_note),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        Slider(
+                            value = minimumDurationSeconds.toFloat(),
+                            onValueChange = { onMinimumDurationSecondsChange(it.roundToInt()) },
+                            valueRange = 0f..180f,
+                            steps = 11,
+                            enabled = !scanState.isScanning,
+                            modifier = Modifier.fillMaxWidth(),
                         )
+                    }
 
-                        LocalSongScanSettingCard(
-                            iconRes = R.drawable.timer,
-                            title = stringResource(R.string.local_songs_scan_duration_title),
-                            description = stringResource(R.string.local_songs_scan_duration_desc),
-                        ) {
+                    LocalSongScanSettingCard(
+                        iconRes = R.drawable.snippet_folder,
+                        title = stringResource(R.string.local_songs_scan_included_folders_title),
+                        description = stringResource(R.string.local_songs_scan_included_folders_desc),
+                        actionLabel = stringResource(R.string.local_songs_scan_included_folders_add),
+                        onActionClick = {
+                            if (!scanState.isScanning) {
+                                onAddIncludedFolder()
+                            }
+                        },
+                    ) {
+                        if (sanitizedIncludedFolders.isEmpty()) {
                             Text(
-                                text = durationLabel,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.secondary,
+                                text = stringResource(R.string.local_songs_scan_included_folders_empty),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            Slider(
-                                value = minimumDurationSeconds.toFloat(),
-                                onValueChange = { onMinimumDurationSecondsChange(it.roundToInt()) },
-                                valueRange = 0f..180f,
-                                steps = 11,
-                                enabled = !scanState.isScanning,
+                        } else {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                                 modifier = Modifier.fillMaxWidth(),
-                            )
-                        }
-
-                        LocalSongScanSettingCard(
-                            iconRes = R.drawable.snippet_folder,
-                            title = stringResource(R.string.local_songs_scan_included_folders_title),
-                            description = stringResource(R.string.local_songs_scan_included_folders_desc),
-                            actionLabel = stringResource(R.string.local_songs_scan_included_folders_add),
-                            onActionClick = {
-                                if (!scanState.isScanning) {
-                                    onAddIncludedFolder()
-                                }
-                            },
-                        ) {
-                            if (sanitizedIncludedFolders.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.local_songs_scan_included_folders_empty),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            } else {
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.fillMaxWidth(),
-                                ) {
-                                    sanitizedIncludedFolders.forEach { folderPath ->
-                                        LocalSongFolderChip(
-                                            folderPath = folderPath,
-                                            enabled = !scanState.isScanning,
-                                            onRemove = {
-                                                onIncludedFoldersChange(
-                                                    includedFolders
-                                                        .filterNot {
-                                                            LocalSongScanConfig
-                                                                .normalizeFolderEntry(it)
-                                                                .equals(folderPath, ignoreCase = true)
-                                                        }.toSet(),
-                                                )
-                                            },
-                                        )
-                                    }
+                            ) {
+                                sanitizedIncludedFolders.forEach { folderPath ->
+                                    LocalSongFolderChip(
+                                        folderPath = folderPath,
+                                        enabled = !scanState.isScanning,
+                                        onRemove = {
+                                            onIncludedFoldersChange(
+                                                includedFolders
+                                                    .filterNot {
+                                                        LocalSongScanConfig
+                                                            .normalizeFolderEntry(it)
+                                                            .equals(folderPath, ignoreCase = true)
+                                                    }.toSet(),
+                                            )
+                                        },
+                                    )
                                 }
                             }
                         }
+                    }
 
-                        LocalSongScanSettingCard(
-                            iconRes = R.drawable.snippet_folder,
-                            title = stringResource(R.string.local_songs_scan_folders_title),
-                            description = stringResource(R.string.local_songs_scan_folders_desc),
-                            actionLabel = stringResource(R.string.local_songs_scan_folders_add),
-                            onActionClick = {
-                                if (!scanState.isScanning) {
-                                    onAddExcludedFolder()
-                                }
-                            },
-                        ) {
-                            if (sanitizedExcludedFolders.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.local_songs_scan_folders_empty),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            } else {
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.fillMaxWidth(),
-                                ) {
-                                    sanitizedExcludedFolders.forEach { folderPath ->
-                                        LocalSongFolderChip(
-                                            folderPath = folderPath,
-                                            enabled = !scanState.isScanning,
-                                            onRemove = {
-                                                onExcludedFoldersChange(
-                                                    excludedFolders
-                                                        .filterNot {
-                                                            LocalSongScanConfig
-                                                                .normalizeFolderEntry(it)
-                                                                .equals(folderPath, ignoreCase = true)
-                                                        }.toSet(),
-                                                )
-                                            },
-                                        )
-                                    }
+                    LocalSongScanSettingCard(
+                        iconRes = R.drawable.snippet_folder,
+                        title = stringResource(R.string.local_songs_scan_folders_title),
+                        description = stringResource(R.string.local_songs_scan_folders_desc),
+                        actionLabel = stringResource(R.string.local_songs_scan_folders_add),
+                        onActionClick = {
+                            if (!scanState.isScanning) {
+                                onAddExcludedFolder()
+                            }
+                        },
+                    ) {
+                        if (sanitizedExcludedFolders.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.local_songs_scan_folders_empty),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        } else {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                sanitizedExcludedFolders.forEach { folderPath ->
+                                    LocalSongFolderChip(
+                                        folderPath = folderPath,
+                                        enabled = !scanState.isScanning,
+                                        onRemove = {
+                                            onExcludedFoldersChange(
+                                                excludedFolders
+                                                    .filterNot {
+                                                        LocalSongScanConfig
+                                                            .normalizeFolderEntry(it)
+                                                            .equals(folderPath, ignoreCase = true)
+                                                    }.toSet(),
+                                            )
+                                        },
+                                    )
                                 }
                             }
                         }
@@ -476,7 +471,7 @@ internal fun LocalSongScanSheet(
 
                 val scanButtonBg =
                     if (scanState.isScanning) {
-                        MaterialTheme.colorScheme.surfaceContainerHighest
+                        MaterialTheme.colorScheme.surfaceVariant
                     } else if (hasStoragePermission) {
                         MaterialTheme.colorScheme.primary
                     } else {
@@ -499,10 +494,12 @@ internal fun LocalSongScanSheet(
                                 enabled = !scanState.isScanning,
                                 pressedScale = SettingsAnimations.PressScale,
                                 onClick = onPrimaryAction,
-                            ).background(
+                            )
+                            .background(
                                 color = scanButtonBg,
                                 shape = CircleShape,
-                            ).clip(CircleShape)
+                            )
+                            .clip(CircleShape)
                             .semantics(mergeDescendants = true) {
                                 role = Role.Button
                             },
@@ -558,29 +555,28 @@ internal fun LocalSongScanSheet(
                     enter = expandVertically(spring(stiffness = Spring.StiffnessLow)) + fadeIn(),
                     exit = shrinkVertically(spring(stiffness = Spring.StiffnessLow)) + fadeOut(),
                 ) {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(SettingsDimensions.LibrarySmallRadius),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .yumaGlassCard(shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                                .padding(horizontal = 18.dp, vertical = 14.dp),
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.error),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Text(
-                                text = scanState.errorMessage.orEmpty(),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
+                        Icon(
+                            painter = painterResource(R.drawable.error),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Text(
+                            text = scanState.errorMessage.orEmpty(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 }
             }
