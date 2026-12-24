@@ -36,6 +36,8 @@ import re.muwmix.yuma.models.toMediaMetadata
 import re.muwmix.yuma.playback.queues.YouTubeQueue
 import re.muwmix.yuma.ui.component.LocalMenuState
 import re.muwmix.yuma.ui.component.YouTubeListItem
+import re.muwmix.yuma.ui.component.YumaEmptyState
+import re.muwmix.yuma.ui.component.YumaMood
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.*
 import re.muwmix.yuma.ui.screens.search.OnlineSearchSuggestionViewModel
@@ -196,6 +198,19 @@ fun OnlineSearchScreen(
                 onDeleteHistory = viewModel::deleteHistory,
                 onQueryChange = onQueryChange,
             )
+
+            if (query.isBlank() && viewState.history.isEmpty() && viewState.items.isEmpty()) {
+                item(
+                    key = "online_search_empty",
+                    contentType = "empty_state",
+                ) {
+                    YumaEmptyState(
+                        title = stringResource(R.string.search_yt_music),
+                        mood = YumaMood.Search,
+                        modifier = Modifier.fillParentMaxSize(),
+                    )
+                }
+            }
 
             if (query.isNotBlank()) {
                 if (viewState.items.isNotEmpty()) {
