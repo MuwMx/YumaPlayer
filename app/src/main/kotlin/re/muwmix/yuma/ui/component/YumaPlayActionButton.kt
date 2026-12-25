@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,7 +35,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.settings.SettingsAnimations
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 fun YumaPlayActionButton(
@@ -49,6 +52,9 @@ fun YumaPlayActionButton(
     iconSize: Dp = 24.dp,
     enabled: Boolean = true,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val playShape = rememberYumaCardShape(tokens, radiusOverrideDp = 24f)
+
     Box(
         modifier =
             modifier
@@ -58,11 +64,24 @@ fun YumaPlayActionButton(
                     pressedScale = SettingsAnimations.PressScale,
                     onClick = onClick,
                 )
+                .yumaHardShadow(
+                    shape = playShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                )
+                .clip(playShape)
                 .background(
                     color = containerColor,
-                    shape = CircleShape,
+                    shape = playShape,
                 )
-                .clip(CircleShape)
+                .then(
+                    if (tokens.pixelCornersEnabled || tokens.hardShadowEnabled) {
+                        Modifier.yumaCoverBorder(shape = playShape, tokens = tokens)
+                    } else {
+                        Modifier
+                    },
+                )
                 .semantics(mergeDescendants = true) {
                     role = Role.Button
                 },

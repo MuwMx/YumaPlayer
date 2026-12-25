@@ -416,16 +416,7 @@ private fun Modifier.yumaPressScale(
     var isImmediatePressed by remember { mutableStateOf(false) }
     val interactionPressed by interactionSource.collectIsPressedAsState()
     val isPressed = enabled && if (immediatePress) isImmediatePressed else interactionPressed
-
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) pressedScale else 1f,
-        animationSpec = if (isPressed) {
-            tween(durationMillis = 60, easing = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1.0f))
-        } else {
-            SettingsAnimations.pressSpring()
-        },
-        label = "yumaClickScale",
-    )
+    val hardShadowEnabled = LocalYumaDesignTokens.current.hardShadowEnabled
 
     val pressModifier = if (immediatePress) {
         this.pointerInput(enabled) {
@@ -455,9 +446,38 @@ private fun Modifier.yumaPressScale(
         this
     }
 
-    return pressModifier.graphicsLayer {
-        scaleX = scale
-        scaleY = scale
+    return if (hardShadowEnabled) {
+        val pressProgressState = animateFloatAsState(
+            targetValue = if (isPressed) 1f else 0f,
+            animationSpec = if (isPressed) {
+                tween(durationMillis = 50, easing = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1.0f))
+            } else {
+                SettingsAnimations.pressSpring()
+            },
+            label = "yumaClickShift",
+        )
+        pressModifier.graphicsLayer {
+            val shiftPx = 3.dp.toPx() * pressProgressState.value
+            scaleX = 1f
+            scaleY = 1f
+            translationX = shiftPx
+            translationY = shiftPx
+        }
+    } else {
+        val scaleState = animateFloatAsState(
+            targetValue = if (isPressed) pressedScale else 1f,
+            animationSpec = if (isPressed) {
+                tween(durationMillis = 60, easing = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1.0f))
+            } else {
+                SettingsAnimations.pressSpring()
+            },
+            label = "yumaClickScale",
+        )
+        pressModifier.graphicsLayer {
+            val scale = scaleState.value
+            scaleX = scale
+            scaleY = scale
+        }
     }
 }
 
@@ -502,27 +522,47 @@ fun Modifier.yumaCombinedClickable(
     }
 
     val isPressedState = interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressedState.value) pressedScale else 1f,
-        animationSpec = if (isPressedState.value) {
-            tween(durationMillis = 60, easing = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1.0f))
-        } else {
-            SettingsAnimations.pressSpring()
-        },
-        label = "yumaCombinedClickScale",
-    )
-
-    return this
-        .graphicsLayer {
+    val hardShadowEnabled = LocalYumaDesignTokens.current.hardShadowEnabled
+    val feedbackModifier = if (hardShadowEnabled) {
+        val pressProgressState = animateFloatAsState(
+            targetValue = if (isPressedState.value) 1f else 0f,
+            animationSpec = if (isPressedState.value) {
+                tween(durationMillis = 50, easing = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1.0f))
+            } else {
+                SettingsAnimations.pressSpring()
+            },
+            label = "yumaCombinedClickShift",
+        )
+        this.graphicsLayer {
+            val shiftPx = 3.dp.toPx() * pressProgressState.value
+            scaleX = 1f
+            scaleY = 1f
+            translationX = shiftPx
+            translationY = shiftPx
+        }
+    } else {
+        val scaleState = animateFloatAsState(
+            targetValue = if (isPressedState.value) pressedScale else 1f,
+            animationSpec = if (isPressedState.value) {
+                tween(durationMillis = 60, easing = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1.0f))
+            } else {
+                SettingsAnimations.pressSpring()
+            },
+            label = "yumaCombinedClickScale",
+        )
+        this.graphicsLayer {
+            val scale = scaleState.value
             scaleX = scale
             scaleY = scale
         }
-        .combinedClickable(
-            interactionSource = interactionSource,
-            indication = null,
-            enabled = enabled,
-            onLongClick = if (onLongClick != null) hapticOnLongClick else null,
-            onDoubleClick = onDoubleClick,
-            onClick = hapticOnClick
-        )
+    }
+
+    return feedbackModifier.combinedClickable(
+        interactionSource = interactionSource,
+        indication = null,
+        enabled = enabled,
+        onLongClick = if (onLongClick != null) hapticOnLongClick else null,
+        onDoubleClick = onDoubleClick,
+        onClick = hapticOnClick
+    )
 }

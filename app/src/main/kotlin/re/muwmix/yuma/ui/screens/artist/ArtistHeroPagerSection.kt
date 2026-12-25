@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -230,7 +228,14 @@ private fun ArtistLatestReleaseCard(
                     .size(40.dp)
                     .yumaHardShadow(shape = playShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
                     .clip(playShape)
-                    .background(MaterialTheme.colorScheme.primary),
+                    .background(MaterialTheme.colorScheme.primary)
+                    .then(
+                        if (tokens.pixelCornersEnabled || tokens.hardShadowEnabled) {
+                            Modifier.yumaCoverBorder(shape = playShape, tokens = tokens)
+                        } else {
+                            Modifier
+                        },
+                    ),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -307,6 +312,7 @@ internal fun ArtistAboutSection(
             modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
+                .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
                 .yumaGlassCard(
                     shape = shape,
                     backgroundColor = yumaColors.glassBackground,
