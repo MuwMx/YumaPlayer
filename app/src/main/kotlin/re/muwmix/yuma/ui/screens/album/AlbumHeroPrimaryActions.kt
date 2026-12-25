@@ -50,8 +50,11 @@ import re.muwmix.yuma.ui.component.rememberArtworkPlayButtonColors
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.HeaderDownloadProgressIndicator
 import re.muwmix.yuma.ui.utils.HeaderDownloadState
 import re.muwmix.yuma.utils.makeTimeString
@@ -68,6 +71,8 @@ internal fun AlbumHeroLikeButton(
             if (isBookmarked) R.string.subscribed else R.string.subscribe,
         )
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val buttonShape = rememberYumaCardShape(tokens, radiusOverrideDp = 24f)
     val artworkAccent = LocalArtworkAccentColor.current?.value
     val likeBg =
         if (isBookmarked) {
@@ -89,12 +94,18 @@ internal fun AlbumHeroLikeButton(
                     pressedScale = SettingsAnimations.PressScale,
                     onClick = { actions.onLike() },
                 )
+                .yumaHardShadow(
+                    shape = buttonShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                )
                 .yumaGlassCard(
-                    shape = CircleShape,
+                    shape = buttonShape,
                     backgroundColor = likeBg,
                     borderColor = yumaColors.artworkGlassBorder,
                 )
-                .clip(CircleShape)
+                .clip(buttonShape)
                 .semantics(mergeDescendants = true) {
                     contentDescription = likeContentDescription
                     role = Role.Checkbox

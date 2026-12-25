@@ -25,7 +25,6 @@ import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerSnapDistance
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -83,6 +82,7 @@ internal fun QuickPicksCardContent(
         tokens = tokens,
         radiusOverrideDp = (tokens.cornerRadiusDp * 1.75f).coerceAtMost(32f),
     )
+    val badgeShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 18f)
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val heroHeight = HomeLayoutConfig.quickPicksHeroHeight(maxWidth)
@@ -161,12 +161,20 @@ internal fun QuickPicksCardContent(
                             enabled = tokens.hardShadowEnabled,
                         )
                         .clip(cardShape)
-                        .border(
-                            BorderStroke(
-                                tokens.borderWidthDp.dp,
-                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f),
-                            ),
-                            cardShape,
+                        .then(
+                            if (tokens.borderWidthDp > 0f && tokens.surfaceBorderAlpha > 0f) {
+                                Modifier.border(
+                                    BorderStroke(
+                                        tokens.borderWidthDp.dp,
+                                        MaterialTheme.colorScheme.outlineVariant.copy(
+                                            alpha = (0.72f * (tokens.surfaceBorderAlpha / 0.22f)).coerceIn(0f, 1f),
+                                        ),
+                                    ),
+                                    cardShape,
+                                )
+                            } else {
+                                Modifier
+                            },
                         ),
             ) {
                 AsyncImage(
@@ -193,7 +201,7 @@ internal fun QuickPicksCardContent(
                     Surface(
                         color = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
-                        shape = CircleShape,
+                        shape = badgeShape,
                         tonalElevation = 2.dp,
                         modifier =
                             Modifier

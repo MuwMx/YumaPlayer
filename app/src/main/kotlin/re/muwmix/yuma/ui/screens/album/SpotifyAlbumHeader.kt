@@ -44,8 +44,11 @@ import re.muwmix.yuma.ui.component.rememberArtworkPlayButtonColors
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.resize
 
 @Composable
@@ -112,6 +115,8 @@ internal fun SpotifyAlbumHeader(
 
         val (playBg, playFg) = rememberArtworkPlayButtonColors(enabled = tracksCount > 0)
         val yumaColors = LocalYumaColors.current
+        val tokens = LocalYumaDesignTokens.current
+        val buttonShape = rememberYumaCardShape(tokens, radiusOverrideDp = 24f)
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -136,12 +141,18 @@ internal fun SpotifyAlbumHeader(
                                 enabled = tracksCount > 0,
                                 onClick = onShuffle,
                             )
+                            .yumaHardShadow(
+                                shape = buttonShape,
+                                enabled = tokens.hardShadowEnabled,
+                                offsetX = 2.dp,
+                                offsetY = 2.dp,
+                            )
                             .yumaGlassCard(
-                                shape = CircleShape,
+                                shape = buttonShape,
                                 backgroundColor = yumaColors.artworkGlassBackground,
                                 borderColor = yumaColors.artworkGlassBorder,
                             )
-                            .clip(CircleShape)
+                            .clip(buttonShape)
                             .semantics(mergeDescendants = true) {
                                 contentDescription = shuffleLabel
                                 role = Role.Button

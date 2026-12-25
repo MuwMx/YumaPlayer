@@ -56,8 +56,12 @@ import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -630,6 +634,9 @@ private fun CachePlaylistHeroSection(
     modifier: Modifier = Modifier,
 ) {
     val hasArtwork = !thumbnailUrl.isNullOrBlank()
+    val tokens = LocalYumaDesignTokens.current
+    val coverShape = rememberYumaCardShape(tokens, radiusOverrideDp = 16f)
+    val actionButtonShape = rememberYumaCardShape(tokens, radiusOverrideDp = 24f)
 
     Box(
         modifier = modifier
@@ -666,8 +673,9 @@ private fun CachePlaylistHeroSection(
                 Surface(
                     modifier = Modifier
                         .size(120.dp)
-                        .padding(bottom = 16.dp),
-                    shape = RoundedCornerShape(16.dp),
+                        .padding(bottom = 16.dp)
+                        .yumaCoverBorder(shape = coverShape, tokens = tokens),
+                    shape = coverShape,
                     color = MaterialTheme.colorScheme.surfaceVariant,
                 ) {
                     Box(
@@ -759,12 +767,18 @@ private fun CachePlaylistHeroSection(
                                 enabled = hasSongs,
                                 onClick = onShuffle,
                             )
+                            .yumaHardShadow(
+                                shape = actionButtonShape,
+                                enabled = tokens.hardShadowEnabled,
+                                offsetX = 2.dp,
+                                offsetY = 2.dp,
+                            )
                             .yumaGlassCard(
-                                shape = CircleShape,
+                                shape = actionButtonShape,
                                 backgroundColor = yumaColors.artworkGlassBackground,
                                 borderColor = yumaColors.artworkGlassBorder,
                             )
-                            .clip(CircleShape)
+                            .clip(actionButtonShape)
                             .semantics(mergeDescendants = true) {
                                 contentDescription = shuffleLabel
                                 role = Role.Button
@@ -793,12 +807,18 @@ private fun CachePlaylistHeroSection(
                                 enabled = hasSongs,
                                 onClick = onAddToQueue,
                             )
+                            .yumaHardShadow(
+                                shape = actionButtonShape,
+                                enabled = tokens.hardShadowEnabled,
+                                offsetX = 2.dp,
+                                offsetY = 2.dp,
+                            )
                             .yumaGlassCard(
-                                shape = CircleShape,
+                                shape = actionButtonShape,
                                 backgroundColor = yumaColors.artworkGlassBackground,
                                 borderColor = yumaColors.artworkGlassBorder,
                             )
-                            .clip(CircleShape)
+                            .clip(actionButtonShape)
                             .semantics(mergeDescendants = true) {
                                 contentDescription = queueLabel
                                 role = Role.Button

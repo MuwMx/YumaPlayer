@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,9 +38,13 @@ import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 internal fun SpotifyPlaylistCompactCard(
@@ -51,6 +53,12 @@ internal fun SpotifyPlaylistCompactCard(
     modifier: Modifier = Modifier,
 ) {
     val thumbnailUrl = remember(playlist) { SpotifyMapper.getPlaylistThumbnail(playlist) }
+    val tokens = LocalYumaDesignTokens.current
+    val cardRadius = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+    val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = cardRadius)
+    val coverRadius = (tokens.cornerRadiusDp * (SettingsDimensions.LibrarySmallRadius.value / 16f)).coerceAtMost(32f)
+    val coverShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = coverRadius)
+    val badgeShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 14f)
 
     Column(
         modifier =
@@ -58,25 +66,27 @@ internal fun SpotifyPlaylistCompactCard(
                 .width(130.dp)
                 .containerTransformSource(
                     key = "playlist-${playlist.id}",
-                    cornerRadius = SettingsDimensions.SegmentedCornerLarge,
+                    cornerRadius = cardRadius.dp,
                     coverUrl = thumbnailUrl,
                 )
                 .yumaClickable(
                     pressedScale = SettingsAnimations.PressScale,
                     onClick = onClick,
                 )
+                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
+                    shape = cardShape,
                     position = YumaSegmentPosition.Single,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
-                .padding(SettingsDimensions.SectionSpacing),
+                .clip(cardShape)
+                .padding(tokens.cardPaddingDp.dp),
     ) {
         Box(
             modifier =
                 Modifier
                     .size(106.dp)
-                    .clip(RoundedCornerShape(SettingsDimensions.LibrarySmallRadius)),
+                    .clip(coverShape)
+                    .yumaCoverBorder(coverShape, tokens),
         ) {
             AsyncImage(
                 model = thumbnailUrl,
@@ -90,7 +100,7 @@ internal fun SpotifyPlaylistCompactCard(
                         .align(Alignment.BottomEnd)
                         .padding(6.dp)
                         .size(28.dp)
-                        .clip(CircleShape)
+                        .clip(badgeShape)
                         .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center,
             ) {

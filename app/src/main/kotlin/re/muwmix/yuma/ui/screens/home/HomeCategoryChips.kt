@@ -98,10 +98,7 @@ fun HomeCategoryChips(
                 .yumaGlassCard(
                     shape = outerShape,
                     backgroundColor = colors.glassBackground,
-                    borderColor = colors.glassBorder.copy(
-                        alpha = (colors.glassBorder.alpha * (tokens.surfaceBorderAlpha / 0.22f)).coerceIn(0f, 1f),
-                    ),
-                    strokeWidth = (tokens.borderWidthDp * 0.7f).dp,
+                    borderColor = colors.glassBorder,
                 )
                 .padding(horizontal = chipSpacing, vertical = 6.dp),
     ) {

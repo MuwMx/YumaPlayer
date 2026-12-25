@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,8 +29,11 @@ import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 internal fun LocalSongScanSettingCard(
@@ -42,16 +44,22 @@ internal fun LocalSongScanSettingCard(
     onActionClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val cardRadius = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+    val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = cardRadius)
+    val iconRadius = (tokens.cornerRadiusDp * (SettingsDimensions.LibrarySmallRadius.value / 16f)).coerceAtMost(32f)
+    val iconShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = iconRadius)
     Column(
         verticalArrangement = Arrangement.spacedBy(14.dp),
         modifier =
             Modifier
                 .fillMaxWidth()
+                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
+                    shape = cardShape,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
-                .padding(horizontal = 16.dp, vertical = 16.dp),
+                .clip(cardShape)
+                .padding(horizontal = tokens.cardPaddingDp.dp, vertical = tokens.cardPaddingDp.dp),
     ) {
         Row(
             verticalAlignment = Alignment.Top,
@@ -63,7 +71,7 @@ internal fun LocalSongScanSettingCard(
                 modifier =
                     Modifier
                         .size(44.dp)
-                        .clip(RoundedCornerShape(SettingsDimensions.LibrarySmallRadius))
+                        .clip(iconShape)
                         .background(MaterialTheme.colorScheme.primary.copy(alpha = SettingsDimensions.RowIconBgAlpha)),
             ) {
                 Icon(
@@ -99,11 +107,12 @@ internal fun LocalSongScanSettingCard(
                                     pressedScale = SettingsAnimations.PressScale,
                                     onClick = onActionClick,
                                 )
+                                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
                                 .yumaGlassCard(
-                                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
+                                    shape = cardShape,
                                     backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
                                 )
-                                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)),
+                                .clip(cardShape),
                         contentAlignment = Alignment.Center,
                     ) {
                         Row(

@@ -63,6 +63,8 @@ import re.muwmix.yuma.ui.component.shimmer.ListItemPlaceHolder
 import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
 import re.muwmix.yuma.ui.component.shimmer.TextPlaceholder
 import re.muwmix.yuma.ui.main.LocalDatabase
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.utils.HeaderDownloadState
 import re.muwmix.yuma.ui.utils.formatCompactCount
 
@@ -83,6 +85,8 @@ fun filterPlaylistSongs(
 
 fun LazyListScope.onlinePlaylistShimmerItem() {
     item(key = ONLINE_PLAYLIST_KEY_SHIMMER, contentType = CONTENT_TYPE_ONLINE_PLAYLIST_SHIMMER) {
+        val tokens = LocalYumaDesignTokens.current
+        val actionShape = rememberYumaCardShape(tokens, radiusOverrideDp = 24f)
         ShimmerHost {
             Column(
                 modifier =
@@ -130,7 +134,7 @@ fun LazyListScope.onlinePlaylistShimmerItem() {
                             Modifier
                                 .size(48.dp)
                                 .shimmer()
-                                .clip(CircleShape)
+                                .clip(actionShape)
                                 .background(MaterialTheme.colorScheme.onSurface),
                     )
                     ButtonPlaceholder(modifier = Modifier.weight(1f).height(48.dp))
@@ -140,7 +144,7 @@ fun LazyListScope.onlinePlaylistShimmerItem() {
                             Modifier
                                 .size(48.dp)
                                 .shimmer()
-                                .clip(CircleShape)
+                                .clip(actionShape)
                                 .background(MaterialTheme.colorScheme.onSurface),
                     )
                 }

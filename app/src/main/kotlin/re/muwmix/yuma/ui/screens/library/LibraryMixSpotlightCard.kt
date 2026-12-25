@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.Icon
@@ -46,9 +44,13 @@ import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.screens.library.MostPlayedAlbumUiModel
 
 @Composable
@@ -60,28 +62,35 @@ internal fun MostPlayedAlbumSpotlightCard(
     modifier: Modifier = Modifier,
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
+    val tokens = LocalYumaDesignTokens.current
+    val cardRadius = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+    val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = cardRadius)
+    val coverRadius = (tokens.cornerRadiusDp * (SettingsDimensions.LibrarySmallRadius.value / 16f)).coerceAtMost(32f)
+    val coverShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = coverRadius)
+    val pillShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 18f)
     val trackCountText = pluralStringResource(R.plurals.n_song, album.trackCount, album.trackCount)
 
     Box(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
+                .padding(horizontal = tokens.sectionSpacingDp.dp)
                 .containerTransformSource(
                     key = "album-${album.id}",
-                    cornerRadius = SettingsDimensions.SegmentedCornerLarge,
+                    cornerRadius = cardRadius.dp,
                     coverUrl = album.thumbnailUrl,
                 )
                 .yumaClickable(
                     pressedScale = SettingsAnimations.PressScale,
                     onClick = onOpenAlbum,
                 )
+                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
+                    shape = cardShape,
                     position = YumaSegmentPosition.Single,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
-                .padding(SettingsDimensions.ScreenHorizontalPadding),
+                .clip(cardShape)
+                .padding(tokens.cardPaddingDp.dp),
     ) {
         Column {
             Row(
@@ -92,8 +101,9 @@ internal fun MostPlayedAlbumSpotlightCard(
                     modifier =
                         Modifier
                             .size(64.dp)
-                            .clip(RoundedCornerShape(SettingsDimensions.LibrarySmallRadius))
-                            .background(primaryColor.copy(alpha = 0.16f)),
+                            .clip(coverShape)
+                            .background(primaryColor.copy(alpha = 0.16f))
+                            .yumaCoverBorder(coverShape, tokens),
                     contentAlignment = Alignment.Center,
                 ) {
                     val thumbnailUrl = album.thumbnailUrl
@@ -121,7 +131,7 @@ internal fun MostPlayedAlbumSpotlightCard(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier =
                             Modifier
-                                .clip(CircleShape)
+                                .clip(pillShape)
                                 .background(primaryColor.copy(alpha = 0.16f))
                                 .padding(horizontal = SettingsDimensions.BadgePaddingH, vertical = 2.dp),
                     ) {
@@ -176,7 +186,7 @@ internal fun MostPlayedAlbumSpotlightCard(
                     onClick = onPlayAll,
                     variant = YumaButtonVariant.Primary,
                     enabled = mostPlayedAlbum != null,
-                    shape = CircleShape,
+                    shape = pillShape,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     contentPadding = PaddingValues(horizontal = SettingsDimensions.ScreenHorizontalPadding, vertical = 8.dp),

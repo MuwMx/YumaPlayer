@@ -39,6 +39,8 @@ import re.muwmix.yuma.ui.component.YumaRollingText
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.utils.formatCompactCount
 import java.util.Locale
@@ -48,7 +50,8 @@ fun ArtistStatsButtonGroup(
     stats: List<ArtistStatItemUiModel>,
     modifier: Modifier = Modifier,
 ) {
-    val chipShape = remember { RoundedCornerShape(SettingsDimensions.LibraryCardRadius) }
+    val tokens = LocalYumaDesignTokens.current
+    val chipShape = rememberYumaCardShape(tokens, radiusOverrideDp = SettingsDimensions.LibraryCardRadius.value)
     val yumaColors = LocalYumaColors.current
 
     Row(

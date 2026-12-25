@@ -247,6 +247,8 @@ internal fun CommunityPlaylistSection(
                 }
             }
 
+            val dotTokens = LocalYumaDesignTokens.current
+            val dotShape = rememberYumaCardShape(tokens = dotTokens, radiusOverrideDp = 3f)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -279,8 +281,8 @@ internal fun CommunityPlaylistSection(
                                     }
                                 },
                             )
-                            .clip(CircleShape)
-                            .background(dotColor, CircleShape),
+                            .clip(dotShape)
+                            .background(dotColor, dotShape),
                     )
                 }
             }
@@ -322,15 +324,18 @@ internal fun CommunityPlaylistCard(
         animationSpec = tween(durationMillis = 220),
         label = "communityCardBorderColor",
     )
+    val playButtonShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 24f)
+    val effectScale = if (tokens.bgEffectAlpha != 0.12f) (tokens.bgEffectAlpha / 0.12f).coerceIn(0f, 1.5f) else 1f
     val surfaceBrush = remember(
         colorScheme.primaryContainer,
         colorScheme.secondaryContainer,
         colorScheme.surfaceContainerHigh,
+        effectScale,
     ) {
         Brush.linearGradient(
             colors = listOf(
-                colorScheme.primaryContainer.copy(alpha = 0.85f),
-                colorScheme.secondaryContainer.copy(alpha = 0.68f),
+                colorScheme.primaryContainer.copy(alpha = (0.85f * effectScale).coerceIn(0f, 0.95f)),
+                colorScheme.secondaryContainer.copy(alpha = (0.68f * effectScale).coerceIn(0f, 0.95f)),
                 colorScheme.surfaceContainerHigh.copy(alpha = 0.96f),
             ),
         )
@@ -389,10 +394,16 @@ internal fun CommunityPlaylistCard(
             )
             .clip(cardShape)
             .background(brush = surfaceBrush, shape = cardShape)
-            .border(
-                width = borderWidth,
-                color = borderColor,
-                shape = cardShape,
+            .then(
+                if (tokens.borderWidthDp > 0f && tokens.surfaceBorderAlpha > 0f) {
+                    Modifier.border(
+                        width = borderWidth,
+                        color = borderColor,
+                        shape = cardShape,
+                    )
+                } else {
+                    Modifier
+                },
             ),
     ) {
         CommunityCoverCollage(
@@ -451,7 +462,7 @@ internal fun CommunityPlaylistCard(
 
             FilledIconButton(
                 onClick = onPlay,
-                shape = CircleShape,
+                shape = playButtonShape,
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = colorScheme.primary,
                     contentColor = colorScheme.onPrimary,
@@ -524,10 +535,16 @@ private fun CollageCoverTile(
                 clip = true
             }
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .border(
-                width = tokens.borderWidthDp.dp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = (tokens.surfaceBorderAlpha * 0.64f).coerceIn(0f, 1f)),
-                shape = tileShape,
+            .then(
+                if (tokens.borderWidthDp > 0f && tokens.surfaceBorderAlpha > 0f) {
+                    Modifier.border(
+                        width = tokens.borderWidthDp.dp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = (tokens.surfaceBorderAlpha * 0.64f).coerceIn(0f, 1f)),
+                        shape = tileShape,
+                    )
+                } else {
+                    Modifier
+                },
             ),
     ) {
         if (imageUrl != null) {

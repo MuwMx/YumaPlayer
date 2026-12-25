@@ -51,7 +51,9 @@ import re.muwmix.yuma.ui.component.InputFieldHeight
 import re.muwmix.yuma.ui.scaffold.ScaffoldSearchState
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaMotion
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 
 private val SearchPillExpandedTop = 70.dp
@@ -76,7 +78,15 @@ internal fun SearchMorphingPill(
     val density = LocalDensity.current
     val travelPx = with(density) { SearchMorphingTravel.toPx() }
     val avatarReservePx = if (isSearchResultRoute) 0f else with(density) { SearchPillAvatarReserve.toPx() }
-    val pillFillColor = if (pureBlack) Color.Black else LocalYumaColors.current.glassBackground
+    val tokens = LocalYumaDesignTokens.current
+    val basePillFillColor = if (pureBlack) Color.Black else LocalYumaColors.current.glassBackground
+    val pillFillColor = if (!pureBlack && tokens.bgEffectAlpha != 0.12f) {
+        basePillFillColor.copy(
+            alpha = (basePillFillColor.alpha * (tokens.bgEffectAlpha / 0.12f)).coerceIn(0f, 0.95f),
+        )
+    } else {
+        basePillFillColor
+    }
     val highlightColor = MaterialTheme.colorScheme.primary
     val pillClickModifier =
         if (!searchState.active) {
@@ -130,13 +140,14 @@ internal fun SearchMorphingPill(
                             cornerRadius = radius,
                         )
                     }
-                    val strokeWidthPx = SettingsDimensions.GlassBorderThickness.toPx()
-                    if (strokeWidthPx > 0f && currentWidth > strokeWidthPx) {
+                    val strokeWidthPx = (tokens.borderWidthDp * 0.7f).dp.toPx()
+                    val borderAlphaScale = (tokens.surfaceBorderAlpha / 0.22f).coerceIn(0f, 2f)
+                    if (strokeWidthPx > 0f && currentWidth > strokeWidthPx && tokens.surfaceBorderAlpha > 0f) {
                         drawRoundRect(
                             brush = Brush.verticalGradient(
                                 colors = listOf(
-                                    Color.White.copy(alpha = SettingsDimensions.GlassBorderTopAlpha),
-                                    Color.Black.copy(alpha = SettingsDimensions.GlassBorderBottomAlpha),
+                                    Color.White.copy(alpha = (SettingsDimensions.GlassBorderTopAlpha * borderAlphaScale).coerceIn(0f, 1f)),
+                                    Color.Black.copy(alpha = (SettingsDimensions.GlassBorderBottomAlpha * borderAlphaScale).coerceIn(0f, 1f)),
                                 ),
                                 startY = 0f,
                                 endY = size.height,
@@ -436,10 +447,12 @@ private fun SearchProviderBadge(
             isSpotify -> R.string.spotify_integration
             else -> R.string.home_provider_youtube_music
         }
+    val tokens = LocalYumaDesignTokens.current
+    val badgeShape = rememberYumaCardShape(tokens, radiusOverrideDp = 14f)
     Box(
         modifier = modifier
             .size(28.dp)
-            .clip(CircleShape)
+            .clip(badgeShape)
             .background(containerColor),
         contentAlignment = Alignment.Center,
     ) {

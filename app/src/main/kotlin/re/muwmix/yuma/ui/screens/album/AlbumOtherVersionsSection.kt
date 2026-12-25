@@ -50,6 +50,8 @@ import re.muwmix.yuma.ui.component.shimmer.ShimmerHost
 import re.muwmix.yuma.ui.component.shimmer.TextPlaceholder
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.screens.home.HomeLayoutConfig
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -162,6 +164,9 @@ internal fun AlbumShimmerContent(
     topPadding: Dp,
     modifier: Modifier = Modifier,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val coverShape = rememberYumaCardShape(tokens, radiusOverrideDp = 16f)
+    val actionShape = rememberYumaCardShape(tokens, radiusOverrideDp = 24f)
     ShimmerHost {
         Column(
             modifier =
@@ -176,7 +181,7 @@ internal fun AlbumShimmerContent(
                         .padding(top = 8.dp, bottom = 20.dp)
                         .size(240.dp)
                         .shimmer()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(coverShape)
                         .background(MaterialTheme.colorScheme.onSurface),
             )
 
@@ -226,7 +231,7 @@ internal fun AlbumShimmerContent(
                         Modifier
                             .size(48.dp)
                             .shimmer()
-                            .clip(CircleShape)
+                            .clip(actionShape)
                             .background(MaterialTheme.colorScheme.onSurface),
                 )
                 ButtonPlaceholder(
@@ -246,7 +251,7 @@ internal fun AlbumShimmerContent(
                         Modifier
                             .size(48.dp)
                             .shimmer()
-                            .clip(CircleShape)
+                            .clip(actionShape)
                             .background(MaterialTheme.colorScheme.onSurface),
                 )
             }

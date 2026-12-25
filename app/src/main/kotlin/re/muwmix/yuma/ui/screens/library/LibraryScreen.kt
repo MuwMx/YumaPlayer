@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -64,6 +63,8 @@ import re.muwmix.yuma.ui.component.LibraryFilterChipBar
 import re.muwmix.yuma.ui.component.YumaChip
 import re.muwmix.yuma.ui.component.TagsManagementDialog
 import re.muwmix.yuma.ui.scaffold.BindHeaderScroll
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.utils.rememberEnumPreference
 import re.muwmix.yuma.utils.rememberPreference
 
@@ -310,6 +311,7 @@ private fun PlaylistTagFilterChip(
         } else {
             accentColor
         }
+    val dotShape = rememberYumaCardShape(tokens = LocalYumaDesignTokens.current, radiusOverrideDp = 5f)
     YumaChip(
         label = label,
         selected = selected,
@@ -327,7 +329,7 @@ private fun PlaylistTagFilterChip(
                     modifier =
                         Modifier
                             .size(10.dp)
-                            .clip(CircleShape)
+                            .clip(dotShape)
                             .background(if (selected) LocalContentColor.current else resolvedAccentColor),
                 )
             }

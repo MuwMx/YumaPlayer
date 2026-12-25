@@ -315,6 +315,7 @@ fun SpeedDialSection(
     val motionScheme = MaterialTheme.motionScheme
     val tokens = LocalYumaDesignTokens.current
     val cardShape = rememberYumaCardShape(tokens)
+    val dotShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 16f)
 
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -519,7 +520,7 @@ fun SpeedDialSection(
                         )
                         Surface(
                             color = dotColor,
-                            shape = MaterialTheme.shapes.extraLarge,
+                            shape = dotShape,
                             modifier =
                                 Modifier
                                     .width(dotWidth)
@@ -539,6 +540,7 @@ private fun SpeedDialRandomTile(
 ) {
     val tokens = LocalYumaDesignTokens.current
     val tileShape = rememberYumaCardShape(tokens)
+    val dotShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 9f)
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -561,7 +563,7 @@ private fun SpeedDialRandomTile(
                 repeat(3) {
                     Surface(
                         color = MaterialTheme.colorScheme.primary,
-                        shape = CircleShape,
+                        shape = dotShape,
                         modifier = Modifier.size(18.dp),
                     ) {}
                 }

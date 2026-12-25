@@ -37,7 +37,7 @@ internal fun LazyItemScope.OnlineSearchResultRow(
     onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = remember(position) { segmentedSearchItemShape(position) }
+    val shape = segmentedSearchItemShape(position)
     YouTubeListItem(
         item = item,
         isActive = isActive,

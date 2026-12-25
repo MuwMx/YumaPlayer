@@ -25,8 +25,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -82,11 +80,15 @@ import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.PlayerColorExtractor
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCombinedClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.rememberPreference
 
@@ -107,13 +109,16 @@ fun ControlRow(
     filterContent: (@Composable () -> Unit)? = null,
 ) {
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val pillShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 24f)
+    val toggleShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 16f)
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding, vertical = SettingsDimensions.SpaceS),
+                    .padding(horizontal = tokens.sectionSpacingDp.dp, vertical = SettingsDimensions.SpaceS),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -156,13 +161,13 @@ fun ControlRow(
                             Modifier
                                 .height(SettingsDimensions.LibraryChipHeight)
                                 .yumaClickable { showSortMenu = true }
+                                .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                                 .yumaGlassCard(
-                                    shape = CircleShape,
+                                    shape = pillShape,
                                     backgroundColor = yumaColors.glassBackground,
                                     borderColor = yumaColors.glassBorder,
-                                    strokeWidth = SettingsDimensions.GlassBorderThickness,
                                 )
-                                .clip(CircleShape)
+                                .clip(pillShape)
                                 .padding(horizontal = SettingsDimensions.RowHorizontalPadding),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -215,13 +220,13 @@ fun ControlRow(
                             Modifier
                                 .size(SettingsDimensions.LibraryChipHeight)
                                 .yumaClickable { onSortDescendingChange(!sortDescending) }
+                                .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                                 .yumaGlassCard(
-                                    shape = CircleShape,
+                                    shape = pillShape,
                                     backgroundColor = yumaColors.glassBackground,
                                     borderColor = yumaColors.glassBorder,
-                                    strokeWidth = SettingsDimensions.GlassBorderThickness,
                                 )
-                                .clip(CircleShape),
+                                .clip(pillShape),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
@@ -252,13 +257,13 @@ fun ControlRow(
                             Modifier
                                 .size(SettingsDimensions.LibraryChipHeight)
                                 .yumaClickable { onLockedChange(!locked) }
+                                .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                                 .yumaGlassCard(
-                                    shape = CircleShape,
+                                    shape = pillShape,
                                     backgroundColor = yumaColors.glassBackground,
                                     borderColor = yumaColors.glassBorder,
-                                    strokeWidth = SettingsDimensions.GlassBorderThickness,
                                 )
-                                .clip(CircleShape),
+                                .clip(pillShape),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
@@ -277,13 +282,13 @@ fun ControlRow(
                     modifier =
                         Modifier
                             .height(SettingsDimensions.LibraryChipHeight)
+                            .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                             .yumaGlassCard(
-                                shape = CircleShape,
+                                shape = pillShape,
                                 backgroundColor = yumaColors.glassBackground,
                                 borderColor = yumaColors.glassBorder,
-                                strokeWidth = SettingsDimensions.GlassBorderThickness,
                             )
-                            .clip(CircleShape)
+                            .clip(pillShape)
                             .padding(2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -292,7 +297,7 @@ fun ControlRow(
                             Modifier
                                 .size(32.dp)
                                 .yumaClickable { onGridViewChange(false) }
-                                .clip(CircleShape)
+                                .clip(toggleShape)
                                 .background(if (!isGridView) MaterialTheme.colorScheme.primary else Color.Transparent),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -308,7 +313,7 @@ fun ControlRow(
                             Modifier
                                 .size(32.dp)
                                 .yumaClickable { onGridViewChange(true) }
-                                .clip(CircleShape)
+                                .clip(toggleShape)
                                 .background(if (isGridView) MaterialTheme.colorScheme.primary else Color.Transparent),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -327,13 +332,13 @@ fun ControlRow(
                     modifier =
                         Modifier
                             .height(SettingsDimensions.LibraryChipHeight)
+                            .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                             .yumaGlassCard(
-                                shape = CircleShape,
+                                shape = pillShape,
                                 backgroundColor = yumaColors.glassBackground,
                                 borderColor = yumaColors.glassBorder,
-                                strokeWidth = SettingsDimensions.GlassBorderThickness,
                             )
-                            .clip(CircleShape)
+                            .clip(pillShape)
                             .padding(2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -342,7 +347,7 @@ fun ControlRow(
                             Modifier
                                 .size(32.dp)
                                 .yumaClickable { onShowHiddenChange(!showHidden) }
-                                .clip(CircleShape)
+                                .clip(toggleShape)
                                 .background(if (showHidden) MaterialTheme.colorScheme.primary else Color.Transparent),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -358,7 +363,7 @@ fun ControlRow(
                             Modifier
                                 .size(32.dp)
                                 .yumaClickable { onCreatePlaylistClick() }
-                                .clip(CircleShape)
+                                .clip(toggleShape)
                                 .background(MaterialTheme.colorScheme.primary),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -586,6 +591,12 @@ fun PlaylistListCard(
     val context = LocalContext.current
     val density = LocalDensity.current
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val cardRadius = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+    val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = cardRadius)
+    val coverRadius = (tokens.cornerRadiusDp * (SettingsDimensions.LibrarySmallRadius.value / 16f)).coerceAtMost(32f)
+    val coverShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = coverRadius)
+    val tagShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 10f)
     val thumbnailUrl = playlist.thumbnails.getOrNull(0)
     val coverSizePx = remember(density) { with(density) { 56.dp.roundToPx().coerceIn(112, 160) } }
     val imageRequest = remember(context, thumbnailUrl, coverSizePx) {
@@ -623,12 +634,13 @@ fun PlaylistListCard(
                     pressedScale = SettingsAnimations.PressScale,
                     onClick = onClick,
                 )
+                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
+                    shape = cardShape,
                     backgroundColor = yumaColors.glassBackground,
                     borderColor = yumaColors.glassBorder,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                .clip(cardShape)
                 .padding(horizontal = SettingsDimensions.SpaceS, vertical = SettingsDimensions.SpaceS),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -639,8 +651,9 @@ fun PlaylistListCard(
             modifier =
                 Modifier
                     .size(56.dp)
-                    .clip(RoundedCornerShape(SettingsDimensions.LibrarySmallRadius))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                    .clip(coverShape)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .yumaCoverBorder(coverShape, tokens),
         )
 
         Spacer(modifier = Modifier.width(16.dp))
@@ -685,12 +698,11 @@ fun PlaylistListCard(
                         Modifier
                             .height(20.dp)
                             .yumaGlassCard(
-                                shape = CircleShape,
+                                shape = tagShape,
                                 backgroundColor = yumaColors.glassBackground,
                                 borderColor = yumaColors.glassBorder,
-                                strokeWidth = SettingsDimensions.GlassBorderThickness,
                             )
-                            .clip(CircleShape)
+                            .clip(tagShape)
                             .padding(horizontal = SettingsDimensions.SpaceS),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -773,6 +785,12 @@ fun PlaylistGridCard(
     val context = LocalContext.current
     val density = LocalDensity.current
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val cardRadius = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+    val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = cardRadius)
+    val coverRadius = (tokens.cornerRadiusDp * (SettingsDimensions.LibrarySmallRadius.value / 16f)).coerceAtMost(32f)
+    val coverShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = coverRadius)
+    val playShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 16f)
     val thumbnailUrl = playlist.thumbnails.getOrNull(0)
     val coverSizePx = remember(density) { with(density) { 160.dp.roundToPx().coerceIn(160, 360) } }
     val imageRequest = remember(context, thumbnailUrl, coverSizePx) {
@@ -811,13 +829,14 @@ fun PlaylistGridCard(
                     onClick = onClick,
                     onLongClick = onLongClick,
                 )
+                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
+                    shape = cardShape,
                     backgroundColor = yumaColors.glassBackground,
                     borderColor = yumaColors.glassBorder,
                     position = YumaSegmentPosition.Single,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                .clip(cardShape)
                 .padding(SettingsDimensions.SpaceM),
     ) {
         Box(
@@ -825,7 +844,8 @@ fun PlaylistGridCard(
                 Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f)
-                    .clip(RoundedCornerShape(SettingsDimensions.LibrarySmallRadius)),
+                    .clip(coverShape)
+                    .yumaCoverBorder(coverShape, tokens),
         ) {
             AsyncImage(
                 model = imageRequest,
@@ -841,7 +861,7 @@ fun PlaylistGridCard(
                         .padding(SettingsDimensions.SpaceS)
                         .size(32.dp)
                         .yumaClickable(onClick = onPlay)
-                        .clip(CircleShape)
+                        .clip(playShape)
                         .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center,
             ) {

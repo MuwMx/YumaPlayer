@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,9 +44,13 @@ import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.resize
 
 @Composable
@@ -62,6 +64,12 @@ fun SpotifyLibraryPlaylistGridCard(
     val context = LocalContext.current
     val density = LocalDensity.current
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val cardRadius = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+    val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = cardRadius)
+    val coverRadius = (tokens.cornerRadiusDp * (SettingsDimensions.LibrarySmallRadius.value / 16f)).coerceAtMost(32f)
+    val coverShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = coverRadius)
+    val playButtonShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 16f)
     val thumbnailUrl = remember(playlist) { SpotifyMapper.getPlaylistThumbnail(playlist) }
     val coverSizePx = remember(density) { with(density) { 160.dp.roundToPx().coerceIn(160, 360) } }
     val imageRequest = remember(context, thumbnailUrl, coverSizePx) {
@@ -78,7 +86,7 @@ fun SpotifyLibraryPlaylistGridCard(
                 .fillMaxWidth()
                 .containerTransformSource(
                     key = "playlist-${playlist.id}",
-                    cornerRadius = SettingsDimensions.SegmentedCornerLarge,
+                    cornerRadius = cardRadius.dp,
                     coverUrl = thumbnailUrl,
                 )
                 .yumaClickable(
@@ -86,22 +94,24 @@ fun SpotifyLibraryPlaylistGridCard(
                     onLongClick = onLongClick,
                     onClick = onClick,
                 )
+                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
+                    shape = cardShape,
                     backgroundColor = yumaColors.glassBackground,
                     borderColor = yumaColors.glassBorder,
                     position = YumaSegmentPosition.Single,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
-                .padding(12.dp),
+                .clip(cardShape)
+                .padding(tokens.cardPaddingDp.dp),
     ) {
         Box(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f)
-                    .clip(RoundedCornerShape(SettingsDimensions.LibrarySmallRadius))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                    .clip(coverShape)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .yumaCoverBorder(coverShape, tokens),
         ) {
             AsyncImage(
                 model = imageRequest,
@@ -116,7 +126,7 @@ fun SpotifyLibraryPlaylistGridCard(
                         .padding(8.dp)
                         .size(32.dp)
                         .yumaClickable(onClick = onPlay)
-                        .clip(CircleShape)
+                        .clip(playButtonShape)
                         .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center,
             ) {

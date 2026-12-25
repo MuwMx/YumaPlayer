@@ -43,7 +43,9 @@ import re.muwmix.yuma.db.entities.SearchHistory
 import re.muwmix.yuma.ui.component.YumaChip
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
@@ -166,12 +168,15 @@ fun SuggestionItem(
     position: YumaSegmentPosition = YumaSegmentPosition.Single,
 ) {
     val colors = LocalYumaColors.current
-    val itemShape = remember(position) { segmentedSearchItemShape(position) }
+    val tokens = LocalYumaDesignTokens.current
+    val itemShape = segmentedSearchItemShape(position)
+    val iconShape = rememberYumaCardShape(tokens, radiusOverrideDp = SettingsDimensions.SegmentedCornerSmall.value)
+    val bgScale = if (tokens.bgEffectAlpha != 0.12f) tokens.bgEffectAlpha / 0.12f else 1f
     val iconContainerColor =
         if (pureBlack) {
-            Color.White.copy(alpha = 0.08f)
+            Color.White.copy(alpha = (0.08f * bgScale).coerceIn(0f, 0.95f))
         } else {
-            colors.glassBackground
+            colors.glassBackground.copy(alpha = (colors.glassBackground.alpha * bgScale).coerceIn(0f, 0.95f))
         }
 
     val iconTint =
@@ -203,7 +208,7 @@ fun SuggestionItem(
                     .size(40.dp)
                     .background(
                         color = iconContainerColor,
-                        shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerSmall),
+                        shape = iconShape,
                     ),
         ) {
             Icon(

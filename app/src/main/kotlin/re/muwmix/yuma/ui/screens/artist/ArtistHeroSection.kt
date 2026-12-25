@@ -67,8 +67,11 @@ import re.muwmix.yuma.ui.component.rememberArtworkPlayButtonColors
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.resize
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -146,6 +149,8 @@ fun ArtistHeroContent(
         val playEnabled = if (showLocal) librarySongs.isNotEmpty() else playEndpoint != null
 
         val yumaColors = LocalYumaColors.current
+        val tokens = LocalYumaDesignTokens.current
+        val actionButtonShape = rememberYumaCardShape(tokens, radiusOverrideDp = 24f)
         val artworkAccent = LocalArtworkAccentColor.current?.value
         val isSubscribed = libraryArtist?.artist?.bookmarkedAt != null
         val subscribeContentDescription =
@@ -212,12 +217,18 @@ fun ArtistHeroContent(
                                 }
                             },
                         )
+                        .yumaHardShadow(
+                            shape = actionButtonShape,
+                            enabled = tokens.hardShadowEnabled,
+                            offsetX = 2.dp,
+                            offsetY = 2.dp,
+                        )
                         .yumaGlassCard(
-                            shape = CircleShape,
+                            shape = actionButtonShape,
                             backgroundColor = yumaColors.artworkGlassBackground,
                             borderColor = yumaColors.artworkGlassBorder,
                         )
-                        .clip(CircleShape)
+                        .clip(actionButtonShape)
                         .semantics(mergeDescendants = true) {
                             contentDescription = shuffleLabel
                             role = Role.Button
@@ -292,12 +303,18 @@ fun ArtistHeroContent(
                                     }
                                 },
                             )
+                            .yumaHardShadow(
+                                shape = actionButtonShape,
+                                enabled = tokens.hardShadowEnabled,
+                                offsetX = 2.dp,
+                                offsetY = 2.dp,
+                            )
                             .yumaGlassCard(
-                                shape = CircleShape,
+                                shape = actionButtonShape,
                                 backgroundColor = subscribeBg,
                                 borderColor = yumaColors.artworkGlassBorder,
                             )
-                            .clip(CircleShape)
+                            .clip(actionButtonShape)
                             .semantics(mergeDescendants = true) {
                                 contentDescription = subscribeContentDescription
                                 role = Role.Checkbox
@@ -334,12 +351,18 @@ fun ArtistHeroContent(
                                     }
                                 },
                             )
+                            .yumaHardShadow(
+                                shape = actionButtonShape,
+                                enabled = tokens.hardShadowEnabled,
+                                offsetX = 2.dp,
+                                offsetY = 2.dp,
+                            )
                             .yumaGlassCard(
-                                shape = CircleShape,
+                                shape = actionButtonShape,
                                 backgroundColor = yumaColors.artworkGlassBackground,
                                 borderColor = yumaColors.artworkGlassBorder,
                             )
-                            .clip(CircleShape)
+                            .clip(actionButtonShape)
                             .semantics(mergeDescendants = true) {
                                 contentDescription = radioLabel
                                 role = Role.Button

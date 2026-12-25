@@ -44,6 +44,8 @@ import re.muwmix.yuma.ui.component.YumaTrackRow
 import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.haptics.YumaHaptics
 import re.muwmix.yuma.ui.menu.SongMenu
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 
 @OptIn(ExperimentalFoundationApi::class)
 fun LazyListScope.artistLibrarySections(
@@ -131,11 +133,13 @@ fun LazyListScope.artistLibrarySections(
         // Show "View All" if more songs available
         if (filteredLibrarySongs.size > 5) {
             item {
+                val tokens = LocalYumaDesignTokens.current
+                val viewAllShape = rememberYumaCardShape(tokens, radiusOverrideDp = 12f)
                 Surface(
                     onClick = {
                         navController.navigate("artist/$artistId/songs")
                     },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = viewAllShape,
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                     modifier =
                         Modifier

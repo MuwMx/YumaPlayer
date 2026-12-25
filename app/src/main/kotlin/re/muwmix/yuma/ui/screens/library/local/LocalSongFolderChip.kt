@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,8 +23,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 internal fun LocalSongFolderChip(
@@ -33,15 +35,21 @@ internal fun LocalSongFolderChip(
     enabled: Boolean,
     onRemove: () -> Unit,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val chipRadius = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+    val chipShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = chipRadius)
+    val closeRadius = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerSmall.value / 16f)).coerceAtMost(32f)
+    val closeShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = closeRadius)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier =
             Modifier
+                .yumaHardShadow(shape = chipShape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
+                    shape = chipShape,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                .clip(chipShape)
                 .padding(start = SettingsDimensions.SpaceM, end = 6.dp, top = 6.dp, bottom = 6.dp),
     ) {
         Icon(
@@ -63,9 +71,9 @@ internal fun LocalSongFolderChip(
                     .size(24.dp)
                     .yumaClickable(enabled = enabled, onClick = onRemove)
                     .yumaGlassCard(
-                        shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerSmall),
+                        shape = closeShape,
                     )
-                    .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerSmall)),
+                    .clip(closeShape),
         ) {
             Icon(
                 painter = painterResource(R.drawable.close),

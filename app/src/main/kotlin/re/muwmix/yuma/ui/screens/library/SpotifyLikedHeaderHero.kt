@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -48,8 +46,12 @@ import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.utils.makeTimeString
 
 @Composable
@@ -64,6 +66,11 @@ fun SpotifyLikedHeaderHero(
     onShuffle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val coverRadius = (tokens.cornerRadiusDp * (SettingsDimensions.LibraryCardRadius.value / 16f)).coerceAtMost(32f)
+    val coverShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = coverRadius)
+    val pillShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 24f)
+
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -77,14 +84,16 @@ fun SpotifyLikedHeaderHero(
                 modifier =
                     Modifier
                         .size(240.dp)
+                        .yumaHardShadow(shape = coverShape, enabled = tokens.hardShadowEnabled)
                         .shadow(
-                            elevation = 24.dp,
-                            shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
+                            elevation = if (tokens.hardShadowEnabled) 0.dp else 24.dp,
+                            shape = coverShape,
                             spotColor =
                                 gradientColors.getOrNull(0)?.copy(alpha = SettingsDimensions.AlphaLow)
                                     ?: MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
-                        ),
-                shape = RoundedCornerShape(SettingsDimensions.LibraryCardRadius),
+                        )
+                        .yumaCoverBorder(coverShape, tokens),
+                shape = coverShape,
                 color = MaterialTheme.colorScheme.errorContainer,
             ) {
                 Box(
@@ -170,11 +179,12 @@ fun SpotifyLikedHeaderHero(
                             pressedScale = SettingsAnimations.PressScale,
                             onClick = onRefresh,
                         )
+                        .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                         .yumaGlassCard(
-                            shape = CircleShape,
+                            shape = pillShape,
                             backgroundColor = LocalYumaColors.current.glassBackground,
                         )
-                        .clip(CircleShape)
+                        .clip(pillShape)
                         .semantics(mergeDescendants = true) {
                             contentDescription = refreshLabel
                             role = Role.Button
@@ -199,6 +209,7 @@ fun SpotifyLikedHeaderHero(
                             pressedScale = SettingsAnimations.PressScale,
                             onClick = onPlay,
                         )
+                        .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                         .background(
                             color =
                                 if (hasTracks) {
@@ -206,9 +217,9 @@ fun SpotifyLikedHeaderHero(
                                 } else {
                                     MaterialTheme.colorScheme.primary.copy(alpha = SettingsDimensions.AlphaDisabled)
                                 },
-                            shape = CircleShape,
+                            shape = pillShape,
                         )
-                        .clip(CircleShape)
+                        .clip(pillShape)
                         .semantics(mergeDescendants = true) {
                             role = Role.Button
                         },
@@ -256,11 +267,12 @@ fun SpotifyLikedHeaderHero(
                             pressedScale = SettingsAnimations.PressScale,
                             onClick = onShuffle,
                         )
+                        .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                         .yumaGlassCard(
-                            shape = CircleShape,
+                            shape = pillShape,
                             backgroundColor = LocalYumaColors.current.glassBackground,
                         )
-                        .clip(CircleShape)
+                        .clip(pillShape)
                         .semantics(mergeDescendants = true) {
                             contentDescription = shuffleLabel
                             role = Role.Button
@@ -291,10 +303,13 @@ private fun MetadataChip(
     text: String,
     modifier: Modifier = Modifier,
 ) {
-    val chipShape = remember { RoundedCornerShape(SettingsDimensions.LibraryCardRadius) }
+    val tokens = LocalYumaDesignTokens.current
+    val chipRadius = (tokens.cornerRadiusDp * (SettingsDimensions.LibraryCardRadius.value / 16f)).coerceAtMost(32f)
+    val chipShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = chipRadius)
     Row(
         modifier =
             modifier
+                .yumaHardShadow(shape = chipShape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
                     shape = chipShape,
                     backgroundColor = LocalYumaColors.current.glassBackground,

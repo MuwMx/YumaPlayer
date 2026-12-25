@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,8 +34,11 @@ import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 internal fun LocalSongControlsCard(
@@ -48,12 +50,14 @@ internal fun LocalSongControlsCard(
     onSortDescendingChange: (Boolean) -> Unit,
     onShuffleClick: () -> Unit,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val pillShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 24f)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding, vertical = 8.dp),
+                .padding(horizontal = tokens.sectionSpacingDp.dp, vertical = 8.dp),
     ) {
         YumaSortHeader(
             sortType = sortType,
@@ -82,11 +86,12 @@ internal fun LocalSongControlsCard(
                         pressedScale = SettingsAnimations.PressScale,
                         onClick = onShuffleClick,
                     )
+                    .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                     .yumaGlassCard(
-                        shape = CircleShape,
+                        shape = pillShape,
                         backgroundColor = LocalYumaColors.current.glassBackground,
                     )
-                    .clip(CircleShape)
+                    .clip(pillShape)
                     .semantics(mergeDescendants = true) {
                         contentDescription = shuffleLabel
                         role = Role.Button

@@ -52,6 +52,7 @@ import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
 
@@ -189,7 +190,6 @@ internal fun HomeCompactLocalItemRow(
                         },
                     borderColor = colors.glassBorder,
                     position = position,
-                    strokeWidth = (tokens.borderWidthDp * 0.7f).dp,
                 )
                 .clip(shape)
                 .padding(horizontal = tokens.cardPaddingDp.dp, vertical = 8.dp),
@@ -205,7 +205,8 @@ internal fun HomeCompactLocalItemRow(
                     Modifier
                         .size(52.dp)
                         .then(anchorModifier)
-                        .clip(thumbnailShape),
+                        .clip(thumbnailShape)
+                        .yumaCoverBorder(thumbnailShape, tokens),
             ) {
                 if (thumbnailUrl != null) {
                     AsyncImage(

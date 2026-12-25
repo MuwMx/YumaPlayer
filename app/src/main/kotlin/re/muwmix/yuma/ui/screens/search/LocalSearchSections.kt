@@ -44,8 +44,11 @@ import re.muwmix.yuma.ui.component.MenuState
 import re.muwmix.yuma.ui.screens.search.LocalFilter
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 internal fun LazyListScope.localSearchSectionHeader(
     filter: LocalFilter,
@@ -54,8 +57,14 @@ internal fun LazyListScope.localSearchSectionHeader(
 ) {
     item(key = filter) {
         val colors = LocalYumaColors.current
+        val tokens = LocalYumaDesignTokens.current
         val filterIcon = localFilterIcon(filter)
-        val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
+        val cardShape = rememberYumaCardShape(
+            tokens,
+            radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f),
+        )
+        val iconShape = rememberYumaCardShape(tokens, radiusOverrideDp = SettingsDimensions.SegmentedCornerSmall.value)
+        val bgScale = if (tokens.bgEffectAlpha != 0.12f) tokens.bgEffectAlpha / 0.12f else 1f
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -65,6 +74,7 @@ internal fun LazyListScope.localSearchSectionHeader(
                     .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
                     .focusable()
                     .yumaClickable(onClick = onClick)
+                    .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
                     .yumaGlassCard(shape = cardShape)
                     .clip(cardShape)
                     .padding(horizontal = SettingsDimensions.SpaceL, vertical = SettingsDimensions.SpaceM),
@@ -78,12 +88,12 @@ internal fun LazyListScope.localSearchSectionHeader(
                             color =
                                 if (pureBlack) {
                                     Color.White.copy(
-                                        alpha = 0.08f,
+                                        alpha = (0.08f * bgScale).coerceIn(0f, 0.95f),
                                     )
                                 } else {
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
+                                    MaterialTheme.colorScheme.primary.copy(alpha = (0.08f * bgScale).coerceIn(0f, 0.95f))
                                 },
-                            shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerSmall),
+                            shape = iconShape,
                         ),
             ) {
                 Icon(

@@ -23,8 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
 import androidx.compose.material3.Icon
@@ -57,11 +55,16 @@ import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCombinedClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 fun SpotlightSection(
@@ -74,6 +77,11 @@ fun SpotlightSection(
     modifier: Modifier = Modifier,
 ) {
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val cardRadius = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+    val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = cardRadius)
+    val artistShape = rememberYumaArtistShape(tokens)
+    val pillShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 24f)
 
     Row(
         modifier =
@@ -81,7 +89,7 @@ fun SpotlightSection(
                 .fillMaxWidth()
                 .height(IntrinsicSize.Max)
                 .padding(vertical = SettingsDimensions.SpaceXS),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(tokens.cardSpacingDp.dp),
     ) {
         // Left Card: Top Artist
         Box(
@@ -91,20 +99,21 @@ fun SpotlightSection(
                     .fillMaxHeight()
                     .containerTransformSource(
                         key = topArtist?.let { "artist-${it.id}" },
-                        cornerRadius = SettingsDimensions.SegmentedCornerLarge,
+                        cornerRadius = cardRadius.dp,
                         coverUrl = topArtist?.artist?.thumbnailUrl,
                     )
                     .yumaClickable(
                         pressedScale = SettingsAnimations.PressScale,
                         onClick = onOpenTopArtist,
                     )
+                    .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
                     .yumaGlassCard(
-                        shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
+                        shape = cardShape,
                         backgroundColor = yumaColors.glassBackground,
                         borderColor = yumaColors.glassBorder,
                         position = YumaSegmentPosition.Single,
                     )
-                    .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                    .clip(cardShape)
                     .padding(SettingsDimensions.SpaceL),
         ) {
             Column(
@@ -118,7 +127,7 @@ fun SpotlightSection(
                         modifier =
                             Modifier
                                 .size(SettingsDimensions.LibraryChipHeight)
-                                .clip(CircleShape)
+                                .clip(artistShape)
                                 .background(MaterialTheme.colorScheme.primary),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -159,7 +168,7 @@ fun SpotlightSection(
                     YumaButton(
                         onClick = onPlayTopArtist,
                         variant = YumaButtonVariant.Primary,
-                        shape = CircleShape,
+                        shape = pillShape,
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                         modifier = Modifier.height(32.dp),
                     ) {
@@ -194,13 +203,14 @@ fun SpotlightSection(
                         pressedScale = SettingsAnimations.PressScale,
                         onClick = onFilterToggle,
                     )
+                    .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
                     .yumaGlassCard(
-                        shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
+                        shape = cardShape,
                         backgroundColor = yumaColors.glassBackground,
                         borderColor = yumaColors.glassBorder,
                         position = YumaSegmentPosition.Single,
                     )
-                    .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                    .clip(cardShape)
                     .padding(SettingsDimensions.SpaceL),
         ) {
             Column(
@@ -256,6 +266,8 @@ fun SortFilterBar(
     modifier: Modifier = Modifier,
 ) {
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val pillShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 24f)
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -304,13 +316,13 @@ fun SortFilterBar(
                         Modifier
                             .height(SettingsDimensions.LibraryChipHeight)
                             .yumaClickable { showSortMenu = true }
+                            .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                             .yumaGlassCard(
-                                shape = CircleShape,
+                                shape = pillShape,
                                 backgroundColor = yumaColors.glassBackground,
                                 borderColor = yumaColors.glassBorder,
-                                strokeWidth = SettingsDimensions.GlassBorderThickness,
                             )
-                            .clip(CircleShape)
+                            .clip(pillShape)
                             .padding(horizontal = SettingsDimensions.RowHorizontalPadding),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -360,13 +372,13 @@ fun SortFilterBar(
                     Modifier
                         .size(SettingsDimensions.LibraryChipHeight)
                         .yumaClickable { onSortDescendingChange(!sortDescending) }
+                        .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                         .yumaGlassCard(
-                            shape = CircleShape,
+                            shape = pillShape,
                             backgroundColor = yumaColors.glassBackground,
                             borderColor = yumaColors.glassBorder,
-                            strokeWidth = SettingsDimensions.GlassBorderThickness,
                         )
-                        .clip(CircleShape),
+                        .clip(pillShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -390,13 +402,13 @@ fun SortFilterBar(
             modifier =
                 Modifier
                     .height(SettingsDimensions.LibraryChipHeight)
+                    .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
                     .yumaGlassCard(
-                        shape = CircleShape,
+                        shape = pillShape,
                         backgroundColor = yumaColors.glassBackground,
                         borderColor = yumaColors.glassBorder,
-                        strokeWidth = SettingsDimensions.GlassBorderThickness,
                     )
-                    .clip(CircleShape)
+                    .clip(pillShape)
                     .padding(horizontal = SettingsDimensions.SpaceM),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -424,6 +436,10 @@ fun ArtistGridCard(
     modifier: Modifier = Modifier,
 ) {
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val cardRadius = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+    val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = cardRadius)
+    val artistShape = rememberYumaArtistShape(tokens)
     val artist = artistWrapper.artist
 
     Row(
@@ -433,7 +449,7 @@ fun ArtistGridCard(
                 .scrollCurveItem()
                 .containerTransformSource(
                     key = "artist-${artist.id}",
-                    cornerRadius = SettingsDimensions.SegmentedCornerLarge,
+                    cornerRadius = cardRadius.dp,
                     coverUrl = artist.thumbnailUrl,
                 )
                 .yumaCombinedClickable(
@@ -441,12 +457,13 @@ fun ArtistGridCard(
                     onClick = onClick,
                     onLongClick = onLongClick,
                 )
+                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
+                    shape = cardShape,
                     backgroundColor = yumaColors.glassBackground,
                     borderColor = yumaColors.glassBorder,
                 )
-                .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                .clip(cardShape)
                 .padding(horizontal = SettingsDimensions.SpaceS, vertical = SettingsDimensions.SpaceS),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -457,8 +474,9 @@ fun ArtistGridCard(
             modifier =
                 Modifier
                     .size(52.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                    .clip(artistShape)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .yumaCoverBorder(artistShape, tokens),
         )
 
         Spacer(modifier = Modifier.width(10.dp))
@@ -503,8 +521,12 @@ fun RecentArtistsRow(
     onArtistClick: (Artist) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val cardRadius = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+    val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = cardRadius)
+    val artistShape = rememberYumaArtistShape(tokens)
     LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(tokens.cardSpacingDp.dp),
         contentPadding = PaddingValues(vertical = 4.dp),
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -523,14 +545,14 @@ fun RecentArtistsRow(
                             pressedScale = SettingsAnimations.PressScale,
                             onClick = { onArtistClick(artistWrapper) },
                         )
+                        .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
                         .yumaGlassCard(
-                            shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge),
+                            shape = cardShape,
                             backgroundColor = LocalYumaColors.current.glassBackground,
                             borderColor = LocalYumaColors.current.glassBorder,
-                            strokeWidth = SettingsDimensions.GlassBorderThickness,
                             position = YumaSegmentPosition.Single,
                         )
-                        .clip(RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+                        .clip(cardShape)
                         .padding(horizontal = 4.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -541,7 +563,8 @@ fun RecentArtistsRow(
                     modifier =
                         Modifier
                             .size(60.dp)
-                            .clip(CircleShape),
+                            .clip(artistShape)
+                            .yumaCoverBorder(artistShape, tokens),
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(

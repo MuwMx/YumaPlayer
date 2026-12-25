@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,6 +28,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.localmedia.LocalSongScanConfig
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 
 @Composable
 internal fun ScanSheetInfoRow(
@@ -37,6 +38,9 @@ internal fun ScanSheetInfoRow(
     description: String,
     trailing: (@Composable () -> Unit)?,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val iconRadius = (tokens.cornerRadiusDp * (SettingsDimensions.LibrarySmallRadius.value / 16f)).coerceAtMost(32f)
+    val iconShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = iconRadius)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -50,7 +54,7 @@ internal fun ScanSheetInfoRow(
             modifier =
                 Modifier
                     .size(44.dp)
-                    .clip(RoundedCornerShape(SettingsDimensions.LibrarySmallRadius))
+                    .clip(iconShape)
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
         ) {
             Icon(

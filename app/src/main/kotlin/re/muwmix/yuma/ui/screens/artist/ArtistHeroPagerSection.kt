@@ -55,9 +55,13 @@ import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.playback.queues.YouTubeQueue
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.resize
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -146,7 +150,10 @@ private fun ArtistLatestReleaseCard(
     modifier: Modifier = Modifier,
 ) {
     val yumaColors = LocalYumaColors.current
-    val shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
+    val tokens = LocalYumaDesignTokens.current
+    val shape = rememberYumaCardShape(tokens, radiusOverrideDp = SettingsDimensions.SegmentedCornerLarge.value)
+    val coverShape = rememberYumaCardShape(tokens, radiusOverrideDp = SettingsDimensions.LibraryCardRadius.value)
+    val playShape = rememberYumaCardShape(tokens, radiusOverrideDp = 20f)
     val subtitle =
         when (item) {
             is AlbumItem -> listOfNotNull(artistName, item.year?.toString()).joinToString(" • ")
@@ -158,6 +165,7 @@ private fun ArtistLatestReleaseCard(
         modifier =
             modifier
                 .yumaClickable(pressedScale = 0.98f, onClick = onPlay)
+                .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
                 .yumaGlassCard(
                     shape = shape,
                     backgroundColor = yumaColors.artworkGlassBackground,
@@ -176,7 +184,8 @@ private fun ArtistLatestReleaseCard(
             modifier =
                 Modifier
                     .size(74.dp)
-                    .clip(RoundedCornerShape(SettingsDimensions.LibraryCardRadius)),
+                    .clip(coverShape)
+                    .yumaCoverBorder(shape = coverShape, tokens = tokens),
         ) {
             item.thumbnail?.takeIf { it.isNotBlank() }?.let { thumbnailUrl ->
                 AsyncImage(
@@ -219,7 +228,8 @@ private fun ArtistLatestReleaseCard(
             modifier =
                 Modifier
                     .size(40.dp)
-                    .clip(CircleShape)
+                    .yumaHardShadow(shape = playShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
+                    .clip(playShape)
                     .background(MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center,
         ) {
@@ -241,13 +251,15 @@ private fun ArtistAboutPreviewCard(
     modifier: Modifier = Modifier,
 ) {
     val yumaColors = LocalYumaColors.current
-    val shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
+    val tokens = LocalYumaDesignTokens.current
+    val shape = rememberYumaCardShape(tokens, radiusOverrideDp = SettingsDimensions.SegmentedCornerLarge.value)
     val aboutTitle = "${stringResource(R.string.about)} $artistName"
 
     Column(
         modifier =
             modifier
                 .yumaClickable(pressedScale = 0.98f, onClick = onClick)
+                .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
                 .yumaGlassCard(
                     shape = shape,
                     backgroundColor = yumaColors.artworkGlassBackground,
@@ -285,7 +297,8 @@ internal fun ArtistAboutSection(
     modifier: Modifier = Modifier,
 ) {
     val yumaColors = LocalYumaColors.current
-    val shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
+    val tokens = LocalYumaDesignTokens.current
+    val shape = rememberYumaCardShape(tokens, radiusOverrideDp = SettingsDimensions.SegmentedCornerLarge.value)
     val resolvedArtistName = artistName ?: stringResource(R.string.unknown_artist)
     val aboutTitle = "${stringResource(R.string.about)} $resolvedArtistName"
 

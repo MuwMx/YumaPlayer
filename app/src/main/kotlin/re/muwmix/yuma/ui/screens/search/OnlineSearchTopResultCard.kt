@@ -66,9 +66,14 @@ import re.muwmix.yuma.ui.menu.YouTubeSongMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.makeTimeString
@@ -229,8 +234,13 @@ internal fun OnlineSearchTopResultCard(
         )
 
     val colors = LocalYumaColors.current
-    val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
-    val thumbShape = if (isArtist) CircleShape else RoundedCornerShape(14.dp)
+    val tokens = LocalYumaDesignTokens.current
+    val cardShape = rememberYumaCardShape(
+        tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f),
+    )
+    val thumbShape = if (isArtist) rememberYumaArtistShape(tokens) else rememberYumaCardShape(tokens, radiusOverrideDp = 14f)
+    val typeBadgeShape = rememberYumaCardShape(tokens, radiusOverrideDp = 6f)
 
     Box(
         modifier =
@@ -256,6 +266,12 @@ internal fun OnlineSearchTopResultCard(
                     pressedScale = 0.985f,
                     onClick = onClick,
                     onLongClick = longClick,
+                )
+                .yumaHardShadow(
+                    shape = cardShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
                 )
                 .yumaGlassCard(
                     shape = cardShape,
@@ -310,11 +326,7 @@ internal fun OnlineSearchTopResultCard(
                 modifier =
                     Modifier
                         .size(66.dp)
-                        .border(
-                            width = 1.dp,
-                            color = Color.White.copy(alpha = 0.18f),
-                            shape = thumbShape,
-                        ),
+                        .yumaCoverBorder(shape = thumbShape, tokens = tokens),
             )
             Column(
                 verticalArrangement = Arrangement.spacedBy(3.dp),
@@ -325,7 +337,7 @@ internal fun OnlineSearchTopResultCard(
                         Modifier
                             .background(
                                 color = MaterialTheme.colorScheme.primary,
-                                shape = RoundedCornerShape(6.dp),
+                                shape = typeBadgeShape,
                             )
                             .padding(horizontal = 7.dp, vertical = 2.dp),
                 ) {
@@ -402,13 +414,20 @@ private fun TopResultQuickPlayButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = CircleShape
+    val tokens = LocalYumaDesignTokens.current
+    val shape = rememberYumaCardShape(tokens, radiusOverrideDp = 24f)
     Box(
         contentAlignment = Alignment.Center,
         modifier =
             modifier
                 .size(TopResultQuickPlayButtonSize)
                 .yumaClickable(onClick = onClick)
+                .yumaHardShadow(
+                    shape = shape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                )
                 .yumaGlassCard(
                     shape = shape,
                     backgroundColor = MaterialTheme.colorScheme.primary,
