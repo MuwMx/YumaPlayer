@@ -22,11 +22,12 @@ import androidx.compose.foundation.lazy.LazyListPrefetchStrategy
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YdsInsets
+import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -185,6 +186,12 @@ fun HomePageSectionTitle(
     navController: NavController,
     modifier: Modifier = Modifier,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val artistShape = rememberYumaArtistShape(tokens)
+    val thumbnailShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * 0.75f).coerceAtMost(32f),
+    )
     HomeSectionHeader(
         title = section.title,
         label = section.label,
@@ -193,9 +200,9 @@ fun HomePageSectionTitle(
                 {
                     val shape =
                         if (section.endpoint?.isArtistEndpoint == true) {
-                            CircleShape
+                            artistShape
                         } else {
-                            RoundedCornerShape(YumaThumbnailCornerRadius)
+                            thumbnailShape
                         }
                     val context = LocalContext.current
                     val thumbSizePx = with(LocalDensity.current) { ListThumbnailSize.roundToPx().coerceAtLeast(1) }

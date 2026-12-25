@@ -12,7 +12,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -32,6 +31,8 @@ import re.muwmix.yuma.ui.menu.ArtistMenu
 import re.muwmix.yuma.ui.menu.PlaylistMenu
 import re.muwmix.yuma.ui.menu.YouTubePlaylistMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 
 @Composable
 fun LibraryArtistListItem(
@@ -194,10 +195,15 @@ fun LibraryPlaylistListItem(
     coroutineScope: CoroutineScope,
     playlist: Playlist,
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(26.dp),
+    shape: Shape = rememberYumaCardShape(
+        tokens = LocalYumaDesignTokens.current,
+        radiusOverrideDp = (LocalYumaDesignTokens.current.cornerRadiusDp * 1.625f).coerceAtMost(32f),
+    ),
     showDragHandle: Boolean = false,
     dragHandleModifier: Modifier = Modifier,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val defaultCardRadiusDp = (tokens.cornerRadiusDp * 1.625f).coerceAtMost(32f).dp
     val trailing: @Composable RowScope.() -> Unit = {
         if (showDragHandle) {
             androidx.compose.material3.IconButton(
@@ -289,7 +295,7 @@ fun LibraryPlaylistListItem(
                 .fillMaxWidth()
                 .containerTransformSource(
                     key = transformKey,
-                    cornerRadius = 26.dp,
+                    cornerRadius = defaultCardRadiusDp,
                 )
                 .focusable()
                 .clickable(onClick = openPlaylist),

@@ -19,7 +19,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.graphicsLayer
@@ -33,8 +32,11 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
 import re.muwmix.yuma.ui.component.horizontalFadingEdge
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
@@ -311,15 +313,18 @@ fun SpeedDialSection(
             }
         }
     val motionScheme = MaterialTheme.motionScheme
+    val tokens = LocalYumaDesignTokens.current
+    val cardShape = rememberYumaCardShape(tokens)
 
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.large,
+        shape = cardShape,
         tonalElevation = 1.dp,
         modifier =
             modifier
                 .padding(horizontal = 12.dp)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled),
     ) {
         Column(modifier = Modifier.padding(vertical = 12.dp)) {
             BoxWithConstraints(
@@ -463,7 +468,7 @@ fun SpeedDialSection(
                                                                 }
                                                             },
                                                         )
-                                                        .clip(MaterialTheme.shapes.large)
+                                                        .clip(cardShape)
                                                         .focusable(),
                                             ) {
                                                 SpeedDialGridItem(
@@ -528,10 +533,12 @@ private fun SpeedDialRandomTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val tileShape = rememberYumaCardShape(tokens)
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        shape = MaterialTheme.shapes.large,
+        shape = tileShape,
         tonalElevation = 2.dp,
         modifier =
             modifier
@@ -539,7 +546,8 @@ private fun SpeedDialRandomTile(
                 .yumaClickable(
                     pressedScale = 0.96f,
                     onClick = onClick,
-                ),
+                )
+                .yumaHardShadow(shape = tileShape, enabled = tokens.hardShadowEnabled),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Column(

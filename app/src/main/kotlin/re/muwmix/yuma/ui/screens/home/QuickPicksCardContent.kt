@@ -62,7 +62,10 @@ import re.muwmix.yuma.playback.queues.YouTubeQueue
 import re.muwmix.yuma.ui.component.MenuState
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.SongMenu
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -75,6 +78,11 @@ internal fun QuickPicksCardContent(
     menuState: MenuState,
 ) {
     val haptics = rememberYumaHaptics()
+    val tokens = LocalYumaDesignTokens.current
+    val cardShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * 1.75f).coerceAtMost(32f),
+    )
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val heroHeight = HomeLayoutConfig.quickPicksHeroHeight(maxWidth)
@@ -91,7 +99,7 @@ internal fun QuickPicksCardContent(
         HorizontalPager(
             state = pagerState,
             pageSize = PageSize.Fixed(cardWidth),
-            pageSpacing = 12.dp,
+            pageSpacing = tokens.cardSpacingDp.dp,
             contentPadding = PaddingValues(horizontal = horizontalPadding),
             flingBehavior =
                 PagerDefaults.flingBehavior(
@@ -148,13 +156,17 @@ internal fun QuickPicksCardContent(
                                 }
                             },
                         )
-                        .clip(MaterialTheme.shapes.extraLarge)
+                        .yumaHardShadow(
+                            shape = cardShape,
+                            enabled = tokens.hardShadowEnabled,
+                        )
+                        .clip(cardShape)
                         .border(
                             BorderStroke(
-                                1.dp,
+                                tokens.borderWidthDp.dp,
                                 MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f),
                             ),
-                            MaterialTheme.shapes.extraLarge,
+                            cardShape,
                         ),
             ) {
                 AsyncImage(

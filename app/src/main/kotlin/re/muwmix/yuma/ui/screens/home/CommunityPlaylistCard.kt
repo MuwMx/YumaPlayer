@@ -77,19 +77,20 @@ import re.muwmix.yuma.ui.menu.YouTubePlaylistMenu
 import re.muwmix.yuma.ui.menu.YouTubeSongMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.resize
 
 // --- Community / Featured Card Geometry ---
 private val CommunityCardWidth = 276.dp
 private val CommunityCardHeight = 288.dp
-private val CommunityCardCornerRadius = 24.dp
 private val CommunityCollageAreaHeight = 204.dp
 private val CommunityCollageSideCoverSize = 112.dp
 private val CommunityCollageCenterCoverSize = 128.dp
-private val CommunityCollageTileCornerRadius = 16.dp
 private val CommunityPlayButtonSize = 48.dp
 private val CommunityPlayIconSize = 22.dp
 private val CommunityPageSpacing = 14.dp
@@ -302,10 +303,12 @@ internal fun CommunityPlaylistCard(
     modifier: Modifier = Modifier,
     isFront: Boolean = true,
 ) {
-    val cardShape = RoundedCornerShape(CommunityCardCornerRadius)
+    val tokens = LocalYumaDesignTokens.current
+    val cardRadius = (tokens.cornerRadiusDp * 1.5f).coerceAtMost(32f)
+    val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = cardRadius)
     val colorScheme = MaterialTheme.colorScheme
     val borderWidth by animateDpAsState(
-        targetValue = if (isFront) 1.5.dp else 1.dp,
+        targetValue = if (isFront) (tokens.borderWidthDp + 0.5f).dp else tokens.borderWidthDp.dp,
         animationSpec = tween(durationMillis = 220),
         label = "communityCardBorderWidth",
     )
@@ -313,7 +316,7 @@ internal fun CommunityPlaylistCard(
         targetValue = if (isFront) {
             colorScheme.primary.copy(alpha = 0.62f)
         } else {
-            colorScheme.onSurface.copy(alpha = 0.13f)
+            colorScheme.onSurface.copy(alpha = (tokens.surfaceBorderAlpha * 0.6f).coerceIn(0f, 1f))
         },
         animationSpec = tween(durationMillis = 220),
         label = "communityCardBorderColor",
@@ -354,10 +357,10 @@ internal fun CommunityPlaylistCard(
         raw.map { it.resize(544, 544) }
     }
 
-    val collageShape = remember {
+    val collageShape = remember(cardRadius) {
         RoundedCornerShape(
-            topStart = CommunityCardCornerRadius,
-            topEnd = CommunityCardCornerRadius,
+            topStart = cardRadius.dp,
+            topEnd = cardRadius.dp,
         )
     }
 
@@ -368,6 +371,10 @@ internal fun CommunityPlaylistCard(
                 pressedScale = 0.96f,
                 onLongClick = onMore,
                 onClick = onOpen,
+            )
+            .yumaHardShadow(
+                shape = cardShape,
+                enabled = tokens.hardShadowEnabled,
             )
             .clip(cardShape)
             .background(brush = surfaceBrush, shape = cardShape)
@@ -386,7 +393,7 @@ internal fun CommunityPlaylistCard(
                 .clip(collageShape)
                 .containerTransformSource(
                     key = "playlist-${card.id}",
-                    cornerRadius = CommunityCardCornerRadius,
+                    cornerRadius = cardRadius.dp,
                     coverUrl = card.thumbnail,
                 ),
         )
@@ -491,7 +498,8 @@ private fun CollageCoverTile(
     offsetX: Dp,
     offsetY: Dp,
 ) {
-    val tileShape = RoundedCornerShape(CommunityCollageTileCornerRadius)
+    val tokens = LocalYumaDesignTokens.current
+    val tileShape = rememberYumaCardShape(tokens)
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -506,8 +514,8 @@ private fun CollageCoverTile(
             }
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f),
+                width = tokens.borderWidthDp.dp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = (tokens.surfaceBorderAlpha * 0.64f).coerceIn(0f, 1f)),
                 shape = tileShape,
             ),
     ) {

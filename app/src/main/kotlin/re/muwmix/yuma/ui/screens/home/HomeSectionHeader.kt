@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -38,13 +39,19 @@ fun HomeSectionHeader(
     marqueeEnabled: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
+    val tokens = LocalYumaDesignTokens.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(tokens.cardSpacingDp.dp),
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp)
+                .padding(
+                    start = tokens.sectionSpacingDp.dp,
+                    end = tokens.sectionSpacingDp.dp,
+                    top = 14.dp,
+                    bottom = 10.dp,
+                )
                 .then(
                     if (onClick != null) {
                         Modifier.yumaClickable(onClick = onClick)

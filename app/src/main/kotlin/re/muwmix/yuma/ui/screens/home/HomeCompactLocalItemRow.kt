@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,11 +46,14 @@ import re.muwmix.yuma.ui.menu.PlaylistMenu
 import re.muwmix.yuma.ui.menu.SongMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
-import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 internal fun HomeCompactLocalItemRow(
@@ -68,7 +69,13 @@ internal fun HomeCompactLocalItemRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
     val shape = remember(index, count) { segmentedSettingsItemShape(index, count) }
+    val artistShape = rememberYumaArtistShape(tokens)
+    val cardThumbnailShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * 0.75f).coerceAtMost(32f),
+    )
     val haptics = rememberYumaHaptics()
     val currentMetadata = mediaMetadata()
     val isActive =
@@ -94,9 +101,9 @@ internal fun HomeCompactLocalItemRow(
         }
     val thumbnailShape =
         if (item is Artist) {
-            CircleShape
+            artistShape
         } else {
-            RoundedCornerShape(YumaThumbnailCornerRadius)
+            cardThumbnailShape
         }
     val anchorModifier =
         when (item) {
@@ -168,24 +175,28 @@ internal fun HomeCompactLocalItemRow(
                     onLongClick = onLongClick,
                     onClick = onClick,
                 )
+                .yumaHardShadow(
+                    shape = shape,
+                    enabled = tokens.hardShadowEnabled,
+                )
                 .yumaGlassCard(
                     shape = shape,
                     backgroundColor =
                         if (isActive) {
-                            colors.glassBorder.copy(alpha = 0.22f)
+                            colors.glassBorder.copy(alpha = tokens.surfaceBorderAlpha)
                         } else {
                             colors.glassBackground
                         },
                     borderColor = colors.glassBorder,
                     position = position,
-                    strokeWidth = SettingsDimensions.GlassBorderThickness,
+                    strokeWidth = tokens.borderWidthDp.dp,
                 )
                 .clip(shape)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = tokens.cardPaddingDp.dp, vertical = 8.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(tokens.cardSpacingDp.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Box(
