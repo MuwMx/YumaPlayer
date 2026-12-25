@@ -12,6 +12,7 @@ import android.util.Base64
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
@@ -32,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.palette.graphics.Palette
@@ -190,15 +192,31 @@ fun ArchiveTuneTheme(
             }
         }
 
+    val density = LocalDensity.current
     val expressiveShapes =
-        remember(designTokens.cornerRadiusDp) {
+        remember(
+            designTokens.cornerRadiusDp,
+            designTokens.pixelCornersEnabled,
+            designTokens.pixelStepDp,
+            density,
+        ) {
             val scale = (designTokens.cornerRadiusDp / 16f).coerceIn(0f, 2f)
+            fun shapeFor(baseDp: Float) =
+                if (designTokens.pixelCornersEnabled) {
+                    PixelCornerShape(
+                        corner = (baseDp * scale).dp,
+                        step = designTokens.pixelStepDp.dp,
+                        density = density,
+                    )
+                } else {
+                    RoundedCornerShape((baseDp * scale).dp)
+                }
             Shapes(
-                extraSmall = androidx.compose.foundation.shape.RoundedCornerShape((8f * scale).dp),
-                small = androidx.compose.foundation.shape.RoundedCornerShape((12f * scale).dp),
-                medium = androidx.compose.foundation.shape.RoundedCornerShape((16f * scale).dp),
-                large = androidx.compose.foundation.shape.RoundedCornerShape((24f * scale).dp),
-                extraLarge = androidx.compose.foundation.shape.RoundedCornerShape((32f * scale).dp),
+                extraSmall = shapeFor(8f),
+                small = shapeFor(12f),
+                medium = shapeFor(16f),
+                large = shapeFor(24f),
+                extraLarge = shapeFor(32f),
             )
         }
 

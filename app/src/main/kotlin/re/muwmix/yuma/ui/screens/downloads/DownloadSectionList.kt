@@ -195,13 +195,13 @@ internal fun DownloadSections(
                     val hasChildren = isExpanded && entry.children.isNotEmpty()
                     val groupCount = if (hasChildren) 1 + entry.children.size else entries.size
                     val parentIndex = if (hasChildren) 0 else entryIndex
-                    val entryShape = segmentedSettingsItemShape(parentIndex, groupCount)
                     val entryPosition = yumaSegmentPosition(parentIndex, groupCount)
 
                     item(
                         key = entry.id,
                         contentType = CONTENT_TYPE_DOWNLOAD_ENTRY,
                     ) {
+                        val entryShape = segmentedSettingsItemShape(parentIndex, groupCount)
                         val entrySong = entry.song
                         DownloadEntry(
                             entry = entry,

@@ -70,7 +70,7 @@ internal fun HomeCompactLocalItemRow(
 ) {
     val colors = LocalYumaColors.current
     val tokens = LocalYumaDesignTokens.current
-    val shape = remember(index, count) { segmentedSettingsItemShape(index, count) }
+    val shape = segmentedSettingsItemShape(index, count)
     val artistShape = rememberYumaArtistShape(tokens)
     val cardThumbnailShape = rememberYumaCardShape(
         tokens = tokens,

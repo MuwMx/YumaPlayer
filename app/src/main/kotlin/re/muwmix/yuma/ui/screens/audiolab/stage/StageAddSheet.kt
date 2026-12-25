@@ -72,9 +72,7 @@ internal fun StageAddSheet(
             ) { index, source ->
                 val count = objects.count { it.source == source }
                 val canAdd = count < StageNativeConstants.Copies
-                val shape = remember(index, sources.size) {
-                    segmentedSettingsItemShape(index, sources.size)
-                }
+                val shape = segmentedSettingsItemShape(index, sources.size)
                 val position = remember(index, sources.size) {
                     yumaSegmentPosition(index, sources.size)
                 }

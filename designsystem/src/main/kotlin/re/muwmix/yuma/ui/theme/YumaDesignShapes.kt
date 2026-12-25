@@ -2,8 +2,12 @@
 
 package re.muwmix.yuma.ui.theme
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -15,6 +19,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -24,30 +31,53 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 class PixelCornerShape(
-    val topStart: Dp,
-    val topEnd: Dp,
-    val bottomEnd: Dp,
-    val bottomStart: Dp,
-    val step: Dp = 3.dp,
-) : Shape {
+    topStart: CornerSize,
+    topEnd: CornerSize,
+    bottomEnd: CornerSize,
+    bottomStart: CornerSize,
+    val stepPx: Float,
+) : CornerBasedShape(topStart, topEnd, bottomEnd, bottomStart) {
 
-    constructor(corner: Dp, step: Dp = 3.dp) : this(corner, corner, corner, corner, step)
+    constructor(
+        topStart: Dp,
+        topEnd: Dp,
+        bottomEnd: Dp,
+        bottomStart: Dp,
+        step: Dp = 3.dp,
+        density: Density? = null,
+    ) : this(
+        topStart = CornerSize(topStart),
+        topEnd = CornerSize(topEnd),
+        bottomEnd = CornerSize(bottomEnd),
+        bottomStart = CornerSize(bottomStart),
+        stepPx = computeStepPx(step, density),
+    )
+
+    constructor(
+        corner: Dp,
+        step: Dp = 3.dp,
+        density: Density? = null,
+    ) : this(corner, corner, corner, corner, step, density)
 
     override fun createOutline(
         size: Size,
+        topStart: Float,
+        topEnd: Float,
+        bottomEnd: Float,
+        bottomStart: Float,
         layoutDirection: LayoutDirection,
-        density: Density,
     ): Outline {
         val w = size.width
         val h = size.height
-        val stepPx = with(density) { step.toPx() }.roundToInt().coerceAtLeast(1).toFloat()
+        val quantizedStep = stepPx.roundToInt().coerceAtLeast(1).toFloat()
         val maxRadius = min(w, h) / 2f
 
-        fun Dp.toSnappedSteps(): Int {
-            val rawPx = with(density) { toPx() }.coerceIn(0f, maxRadius)
-            val steps = (rawPx / stepPx).roundToInt()
-            val clampedPx = (steps * stepPx).coerceIn(0f, maxRadius)
-            return (clampedPx / stepPx).toInt()
+        fun Float.toSnappedSteps(): Int {
+            val rawPx = coerceIn(0f, maxRadius)
+            if (rawPx <= 0f) return 0
+            val steps = (rawPx / quantizedStep).roundToInt()
+            val clampedPx = (steps * quantizedStep).coerceIn(0f, maxRadius)
+            return (clampedPx / quantizedStep).toInt()
         }
 
         val tlSteps: Int
@@ -66,10 +96,10 @@ class PixelCornerShape(
             blSteps = bottomEnd.toSnappedSteps()
         }
 
-        val tl = tlSteps * stepPx
-        val tr = trSteps * stepPx
-        val br = brSteps * stepPx
-        val bl = blSteps * stepPx
+        val tl = tlSteps * quantizedStep
+        val tr = trSteps * quantizedStep
+        val br = brSteps * quantizedStep
+        val bl = blSteps * quantizedStep
 
         val path = Path().apply {
             // Start at top edge after top-left corner
@@ -81,9 +111,9 @@ class PixelCornerShape(
             if (trSteps > 0) {
                 val insets = cornerInsets(trSteps)
                 for (i in 0 until trSteps) {
-                    val x = w - insets[i] * stepPx
-                    lineTo(x, i * stepPx)
-                    lineTo(x, (i + 1) * stepPx)
+                    val x = w - insets[i] * quantizedStep
+                    lineTo(x, i * quantizedStep)
+                    lineTo(x, (i + 1) * quantizedStep)
                 }
                 lineTo(w, tr)
             }
@@ -95,9 +125,9 @@ class PixelCornerShape(
             if (brSteps > 0) {
                 val insets = cornerInsets(brSteps)
                 for (i in brSteps - 1 downTo 0) {
-                    val x = w - insets[i] * stepPx
-                    val rowTop = h - (i + 1) * stepPx
-                    val rowBottom = h - i * stepPx
+                    val x = w - insets[i] * quantizedStep
+                    val rowTop = h - (i + 1) * quantizedStep
+                    val rowBottom = h - i * quantizedStep
                     lineTo(x, rowTop)
                     lineTo(x, rowBottom)
                 }
@@ -111,9 +141,9 @@ class PixelCornerShape(
             if (blSteps > 0) {
                 val insets = cornerInsets(blSteps)
                 for (i in 0 until blSteps) {
-                    val x = insets[i] * stepPx
-                    val rowBottom = h - i * stepPx
-                    val rowTop = h - (i + 1) * stepPx
+                    val x = insets[i] * quantizedStep
+                    val rowBottom = h - i * quantizedStep
+                    val rowTop = h - (i + 1) * quantizedStep
                     lineTo(x, rowBottom)
                     lineTo(x, rowTop)
                 }
@@ -127,9 +157,9 @@ class PixelCornerShape(
             if (tlSteps > 0) {
                 val insets = cornerInsets(tlSteps)
                 for (i in tlSteps - 1 downTo 0) {
-                    val x = insets[i] * stepPx
-                    val rowBottom = (i + 1) * stepPx
-                    val rowTop = i * stepPx
+                    val x = insets[i] * quantizedStep
+                    val rowBottom = (i + 1) * quantizedStep
+                    val rowTop = i * quantizedStep
                     lineTo(x, rowBottom)
                     lineTo(x, rowTop)
                 }
@@ -142,6 +172,19 @@ class PixelCornerShape(
         return Outline.Generic(path)
     }
 
+    override fun copy(
+        topStart: CornerSize,
+        topEnd: CornerSize,
+        bottomEnd: CornerSize,
+        bottomStart: CornerSize,
+    ): PixelCornerShape = PixelCornerShape(
+        topStart = topStart,
+        topEnd = topEnd,
+        bottomEnd = bottomEnd,
+        bottomStart = bottomStart,
+        stepPx = stepPx,
+    )
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is PixelCornerShape) return false
@@ -149,7 +192,7 @@ class PixelCornerShape(
             topEnd == other.topEnd &&
             bottomEnd == other.bottomEnd &&
             bottomStart == other.bottomStart &&
-            step == other.step
+            stepPx == other.stepPx
     }
 
     override fun hashCode(): Int {
@@ -157,11 +200,17 @@ class PixelCornerShape(
         result = 31 * result + topEnd.hashCode()
         result = 31 * result + bottomEnd.hashCode()
         result = 31 * result + bottomStart.hashCode()
-        result = 31 * result + step.hashCode()
+        result = 31 * result + stepPx.hashCode()
         return result
     }
 
     companion object {
+        private fun computeStepPx(step: Dp, density: Density?): Float =
+            (if (density != null) with(density) { step.toPx() } else step.value * 3f)
+                .roundToInt()
+                .coerceAtLeast(1)
+                .toFloat()
+
         /**
          * Horizontal inset in step units for each row from the outer edge (0) to the
          * straight edge (steps - 1), producing a crisp symmetric stair-step curve.
@@ -191,9 +240,10 @@ fun rememberYumaCardShape(
     val radius = radiusOverrideDp ?: tokens.cornerRadiusDp
     val pixelCorners = tokens.pixelCornersEnabled
     val pixelStep = tokens.pixelStepDp
-    return remember(radius, pixelCorners, pixelStep) {
+    val density = LocalDensity.current
+    return remember(radius, pixelCorners, pixelStep, density) {
         if (pixelCorners) {
-            PixelCornerShape(corner = radius.dp, step = pixelStep.dp)
+            PixelCornerShape(corner = radius.dp, step = pixelStep.dp, density = density)
         } else {
             RoundedCornerShape(radius.dp)
         }
@@ -207,10 +257,11 @@ fun rememberYumaArtistShape(
     val radius = tokens.artistCornerRadiusDp
     val pixelCorners = tokens.pixelCornersEnabled
     val pixelStep = tokens.pixelStepDp
-    return remember(radius, pixelCorners, pixelStep) {
+    val density = LocalDensity.current
+    return remember(radius, pixelCorners, pixelStep, density) {
         when {
             !pixelCorners && radius >= YumaDesignTokens.ARTIST_CIRCLE_THRESHOLD_DP -> CircleShape
-            pixelCorners -> PixelCornerShape(corner = radius.dp, step = pixelStep.dp)
+            pixelCorners -> PixelCornerShape(corner = radius.dp, step = pixelStep.dp, density = density)
             else -> RoundedCornerShape(radius.dp)
         }
     }
@@ -227,7 +278,8 @@ fun rememberYumaGroupedShape(
     val grouped = tokens.cardSpacingDp <= 0.01f
     val pixelCorners = tokens.pixelCornersEnabled
     val pixelStep = tokens.pixelStepDp
-    return remember(position, outer, grouped, pixelCorners, pixelStep, horizontal) {
+    val density = LocalDensity.current
+    return remember(position, outer, grouped, pixelCorners, pixelStep, horizontal, density) {
         val inner = when {
             !grouped -> outer
             pixelCorners -> 0f
@@ -307,6 +359,7 @@ fun rememberYumaGroupedShape(
                 bottomEnd = bottomEnd.dp,
                 bottomStart = bottomStart.dp,
                 step = pixelStep.dp,
+                density = density,
             )
         } else {
             RoundedCornerShape(
@@ -319,18 +372,43 @@ fun rememberYumaGroupedShape(
     }
 }
 
+@Composable
 fun Modifier.yumaHardShadow(
     shape: Shape,
     enabled: Boolean,
     offsetX: Dp = 4.dp,
     offsetY: Dp = 4.dp,
-    color: Color = Color.Black.copy(alpha = 0.55f),
+    color: Color = Color.Unspecified,
 ): Modifier {
     if (!enabled) return this
+    val resolvedColor = if (color == Color.Unspecified) {
+        val colorScheme = MaterialTheme.colorScheme
+        val isDark = colorScheme.surface.luminance() < 0.5f
+        if (isDark) {
+            lerp(colorScheme.outline, colorScheme.primary, 0.35f).copy(alpha = 0.65f)
+        } else {
+            colorScheme.onSurface.copy(alpha = 0.42f)
+        }
+    } else {
+        color
+    }
     return this.drawBehind {
         val outline = shape.createOutline(size, layoutDirection, this)
         translate(left = offsetX.toPx(), top = offsetY.toPx()) {
-            drawOutline(outline = outline, color = color)
+            drawOutline(outline = outline, color = resolvedColor)
         }
     }
+}
+
+@Composable
+fun Modifier.yumaCoverBorder(
+    shape: Shape,
+    tokens: YumaDesignTokens = LocalYumaDesignTokens.current,
+): Modifier {
+    if (tokens.borderWidthDp <= 0f || tokens.surfaceBorderAlpha <= 0f) return this
+    return this.border(
+        width = tokens.borderWidthDp.dp,
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f)),
+        shape = shape,
+    )
 }

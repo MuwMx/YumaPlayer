@@ -49,6 +49,16 @@ fun yumaSegmentPosition(index: Int, count: Int): YumaSegmentPosition = when {
     else -> YumaSegmentPosition.Middle
 }
 
+@Composable
+fun rememberYumaSegmentShape(
+    position: YumaSegmentPosition,
+    tokens: YumaDesignTokens = LocalYumaDesignTokens.current,
+): Shape = rememberYumaGroupedShape(
+    position = position,
+    tokens = tokens,
+    radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f),
+)
+
 fun yumaSegmentShape(position: YumaSegmentPosition): RoundedCornerShape {
     val large = SettingsDimensions.SegmentedCornerLarge
     val small = SettingsDimensions.SegmentedCornerSmall
@@ -127,30 +137,60 @@ fun Modifier.glassStroke(
     shape = shape
 )
 
+@Composable
 fun Modifier.glassBorder(
     shape: Shape,
     strokeWidth: Dp = SettingsDimensions.GlassBorderThickness,
     topAlpha: Float = 0.20f,
     bottomAlpha: Float = 0.08f,
     baseColor: Color = Color.White
-): Modifier = glassStroke(
-    shape = shape,
-    strokeWidth = strokeWidth,
-    topAlpha = topAlpha,
-    bottomAlpha = bottomAlpha,
-    topColor = baseColor,
-    bottomColor = Color.Black
-)
+): Modifier {
+    val tokens = LocalYumaDesignTokens.current
+    val effectiveStrokeWidth = if (strokeWidth == SettingsDimensions.GlassBorderThickness) {
+        (tokens.borderWidthDp * 0.7f).dp
+    } else {
+        strokeWidth
+    }
+    val alphaScale = (tokens.surfaceBorderAlpha / 0.22f).coerceIn(0f, 4f)
+    val effectiveTopAlpha = (topAlpha * alphaScale).coerceIn(0f, 1f)
+    val effectiveBottomAlpha = (bottomAlpha * alphaScale).coerceIn(0f, 1f)
+    if (effectiveStrokeWidth <= 0.dp || (effectiveTopAlpha <= 0f && effectiveBottomAlpha <= 0f)) {
+        return this
+    }
+    return glassStroke(
+        shape = shape,
+        strokeWidth = effectiveStrokeWidth,
+        topAlpha = effectiveTopAlpha,
+        bottomAlpha = effectiveBottomAlpha,
+        topColor = baseColor,
+        bottomColor = Color.Black
+    )
+}
 
+@Composable
 fun Modifier.coverBorder(
     shape: Shape,
     strokeWidth: Dp = SettingsDimensions.CoverBorderThickness,
     alpha: Float = SettingsDimensions.CoverBorderAlpha,
-): Modifier = border(
-    width = strokeWidth,
-    color = Color.White.copy(alpha = alpha),
-    shape = shape,
-)
+): Modifier {
+    val tokens = LocalYumaDesignTokens.current
+    val effectiveStrokeWidth = if (strokeWidth == SettingsDimensions.CoverBorderThickness) {
+        tokens.borderWidthDp.dp
+    } else {
+        strokeWidth
+    }
+    val effectiveAlpha = if (alpha == SettingsDimensions.CoverBorderAlpha) {
+        (alpha * (tokens.surfaceBorderAlpha / 0.22f)).coerceIn(0f, 1f)
+    } else {
+        alpha
+    }
+    if (effectiveStrokeWidth <= 0.dp || effectiveAlpha <= 0f) return this
+    return border(
+        width = effectiveStrokeWidth,
+        color = Color.White.copy(alpha = effectiveAlpha),
+        shape = shape,
+    )
+}
 
 @Composable
 fun Modifier.pseudoGlass(
@@ -190,22 +230,43 @@ fun Modifier.pseudoGlass(
 
 @Composable
 fun Modifier.yumaGlassCard(
-    shape: Shape = RoundedCornerShape(SettingsDimensions.GlassCornerRadius),
+    shape: Shape = rememberYumaCardShape(
+        tokens = LocalYumaDesignTokens.current,
+        radiusOverrideDp = (LocalYumaDesignTokens.current.cornerRadiusDp * (SettingsDimensions.GlassCornerRadius.value / 16f)).coerceAtMost(32f),
+    ),
     backgroundColor: Color = LocalYumaColors.current.glassBackground,
     borderColor: Color = LocalYumaColors.current.glassBorder,
     strokeWidth: Dp = SettingsDimensions.GlassBorderThickness,
     position: YumaSegmentPosition = YumaSegmentPosition.Single,
     topAlpha: Float? = null,
     bottomAlpha: Float? = null,
-): Modifier = pseudoGlass(
-    shape = shape,
-    position = position,
-    backgroundColor = backgroundColor,
-    borderColor = borderColor,
-    strokeWidth = strokeWidth,
-    topAlpha = topAlpha,
-    bottomAlpha = bottomAlpha,
-)
+): Modifier {
+    val tokens = LocalYumaDesignTokens.current
+    val effectiveStrokeWidth = if (strokeWidth == SettingsDimensions.GlassBorderThickness) {
+        (tokens.borderWidthDp * 0.7f).dp
+    } else {
+        strokeWidth
+    }
+    val effectiveBorderColor = borderColor.copy(
+        alpha = (borderColor.alpha * (tokens.surfaceBorderAlpha / 0.22f)).coerceIn(0f, 1f),
+    )
+    val effectiveBackgroundColor = if (tokens.bgEffectAlpha != 0.12f) {
+        backgroundColor.copy(
+            alpha = (backgroundColor.alpha * (tokens.bgEffectAlpha / 0.12f)).coerceIn(0f, 0.95f),
+        )
+    } else {
+        backgroundColor
+    }
+    return pseudoGlass(
+        shape = shape,
+        position = position,
+        backgroundColor = effectiveBackgroundColor,
+        borderColor = effectiveBorderColor,
+        strokeWidth = effectiveStrokeWidth,
+        topAlpha = topAlpha,
+        bottomAlpha = bottomAlpha,
+    )
+}
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Modifier.yumaClickable(

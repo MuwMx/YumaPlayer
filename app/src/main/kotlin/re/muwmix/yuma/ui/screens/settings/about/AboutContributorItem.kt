@@ -90,7 +90,7 @@ private fun ContributorBaseCard(
     title: @Composable () -> Unit,
 ) {
     val colors = LocalYumaColors.current
-    val shape = remember(index, count) { segmentedSettingsItemShape(index, count) }
+    val shape = segmentedSettingsItemShape(index, count)
     val cardMod = if (index == 0) {
         Modifier.yumaGlassCard(shape, colors.glassBackground, colors.glassBorder, SettingsDimensions.GlassBorderThickness)
     } else {

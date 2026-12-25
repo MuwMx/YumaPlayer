@@ -106,7 +106,9 @@ fun UiTokensCustomizerScreen(navController: NavController) {
     val (dotMatrixAccents) = rememberPreference(DotMatrixAccentsKey, defaultValue = true)
 
     var draftTokens by remember {
-        mutableStateOf(YumaDesignTokensCodec.decodeOrDefault(rawTokens))
+        mutableStateOf(
+            YumaDesignTokensCodec.decodeOrDefault(rawTokens).copy(dotMatrixAccentsEnabled = dotMatrixAccents),
+        )
     }
     var hexInput by remember { mutableStateOf(draftTokens.customAccentHex.orEmpty()) }
     var hexError by remember { mutableStateOf<String?>(null) }
@@ -115,8 +117,8 @@ fun UiTokensCustomizerScreen(navController: NavController) {
     var importError by remember { mutableStateOf<String?>(null) }
     var importSuccess by remember { mutableStateOf(false) }
 
-    LaunchedEffect(rawTokens) {
-        val decoded = YumaDesignTokensCodec.decodeOrDefault(rawTokens)
+    LaunchedEffect(rawTokens, dotMatrixAccents) {
+        val decoded = YumaDesignTokensCodec.decodeOrDefault(rawTokens).copy(dotMatrixAccentsEnabled = dotMatrixAccents)
         draftTokens = decoded
         hexInput = decoded.customAccentHex.orEmpty()
     }

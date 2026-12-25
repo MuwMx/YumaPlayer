@@ -45,6 +45,8 @@ import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.screens.settings.SettingsItem
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaGroupedShape
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
@@ -175,7 +177,7 @@ fun SettingsSegmentedItem(
     val effectiveAccent = if (item.accentColor.isSpecified) item.accentColor else MaterialTheme.colorScheme.primary
     val iconContentCandidate = contentColorFor(effectiveAccent)
     val iconContentColor = if (iconContentCandidate.isSpecified) iconContentCandidate else MaterialTheme.colorScheme.surface
-    val shape = remember(index, count) { segmentedSettingsItemShape(index, count) }
+    val shape = segmentedSettingsItemShape(index, count)
     val position = remember(index, count) { yumaSegmentPosition(index, count) }
 
     val colors = LocalYumaColors.current
@@ -266,13 +268,12 @@ fun SettingsSegmentedItem(
     }
 }
 
+@Composable
 fun segmentedSettingsItemShape(index: Int, count: Int): Shape {
-    val large = SettingsDimensions.SegmentedCornerLarge
-    val small = SettingsDimensions.SegmentedCornerSmall
-    return when {
-        count <= 1 -> RoundedCornerShape(large)
-        index == 0 -> RoundedCornerShape(topStart = large, topEnd = large, bottomEnd = small, bottomStart = small)
-        index == count - 1 -> RoundedCornerShape(topStart = small, topEnd = small, bottomEnd = large, bottomStart = large)
-        else -> RoundedCornerShape(small)
-    }
+    val tokens = LocalYumaDesignTokens.current
+    return rememberYumaGroupedShape(
+        position = yumaSegmentPosition(index, count),
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f),
+    )
 }

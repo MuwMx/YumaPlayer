@@ -56,7 +56,7 @@ internal fun CommitItem(
     onClick: () -> Unit,
 ) {
     val colors = LocalYumaColors.current
-    val itemShape = remember(index, count) { segmentedSettingsItemShape(index, count) }
+    val itemShape = segmentedSettingsItemShape(index, count)
 
     Box(
         modifier =

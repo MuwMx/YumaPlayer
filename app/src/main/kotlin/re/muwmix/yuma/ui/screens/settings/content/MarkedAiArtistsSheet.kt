@@ -82,9 +82,7 @@ internal fun MarkedAiArtistsSheet(
                     key = { _, item -> item.key },
                     contentType = { _, _ -> "marked_ai_artist" },
                 ) { index, artist ->
-                    val shape = remember(index, markedArtists.size) {
-                        segmentedSettingsItemShape(index, markedArtists.size)
-                    }
+                    val shape = segmentedSettingsItemShape(index, markedArtists.size)
                     val position = remember(index, markedArtists.size) {
                         yumaSegmentPosition(index, markedArtists.size)
                     }
