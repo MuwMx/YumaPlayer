@@ -76,6 +76,7 @@ fun ArchiveTuneTheme(
     fontPreference: AppFontPreference = AppFontPreference.DEFAULT,
     customFontUri: String = "",
     dotMatrixAccents: Boolean = false,
+    designTokens: YumaDesignTokens = YumaDesignTokens(),
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -190,13 +191,14 @@ fun ArchiveTuneTheme(
         }
 
     val expressiveShapes =
-        remember {
+        remember(designTokens.cornerRadiusDp) {
+            val scale = (designTokens.cornerRadiusDp / 16f).coerceIn(0f, 2f)
             Shapes(
-                extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-                small = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                medium = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                large = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-                extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(32.dp),
+                extraSmall = androidx.compose.foundation.shape.RoundedCornerShape((8f * scale).dp),
+                small = androidx.compose.foundation.shape.RoundedCornerShape((12f * scale).dp),
+                medium = androidx.compose.foundation.shape.RoundedCornerShape((16f * scale).dp),
+                large = androidx.compose.foundation.shape.RoundedCornerShape((24f * scale).dp),
+                extraLarge = androidx.compose.foundation.shape.RoundedCornerShape((32f * scale).dp),
             )
         }
 
@@ -205,6 +207,7 @@ fun ArchiveTuneTheme(
         LocalArchiveTuneFontFamily provides resolvedFontFamily,
         LocalAccentFontFamily provides accentFontFamily,
         LocalDisableAnimations provides disableAnimations,
+        LocalYumaDesignTokens provides designTokens,
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
