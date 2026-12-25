@@ -148,6 +148,7 @@ fun NewMenuItem(
         position = position,
         tokens = tokens,
         radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f),
+        alwaysSegmented = true,
     )
     val colors = LocalYumaColors.current
     val isLast = index == count - 1

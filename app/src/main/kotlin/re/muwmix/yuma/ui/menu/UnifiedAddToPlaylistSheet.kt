@@ -481,6 +481,7 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                     position = position,
                                                     tokens = tokens,
                                                     radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f),
+                                                    alwaysSegmented = true,
                                                 )
                                                 val coverShape = rememberYumaCardShape(
                                                     tokens = tokens,

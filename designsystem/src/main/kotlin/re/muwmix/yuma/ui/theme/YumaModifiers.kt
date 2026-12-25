@@ -17,6 +17,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -30,6 +31,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
@@ -57,6 +59,7 @@ fun rememberYumaSegmentShape(
     position = position,
     tokens = tokens,
     radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f),
+    alwaysSegmented = true,
 )
 
 private val SegmentShapeSingle = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
@@ -252,12 +255,26 @@ fun Modifier.yumaGlassCard(
     val effectiveBorderColor = borderColor.copy(
         alpha = (borderColor.alpha * (tokens.surfaceBorderAlpha / 0.22f)).coerceIn(0f, 1f),
     )
-    val effectiveBackgroundColor = if (tokens.bgEffectAlpha != 0.12f) {
-        backgroundColor.copy(
-            alpha = (backgroundColor.alpha * (tokens.bgEffectAlpha / 0.12f)).coerceIn(0f, 0.95f),
-        )
-    } else {
-        backgroundColor
+    val defaultGlassBackground = LocalYumaColors.current.glassBackground
+    val isDefaultMode = !tokens.pixelCornersEnabled && !tokens.hardShadowEnabled && tokens.bgEffectAlpha == 0.12f
+    val effectFraction = (tokens.bgEffectAlpha / 0.25f).coerceIn(0f, 1f)
+    val effectiveBackgroundColor = when {
+        isDefaultMode -> backgroundColor
+        backgroundColor != defaultGlassBackground -> backgroundColor
+        tokens.pixelCornersEnabled || tokens.hardShadowEnabled -> {
+            lerp(
+                MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.88f),
+                backgroundColor.copy(alpha = 1f),
+                effectFraction,
+            )
+        }
+        else -> {
+            lerp(
+                MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.72f),
+                backgroundColor,
+                effectFraction,
+            )
+        }
     }
     return pseudoGlass(
         shape = shape,

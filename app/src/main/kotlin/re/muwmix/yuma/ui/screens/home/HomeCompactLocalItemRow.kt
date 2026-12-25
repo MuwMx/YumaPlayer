@@ -184,11 +184,16 @@ internal fun HomeCompactLocalItemRow(
                     shape = shape,
                     backgroundColor =
                         if (isActive) {
-                            colors.glassBorder.copy(alpha = tokens.surfaceBorderAlpha)
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
                         } else {
                             colors.glassBackground
                         },
-                    borderColor = colors.glassBorder,
+                    borderColor =
+                        if (isActive) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            colors.glassBorder
+                        },
                     position = position,
                 )
                 .clip(shape)

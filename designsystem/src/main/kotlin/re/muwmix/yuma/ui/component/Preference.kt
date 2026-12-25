@@ -128,6 +128,7 @@ private fun rememberSegmentedPreferenceItemShape(
         position = yumaSegmentPosition(index, count),
         tokens = tokens,
         radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f),
+        alwaysSegmented = true,
     )
 }
 

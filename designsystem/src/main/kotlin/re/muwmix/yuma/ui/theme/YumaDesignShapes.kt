@@ -283,17 +283,19 @@ fun rememberYumaGroupedShape(
     tokens: YumaDesignTokens = LocalYumaDesignTokens.current,
     radiusOverrideDp: Float? = null,
     horizontal: Boolean = false,
+    alwaysSegmented: Boolean = false,
 ): Shape {
     val outer = radiusOverrideDp ?: tokens.cornerRadiusDp
-    val grouped = tokens.cardSpacingDp <= 0.01f
+    val cornerRadiusDp = tokens.cornerRadiusDp
+    val grouped = alwaysSegmented || tokens.cardSpacingDp <= 0.01f
     val pixelCorners = tokens.pixelCornersEnabled
     val pixelStep = tokens.pixelStepDp
     val density = LocalDensity.current
-    return remember(position, outer, grouped, pixelCorners, pixelStep, horizontal, density) {
+    return remember(position, outer, cornerRadiusDp, grouped, alwaysSegmented, pixelCorners, pixelStep, horizontal, density) {
         val inner = when {
             !grouped -> outer
             pixelCorners -> 0f
-            else -> 2f.coerceAtMost(outer)
+            else -> (6f * (cornerRadiusDp / 16f)).coerceIn(0f, outer)
         }
 
         val topStart: Float

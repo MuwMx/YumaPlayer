@@ -53,6 +53,7 @@ internal fun rememberSegmentedCopyRowShape(
         position = yumaSegmentPosition(index, total),
         tokens = tokens,
         radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f),
+        alwaysSegmented = true,
     )
 }
 
