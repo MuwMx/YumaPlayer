@@ -468,6 +468,10 @@ fun SpeedDialSection(
                                                                 }
                                                             },
                                                         )
+                                                        .yumaHardShadow(
+                                                            shape = cardShape,
+                                                            enabled = tokens.hardShadowEnabled,
+                                                        )
                                                         .clip(cardShape)
                                                         .focusable(),
                                             ) {

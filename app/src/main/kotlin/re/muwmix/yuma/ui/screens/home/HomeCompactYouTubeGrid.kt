@@ -255,7 +255,7 @@ private fun HomeCompactYouTubeGridCard(
                     shape = shape,
                     backgroundColor = colors.glassBackground,
                     borderColor = colors.glassBorder,
-                    strokeWidth = tokens.borderWidthDp.dp,
+                    strokeWidth = (tokens.borderWidthDp * 0.7f).dp,
                 )
                 .clip(shape)
                 .padding(SettingsDimensions.SpaceS),

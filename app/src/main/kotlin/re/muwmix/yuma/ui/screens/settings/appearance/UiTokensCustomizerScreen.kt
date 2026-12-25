@@ -57,13 +57,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.AppFontPreference
 import re.muwmix.yuma.constants.CustomFontNameKey
 import re.muwmix.yuma.constants.CustomFontUriKey
 import re.muwmix.yuma.constants.CustomThemeColorKey
 import re.muwmix.yuma.constants.DotMatrixAccentsKey
+import re.muwmix.yuma.constants.DynamicThemeKey
 import re.muwmix.yuma.constants.FontPreferenceKey
 import re.muwmix.yuma.constants.UiDesignTokensKey
 import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
@@ -77,6 +80,7 @@ import re.muwmix.yuma.utils.PreferenceStore
 import re.muwmix.yuma.utils.dataStore
 import re.muwmix.yuma.utils.rememberEnumPreference
 import re.muwmix.yuma.utils.rememberPreference
+import java.util.Locale
 import kotlin.math.roundToInt
 
 private val CustomizerAccentSwatches = listOf(
@@ -97,22 +101,12 @@ fun UiTokensCustomizerScreen(navController: NavController) {
     val scope = rememberCoroutineScope()
 
     val (rawTokens) = rememberPreference(UiDesignTokensKey, defaultValue = "")
-    val (customThemeColor) = rememberPreference(CustomThemeColorKey, defaultValue = "#ED5564")
     val (fontPreference) = rememberEnumPreference(FontPreferenceKey, defaultValue = AppFontPreference.DEFAULT)
     val (customFontName) = rememberPreference(CustomFontNameKey, defaultValue = "")
     val (dotMatrixAccents) = rememberPreference(DotMatrixAccentsKey, defaultValue = true)
 
     var draftTokens by remember {
-        mutableStateOf(
-            YumaDesignTokensCodec.decodeOrDefault(rawTokens).let { decoded ->
-                if (decoded.customAccentHex == null) {
-                    val normalized = YumaDesignTokensCodec.normalizeHexOrNull(customThemeColor)
-                    if (normalized != null) decoded.copy(customAccentHex = normalized) else decoded
-                } else {
-                    decoded
-                }
-            },
-        )
+        mutableStateOf(YumaDesignTokensCodec.decodeOrDefault(rawTokens))
     }
     var hexInput by remember { mutableStateOf(draftTokens.customAccentHex.orEmpty()) }
     var hexError by remember { mutableStateOf<String?>(null) }
@@ -122,13 +116,9 @@ fun UiTokensCustomizerScreen(navController: NavController) {
     var importSuccess by remember { mutableStateOf(false) }
 
     LaunchedEffect(rawTokens) {
-        if (rawTokens.isNotBlank()) {
-            val decoded = YumaDesignTokensCodec.decodeOrDefault(rawTokens)
-            draftTokens = decoded
-            if (decoded.customAccentHex != null) {
-                hexInput = decoded.customAccentHex!!
-            }
-        }
+        val decoded = YumaDesignTokensCodec.decodeOrDefault(rawTokens)
+        draftTokens = decoded
+        hexInput = decoded.customAccentHex.orEmpty()
     }
 
     fun persistTokens(tokens: YumaDesignTokens) {
@@ -145,6 +135,7 @@ fun UiTokensCustomizerScreen(navController: NavController) {
         hexError = null
         PreferenceStore.launchEdit(context.dataStore) {
             this[UiDesignTokensKey] = YumaDesignTokensCodec.encode(updated)
+            this[DynamicThemeKey] = false
             this[CustomThemeColorKey] = "#$hex"
         }
     }
@@ -161,10 +152,18 @@ fun UiTokensCustomizerScreen(navController: NavController) {
             this[UiDesignTokensKey] = YumaDesignTokensCodec.encode(updated)
             this[DotMatrixAccentsKey] = updated.dotMatrixAccentsEnabled
             if (updated.customAccentHex != null) {
+                this[DynamicThemeKey] = false
                 this[CustomThemeColorKey] = "#${updated.customAccentHex}"
+            } else {
+                this[DynamicThemeKey] = true
+                this.remove(CustomThemeColorKey)
             }
             when (updated.fontId) {
-                "default" -> this[FontPreferenceKey] = AppFontPreference.DEFAULT.name
+                "default", null -> {
+                    this[FontPreferenceKey] = AppFontPreference.DEFAULT.name
+                    this[CustomFontUriKey] = ""
+                    this[CustomFontNameKey] = ""
+                }
                 "system" -> this[FontPreferenceKey] = AppFontPreference.SYSTEM.name
             }
         }
@@ -174,9 +173,11 @@ fun UiTokensCustomizerScreen(navController: NavController) {
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        val displayName = CustomFontLoader.displayName(context, uri)
         scope.launch {
-            val result = UiTokensFontStorage.copyAndValidateFont(context, uri, displayName)
+            val (displayName, result) = withContext(Dispatchers.IO) {
+                val name = CustomFontLoader.displayName(context, uri)
+                name to UiTokensFontStorage.copyAndValidateFont(context, uri, name)
+            }
             result.onSuccess { destFile ->
                 val updated = draftTokens.copy(fontId = destFile.name).sanitized()
                 draftTokens = updated
@@ -469,7 +470,7 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                         label = stringResource(R.string.ui_customizer_border_width),
                         value = draftTokens.borderWidthDp,
                         valueRange = 0f..4f,
-                        valueText = String.format("%.1f dp", draftTokens.borderWidthDp),
+                        valueText = String.format(Locale.US, "%.1f dp", draftTokens.borderWidthDp),
                         onValueChange = { draftTokens = draftTokens.copy(borderWidthDp = it) },
                         onValueChangeFinished = { persistTokens(draftTokens) },
                     )
@@ -477,7 +478,7 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                         label = stringResource(R.string.ui_customizer_border_alpha),
                         value = draftTokens.surfaceBorderAlpha,
                         valueRange = 0f..1f,
-                        valueText = String.format("%.2f", draftTokens.surfaceBorderAlpha),
+                        valueText = String.format(Locale.US, "%.2f", draftTokens.surfaceBorderAlpha),
                         onValueChange = { draftTokens = draftTokens.copy(surfaceBorderAlpha = it) },
                         onValueChangeFinished = { persistTokens(draftTokens) },
                     )
@@ -485,7 +486,7 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                         label = stringResource(R.string.ui_customizer_bg_effect_alpha),
                         value = draftTokens.bgEffectAlpha,
                         valueRange = 0f..0.25f,
-                        valueText = String.format("%.2f", draftTokens.bgEffectAlpha),
+                        valueText = String.format(Locale.US, "%.2f", draftTokens.bgEffectAlpha),
                         onValueChange = { draftTokens = draftTokens.copy(bgEffectAlpha = it) },
                         onValueChangeFinished = { persistTokens(draftTokens) },
                     )
@@ -615,7 +616,12 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                         OutlinedButton(
                             onClick = {
                                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                val text = clipboard?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
+                                val clip = clipboard?.primaryClip
+                                val text = if (clip != null && clip.itemCount > 0) {
+                                    clip.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
+                                } else {
+                                    ""
+                                }
                                 if (text.isNotBlank()) {
                                     importJsonInput = text
                                     importError = null
@@ -630,11 +636,11 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                                 val parsed = YumaDesignTokensCodec.decodeResult(importJsonInput)
                                 parsed.onSuccess { decoded ->
                                     var resolvedTokens = decoded
-                                    var resolvedFontPref: AppFontPreference? = null
+                                    val resolvedFontPref: AppFontPreference
                                     var resolvedFontUri: String? = null
                                     var resolvedFontName: String? = null
                                     when (val fid = decoded.fontId) {
-                                        "default" -> {
+                                        "default", null -> {
                                             resolvedFontPref = AppFontPreference.DEFAULT
                                             fontError = null
                                         }
@@ -642,7 +648,6 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                                             resolvedFontPref = AppFontPreference.SYSTEM
                                             fontError = null
                                         }
-                                        null -> fontError = null
                                         else -> {
                                             val file = UiTokensFontStorage.resolveFontFile(context, fid)
                                             if (file != null) {
@@ -659,9 +664,7 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                                     }
 
                                     draftTokens = resolvedTokens
-                                    if (resolvedTokens.customAccentHex != null) {
-                                        hexInput = resolvedTokens.customAccentHex!!
-                                    }
+                                    hexInput = resolvedTokens.customAccentHex.orEmpty()
                                     hexError = null
                                     importError = null
                                     importSuccess = true
@@ -670,11 +673,13 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                                         this[UiDesignTokensKey] = YumaDesignTokensCodec.encode(resolvedTokens)
                                         this[DotMatrixAccentsKey] = resolvedTokens.dotMatrixAccentsEnabled
                                         if (resolvedTokens.customAccentHex != null) {
+                                            this[DynamicThemeKey] = false
                                             this[CustomThemeColorKey] = "#${resolvedTokens.customAccentHex}"
+                                        } else {
+                                            this[DynamicThemeKey] = true
+                                            this.remove(CustomThemeColorKey)
                                         }
-                                        if (resolvedFontPref != null) {
-                                            this[FontPreferenceKey] = resolvedFontPref.name
-                                        }
+                                        this[FontPreferenceKey] = resolvedFontPref.name
                                         if (resolvedFontUri != null) {
                                             this[CustomFontUriKey] = resolvedFontUri
                                         }

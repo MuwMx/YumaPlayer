@@ -78,6 +78,7 @@ import re.muwmix.yuma.ui.menu.YouTubeSongMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.PixelCornerShape
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
@@ -357,11 +358,21 @@ internal fun CommunityPlaylistCard(
         raw.map { it.resize(544, 544) }
     }
 
-    val collageShape = remember(cardRadius) {
-        RoundedCornerShape(
-            topStart = cardRadius.dp,
-            topEnd = cardRadius.dp,
-        )
+    val collageShape = remember(tokens.pixelCornersEnabled, tokens.pixelStepDp, cardRadius) {
+        if (tokens.pixelCornersEnabled) {
+            PixelCornerShape(
+                topStart = cardRadius.dp,
+                topEnd = cardRadius.dp,
+                bottomEnd = 0.dp,
+                bottomStart = 0.dp,
+                step = tokens.pixelStepDp.dp,
+            )
+        } else {
+            RoundedCornerShape(
+                topStart = cardRadius.dp,
+                topEnd = cardRadius.dp,
+            )
+        }
     }
 
     Box(

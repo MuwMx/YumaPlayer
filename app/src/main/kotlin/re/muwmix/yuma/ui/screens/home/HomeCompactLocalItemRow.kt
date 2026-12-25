@@ -189,7 +189,7 @@ internal fun HomeCompactLocalItemRow(
                         },
                     borderColor = colors.glassBorder,
                     position = position,
-                    strokeWidth = tokens.borderWidthDp.dp,
+                    strokeWidth = (tokens.borderWidthDp * 0.7f).dp,
                 )
                 .clip(shape)
                 .padding(horizontal = tokens.cardPaddingDp.dp, vertical = 8.dp),
