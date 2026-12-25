@@ -6,7 +6,6 @@
 
 package re.muwmix.yuma.ui.screens.settings
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -119,18 +118,6 @@ fun PalettePickerScreen(navController: NavController) {
             }
         }
     }
-}
-
-// Заглушка экрана создания темы, чтобы не ломать граф навигации в MainActivity
-@Composable
-fun ThemeCreatorScreen(navController: NavController) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val monetEngineToast = stringResource(R.string.monet_engine_active_toast)
-    LaunchedEffect(Unit) {
-        Toast.makeText(context, monetEngineToast, Toast.LENGTH_SHORT).show()
-        navController.navigateUp()
-    }
-    Box(modifier = Modifier.fillMaxSize())
 }
 
 @ThemePreviews
