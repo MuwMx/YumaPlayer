@@ -25,7 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -160,18 +160,20 @@ fun YumaPopupMenu(
                         if (tokens.pixelCornersEnabled) {
                             Modifier.yumaCoverBorder(shape = shape, tokens = tokens)
                         } else if (tokens.borderWidthDp > 0f && tokens.surfaceBorderAlpha > 0f) {
-                            Modifier.drawWithContent {
-                                drawContent()
+                            Modifier.drawWithCache {
                                 val cornerRadiusPx = when (val outline = shape.createOutline(size, layoutDirection, this)) {
                                     is Outline.Rounded -> outline.roundRect.topLeftCornerRadius.x
                                     else -> 20.dp.toPx()
                                 }
-                                drawChromeOutline(
-                                    topLeft = Offset.Zero,
-                                    size = size,
-                                    cornerRadius = cornerRadiusPx,
-                                    alpha = chromeOutlineAlpha,
-                                )
+                                onDrawWithContent {
+                                    drawContent()
+                                    drawChromeOutline(
+                                        topLeft = Offset.Zero,
+                                        size = size,
+                                        cornerRadius = cornerRadiusPx,
+                                        alpha = chromeOutlineAlpha,
+                                    )
+                                }
                             }
                         } else {
                             Modifier

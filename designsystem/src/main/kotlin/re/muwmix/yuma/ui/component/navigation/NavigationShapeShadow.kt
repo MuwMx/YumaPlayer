@@ -7,7 +7,7 @@ package re.muwmix.yuma.ui.component
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
@@ -44,7 +44,7 @@ internal fun rememberNavigationShadowPaint(): Paint {
 internal fun Modifier.navigationShapeShadow(
     shape: Shape,
     shadowPaint: Paint,
-): Modifier = drawBehind {
+): Modifier = drawWithCache {
     val outline = shape.createOutline(size, layoutDirection, this)
     val shadowPath = Path().apply {
         when (outline) {
@@ -53,7 +53,9 @@ internal fun Modifier.navigationShapeShadow(
             is Outline.Generic -> addPath(outline.path)
         }
     }
-    drawIntoCanvas { canvas ->
-        canvas.drawPath(shadowPath, shadowPaint)
+    onDrawBehind {
+        drawIntoCanvas { canvas ->
+            canvas.drawPath(shadowPath, shadowPaint)
+        }
     }
 }

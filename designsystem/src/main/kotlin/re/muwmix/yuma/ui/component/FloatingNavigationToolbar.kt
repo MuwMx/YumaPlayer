@@ -20,7 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
@@ -166,18 +166,20 @@ fun FloatingNavigationToolbar(
                 if (showBorder && tokens.pixelCornersEnabled) {
                     Modifier.yumaCoverBorder(shape = capsuleShape, tokens = tokens)
                 } else if (showBorder && tokens.borderWidthDp > 0f && tokens.surfaceBorderAlpha > 0f) {
-                    Modifier.drawWithContent {
-                        drawContent()
+                    Modifier.drawWithCache {
                         val cornerRadiusPx = when (val outline = capsuleShape.createOutline(size, layoutDirection, this)) {
                             is Outline.Rounded -> outline.roundRect.topLeftCornerRadius.x
                             else -> NavigationBarCornerRadius.toPx()
                         }
-                        drawChromeOutline(
-                            topLeft = Offset.Zero,
-                            size = size,
-                            cornerRadius = cornerRadiusPx,
-                            alpha = chromeOutlineAlpha,
-                        )
+                        onDrawWithContent {
+                            drawContent()
+                            drawChromeOutline(
+                                topLeft = Offset.Zero,
+                                size = size,
+                                cornerRadius = cornerRadiusPx,
+                                alpha = chromeOutlineAlpha,
+                            )
+                        }
                     }
                 } else {
                     Modifier

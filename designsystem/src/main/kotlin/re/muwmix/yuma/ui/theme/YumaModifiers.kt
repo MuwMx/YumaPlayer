@@ -59,25 +59,27 @@ fun rememberYumaSegmentShape(
     radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f),
 )
 
-fun yumaSegmentShape(position: YumaSegmentPosition): RoundedCornerShape {
-    val large = SettingsDimensions.SegmentedCornerLarge
-    val small = SettingsDimensions.SegmentedCornerSmall
-    return when (position) {
-        YumaSegmentPosition.Single -> RoundedCornerShape(large)
-        YumaSegmentPosition.First -> RoundedCornerShape(
-            topStart = large,
-            topEnd = large,
-            bottomStart = small,
-            bottomEnd = small,
-        )
-        YumaSegmentPosition.Middle -> RoundedCornerShape(small)
-        YumaSegmentPosition.Last -> RoundedCornerShape(
-            topStart = small,
-            topEnd = small,
-            bottomStart = large,
-            bottomEnd = large,
-        )
-    }
+private val SegmentShapeSingle = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
+private val SegmentShapeFirst = RoundedCornerShape(
+    topStart = SettingsDimensions.SegmentedCornerLarge,
+    topEnd = SettingsDimensions.SegmentedCornerLarge,
+    bottomStart = SettingsDimensions.SegmentedCornerSmall,
+    bottomEnd = SettingsDimensions.SegmentedCornerSmall,
+)
+private val SegmentShapeMiddle = RoundedCornerShape(SettingsDimensions.SegmentedCornerSmall)
+private val SegmentShapeLast = RoundedCornerShape(
+    topStart = SettingsDimensions.SegmentedCornerSmall,
+    topEnd = SettingsDimensions.SegmentedCornerSmall,
+    bottomStart = SettingsDimensions.SegmentedCornerLarge,
+    bottomEnd = SettingsDimensions.SegmentedCornerLarge,
+)
+private val DefaultGlassShape = RoundedCornerShape(SettingsDimensions.GlassCornerRadius)
+
+fun yumaSegmentShape(position: YumaSegmentPosition): RoundedCornerShape = when (position) {
+    YumaSegmentPosition.Single -> SegmentShapeSingle
+    YumaSegmentPosition.First -> SegmentShapeFirst
+    YumaSegmentPosition.Middle -> SegmentShapeMiddle
+    YumaSegmentPosition.Last -> SegmentShapeLast
 }
 
 fun yumaSegmentAlphas(position: YumaSegmentPosition): Pair<Float, Float> = when (position) {
@@ -194,7 +196,7 @@ fun Modifier.coverBorder(
 
 @Composable
 fun Modifier.pseudoGlass(
-    shape: Shape = RoundedCornerShape(SettingsDimensions.GlassCornerRadius),
+    shape: Shape = DefaultGlassShape,
     pseudoBlur: PseudoBlur = PseudoBlur.default(),
 ): Modifier = this
     .clip(shape)
@@ -209,7 +211,7 @@ fun Modifier.pseudoGlass(
 
 @Composable
 fun Modifier.pseudoGlass(
-    shape: Shape = RoundedCornerShape(SettingsDimensions.GlassCornerRadius),
+    shape: Shape = DefaultGlassShape,
     position: YumaSegmentPosition = YumaSegmentPosition.Single,
     backgroundColor: Color = LocalYumaColors.current.glassBackground,
     borderColor: Color = LocalYumaColors.current.glassBorder,

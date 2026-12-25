@@ -11,7 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
@@ -211,12 +211,22 @@ class PixelCornerShape(
                 .coerceAtLeast(1)
                 .toFloat()
 
+        private val EmptyInsets = IntArray(0)
+        private val InsetsCache: Array<IntArray> = Array(65) { steps ->
+            if (steps <= 0) EmptyInsets else computeCornerInsets(steps)
+        }
+
+        private fun cornerInsets(steps: Int): IntArray = when {
+            steps <= 0 -> EmptyInsets
+            steps < InsetsCache.size -> InsetsCache[steps]
+            else -> computeCornerInsets(steps)
+        }
+
         /**
          * Horizontal inset in step units for each row from the outer edge (0) to the
          * straight edge (steps - 1), producing a crisp symmetric stair-step curve.
          */
-        private fun cornerInsets(steps: Int): IntArray {
-            if (steps <= 0) return IntArray(0)
+        private fun computeCornerInsets(steps: Int): IntArray {
             if (steps == 1) return intArrayOf(1)
             val result = IntArray(steps)
             val r = steps.toDouble()
@@ -392,10 +402,14 @@ fun Modifier.yumaHardShadow(
     } else {
         color
     }
-    return this.drawBehind {
+    return this.drawWithCache {
         val outline = shape.createOutline(size, layoutDirection, this)
-        translate(left = offsetX.toPx(), top = offsetY.toPx()) {
-            drawOutline(outline = outline, color = resolvedColor)
+        val dx = offsetX.toPx()
+        val dy = offsetY.toPx()
+        onDrawBehind {
+            translate(left = dx, top = dy) {
+                drawOutline(outline = outline, color = resolvedColor)
+            }
         }
     }
 }
