@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -39,8 +38,12 @@ import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaGroupedShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 @Composable
@@ -110,7 +113,11 @@ internal fun MenuSecondaryGlassTile(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalYumaColors.current
-    val shape = remember { RoundedCornerShape(SettingsDimensions.RadiusL) }
+    val tokens = LocalYumaDesignTokens.current
+    val shape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.RadiusL.value / 16f)).coerceAtMost(32f),
+    )
     val contentColor = when {
         !item.enabled -> colors.textPrimary.copy(alpha = SettingsDimensions.AlphaDisabled)
         item.isError -> MaterialTheme.colorScheme.error
@@ -125,6 +132,7 @@ internal fun MenuSecondaryGlassTile(
                 pressedScale = 0.96f,
                 onClick = item.onClick,
             )
+            .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled)
             .yumaGlassCard(
                 shape = shape,
                 backgroundColor = containerColor,
@@ -170,23 +178,20 @@ internal fun MenuSegmentedGlassRow(
     index: Int = 0,
     count: Int = 1,
 ) {
-    val shape = remember(index, count) {
-        val large = SettingsDimensions.SegmentedCornerLarge
-        val small = SettingsDimensions.SegmentedCornerSmall
-        when {
-            count <= 1 -> RoundedCornerShape(large)
-            index == 0 -> RoundedCornerShape(topStart = large, topEnd = large, bottomEnd = small, bottomStart = small)
-            index == count - 1 -> RoundedCornerShape(topStart = small, topEnd = small, bottomEnd = large, bottomStart = large)
-            else -> RoundedCornerShape(small)
-        }
-    }
+    val tokens = LocalYumaDesignTokens.current
     val position = remember(index, count) { yumaSegmentPosition(index, count) }
+    val shape = rememberYumaGroupedShape(
+        position = position,
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f),
+    )
     val colors = LocalYumaColors.current
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .yumaClickable(pressedScale = 0.98f, onClick = onClick)
+            .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled)
             .yumaGlassCard(
                 shape = shape,
                 backgroundColor = colors.glassBackground,

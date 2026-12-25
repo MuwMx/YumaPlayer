@@ -22,8 +22,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +58,11 @@ import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.heroScrollCoverMotion
 import re.muwmix.yuma.ui.screens.home.HomeLayoutConfig
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.resize
 
 @Composable
@@ -100,6 +103,11 @@ internal fun HeroMediaCard(
     trailingIconRes: Int? = null,
 ) {
     val context = LocalContext.current
+    val tokens = LocalYumaDesignTokens.current
+    val shapeScale = tokens.cornerRadiusDp / 16f
+    val artistShape = rememberYumaArtistShape(tokens)
+    val seedCoverShape = rememberYumaCardShape(tokens, radiusOverrideDp = 4f * shapeScale)
+    val actionPillShape = rememberYumaCardShape(tokens, radiusOverrideDp = 18f * shapeScale)
     val (wPx, hPx) = rememberHeroImageSizePx()
     val imageRequest = remember(item.thumbnailUrl, wPx, hPx, context) {
         ImageRequest.Builder(context)
@@ -231,13 +239,15 @@ internal fun HeroMediaCard(
                                     .scale(Scale.FILL)
                                     .build()
                             }
+                            val resolvedSeedShape = if (isRoundSeed) artistShape else seedCoverShape
                             AsyncImage(
                                 model = seedRequest,
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .size(18.dp)
-                                    .clip(if (isRoundSeed) CircleShape else RoundedCornerShape(4.dp)),
+                                    .clip(resolvedSeedShape)
+                                    .yumaCoverBorder(shape = resolvedSeedShape, tokens = tokens),
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                         }
@@ -298,8 +308,10 @@ internal fun HeroMediaCard(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .height(36.dp)
-                        .clip(CircleShape)
+                        .yumaHardShadow(shape = actionPillShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
+                        .clip(actionPillShape)
                         .background(HeroCarouselTokens.ArtOverlayButtonSurface)
+                        .yumaCoverBorder(shape = actionPillShape, tokens = tokens)
                         .combinedClickable(onClick = onPrimaryClick, onLongClick = onLongClick)
                         .padding(horizontal = 16.dp)
                 ) {

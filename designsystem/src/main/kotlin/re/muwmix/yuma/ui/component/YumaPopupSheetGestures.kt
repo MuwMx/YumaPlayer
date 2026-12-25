@@ -52,6 +52,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.AnimationLevel
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 // Spring constants are unchanged from the sheet implementation.
 internal val SheetSpring = spring<Float>(
@@ -363,10 +366,29 @@ internal fun sheetCardModifier(
                 onClick = {},
             )
     }
+    val tokens = LocalYumaDesignTokens.current
+    val effectiveTopGlowAlpha = if (tokens.bgEffectAlpha != 0.12f) {
+        (topGlowAlpha * (tokens.bgEffectAlpha / 0.12f)).coerceIn(0f, 0.5f)
+    } else {
+        topGlowAlpha
+    }
     sheetModifier = sheetModifier
-        .shadow(elevation = 10.dp, shape = sheetShape, clip = false)
+        .then(
+            if (tokens.hardShadowEnabled) {
+                Modifier.yumaHardShadow(shape = sheetShape, enabled = true)
+            } else {
+                Modifier.shadow(elevation = 10.dp, shape = sheetShape, clip = false)
+            },
+        )
         .clip(sheetShape)
         .background(containerColor, sheetShape)
+        .then(
+            if (tokens.pixelCornersEnabled) {
+                Modifier.yumaCoverBorder(shape = sheetShape, tokens = tokens)
+            } else {
+                Modifier
+            },
+        )
         .drawWithContent {
             drawContent()
             val stackFraction = effectiveDepthAboveProvider().coerceIn(0f, 2f)
@@ -380,7 +402,7 @@ internal fun sheetCardModifier(
         }
         .drawWithCache {
             val glowBrush = Brush.verticalGradient(
-                0.0f to primaryGlowColor.copy(alpha = topGlowAlpha),
+                0.0f to primaryGlowColor.copy(alpha = effectiveTopGlowAlpha),
                 0.5f to Color.Transparent,
                 startY = 0f,
                 endY = size.height,

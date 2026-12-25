@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +40,9 @@ import re.muwmix.yuma.ui.component.ListDialog
 import re.muwmix.yuma.ui.component.ListItem
 import re.muwmix.yuma.ui.component.YumaTrackRow
 import re.muwmix.yuma.ui.menu.AddToPlaylistDialog
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.utils.resize
 
 internal data class SplitArtist(
@@ -162,6 +164,8 @@ internal fun AlbumArtistSelectDialog(
             items = splitArtists.distinctBy { it.name },
             key = { it.name },
         ) { splitArtist ->
+            val tokens = LocalYumaDesignTokens.current
+            val artistShape = rememberYumaArtistShape(tokens)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier =
@@ -184,7 +188,8 @@ internal fun AlbumArtistSelectDialog(
                         modifier =
                             Modifier
                                 .size(ListThumbnailSize)
-                                .clip(CircleShape),
+                                .clip(artistShape)
+                                .yumaCoverBorder(shape = artistShape, tokens = tokens),
                     )
                 }
                 Text(

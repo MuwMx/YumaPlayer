@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
@@ -64,8 +63,11 @@ import re.muwmix.yuma.spotify.SpotifyLibraryRepository
 import re.muwmix.yuma.ui.main.LocalDatabase
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.utils.rememberPreference
 import timber.log.Timber
 import java.time.LocalDateTime
@@ -116,6 +118,7 @@ internal fun CreatePlaylistSheetContent(
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
 
     val innerTubeCookie by rememberPreference(InnerTubeCookieKey, "")
     val isYouTubeSignedIn = innerTubeCookie.isNotEmpty()
@@ -274,7 +277,7 @@ internal fun CreatePlaylistSheetContent(
             ) {
                 targets.forEach { (target, labelRes, enabled) ->
                     val isSelected = selectedTarget == target
-                    val shape = RoundedCornerShape(16.dp)
+                    val shape = rememberYumaCardShape(tokens = tokens)
                     val backgroundColor =
                         if (isSelected) {
                             MaterialTheme.colorScheme.primaryContainer
@@ -306,6 +309,7 @@ internal fun CreatePlaylistSheetContent(
                                         Toast.makeText(context, notLoggedInMessage, Toast.LENGTH_SHORT).show()
                                     }
                                 }
+                                .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled)
                                 .yumaGlassCard(
                                     shape = shape,
                                     backgroundColor = backgroundColor,
@@ -350,7 +354,7 @@ internal fun CreatePlaylistSheetContent(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            val cancelShape = CircleShape
+            val cancelShape = if (tokens.pixelCornersEnabled) rememberYumaCardShape(tokens = tokens) else CircleShape
             Box(
                 contentAlignment = Alignment.Center,
                 modifier =
@@ -358,6 +362,7 @@ internal fun CreatePlaylistSheetContent(
                         .weight(1f)
                         .height(46.dp)
                         .yumaClickable(enabled = !isCreating, onClick = onCancel)
+                        .yumaHardShadow(shape = cancelShape, enabled = tokens.hardShadowEnabled)
                         .yumaGlassCard(
                             shape = cancelShape,
                             backgroundColor = yumaColors.glassBackground,
@@ -374,7 +379,7 @@ internal fun CreatePlaylistSheetContent(
                 )
             }
 
-            val createShape = CircleShape
+            val createShape = if (tokens.pixelCornersEnabled) rememberYumaCardShape(tokens = tokens) else CircleShape
             Box(
                 contentAlignment = Alignment.Center,
                 modifier =
@@ -382,6 +387,7 @@ internal fun CreatePlaylistSheetContent(
                         .weight(1f)
                         .height(46.dp)
                         .yumaClickable(enabled = isValid, onClick = { submitCreate() })
+                        .yumaHardShadow(shape = createShape, enabled = tokens.hardShadowEnabled)
                         .yumaGlassCard(
                             shape = createShape,
                             backgroundColor =

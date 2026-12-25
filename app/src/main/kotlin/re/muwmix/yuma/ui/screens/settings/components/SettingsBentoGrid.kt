@@ -64,10 +64,13 @@ import re.muwmix.yuma.ui.screens.settings.SettingsGroup
 import re.muwmix.yuma.ui.screens.settings.SettingsItem
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 private val ToggleSegmentWidth = 34.dp
 private val ToggleSegmentHeight = 28.dp
@@ -86,7 +89,12 @@ fun SettingsLayoutToggle(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalYumaColors.current
-    val pillShape = RoundedCornerShape(50)
+    val tokens = LocalYumaDesignTokens.current
+    val pillShape = if (tokens.pixelCornersEnabled) {
+        rememberYumaCardShape(tokens = tokens)
+    } else {
+        RoundedCornerShape(50)
+    }
     val density = LocalDensity.current
     val segmentWidthPx = with(density) { ToggleSegmentWidth.toPx() }
     val targetFraction = if (selectedLayout == SettingsLayout.BENTO) 1f else 0f
@@ -103,6 +111,7 @@ fun SettingsLayoutToggle(
 
     Box(
         modifier = modifier
+            .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
             .yumaGlassCard(
                 shape = pillShape,
                 backgroundColor = colors.glassBackground,
@@ -152,7 +161,12 @@ private fun LayoutToggleSegment(
     unselectedTint: Color,
     onClick: () -> Unit,
 ) {
-    val pillShape = RoundedCornerShape(50)
+    val tokens = LocalYumaDesignTokens.current
+    val pillShape = if (tokens.pixelCornersEnabled) {
+        rememberYumaCardShape(tokens = tokens)
+    } else {
+        RoundedCornerShape(50)
+    }
     Box(
         modifier = Modifier
             .size(width = ToggleSegmentWidth, height = ToggleSegmentHeight)
@@ -260,7 +274,11 @@ private fun SettingsBentoTile(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalYumaColors.current
-    val shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
+    val tokens = LocalYumaDesignTokens.current
+    val shape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f),
+    )
     val effectiveAccent = if (item.accentColor.isSpecified) item.accentColor else MaterialTheme.colorScheme.primary
     val iconContentCandidate = contentColorFor(effectiveAccent)
     val iconContentColor = if (iconContentCandidate.isSpecified) iconContentCandidate else colors.textPrimary
@@ -275,6 +293,7 @@ private fun SettingsBentoTile(
                 cornerRadius = SettingsDimensions.SegmentedCornerLarge,
             )
             .yumaClickable(pressedScale = 0.96f, onClick = item.onClick)
+            .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled)
             .yumaGlassCard(
                 shape = shape,
                 backgroundColor = colors.glassBackground,
@@ -440,9 +459,15 @@ private fun BentoIconBadge(
 @Composable
 private fun BentoStatusBadge(text: String) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val badgeShape = if (tokens.pixelCornersEnabled) {
+        rememberYumaCardShape(tokens = tokens, radiusOverrideDp = (tokens.cornerRadiusDp * 0.5f).coerceAtMost(12f))
+    } else {
+        RoundedCornerShape(SettingsDimensions.SegmentedBadgeCornerPercent)
+    }
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(SettingsDimensions.SegmentedBadgeCornerPercent))
+            .clip(badgeShape)
             .background(colors.buttonSecondary)
             .padding(
                 horizontal = SettingsDimensions.BadgePaddingH,

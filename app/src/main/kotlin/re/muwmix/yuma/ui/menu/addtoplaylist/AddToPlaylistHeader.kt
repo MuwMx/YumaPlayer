@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.YumaChip
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 
 @Composable
 internal fun AddToPlaylistHeader(
@@ -114,6 +116,11 @@ internal fun AddToPlaylistHeader(
         }
 
         AnimatedVisibility(visible = showSearchField) {
+            val tokens = LocalYumaDesignTokens.current
+            val searchShape = rememberYumaCardShape(
+                tokens = tokens,
+                radiusOverrideDp = (tokens.cornerRadiusDp * (18f / 16f)).coerceAtMost(32f),
+            )
             TextField(
                 value = searchQuery,
                 onValueChange = onSearchQueryChange,
@@ -147,7 +154,7 @@ internal fun AddToPlaylistHeader(
                         focusedIndicatorColor = Color.Transparent,
                         unfocusedIndicatorColor = Color.Transparent,
                     ),
-                shape = RoundedCornerShape(18.dp),
+                shape = searchShape,
                 modifier =
                     Modifier
                         .fillMaxWidth()

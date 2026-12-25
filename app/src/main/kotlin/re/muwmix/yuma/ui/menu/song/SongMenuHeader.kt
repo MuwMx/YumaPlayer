@@ -11,7 +11,6 @@ import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +37,8 @@ import re.muwmix.yuma.ui.component.YumaIconButton
 import re.muwmix.yuma.ui.component.YumaTrackRow
 import re.muwmix.yuma.ui.menu.MenuSecondaryTileGrid
 import re.muwmix.yuma.ui.menu.MenuSecondaryTileItem
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.utils.LikeSourceResolver
 import re.muwmix.yuma.utils.SyncUtils
@@ -53,10 +54,15 @@ internal fun SongMenuHeader(
     syncUtils: SyncUtils,
 ) {
     val (syncSpotifyLikes) = rememberPreference(SpotifySyncLikesKey, false)
+    val tokens = LocalYumaDesignTokens.current
+    val headerShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (28f / 16f)).coerceAtMost(32f),
+    )
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .yumaGlassCard(shape = RoundedCornerShape(28.dp)),
+            .yumaGlassCard(shape = headerShape),
     ) {
         YumaTrackRow(
             song = song,

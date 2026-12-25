@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -38,7 +37,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import re.muwmix.yuma.designsystem.R
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 fun StarDialog(
@@ -80,6 +82,14 @@ fun StarDialog(
 
             Spacer(modifier = Modifier.height(4.dp))
 
+            val tokens = LocalYumaDesignTokens.current
+            val primaryShape = rememberYumaCardShape(tokens = tokens)
+            val secondaryShape = rememberYumaCardShape(
+                tokens = tokens,
+                radiusOverrideDp = (tokens.cornerRadiusDp * (14f / 16f)).coerceAtMost(32f),
+            )
+            val secondaryBorderAlpha = (0.45f * (tokens.surfaceBorderAlpha / 0.22f)).coerceIn(0f, 1f)
+
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -89,7 +99,8 @@ fun StarDialog(
                         uriHandler.openUri("https://github.com/MuwMx/YumaPlayer")
                         onSupport()
                     }
-                    .clip(RoundedCornerShape(16.dp))
+                    .yumaHardShadow(shape = primaryShape, enabled = tokens.hardShadowEnabled)
+                    .clip(primaryShape)
                     .background(MaterialTheme.colorScheme.primary),
             ) {
                 Row(
@@ -119,11 +130,18 @@ fun StarDialog(
                     .fillMaxWidth()
                     .height(48.dp)
                     .yumaClickable { onLater() }
-                    .clip(RoundedCornerShape(14.dp))
-                    .border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
-                        shape = RoundedCornerShape(14.dp),
+                    .yumaHardShadow(shape = secondaryShape, enabled = tokens.hardShadowEnabled)
+                    .clip(secondaryShape)
+                    .then(
+                        if (tokens.borderWidthDp > 0f && secondaryBorderAlpha > 0f) {
+                            Modifier.border(
+                                width = tokens.borderWidthDp.dp,
+                                color = MaterialTheme.colorScheme.outline.copy(alpha = secondaryBorderAlpha),
+                                shape = secondaryShape,
+                            )
+                        } else {
+                            Modifier
+                        },
                     ),
             ) {
                 Text(

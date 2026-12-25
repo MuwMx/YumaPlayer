@@ -33,7 +33,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import re.muwmix.yuma.ui.screens.Screens
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaMotion
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaCombinedClickable
 
 import re.muwmix.yuma.constants.NavigationTabContentPaddingVertical
@@ -73,6 +75,13 @@ internal fun RowScope.NavigationTabItem(
         label = "ContentColor",
     )
 
+    val tokens = LocalYumaDesignTokens.current
+    val tabShape = if (tokens.pixelCornersEnabled) {
+        rememberYumaCardShape(tokens = tokens)
+    } else {
+        CircleShape
+    }
+
     Box(
         modifier = modifier
             .weight(1f)
@@ -81,12 +90,12 @@ internal fun RowScope.NavigationTabItem(
                 horizontal = NavigationTabSlotPaddingHorizontal,
                 vertical = NavigationTabSlotPaddingVertical,
             )
-            .clip(CircleShape)
             .yumaCombinedClickable(
                 pressedScale = NavigationTabPressedScale,
                 onClick = onClick,
                 onDoubleClick = onDoubleClick,
-            ),
+            )
+            .clip(tabShape),
         contentAlignment = Alignment.Center,
     ) {
         if (drawSelector && selectionFactor > NavigationTabSelectorVisibleThreshold) {
@@ -101,7 +110,7 @@ internal fun RowScope.NavigationTabItem(
                     }
                     .background(
                         color = MaterialTheme.colorScheme.primary.copy(alpha = NavigationTabSelectorAlpha),
-                        shape = CircleShape,
+                        shape = tabShape,
                     ),
             )
         }

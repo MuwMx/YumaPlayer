@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -37,6 +36,10 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.ui.component.LyricsShareImageDialog
 import re.muwmix.yuma.ui.component.LyricsSharePayload
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 internal fun LyricsShareChoiceDialog(
@@ -51,15 +54,22 @@ internal fun LyricsShareChoiceDialog(
 ) {
     if (showShareDialog && shareDialogData != null) {
         val (lyricsText, songTitle, artists) = shareDialogData
+        val tokens = LocalYumaDesignTokens.current
+        val dialogShape = rememberYumaCardShape(
+            tokens = tokens,
+            radiusOverrideDp = (tokens.cornerRadiusDp * (28f / 16f)).coerceAtMost(32f),
+        )
         BasicAlertDialog(onDismissRequest = onDismissShareDialog) {
             Card(
-                shape = RoundedCornerShape(28.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                shape = dialogShape,
+                elevation = CardDefaults.cardElevation(defaultElevation = if (tokens.hardShadowEnabled) 0.dp else 8.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 modifier =
                     Modifier
                         .padding(16.dp)
-                        .fillMaxWidth(0.85f),
+                        .fillMaxWidth(0.85f)
+                        .yumaHardShadow(shape = dialogShape, enabled = tokens.hardShadowEnabled)
+                        .yumaCoverBorder(shape = dialogShape, tokens = tokens),
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(

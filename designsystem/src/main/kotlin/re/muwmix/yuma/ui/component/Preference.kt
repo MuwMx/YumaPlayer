@@ -86,10 +86,14 @@ import re.muwmix.yuma.constants.HISTORY_DURATION_DEFAULT
 import re.muwmix.yuma.constants.HISTORY_DURATION_RANGE
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaGroupedShape
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import kotlin.math.roundToInt
 
@@ -106,55 +110,39 @@ private val PreferenceEntryHorizontalPadding = SettingsDimensions.RowHorizontalP
 private val PreferenceEntryVerticalPadding = SettingsDimensions.RowVerticalPadding
 
 @Composable
-fun rememberPreferenceIconShape(key: Any? = LocalPreferenceItemIndex.current): Shape =
-    remember(key) { RoundedCornerShape(SettingsDimensions.RadiusM) }
+fun rememberPreferenceIconShape(key: Any? = LocalPreferenceItemIndex.current): Shape {
+    val tokens = LocalYumaDesignTokens.current
+    return rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.RadiusM.value / 16f)).coerceAtMost(32f),
+    )
+}
 
-private fun segmentedPreferenceItemShape(
+@Composable
+private fun rememberSegmentedPreferenceItemShape(
     index: Int,
     count: Int,
 ): Shape {
-    val large = SettingsDimensions.SegmentedCornerLarge
-    val small = SettingsDimensions.SegmentedCornerSmall
-    return when {
-        count <= 1 -> {
-            RoundedCornerShape(large)
-        }
-
-        index == 0 -> {
-            RoundedCornerShape(
-                topStart = large,
-                topEnd = large,
-                bottomEnd = small,
-                bottomStart = small,
-            )
-        }
-
-        index == count - 1 -> {
-            RoundedCornerShape(
-                topStart = small,
-                topEnd = small,
-                bottomEnd = large,
-                bottomStart = large,
-            )
-        }
-
-        else -> {
-            RoundedCornerShape(small)
-        }
-    }
+    val tokens = LocalYumaDesignTokens.current
+    return rememberYumaGroupedShape(
+        position = yumaSegmentPosition(index, count),
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f),
+    )
 }
 
+@Composable
 private fun preferenceItemShapeForPosition(position: PreferenceGroupPosition?): Shape =
     when (position) {
         null,
         PreferenceGroupPosition.Single,
-        -> segmentedPreferenceItemShape(index = 0, count = 1)
+        -> rememberSegmentedPreferenceItemShape(index = 0, count = 1)
 
-        PreferenceGroupPosition.First -> segmentedPreferenceItemShape(index = 0, count = 2)
+        PreferenceGroupPosition.First -> rememberSegmentedPreferenceItemShape(index = 0, count = 2)
 
-        PreferenceGroupPosition.Middle -> segmentedPreferenceItemShape(index = 1, count = 3)
+        PreferenceGroupPosition.Middle -> rememberSegmentedPreferenceItemShape(index = 1, count = 3)
 
-        PreferenceGroupPosition.Last -> segmentedPreferenceItemShape(index = 1, count = 2)
+        PreferenceGroupPosition.Last -> rememberSegmentedPreferenceItemShape(index = 1, count = 2)
     }
 
 @Composable
@@ -171,6 +159,7 @@ fun PreferenceEntry(
     shape: Shape? = null,
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
     val isInGroup = LocalPreferenceInGroup.current
     val groupPosition = LocalPreferenceGroupPosition.current
     val segmentPosition = when (if (isInGroup) groupPosition else PreferenceGroupPosition.Single) {
@@ -196,6 +185,7 @@ fun PreferenceEntry(
                 Modifier
             }
         )
+        .yumaHardShadow(shape = resolvedShape, enabled = tokens.hardShadowEnabled)
         .yumaGlassCard(
             shape = resolvedShape,
             backgroundColor = colors.glassBackground,
@@ -486,7 +476,7 @@ private fun <T> PreferenceSelectionBottomSheet(
                 key = { index, value -> preferenceOptionKey(index, value) },
                 contentType = { _, _ -> "preference_option" },
             ) { index, value ->
-                val shape = segmentedPreferenceItemShape(index, values.size)
+                val shape = rememberSegmentedPreferenceItemShape(index, values.size)
                 val position = yumaSegmentPosition(index, values.size)
                 val isLast = index == values.lastIndex
                 PreferenceSelectionOption(
@@ -514,6 +504,7 @@ fun PreferenceSelectionOption(
     onClick: () -> Unit,
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
     val contentColor =
         if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
     val descriptionColor =
@@ -529,6 +520,7 @@ fun PreferenceSelectionOption(
             modifier
                 .fillMaxWidth()
                 .yumaClickable(pressedScale = 0.985f, onClick = onClick)
+                .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
                     shape = shape,
                     backgroundColor = backgroundColor,
@@ -594,11 +586,16 @@ fun PreferenceSelectionOption(
 
 @Composable
 private fun PreferenceValueChip(text: String) {
+    val tokens = LocalYumaDesignTokens.current
+    val chipShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (20f / 16f)).coerceAtMost(32f),
+    )
     Box(
         modifier =
             Modifier
                 .height(38.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .clip(chipShape)
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
                 .padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,

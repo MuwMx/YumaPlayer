@@ -46,10 +46,12 @@ import re.muwmix.yuma.ui.screens.settings.SettingsItem
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.rememberYumaGroupedShape
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 @Composable
@@ -115,9 +117,14 @@ fun SettingsRow(
             }
 
             item.badge?.let { badge ->
+                val tokens = LocalYumaDesignTokens.current
+                val badgeShape = rememberYumaCardShape(
+                    tokens = tokens,
+                    radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.BadgeCornerRadius.value / 16f)).coerceAtMost(32f),
+                )
                 Spacer(modifier = Modifier.width(SettingsDimensions.BadgeSpacing))
                 Surface(
-                    shape = RoundedCornerShape(SettingsDimensions.BadgeCornerRadius),
+                    shape = badgeShape,
                     color = MaterialTheme.colorScheme.surfaceContainerHighest,
                 ) {
                     Text(
@@ -181,6 +188,7 @@ fun SettingsSegmentedItem(
     val position = remember(index, count) { yumaSegmentPosition(index, count) }
 
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -191,6 +199,7 @@ fun SettingsSegmentedItem(
                 cornerRadius = SettingsDimensions.SegmentedCornerLarge,
             )
             .yumaClickable(pressedScale = 0.985f, onClick = item.onClick)
+            .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled)
             .yumaGlassCard(shape = shape, backgroundColor = colors.glassBackground, borderColor = colors.glassBorder, position = position)
             .clip(shape),
     ) {
@@ -243,9 +252,14 @@ fun SettingsSegmentedItem(
             }
 
             item.badge?.let { badge ->
+                val badgeShape = if (tokens.pixelCornersEnabled) {
+                    rememberYumaCardShape(tokens = tokens, radiusOverrideDp = (tokens.cornerRadiusDp * 0.5f).coerceAtMost(12f))
+                } else {
+                    RoundedCornerShape(SettingsDimensions.SegmentedBadgeCornerPercent)
+                }
                 Spacer(modifier = Modifier.width(SettingsDimensions.SegmentedBadgeSpacing))
                 Surface(
-                    shape = RoundedCornerShape(SettingsDimensions.SegmentedBadgeCornerPercent),
+                    shape = badgeShape,
                     color = MaterialTheme.colorScheme.surfaceContainerHighest,
                 ) {
                     Text(

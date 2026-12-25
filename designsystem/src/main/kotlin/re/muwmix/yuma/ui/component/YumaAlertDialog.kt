@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -26,8 +25,11 @@ import androidx.compose.ui.window.DialogProperties
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 fun YumaAlertDialog(
@@ -43,17 +45,32 @@ fun YumaAlertDialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
+        val tokens = LocalYumaDesignTokens.current
+        val dialogShape = rememberYumaCardShape(
+            tokens = tokens,
+            radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.DialogCornerRadius.value / 16f)).coerceAtMost(32f),
+        )
+        val borderColor = LocalYumaColors.current.glassBorder.let {
+            it.copy(alpha = (it.alpha * (tokens.surfaceBorderAlpha / 0.22f)).coerceIn(0f, 1f))
+        }
+        val borderWidth = if (tokens.borderWidthDp != 1f) {
+            (tokens.borderWidthDp * 0.7f).dp
+        } else {
+            SettingsDimensions.GlassBorderThickness
+        }
         Surface(
             modifier = modifier
                 .padding(horizontal = SettingsDimensions.DialogHorizontalMargin)
                 .widthIn(max = SettingsDimensions.DialogMaxWidth)
-                .fillMaxWidth(),
-            shape = RoundedCornerShape(SettingsDimensions.DialogCornerRadius),
+                .fillMaxWidth()
+                .yumaHardShadow(shape = dialogShape, enabled = tokens.hardShadowEnabled),
+            shape = dialogShape,
             color = LocalYumaColors.current.sheetBackground,
-            border = BorderStroke(
-                width = SettingsDimensions.GlassBorderThickness,
-                color = LocalYumaColors.current.glassBorder,
-            ),
+            border = if (borderWidth > 0.dp && borderColor.alpha > 0f) {
+                BorderStroke(width = borderWidth, color = borderColor)
+            } else {
+                null
+            },
             tonalElevation = 0.dp,
         ) {
             Column(

@@ -21,8 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -58,8 +56,13 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.db.entities.Album
 import re.muwmix.yuma.db.entities.Artist
 import re.muwmix.yuma.db.entities.Playlist
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.PlayerColorExtractor
 import re.muwmix.yuma.ui.theme.extractThemeColor
+import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.utils.joinByBullet
 
 private val LibraryCardThumbnailSize = 72.dp
@@ -75,10 +78,18 @@ fun LibraryPinnedCollectionTile(
     subtitle: String? = null,
     accentColor: Color = MaterialTheme.colorScheme.primary,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val scale = tokens.cornerRadiusDp / 16f
+    val cardShape = rememberYumaCardShape(tokens, radiusOverrideDp = 24f * scale)
+    val iconShape = rememberYumaArtistShape(tokens)
+    val cardPadding = (14f * (tokens.cardPaddingDp / 12f)).dp
     Card(
-        shape = RoundedCornerShape(24.dp),
+        shape = cardShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = modifier,
+        modifier =
+            modifier
+                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
+                .yumaCoverBorder(shape = cardShape, tokens = tokens),
     ) {
         Box(
             modifier =
@@ -100,11 +111,11 @@ fun LibraryPinnedCollectionTile(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(14.dp),
+                        .padding(cardPadding),
             ) {
                 Surface(
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.76f),
-                    shape = CircleShape,
+                    shape = iconShape,
                 ) {
                     Icon(
                         painter = painterResource(iconRes),
@@ -140,13 +151,15 @@ fun LibraryPinnedCollectionTile(
 fun LibraryPlaylistFeatureCard(
     playlist: Playlist,
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(26.dp),
+    shape: Shape = rememberYumaCardShape(radiusOverrideDp = 26f * (LocalYumaDesignTokens.current.cornerRadiusDp / 16f)),
     autoPlaylist: Boolean = false,
     trailingContent: @Composable RowScope.() -> Unit = {},
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val scale = tokens.cornerRadiusDp / 16f
     val subtitleText = playlistCountText(playlist = playlist, autoPlaylist = autoPlaylist)
     val thumbnailSize = LibraryCardThumbnailSize
-    val thumbnailShape = RoundedCornerShape(18.dp)
+    val thumbnailShape = rememberYumaCardShape(tokens, radiusOverrideDp = 18f * scale)
     val context = LocalContext.current
     val primaryThumbnailUrl = playlist.thumbnails.getOrNull(0)
     var extractedGlowColor by remember(primaryThumbnailUrl) { mutableStateOf(Color.Transparent) }
@@ -175,14 +188,17 @@ fun LibraryPlaylistFeatureCard(
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = shape,
-        modifier = modifier,
+        modifier =
+            modifier
+                .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled)
+                .yumaCoverBorder(shape = shape, tokens = tokens),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(12.dp),
+                    .padding(tokens.cardPaddingDp.dp),
         ) {
             Box(
                 modifier =
@@ -245,12 +261,15 @@ fun LibraryPlaylistFeatureCard(
 fun LibraryAlbumSpotlightCard(
     album: Album,
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(26.dp),
+    shape: Shape = rememberYumaCardShape(radiusOverrideDp = 26f * (LocalYumaDesignTokens.current.cornerRadiusDp / 16f)),
     isActive: Boolean = false,
     isPlaying: Boolean = false,
     onPlay: (() -> Unit)? = null,
     trailingContent: @Composable RowScope.() -> Unit = {},
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val scale = tokens.cornerRadiusDp / 16f
+    val thumbnailShape = rememberYumaCardShape(tokens, radiusOverrideDp = 18f * scale)
     val subtitle =
         joinByBullet(
             album.artists.joinToString { it.name },
@@ -292,14 +311,17 @@ fun LibraryAlbumSpotlightCard(
                         MaterialTheme.colorScheme.surfaceContainerLow
                     },
             ),
-        modifier = modifier,
+        modifier =
+            modifier
+                .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled)
+                .yumaCoverBorder(shape = shape, tokens = tokens),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(12.dp),
+                    .padding(tokens.cardPaddingDp.dp),
         ) {
             Box(
                 modifier =
@@ -307,7 +329,7 @@ fun LibraryAlbumSpotlightCard(
                         .size(LibraryCardThumbnailSize)
                         .shadow(
                             elevation = LibraryCardGlowElevation,
-                            shape = RoundedCornerShape(18.dp),
+                            shape = thumbnailShape,
                             clip = false,
                             ambientColor = glowColor.copy(alpha = LibraryCardGlowAmbientAlpha),
                             spotColor = glowColor.copy(alpha = LibraryCardGlowSpotAlpha),
@@ -317,7 +339,7 @@ fun LibraryAlbumSpotlightCard(
                     thumbnailUrl = album.album.thumbnailUrl,
                     isActive = isActive,
                     isPlaying = isPlaying,
-                    shape = RoundedCornerShape(18.dp),
+                    shape = thumbnailShape,
                     modifier = Modifier.fillMaxSize(),
                 )
                 if (onPlay != null) {
@@ -367,9 +389,11 @@ fun LibraryAlbumSpotlightCard(
 fun LibraryArtistSpotlightCard(
     artist: Artist,
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(26.dp),
+    shape: Shape = rememberYumaCardShape(radiusOverrideDp = 26f * (LocalYumaDesignTokens.current.cornerRadiusDp / 16f)),
     trailingContent: @Composable RowScope.() -> Unit = {},
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val avatarShape = rememberYumaArtistShape(tokens)
     val context = LocalContext.current
     var extractedGlowColor by remember(artist.artist.thumbnailUrl) { mutableStateOf(Color.Transparent) }
     val glowColor by animateColorAsState(
@@ -397,14 +421,17 @@ fun LibraryArtistSpotlightCard(
     Card(
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = modifier,
+        modifier =
+            modifier
+                .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled)
+                .yumaCoverBorder(shape = shape, tokens = tokens),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(12.dp),
+                    .padding(tokens.cardPaddingDp.dp),
         ) {
             Box(
                 modifier =
@@ -412,7 +439,7 @@ fun LibraryArtistSpotlightCard(
                         .size(LibraryCardThumbnailSize)
                         .shadow(
                             elevation = LibraryCardGlowElevation,
-                            shape = CircleShape,
+                            shape = avatarShape,
                             clip = false,
                             ambientColor = glowColor.copy(alpha = LibraryCardGlowAmbientAlpha),
                             spotColor = glowColor.copy(alpha = LibraryCardGlowSpotAlpha),
@@ -422,7 +449,7 @@ fun LibraryArtistSpotlightCard(
                     thumbnailUrl = artist.artist.thumbnailUrl,
                     isActive = false,
                     isPlaying = false,
-                    shape = CircleShape,
+                    shape = avatarShape,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

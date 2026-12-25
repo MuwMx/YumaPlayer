@@ -89,8 +89,13 @@ import re.muwmix.yuma.ui.menu.addtoplaylist.playlistsForAddToPlaylist
 import re.muwmix.yuma.ui.menu.addtoplaylist.visiblePlaylistsForAddToPlaylist
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaGroupedShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.LikeSourceResolver
@@ -466,35 +471,21 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                 items = displayedTargets,
                                                 key = { _, target -> target.selectionKey },
                                             ) { index, target ->
+                                                val tokens = LocalYumaDesignTokens.current
                                                 val isSelected = target.selectionKey in selectedKeys
-                                                val rowShape =
-                                                    remember(index, displayedTargets.size) {
-                                                        val large = SettingsDimensions.SegmentedCornerLarge
-                                                        val small = SettingsDimensions.SegmentedCornerSmall
-                                                        when {
-                                                            displayedTargets.size <= 1 -> RoundedCornerShape(large)
-                                                            index == 0 ->
-                                                                RoundedCornerShape(
-                                                                    topStart = large,
-                                                                    topEnd = large,
-                                                                    bottomEnd = small,
-                                                                    bottomStart = small,
-                                                                )
-                                                            index == displayedTargets.size - 1 ->
-                                                                RoundedCornerShape(
-                                                                    topStart = small,
-                                                                    topEnd = small,
-                                                                    bottomEnd = large,
-                                                                    bottomStart = large,
-                                                                )
-                                                            else -> RoundedCornerShape(small)
-                                                        }
-                                                    }
                                                 val position =
                                                     remember(index, displayedTargets.size) {
                                                         yumaSegmentPosition(index, displayedTargets.size)
                                                     }
-                                                val coverShape = RoundedCornerShape(ThumbnailCornerRadius)
+                                                val rowShape = rememberYumaGroupedShape(
+                                                    position = position,
+                                                    tokens = tokens,
+                                                    radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f),
+                                                )
+                                                val coverShape = rememberYumaCardShape(
+                                                    tokens = tokens,
+                                                    radiusOverrideDp = (tokens.cornerRadiusDp * (ThumbnailCornerRadius.value / 16f)).coerceAtMost(32f),
+                                                )
 
                                                 Row(
                                                     verticalAlignment = Alignment.CenterVertically,
@@ -510,6 +501,7 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                                         selectedKeys + target.selectionKey
                                                                     }
                                                             }
+                                                            .yumaHardShadow(shape = rowShape, enabled = tokens.hardShadowEnabled)
                                                             .yumaGlassCard(
                                                                 shape = rowShape,
                                                                 backgroundColor =
@@ -539,7 +531,8 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                         modifier =
                                                             Modifier
                                                                 .size(48.dp)
-                                                                .clip(coverShape),
+                                                                .clip(coverShape)
+                                                                .yumaCoverBorder(shape = coverShape, tokens = tokens),
                                                     )
                                                     Column(
                                                         modifier = Modifier.weight(1f),

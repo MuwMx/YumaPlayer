@@ -48,6 +48,8 @@ import coil3.request.allowHardware
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.ListThumbnailSize
 import re.muwmix.yuma.ui.main.LocalCropThumbnailToSquare
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.utils.resize
 
 @Composable
@@ -84,6 +86,8 @@ fun ItemThumbnail(
     }
     val isYouTubeThumb = thumbnailUrl?.contains("ytimg.com", ignoreCase = true) == true
     val shouldApplySquareCrop = cropThumbnailToSquare && isYouTubeThumb && kotlin.math.abs(thumbnailRatio - 1f) < 0.001f
+    val tokens = LocalYumaDesignTokens.current
+    val coverBorderModifier = if (albumIndex == null) Modifier.yumaCoverBorder(shape = shape, tokens = tokens) else Modifier
 
     Box(
         contentAlignment = Alignment.Center,
@@ -91,7 +95,8 @@ fun ItemThumbnail(
             modifier
                 .fillMaxSize()
                 .aspectRatio(thumbnailRatio)
-                .clip(shape),
+                .clip(shape)
+                .then(coverBorderModifier),
     ) {
         if (albumIndex == null) {
             if (placeholderIconRes != null) {
@@ -212,13 +217,15 @@ fun LocalThumbnail(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
+    val tokens = LocalYumaDesignTokens.current
 
     BoxWithConstraints(
         contentAlignment = Alignment.Center,
         modifier =
             modifier
                 .aspectRatio(thumbnailRatio)
-                .clip(shape),
+                .clip(shape)
+                .yumaCoverBorder(shape = shape, tokens = tokens),
     ) {
         val cropThumbnailToSquare = LocalCropThumbnailToSquare.current
         val isYouTubeThumb = thumbnailUrl?.contains("ytimg.com", ignoreCase = true) == true
@@ -333,9 +340,11 @@ fun PlaylistThumbnail(
     size: Dp,
     placeHolder: @Composable () -> Unit,
     shape: Shape,
+    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
+    val tokens = LocalYumaDesignTokens.current
     val sizePx = with(density) { size.roundToPx().coerceAtLeast(1) }
 
     when (thumbnails.size) {
@@ -343,10 +352,11 @@ fun PlaylistThumbnail(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier =
-                    Modifier
+                    modifier
                         .size(size)
                         .clip(shape)
-                        .background(MaterialTheme.colorScheme.surfaceContainer),
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .yumaCoverBorder(shape = shape, tokens = tokens),
             ) {
                 placeHolder()
             }
@@ -367,18 +377,20 @@ fun PlaylistThumbnail(
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier =
-                    Modifier
+                    modifier
                         .size(size)
-                        .clip(shape),
+                        .clip(shape)
+                        .yumaCoverBorder(shape = shape, tokens = tokens),
             )
         }
 
         else -> {
             Box(
                 modifier =
-                    Modifier
+                    modifier
                         .size(size)
-                        .clip(shape),
+                        .clip(shape)
+                        .yumaCoverBorder(shape = shape, tokens = tokens),
             ) {
                 listOf(
                     Alignment.TopStart,

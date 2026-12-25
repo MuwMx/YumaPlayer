@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -71,6 +70,9 @@ import kotlinx.coroutines.delay
 import re.muwmix.yuma.designsystem.R
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 fun DefaultDialog(
@@ -96,14 +98,30 @@ fun DefaultDialog(
                     .navigationBarsPadding(),
             contentAlignment = Alignment.Center,
         ) {
+            val tokens = LocalYumaDesignTokens.current
+            val dialogShape = rememberYumaCardShape(
+                tokens = tokens,
+                radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.DialogCornerRadius.value / 16f)).coerceAtMost(32f),
+            )
+            val borderColor = LocalYumaColors.current.glassBorder.let {
+                it.copy(alpha = (it.alpha * (tokens.surfaceBorderAlpha / 0.22f)).coerceIn(0f, 1f))
+            }
+            val borderWidth = if (tokens.borderWidthDp != 1f) {
+                (tokens.borderWidthDp * 0.7f).dp
+            } else {
+                SettingsDimensions.GlassBorderThickness
+            }
             Surface(
-                modifier = Modifier.heightIn(max = maxHeight),
-                shape = RoundedCornerShape(SettingsDimensions.DialogCornerRadius),
+                modifier = Modifier
+                    .heightIn(max = maxHeight)
+                    .yumaHardShadow(shape = dialogShape, enabled = tokens.hardShadowEnabled),
+                shape = dialogShape,
                 color = LocalYumaColors.current.sheetBackground,
-                border = BorderStroke(
-                    width = SettingsDimensions.GlassBorderThickness,
-                    color = LocalYumaColors.current.glassBorder,
-                ),
+                border = if (borderWidth > 0.dp && borderColor.alpha > 0f) {
+                    BorderStroke(width = borderWidth, color = borderColor)
+                } else {
+                    null
+                },
                 tonalElevation = 0.dp,
             ) {
                 Column(
@@ -196,14 +214,30 @@ fun ActionPromptDialog(
                     .navigationBarsPadding(),
             contentAlignment = Alignment.Center,
         ) {
+            val tokens = LocalYumaDesignTokens.current
+            val dialogShape = rememberYumaCardShape(
+                tokens = tokens,
+                radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.DialogCornerRadius.value / 16f)).coerceAtMost(32f),
+            )
+            val borderColor = LocalYumaColors.current.glassBorder.let {
+                it.copy(alpha = (it.alpha * (tokens.surfaceBorderAlpha / 0.22f)).coerceIn(0f, 1f))
+            }
+            val borderWidth = if (tokens.borderWidthDp != 1f) {
+                (tokens.borderWidthDp * 0.7f).dp
+            } else {
+                SettingsDimensions.GlassBorderThickness
+            }
             Surface(
-                modifier = Modifier.heightIn(max = maxHeight),
-                shape = RoundedCornerShape(SettingsDimensions.DialogCornerRadius),
+                modifier = Modifier
+                    .heightIn(max = maxHeight)
+                    .yumaHardShadow(shape = dialogShape, enabled = tokens.hardShadowEnabled),
+                shape = dialogShape,
                 color = LocalYumaColors.current.sheetBackground,
-                border = BorderStroke(
-                    width = SettingsDimensions.GlassBorderThickness,
-                    color = LocalYumaColors.current.glassBorder,
-                ),
+                border = if (borderWidth > 0.dp && borderColor.alpha > 0f) {
+                    BorderStroke(width = borderWidth, color = borderColor)
+                } else {
+                    null
+                },
                 tonalElevation = 0.dp,
             ) {
                 Column(
@@ -285,14 +319,30 @@ fun ListDialog(
                     .navigationBarsPadding(),
             contentAlignment = Alignment.Center,
         ) {
+            val tokens = LocalYumaDesignTokens.current
+            val dialogShape = rememberYumaCardShape(
+                tokens = tokens,
+                radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.DialogCornerRadius.value / 16f)).coerceAtMost(32f),
+            )
+            val borderColor = LocalYumaColors.current.glassBorder.let {
+                it.copy(alpha = (it.alpha * (tokens.surfaceBorderAlpha / 0.22f)).coerceIn(0f, 1f))
+            }
+            val borderWidth = if (tokens.borderWidthDp != 1f) {
+                (tokens.borderWidthDp * 0.7f).dp
+            } else {
+                SettingsDimensions.GlassBorderThickness
+            }
             Surface(
-                modifier = Modifier.heightIn(max = maxHeight),
-                shape = RoundedCornerShape(SettingsDimensions.DialogCornerRadius),
+                modifier = Modifier
+                    .heightIn(max = maxHeight)
+                    .yumaHardShadow(shape = dialogShape, enabled = tokens.hardShadowEnabled),
+                shape = dialogShape,
                 color = LocalYumaColors.current.sheetBackground,
-                border = BorderStroke(
-                    width = SettingsDimensions.GlassBorderThickness,
-                    color = LocalYumaColors.current.glassBorder,
-                ),
+                border = if (borderWidth > 0.dp && borderColor.alpha > 0f) {
+                    BorderStroke(width = borderWidth, color = borderColor)
+                } else {
+                    null
+                },
                 tonalElevation = 0.dp,
             ) {
                 Column(

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,6 +33,9 @@ import coil3.compose.AsyncImage
 import re.muwmix.yuma.R
 import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 @Composable
@@ -42,10 +44,19 @@ internal fun PlayerMenuHeader(
     nowPlayingTitle: String,
     nowPlayingSubtitle: String,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val headerShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.BottomSheetCornerRadius.value / 16f)).coerceAtMost(32f),
+    )
+    val thumbShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.RadiusL.value / 16f)).coerceAtMost(32f),
+    )
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .yumaGlassCard(shape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius)),
+            .yumaGlassCard(shape = headerShape),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -58,8 +69,9 @@ internal fun PlayerMenuHeader(
                     modifier =
                         Modifier
                             .size(56.dp)
-                            .clip(RoundedCornerShape(SettingsDimensions.RadiusL))
-                            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                            .clip(thumbShape)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                            .yumaCoverBorder(shape = thumbShape, tokens = tokens),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -77,7 +89,8 @@ internal fun PlayerMenuHeader(
                     modifier =
                         Modifier
                             .size(56.dp)
-                            .clip(RoundedCornerShape(SettingsDimensions.RadiusL)),
+                            .clip(thumbShape)
+                            .yumaCoverBorder(shape = thumbShape, tokens = tokens),
                 )
             }
 

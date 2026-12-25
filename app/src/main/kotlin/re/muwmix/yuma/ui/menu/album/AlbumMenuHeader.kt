@@ -10,7 +10,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +31,8 @@ import re.muwmix.yuma.ui.component.AlbumListItem
 import re.muwmix.yuma.ui.component.YumaIconButton
 import re.muwmix.yuma.ui.menu.MenuSecondaryTileGrid
 import re.muwmix.yuma.ui.menu.MenuSecondaryTileItem
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 @Composable
@@ -39,10 +40,15 @@ internal fun AlbumMenuHeader(
     album: Album,
     onToggleBookmark: () -> Unit,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val headerShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (28f / 16f)).coerceAtMost(32f),
+    )
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .yumaGlassCard(shape = RoundedCornerShape(28.dp)),
+            .yumaGlassCard(shape = headerShape),
     ) {
         AlbumListItem(
             album = album,

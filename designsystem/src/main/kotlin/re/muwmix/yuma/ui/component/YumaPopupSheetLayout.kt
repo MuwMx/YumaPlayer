@@ -34,10 +34,14 @@ import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.LocalAnimationLevel
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.PixelCornerShape
 
 @Composable
 internal fun YumaPopupSheetScrim(
@@ -111,7 +115,23 @@ internal fun YumaPopupSheetCard(
                 cardBackgroundOpaque = baseYumaColors.sheetSurfaceElevated,
             )
         }
-        val sheetShape = RoundedCornerShape(SettingsDimensions.BottomSheetCornerRadius)
+        val tokens = LocalYumaDesignTokens.current
+        val density = LocalDensity.current
+        val scaledRadius = (tokens.cornerRadiusDp * (SettingsDimensions.BottomSheetCornerRadius.value / 16f)).coerceAtMost(32f).dp
+        val sheetShape = remember(scaledRadius, tokens.pixelCornersEnabled, tokens.pixelStepDp, density) {
+            if (tokens.pixelCornersEnabled) {
+                PixelCornerShape(
+                    topStart = scaledRadius,
+                    topEnd = scaledRadius,
+                    bottomEnd = 0.dp,
+                    bottomStart = 0.dp,
+                    step = tokens.pixelStepDp.dp,
+                    density = density,
+                )
+            } else {
+                RoundedCornerShape(scaledRadius)
+            }
+        }
         val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
         val topGlowAlpha = if (isDark) 0.14f else 0.09f
         val primaryGlowColor = MaterialTheme.colorScheme.primary

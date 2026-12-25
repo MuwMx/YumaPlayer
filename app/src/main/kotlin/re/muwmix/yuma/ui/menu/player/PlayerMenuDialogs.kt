@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -42,6 +41,9 @@ import re.muwmix.yuma.spotify.SpotifyPageTargets
 import re.muwmix.yuma.ui.component.BottomSheetState
 import re.muwmix.yuma.ui.component.ListDialog
 import re.muwmix.yuma.ui.menu.AddToPlaylistDialog
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 
 internal data class PlayerMenuSplitArtist(
     val name: String,
@@ -126,6 +128,8 @@ internal fun PlayerMenuSelectArtistDialog(
             key = { it.name },
             contentType = { "artist_pick" },
         ) { splitArtist ->
+            val tokens = LocalYumaDesignTokens.current
+            val artistShape = rememberYumaArtistShape(tokens)
             ListItem(
                 headlineContent = {
                     Text(
@@ -141,8 +145,9 @@ internal fun PlayerMenuSelectArtistDialog(
                             modifier =
                                 Modifier
                                     .size(40.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                                    .clip(artistShape)
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                                    .yumaCoverBorder(shape = artistShape, tokens = tokens),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
@@ -160,7 +165,8 @@ internal fun PlayerMenuSelectArtistDialog(
                             modifier =
                                 Modifier
                                     .size(40.dp)
-                                    .clip(CircleShape),
+                                    .clip(artistShape)
+                                    .yumaCoverBorder(shape = artistShape, tokens = tokens),
                         )
                     }
                 },

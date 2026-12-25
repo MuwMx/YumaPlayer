@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -40,6 +39,9 @@ import re.muwmix.yuma.innertube.models.SongItem
 import re.muwmix.yuma.models.toMediaMetadata
 import re.muwmix.yuma.ui.component.YumaIconButton
 import re.muwmix.yuma.ui.component.rememberEffectiveLiked
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.utils.SyncUtils
 import re.muwmix.yuma.utils.joinByBullet
@@ -53,11 +55,20 @@ internal fun YouTubeSongMenuHeader(
     syncUtils: SyncUtils,
 ) {
     val context = LocalContext.current
+    val tokens = LocalYumaDesignTokens.current
+    val headerShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (28f / 16f)).coerceAtMost(32f),
+    )
+    val thumbShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = (tokens.cornerRadiusDp * (ThumbnailCornerRadius.value / 16f)).coerceAtMost(32f),
+    )
     val isLiked = librarySong?.let { rememberEffectiveLiked(it.song) } == true
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .yumaGlassCard(shape = RoundedCornerShape(28.dp)),
+            .yumaGlassCard(shape = headerShape),
     ) {
         ListItem(
             headlineContent = {
@@ -83,7 +94,8 @@ internal fun YouTubeSongMenuHeader(
                     modifier =
                         Modifier
                             .size(ListThumbnailSize)
-                            .clip(RoundedCornerShape(ThumbnailCornerRadius)),
+                            .clip(thumbShape)
+                            .yumaCoverBorder(shape = thumbShape, tokens = tokens),
                 ) {
                     AsyncImage(
                         model = song.thumbnail,
@@ -91,7 +103,7 @@ internal fun YouTubeSongMenuHeader(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(ThumbnailCornerRadius)),
+                                .clip(thumbShape),
                     )
                 }
             },
