@@ -19,6 +19,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
@@ -69,6 +70,7 @@ import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 private val MASCOT_SIZE = 72.dp
 private val MASCOT_EDGE_MARGIN = 12.dp
@@ -79,6 +81,19 @@ private val DISMISS_SCRIM_SIZE = 128.dp
 private val DISMISS_BOTTOM_PADDING = 28.dp
 private val DISMISS_CAPTURE_RADIUS = 72.dp
 private const val INERTIA_PROJECTION_SECONDS = 0.14f
+private val SLEEP_DELAY = 15.seconds
+
+private fun idleActionState(isPlaying: Boolean, isMixing: Boolean): YumaMascotActionState =
+    when {
+        !isPlaying -> YumaMascotActionState.PAUSED
+        isMixing -> YumaMascotActionState.MIXING
+        else -> YumaMascotActionState.LISTENING
+    }
+
+private fun YumaMascotActionState.isDraggingOrAirborne(): Boolean =
+    this == YumaMascotActionState.DRAG ||
+        this == YumaMascotActionState.FALLING ||
+        this == YumaMascotActionState.LANDING
 
 @Composable
 fun YumaGlobalMascotOverlay(
@@ -86,6 +101,8 @@ fun YumaGlobalMascotOverlay(
     isMixing: Boolean,
     isFullscreenVideo: Boolean,
     overlayEnabled: Boolean,
+    isLiked: Boolean = false,
+    currentTrackId: String? = null,
     bottomClearanceDp: Dp = 160.dp,
     onDismissedForFiveMinutes: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -99,6 +116,10 @@ fun YumaGlobalMascotOverlay(
             R.drawable.yuma_listen to ImageBitmap.imageResource(resources, R.drawable.yuma_listen),
             R.drawable.yuma_drag to ImageBitmap.imageResource(resources, R.drawable.yuma_drag),
             R.drawable.yuma_drop to ImageBitmap.imageResource(resources, R.drawable.yuma_drop),
+            R.drawable.yuma_pause to ImageBitmap.imageResource(resources, R.drawable.yuma_pause),
+            R.drawable.yuma_sleep to ImageBitmap.imageResource(resources, R.drawable.yuma_sleep),
+            R.drawable.yuma_like to ImageBitmap.imageResource(resources, R.drawable.yuma_like),
+            R.drawable.yuma_tap to ImageBitmap.imageResource(resources, R.drawable.yuma_tap),
         )
     }
     val scope = rememberCoroutineScope()
@@ -117,20 +138,24 @@ fun YumaGlobalMascotOverlay(
     }
 
     val isDismissed = dismissedUntilMs > nowMs
+    val hasActiveTrack = currentTrackId != null || isPlaying
     val isVisible = overlayEnabled &&
-        isPlaying &&
+        hasActiveTrack &&
         !isFullscreenVideo &&
         !isImeVisible &&
         !isDismissed
 
+    val currentIsPlaying by rememberUpdatedState(isPlaying)
     val currentIsMixing by rememberUpdatedState(isMixing)
     val currentOnDismissedForFiveMinutes by rememberUpdatedState(onDismissedForFiveMinutes)
-    val baseActionState = if (isMixing) YumaMascotActionState.MIXING else YumaMascotActionState.LISTENING
-    var actionState by remember { mutableStateOf(baseActionState) }
+    var actionState by remember { mutableStateOf(idleActionState(isPlaying, isMixing)) }
+    var wasPlaying by remember { mutableStateOf(isPlaying) }
+    var prevTrackId by remember { mutableStateOf(currentTrackId) }
+    var prevIsLiked by remember { mutableStateOf(isLiked) }
     var isDragging by remember { mutableStateOf(false) }
     var isInsideDismissZone by remember { mutableStateOf(false) }
     var hasInitializedPosition by remember { mutableStateOf(false) }
-    var isRestingOnFloor by remember { mutableStateOf(true) }
+    var isRestingOnFloor by remember { mutableStateOf(YumaMascotPositionStore.isRestingOnFloor) }
     var settleJobX by remember { mutableStateOf<Job?>(null) }
     var settleJobY by remember { mutableStateOf<Job?>(null) }
 
@@ -138,8 +163,9 @@ fun YumaGlobalMascotOverlay(
         if (isVisible) {
             isDragging = false
             isInsideDismissZone = false
-            actionState = if (currentIsMixing) YumaMascotActionState.MIXING else YumaMascotActionState.LISTENING
+            actionState = idleActionState(currentIsPlaying, currentIsMixing)
         } else {
+            hasInitializedPosition = false
             settleJobX?.cancel()
             settleJobY?.cancel()
             settleJobX = null
@@ -147,9 +173,56 @@ fun YumaGlobalMascotOverlay(
         }
     }
 
+    LaunchedEffect(isPlaying, isVisible) {
+        val transitionedToPlaying = !wasPlaying && isPlaying
+        wasPlaying = isPlaying
+        if (!isVisible) return@LaunchedEffect
+
+        if (isPlaying) {
+            if (!isDragging && !actionState.isDraggingOrAirborne()) {
+                when {
+                    transitionedToPlaying && actionState == YumaMascotActionState.SLEEP -> {
+                        actionState = YumaMascotActionState.WAKE
+                    }
+
+                    actionState == YumaMascotActionState.PAUSED || actionState == YumaMascotActionState.SLEEP -> {
+                        actionState = idleActionState(isPlaying = true, isMixing = currentIsMixing)
+                    }
+                }
+            }
+        } else {
+            if (!isDragging && !actionState.isDraggingOrAirborne() && actionState != YumaMascotActionState.SLEEP) {
+                actionState = YumaMascotActionState.PAUSED
+            }
+            delay(SLEEP_DELAY)
+            if (!currentIsPlaying && !isDragging && actionState == YumaMascotActionState.PAUSED) {
+                actionState = YumaMascotActionState.SLEEP
+            }
+        }
+    }
+
     LaunchedEffect(isMixing) {
-        if (!isDragging && actionState != YumaMascotActionState.FALLING && actionState != YumaMascotActionState.LANDING) {
-            actionState = if (isMixing) YumaMascotActionState.MIXING else YumaMascotActionState.LISTENING
+        if (
+            currentIsPlaying &&
+            !isDragging &&
+            !actionState.isDraggingOrAirborne() &&
+            actionState != YumaMascotActionState.WAKE &&
+            actionState != YumaMascotActionState.LIKE &&
+            actionState != YumaMascotActionState.DOUBLE_TAP
+        ) {
+            actionState = idleActionState(isPlaying = true, isMixing = isMixing)
+        }
+    }
+
+    LaunchedEffect(currentTrackId, isLiked) {
+        val justLikedSameTrack = currentTrackId != null &&
+            currentTrackId == prevTrackId &&
+            !prevIsLiked &&
+            isLiked
+        prevTrackId = currentTrackId
+        prevIsLiked = isLiked
+        if (justLikedSameTrack && isVisible && !isDragging && !actionState.isDraggingOrAirborne()) {
+            actionState = YumaMascotActionState.LIKE
         }
     }
 
@@ -184,9 +257,16 @@ fun YumaGlobalMascotOverlay(
 
             LaunchedEffect(maxX, floorY, hasInitializedPosition) {
                 if (!hasInitializedPosition) {
-                    offsetX.snapTo(maxX)
-                    offsetY.snapTo(floorY)
-                    isRestingOnFloor = true
+                    val initialX = YumaMascotPositionStore.savedX?.coerceIn(minX, maxX) ?: maxX
+                    val initialResting = YumaMascotPositionStore.isRestingOnFloor
+                    val initialY = if (initialResting) {
+                        floorY
+                    } else {
+                        YumaMascotPositionStore.savedY?.coerceIn(minY, floorY) ?: floorY
+                    }
+                    offsetX.snapTo(initialX)
+                    offsetY.snapTo(initialY)
+                    isRestingOnFloor = initialResting || initialY == floorY
                     hasInitializedPosition = true
                 } else if (!isDragging && actionState == YumaMascotActionState.FALLING) {
                     settleJobY?.cancel()
@@ -205,6 +285,7 @@ fun YumaGlobalMascotOverlay(
                         }
                     }
                     isRestingOnFloor = true
+                    YumaMascotPositionStore.save(clampedX, floorY, restingOnFloor = true)
                     val deltaY = floorY - offsetY.value
                     when {
                         deltaY > 4f -> {
@@ -265,6 +346,7 @@ fun YumaGlobalMascotOverlay(
                     if (targetY == floorY) {
                         isRestingOnFloor = true
                     }
+                    YumaMascotPositionStore.save(clampedX, targetY, isRestingOnFloor)
                 }
             }
 
@@ -345,6 +427,15 @@ fun YumaGlobalMascotOverlay(
                     .offset { IntOffset(offsetX.value.roundToInt(), offsetY.value.roundToInt()) }
                     .size(MASCOT_SIZE)
                     .pointerInput(Unit) {
+                        detectTapGestures(
+                            onDoubleTap = {
+                                if (!isDragging && !actionState.isDraggingOrAirborne()) {
+                                    actionState = YumaMascotActionState.DOUBLE_TAP
+                                }
+                            },
+                        )
+                    }
+                    .pointerInput(Unit) {
                         val velocityTracker = VelocityTracker()
                         detectDragGestures(
                             onDragStart = {
@@ -384,21 +475,12 @@ fun YumaGlobalMascotOverlay(
                             onDragEnd = {
                                 val shouldDismiss = isInsideDismissZone
                                 val velocity = velocityTracker.calculateVelocity()
-                                val targetIdleState = if (currentIsMixing) {
-                                    YumaMascotActionState.MIXING
-                                } else {
-                                    YumaMascotActionState.LISTENING
-                                }
+                                val targetIdleState = idleActionState(currentIsPlaying, currentIsMixing)
                                 isDragging = false
                                 isInsideDismissZone = false
                                 if (shouldDismiss) {
                                     haptics.confirm()
                                     actionState = targetIdleState
-                                    isRestingOnFloor = true
-                                    scope.launch {
-                                        offsetX.snapTo(currentMaxX)
-                                        offsetY.snapTo(currentFloorY)
-                                    }
                                     YumaMascotDismissStore.dismissForFiveMinutes()
                                     currentOnDismissedForFiveMinutes()
                                 } else {
@@ -420,6 +502,7 @@ fun YumaGlobalMascotOverlay(
                                     when {
                                         deltaY in 4f..currentDropZoneHeightPx -> {
                                             isRestingOnFloor = true
+                                            YumaMascotPositionStore.save(targetEdgeX, currentFloorY, restingOnFloor = true)
                                             actionState = YumaMascotActionState.FALLING
                                             val fallDuration = (deltaY / 2.0f).roundToInt().coerceIn(180, 620).milliseconds
                                             settleJobY = scope.launch {
@@ -437,12 +520,15 @@ fun YumaGlobalMascotOverlay(
                                         }
 
                                         deltaY > currentDropZoneHeightPx -> {
+                                            val clampedY = offsetY.value.coerceIn(currentMinY, currentFloorY)
                                             isRestingOnFloor = false
+                                            YumaMascotPositionStore.save(targetEdgeX, clampedY, restingOnFloor = false)
                                             actionState = YumaMascotActionState.LANDING
                                         }
 
                                         deltaY < -4f -> {
                                             isRestingOnFloor = true
+                                            YumaMascotPositionStore.save(targetEdgeX, currentFloorY, restingOnFloor = true)
                                             actionState = YumaMascotActionState.LANDING
                                             settleJobY = scope.launch {
                                                 offsetY.animateTo(
@@ -458,6 +544,7 @@ fun YumaGlobalMascotOverlay(
 
                                         else -> {
                                             isRestingOnFloor = true
+                                            YumaMascotPositionStore.save(targetEdgeX, currentFloorY, restingOnFloor = true)
                                             actionState = YumaMascotActionState.LANDING
                                         }
                                     }
@@ -471,11 +558,12 @@ fun YumaGlobalMascotOverlay(
                                 isDragging = false
                                 isInsideDismissZone = false
                                 isRestingOnFloor = true
-                                actionState = if (currentIsMixing) {
-                                    YumaMascotActionState.MIXING
-                                } else {
-                                    YumaMascotActionState.LISTENING
-                                }
+                                YumaMascotPositionStore.save(
+                                    offsetX.value.coerceIn(currentMinX, currentMaxX),
+                                    currentFloorY,
+                                    restingOnFloor = true,
+                                )
+                                actionState = idleActionState(currentIsPlaying, currentIsMixing)
                                 settleJobY = scope.launch {
                                     offsetY.animateTo(
                                         targetValue = currentFloorY,
@@ -513,6 +601,7 @@ fun YumaGlobalMascotOverlay(
                         columns = spriteSpec.columns,
                         rows = spriteSpec.rows,
                         frameCount = spriteSpec.frameCount,
+                        frameSequence = spriteSpec.frameSequence,
                         startFrameIndex = spriteSpec.startFrameIndex,
                         fixedFrameIndex = spriteSpec.fixedFrameIndex,
                         frameDuration = spriteSpec.frameDuration,
@@ -520,11 +609,15 @@ fun YumaGlobalMascotOverlay(
                         holdFrameDuration = spriteSpec.holdFrameDuration,
                         loop = spriteSpec.loop,
                         onFinished = {
-                            if (state == YumaMascotActionState.LANDING && actionState == YumaMascotActionState.LANDING) {
-                                actionState = if (currentIsMixing) {
-                                    YumaMascotActionState.MIXING
-                                } else {
-                                    YumaMascotActionState.LISTENING
+                            if (state == actionState) {
+                                when (state) {
+                                    YumaMascotActionState.LANDING,
+                                    YumaMascotActionState.WAKE,
+                                    YumaMascotActionState.LIKE,
+                                    YumaMascotActionState.DOUBLE_TAP,
+                                    -> actionState = idleActionState(currentIsPlaying, currentIsMixing)
+
+                                    else -> Unit
                                 }
                             }
                         },

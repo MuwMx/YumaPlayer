@@ -28,12 +28,29 @@ object YumaMascotDismissStore {
         _dismissedUntilMs.value > nowMs
 }
 
+object YumaMascotPositionStore {
+    var savedX: Float? = null
+    var savedY: Float? = null
+    var isRestingOnFloor: Boolean = true
+
+    fun save(x: Float, y: Float, restingOnFloor: Boolean) {
+        savedX = x
+        savedY = y
+        isRestingOnFloor = restingOnFloor
+    }
+}
+
 enum class YumaMascotActionState {
     DRAG,
     FALLING,
     LANDING,
     MIXING,
     LISTENING,
+    PAUSED,
+    SLEEP,
+    WAKE,
+    LIKE,
+    DOUBLE_TAP,
 }
 
 internal data class YumaMascotSpriteSpec(
@@ -41,6 +58,7 @@ internal data class YumaMascotSpriteSpec(
     val columns: Int,
     val rows: Int,
     val frameCount: Int,
+    val frameSequence: List<Int>? = null,
     val startFrameIndex: Int = 0,
     val fixedFrameIndex: Int? = null,
     val frameDuration: Duration = 250.milliseconds,
@@ -101,5 +119,54 @@ internal fun YumaMascotActionState.toSpriteSpec(): YumaMascotSpriteSpec = when (
         frameDuration = 250.milliseconds,
         holdFrameIndex = -1,
         loop = true,
+    )
+
+    YumaMascotActionState.PAUSED -> YumaMascotSpriteSpec(
+        spriteRes = R.drawable.yuma_pause,
+        columns = 2,
+        rows = 2,
+        frameCount = 4,
+        frameDuration = 500.milliseconds,
+        loop = true,
+    )
+
+    YumaMascotActionState.SLEEP -> YumaMascotSpriteSpec(
+        spriteRes = R.drawable.yuma_sleep,
+        columns = 2,
+        rows = 2,
+        frameCount = 4,
+        frameSequence = listOf(0, 1, 3),
+        frameDuration = 500.milliseconds,
+        holdFrameIndex = 3,
+        holdFrameDuration = 1200.milliseconds,
+        loop = true,
+    )
+
+    YumaMascotActionState.WAKE -> YumaMascotSpriteSpec(
+        spriteRes = R.drawable.yuma_sleep,
+        columns = 2,
+        rows = 2,
+        frameCount = 4,
+        frameSequence = listOf(2),
+        frameDuration = 400.milliseconds,
+        loop = false,
+    )
+
+    YumaMascotActionState.LIKE -> YumaMascotSpriteSpec(
+        spriteRes = R.drawable.yuma_like,
+        columns = 2,
+        rows = 2,
+        frameCount = 4,
+        frameDuration = 250.milliseconds,
+        loop = false,
+    )
+
+    YumaMascotActionState.DOUBLE_TAP -> YumaMascotSpriteSpec(
+        spriteRes = R.drawable.yuma_tap,
+        columns = 2,
+        rows = 2,
+        frameCount = 4,
+        frameDuration = 250.milliseconds,
+        loop = false,
     )
 }

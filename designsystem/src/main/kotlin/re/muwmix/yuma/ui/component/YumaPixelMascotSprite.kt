@@ -38,6 +38,7 @@ fun YumaPixelMascotSprite(
     columns: Int = 3,
     rows: Int = 3,
     frameCount: Int = columns * rows,
+    frameSequence: List<Int>? = null,
     startFrameIndex: Int = 0,
     fixedFrameIndex: Int? = null,
     frameDuration: Duration = DEFAULT_FRAME_DURATION,
@@ -54,14 +55,17 @@ fun YumaPixelMascotSprite(
 
     val maxCells = columns * rows
     val safeFrameCount = frameCount.coerceIn(0, maxCells)
+    val safeSequence = frameSequence?.takeIf { it.isNotEmpty() }
     val safeStartFrame = if (safeFrameCount > 0) startFrameIndex.coerceIn(0, safeFrameCount - 1) else 0
     val safeFixedFrame = if (fixedFrameIndex != null && safeFrameCount > 0) {
         fixedFrameIndex.coerceIn(0, safeFrameCount - 1)
     } else {
         null
     }
+    val initialFrame = safeFixedFrame
+        ?: if (safeSequence != null && safeFrameCount > 0) safeSequence[0].coerceIn(0, safeFrameCount - 1) else safeStartFrame
 
-    var frameIndex by remember { mutableIntStateOf(safeFixedFrame ?: safeStartFrame) }
+    var frameIndex by remember { mutableIntStateOf(initialFrame) }
 
     LaunchedEffect(
         isAnimating,
@@ -69,6 +73,7 @@ fun YumaPixelMascotSprite(
         columns,
         rows,
         frameCount,
+        frameSequence,
         startFrameIndex,
         fixedFrameIndex,
         frameDuration,
@@ -82,6 +87,34 @@ fun YumaPixelMascotSprite(
         }
         if (safeFixedFrame != null) {
             frameIndex = safeFixedFrame
+            return@LaunchedEffect
+        }
+        if (safeSequence != null) {
+            var seqIdx = 0
+            frameIndex = safeSequence[0].coerceIn(0, safeFrameCount - 1)
+            if (!isAnimating) {
+                return@LaunchedEffect
+            }
+            while (true) {
+                val nextDelay = if (frameIndex == holdFrameIndex) holdFrameDuration else frameDuration
+                if (nextDelay <= Duration.ZERO) {
+                    return@LaunchedEffect
+                }
+                delay(nextDelay)
+                val nextSeqIdx = seqIdx + 1
+                if (nextSeqIdx >= safeSequence.size) {
+                    if (loop) {
+                        seqIdx = 0
+                        frameIndex = safeSequence[0].coerceIn(0, safeFrameCount - 1)
+                    } else {
+                        currentOnFinished?.invoke()
+                        break
+                    }
+                } else {
+                    seqIdx = nextSeqIdx
+                    frameIndex = safeSequence[seqIdx].coerceIn(0, safeFrameCount - 1)
+                }
+            }
             return@LaunchedEffect
         }
         frameIndex = safeStartFrame

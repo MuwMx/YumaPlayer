@@ -466,6 +466,8 @@ fun ScaffoldShell(
                             isMixing = playerUiState.isMixing,
                             isFullscreenVideo = YouTubeVideoModeState.isFullscreen,
                             overlayEnabled = pixelMascotOverlayEnabled,
+                            isLiked = playerUiState.isLiked,
+                            currentTrackId = playerUiState.trackUrl.ifEmpty { null },
                             bottomClearanceDp = if (appState.shouldShowNavigationBar) appState.navVisibleHeight + 80.dp else 96.dp,
                             onDismissedForFiveMinutes = {
                                 appState.coroutineScope.launch {
