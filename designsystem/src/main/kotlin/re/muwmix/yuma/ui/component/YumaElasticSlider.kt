@@ -6,7 +6,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -147,8 +148,6 @@ fun YumaElasticSlider(
     val gestureModifier = if (!enabled) Modifier else Modifier.pointerInput(valueRange, steps) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
-            down.consume()
-            isDragging = true
             var prevBounded = currentFraction
 
             fun handlePointer(x: Float) {
@@ -176,11 +175,28 @@ fun YumaElasticSlider(
                 currentOnValueChange(valueRange.start + snapped * span)
             }
 
-            handlePointer(down.position.x)
-            drag(down.id) { change -> change.consume(); handlePointer(change.position.x) }
-            isDragging = false
-            stretchTargetPx = 0f
-            currentOnFinished?.invoke()
+            val dragStart = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ ->
+                change.consume()
+            }
+            if (dragStart != null) {
+                isDragging = true
+                handlePointer(dragStart.position.x)
+                horizontalDrag(dragStart.id) { change ->
+                    change.consume()
+                    handlePointer(change.position.x)
+                }
+                isDragging = false
+                stretchTargetPx = 0f
+                currentOnFinished?.invoke()
+            } else {
+                val up = currentEvent.changes.firstOrNull { it.id == down.id }
+                if (up != null && !up.pressed && !up.isConsumed) {
+                    up.consume()
+                    handlePointer(up.position.x)
+                    stretchTargetPx = 0f
+                    currentOnFinished?.invoke()
+                }
+            }
         }
     }
 

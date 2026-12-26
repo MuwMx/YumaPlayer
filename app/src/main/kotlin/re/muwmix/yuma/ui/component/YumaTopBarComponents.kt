@@ -32,7 +32,9 @@ import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
@@ -42,6 +44,8 @@ fun YumaBackButton(
     onLongClick: (() -> Unit)? = null,
 ) {
     val tokens = LocalYumaDesignTokens.current
+    val cornerRadiusDp = (tokens.cornerRadiusDp * 0.7f).coerceAtMost(10f)
+    val buttonShape = rememberYumaCardShape(tokens, radiusOverrideDp = cornerRadiusDp)
     Box(
         modifier = modifier
             .size(36.dp)
@@ -52,15 +56,20 @@ fun YumaBackButton(
             )
             .then(
                 if (tokens.pixelCornersEnabled) {
-                    Modifier.yumaPixelSurface(
-                        backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 1f),
-                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
-                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
-                        ),
-                        borderWidth = tokens.borderWidthDp.dp,
-                        cornerRadiusDp = (tokens.cornerRadiusDp * 0.7f).coerceAtMost(10f),
-                        tokens = tokens,
-                    )
+                    Modifier
+                        .yumaHardShadow(
+                            shape = buttonShape,
+                            enabled = tokens.hardShadowEnabled,
+                        )
+                        .yumaPixelSurface(
+                            backgroundColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 1f),
+                            borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                            ),
+                            borderWidth = tokens.borderWidthDp.dp,
+                            cornerRadiusDp = cornerRadiusDp,
+                            tokens = tokens,
+                        )
                 } else {
                     Modifier
                         .clip(CircleShape)

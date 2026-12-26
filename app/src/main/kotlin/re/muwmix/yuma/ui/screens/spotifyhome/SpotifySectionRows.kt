@@ -26,12 +26,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.PagerSnapDistance
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -162,55 +165,55 @@ internal fun SpotifyTrackSectionRow(
     val pageCount = (tracks.size + rowCount - 1) / rowCount
     if (tokens.pixelCornersEnabled) {
         val pages = remember(tracks, rowCount) { tracks.chunked(rowCount) }
-        val listState = rememberLazyListState()
-        LazyRow(
-            state = listState,
-            flingBehavior = rememberSnapFlingBehavior(lazyListState = listState),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        if (pages.isEmpty()) return
+        val pagerState = rememberPagerState(pageCount = { pages.size })
+        HorizontalPager(
+            state = pagerState,
+            flingBehavior = PagerDefaults.flingBehavior(
+                state = pagerState,
+                pagerSnapDistance = PagerSnapDistance.atMost(1),
+            ),
+            contentPadding = PaddingValues(start = 16.dp, end = 40.dp),
+            pageSpacing = 12.dp,
+            verticalAlignment = Alignment.Top,
             modifier = modifier.fillMaxWidth(),
-        ) {
-            itemsIndexed(
-                items = pages,
-                key = { pageIndex, page -> "spotify_track_page_${page.firstOrNull()?.id ?: pageIndex}" },
-                contentType = { _, _ -> "spotify_track_page" },
-            ) { pageIndex, pageTracks ->
-                val count = pageTracks.size
-                Column(
-                    modifier = Modifier.width(horizontalItemWidth),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                ) {
-                    pageTracks.forEachIndexed { index, track ->
-                        val globalIndex = pageIndex * rowCount + index
-                        val cleanTrackId = remember(track.id) { LikeSourceResolver.extractCleanSpotifyId(track.id) }
-                        val currentMetadata = mediaMetadataProvider()
-                        val isActive = resolveSpotifyTrackActive(track, currentMetadata, cleanTrackId)
-                        val openTrackMenu = onTrackLongClick?.let { cb -> { cb(track) } }
-                        YumaTrackRow(
-                            title = track.name,
-                            subtitle = track.artists.joinToString { it.name },
-                            thumbnailUrl = SpotifyMapper.getTrackThumbnailMedium(track),
-                            durationMs = track.durationMs.toLong(),
-                            isExplicit = track.explicit,
-                            onClick = { onTrackClick(track) },
-                            onLongClick = openTrackMenu,
-                            onMenuClick = openTrackMenu,
-                            style = YumaTrackRowStyle.Segmented,
-                            segmentPosition = yumaSegmentPosition(index, count),
-                            segmentIndex = index,
-                            segmentCount = count,
-                            isActive = isActive,
-                            isPlaying = isPlayingProvider(),
-                            showSongIconPlaceholder = true,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .revealOnAppear(
-                                    key = "spotify_track_${track.id}_$globalIndex",
-                                    seenState = revealSeenState,
-                                    delayMillis = minOf(index, 4) * 60,
-                                ),
-                        )
-                    }
+        ) { pageIndex ->
+            val pageTracks = pages[pageIndex]
+            val count = pageTracks.size
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                pageTracks.forEachIndexed { index, track ->
+                    val globalIndex = pageIndex * rowCount + index
+                    val cleanTrackId = remember(track.id) { LikeSourceResolver.extractCleanSpotifyId(track.id) }
+                    val currentMetadata = mediaMetadataProvider()
+                    val isActive = resolveSpotifyTrackActive(track, currentMetadata, cleanTrackId)
+                    val openTrackMenu = onTrackLongClick?.let { cb -> { cb(track) } }
+                    YumaTrackRow(
+                        title = track.name,
+                        subtitle = track.artists.joinToString { it.name },
+                        thumbnailUrl = SpotifyMapper.getTrackThumbnailMedium(track),
+                        durationMs = track.durationMs.toLong(),
+                        isExplicit = track.explicit,
+                        onClick = { onTrackClick(track) },
+                        onLongClick = openTrackMenu,
+                        onMenuClick = openTrackMenu,
+                        style = YumaTrackRowStyle.Segmented,
+                        segmentPosition = yumaSegmentPosition(index, count),
+                        segmentIndex = index,
+                        segmentCount = count,
+                        isActive = isActive,
+                        isPlaying = isPlayingProvider(),
+                        showSongIconPlaceholder = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .revealOnAppear(
+                                key = "spotify_track_${track.id}_$globalIndex",
+                                seenState = revealSeenState,
+                                delayMillis = minOf(index, 4) * 60,
+                            ),
+                    )
                 }
             }
         }
