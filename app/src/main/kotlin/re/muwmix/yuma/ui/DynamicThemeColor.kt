@@ -22,10 +22,8 @@ import coil3.request.allowHardware
 import coil3.toBitmap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
-import kotlin.time.Duration.Companion.milliseconds
 import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.ui.theme.ColorSaver
 import re.muwmix.yuma.ui.theme.DefaultThemeColor
@@ -112,13 +110,7 @@ fun rememberDynamicThemeColor(
             useSystemDynamicColor = resolved.useSystemDynamicColor
             return@LaunchedEffect
         }
-        var isFirstEmission = true
         playerConnection.service.currentMediaMetadata.collectLatest { song ->
-            if (isFirstEmission) {
-                isFirstEmission = false
-            } else {
-                delay(300.milliseconds)
-            }
             if (song != null) {
                 val thumbnailUrl = song.thumbnailUrl?.trim()?.takeIf(String::isNotBlank)
                 val resolvedColor =

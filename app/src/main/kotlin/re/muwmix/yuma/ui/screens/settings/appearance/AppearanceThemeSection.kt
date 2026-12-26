@@ -9,7 +9,6 @@ package re.muwmix.yuma.ui.screens.settings
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -45,8 +44,6 @@ import re.muwmix.yuma.ui.component.ListPreference
 import re.muwmix.yuma.ui.component.PreferenceEntry
 import re.muwmix.yuma.ui.component.PreferenceGroup
 import re.muwmix.yuma.ui.component.SwitchPreference
-import re.muwmix.yuma.ui.component.YumaButton
-import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.component.mascot.YumaMascotDismissStore
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.YumaDesignTokensCodec
@@ -151,32 +148,30 @@ fun AppearanceThemeSection(
     }
     val isMascotDismissed = dismissedUntilMs > nowMs
 
-    PreferenceGroup(
-        title = stringResource(R.string.theme),
-        modifier = modifier,
-    ) {
-        item {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.ui_customizer_section_presets),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                PresetChipRow(
-                    selectedTokens = currentTokens,
-                    onApplyPreset = { preset -> applyYumaDesignPreset(context, preset) },
-                )
-            }
+    Column(modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.ui_customizer_section_presets),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            PresetChipRow(
+                selectedTokens = currentTokens,
+                onApplyPreset = { preset -> applyYumaDesignPreset(context, preset) },
+            )
         }
 
-        item {
-            SwitchPreference(
+        PreferenceGroup(
+            title = stringResource(R.string.theme),
+        ) {
+            item {
+                SwitchPreference(
                 title = { Text(stringResource(R.string.enable_dynamic_theme)) },
                 icon = { Icon(painterResource(R.drawable.ic_palette), null, modifier = Modifier.size(24.dp)) },
                 checked = dynamicTheme,
@@ -330,18 +325,11 @@ fun AppearanceThemeSection(
         }
 
         item(visible = isMascotDismissed) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-            ) {
-                YumaButton(
-                    onClick = { YumaMascotDismissStore.restoreNow() },
-                    variant = YumaButtonVariant.Secondary,
-                ) {
-                    Text(stringResource(R.string.pixel_mascot_restore_now))
-                }
-            }
+            PreferenceEntry(
+                title = { Text(stringResource(R.string.pixel_mascot_restore_now)) },
+                icon = { Icon(painterResource(R.drawable.auto_awesome), null, modifier = Modifier.size(24.dp)) },
+                onClick = { YumaMascotDismissStore.restoreNow() },
+            )
         }
 
         item {
@@ -358,6 +346,7 @@ fun AppearanceThemeSection(
                 },
                 onValueSelected = onSliderStyleChange,
             )
+        }
         }
     }
 }

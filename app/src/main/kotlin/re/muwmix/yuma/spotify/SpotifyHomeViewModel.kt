@@ -503,8 +503,6 @@ class SpotifyHomeViewModel @Inject constructor(
                         .first()
                         .filter { song -> song.artists.none { it.blockedAt != null } }
                         .distinctBy { it.id }
-                        .shuffled()
-                        .take(limit)
                 if (songs.isEmpty()) {
                     emptyList()
                 } else {
@@ -512,37 +510,40 @@ class SpotifyHomeViewModel @Inject constructor(
                         database
                             .getSpotifyMatchesByYouTubeIds(songs.map { it.id })
                             .associateBy { it.youtubeId }
-                    songs.mapNotNull { song ->
-                        val match = matchesByYouTubeId[song.id] ?: return@mapNotNull null
-                        if (match.spotifyId.isBlank()) return@mapNotNull null
-                        val artistNames =
-                            song.artists
-                                .map { it.name }
-                                .filter { it.isNotBlank() }
-                                .ifEmpty { listOfNotNull(match.artist.takeIf { it.isNotBlank() }) }
-                        val thumbUrl =
-                            song.thumbnailUrl?.takeIf { it.isNotBlank() }
-                                ?: song.album?.thumbnailUrl?.takeIf { it.isNotBlank() }
-                        val images = thumbUrl?.let { listOf(SpotifyImage(url = it)) }.orEmpty()
-                        val album =
-                            if (song.album != null || images.isNotEmpty()) {
-                                SpotifySimpleAlbum(
-                                    id = song.album?.id.orEmpty(),
-                                    name = song.album?.title.orEmpty(),
-                                    images = images,
-                                )
-                            } else {
-                                null
-                            }
-                        SpotifyTrack(
-                            id = match.spotifyId,
-                            name = song.title.ifBlank { match.title },
-                            artists = artistNames.map { SpotifySimpleArtist(name = it) },
-                            album = album,
-                            durationMs = (song.song.duration * 1000).coerceAtLeast(0),
-                            explicit = song.song.explicit,
-                        )
-                    }
+                    songs
+                        .mapNotNull { song ->
+                            val match = matchesByYouTubeId[song.id] ?: return@mapNotNull null
+                            if (match.spotifyId.isBlank()) return@mapNotNull null
+                            val artistNames =
+                                song.artists
+                                    .map { it.name }
+                                    .filter { it.isNotBlank() }
+                                    .ifEmpty { listOfNotNull(match.artist.takeIf { it.isNotBlank() }) }
+                            val thumbUrl =
+                                song.thumbnailUrl?.takeIf { it.isNotBlank() }
+                                    ?: song.album?.thumbnailUrl?.takeIf { it.isNotBlank() }
+                            val images = thumbUrl?.let { listOf(SpotifyImage(url = it)) }.orEmpty()
+                            val album =
+                                if (song.album != null || images.isNotEmpty()) {
+                                    SpotifySimpleAlbum(
+                                        id = song.album?.id.orEmpty(),
+                                        name = song.album?.title.orEmpty(),
+                                        images = images,
+                                    )
+                                } else {
+                                    null
+                                }
+                            SpotifyTrack(
+                                id = match.spotifyId,
+                                name = song.title.ifBlank { match.title },
+                                artists = artistNames.map { SpotifySimpleArtist(name = it) },
+                                album = album,
+                                durationMs = (song.song.duration * 1000).coerceAtLeast(0),
+                                explicit = song.song.explicit,
+                            )
+                        }
+                        .shuffled()
+                        .take(limit)
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -554,17 +555,32 @@ class SpotifyHomeViewModel @Inject constructor(
         if (ytQuickPicks.isEmpty()) return baseTracks.take(limit)
         if (baseTracks.isEmpty()) return ytQuickPicks.take(limit)
 
-        val seenIds = baseTracks.map { it.id.trim() }.filter { it.isNotEmpty() }.toMutableSet()
-        val seenKeys = baseTracks.mapNotNull { normalizedTrackKey(it) }.toMutableSet()
-        val extraTracks =
-            ytQuickPicks.filter { candidate ->
-                val id = candidate.id.trim()
-                val key = normalizedTrackKey(candidate)
-                val idNew = id.isEmpty() || seenIds.add(id)
-                val keyNew = key == null || seenKeys.add(key)
-                idNew && keyNew
+        val seenIds = mutableSetOf<String>()
+        val seenKeys = mutableSetOf<String>()
+        val blended = mutableListOf<SpotifyTrack>()
+
+        fun tryAdd(candidate: SpotifyTrack): Boolean {
+            val id = candidate.id.trim()
+            val key = normalizedTrackKey(candidate)
+            if (id.isNotEmpty() && id in seenIds) return false
+            if (key != null && key in seenKeys) return false
+            if (id.isNotEmpty()) seenIds.add(id)
+            if (key != null) seenKeys.add(key)
+            blended.add(candidate)
+            return true
+        }
+
+        var baseIndex = 0
+        var ytIndex = 0
+        while (blended.size < limit && (baseIndex < baseTracks.size || ytIndex < ytQuickPicks.size)) {
+            while (baseIndex < baseTracks.size && blended.size < limit) {
+                if (tryAdd(baseTracks[baseIndex++])) break
             }
-        return (baseTracks + extraTracks).take(limit)
+            while (ytIndex < ytQuickPicks.size && blended.size < limit) {
+                if (tryAdd(ytQuickPicks[ytIndex++])) break
+            }
+        }
+        return blended
     }
 
     private fun buildLocalListenRecords(

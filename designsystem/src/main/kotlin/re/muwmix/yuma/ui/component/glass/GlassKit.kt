@@ -348,13 +348,13 @@ fun DownscaledBlur(
                     scaleY = k
                     transformOrigin = TransformOrigin(0f, 0f)
                     val r = if (pixelMode) 0f else currentRadius() / k
-                    renderEffect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    renderEffect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && r > 0.5f) {
                         val mode = tileMode ?: Shader.TileMode.DECAL
                         if (mask is ShaderBrush) {
                             if (size.minDimension <= 0f) {
                                 null
                             } else {
-                                val quantized = if (r > 0.5f) BlurEffectCache.quantize(r) else 0f
+                                val quantized = BlurEffectCache.quantize(r)
                                 val cache = maskCache
                                 if (cache.effect == null || cache.radius != quantized || cache.width != size.width ||
                                     cache.height != size.height || cache.tileOrdinal != mode.ordinal || cache.mask != mask

@@ -22,6 +22,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -34,6 +36,7 @@ import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.component.YumaGooSwitch
 import re.muwmix.yuma.ui.screens.settings.SpotifyLoginSheet
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
@@ -71,7 +74,12 @@ internal fun SpotifyOptionsDialog(
     onDismissRequest: () -> Unit,
 ) {
     val tokens = LocalYumaDesignTokens.current
-    val optionShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 16f)
+    val optionShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = tokens.cornerRadiusDp.coerceAtMost(16f),
+    )
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 2.dp else 0.dp
+    val clipModifier = if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(optionShape)
 
     YumaAlertDialog(
         onDismissRequest = onDismissRequest,
@@ -80,6 +88,7 @@ internal fun SpotifyOptionsDialog(
         },
         text = {
             Column(
+                modifier = Modifier.padding(end = shadowPad, bottom = shadowPad),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (!spotifyState.isAuthenticated) {
@@ -88,12 +97,17 @@ internal fun SpotifyOptionsDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .yumaClickable(onClick = onConnectSpotify)
-                            .yumaHardShadow(shape = optionShape, enabled = tokens.hardShadowEnabled)
+                            .yumaHardShadow(
+                                shape = optionShape,
+                                enabled = tokens.hardShadowEnabled,
+                                offsetX = 2.dp,
+                                offsetY = 2.dp,
+                            )
                             .yumaGlassCard(
                                 shape = optionShape,
                                 backgroundColor = MaterialTheme.colorScheme.primaryContainer,
                             )
-                            .clip(optionShape)
+                            .then(clipModifier)
                             .padding(horizontal = 16.dp, vertical = 14.dp),
                     ) {
                         CompositionLocalProvider(LocalContentColor provides primaryContentColor) {
@@ -136,12 +150,17 @@ internal fun SpotifyOptionsDialog(
                             .yumaClickable(onClick = {
                                 onShowSpotifyPlaylistsChange(!showSpotifyPlaylists)
                             })
-                            .yumaHardShadow(shape = optionShape, enabled = tokens.hardShadowEnabled)
+                            .yumaHardShadow(
+                                shape = optionShape,
+                                enabled = tokens.hardShadowEnabled,
+                                offsetX = 2.dp,
+                                offsetY = 2.dp,
+                            )
                             .yumaGlassCard(
                                 shape = optionShape,
                                 backgroundColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                             )
-                            .clip(optionShape)
+                            .then(clipModifier)
                             .padding(horizontal = 16.dp, vertical = 14.dp),
                     ) {
                         CompositionLocalProvider(LocalContentColor provides secondaryContentColor) {
@@ -175,16 +194,29 @@ internal fun SpotifyOptionsDialog(
                     }
 
                     val errorContentColor = MaterialTheme.colorScheme.error
+                    val dialogSurface = LocalYumaSurfaceColor.current
+                        .takeOrElse { MaterialTheme.colorScheme.surfaceContainerHigh }
+                        .copy(alpha = 1f)
+                    val logoutBackground = if (tokens.pixelCornersEnabled) {
+                        lerp(dialogSurface, MaterialTheme.colorScheme.errorContainer, 0.30f).copy(alpha = 1f)
+                    } else {
+                        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.30f)
+                    }
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .yumaClickable(onClick = onLogout)
-                            .yumaHardShadow(shape = optionShape, enabled = tokens.hardShadowEnabled)
+                            .yumaHardShadow(
+                                shape = optionShape,
+                                enabled = tokens.hardShadowEnabled,
+                                offsetX = 2.dp,
+                                offsetY = 2.dp,
+                            )
                             .yumaGlassCard(
                                 shape = optionShape,
-                                backgroundColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.30f),
+                                backgroundColor = logoutBackground,
                             )
-                            .clip(optionShape)
+                            .then(clipModifier)
                             .padding(horizontal = 16.dp, vertical = 14.dp),
                     ) {
                         CompositionLocalProvider(LocalContentColor provides errorContentColor) {

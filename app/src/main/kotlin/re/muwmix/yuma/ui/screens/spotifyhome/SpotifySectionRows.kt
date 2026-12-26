@@ -32,6 +32,7 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerSnapDistance
 import androidx.compose.foundation.pager.rememberPagerState
@@ -169,11 +170,12 @@ internal fun SpotifyTrackSectionRow(
         val pagerState = rememberPagerState(pageCount = { pages.size })
         HorizontalPager(
             state = pagerState,
+            pageSize = PageSize.Fixed(horizontalItemWidth),
             flingBehavior = PagerDefaults.flingBehavior(
                 state = pagerState,
                 pagerSnapDistance = PagerSnapDistance.atMost(1),
             ),
-            contentPadding = PaddingValues(start = 16.dp, end = 40.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp),
             pageSpacing = 12.dp,
             verticalAlignment = Alignment.Top,
             modifier = modifier.fillMaxWidth(),

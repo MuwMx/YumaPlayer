@@ -44,7 +44,12 @@ internal fun LoginChoiceDialog(
     onAdvancedLogin: () -> Unit,
 ) {
     val tokens = LocalYumaDesignTokens.current
-    val optionShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 16f)
+    val optionShape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = tokens.cornerRadiusDp.coerceAtMost(16f),
+    )
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 2.dp else 0.dp
+    val clipModifier = if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(optionShape)
 
     YumaAlertDialog(
         onDismissRequest = onDismissRequest,
@@ -53,6 +58,7 @@ internal fun LoginChoiceDialog(
         },
         text = {
             Column(
+                modifier = Modifier.padding(end = shadowPad, bottom = shadowPad),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 val primaryContentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -60,12 +66,17 @@ internal fun LoginChoiceDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .yumaClickable(onClick = onBrowserLogin)
-                        .yumaHardShadow(shape = optionShape, enabled = tokens.hardShadowEnabled)
+                        .yumaHardShadow(
+                            shape = optionShape,
+                            enabled = tokens.hardShadowEnabled,
+                            offsetX = 2.dp,
+                            offsetY = 2.dp,
+                        )
                         .yumaGlassCard(
                             shape = optionShape,
                             backgroundColor = MaterialTheme.colorScheme.primaryContainer,
                         )
-                        .clip(optionShape)
+                        .then(clipModifier)
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                 ) {
                     CompositionLocalProvider(LocalContentColor provides primaryContentColor) {
@@ -99,12 +110,17 @@ internal fun LoginChoiceDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .yumaClickable(onClick = onAdvancedLogin)
-                        .yumaHardShadow(shape = optionShape, enabled = tokens.hardShadowEnabled)
+                        .yumaHardShadow(
+                            shape = optionShape,
+                            enabled = tokens.hardShadowEnabled,
+                            offsetX = 2.dp,
+                            offsetY = 2.dp,
+                        )
                         .yumaGlassCard(
                             shape = optionShape,
                             backgroundColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         )
-                        .clip(optionShape)
+                        .then(clipModifier)
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                 ) {
                     CompositionLocalProvider(LocalContentColor provides secondaryContentColor) {
