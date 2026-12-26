@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -79,12 +80,10 @@ import re.muwmix.yuma.ui.menu.YouTubeSongMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
-import re.muwmix.yuma.ui.theme.PixelCornerShape
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
-import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import re.muwmix.yuma.ui.utils.resize
@@ -98,6 +97,14 @@ private val CommunityCollageCenterCoverSize = 128.dp
 private val CommunityPlayButtonSize = 48.dp
 private val CommunityPlayIconSize = 22.dp
 private val CommunityPageSpacing = 14.dp
+private val CollagePixelShadowOffsetX = 3.dp
+private val CollagePixelShadowOffsetY = 3.dp
+private const val CollagePixelShadowAlpha = 0.28f
+private val CollageDropShadowOffsetY = 4.dp
+private val CollageDropShadowSpread = 2.dp
+private const val CollageDropShadowCoreAlpha = 0.18f
+private const val CollageDropShadowHaloAlpha = 0.08f
+private const val CollageBorderAlphaScale = 0.64f
 
 @Composable
 internal fun CommunityPlaylistSection(
@@ -518,21 +525,10 @@ private fun CollageCoverTile(
     offsetY: Dp,
 ) {
     val tokens = LocalYumaDesignTokens.current
-    val density = LocalDensity.current
     val cardShape = rememberYumaCardShape(tokens)
-    val tileShape = remember(tokens.pixelCornersEnabled, tokens.cornerRadiusDp, tokens.pixelStepDp, density, cardShape) {
-        if (tokens.pixelCornersEnabled) {
-            PixelCornerShape(
-                corner = tokens.cornerRadiusDp.dp,
-                step = tokens.pixelStepDp.dp,
-                density = density,
-            )
-        } else {
-            cardShape
-        }
-    }
+    val shadowColor = MaterialTheme.colorScheme.scrim
     val borderColor = MaterialTheme.colorScheme.onSurface.copy(
-        alpha = (tokens.surfaceBorderAlpha * 0.64f).coerceIn(0f, 1f),
+        alpha = (tokens.surfaceBorderAlpha * CollageBorderAlphaScale).coerceIn(0f, 1f),
     )
     Box(
         contentAlignment = Alignment.Center,
@@ -542,28 +538,63 @@ private fun CollageCoverTile(
                 rotationZ = rotationDegrees
                 translationX = offsetX.toPx()
                 translationY = offsetY.toPx()
-                shadowElevation = 10.dp.toPx()
-                shape = tileShape
-                clip = true
             }
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .then(
+            .drawBehind {
                 if (tokens.pixelCornersEnabled) {
-                    Modifier.yumaCoverBorder(
-                        shape = cardShape,
-                        tokens = tokens,
-                        borderColor = borderColor,
-                        borderWidth = tokens.borderWidthDp.dp,
-                        useTrueClip = true,
-                    )
-                } else if (tokens.borderWidthDp > 0f && tokens.surfaceBorderAlpha > 0f) {
-                    Modifier.border(
-                        width = tokens.borderWidthDp.dp,
-                        color = borderColor,
-                        shape = tileShape,
+                    drawRect(
+                        color = shadowColor.copy(alpha = CollagePixelShadowAlpha),
+                        topLeft = Offset(
+                            x = CollagePixelShadowOffsetX.toPx(),
+                            y = CollagePixelShadowOffsetY.toPx(),
+                        ),
+                        size = size,
                     )
                 } else {
+                    val cornerRadiusPx = tokens.cornerRadiusDp.dp.toPx()
+                    val offsetYPx = CollageDropShadowOffsetY.toPx()
+                    val spreadPx = CollageDropShadowSpread.toPx()
+                    drawRoundRect(
+                        color = shadowColor.copy(alpha = CollageDropShadowHaloAlpha),
+                        topLeft = Offset(x = -spreadPx, y = offsetYPx - spreadPx * 0.5f),
+                        size = size.copy(
+                            width = size.width + spreadPx * 2f,
+                            height = size.height + spreadPx * 2f,
+                        ),
+                        cornerRadius = CornerRadius(cornerRadiusPx + spreadPx),
+                    )
+                    drawRoundRect(
+                        color = shadowColor.copy(alpha = CollageDropShadowCoreAlpha),
+                        topLeft = Offset(x = 0f, y = offsetYPx),
+                        size = size,
+                        cornerRadius = CornerRadius(cornerRadiusPx),
+                    )
+                }
+            }
+            .then(
+                if (tokens.pixelCornersEnabled) {
                     Modifier
+                        .yumaPixelClippedCover(
+                            cornerRadiusDp = tokens.cornerRadiusDp,
+                            borderColor = borderColor,
+                            borderWidth = tokens.borderWidthDp.dp,
+                            tokens = tokens,
+                        )
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                } else {
+                    Modifier
+                        .clip(cardShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        .then(
+                            if (tokens.borderWidthDp > 0f && tokens.surfaceBorderAlpha > 0f) {
+                                Modifier.border(
+                                    width = tokens.borderWidthDp.dp,
+                                    color = borderColor,
+                                    shape = cardShape,
+                                )
+                            } else {
+                                Modifier
+                            },
+                        )
                 },
             ),
     ) {

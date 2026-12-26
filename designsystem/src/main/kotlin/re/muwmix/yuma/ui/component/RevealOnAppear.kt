@@ -8,6 +8,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -16,7 +18,9 @@ import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.ui.theme.LocalDisableAnimations
 
 private val RevealEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+private val RevealTranslationOffset = 20.dp
 private const val REVEAL_DURATION_MS = 520
+private const val REVEAL_COMPLETE_THRESHOLD = 1f
 
 @Stable
 class RevealSeenState {
@@ -71,6 +75,7 @@ fun Modifier.revealOnAppear(
     }
 
     val progress = remember(key) { Animatable(0f) }
+    val isSettled by remember(key) { derivedStateOf { progress.value >= REVEAL_COMPLETE_THRESHOLD } }
     LaunchedEffect(key) {
         seenState.markSeen(key)
         progress.animateTo(
@@ -83,10 +88,18 @@ fun Modifier.revealOnAppear(
         )
     }
 
+    if (isSettled) {
+        return this
+    }
+
     return this.graphicsLayer {
         val p = progress.value
         alpha = p
-        translationY = (1f - p) * 20.dp.toPx()
-        compositingStrategy = CompositingStrategy.ModulateAlpha
+        translationY = (1f - p) * RevealTranslationOffset.toPx()
+        compositingStrategy = if (p >= REVEAL_COMPLETE_THRESHOLD) {
+            CompositingStrategy.Auto
+        } else {
+            CompositingStrategy.ModulateAlpha
+        }
     }
 }

@@ -24,6 +24,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -60,6 +62,10 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sin
+
+private const val MAX_VISIBLE_SLOT_DELTA = 2
+private const val REEL_ALPHA_FALLOFF_ORIGIN = 2.7f
+private const val REEL_OPAQUE_ALPHA_THRESHOLD = 0.999f
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -113,7 +119,22 @@ internal fun HeroRollCard(
             )
 
             val blankCover = remember { ColorPainter(Color.White.copy(alpha = 0.2f)) }
-            candidates.forEachIndexed { index, song ->
+            val centerIndex by remember(count) {
+                derivedStateOf {
+                    if (count == 0) 0 else ((state.reel.value.roundToInt() % count) + count) % count
+                }
+            }
+            val visibleIndices = remember(count, centerIndex) {
+                if (count == 0) {
+                    emptyList()
+                } else {
+                    (-MAX_VISIBLE_SLOT_DELTA..MAX_VISIBLE_SLOT_DELTA)
+                        .map { delta -> (((centerIndex + delta) % count) + count) % count }
+                        .distinct()
+                }
+            }
+            visibleIndices.forEach { index ->
+                val song = candidates[index]
                 key(song.id) {
                     val imageRequest = remember(song.thumbnailUrl, coverSizePx, context) {
                         ImageRequest.Builder(context)
@@ -148,11 +169,16 @@ internal fun HeroRollCard(
                                 translationY = slots * unit * density
                                 rotationX = (-d * 18f).coerceIn(-50f, 50f)
                                 cameraDistance = 14f * density
-                                alpha = (2.7f - abs(d)).coerceIn(0f, 1f)
-                                compositingStrategy = CompositingStrategy.ModulateAlpha
+                                val slotAlpha = (REEL_ALPHA_FALLOFF_ORIGIN - abs(d)).coerceIn(0f, 1f)
+                                alpha = slotAlpha
+                                compositingStrategy = if (!rolling || slotAlpha >= REEL_OPAQUE_ALPHA_THRESHOLD) {
+                                    CompositingStrategy.Auto
+                                } else {
+                                    CompositingStrategy.ModulateAlpha
+                                }
                                 if (!tokens.pixelCornersEnabled) {
                                     shape = coverShape
-                                    clip = true
+                                    clip = slotAlpha > 0f
                                 }
                             }
                             .then(

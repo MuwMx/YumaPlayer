@@ -403,7 +403,7 @@ private fun BoxScope.HeroBlurBand(
     }
 
     HeroDownscaledBlur(
-        radius = { HeroBlurEffectCache.effectiveRadius(radius) },
+        radius = { effectiveRadius },
         tileMode = Shader.TileMode.CLAMP,
         mask = mask,
         modifier = Modifier
