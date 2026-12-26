@@ -28,6 +28,7 @@ import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YdsInsets
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -214,6 +215,7 @@ fun HomePageSectionTitle(
                             .crossfade(true)
                             .build()
                     }
+                    val isArtistEndpoint = section.endpoint?.isArtistEndpoint == true
                     AsyncImage(
                         model = imageRequest,
                         contentDescription = null,
@@ -221,7 +223,20 @@ fun HomePageSectionTitle(
                         modifier =
                             Modifier
                                 .size(ListThumbnailSize)
-                                .clip(shape),
+                                .then(
+                                    if (tokens.pixelCornersEnabled) {
+                                        Modifier.yumaPixelClippedCover(
+                                            cornerRadiusDp = if (isArtistEndpoint) {
+                                                tokens.artistCornerRadiusDp
+                                            } else {
+                                                (tokens.cornerRadiusDp * 0.75f).coerceAtMost(32f)
+                                            },
+                                            tokens = tokens,
+                                        )
+                                    } else {
+                                        Modifier.clip(shape)
+                                    },
+                                ),
                     )
                 }
             },

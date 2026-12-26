@@ -51,10 +51,12 @@ import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.utils.resize
 
 fun LazyListScope.playlistsRowSection(
@@ -185,6 +187,8 @@ fun LazyListScope.playlistsRowSection(
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize(),
                                 )
+                                val playBg = MaterialTheme.colorScheme.primary.copy(alpha = 1f)
+                                val playFg = if (tokens.pixelCornersEnabled) rememberYumaPixelOnColor(playBg) else MaterialTheme.colorScheme.onPrimary
                                 Box(
                                     modifier =
                                         Modifier
@@ -192,14 +196,29 @@ fun LazyListScope.playlistsRowSection(
                                             .padding(6.dp)
                                             .size(28.dp)
                                             .yumaClickable { onPlayPlaylist(playlist) }
-                                            .clip(playShape)
-                                            .background(MaterialTheme.colorScheme.primary),
+                                            .then(
+                                                if (tokens.pixelCornersEnabled) {
+                                                    Modifier.yumaPixelSurface(
+                                                        backgroundColor = playBg,
+                                                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                                        ),
+                                                        borderWidth = tokens.borderWidthDp.dp,
+                                                        cornerRadiusDp = (tokens.cornerRadiusDp * 0.6f).coerceAtMost(8f),
+                                                        tokens = tokens,
+                                                    )
+                                                } else {
+                                                    Modifier
+                                                        .clip(playShape)
+                                                        .background(MaterialTheme.colorScheme.primary)
+                                                },
+                                            ),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
                                         painter = painterResource(id = R.drawable.play),
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onPrimary,
+                                        tint = playFg,
                                         modifier = Modifier.size(14.dp),
                                     )
                                 }
@@ -256,6 +275,8 @@ fun LazyListScope.playlistsRowSection(
                                         tint = MaterialTheme.colorScheme.error,
                                         modifier = Modifier.size(44.dp),
                                     )
+                                    val likedPlayBg = MaterialTheme.colorScheme.primary.copy(alpha = 1f)
+                                    val likedPlayFg = if (tokens.pixelCornersEnabled) rememberYumaPixelOnColor(likedPlayBg) else MaterialTheme.colorScheme.onPrimary
                                     Box(
                                         modifier =
                                             Modifier
@@ -263,14 +284,29 @@ fun LazyListScope.playlistsRowSection(
                                                 .padding(6.dp)
                                                 .size(28.dp)
                                                 .yumaClickable { onPlaySpotifyLiked() }
-                                                .clip(playShape)
-                                                .background(MaterialTheme.colorScheme.primary),
+                                                .then(
+                                                    if (tokens.pixelCornersEnabled) {
+                                                        Modifier.yumaPixelSurface(
+                                                            backgroundColor = likedPlayBg,
+                                                            borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                                                alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                                            ),
+                                                            borderWidth = tokens.borderWidthDp.dp,
+                                                            cornerRadiusDp = (tokens.cornerRadiusDp * 0.6f).coerceAtMost(8f),
+                                                            tokens = tokens,
+                                                        )
+                                                    } else {
+                                                        Modifier
+                                                            .clip(playShape)
+                                                            .background(MaterialTheme.colorScheme.primary)
+                                                    },
+                                                ),
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Icon(
                                             painter = painterResource(id = R.drawable.play),
                                             contentDescription = stringResource(R.string.play),
-                                            tint = MaterialTheme.colorScheme.onPrimary,
+                                            tint = likedPlayFg,
                                             modifier = Modifier.size(14.dp),
                                         )
                                     }

@@ -283,9 +283,8 @@ internal fun SpotifySearchArtistRow(
                 isActive = false,
                 isPlaying = false,
                 shape = artistShape,
-                modifier = Modifier
-                    .size(ListThumbnailSize)
-                    .yumaCoverBorder(shape = artistShape, tokens = tokens),
+                useTrueClip = true,
+                modifier = Modifier.size(ListThumbnailSize),
             )
         },
         trailingContent = {

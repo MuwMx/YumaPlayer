@@ -51,6 +51,7 @@ import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 val LocalPreferenceInGroup = compositionLocalOf { false }
@@ -183,8 +184,23 @@ fun PreferenceEntry(
                 Box(
                     modifier = Modifier
                         .size(SettingsDimensions.SegmentedIconBoxSize)
-                        .clip(iconShape)
-                        .background(effectiveAccent),
+                        .then(
+                            if (tokens.pixelCornersEnabled) {
+                                Modifier.yumaPixelSurface(
+                                    backgroundColor = effectiveAccent.copy(alpha = 1f),
+                                    borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                        alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                    ),
+                                    borderWidth = tokens.borderWidthDp.dp,
+                                    cornerRadiusDp = (tokens.cornerRadiusDp * 0.65f).coerceAtMost(10f),
+                                    tokens = tokens,
+                                )
+                            } else {
+                                Modifier
+                                    .clip(iconShape)
+                                    .background(effectiveAccent)
+                            },
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     CompositionLocalProvider(LocalContentColor provides iconContentColor) {

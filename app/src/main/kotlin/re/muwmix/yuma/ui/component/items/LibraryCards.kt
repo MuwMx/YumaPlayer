@@ -145,16 +145,37 @@ fun LibraryPinnedCollectionTile(
                         .fillMaxWidth()
                         .padding(cardPadding),
             ) {
-                Surface(
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.76f),
-                    shape = iconShape,
-                ) {
-                    Icon(
-                        painter = painterResource(iconRes),
-                        contentDescription = null,
-                        tint = accentColor,
-                        modifier = Modifier.padding(12.dp),
-                    )
+                if (tokens.pixelCornersEnabled) {
+                    Box(
+                        modifier = Modifier.yumaPixelSurface(
+                            backgroundColor = MaterialTheme.colorScheme.surface.copy(alpha = 1f),
+                            borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                            ),
+                            borderWidth = tokens.borderWidthDp.dp,
+                            cornerRadiusDp = tokens.artistCornerRadiusDp.coerceAtMost(12f),
+                            tokens = tokens,
+                        ),
+                    ) {
+                        Icon(
+                            painter = painterResource(iconRes),
+                            contentDescription = null,
+                            tint = accentColor,
+                            modifier = Modifier.padding(12.dp),
+                        )
+                    }
+                } else {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.76f),
+                        shape = iconShape,
+                    ) {
+                        Icon(
+                            painter = painterResource(iconRes),
+                            contentDescription = null,
+                            tint = accentColor,
+                            modifier = Modifier.padding(12.dp),
+                        )
+                    }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(

@@ -94,9 +94,8 @@ internal fun SpotifyMenuHeader(
                     isPlaying = false,
                     shape = thumbShape,
                     placeholderIconRes = placeholderIconRes,
-                    modifier = Modifier
-                        .size(ListThumbnailSize)
-                        .yumaCoverBorder(shape = thumbShape, tokens = tokens),
+                    useTrueClip = isCircular && tokens.pixelCornersEnabled,
+                    modifier = Modifier.size(ListThumbnailSize),
                 )
             },
             trailingContent = { trailingContent() },

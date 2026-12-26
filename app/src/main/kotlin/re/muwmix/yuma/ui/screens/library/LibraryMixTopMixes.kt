@@ -48,10 +48,13 @@ import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.screens.library.LibraryTopMixEmptyReason
 import re.muwmix.yuma.ui.screens.library.LibraryTopMixUiModel
 import re.muwmix.yuma.ui.screens.library.LibraryTopMixesUiState
@@ -334,47 +337,78 @@ private fun LibraryTopMixCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
+                    val avatarRadiusDp = tokens.artistCornerRadiusDp.coerceAtMost(10f)
                     mix.tracks.take(3).forEach { track ->
                         val artworkUrl = track.thumbnailUrl
+                        val avatarMod = if (tokens.pixelCornersEnabled) {
+                            Modifier
+                                .size(28.dp)
+                                .yumaPixelClippedCover(
+                                    cornerRadiusDp = avatarRadiusDp,
+                                    tokens = tokens,
+                                )
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
+                        } else {
+                            Modifier
+                                .size(28.dp)
+                                .clip(avatarShape)
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
+                                .yumaCoverBorder(avatarShape, tokens)
+                        }
                         if (artworkUrl == null) {
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .size(28.dp)
-                                        .clip(avatarShape)
-                                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
-                                        .yumaCoverBorder(avatarShape, tokens),
-                            )
+                            Box(modifier = avatarMod)
                         } else {
                             AsyncImage(
                                 model = artworkUrl,
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
-                                modifier =
-                                    Modifier
-                                        .size(28.dp)
-                                        .clip(avatarShape)
-                                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
-                                        .yumaCoverBorder(avatarShape, tokens),
+                                modifier = avatarMod,
                             )
                         }
                     }
                 }
 
-                IconButton(
-                    onClick = onPlay,
-                    colors =
-                        IconButtonDefaults.iconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        ),
-                    modifier = Modifier.size(48.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.play),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
+                if (tokens.pixelCornersEnabled) {
+                    val playBg = MaterialTheme.colorScheme.primary.copy(alpha = 1f)
+                    val playFg = rememberYumaPixelOnColor(playBg)
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .yumaClickable(onClick = onPlay)
+                            .yumaPixelSurface(
+                                backgroundColor = playBg,
+                                borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                    alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                ),
+                                borderWidth = tokens.borderWidthDp.dp,
+                                cornerRadiusDp = (tokens.cornerRadiusDp * 0.7f).coerceAtMost(10f),
+                                tokens = tokens,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.play),
+                            contentDescription = null,
+                            tint = playFg,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                } else {
+                    IconButton(
+                        onClick = onPlay,
+                        colors =
+                            IconButtonDefaults.iconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            ),
+                        modifier = Modifier.size(48.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.play),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
                 }
             }
         }

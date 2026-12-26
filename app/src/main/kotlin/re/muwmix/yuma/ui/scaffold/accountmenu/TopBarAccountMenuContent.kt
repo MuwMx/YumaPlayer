@@ -45,6 +45,7 @@ import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
@@ -129,12 +130,11 @@ internal fun TopBarAccountMenuContent(
                             .then(
                                 if (tokens.pixelCornersEnabled) {
                                     Modifier
-                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                                        .yumaCoverBorder(
-                                            shape = avatarShape,
-                                            tokens = tokens,
+                                        .yumaPixelClippedCover(
                                             cornerRadiusDp = pixelAvatarRadiusDp,
+                                            tokens = tokens,
                                         )
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                                 } else {
                                     Modifier
                                         .clip(CircleShape)

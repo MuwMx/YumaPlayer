@@ -26,6 +26,7 @@ import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YdsInsets
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -221,7 +222,16 @@ fun AccountPlaylistsTitle(
                     modifier =
                         Modifier
                             .size(ListThumbnailSize)
-                            .clip(avatarShape),
+                            .then(
+                                if (tokens.pixelCornersEnabled) {
+                                    Modifier.yumaPixelClippedCover(
+                                        cornerRadiusDp = tokens.artistCornerRadiusDp,
+                                        tokens = tokens,
+                                    )
+                                } else {
+                                    Modifier.clip(avatarShape)
+                                },
+                            ),
                 )
             } else {
                 Icon(
@@ -270,6 +280,7 @@ fun SimilarRecommendationsTitle(
                             .crossfade(true)
                             .build()
                     }
+                    val isArtistTitle = recommendation.title is Artist
                     AsyncImage(
                         model = imageRequest,
                         contentDescription = null,
@@ -277,7 +288,20 @@ fun SimilarRecommendationsTitle(
                         modifier =
                             Modifier
                                 .size(ListThumbnailSize)
-                                .clip(shape),
+                                .then(
+                                    if (tokens.pixelCornersEnabled) {
+                                        Modifier.yumaPixelClippedCover(
+                                            cornerRadiusDp = if (isArtistTitle) {
+                                                tokens.artistCornerRadiusDp
+                                            } else {
+                                                (tokens.cornerRadiusDp * 0.75f).coerceAtMost(32f)
+                                            },
+                                            tokens = tokens,
+                                        )
+                                    } else {
+                                        Modifier.clip(shape)
+                                    },
+                                ),
                     )
                 }
             },

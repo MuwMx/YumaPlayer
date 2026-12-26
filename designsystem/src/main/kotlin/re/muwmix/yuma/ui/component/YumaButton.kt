@@ -189,11 +189,15 @@ fun YumaIconButton(
         tokens = LocalYumaDesignTokens.current,
         radiusOverrideDp = SettingsDimensions.ButtonHeight.value / 2f,
     ),
+    cornerRadiusDp: Float? = null,
     size: Dp = SettingsDimensions.ButtonHeight,
     onLongClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val tokens = LocalYumaDesignTokens.current
+    val resolvedCornerRadiusDp = cornerRadiusDp
+        ?: (shape as? re.muwmix.yuma.ui.theme.YumaPixelRectShape)?.topStartDp
+        ?: (size.value / 2f)
     val resolvedContainer = if (enabled) {
         containerColor
     } else {
@@ -244,7 +248,7 @@ fun YumaIconButton(
                             alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
                         ),
                         borderWidth = tokens.borderWidthDp.dp,
-                        cornerRadiusDp = SettingsDimensions.ButtonHeight.value / 2f,
+                        cornerRadiusDp = resolvedCornerRadiusDp,
                         tokens = tokens,
                     )
                 } else {

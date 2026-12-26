@@ -93,6 +93,7 @@ import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import re.muwmix.yuma.ui.utils.SnapLayoutInfoProvider
@@ -523,8 +524,18 @@ internal fun SpotifyArtistSectionRow(
                                 coverUrl = thumbnail,
                                 isCircle = !tokens.pixelCornersEnabled,
                             )
-                            .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(artistShape))
-                            .yumaCoverBorder(shape = artistShape, tokens = tokens),
+                            .then(
+                                if (tokens.pixelCornersEnabled) {
+                                    Modifier.yumaPixelClippedCover(
+                                        cornerRadiusDp = tokens.artistCornerRadiusDp,
+                                        tokens = tokens,
+                                    )
+                                } else {
+                                    Modifier
+                                        .clip(artistShape)
+                                        .yumaCoverBorder(shape = artistShape, tokens = tokens)
+                                },
+                            ),
                     )
                     Text(
                         text = artist.name,

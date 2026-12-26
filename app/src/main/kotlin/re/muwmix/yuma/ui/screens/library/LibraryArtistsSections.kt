@@ -59,12 +59,15 @@ import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCombinedClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
 fun SpotlightSection(
@@ -123,18 +126,35 @@ fun SpotlightSection(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    val badgeBg = MaterialTheme.colorScheme.primary.copy(alpha = 1f)
+                    val badgeFg = if (tokens.pixelCornersEnabled) rememberYumaPixelOnColor(badgeBg) else MaterialTheme.colorScheme.onPrimary
                     Box(
                         modifier =
                             Modifier
                                 .size(SettingsDimensions.LibraryChipHeight)
-                                .clip(artistShape)
-                                .background(MaterialTheme.colorScheme.primary),
+                                .then(
+                                    if (tokens.pixelCornersEnabled) {
+                                        Modifier.yumaPixelSurface(
+                                            backgroundColor = badgeBg,
+                                            borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                                alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                            ),
+                                            borderWidth = tokens.borderWidthDp.dp,
+                                            cornerRadiusDp = tokens.artistCornerRadiusDp.coerceAtMost(10f),
+                                            tokens = tokens,
+                                        )
+                                    } else {
+                                        Modifier
+                                            .clip(artistShape)
+                                            .background(MaterialTheme.colorScheme.primary)
+                                    },
+                                ),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.person),
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
+                            tint = badgeFg,
                             modifier = Modifier.size(16.dp),
                         )
                     }
@@ -474,9 +494,21 @@ fun ArtistGridCard(
             modifier =
                 Modifier
                     .size(52.dp)
-                    .clip(artistShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .yumaCoverBorder(artistShape, tokens),
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier
+                                .yumaPixelClippedCover(
+                                    cornerRadiusDp = tokens.artistCornerRadiusDp,
+                                    tokens = tokens,
+                                )
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                        } else {
+                            Modifier
+                                .clip(artistShape)
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .yumaCoverBorder(artistShape, tokens)
+                        },
+                    ),
         )
 
         Spacer(modifier = Modifier.width(10.dp))
@@ -497,20 +529,47 @@ fun ArtistGridCard(
             )
         }
 
-        IconButton(
-            onClick = onPlayClick,
-            modifier = Modifier.size(32.dp),
-            colors =
-                IconButtonDefaults.iconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = SettingsDimensions.AlphaSubtle),
-                    contentColor = MaterialTheme.colorScheme.primary,
-                ),
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.play),
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-            )
+        if (tokens.pixelCornersEnabled) {
+            val playBg = MaterialTheme.colorScheme.primary.copy(alpha = 1f)
+            val playFg = rememberYumaPixelOnColor(playBg)
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .yumaClickable(onClick = onPlayClick)
+                    .yumaPixelSurface(
+                        backgroundColor = playBg,
+                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                        ),
+                        borderWidth = tokens.borderWidthDp.dp,
+                        cornerRadiusDp = (tokens.cornerRadiusDp * 0.7f).coerceAtMost(10f),
+                        tokens = tokens,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.play),
+                    contentDescription = null,
+                    tint = playFg,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        } else {
+            IconButton(
+                onClick = onPlayClick,
+                modifier = Modifier.size(32.dp),
+                colors =
+                    IconButtonDefaults.iconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = SettingsDimensions.AlphaSubtle),
+                        contentColor = MaterialTheme.colorScheme.primary,
+                    ),
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.play),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
     }
 }
@@ -563,8 +622,18 @@ fun RecentArtistsRow(
                     modifier =
                         Modifier
                             .size(60.dp)
-                            .clip(artistShape)
-                            .yumaCoverBorder(artistShape, tokens),
+                            .then(
+                                if (tokens.pixelCornersEnabled) {
+                                    Modifier.yumaPixelClippedCover(
+                                        cornerRadiusDp = tokens.artistCornerRadiusDp,
+                                        tokens = tokens,
+                                    )
+                                } else {
+                                    Modifier
+                                        .clip(artistShape)
+                                        .yumaCoverBorder(artistShape, tokens)
+                                },
+                            ),
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(

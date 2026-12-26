@@ -47,10 +47,12 @@ import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.utils.resize
 
 @Composable
@@ -119,6 +121,8 @@ fun SpotifyLibraryPlaylistGridCard(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
+            val playBg = MaterialTheme.colorScheme.primary.copy(alpha = 1f)
+            val playFg = if (tokens.pixelCornersEnabled) rememberYumaPixelOnColor(playBg) else MaterialTheme.colorScheme.onPrimary
             Box(
                 modifier =
                     Modifier
@@ -126,14 +130,29 @@ fun SpotifyLibraryPlaylistGridCard(
                         .padding(8.dp)
                         .size(32.dp)
                         .yumaClickable(onClick = onPlay)
-                        .clip(playButtonShape)
-                        .background(MaterialTheme.colorScheme.primary),
+                        .then(
+                            if (tokens.pixelCornersEnabled) {
+                                Modifier.yumaPixelSurface(
+                                    backgroundColor = playBg,
+                                    borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                        alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                    ),
+                                    borderWidth = tokens.borderWidthDp.dp,
+                                    cornerRadiusDp = (tokens.cornerRadiusDp * 0.7f).coerceAtMost(10f),
+                                    tokens = tokens,
+                                )
+                            } else {
+                                Modifier
+                                    .clip(playButtonShape)
+                                    .background(MaterialTheme.colorScheme.primary)
+                            },
+                        ),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.play),
                     contentDescription = stringResource(R.string.play),
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = playFg,
                     modifier = Modifier.size(16.dp),
                 )
             }

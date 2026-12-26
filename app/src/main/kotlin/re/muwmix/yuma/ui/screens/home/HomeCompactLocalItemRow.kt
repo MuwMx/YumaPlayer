@@ -58,6 +58,7 @@ import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 
 @Composable
 internal fun HomeCompactLocalItemRow(
@@ -224,8 +225,22 @@ internal fun HomeCompactLocalItemRow(
                     Modifier
                         .size(52.dp)
                         .then(anchorModifier)
-                        .clip(thumbnailShape)
-                        .yumaCoverBorder(thumbnailShape, tokens),
+                        .then(
+                            if (tokens.pixelCornersEnabled) {
+                                Modifier.yumaPixelClippedCover(
+                                    cornerRadiusDp = if (item is Artist) {
+                                        tokens.artistCornerRadiusDp
+                                    } else {
+                                        (tokens.cornerRadiusDp * 0.75f).coerceAtMost(32f)
+                                    },
+                                    tokens = tokens,
+                                )
+                            } else {
+                                Modifier
+                                    .clip(thumbnailShape)
+                                    .yumaCoverBorder(thumbnailShape, tokens)
+                            },
+                        ),
             ) {
                 if (thumbnailUrl != null) {
                     AsyncImage(

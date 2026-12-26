@@ -43,10 +43,12 @@ import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 fun LazyListScope.shortcutsSection(
     likedSongsCount: Int,
@@ -178,20 +180,37 @@ fun LazyListScope.recentlyPlayedSection(
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize(),
                                 )
+                                val playBg = MaterialTheme.colorScheme.primary.copy(alpha = 1f)
+                                val playFg = if (tokens.pixelCornersEnabled) rememberYumaPixelOnColor(playBg) else MaterialTheme.colorScheme.onPrimary
                                 Box(
                                     modifier =
                                         Modifier
                                             .align(Alignment.BottomEnd)
                                             .padding(8.dp)
                                             .size(28.dp)
-                                            .clip(badgeShape)
-                                            .background(MaterialTheme.colorScheme.primary),
+                                            .then(
+                                                if (tokens.pixelCornersEnabled) {
+                                                    Modifier.yumaPixelSurface(
+                                                        backgroundColor = playBg,
+                                                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                                        ),
+                                                        borderWidth = tokens.borderWidthDp.dp,
+                                                        cornerRadiusDp = (tokens.cornerRadiusDp * 0.6f).coerceAtMost(8f),
+                                                        tokens = tokens,
+                                                    )
+                                                } else {
+                                                    Modifier
+                                                        .clip(badgeShape)
+                                                        .background(MaterialTheme.colorScheme.primary)
+                                                },
+                                            ),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
                                         painter = painterResource(id = R.drawable.play),
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onPrimary,
+                                        tint = playFg,
                                         modifier = Modifier.size(14.dp),
                                     )
                                 }

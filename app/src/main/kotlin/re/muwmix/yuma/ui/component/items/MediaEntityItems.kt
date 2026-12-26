@@ -51,6 +51,7 @@ import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.joinByBullet
 
@@ -78,8 +79,18 @@ fun ArtistListItem(
             modifier =
                 Modifier
                     .size(ListThumbnailSize)
-                    .clip(artistShape)
-                    .yumaCoverBorder(shape = artistShape, tokens = tokens),
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaPixelClippedCover(
+                                cornerRadiusDp = tokens.artistCornerRadiusDp,
+                                tokens = tokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(artistShape)
+                                .yumaCoverBorder(shape = artistShape, tokens = tokens)
+                        },
+                    ),
         )
     },
     trailingContent = trailingContent,
@@ -124,8 +135,18 @@ fun ArtistGridItem(
             modifier =
                 thumbnailModifier
                     .fillMaxSize()
-                    .clip(artistShape)
-                    .yumaCoverBorder(shape = artistShape, tokens = tokens),
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaPixelClippedCover(
+                                cornerRadiusDp = tokens.artistCornerRadiusDp,
+                                tokens = tokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(artistShape)
+                                .yumaCoverBorder(shape = artistShape, tokens = tokens)
+                        },
+                    ),
         )
     },
     fillMaxWidth = fillMaxWidth,

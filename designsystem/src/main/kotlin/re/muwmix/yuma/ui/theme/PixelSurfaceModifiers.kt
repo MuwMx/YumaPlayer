@@ -30,6 +30,10 @@ val LocalYumaArtworkSurfaceColor = compositionLocalOf { Color.Unspecified }
 val LocalYumaArtworkAccentColor = compositionLocalOf { Color.Unspecified }
 
 @Composable
+fun rememberYumaPixelOnColor(backgroundColor: Color): Color =
+    if (backgroundColor.luminance() > 0.5f) Color.Black else Color.White
+
+@Composable
 fun rememberYumaPixelActiveSurfaceColor(): Color {
     val base = MaterialTheme.colorScheme.surfaceContainerLow
     val accent = MaterialTheme.colorScheme.primaryContainer

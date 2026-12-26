@@ -49,6 +49,7 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.ListThumbnailSize
 import re.muwmix.yuma.ui.main.LocalCropThumbnailToSquare
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.utils.resize
@@ -433,6 +434,8 @@ fun PlaylistThumbnail(
 @Composable
 fun BoxScope.OverlayPlayButton(visible: Boolean) {
     val tokens = LocalYumaDesignTokens.current
+    val pixelBg = MaterialTheme.colorScheme.primary.copy(alpha = 1f)
+    val pixelFg = rememberYumaPixelOnColor(pixelBg)
     AnimatedVisibility(
         visible = visible,
         enter = fadeIn(),
@@ -449,7 +452,7 @@ fun BoxScope.OverlayPlayButton(visible: Boolean) {
                     .then(
                         if (tokens.pixelCornersEnabled) {
                             Modifier.yumaPixelSurface(
-                                backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 1f),
+                                backgroundColor = pixelBg,
                                 borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
                                     alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
                                 ),
@@ -467,7 +470,7 @@ fun BoxScope.OverlayPlayButton(visible: Boolean) {
             Icon(
                 painter = painterResource(R.drawable.play),
                 contentDescription = null,
-                tint = if (tokens.pixelCornersEnabled) MaterialTheme.colorScheme.onSurface else Color.White,
+                tint = if (tokens.pixelCornersEnabled) pixelFg else Color.White,
                 modifier = Modifier.size(20.dp),
             )
         }
@@ -480,6 +483,8 @@ fun BoxScope.AlbumPlayButton(
     onClick: () -> Unit,
 ) {
     val tokens = LocalYumaDesignTokens.current
+    val pixelBg = MaterialTheme.colorScheme.primary.copy(alpha = 1f)
+    val pixelFg = rememberYumaPixelOnColor(pixelBg)
     AnimatedVisibility(
         visible = visible,
         enter = fadeIn(),
@@ -498,7 +503,7 @@ fun BoxScope.AlbumPlayButton(
                     .then(
                         if (tokens.pixelCornersEnabled) {
                             Modifier.yumaPixelSurface(
-                                backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 1f),
+                                backgroundColor = pixelBg,
                                 borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
                                     alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
                                 ),
@@ -516,7 +521,8 @@ fun BoxScope.AlbumPlayButton(
             Icon(
                 painter = painterResource(R.drawable.play),
                 contentDescription = null,
-                tint = if (tokens.pixelCornersEnabled) MaterialTheme.colorScheme.onSurface else Color.White,
+                tint = if (tokens.pixelCornersEnabled) pixelFg else Color.White,
+                modifier = Modifier.size(20.dp),
             )
         }
     }

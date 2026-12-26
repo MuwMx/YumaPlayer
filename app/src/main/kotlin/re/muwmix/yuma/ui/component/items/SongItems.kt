@@ -241,6 +241,7 @@ fun YouTubeListItem(
                     isPlaying = isPlaying,
                     shape = coverShape,
                     thumbnailSize = ListThumbnailSize,
+                    useTrueClip = tokens.pixelCornersEnabled && item is ArtistItem,
                     modifier = Modifier.size(ListThumbnailSize),
                 )
             },
@@ -348,7 +349,7 @@ fun YouTubeGridItem(
             isPlaying = isPlaying,
             shape = shape,
             thumbnailRatio = thumbnailRatio,
-            useTrueClip = useTrueClip,
+            useTrueClip = useTrueClip || (tokens.pixelCornersEnabled && item is ArtistItem),
             modifier = thumbnailModifier,
         )
 

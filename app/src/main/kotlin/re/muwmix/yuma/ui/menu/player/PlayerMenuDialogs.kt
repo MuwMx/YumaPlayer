@@ -44,6 +44,7 @@ import re.muwmix.yuma.ui.menu.AddToPlaylistDialog
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 
 internal data class PlayerMenuSplitArtist(
     val name: String,
@@ -145,9 +146,21 @@ internal fun PlayerMenuSelectArtistDialog(
                             modifier =
                                 Modifier
                                     .size(40.dp)
-                                    .clip(artistShape)
-                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                                    .yumaCoverBorder(shape = artistShape, tokens = tokens),
+                                    .then(
+                                        if (tokens.pixelCornersEnabled) {
+                                            Modifier
+                                                .yumaPixelClippedCover(
+                                                    cornerRadiusDp = tokens.artistCornerRadiusDp,
+                                                    tokens = tokens,
+                                                )
+                                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                                        } else {
+                                            Modifier
+                                                .clip(artistShape)
+                                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                                                .yumaCoverBorder(shape = artistShape, tokens = tokens)
+                                        },
+                                    ),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
@@ -165,8 +178,18 @@ internal fun PlayerMenuSelectArtistDialog(
                             modifier =
                                 Modifier
                                     .size(40.dp)
-                                    .clip(artistShape)
-                                    .yumaCoverBorder(shape = artistShape, tokens = tokens),
+                                    .then(
+                                        if (tokens.pixelCornersEnabled) {
+                                            Modifier.yumaPixelClippedCover(
+                                                cornerRadiusDp = tokens.artistCornerRadiusDp,
+                                                tokens = tokens,
+                                            )
+                                        } else {
+                                            Modifier
+                                                .clip(artistShape)
+                                                .yumaCoverBorder(shape = artistShape, tokens = tokens)
+                                        },
+                                    ),
                         )
                     }
                 },

@@ -65,6 +65,11 @@ import re.muwmix.yuma.ui.screens.settings.account.header.ProfileHeroHeader
 import re.muwmix.yuma.ui.screens.account.AccountContentType
 import re.muwmix.yuma.ui.screens.account.AccountScreenUiState
 import re.muwmix.yuma.ui.screens.account.AccountViewModel
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 fun AccountScreen(
@@ -81,6 +86,17 @@ fun AccountScreen(
     val profile by viewModel.accountProfile.collectAsStateWithLifecycle()
 
     val lazyGridState = rememberLazyGridState()
+    val tokens = LocalYumaDesignTokens.current
+    val cardShape = rememberYumaCardShape(tokens = tokens)
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val gridItemCardModifier = if (tokens.pixelCornersEnabled) {
+        Modifier
+            .padding(end = shadowPad, bottom = shadowPad)
+            .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
+            .yumaGlassCard(shape = cardShape, position = YumaSegmentPosition.Single)
+    } else {
+        Modifier
+    }
     val isHeaderInViewport by remember {
         derivedStateOf {
             val visible = lazyGridState.layoutInfo.visibleItemsInfo
@@ -93,9 +109,11 @@ fun AccountScreen(
     LazyVerticalGrid(
         state = lazyGridState,
         columns = GridCells.Adaptive(minSize = GridThumbnailHeight + 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 8.dp else 0.dp),
+        verticalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 8.dp else 0.dp),
         contentPadding = PaddingValues(
-            start = playerInsets.calculateStartPadding(layoutDirection),
-            end = playerInsets.calculateEndPadding(layoutDirection),
+            start = playerInsets.calculateStartPadding(layoutDirection) + if (tokens.pixelCornersEnabled) 8.dp else 0.dp,
+            end = playerInsets.calculateEndPadding(layoutDirection) + if (tokens.pixelCornersEnabled) 8.dp else 0.dp,
             top = 0.dp,
             bottom = playerInsets.calculateBottomPadding(),
         ),
@@ -189,7 +207,7 @@ fun AccountScreen(
                             YouTubeGridItem(
                                 item = item,
                                 fillMaxWidth = true,
-                                modifier = Modifier
+                                modifier = gridItemCardModifier
                                     .containerTransformSource(
                                         key = "playlist-${item.id}",
                                         coverUrl = item.thumbnail,
@@ -221,7 +239,7 @@ fun AccountScreen(
                             YouTubeGridItem(
                                 item = item,
                                 fillMaxWidth = true,
-                                modifier = Modifier
+                                modifier = gridItemCardModifier
                                     .containerTransformSource(
                                         key = "album-${item.id}",
                                         coverUrl = item.thumbnail,
@@ -253,7 +271,7 @@ fun AccountScreen(
                             YouTubeGridItem(
                                 item = item,
                                 fillMaxWidth = true,
-                                modifier = Modifier
+                                modifier = gridItemCardModifier
                                     .containerTransformSource(
                                         key = "artist-${item.id}",
                                         coverUrl = item.thumbnail,

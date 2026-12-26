@@ -43,6 +43,7 @@ import re.muwmix.yuma.ui.menu.AddToPlaylistDialog
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import re.muwmix.yuma.ui.utils.resize
 
 internal data class SplitArtist(
@@ -188,8 +189,18 @@ internal fun AlbumArtistSelectDialog(
                         modifier =
                             Modifier
                                 .size(ListThumbnailSize)
-                                .clip(artistShape)
-                                .yumaCoverBorder(shape = artistShape, tokens = tokens),
+                                .then(
+                                    if (tokens.pixelCornersEnabled) {
+                                        Modifier.yumaPixelClippedCover(
+                                            cornerRadiusDp = tokens.artistCornerRadiusDp,
+                                            tokens = tokens,
+                                        )
+                                    } else {
+                                        Modifier
+                                            .clip(artistShape)
+                                            .yumaCoverBorder(shape = artistShape, tokens = tokens)
+                                    },
+                                ),
                     )
                 }
                 Text(

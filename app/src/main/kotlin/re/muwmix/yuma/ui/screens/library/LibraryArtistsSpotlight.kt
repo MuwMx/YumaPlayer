@@ -46,6 +46,7 @@ import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 
 fun LazyListScope.spotlightSection(
     albumUiState: MostPlayedAlbumUiState,
@@ -142,8 +143,18 @@ fun LazyListScope.artistsRowSection(
                                     Modifier
                                         .size(72.dp)
                                         .yumaHardShadow(shape = artistShape, enabled = tokens.hardShadowEnabled)
-                                        .clip(artistShape)
-                                        .yumaCoverBorder(artistShape, tokens),
+                                        .then(
+                                            if (tokens.pixelCornersEnabled) {
+                                                Modifier.yumaPixelClippedCover(
+                                                    cornerRadiusDp = tokens.artistCornerRadiusDp,
+                                                    tokens = tokens,
+                                                )
+                                            } else {
+                                                Modifier
+                                                    .clip(artistShape)
+                                                    .yumaCoverBorder(artistShape, tokens)
+                                            },
+                                        ),
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
@@ -172,9 +183,21 @@ fun LazyListScope.artistsRowSection(
                                     Modifier
                                         .size(72.dp)
                                         .yumaHardShadow(shape = artistShape, enabled = tokens.hardShadowEnabled)
-                                        .clip(artistShape)
-                                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                                        .yumaCoverBorder(artistShape, tokens),
+                                        .then(
+                                            if (tokens.pixelCornersEnabled) {
+                                                Modifier
+                                                    .yumaPixelClippedCover(
+                                                        cornerRadiusDp = tokens.artistCornerRadiusDp,
+                                                        tokens = tokens,
+                                                    )
+                                                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                                            } else {
+                                                Modifier
+                                                    .clip(artistShape)
+                                                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                                                    .yumaCoverBorder(artistShape, tokens)
+                                            },
+                                        ),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(

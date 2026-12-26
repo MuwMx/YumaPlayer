@@ -56,6 +56,7 @@ import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
@@ -267,10 +268,15 @@ private fun ArtistLatestReleaseCard(
                     ),
             contentAlignment = Alignment.Center,
         ) {
+            val playTint = if (tokens.pixelCornersEnabled) {
+                rememberYumaPixelOnColor(MaterialTheme.colorScheme.primary)
+            } else {
+                MaterialTheme.colorScheme.onPrimary
+            }
             Icon(
                 painter = painterResource(R.drawable.play),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimary,
+                tint = playTint,
                 modifier = Modifier.size(24.dp),
             )
         }

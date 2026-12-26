@@ -47,9 +47,11 @@ import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
 fun SpotifyLibraryPlaylistListItem(
@@ -147,20 +149,47 @@ fun SpotifyLibraryPlaylistListItem(
             }
         }
 
-        IconButton(
-            onClick = onPlay,
-            colors =
-                IconButtonDefaults.iconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                    contentColor = MaterialTheme.colorScheme.primary,
-                ),
-            modifier = Modifier.size(36.dp),
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.play),
-                contentDescription = stringResource(R.string.play),
-                modifier = Modifier.size(16.dp),
-            )
+        if (tokens.pixelCornersEnabled) {
+            val playBg = MaterialTheme.colorScheme.primary.copy(alpha = 1f)
+            val playFg = rememberYumaPixelOnColor(playBg)
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .yumaClickable(onClick = onPlay)
+                    .yumaPixelSurface(
+                        backgroundColor = playBg,
+                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                        ),
+                        borderWidth = tokens.borderWidthDp.dp,
+                        cornerRadiusDp = (tokens.cornerRadiusDp * 0.7f).coerceAtMost(10f),
+                        tokens = tokens,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.play),
+                    contentDescription = stringResource(R.string.play),
+                    tint = playFg,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        } else {
+            IconButton(
+                onClick = onPlay,
+                colors =
+                    IconButtonDefaults.iconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                        contentColor = MaterialTheme.colorScheme.primary,
+                    ),
+                modifier = Modifier.size(36.dp),
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.play),
+                    contentDescription = stringResource(R.string.play),
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
 
         Spacer(modifier = Modifier.width(4.dp))
@@ -272,20 +301,47 @@ fun SpotifyLikedSongsListCard(
             }
         }
 
-        IconButton(
-            onClick = onPlay,
-            colors =
-                IconButtonDefaults.iconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                    contentColor = MaterialTheme.colorScheme.primary,
-                ),
-            modifier = Modifier.size(36.dp),
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.play),
-                contentDescription = stringResource(R.string.play),
-                modifier = Modifier.size(16.dp),
-            )
+        if (tokens.pixelCornersEnabled) {
+            val playBg = MaterialTheme.colorScheme.primary.copy(alpha = 1f)
+            val playFg = rememberYumaPixelOnColor(playBg)
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .yumaClickable(onClick = onPlay)
+                    .yumaPixelSurface(
+                        backgroundColor = playBg,
+                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                        ),
+                        borderWidth = tokens.borderWidthDp.dp,
+                        cornerRadiusDp = (tokens.cornerRadiusDp * 0.7f).coerceAtMost(10f),
+                        tokens = tokens,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.play),
+                    contentDescription = stringResource(R.string.play),
+                    tint = playFg,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        } else {
+            IconButton(
+                onClick = onPlay,
+                colors =
+                    IconButtonDefaults.iconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                        contentColor = MaterialTheme.colorScheme.primary,
+                    ),
+                modifier = Modifier.size(36.dp),
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.play),
+                    contentDescription = stringResource(R.string.play),
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
     }
 }

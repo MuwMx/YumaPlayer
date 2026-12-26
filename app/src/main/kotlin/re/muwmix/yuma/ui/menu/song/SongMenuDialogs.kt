@@ -40,6 +40,7 @@ import re.muwmix.yuma.ui.menu.AddToPlaylistDialog
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import re.muwmix.yuma.ui.utils.resize
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
@@ -164,8 +165,18 @@ internal fun SongMenuSelectArtistDialog(
                         modifier =
                             Modifier
                                 .size(40.dp)
-                                .clip(artistShape)
-                                .yumaCoverBorder(shape = artistShape, tokens = tokens),
+                                .then(
+                                    if (tokens.pixelCornersEnabled) {
+                                        Modifier.yumaPixelClippedCover(
+                                            cornerRadiusDp = tokens.artistCornerRadiusDp,
+                                            tokens = tokens,
+                                        )
+                                    } else {
+                                        Modifier
+                                            .clip(artistShape)
+                                            .yumaCoverBorder(shape = artistShape, tokens = tokens)
+                                    },
+                                ),
                     )
                 },
                 modifier =

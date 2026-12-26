@@ -44,7 +44,11 @@ import re.muwmix.yuma.ui.navigation.LocalSharedTransitionScope
 import re.muwmix.yuma.ui.navigation.UnclippedOverlayClip
 import re.muwmix.yuma.ui.navigation.rememberContainerTargetScopedKey
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.utils.LocalPlayerIsExpanded
 
 private object HeroHeaderDefaults {
@@ -207,37 +211,79 @@ fun ProfileHeroHeader(
                 )
             }
 
-            Surface(
-                shape = RoundedCornerShape(HeroHeaderDefaults.ActionCornerPercent),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier
-                    .padding(top = HeroHeaderDefaults.ActionTopPadding)
-                    .height(HeroHeaderDefaults.ActionHeight)
-                    .yumaClickable(pressedScale = HeroHeaderDefaults.ActionPressedScale, onClick = onAccountActionClick)
-                    .border(
-                        width = HeroHeaderDefaults.ActionBorderWidth,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = HeroHeaderDefaults.ActionBorderAlpha),
-                        shape = RoundedCornerShape(HeroHeaderDefaults.ActionCornerPercent)
-                    )
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = HeroHeaderDefaults.ActionHorizontalPadding),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(HeroHeaderDefaults.ActionIconSpacing)
+            val tokens = LocalYumaDesignTokens.current
+            if (tokens.pixelCornersEnabled) {
+                val actionShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 12f)
+                Box(
+                    modifier = Modifier
+                        .padding(top = HeroHeaderDefaults.ActionTopPadding)
+                        .height(HeroHeaderDefaults.ActionHeight)
+                        .yumaClickable(pressedScale = HeroHeaderDefaults.ActionPressedScale, onClick = onAccountActionClick)
+                        .yumaHardShadow(shape = actionShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
+                        .yumaPixelSurface(
+                            backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                            ),
+                            borderWidth = tokens.borderWidthDp.dp,
+                            cornerRadiusDp = 12f,
+                            tokens = tokens,
+                        ),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        painter = painterResource(actionIcon),
-                        contentDescription = null,
-                        modifier = Modifier.size(HeroHeaderDefaults.ActionIconSize),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = resolvedActionLabel,
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontWeight = FontWeight.SemiBold
+                    Row(
+                        modifier = Modifier.padding(horizontal = HeroHeaderDefaults.ActionHorizontalPadding),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(HeroHeaderDefaults.ActionIconSpacing)
+                    ) {
+                        Icon(
+                            painter = painterResource(actionIcon),
+                            contentDescription = null,
+                            modifier = Modifier.size(HeroHeaderDefaults.ActionIconSize),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                    )
+                        Text(
+                            text = resolvedActionLabel,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                    }
+                }
+            } else {
+                Surface(
+                    shape = RoundedCornerShape(HeroHeaderDefaults.ActionCornerPercent),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .padding(top = HeroHeaderDefaults.ActionTopPadding)
+                        .height(HeroHeaderDefaults.ActionHeight)
+                        .yumaClickable(pressedScale = HeroHeaderDefaults.ActionPressedScale, onClick = onAccountActionClick)
+                        .border(
+                            width = HeroHeaderDefaults.ActionBorderWidth,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = HeroHeaderDefaults.ActionBorderAlpha),
+                            shape = RoundedCornerShape(HeroHeaderDefaults.ActionCornerPercent)
+                        )
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = HeroHeaderDefaults.ActionHorizontalPadding),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(HeroHeaderDefaults.ActionIconSpacing)
+                    ) {
+                        Icon(
+                            painter = painterResource(actionIcon),
+                            contentDescription = null,
+                            modifier = Modifier.size(HeroHeaderDefaults.ActionIconSize),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = resolvedActionLabel,
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                    }
                 }
             }
         }
