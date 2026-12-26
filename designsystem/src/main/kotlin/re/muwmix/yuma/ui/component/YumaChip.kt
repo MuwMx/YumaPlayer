@@ -37,6 +37,7 @@ import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
 fun YumaChip(
@@ -90,16 +91,28 @@ fun YumaChip(
         )
         .let { clickableModifier ->
             if (selected) {
-                clickableModifier
-                    .clip(chipShape)
-                    .background(yumaColors.chipSelectedBackground, chipShape)
-                    .let { mod ->
-                        if (tokens.pixelCornersEnabled || tokens.hardShadowEnabled) {
-                            mod.yumaCoverBorder(shape = chipShape, tokens = tokens)
-                        } else {
-                            mod
+                if (tokens.pixelCornersEnabled) {
+                    clickableModifier.yumaPixelSurface(
+                        backgroundColor = yumaColors.chipSelectedBackground.copy(alpha = 1f),
+                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                        ),
+                        borderWidth = tokens.borderWidthDp.dp,
+                        cornerRadiusDp = 20f,
+                        tokens = tokens,
+                    )
+                } else {
+                    clickableModifier
+                        .clip(chipShape)
+                        .background(yumaColors.chipSelectedBackground, chipShape)
+                        .let { mod ->
+                            if (tokens.hardShadowEnabled) {
+                                mod.yumaCoverBorder(shape = chipShape, tokens = tokens)
+                            } else {
+                                mod
+                            }
                         }
-                    }
+                }
             } else {
                 clickableModifier.yumaGlassCard(
                     shape = chipShape,

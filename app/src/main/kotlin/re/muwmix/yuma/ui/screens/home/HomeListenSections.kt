@@ -53,12 +53,8 @@ import re.muwmix.yuma.ui.component.rememberRevealSeenState
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.SongMenu
 import re.muwmix.yuma.ui.settings.SettingsDimensions
-import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
-import re.muwmix.yuma.ui.theme.LocalYumaInPixelGroup
-import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.YdsInsets
-import re.muwmix.yuma.ui.theme.yumaPixelGroupContainer
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 @Composable
@@ -105,18 +101,11 @@ fun ForgottenFavoritesSection(
     val distinctForgottenFavorites = remember(forgottenFavorites) { forgottenFavorites.distinctBy { it.id } }
     val haptics = rememberYumaHaptics()
     val tokens = LocalYumaDesignTokens.current
-    val colors = LocalYumaColors.current
 
     if (tokens.pixelCornersEnabled && rows > 0) {
         val pages = remember(distinctForgottenFavorites, rows) { distinctForgottenFavorites.chunked(rows) }
-        val groupCornerDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
-        val groupSurfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
         LazyRow(
-            contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                bottom = if (tokens.hardShadowEnabled) 4.dp else 0.dp,
-            ),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = modifier.fillMaxWidth(),
         ) {
@@ -127,71 +116,59 @@ fun ForgottenFavoritesSection(
             ) { _, pageSongs ->
                 val count = pageSongs.size
                 Column(
-                    modifier = Modifier
-                        .width(horizontalLazyGridItemWidth)
-                        .yumaPixelGroupContainer(
-                            backgroundColor = groupSurfaceColor,
-                            borderColor = colors.glassBorder,
-                            cornerRadiusDp = groupCornerDp,
-                            tokens = tokens,
-                        ),
-                    verticalArrangement = Arrangement.spacedBy(0.dp),
+                    modifier = Modifier.width(horizontalLazyGridItemWidth),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
-                    CompositionLocalProvider(
-                        LocalYumaInPixelGroup provides true,
-                        LocalYumaSurfaceColor provides groupSurfaceColor,
-                    ) {
-                        pageSongs.forEachIndexed { index, song ->
-                            val currentMetadata = mediaMetadata()
-                            YumaTrackRow(
-                                song = song,
-                                onClick = {
-                                    if (song.id == mediaMetadata()?.id) {
-                                        playerConnection.player.togglePlayPause()
-                                    } else {
-                                        playerConnection.playQueue(
-                                            if (song.song.isLocal) {
-                                                ListQueue(items = listOf(song.toMediaItem()))
-                                            } else {
-                                                YouTubeQueue.radio(song.toMediaMetadata())
-                                            },
-                                        )
-                                    }
-                                },
-                                onLongClick = {
-                                    haptics.longPress()
-                                    menuState.show {
-                                        SongMenu(
-                                            originalSong = song,
-                                            navController = navController,
-                                            onDismiss = menuState::dismiss,
-                                        )
-                                    }
-                                },
-                                onMenuClick = {
-                                    haptics.longPress()
-                                    menuState.show {
-                                        SongMenu(
-                                            originalSong = song,
-                                            navController = navController,
-                                            onDismiss = menuState::dismiss,
-                                        )
-                                    }
-                                },
-                                style = YumaTrackRowStyle.Segmented,
-                                segmentPosition = yumaSegmentPosition(index, count),
-                                segmentIndex = index,
-                                segmentCount = count,
-                                showInLibraryIcon = true,
-                                isActive = song.id == currentMetadata?.id,
-                                isPlaying = isPlaying(),
-                                isSwipeable = false,
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .focusable(),
-                            )
-                        }
+                    pageSongs.forEachIndexed { index, song ->
+                        val currentMetadata = mediaMetadata()
+                        YumaTrackRow(
+                            song = song,
+                            onClick = {
+                                if (song.id == mediaMetadata()?.id) {
+                                    playerConnection.player.togglePlayPause()
+                                } else {
+                                    playerConnection.playQueue(
+                                        if (song.song.isLocal) {
+                                            ListQueue(items = listOf(song.toMediaItem()))
+                                        } else {
+                                            YouTubeQueue.radio(song.toMediaMetadata())
+                                        },
+                                    )
+                                }
+                            },
+                            onLongClick = {
+                                haptics.longPress()
+                                menuState.show {
+                                    SongMenu(
+                                        originalSong = song,
+                                        navController = navController,
+                                        onDismiss = menuState::dismiss,
+                                    )
+                                }
+                            },
+                            onMenuClick = {
+                                haptics.longPress()
+                                menuState.show {
+                                    SongMenu(
+                                        originalSong = song,
+                                        navController = navController,
+                                        onDismiss = menuState::dismiss,
+                                    )
+                                }
+                            },
+                            style = YumaTrackRowStyle.Segmented,
+                            segmentPosition = yumaSegmentPosition(index, count),
+                            segmentIndex = index,
+                            segmentCount = count,
+                            showInLibraryIcon = true,
+                            isActive = song.id == currentMetadata?.id,
+                            isPlaying = isPlaying(),
+                            isSwipeable = false,
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .focusable(),
+                        )
                     }
                 }
             }

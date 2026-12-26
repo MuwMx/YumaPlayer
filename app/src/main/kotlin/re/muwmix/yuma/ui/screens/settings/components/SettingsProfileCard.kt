@@ -182,8 +182,9 @@ fun SettingsProfileCard(
                     shape = cardShape,
                     backgroundColor = yumaColors.glassBackground,
                     borderColor = yumaColors.glassBorder,
+                    drawBorderOnTop = tokens.pixelCornersEnabled,
                 )
-                .clip(cardShape),
+                .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(cardShape)),
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Box(

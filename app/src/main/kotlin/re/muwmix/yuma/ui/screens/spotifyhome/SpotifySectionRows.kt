@@ -84,7 +84,6 @@ import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
-import re.muwmix.yuma.ui.theme.LocalYumaInPixelGroup
 import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.YdsInsets
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
@@ -92,7 +91,6 @@ import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
-import re.muwmix.yuma.ui.theme.yumaPixelGroupContainer
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import re.muwmix.yuma.ui.utils.SnapLayoutInfoProvider
@@ -156,19 +154,12 @@ internal fun SpotifyTrackSectionRow(
     revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
     val tokens = LocalYumaDesignTokens.current
-    val colors = LocalYumaColors.current
     val rowCount = tracks.size.coerceIn(1, 4)
     val pageCount = (tracks.size + rowCount - 1) / rowCount
     if (tokens.pixelCornersEnabled) {
         val pages = remember(tracks, rowCount) { tracks.chunked(rowCount) }
-        val groupCornerDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
-        val groupSurfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
         LazyRow(
-            contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                bottom = if (tokens.hardShadowEnabled) 4.dp else 0.dp,
-            ),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = modifier.fillMaxWidth(),
         ) {
@@ -179,51 +170,39 @@ internal fun SpotifyTrackSectionRow(
             ) { pageIndex, pageTracks ->
                 val count = pageTracks.size
                 Column(
-                    modifier = Modifier
-                        .width(horizontalItemWidth)
-                        .yumaPixelGroupContainer(
-                            backgroundColor = groupSurfaceColor,
-                            borderColor = colors.glassBorder,
-                            cornerRadiusDp = groupCornerDp,
-                            tokens = tokens,
-                        ),
-                    verticalArrangement = Arrangement.spacedBy(0.dp),
+                    modifier = Modifier.width(horizontalItemWidth),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
-                    CompositionLocalProvider(
-                        LocalYumaInPixelGroup provides true,
-                        LocalYumaSurfaceColor provides groupSurfaceColor,
-                    ) {
-                        pageTracks.forEachIndexed { index, track ->
-                            val globalIndex = pageIndex * rowCount + index
-                            val cleanTrackId = remember(track.id) { LikeSourceResolver.extractCleanSpotifyId(track.id) }
-                            val currentMetadata = mediaMetadataProvider()
-                            val isActive = resolveSpotifyTrackActive(track, currentMetadata, cleanTrackId)
-                            val openTrackMenu = onTrackLongClick?.let { cb -> { cb(track) } }
-                            YumaTrackRow(
-                                title = track.name,
-                                subtitle = track.artists.joinToString { it.name },
-                                thumbnailUrl = SpotifyMapper.getTrackThumbnailMedium(track),
-                                durationMs = track.durationMs.toLong(),
-                                isExplicit = track.explicit,
-                                onClick = { onTrackClick(track) },
-                                onLongClick = openTrackMenu,
-                                onMenuClick = openTrackMenu,
-                                style = YumaTrackRowStyle.Segmented,
-                                segmentPosition = yumaSegmentPosition(index, count),
-                                segmentIndex = index,
-                                segmentCount = count,
-                                isActive = isActive,
-                                isPlaying = isPlayingProvider(),
-                                showSongIconPlaceholder = true,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .revealOnAppear(
-                                        key = "spotify_track_${track.id}_$globalIndex",
-                                        seenState = revealSeenState,
-                                        delayMillis = minOf(index, 4) * 60,
-                                    ),
-                            )
-                        }
+                    pageTracks.forEachIndexed { index, track ->
+                        val globalIndex = pageIndex * rowCount + index
+                        val cleanTrackId = remember(track.id) { LikeSourceResolver.extractCleanSpotifyId(track.id) }
+                        val currentMetadata = mediaMetadataProvider()
+                        val isActive = resolveSpotifyTrackActive(track, currentMetadata, cleanTrackId)
+                        val openTrackMenu = onTrackLongClick?.let { cb -> { cb(track) } }
+                        YumaTrackRow(
+                            title = track.name,
+                            subtitle = track.artists.joinToString { it.name },
+                            thumbnailUrl = SpotifyMapper.getTrackThumbnailMedium(track),
+                            durationMs = track.durationMs.toLong(),
+                            isExplicit = track.explicit,
+                            onClick = { onTrackClick(track) },
+                            onLongClick = openTrackMenu,
+                            onMenuClick = openTrackMenu,
+                            style = YumaTrackRowStyle.Segmented,
+                            segmentPosition = yumaSegmentPosition(index, count),
+                            segmentIndex = index,
+                            segmentCount = count,
+                            isActive = isActive,
+                            isPlaying = isPlayingProvider(),
+                            showSongIconPlaceholder = true,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .revealOnAppear(
+                                    key = "spotify_track_${track.id}_$globalIndex",
+                                    seenState = revealSeenState,
+                                    delayMillis = minOf(index, 4) * 60,
+                                ),
+                        )
                     }
                 }
             }

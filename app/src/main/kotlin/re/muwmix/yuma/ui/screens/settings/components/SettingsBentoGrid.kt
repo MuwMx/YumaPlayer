@@ -71,6 +71,7 @@ import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 private val ToggleSegmentWidth = 34.dp
 private val ToggleSegmentHeight = 28.dp
@@ -117,8 +118,9 @@ fun SettingsLayoutToggle(
                 backgroundColor = colors.glassBackground,
                 borderColor = colors.glassBorder,
                 position = YumaSegmentPosition.Single,
+                drawBorderOnTop = tokens.pixelCornersEnabled,
             )
-            .clip(pillShape)
+            .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(pillShape))
             .padding(ToggleContainerPadding),
     ) {
         Box(
@@ -127,8 +129,19 @@ fun SettingsLayoutToggle(
                 .graphicsLayer {
                     translationX = indicatorFraction * segmentWidthPx
                 }
-                .clip(pillShape)
-                .background(colors.chipSelectedBackground),
+                .then(
+                    if (tokens.pixelCornersEnabled) {
+                        Modifier.yumaPixelSurface(
+                            backgroundColor = colors.chipSelectedBackground.copy(alpha = 1f),
+                            cornerRadiusDp = (tokens.cornerRadiusDp * 0.55f).coerceAtMost(8f),
+                            tokens = tokens,
+                        )
+                    } else {
+                        Modifier
+                            .clip(pillShape)
+                            .background(colors.chipSelectedBackground)
+                    },
+                ),
         )
 
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -176,7 +189,7 @@ private fun LayoutToggleSegment(
                 contentDescription = label
             }
             .yumaClickable(pressedScale = 0.94f, onClick = onClick)
-            .clip(pillShape),
+            .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(pillShape)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

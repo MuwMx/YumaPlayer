@@ -50,11 +50,7 @@ import re.muwmix.yuma.ui.main.LocalSnackbarHostState
 import re.muwmix.yuma.ui.main.LocalSyncUtils
 import re.muwmix.yuma.ui.menu.MenuSegmentedGlassRow
 import re.muwmix.yuma.ui.settings.SettingsDimensions
-import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
-import re.muwmix.yuma.ui.theme.LocalYumaInPixelGroup
-import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
-import re.muwmix.yuma.ui.theme.yumaPixelGroupContainer
 import re.muwmix.yuma.ui.utils.ShowMediaInfoContent
 import re.muwmix.yuma.ui.utils.isArtistInMarkedList
 import re.muwmix.yuma.ui.utils.showDislikeUndoSnackbar
@@ -276,105 +272,89 @@ internal fun SongMenuSecondaryNavigationSection(
     val itemCount = 2 + (if (albumId != null) 1 else 0) + (if (!isLocalSong) 1 else 0)
     var rowIndex = 0
     val tokens = LocalYumaDesignTokens.current
-    val yumaColors = LocalYumaColors.current
-    val groupCornerDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
-    val groupSurfaceColor = yumaColors.glassBackground.copy(alpha = 1f)
-    val parentSurfaceColor = LocalYumaSurfaceColor.current
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .yumaPixelGroupContainer(
-                backgroundColor = yumaColors.glassBackground,
-                borderColor = yumaColors.glassBorder.copy(alpha = 0.35f),
-                cornerRadiusDp = groupCornerDp,
-                tokens = tokens,
-            ),
-        verticalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 0.dp else SettingsDimensions.SegmentedItemGap),
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 3.dp else SettingsDimensions.SegmentedItemGap),
     ) {
-        CompositionLocalProvider(
-            LocalYumaInPixelGroup provides tokens.pixelCornersEnabled,
-            LocalYumaSurfaceColor provides if (tokens.pixelCornersEnabled) groupSurfaceColor else parentSurfaceColor,
-        ) {
-            MenuSegmentedGlassRow(
-                title = stringResource(R.string.view_artist),
-                iconResId = R.drawable.artist,
-                onClick = {
-                    val artist = splitArtists.singleOrNull()?.originalArtist
-                    if (artist != null) {
-                        openArtistPage(scope, context, database, navController, song.id, artist, onOpened = onDismiss)
-                    } else {
-                        onShowSelectArtistDialog()
-                    }
-                },
-                index = rowIndex++,
-                count = itemCount,
-            )
+        MenuSegmentedGlassRow(
+            title = stringResource(R.string.view_artist),
+            iconResId = R.drawable.artist,
+            onClick = {
+                val artist = splitArtists.singleOrNull()?.originalArtist
+                if (artist != null) {
+                    openArtistPage(scope, context, database, navController, song.id, artist, onOpened = onDismiss)
+                } else {
+                    onShowSelectArtistDialog()
+                }
+            },
+            index = rowIndex++,
+            count = itemCount,
+        )
 
-            if (albumId != null) {
-                MenuSegmentedGlassRow(
-                    title = stringResource(R.string.view_album),
-                    iconResId = R.drawable.album,
-                    onClick = {
-                        scope.launch {
-                            val target =
-                                SpotifyPageTargets.albumId(
-                                    songId = song.id,
-                                    albumId = albumId,
-                                    albumTitle = albumTitle,
-                                    artistName = splitArtists.firstOrNull()?.name,
-                                    database = database,
-                                )
-                            if (target == null) {
-                                Toast.makeText(context, R.string.page_not_found_on_youtube, Toast.LENGTH_SHORT).show()
-                            } else {
-                                navController.navigate("album/$target")
-                                onDismiss()
-                            }
+        if (albumId != null) {
+            MenuSegmentedGlassRow(
+                title = stringResource(R.string.view_album),
+                iconResId = R.drawable.album,
+                onClick = {
+                    scope.launch {
+                        val target =
+                            SpotifyPageTargets.albumId(
+                                songId = song.id,
+                                albumId = albumId,
+                                albumTitle = albumTitle,
+                                artistName = splitArtists.firstOrNull()?.name,
+                                database = database,
+                            )
+                        if (target == null) {
+                            Toast.makeText(context, R.string.page_not_found_on_youtube, Toast.LENGTH_SHORT).show()
+                        } else {
+                            navController.navigate("album/$target")
+                            onDismiss()
                         }
-                    },
-                    index = rowIndex++,
-                    count = itemCount,
-                )
-            }
-
-            MenuSegmentedGlassRow(
-                title = stringResource(R.string.details),
-                iconResId = R.drawable.ic_about,
-                onClick = {
-                    menuState.show {
-                        ShowMediaInfoContent(
-                            videoId = song.id,
-                            onDismiss = { menuState.dismiss() },
-                        )
                     }
                 },
                 index = rowIndex++,
                 count = itemCount,
             )
+        }
 
-            if (!isLocalSong) {
-                MenuSegmentedGlassRow(
-                    title = stringResource(R.string.refetch),
-                    iconResId = R.drawable.sync,
-                    iconRotationZ = rotationAnimation,
-                    showArrow = false,
-                    onClick = {
-                        onRotateRefetch()
-                        coroutineScope.launch(Dispatchers.IO) {
-                            YouTube.queue(listOf(song.id)).onSuccess {
-                                val newSong = it.firstOrNull()
-                                if (newSong != null) {
-                                    database.transaction {
-                                        update(song, newSong.toMediaMetadata())
-                                    }
+        MenuSegmentedGlassRow(
+            title = stringResource(R.string.details),
+            iconResId = R.drawable.ic_about,
+            onClick = {
+                menuState.show {
+                    ShowMediaInfoContent(
+                        videoId = song.id,
+                        onDismiss = { menuState.dismiss() },
+                    )
+                }
+            },
+            index = rowIndex++,
+            count = itemCount,
+        )
+
+        if (!isLocalSong) {
+            MenuSegmentedGlassRow(
+                title = stringResource(R.string.refetch),
+                iconResId = R.drawable.sync,
+                iconRotationZ = rotationAnimation,
+                showArrow = false,
+                onClick = {
+                    onRotateRefetch()
+                    coroutineScope.launch(Dispatchers.IO) {
+                        YouTube.queue(listOf(song.id)).onSuccess {
+                            val newSong = it.firstOrNull()
+                            if (newSong != null) {
+                                database.transaction {
+                                    update(song, newSong.toMediaMetadata())
                                 }
                             }
                         }
-                    },
-                    index = rowIndex,
-                    count = itemCount,
-                )
-            }
+                    }
+                },
+                index = rowIndex,
+                count = itemCount,
+            )
         }
     }
 }

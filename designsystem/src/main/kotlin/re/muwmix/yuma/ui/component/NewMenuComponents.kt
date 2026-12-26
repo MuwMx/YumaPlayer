@@ -41,14 +41,11 @@ import re.muwmix.yuma.LocalMarqueeEnabled
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
-import re.muwmix.yuma.ui.theme.LocalYumaInPixelGroup
-import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.rememberYumaGroupedShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
-import re.muwmix.yuma.ui.theme.yumaPixelGroupContainer
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 @Composable
@@ -157,10 +154,15 @@ fun NewMenuItem(
     val isLast = index == count - 1
     val itemBackgroundColor = colors.sheetSurfaceElevated
 
+    val itemGap = when {
+        isLast -> 0.dp
+        tokens.pixelCornersEnabled -> 3.dp
+        else -> SettingsDimensions.SegmentedItemGap
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = if (tokens.pixelCornersEnabled || isLast) 0.dp else SettingsDimensions.SegmentedItemGap)
+            .padding(bottom = itemGap)
             .yumaClickable(enabled = enabled && onClick != null, pressedScale = 0.985f, onClick = onClick ?: {})
             .yumaGlassCard(
                 shape = shape,
@@ -354,26 +356,8 @@ fun MenuSurfaceSection(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val tokens = LocalYumaDesignTokens.current
-    val colors = LocalYumaColors.current
-    val groupCornerDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
-    val groupSurfaceColor = colors.sheetSurfaceElevated.copy(alpha = 1f)
-    val parentSurfaceColor = LocalYumaSurfaceColor.current
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .yumaPixelGroupContainer(
-                backgroundColor = colors.sheetSurfaceElevated,
-                borderColor = colors.glassBorder,
-                cornerRadiusDp = groupCornerDp,
-                tokens = tokens,
-            ),
-    ) {
-        CompositionLocalProvider(
-            LocalYumaInPixelGroup provides tokens.pixelCornersEnabled,
-            LocalYumaSurfaceColor provides if (tokens.pixelCornersEnabled) groupSurfaceColor else parentSurfaceColor,
-        ) {
-            content()
-        }
-    }
+        modifier = modifier.fillMaxWidth(),
+        content = content,
+    )
 }

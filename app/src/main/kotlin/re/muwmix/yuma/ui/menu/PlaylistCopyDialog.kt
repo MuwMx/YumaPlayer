@@ -238,7 +238,7 @@ fun PlaylistCopyDialog(
                     val listTokens = LocalYumaDesignTokens.current
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(
-                            if (listTokens.pixelCornersEnabled) 0.dp else SettingsDimensions.SegmentedItemGap,
+                            if (listTokens.pixelCornersEnabled) 3.dp else SettingsDimensions.SegmentedItemGap,
                         ),
                         modifier =
                             Modifier

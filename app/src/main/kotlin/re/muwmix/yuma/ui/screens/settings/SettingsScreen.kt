@@ -78,11 +78,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
-import re.muwmix.yuma.ui.theme.LocalYumaInPixelGroup
-import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
-import re.muwmix.yuma.ui.theme.yumaPixelGroupContainer
 import re.muwmix.yuma.ui.utils.backToMain
 import re.muwmix.yuma.utils.Updater
 import re.muwmix.yuma.utils.rememberEnumPreference
@@ -265,10 +262,6 @@ fun SettingsScreen(
                 when (targetLayout) {
                     SettingsLayout.LIST -> {
                         val tokens = LocalYumaDesignTokens.current
-                        val yumaColors = LocalYumaColors.current
-                        val groupCornerDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
-                        val groupSurfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
-                        val parentSurfaceColor = LocalYumaSurfaceColor.current
                         Column(modifier = Modifier.fillMaxWidth()) {
                             settingsGroups.forEachIndexed { groupIndex, group ->
                                 SettingsSectionLabel(
@@ -283,36 +276,25 @@ fun SettingsScreen(
 
                                 Column(
                                     verticalArrangement = Arrangement.spacedBy(
-                                        if (tokens.pixelCornersEnabled) 0.dp else SettingsDimensions.SegmentedItemGap,
+                                        if (tokens.pixelCornersEnabled) 3.dp else SettingsDimensions.SegmentedItemGap,
                                     ),
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = SettingsDimensions.SegmentedGroupHorizontalPadding)
-                                        .yumaPixelGroupContainer(
-                                            backgroundColor = groupSurfaceColor,
-                                            borderColor = yumaColors.glassBorder,
-                                            cornerRadiusDp = groupCornerDp,
-                                            tokens = tokens,
-                                        ),
+                                        .padding(horizontal = SettingsDimensions.SegmentedGroupHorizontalPadding),
                                 ) {
-                                    CompositionLocalProvider(
-                                        LocalYumaInPixelGroup provides tokens.pixelCornersEnabled,
-                                        LocalYumaSurfaceColor provides if (tokens.pixelCornersEnabled) groupSurfaceColor else parentSurfaceColor,
-                                    ) {
-                                        group.items.forEachIndexed { index, settingsItem ->
-                                            SettingsSegmentedItem(
-                                                item = settingsItem,
-                                                index = index,
-                                                count = group.items.size,
-                                                modifier = Modifier
-                                                    .settingsLayoutMorphElement(
-                                                        itemKey = settingsItem.key,
-                                                        sharedTransitionScope = layoutSharedScope,
-                                                        animatedVisibilityScope = layoutAnimScope,
-                                                        animationLevel = animationLevel,
-                                                    ),
-                                            )
-                                        }
+                                    group.items.forEachIndexed { index, settingsItem ->
+                                        SettingsSegmentedItem(
+                                            item = settingsItem,
+                                            index = index,
+                                            count = group.items.size,
+                                            modifier = Modifier
+                                                .settingsLayoutMorphElement(
+                                                    itemKey = settingsItem.key,
+                                                    sharedTransitionScope = layoutSharedScope,
+                                                    animatedVisibilityScope = layoutAnimScope,
+                                                    animationLevel = animationLevel,
+                                                ),
+                                        )
                                     }
                                 }
                             }

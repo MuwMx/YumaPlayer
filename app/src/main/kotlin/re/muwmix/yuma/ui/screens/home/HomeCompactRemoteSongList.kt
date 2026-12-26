@@ -13,7 +13,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,11 +33,7 @@ import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.YouTubeSongMenu
 import re.muwmix.yuma.ui.settings.SettingsDimensions
-import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
-import re.muwmix.yuma.ui.theme.LocalYumaInPixelGroup
-import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
-import re.muwmix.yuma.ui.theme.yumaPixelGroupContainer
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.makeTimeString
@@ -118,30 +113,10 @@ private fun HomeCompactRemoteSongPage(
     val context = LocalContext.current
     val haptics = rememberYumaHaptics()
     val tokens = LocalYumaDesignTokens.current
-    val colors = LocalYumaColors.current
-    val groupCornerDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
-
-    val groupSurfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
-    val parentSurfaceColor = LocalYumaSurfaceColor.current
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(
-                bottom = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 4.dp else 0.dp,
-                end = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp,
-            )
-            .yumaPixelGroupContainer(
-                backgroundColor = groupSurfaceColor,
-                borderColor = colors.glassBorder,
-                cornerRadiusDp = groupCornerDp,
-                tokens = tokens,
-            ),
-        verticalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 0.dp else SettingsDimensions.SegmentGap),
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 3.dp else SettingsDimensions.SegmentGap),
     ) {
-        CompositionLocalProvider(
-            LocalYumaInPixelGroup provides tokens.pixelCornersEnabled,
-            LocalYumaSurfaceColor provides if (tokens.pixelCornersEnabled) groupSurfaceColor else parentSurfaceColor,
-        ) {
         pageSongs.forEachIndexed { index, song ->
             val globalIndex = pageIndex * REMOTE_SONG_PAGE_SIZE + index
             val durationMs = (song.duration ?: 0) * 1000L
@@ -199,7 +174,6 @@ private fun HomeCompactRemoteSongPage(
                 isPlaying = isPlaying(),
                 modifier = itemModifier,
             )
-        }
         }
     }
 }
