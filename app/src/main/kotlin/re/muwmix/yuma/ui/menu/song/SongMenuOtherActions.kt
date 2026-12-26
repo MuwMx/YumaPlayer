@@ -53,6 +53,7 @@ import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.LocalYumaInPixelGroup
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.yumaPixelGroupContainer
 import re.muwmix.yuma.ui.utils.ShowMediaInfoContent
 import re.muwmix.yuma.ui.utils.isArtistInMarkedList
@@ -277,6 +278,8 @@ internal fun SongMenuSecondaryNavigationSection(
     val tokens = LocalYumaDesignTokens.current
     val yumaColors = LocalYumaColors.current
     val groupCornerDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+    val groupSurfaceColor = yumaColors.glassBackground.copy(alpha = 1f)
+    val parentSurfaceColor = LocalYumaSurfaceColor.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -288,7 +291,10 @@ internal fun SongMenuSecondaryNavigationSection(
             ),
         verticalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 0.dp else SettingsDimensions.SegmentedItemGap),
     ) {
-        CompositionLocalProvider(LocalYumaInPixelGroup provides tokens.pixelCornersEnabled) {
+        CompositionLocalProvider(
+            LocalYumaInPixelGroup provides tokens.pixelCornersEnabled,
+            LocalYumaSurfaceColor provides if (tokens.pixelCornersEnabled) groupSurfaceColor else parentSurfaceColor,
+        ) {
             MenuSegmentedGlassRow(
                 title = stringResource(R.string.view_artist),
                 iconResId = R.drawable.artist,

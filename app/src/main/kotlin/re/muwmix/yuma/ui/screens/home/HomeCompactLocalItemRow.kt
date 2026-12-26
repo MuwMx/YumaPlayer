@@ -16,6 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +49,7 @@ import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
@@ -168,6 +170,13 @@ internal fun HomeCompactLocalItemRow(
         }
     }
 
+    val activePixelBg = if (isActive && tokens.pixelCornersEnabled) rememberYumaPixelActiveSurfaceColor() else null
+    val resolvedRowSurfaceColor = if (tokens.pixelCornersEnabled) {
+        activePixelBg ?: MaterialTheme.colorScheme.surfaceContainerLow
+    } else {
+        LocalYumaSurfaceColor.current
+    }
+
     Box(
         modifier =
             modifier
@@ -180,7 +189,7 @@ internal fun HomeCompactLocalItemRow(
                     shape = shape,
                     backgroundColor =
                         when {
-                            isActive && tokens.pixelCornersEnabled -> rememberYumaPixelActiveSurfaceColor()
+                            activePixelBg != null -> activePixelBg
                             isActive -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
                             else -> colors.glassBackground
                         },
@@ -195,6 +204,7 @@ internal fun HomeCompactLocalItemRow(
                 .clip(shape)
                 .padding(horizontal = tokens.cardPaddingDp.dp, vertical = 8.dp),
     ) {
+        CompositionLocalProvider(LocalYumaSurfaceColor provides resolvedRowSurfaceColor) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(tokens.cardSpacingDp.dp),
@@ -251,6 +261,7 @@ internal fun HomeCompactLocalItemRow(
                     modifier = Modifier.height(16.dp),
                 )
             }
+        }
         }
     }
 }

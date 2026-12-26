@@ -44,6 +44,7 @@ import re.muwmix.yuma.ui.component.YumaTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -90,6 +91,7 @@ import re.muwmix.yuma.ui.menu.addtoplaylist.visiblePlaylistsForAddToPlaylist
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.rememberYumaGroupedShape
 import re.muwmix.yuma.ui.theme.rememberYumaPixelActiveSurfaceColor
@@ -491,6 +493,18 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                     radiusOverrideDp = (tokens.cornerRadiusDp * (ThumbnailCornerRadius.value / 16f)).coerceAtMost(32f),
                                                 )
 
+                                                val activePixelBg = if (isSelected && tokens.pixelCornersEnabled) {
+                                                    rememberYumaPixelActiveSurfaceColor()
+                                                } else {
+                                                    null
+                                                }
+                                                val parentSurfaceColor = LocalYumaSurfaceColor.current
+                                                val effectiveRowSurfaceColor = if (tokens.pixelCornersEnabled) {
+                                                    activePixelBg ?: MaterialTheme.colorScheme.surfaceContainerLow
+                                                } else {
+                                                    parentSurfaceColor
+                                                }
+
                                                 Row(
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -509,7 +523,7 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                                 shape = rowShape,
                                                                 backgroundColor =
                                                                     when {
-                                                                        isSelected && tokens.pixelCornersEnabled -> rememberYumaPixelActiveSurfaceColor()
+                                                                        activePixelBg != null -> activePixelBg
                                                                         isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
                                                                         else -> yumaColors.glassBackground
                                                                     },
@@ -525,6 +539,7 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                             .clip(rowShape)
                                                             .padding(horizontal = 12.dp, vertical = 10.dp),
                                                 ) {
+                                                    CompositionLocalProvider(LocalYumaSurfaceColor provides effectiveRowSurfaceColor) {
                                                     AsyncImage(
                                                         model = target.thumbnailUrl,
                                                         contentDescription = null,
@@ -537,6 +552,7 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                                 .clip(coverShape)
                                                                 .yumaCoverBorder(shape = coverShape, tokens = tokens),
                                                     )
+                                                    }
                                                     Column(
                                                         modifier = Modifier.weight(1f),
                                                         verticalArrangement = Arrangement.spacedBy(4.dp),

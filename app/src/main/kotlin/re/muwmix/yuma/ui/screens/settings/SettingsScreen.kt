@@ -79,6 +79,7 @@ import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.LocalYumaInPixelGroup
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
 import re.muwmix.yuma.ui.theme.yumaPixelGroupContainer
@@ -266,6 +267,8 @@ fun SettingsScreen(
                         val tokens = LocalYumaDesignTokens.current
                         val yumaColors = LocalYumaColors.current
                         val groupCornerDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+                        val groupSurfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
+                        val parentSurfaceColor = LocalYumaSurfaceColor.current
                         Column(modifier = Modifier.fillMaxWidth()) {
                             settingsGroups.forEachIndexed { groupIndex, group ->
                                 SettingsSectionLabel(
@@ -286,13 +289,16 @@ fun SettingsScreen(
                                         .fillMaxWidth()
                                         .padding(horizontal = SettingsDimensions.SegmentedGroupHorizontalPadding)
                                         .yumaPixelGroupContainer(
-                                            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                            backgroundColor = groupSurfaceColor,
                                             borderColor = yumaColors.glassBorder,
                                             cornerRadiusDp = groupCornerDp,
                                             tokens = tokens,
                                         ),
                                 ) {
-                                    CompositionLocalProvider(LocalYumaInPixelGroup provides tokens.pixelCornersEnabled) {
+                                    CompositionLocalProvider(
+                                        LocalYumaInPixelGroup provides tokens.pixelCornersEnabled,
+                                        LocalYumaSurfaceColor provides if (tokens.pixelCornersEnabled) groupSurfaceColor else parentSurfaceColor,
+                                    ) {
                                         group.items.forEachIndexed { index, settingsItem ->
                                             SettingsSegmentedItem(
                                                 item = settingsItem,

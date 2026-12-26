@@ -114,7 +114,11 @@ internal fun Modifier.playerSheetBackdrop(
             onDrawBehind {
                 val fraction = expansionFractionProvider().coerceIn(0f, 1f)
                 if (fraction >= 0.99f) {
-                    drawRect(color = solidBg)
+                    if (pureBlack) {
+                        drawRect(color = Color.Black)
+                    } else {
+                        drawRect(brush = backgroundBrush)
+                    }
                 } else {
                     val radiusDp = collapsedRadiusDp * (1f - fraction)
                     drawYumaPixelDynamicFill(

@@ -88,6 +88,7 @@ import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.LocalYumaInPixelGroup
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.rememberYumaGroupedShape
@@ -1085,19 +1086,24 @@ fun PreferenceGroup(
             )
         }
 
+        val groupSurfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
+        val parentSurfaceColor = LocalYumaSurfaceColor.current
         Column(
             verticalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 0.dp else SettingsDimensions.SegmentedItemGap),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = horizontalPadding)
                 .yumaPixelGroupContainer(
-                    backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    backgroundColor = groupSurfaceColor,
                     borderColor = colors.glassBorder,
                     cornerRadiusDp = groupCornerDp,
                     tokens = tokens,
                 ),
         ) {
-            CompositionLocalProvider(LocalYumaInPixelGroup provides tokens.pixelCornersEnabled) {
+            CompositionLocalProvider(
+                LocalYumaInPixelGroup provides tokens.pixelCornersEnabled,
+                LocalYumaSurfaceColor provides if (tokens.pixelCornersEnabled) groupSurfaceColor else parentSurfaceColor,
+            ) {
                 scope.items.forEachIndexed { index, itemContent ->
                     val position =
                         when {

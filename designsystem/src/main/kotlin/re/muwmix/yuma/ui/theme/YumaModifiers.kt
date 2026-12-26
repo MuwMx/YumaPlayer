@@ -296,7 +296,11 @@ fun Modifier.yumaGlassCard(
         }
         val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
         val topHighlight = Color.White.copy(alpha = if (isDark) 0.10f else 0.22f)
-        val pixelRadiusDp = (tokens.cornerRadiusDp * (SettingsDimensions.GlassCornerRadius.value / 16f)).coerceAtMost(32f)
+        val pixelRadiusDp = if (shape is YumaPixelRectShape) {
+            maxOf(shape.topStartDp, shape.topEndDp, shape.bottomEndDp, shape.bottomStartDp)
+        } else {
+            (tokens.cornerRadiusDp * (SettingsDimensions.GlassCornerRadius.value / 16f)).coerceAtMost(32f)
+        }
         return this.yumaPixelSurface(
             backgroundColor = pixelBg,
             borderColor = effectiveBorderColor,

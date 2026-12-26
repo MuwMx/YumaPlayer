@@ -42,6 +42,7 @@ import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.LocalYumaInPixelGroup
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.rememberYumaGroupedShape
 import re.muwmix.yuma.ui.theme.yumaClickable
@@ -356,6 +357,8 @@ fun MenuSurfaceSection(
     val tokens = LocalYumaDesignTokens.current
     val colors = LocalYumaColors.current
     val groupCornerDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+    val groupSurfaceColor = colors.sheetSurfaceElevated.copy(alpha = 1f)
+    val parentSurfaceColor = LocalYumaSurfaceColor.current
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -366,7 +369,10 @@ fun MenuSurfaceSection(
                 tokens = tokens,
             ),
     ) {
-        CompositionLocalProvider(LocalYumaInPixelGroup provides tokens.pixelCornersEnabled) {
+        CompositionLocalProvider(
+            LocalYumaInPixelGroup provides tokens.pixelCornersEnabled,
+            LocalYumaSurfaceColor provides if (tokens.pixelCornersEnabled) groupSurfaceColor else parentSurfaceColor,
+        ) {
             content()
         }
     }

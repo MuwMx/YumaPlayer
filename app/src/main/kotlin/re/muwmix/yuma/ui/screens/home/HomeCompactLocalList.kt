@@ -40,6 +40,7 @@ import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.LocalYumaInPixelGroup
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.yumaPixelGroupContainer
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
@@ -124,18 +125,27 @@ private fun HomeCompactLocalPage(
     val colors = LocalYumaColors.current
     val groupCornerDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
 
+    val groupSurfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
+    val parentSurfaceColor = LocalYumaSurfaceColor.current
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .padding(
+                bottom = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 4.dp else 0.dp,
+                end = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp,
+            )
             .yumaPixelGroupContainer(
-                backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                backgroundColor = groupSurfaceColor,
                 borderColor = colors.glassBorder,
                 cornerRadiusDp = groupCornerDp,
                 tokens = tokens,
             ),
         verticalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 0.dp else SettingsDimensions.SegmentGap),
     ) {
-        CompositionLocalProvider(LocalYumaInPixelGroup provides tokens.pixelCornersEnabled) {
+        CompositionLocalProvider(
+            LocalYumaInPixelGroup provides tokens.pixelCornersEnabled,
+            LocalYumaSurfaceColor provides if (tokens.pixelCornersEnabled) groupSurfaceColor else parentSurfaceColor,
+        ) {
         pageItems.forEachIndexed { index, item ->
             val globalIndex = pageIndex * HOME_COMPACT_PAGE_SIZE + index
             val position = yumaSegmentPosition(index, count)

@@ -85,6 +85,7 @@ import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.LocalYumaInPixelGroup
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.YdsInsets
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
@@ -161,8 +162,13 @@ internal fun SpotifyTrackSectionRow(
     if (tokens.pixelCornersEnabled) {
         val pages = remember(tracks, rowCount) { tracks.chunked(rowCount) }
         val groupCornerDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+        val groupSurfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                bottom = if (tokens.hardShadowEnabled) 4.dp else 0.dp,
+            ),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = modifier.fillMaxWidth(),
         ) {
@@ -176,14 +182,17 @@ internal fun SpotifyTrackSectionRow(
                     modifier = Modifier
                         .width(horizontalItemWidth)
                         .yumaPixelGroupContainer(
-                            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            backgroundColor = groupSurfaceColor,
                             borderColor = colors.glassBorder,
                             cornerRadiusDp = groupCornerDp,
                             tokens = tokens,
                         ),
                     verticalArrangement = Arrangement.spacedBy(0.dp),
                 ) {
-                    CompositionLocalProvider(LocalYumaInPixelGroup provides true) {
+                    CompositionLocalProvider(
+                        LocalYumaInPixelGroup provides true,
+                        LocalYumaSurfaceColor provides groupSurfaceColor,
+                    ) {
                         pageTracks.forEachIndexed { index, track ->
                             val globalIndex = pageIndex * rowCount + index
                             val cleanTrackId = remember(track.id) { LikeSourceResolver.extractCleanSpotifyId(track.id) }

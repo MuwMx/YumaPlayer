@@ -56,6 +56,7 @@ import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.LocalYumaInPixelGroup
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.YdsInsets
 import re.muwmix.yuma.ui.theme.yumaPixelGroupContainer
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
@@ -109,8 +110,13 @@ fun ForgottenFavoritesSection(
     if (tokens.pixelCornersEnabled && rows > 0) {
         val pages = remember(distinctForgottenFavorites, rows) { distinctForgottenFavorites.chunked(rows) }
         val groupCornerDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+        val groupSurfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                bottom = if (tokens.hardShadowEnabled) 4.dp else 0.dp,
+            ),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = modifier.fillMaxWidth(),
         ) {
@@ -124,14 +130,17 @@ fun ForgottenFavoritesSection(
                     modifier = Modifier
                         .width(horizontalLazyGridItemWidth)
                         .yumaPixelGroupContainer(
-                            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            backgroundColor = groupSurfaceColor,
                             borderColor = colors.glassBorder,
                             cornerRadiusDp = groupCornerDp,
                             tokens = tokens,
                         ),
                     verticalArrangement = Arrangement.spacedBy(0.dp),
                 ) {
-                    CompositionLocalProvider(LocalYumaInPixelGroup provides true) {
+                    CompositionLocalProvider(
+                        LocalYumaInPixelGroup provides true,
+                        LocalYumaSurfaceColor provides groupSurfaceColor,
+                    ) {
                         pageSongs.forEachIndexed { index, song ->
                             val currentMetadata = mediaMetadata()
                             YumaTrackRow(

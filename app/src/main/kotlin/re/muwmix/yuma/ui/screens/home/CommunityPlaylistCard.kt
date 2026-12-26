@@ -45,7 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -85,7 +84,6 @@ import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
-import re.muwmix.yuma.ui.theme.drawYumaPixelTopCornerMasks
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaHardShadow
@@ -404,6 +402,8 @@ internal fun CommunityPlaylistCard(
                         borderWidth = borderWidth,
                         cornerRadiusDp = cardRadius,
                         topHighlightColor = topHighlightColor,
+                        maskColor = collageMaskColor,
+                        drawBorderOnTop = true,
                         tokens = tokens,
                     )
                 } else {
@@ -432,17 +432,7 @@ internal fun CommunityPlaylistCard(
                 .height(CommunityCollageAreaHeight)
                 .then(
                     if (tokens.pixelCornersEnabled) {
-                        Modifier.drawWithCache {
-                            onDrawWithContent {
-                                drawContent()
-                                drawYumaPixelTopCornerMasks(
-                                    maskColor = collageMaskColor,
-                                    cornerRadiusDp = cardRadius,
-                                    stepDp = tokens.pixelStepDp,
-                                    layoutDirection = layoutDirection,
-                                )
-                            }
-                        }
+                        Modifier
                     } else {
                         Modifier.clip(collageShape)
                     },

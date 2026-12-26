@@ -30,6 +30,7 @@ import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.LocalYumaInPixelGroup
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.yumaPixelGroupContainer
 
 @Composable
@@ -43,6 +44,8 @@ internal fun AlbumMenuSecondaryNavigationSection(
     val tokens = LocalYumaDesignTokens.current
     val colors = LocalYumaColors.current
     val groupCornerDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+    val groupSurfaceColor = colors.glassBackground.copy(alpha = 1f)
+    val parentSurfaceColor = LocalYumaSurfaceColor.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -54,7 +57,10 @@ internal fun AlbumMenuSecondaryNavigationSection(
             ),
         verticalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 0.dp else SettingsDimensions.SegmentedItemGap),
     ) {
-        CompositionLocalProvider(LocalYumaInPixelGroup provides tokens.pixelCornersEnabled) {
+        CompositionLocalProvider(
+            LocalYumaInPixelGroup provides tokens.pixelCornersEnabled,
+            LocalYumaSurfaceColor provides if (tokens.pixelCornersEnabled) groupSurfaceColor else parentSurfaceColor,
+        ) {
             MenuSegmentedGlassRow(
                 title = stringResource(R.string.view_artist),
                 iconResId = R.drawable.artist,
