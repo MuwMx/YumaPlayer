@@ -110,6 +110,8 @@ internal fun RowScope.NavigationTabItem(
                     alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
                 )
                 val topHighlightColor = Color.White.copy(alpha = if (isDark) 0.10f else 0.22f)
+                val outerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(18f)
+                val selectorRadiusDp = (outerRadiusDp - 4f).coerceAtLeast(tokens.pixelStepDp)
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -123,7 +125,7 @@ internal fun RowScope.NavigationTabItem(
                             backgroundColor = activeBg,
                             borderColor = borderColor,
                             borderWidth = tokens.borderWidthDp.dp,
-                            cornerRadiusDp = (tokens.cornerRadiusDp * 0.75f).coerceAtMost(12f),
+                            cornerRadiusDp = selectorRadiusDp,
                             topHighlightColor = topHighlightColor,
                             tokens = tokens,
                         ),

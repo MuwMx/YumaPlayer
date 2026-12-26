@@ -95,7 +95,12 @@ fun FloatingNavigationToolbar(
         ChromeGlassTintAlpha
     }
     val chromeOutlineAlpha = (tokens.surfaceBorderAlpha / 0.22f).coerceIn(0f, 1f)
-    val navCornerRadiusDp = (tokens.cornerRadiusDp * (NavigationBarCornerRadius.value / 16f)).coerceAtMost(32f)
+    val pixelOuterRadiusDp = tokens.cornerRadiusDp.coerceAtMost(18f)
+    val effectiveCapsuleShape = if (tokens.pixelCornersEnabled) {
+        rememberYumaCardShape(tokens = tokens, radiusOverrideDp = pixelOuterRadiusDp)
+    } else {
+        capsuleShape
+    }
 
     val isGlassActive = glassState != null && blurNavBar && blurEnabled && !tokens.pixelCornersEnabled
 
@@ -151,9 +156,9 @@ fun FloatingNavigationToolbar(
             .height(NavigationBarHeight)
             .then(
                 if (tokens.hardShadowEnabled) {
-                    Modifier.yumaHardShadow(shape = capsuleShape, enabled = true)
+                    Modifier.yumaHardShadow(shape = effectiveCapsuleShape, enabled = true)
                 } else {
-                    Modifier.navigationShapeShadow(capsuleShape, shadowPaint)
+                    Modifier.navigationShapeShadow(effectiveCapsuleShape, shadowPaint)
                 },
             )
             .then(
@@ -170,7 +175,7 @@ fun FloatingNavigationToolbar(
                         backgroundColor = fallbackContainerColor,
                         borderColor = pixelBorderColor,
                         borderWidth = tokens.borderWidthDp.dp,
-                        cornerRadiusDp = navCornerRadiusDp,
+                        cornerRadiusDp = pixelOuterRadiusDp,
                         topHighlightColor = Color.White.copy(alpha = if (isDark) 0.10f else 0.22f),
                         tokens = tokens,
                     )

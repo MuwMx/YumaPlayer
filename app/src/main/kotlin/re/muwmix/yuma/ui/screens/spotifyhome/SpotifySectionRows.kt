@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
@@ -159,7 +160,10 @@ internal fun SpotifyTrackSectionRow(
     val pageCount = (tracks.size + rowCount - 1) / rowCount
     if (tokens.pixelCornersEnabled) {
         val pages = remember(tracks, rowCount) { tracks.chunked(rowCount) }
+        val listState = rememberLazyListState()
         LazyRow(
+            state = listState,
+            flingBehavior = rememberSnapFlingBehavior(lazyListState = listState),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = modifier.fillMaxWidth(),

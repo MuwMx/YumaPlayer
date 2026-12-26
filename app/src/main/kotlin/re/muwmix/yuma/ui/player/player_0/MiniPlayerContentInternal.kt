@@ -133,7 +133,7 @@ internal fun MiniPlayerContentInternal(
                     .size(40.dp)
                     .aspectRatio(1f)
                     .graphicsLayer {
-                        rotationZ = coverMorphState?.vinylRotationDeg?.invoke() ?: 0f
+                        rotationZ = if (tokens.pixelCornersEnabled) 0f else (coverMorphState?.vinylRotationDeg?.invoke() ?: 0f)
                         alpha = if (coverMorphState?.isMorphActive() == true) 0f else 1f
                     }
                     .then(

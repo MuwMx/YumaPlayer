@@ -46,7 +46,8 @@ internal fun NavigationDragSelectorOverlay(
         val topHighlightColor = Color.White.copy(alpha = if (isDark) 0.10f else 0.22f)
         val borderWidthDp = tokens.borderWidthDp.dp
         val stepDp = tokens.pixelStepDp
-        val cornerRadiusDp = (tokens.cornerRadiusDp * 0.75f).coerceAtMost(12f)
+        val outerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(18f)
+        val selectorRadiusDp = (outerRadiusDp - 4f).coerceAtLeast(stepDp)
 
         Box(
             modifier = modifier
@@ -70,10 +71,10 @@ internal fun NavigationDragSelectorOverlay(
                                 density = this,
                                 layoutDirection = layoutDirection,
                                 stepDp = stepDp,
-                                topStartDp = cornerRadiusDp,
-                                topEndDp = cornerRadiusDp,
-                                bottomEndDp = cornerRadiusDp,
-                                bottomStartDp = cornerRadiusDp,
+                                topStartDp = selectorRadiusDp,
+                                topEndDp = selectorRadiusDp,
+                                bottomEndDp = selectorRadiusDp,
+                                bottomStartDp = selectorRadiusDp,
                             ) ?: return@onDrawBehind
 
                             drawContext.canvas.save()

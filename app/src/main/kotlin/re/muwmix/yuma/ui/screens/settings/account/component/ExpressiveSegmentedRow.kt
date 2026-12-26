@@ -48,7 +48,9 @@ import re.muwmix.yuma.ui.component.PreferenceGroupPosition
 import re.muwmix.yuma.ui.component.rememberPreferenceIconShape
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 private val RowIconSize = 42.dp
 
@@ -61,6 +63,7 @@ fun ExpressiveSegmentedRow(
     onValueSelected: (Boolean) -> Unit,
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
     val groupPosition = LocalPreferenceGroupPosition.current
 
     val shape = when (groupPosition) {
@@ -150,12 +153,26 @@ fun ExpressiveSegmentedRow(
             )
 
             val barShape = RoundedCornerShape(SettingsDimensions.RadiusL)
+            val outerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(16f)
+            val innerRadiusDp = (outerRadiusDp - 4f).coerceAtLeast(tokens.pixelStepDp)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(barShape)
-                    .background(colors.glassBackground)
-                    .border(1.dp, colors.glassBorder, barShape),
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaPixelSurface(
+                                backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                borderColor = colors.glassBorder,
+                                cornerRadiusDp = outerRadiusDp,
+                                tokens = tokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(barShape)
+                                .background(colors.glassBackground)
+                                .border(1.dp, colors.glassBorder, barShape)
+                        },
+                    ),
                 contentAlignment = Alignment.CenterStart
             ) {
                 BoxWithConstraints(
@@ -165,20 +182,36 @@ fun ExpressiveSegmentedRow(
                 ) {
                     val tabWidth = maxWidth / 2
 
-                    Surface(
-                        shape = RoundedCornerShape(SettingsDimensions.RadiusM),
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .size(width = tabWidth, height = 36.dp)
-                            .offset(x = tabWidth * indicatorOffset)
-                    ) {}
+                    if (tokens.pixelCornersEnabled) {
+                        Box(
+                            modifier = Modifier
+                                .size(width = tabWidth, height = 36.dp)
+                                .offset(x = tabWidth * indicatorOffset)
+                                .yumaPixelSurface(
+                                    backgroundColor = MaterialTheme.colorScheme.primary,
+                                    borderColor = colors.glassBorder,
+                                    cornerRadiusDp = innerRadiusDp,
+                                    tokens = tokens,
+                                ),
+                        )
+                    } else {
+                        Surface(
+                            shape = RoundedCornerShape(SettingsDimensions.RadiusM),
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .size(width = tabWidth, height = 36.dp)
+                                .offset(x = tabWidth * indicatorOffset)
+                        ) {}
+                    }
 
                     Row(modifier = Modifier.fillMaxWidth()) {
                         Box(
                             modifier = Modifier
                                 .weight(1f)
                                 .height(36.dp)
-                                .clip(RoundedCornerShape(SettingsDimensions.RadiusM))
+                                .then(
+                                    if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(RoundedCornerShape(SettingsDimensions.RadiusM)),
+                                )
                                 .clickable { onValueSelected(false) },
                             contentAlignment = Alignment.Center
                         ) {
@@ -198,7 +231,9 @@ fun ExpressiveSegmentedRow(
                             modifier = Modifier
                                 .weight(1f)
                                 .height(36.dp)
-                                .clip(RoundedCornerShape(SettingsDimensions.RadiusM))
+                                .then(
+                                    if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(RoundedCornerShape(SettingsDimensions.RadiusM)),
+                                )
                                 .clickable { onValueSelected(true) },
                             contentAlignment = Alignment.Center
                         ) {

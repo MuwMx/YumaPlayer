@@ -97,6 +97,8 @@ import re.muwmix.yuma.ui.component.YumaPopupSheet
 import re.muwmix.yuma.ui.main.LocalDatabase
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.theme.LocalArchiveTuneFontFamily
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.utils.makeTimeString
 import re.muwmix.yuma.utils.reportException
 
@@ -599,6 +601,7 @@ private fun MediaInfoTabSelector(
     onTabSelected: (MediaInfoTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val tokens = LocalYumaDesignTokens.current
     val tabs = MediaInfoTab.entries
     val selectedIndex = tabs.indexOf(selectedTab).coerceAtLeast(0)
     val indicatorOffset by animateFloatAsState(
@@ -610,14 +613,37 @@ private fun MediaInfoTabSelector(
         label = "MediaInfoTabIndicator",
     )
 
+    val outerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(14f)
+    val innerRadiusDp = (outerRadiusDp - 4f).coerceAtLeast(tokens.pixelStepDp)
+    val pixelBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+        alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+    )
+
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (tokens.pixelCornersEnabled) {
+                    Modifier.yumaPixelSurface(
+                        backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        borderColor = pixelBorderColor,
+                        cornerRadiusDp = outerRadiusDp,
+                        tokens = tokens,
+                    )
+                } else {
+                    Modifier
+                },
+            ),
         shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-        ),
+        color = if (tokens.pixelCornersEnabled) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = if (tokens.pixelCornersEnabled) {
+            null
+        } else {
+            BorderStroke(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+            )
+        },
     ) {
         BoxWithConstraints(
             modifier = Modifier
@@ -626,13 +652,27 @@ private fun MediaInfoTabSelector(
         ) {
             val tabWidth = maxWidth / tabs.size
 
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier
-                    .size(width = tabWidth, height = 36.dp)
-                    .offset(x = tabWidth * indicatorOffset),
-            ) {}
+            if (tokens.pixelCornersEnabled) {
+                Box(
+                    modifier = Modifier
+                        .size(width = tabWidth, height = 36.dp)
+                        .offset(x = tabWidth * indicatorOffset)
+                        .yumaPixelSurface(
+                            backgroundColor = MaterialTheme.colorScheme.primaryContainer,
+                            borderColor = pixelBorderColor,
+                            cornerRadiusDp = innerRadiusDp,
+                            tokens = tokens,
+                        ),
+                )
+            } else {
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier
+                        .size(width = tabWidth, height = 36.dp)
+                        .offset(x = tabWidth * indicatorOffset),
+                ) {}
+            }
 
             Row(modifier = Modifier.fillMaxWidth()) {
                 tabs.forEach { tab ->
@@ -643,7 +683,7 @@ private fun MediaInfoTabSelector(
                         modifier = Modifier
                             .weight(1f)
                             .height(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(RoundedCornerShape(10.dp)))
                             .clickable(
                                 interactionSource = tabInteraction,
                                 indication = null,
