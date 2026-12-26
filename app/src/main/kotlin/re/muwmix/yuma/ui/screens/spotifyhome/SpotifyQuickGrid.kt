@@ -25,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -39,9 +38,9 @@ import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
-import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import coil3.request.ImageRequest
@@ -114,10 +113,10 @@ internal fun SpotifyQuickGridCell(
     }
 
     val artworkShape =
-        when {
-            isArtist -> CircleShape
-            tokens.pixelCornersEnabled -> RectangleShape
-            else -> RoundedCornerShape(
+        if (isArtist) {
+            CircleShape
+        } else {
+            RoundedCornerShape(
                 topStart = SettingsDimensions.BadgeCornerRadius,
                 bottomStart = SettingsDimensions.BadgeCornerRadius,
             )
@@ -159,10 +158,9 @@ internal fun SpotifyQuickGridCell(
                 )
                 .then(
                     if (tokens.pixelCornersEnabled && !isArtist) {
-                        Modifier.yumaCoverBorder(
-                            shape = RectangleShape,
+                        Modifier.yumaPixelClippedCover(
+                            cornerRadiusDp = cardRadius,
                             tokens = tokens,
-                            cornerRadiusDp = 0f,
                         )
                     } else {
                         Modifier.clip(artworkShape)

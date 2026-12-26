@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import re.muwmix.yuma.ui.component.YumaDropdownMenu
@@ -85,11 +86,13 @@ import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.PlayerColorExtractor
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCombinedClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.rememberPreference
 
@@ -113,6 +116,16 @@ fun ControlRow(
     val tokens = LocalYumaDesignTokens.current
     val pillShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 24f)
     val toggleShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 16f)
+    val pixelPillBg = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 1f)
+    val pixelPillBorder =
+        lerp(
+            pixelPillBg,
+            MaterialTheme.colorScheme.outlineVariant,
+            tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+        ).copy(alpha = 1f)
+    val pixelOnPill = rememberYumaPixelOnColor(pixelPillBg)
+    val pixelAccentBg = MaterialTheme.colorScheme.primary.copy(alpha = 1f)
+    val pixelOnAccent = rememberYumaPixelOnColor(pixelAccentBg)
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -163,25 +176,38 @@ fun ControlRow(
                                 .height(SettingsDimensions.LibraryChipHeight)
                                 .yumaClickable { showSortMenu = true }
                                 .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
-                                .yumaGlassCard(
-                                    shape = pillShape,
-                                    backgroundColor = yumaColors.glassBackground,
-                                    borderColor = yumaColors.glassBorder,
+                                .then(
+                                    if (tokens.pixelCornersEnabled) {
+                                        Modifier.yumaPixelSurface(
+                                            backgroundColor = pixelPillBg,
+                                            borderColor = pixelPillBorder,
+                                            cornerRadiusDp = 24f,
+                                            tokens = tokens,
+                                        )
+                                    } else {
+                                        Modifier
+                                            .yumaGlassCard(
+                                                shape = pillShape,
+                                                backgroundColor = yumaColors.glassBackground,
+                                                borderColor = yumaColors.glassBorder,
+                                            )
+                                            .clip(pillShape)
+                                    },
                                 )
-                                .clip(pillShape)
                                 .padding(horizontal = SettingsDimensions.RowHorizontalPadding),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        val sortTint = if (tokens.pixelCornersEnabled) pixelOnPill else MaterialTheme.colorScheme.onSurface
                         Text(
                             text = currentSortLabel,
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = sortTint,
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Icon(
                             painter = painterResource(id = R.drawable.expand_more),
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface,
+                            tint = sortTint,
                             modifier = Modifier.size(16.dp),
                         )
                     }
@@ -222,12 +248,24 @@ fun ControlRow(
                                 .size(SettingsDimensions.LibraryChipHeight)
                                 .yumaClickable { onSortDescendingChange(!sortDescending) }
                                 .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
-                                .yumaGlassCard(
-                                    shape = pillShape,
-                                    backgroundColor = yumaColors.glassBackground,
-                                    borderColor = yumaColors.glassBorder,
-                                )
-                                .clip(pillShape),
+                                .then(
+                                    if (tokens.pixelCornersEnabled) {
+                                        Modifier.yumaPixelSurface(
+                                            backgroundColor = pixelPillBg,
+                                            borderColor = pixelPillBorder,
+                                            cornerRadiusDp = 24f,
+                                            tokens = tokens,
+                                        )
+                                    } else {
+                                        Modifier
+                                            .yumaGlassCard(
+                                                shape = pillShape,
+                                                backgroundColor = yumaColors.glassBackground,
+                                                borderColor = yumaColors.glassBorder,
+                                            )
+                                            .clip(pillShape)
+                                    },
+                                ),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
@@ -240,7 +278,7 @@ fun ControlRow(
                                         R.string.sort_order_ascending
                                     },
                                 ),
-                            tint = MaterialTheme.colorScheme.onSurface,
+                            tint = if (tokens.pixelCornersEnabled) pixelOnPill else MaterialTheme.colorScheme.onSurface,
                             modifier =
                                 Modifier
                                     .size(16.dp)
@@ -259,18 +297,30 @@ fun ControlRow(
                                 .size(SettingsDimensions.LibraryChipHeight)
                                 .yumaClickable { onLockedChange(!locked) }
                                 .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
-                                .yumaGlassCard(
-                                    shape = pillShape,
-                                    backgroundColor = yumaColors.glassBackground,
-                                    borderColor = yumaColors.glassBorder,
-                                )
-                                .clip(pillShape),
+                                .then(
+                                    if (tokens.pixelCornersEnabled) {
+                                        Modifier.yumaPixelSurface(
+                                            backgroundColor = pixelPillBg,
+                                            borderColor = pixelPillBorder,
+                                            cornerRadiusDp = 24f,
+                                            tokens = tokens,
+                                        )
+                                    } else {
+                                        Modifier
+                                            .yumaGlassCard(
+                                                shape = pillShape,
+                                                backgroundColor = yumaColors.glassBackground,
+                                                borderColor = yumaColors.glassBorder,
+                                            )
+                                            .clip(pillShape)
+                                    },
+                                ),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             painter = painterResource(if (locked) R.drawable.lock else R.drawable.lock_open),
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface,
+                            tint = if (tokens.pixelCornersEnabled) pixelOnPill else MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(16.dp),
                         )
                     }
@@ -284,12 +334,24 @@ fun ControlRow(
                         Modifier
                             .height(SettingsDimensions.LibraryChipHeight)
                             .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
-                            .yumaGlassCard(
-                                shape = pillShape,
-                                backgroundColor = yumaColors.glassBackground,
-                                borderColor = yumaColors.glassBorder,
+                            .then(
+                                if (tokens.pixelCornersEnabled) {
+                                    Modifier.yumaPixelSurface(
+                                        backgroundColor = pixelPillBg,
+                                        borderColor = pixelPillBorder,
+                                        cornerRadiusDp = 24f,
+                                        tokens = tokens,
+                                    )
+                                } else {
+                                    Modifier
+                                        .yumaGlassCard(
+                                            shape = pillShape,
+                                            backgroundColor = yumaColors.glassBackground,
+                                            borderColor = yumaColors.glassBorder,
+                                        )
+                                        .clip(pillShape)
+                                },
                             )
-                            .clip(pillShape)
                             .padding(2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -298,14 +360,33 @@ fun ControlRow(
                             Modifier
                                 .size(32.dp)
                                 .yumaClickable { onGridViewChange(false) }
-                                .clip(toggleShape)
-                                .background(if (!isGridView) MaterialTheme.colorScheme.primary else Color.Transparent),
+                                .then(
+                                    if (tokens.pixelCornersEnabled) {
+                                        if (!isGridView) {
+                                            Modifier.yumaPixelSurface(
+                                                backgroundColor = pixelAccentBg,
+                                                cornerRadiusDp = 16f,
+                                                tokens = tokens,
+                                            )
+                                        } else {
+                                            Modifier
+                                        }
+                                    } else {
+                                        Modifier
+                                            .clip(toggleShape)
+                                            .background(if (!isGridView) MaterialTheme.colorScheme.primary else Color.Transparent)
+                                    },
+                                ),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.queue_music),
                             contentDescription = stringResource(R.string.list_view),
-                            tint = if (!isGridView) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = when {
+                                !isGridView && tokens.pixelCornersEnabled -> pixelOnAccent
+                                !isGridView -> MaterialTheme.colorScheme.onPrimary
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                             modifier = Modifier.size(16.dp),
                         )
                     }
@@ -314,14 +395,33 @@ fun ControlRow(
                             Modifier
                                 .size(32.dp)
                                 .yumaClickable { onGridViewChange(true) }
-                                .clip(toggleShape)
-                                .background(if (isGridView) MaterialTheme.colorScheme.primary else Color.Transparent),
+                                .then(
+                                    if (tokens.pixelCornersEnabled) {
+                                        if (isGridView) {
+                                            Modifier.yumaPixelSurface(
+                                                backgroundColor = pixelAccentBg,
+                                                cornerRadiusDp = 16f,
+                                                tokens = tokens,
+                                            )
+                                        } else {
+                                            Modifier
+                                        }
+                                    } else {
+                                        Modifier
+                                            .clip(toggleShape)
+                                            .background(if (isGridView) MaterialTheme.colorScheme.primary else Color.Transparent)
+                                    },
+                                ),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.album),
                             contentDescription = stringResource(R.string.grid_view),
-                            tint = if (isGridView) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = when {
+                                isGridView && tokens.pixelCornersEnabled -> pixelOnAccent
+                                isGridView -> MaterialTheme.colorScheme.onPrimary
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                             modifier = Modifier.size(16.dp),
                         )
                     }
@@ -334,12 +434,24 @@ fun ControlRow(
                         Modifier
                             .height(SettingsDimensions.LibraryChipHeight)
                             .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
-                            .yumaGlassCard(
-                                shape = pillShape,
-                                backgroundColor = yumaColors.glassBackground,
-                                borderColor = yumaColors.glassBorder,
+                            .then(
+                                if (tokens.pixelCornersEnabled) {
+                                    Modifier.yumaPixelSurface(
+                                        backgroundColor = pixelPillBg,
+                                        borderColor = pixelPillBorder,
+                                        cornerRadiusDp = 24f,
+                                        tokens = tokens,
+                                    )
+                                } else {
+                                    Modifier
+                                        .yumaGlassCard(
+                                            shape = pillShape,
+                                            backgroundColor = yumaColors.glassBackground,
+                                            borderColor = yumaColors.glassBorder,
+                                        )
+                                        .clip(pillShape)
+                                },
                             )
-                            .clip(pillShape)
                             .padding(2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -348,14 +460,33 @@ fun ControlRow(
                             Modifier
                                 .size(32.dp)
                                 .yumaClickable { onShowHiddenChange(!showHidden) }
-                                .clip(toggleShape)
-                                .background(if (showHidden) MaterialTheme.colorScheme.primary else Color.Transparent),
+                                .then(
+                                    if (tokens.pixelCornersEnabled) {
+                                        if (showHidden) {
+                                            Modifier.yumaPixelSurface(
+                                                backgroundColor = pixelAccentBg,
+                                                cornerRadiusDp = 16f,
+                                                tokens = tokens,
+                                            )
+                                        } else {
+                                            Modifier
+                                        }
+                                    } else {
+                                        Modifier
+                                            .clip(toggleShape)
+                                            .background(if (showHidden) MaterialTheme.colorScheme.primary else Color.Transparent)
+                                    },
+                                ),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.visibility_off),
                             contentDescription = stringResource(R.string.show_hidden_playlists),
-                            tint = if (showHidden) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = when {
+                                showHidden && tokens.pixelCornersEnabled -> pixelOnAccent
+                                showHidden -> MaterialTheme.colorScheme.onPrimary
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                             modifier = Modifier.size(16.dp),
                         )
                     }
@@ -364,14 +495,25 @@ fun ControlRow(
                             Modifier
                                 .size(32.dp)
                                 .yumaClickable { onCreatePlaylistClick() }
-                                .clip(toggleShape)
-                                .background(MaterialTheme.colorScheme.primary),
+                                .then(
+                                    if (tokens.pixelCornersEnabled) {
+                                        Modifier.yumaPixelSurface(
+                                            backgroundColor = pixelAccentBg,
+                                            cornerRadiusDp = 16f,
+                                            tokens = tokens,
+                                        )
+                                    } else {
+                                        Modifier
+                                            .clip(toggleShape)
+                                            .background(MaterialTheme.colorScheme.primary)
+                                    },
+                                ),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.add),
                             contentDescription = stringResource(R.string.create_playlist),
-                            tint = MaterialTheme.colorScheme.onPrimary,
+                            tint = if (tokens.pixelCornersEnabled) pixelOnAccent else MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(16.dp),
                         )
                     }
@@ -694,16 +836,35 @@ fun PlaylistListCard(
                     } else {
                         MaterialTheme.colorScheme.secondary
                     }
+                val badgeBg = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 1f)
+                val badgeBorder =
+                    lerp(
+                        badgeBg,
+                        MaterialTheme.colorScheme.outlineVariant,
+                        tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                    ).copy(alpha = 1f)
                 Box(
                     modifier =
                         Modifier
                             .height(20.dp)
-                            .yumaGlassCard(
-                                shape = tagShape,
-                                backgroundColor = yumaColors.glassBackground,
-                                borderColor = yumaColors.glassBorder,
+                            .then(
+                                if (tokens.pixelCornersEnabled) {
+                                    Modifier.yumaPixelSurface(
+                                        backgroundColor = badgeBg,
+                                        borderColor = badgeBorder,
+                                        cornerRadiusDp = 10f,
+                                        tokens = tokens,
+                                    )
+                                } else {
+                                    Modifier
+                                        .yumaGlassCard(
+                                            shape = tagShape,
+                                            backgroundColor = yumaColors.glassBackground,
+                                            borderColor = yumaColors.glassBorder,
+                                        )
+                                        .clip(tagShape)
+                                },
                             )
-                            .clip(tagShape)
                             .padding(horizontal = SettingsDimensions.SpaceS),
                     contentAlignment = Alignment.Center,
                 ) {

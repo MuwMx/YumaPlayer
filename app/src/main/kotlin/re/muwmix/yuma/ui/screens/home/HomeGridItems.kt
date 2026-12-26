@@ -54,6 +54,7 @@ import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 internal fun YouTubeGridItemWrapper(
@@ -75,6 +76,7 @@ internal fun YouTubeGridItemWrapper(
     val tokens = LocalYumaDesignTokens.current
     val outerCardShape = rememberYumaCardShape(tokens = tokens)
     val pixelCardBg = MaterialTheme.colorScheme.surfaceContainerLow
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val thumbnailHeight =
         when (item) {
             is ArtistItem -> artistSize
@@ -83,6 +85,7 @@ internal fun YouTubeGridItemWrapper(
 
     val itemModifier =
         modifier
+            .padding(end = shadowPad, bottom = shadowPad)
             .focusable()
             .yumaClickable(
                 pressedScale = 0.96f,
@@ -151,6 +154,12 @@ internal fun YouTubeGridItemWrapper(
             .then(
                 if (tokens.pixelCornersEnabled) {
                     Modifier
+                        .yumaHardShadow(
+                            shape = outerCardShape,
+                            enabled = tokens.hardShadowEnabled,
+                            offsetX = 2.dp,
+                            offsetY = 2.dp,
+                        )
                         .yumaGlassCard(shape = outerCardShape)
                         .padding(8.dp)
                 } else {
@@ -233,103 +242,142 @@ internal fun LocalGridItem(
     artistSize: Dp = GridThumbnailHeight,
 ) {
     val haptics = rememberYumaHaptics()
+    val tokens = LocalYumaDesignTokens.current
+    val outerCardShape = rememberYumaCardShape(tokens = tokens)
+    val pixelCardBg = MaterialTheme.colorScheme.surfaceContainerLow
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val pixelCardModifier =
+        if (tokens.pixelCornersEnabled) {
+            Modifier
+                .yumaHardShadow(
+                    shape = outerCardShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                )
+                .yumaGlassCard(shape = outerCardShape)
+                .padding(8.dp)
+        } else {
+            Modifier
+        }
+    val wrapPixelCard: @Composable (@Composable () -> Unit) -> Unit = { content ->
+        if (tokens.pixelCornersEnabled) {
+            CompositionLocalProvider(LocalYumaSurfaceColor provides pixelCardBg) {
+                content()
+            }
+        } else {
+            content()
+        }
+    }
     when (item) {
         is Song -> {
-            LocalSongGridItemLeaf(
-                song = item,
-                mediaMetadata = mediaMetadata,
-                isPlaying = isPlaying,
-                cardWidth = cardWidth,
-                modifier =
-                    modifier
-                        .fillMaxWidth()
-                        .focusable()
-                        .yumaClickable(
-                            pressedScale = 0.96f,
-                            onLongClick = {
-                                haptics.longPress()
-                                menuState.show {
-                                    SongMenu(
-                                        originalSong = item,
-                                        navController = navController,
-                                        onDismiss = menuState::dismiss,
-                                    )
-                                }
-                            },
-                            onClick = {
-                                if (item.id == mediaMetadata()?.id) {
-                                    playerConnection.player.togglePlayPause()
-                                } else {
-                                    playerConnection.playQueue(YouTubeQueue.radio(item.toMediaMetadata()))
-                                }
-                            },
-                        ),
-            )
+            wrapPixelCard {
+                LocalSongGridItemLeaf(
+                    song = item,
+                    mediaMetadata = mediaMetadata,
+                    isPlaying = isPlaying,
+                    cardWidth = cardWidth,
+                    modifier =
+                        modifier
+                            .fillMaxWidth()
+                            .padding(end = shadowPad, bottom = shadowPad)
+                            .focusable()
+                            .yumaClickable(
+                                pressedScale = 0.96f,
+                                onLongClick = {
+                                    haptics.longPress()
+                                    menuState.show {
+                                        SongMenu(
+                                            originalSong = item,
+                                            navController = navController,
+                                            onDismiss = menuState::dismiss,
+                                        )
+                                    }
+                                },
+                                onClick = {
+                                    if (item.id == mediaMetadata()?.id) {
+                                        playerConnection.player.togglePlayPause()
+                                    } else {
+                                        playerConnection.playQueue(YouTubeQueue.radio(item.toMediaMetadata()))
+                                    }
+                                },
+                            )
+                            .then(pixelCardModifier),
+                )
+            }
         }
 
         is Album -> {
-            LocalAlbumGridItemLeaf(
-                album = item,
-                mediaMetadata = mediaMetadata,
-                isPlaying = isPlaying,
-                scope = scope,
-                cardWidth = cardWidth,
-                thumbnailModifier =
-                    Modifier.containerTransformSource(
-                        key = "album-${item.id}",
-                        cornerRadius = HomeShelfThumbnailCornerRadius,
-                        coverUrl = item.album.thumbnailUrl,
-                    ),
-                modifier =
-                    modifier
-                        .fillMaxWidth()
-                        .focusable()
-                        .yumaClickable(
-                            pressedScale = 0.96f,
-                            onLongClick = {
-                                haptics.longPress()
-                                menuState.show {
-                                    AlbumMenu(
-                                        originalAlbum = item,
-                                        navController = navController,
-                                        onDismiss = menuState::dismiss,
-                                    )
-                                }
-                            },
-                            onClick = { navController.navigate("album/${item.id}") },
+            wrapPixelCard {
+                LocalAlbumGridItemLeaf(
+                    album = item,
+                    mediaMetadata = mediaMetadata,
+                    isPlaying = isPlaying,
+                    scope = scope,
+                    cardWidth = cardWidth,
+                    thumbnailModifier =
+                        Modifier.containerTransformSource(
+                            key = "album-${item.id}",
+                            cornerRadius = HomeShelfThumbnailCornerRadius,
+                            coverUrl = item.album.thumbnailUrl,
                         ),
-            )
+                    modifier =
+                        modifier
+                            .fillMaxWidth()
+                            .padding(end = shadowPad, bottom = shadowPad)
+                            .focusable()
+                            .yumaClickable(
+                                pressedScale = 0.96f,
+                                onLongClick = {
+                                    haptics.longPress()
+                                    menuState.show {
+                                        AlbumMenu(
+                                            originalAlbum = item,
+                                            navController = navController,
+                                            onDismiss = menuState::dismiss,
+                                        )
+                                    }
+                                },
+                                onClick = { navController.navigate("album/${item.id}") },
+                            )
+                            .then(pixelCardModifier),
+                )
+            }
         }
 
         is Artist -> {
-            ArtistGridItem(
-                artist = item,
-                thumbnailHeight = artistSize,
-                thumbnailModifier =
-                    Modifier.containerTransformSource(
-                        key = "artist-${item.id}",
-                        coverUrl = item.artist.thumbnailUrl,
-                        isCircle = true,
-                    ),
-                modifier =
-                    modifier
-                        .fillMaxWidth()
-                        .focusable()
-                        .yumaClickable(
-                            pressedScale = 0.96f,
-                            onLongClick = {
-                                haptics.longPress()
-                                menuState.show {
-                                    ArtistMenu(
-                                        originalArtist = item,
-                                        coroutineScope = scope,
-                                        onDismiss = menuState::dismiss,
-                                    )
-                                }
-                            },
-                            onClick = { navController.navigate("artist/${item.id}") },
+            wrapPixelCard {
+                ArtistGridItem(
+                    artist = item,
+                    thumbnailHeight = artistSize,
+                    thumbnailModifier =
+                        Modifier.containerTransformSource(
+                            key = "artist-${item.id}",
+                            coverUrl = item.artist.thumbnailUrl,
+                            isCircle = !tokens.pixelCornersEnabled,
                         ),
-            )
+                    modifier =
+                        modifier
+                            .fillMaxWidth()
+                            .padding(end = shadowPad, bottom = shadowPad)
+                            .focusable()
+                            .yumaClickable(
+                                pressedScale = 0.96f,
+                                onLongClick = {
+                                    haptics.longPress()
+                                    menuState.show {
+                                        ArtistMenu(
+                                            originalArtist = item,
+                                            coroutineScope = scope,
+                                            onDismiss = menuState::dismiss,
+                                        )
+                                    }
+                                },
+                                onClick = { navController.navigate("artist/${item.id}") },
+                            )
+                            .then(pixelCardModifier),
+                )
+            }
         }
 
         is Playlist -> { /* Not displayed */ }

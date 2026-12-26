@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -41,10 +42,9 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
-import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
-import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
@@ -65,11 +65,20 @@ internal fun TopBarAccountMenuContent(
     val tokens = LocalYumaDesignTokens.current
     val cardRadiusDp = if (tokens.pixelCornersEnabled) tokens.cornerRadiusDp.coerceAtMost(16f) else 16f
     val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = cardRadiusDp)
-    val avatarShape = rememberYumaArtistShape(tokens)
     val pixelAvatarRadiusDp = (tokens.cornerRadiusDp * 0.7f).coerceAtMost(10f)
     val gradientStart = accentColor?.copy(alpha = 0.35f)
         ?: MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-    val pixelCardBg = MaterialTheme.colorScheme.surfaceContainerLow
+    val pixelCardBg = if (accentColor != null) {
+        lerp(MaterialTheme.colorScheme.primaryContainer, accentColor, 0.25f).copy(alpha = 1f)
+    } else {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 1f)
+    }
+    val pixelCardOnColor = rememberYumaPixelOnColor(pixelCardBg)
+    val pixelCardBorder = lerp(
+        pixelCardBg,
+        MaterialTheme.colorScheme.outlineVariant,
+        tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+    ).copy(alpha = 1f)
 
     Surface(
         modifier = modifier
@@ -86,9 +95,7 @@ internal fun TopBarAccountMenuContent(
                     if (tokens.pixelCornersEnabled) {
                         Modifier.yumaPixelSurface(
                             backgroundColor = pixelCardBg,
-                            borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
-                                alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
-                            ),
+                            borderColor = pixelCardBorder,
                             cornerRadiusDp = cardRadiusDp,
                             tokens = tokens,
                         )
@@ -153,7 +160,7 @@ internal fun TopBarAccountMenuContent(
                             text = accountName.ifBlank { stringResource(R.string.account) },
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = if (tokens.pixelCornersEnabled) pixelCardOnColor else MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -164,7 +171,11 @@ internal fun TopBarAccountMenuContent(
                                 stringResource(R.string.not_logged_in)
                             },
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (tokens.pixelCornersEnabled) {
+                                pixelCardOnColor.copy(alpha = 0.72f)
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -173,7 +184,11 @@ internal fun TopBarAccountMenuContent(
                     Icon(
                         painter = painterResource(R.drawable.ic_arrow_right),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = SettingsDimensions.RowChevronAlpha),
+                        tint = if (tokens.pixelCornersEnabled) {
+                            pixelCardOnColor.copy(alpha = SettingsDimensions.RowChevronAlpha)
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = SettingsDimensions.RowChevronAlpha)
+                        },
                         modifier = Modifier.size(SettingsDimensions.ChevronSize),
                     )
                 }
@@ -223,12 +238,14 @@ private fun TopBarDropdownMenuItem(
     modifier: Modifier = Modifier,
     badge: Boolean = false,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val itemShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 12f)
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 2.dp)
             .yumaClickable(pressedScale = 0.96f, onClick = onClick),
-        shape = RoundedCornerShape(12.dp),
+        shape = itemShape,
         color = Color.Transparent,
     ) {
         Row(

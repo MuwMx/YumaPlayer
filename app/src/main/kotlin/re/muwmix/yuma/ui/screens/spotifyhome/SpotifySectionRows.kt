@@ -93,6 +93,7 @@ import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
@@ -352,6 +353,7 @@ internal fun SpotifyTrackCardSectionRow(
     val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = HomeShelfThumbnailCornerRadius.value)
     val outerCardShape = rememberYumaCardShape(tokens = tokens)
     val pixelCardBg = MaterialTheme.colorScheme.surfaceContainerLow
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(15.dp),
@@ -377,6 +379,7 @@ internal fun SpotifyTrackCardSectionRow(
                             seenState = revealSeenState,
                             delayMillis = minOf(index, 4) * 60,
                         )
+                        .padding(end = shadowPad, bottom = shadowPad)
                         .yumaClickable(
                             onLongClick = onTrackLongClick?.let { cb -> { cb(track) } },
                             onClick = { onTrackClick(track) },
@@ -384,6 +387,12 @@ internal fun SpotifyTrackCardSectionRow(
                         .then(
                             if (tokens.pixelCornersEnabled) {
                                 Modifier
+                                    .yumaHardShadow(
+                                        shape = outerCardShape,
+                                        enabled = tokens.hardShadowEnabled,
+                                        offsetX = 2.dp,
+                                        offsetY = 2.dp,
+                                    )
                                     .yumaGlassCard(shape = outerCardShape)
                                     .padding(8.dp)
                             } else {
@@ -465,6 +474,7 @@ internal fun SpotifyArtistSectionRow(
     val artistShape = rememberYumaArtistShape(tokens)
     val outerCardShape = rememberYumaCardShape(tokens = tokens)
     val pixelCardBg = MaterialTheme.colorScheme.surfaceContainerLow
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val artistImageSizePx = remember(density) { with(density) { 140.dp.roundToPx().coerceIn(160, 360) } }
 
     LazyRow(
@@ -498,6 +508,7 @@ internal fun SpotifyArtistSectionRow(
                         delayMillis = minOf(index, 4) * 60,
                     )
                     .scrollCurveItem()
+                    .padding(end = shadowPad, bottom = shadowPad)
                     .yumaClickable(
                         onLongClick = onArtistLongClick?.let { cb -> { cb(artist) } },
                         onClick = { onArtistClick(artist) },
@@ -505,6 +516,12 @@ internal fun SpotifyArtistSectionRow(
                     .then(
                         if (tokens.pixelCornersEnabled) {
                             Modifier
+                                .yumaHardShadow(
+                                    shape = outerCardShape,
+                                    enabled = tokens.hardShadowEnabled,
+                                    offsetX = 2.dp,
+                                    offsetY = 2.dp,
+                                )
                                 .yumaGlassCard(shape = outerCardShape)
                                 .padding(8.dp)
                         } else {
@@ -575,6 +592,7 @@ internal fun SpotifyAlbumSectionRow(
     val tokens = LocalYumaDesignTokens.current
     val outerCardShape = rememberYumaCardShape(tokens = tokens)
     val pixelCardBg = MaterialTheme.colorScheme.surfaceContainerLow
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(15.dp),
@@ -624,6 +642,7 @@ internal fun SpotifyAlbumSectionRow(
                             seenState = revealSeenState,
                             delayMillis = minOf(index, 4) * 60,
                         )
+                        .padding(end = shadowPad, bottom = shadowPad)
                         .yumaClickable(
                             onLongClick = onAlbumLongClick?.let { cb -> { cb(album) } },
                             onClick = { onAlbumClick(album) },
@@ -631,6 +650,12 @@ internal fun SpotifyAlbumSectionRow(
                         .then(
                             if (tokens.pixelCornersEnabled) {
                                 Modifier
+                                    .yumaHardShadow(
+                                        shape = outerCardShape,
+                                        enabled = tokens.hardShadowEnabled,
+                                        offsetX = 2.dp,
+                                        offsetY = 2.dp,
+                                    )
                                     .yumaGlassCard(shape = outerCardShape)
                                     .padding(8.dp)
                             } else {
@@ -667,6 +692,7 @@ internal fun SpotifyPlaylistSectionRow(
     val tokens = LocalYumaDesignTokens.current
     val outerCardShape = rememberYumaCardShape(tokens = tokens)
     val pixelCardBg = MaterialTheme.colorScheme.surfaceContainerLow
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(15.dp),
@@ -717,6 +743,7 @@ internal fun SpotifyPlaylistSectionRow(
                             seenState = revealSeenState,
                             delayMillis = minOf(index, 4) * 60,
                         )
+                        .padding(end = shadowPad, bottom = shadowPad)
                         .yumaClickable(
                             onLongClick = onPlaylistLongClick?.let { cb -> { cb(playlist) } },
                             onClick = { onPlaylistClick(playlist) },
@@ -724,6 +751,12 @@ internal fun SpotifyPlaylistSectionRow(
                         .then(
                             if (tokens.pixelCornersEnabled) {
                                 Modifier
+                                    .yumaHardShadow(
+                                        shape = outerCardShape,
+                                        enabled = tokens.hardShadowEnabled,
+                                        offsetX = 2.dp,
+                                        offsetY = 2.dp,
+                                    )
                                     .yumaGlassCard(shape = outerCardShape)
                                     .padding(8.dp)
                             } else {
