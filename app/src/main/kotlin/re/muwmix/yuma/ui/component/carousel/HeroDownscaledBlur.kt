@@ -98,7 +98,7 @@ internal fun HeroDownscaledBlur(
                     scaleY = k
                     transformOrigin = TransformOrigin(0f, 0f)
                     val r = currentRadius() / k
-                    renderEffect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && r > 0.5f && size.width > 0f && size.height > 0f) {
+                    renderEffect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && r > 0.5f) {
                         val quantized = HeroBlurEffectCache.quantize(r)
                         val maskBrush = mask
                         if (maskBrush is ShaderBrush) {
@@ -106,22 +106,18 @@ internal fun HeroDownscaledBlur(
                             if (cache.effect == null || cache.radius != quantized || cache.width != size.width ||
                                 cache.height != size.height || cache.tileOrdinal != tileMode.ordinal || cache.mask != maskBrush
                             ) {
-                                val baseBlur = HeroBlurEffectCache.getNative(quantized, tileMode)
-                                if (baseBlur != null) {
-                                    val shader = maskBrush.createShader(size)
-                                    cache.effect = android.graphics.RenderEffect.createBlendModeEffect(
-                                        baseBlur,
-                                        android.graphics.RenderEffect.createShaderEffect(shader),
-                                        android.graphics.BlendMode.DST_IN,
-                                    ).asComposeRenderEffect()
-                                    cache.radius = quantized
-                                    cache.width = size.width
-                                    cache.height = size.height
-                                    cache.tileOrdinal = tileMode.ordinal
-                                    cache.mask = maskBrush
-                                } else {
-                                    cache.effect = null
-                                }
+                                val baseBlur = android.graphics.RenderEffect.createBlurEffect(quantized, quantized, tileMode)
+                                val shader = maskBrush.createShader(size)
+                                cache.effect = android.graphics.RenderEffect.createBlendModeEffect(
+                                    baseBlur,
+                                    android.graphics.RenderEffect.createShaderEffect(shader),
+                                    android.graphics.BlendMode.DST_IN,
+                                ).asComposeRenderEffect()
+                                cache.radius = quantized
+                                cache.width = size.width
+                                cache.height = size.height
+                                cache.tileOrdinal = tileMode.ordinal
+                                cache.mask = maskBrush
                             }
                             cache.effect
                         } else {
@@ -130,11 +126,12 @@ internal fun HeroDownscaledBlur(
                     } else {
                         null
                     }
-                    compositingStrategy = if (r > 0.5f && currentOffscreen?.invoke() == true) {
+                    compositingStrategy = if (currentOffscreen?.invoke() == true) {
                         CompositingStrategy.Offscreen
                     } else {
                         CompositingStrategy.Auto
                     }
+                    clip = true
                 }
         ) {
             val k = downscale.toFloat()

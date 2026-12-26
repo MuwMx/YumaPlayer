@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
 import re.muwmix.yuma.ui.component.glass.BlurEffectCache
-import kotlin.math.roundToInt
 
 internal object ImmersiveArtworkTokens {
     const val BackdropHeightFraction = 0.55f
@@ -39,8 +38,6 @@ internal object ImmersiveArtworkTokens {
     const val ScrollCoverFadeTo = 0.90f
     const val ScrollCoverDim = 0.22f
     const val ScrollCoverSoftRadius = 30f
-    const val ScrollCoverBlurSteps = 5
-    const val ScrollCoverBlurMinRadius = 0.5f
     const val TransformOriginX = 0.5f
     const val TransformOriginY = 0.35f
 
@@ -78,11 +75,9 @@ internal fun Modifier.heroScrollCoverMotion(
 
             if (edgeBlur) {
                 val soft = smoothstep(0f, ImmersiveArtworkTokens.ScrollCoverSoftBy, p)
-                val quantizedSoft = (soft * ImmersiveArtworkTokens.ScrollCoverBlurSteps).roundToInt() /
-                    ImmersiveArtworkTokens.ScrollCoverBlurSteps.toFloat()
-                val r = quantizedSoft * ImmersiveArtworkTokens.ScrollCoverSoftRadius * blurFactor
-                renderEffect = if (r > ImmersiveArtworkTokens.ScrollCoverBlurMinRadius) {
-                    BlurEffectCache.element(r, Shader.TileMode.CLAMP)
+                val r = soft * ImmersiveArtworkTokens.ScrollCoverSoftRadius * blurFactor
+                renderEffect = if (r > 0.5f) {
+                    BlurEffectCache.get(r, Shader.TileMode.CLAMP)
                 } else {
                     null
                 }

@@ -33,7 +33,6 @@ import kotlinx.coroutines.isActive
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.exp
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.math.floor
 import kotlin.math.sin
 
@@ -97,7 +96,7 @@ internal fun HeroRollWashBackground(
                 }
                 wasBusy = busy
             }
-            if (!wasBusy) delay(HeroCarouselTokens.IdleWakeMillis.milliseconds)
+            if (!wasBusy) delay(HeroCarouselTokens.IdleWakeMillis)
         }
     }
 
