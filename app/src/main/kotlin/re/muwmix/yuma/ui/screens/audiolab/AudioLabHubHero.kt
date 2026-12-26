@@ -42,6 +42,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,8 +51,12 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.audiodsp.AudioLabState
 import re.muwmix.yuma.audiodsp.SpectrumAnalyzer
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import kotlin.math.pow
 
 private const val SpectrumBandCount = 28
@@ -110,10 +115,19 @@ fun AudioLabSpectrumHero(
     }
     val hasActiveChain = activeNodes.isNotEmpty()
 
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .padding(end = shadowPad, bottom = shadowPad)
+            .yumaHardShadow(
+                shape = shape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
             .yumaGlassCard(shape = shape)
             .clip(shape)
             .padding(vertical = SettingsDimensions.SegmentedItemPaddingVertical),
@@ -161,16 +175,41 @@ fun AudioLabSpectrumHero(
                 animationSpec = if (animationsDisabled) snap() else tween(200),
                 label = "bypassBg",
             )
-            val bypassFg = if (bypassed) {
+            val pixelBypassBg = if (bypassed) {
+                MaterialTheme.colorScheme.errorContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHighest
+            }
+            val pixelBypassBorder = lerp(
+                pixelBypassBg,
+                if (bypassed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline,
+                0.45f,
+            ).copy(alpha = 1f)
+            val bypassFg = if (tokens.pixelCornersEnabled) {
+                rememberYumaPixelOnColor(pixelBypassBg)
+            } else if (bypassed) {
                 MaterialTheme.colorScheme.onErrorContainer
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             }
-            Box(
-                modifier = Modifier
+            val bypassModifier = if (tokens.pixelCornersEnabled) {
+                Modifier
+                    .yumaClickable(onClick = onToggleBypass)
+                    .yumaPixelSurface(
+                        backgroundColor = pixelBypassBg,
+                        borderColor = pixelBypassBorder,
+                        borderWidth = tokens.borderWidthDp.dp,
+                        cornerRadiusDp = 12f,
+                        tokens = tokens,
+                    )
+            } else {
+                Modifier
                     .clip(bypassShape)
                     .yumaClickable(onClick = onToggleBypass)
                     .background(bypassBg)
+            }
+            Box(
+                modifier = bypassModifier
                     .padding(horizontal = SettingsDimensions.SpaceM, vertical = 6.dp),
             ) {
                 Text(
@@ -254,36 +293,79 @@ fun AudioLabSpectrumHero(
         ) {
             if (activeNodes.isEmpty()) {
                 item(key = "idle") {
-                    Box(
-                        modifier = Modifier
+                    val idleBg = MaterialTheme.colorScheme.surfaceContainerHighest
+                    val idleBorder = lerp(idleBg, MaterialTheme.colorScheme.outline, 0.4f).copy(alpha = 1f)
+                    val idleFg = if (tokens.pixelCornersEnabled) {
+                        rememberYumaPixelOnColor(idleBg)
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                    val idleModifier = if (tokens.pixelCornersEnabled) {
+                        Modifier.yumaPixelSurface(
+                            backgroundColor = idleBg,
+                            borderColor = idleBorder,
+                            borderWidth = tokens.borderWidthDp.dp,
+                            cornerRadiusDp = 10f,
+                            tokens = tokens,
+                        )
+                    } else {
+                        Modifier
                             .clip(RoundedCornerShape(50))
-                            .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f))
+                            .background(idleBg.copy(alpha = 0.65f))
+                    }
+                    Box(
+                        modifier = idleModifier
                             .padding(horizontal = 10.dp, vertical = 5.dp),
                     ) {
                         Text(
                             text = stringResource(R.string.audio_lab_chain_idle),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = idleFg,
                         )
                     }
                 }
             } else {
                 items(items = activeNodes, key = { it.id }) { node ->
+                    val nodePixelBg = if (bypassed) {
+                        MaterialTheme.colorScheme.surfaceContainerHighest
+                    } else {
+                        MaterialTheme.colorScheme.primaryContainer
+                    }
+                    val nodePixelBorder = lerp(
+                        nodePixelBg,
+                        if (bypassed) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
+                        0.45f,
+                    ).copy(alpha = 1f)
                     val nodeBg = if (bypassed) {
                         MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.55f)
                     } else {
                         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.88f)
                     }
-                    val nodeFg = if (bypassed) {
+                    val nodeFg = if (tokens.pixelCornersEnabled) {
+                        rememberYumaPixelOnColor(nodePixelBg)
+                    } else if (bypassed) {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     } else {
                         MaterialTheme.colorScheme.primary
                     }
-                    Box(
-                        modifier = Modifier
+                    val nodeModifier = if (tokens.pixelCornersEnabled) {
+                        Modifier
+                            .yumaClickable(onClick = node.onClick)
+                            .yumaPixelSurface(
+                                backgroundColor = nodePixelBg,
+                                borderColor = nodePixelBorder,
+                                borderWidth = tokens.borderWidthDp.dp,
+                                cornerRadiusDp = 10f,
+                                tokens = tokens,
+                            )
+                    } else {
+                        Modifier
                             .clip(RoundedCornerShape(50))
                             .yumaClickable(onClick = node.onClick)
                             .background(nodeBg)
+                    }
+                    Box(
+                        modifier = nodeModifier
                             .padding(horizontal = 10.dp, vertical = 5.dp),
                     ) {
                         Text(

@@ -57,7 +57,9 @@ import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.viewmodels.AudioLabViewModel
 import kotlin.math.ln
 
@@ -182,6 +184,8 @@ private fun EqResponseCurveCard(
     eq: AudioLabEqSettings,
     modifier: Modifier = Modifier,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
     val primary = MaterialTheme.colorScheme.primary
     val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
@@ -195,7 +199,14 @@ private fun EqResponseCurveCard(
 
     Box(
         modifier = modifier
+            .padding(end = shadowPad, bottom = shadowPad)
             .height(160.dp)
+            .yumaHardShadow(
+                shape = shape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
             .yumaGlassCard(shape = shape)
             .clip(shape),
     ) {

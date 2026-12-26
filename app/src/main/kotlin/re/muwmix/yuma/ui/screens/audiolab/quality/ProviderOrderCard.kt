@@ -57,7 +57,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import kotlin.math.roundToInt
 
 private val ArrowGap = 24.dp
@@ -92,10 +94,20 @@ internal fun ProviderOrderCard(
     val currentOnReorder by rememberUpdatedState(onReorder)
     val totalCount = items.size + 1
 
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .yumaGlassCard(shape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge))
+            .padding(end = shadowPad, bottom = shadowPad)
+            .yumaHardShadow(
+                shape = cardShape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
+            .yumaGlassCard(shape = cardShape)
             .padding(12.dp),
     ) {
         Box(

@@ -32,8 +32,10 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.viewmodels.AudioLabViewModel
 
 @Composable
@@ -51,13 +53,22 @@ fun AudioFxScreen(
         title = { Text(stringResource(R.string.audio_lab_fx_title)) },
         onBackClick = { navController.navigateUp() },
     ) {
+        val tokens = LocalYumaDesignTokens.current
+        val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
         val stageShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
+                .padding(end = shadowPad, bottom = shadowPad)
                 .height(148.dp)
                 .yumaClickable { navController.navigate("settings/audio_lab/stage") }
+                .yumaHardShadow(
+                    shape = stageShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                )
                 .yumaGlassCard(shape = stageShape)
                 .clip(stageShape),
         ) {

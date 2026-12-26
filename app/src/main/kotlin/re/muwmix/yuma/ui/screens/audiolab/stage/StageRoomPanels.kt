@@ -47,8 +47,10 @@ import re.muwmix.yuma.ui.component.PreferenceGroup
 import re.muwmix.yuma.ui.component.YumaElasticSlider
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import java.util.Locale
 
 @Composable
@@ -239,13 +241,22 @@ internal fun StageChip(
     dotColor: Color? = null,
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val chipShape = RoundedCornerShape(SettingsDimensions.PreferenceChipCornerRadius)
     val bg = if (selected) MaterialTheme.colorScheme.primary else colors.glassBackground
     val fg = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
     Box(
         modifier = Modifier
+            .padding(end = shadowPad, bottom = shadowPad)
             .height(SettingsDimensions.PreferenceChipHeight)
             .yumaClickable(onClick = onClick)
+            .yumaHardShadow(
+                shape = chipShape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
             .yumaGlassCard(
                 shape = chipShape,
                 backgroundColor = bg,
