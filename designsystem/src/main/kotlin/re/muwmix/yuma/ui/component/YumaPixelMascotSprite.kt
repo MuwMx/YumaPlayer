@@ -63,7 +63,7 @@ fun YumaPixelMascotSprite(
         null
     }
     val initialFrame = safeFixedFrame
-        ?: if (safeSequence != null && safeFrameCount > 0) safeSequence[0].coerceIn(0, safeFrameCount - 1) else safeStartFrame
+        ?: if (safeSequence != null && maxCells > 0) safeSequence[0].coerceIn(0, maxCells - 1) else safeStartFrame
 
     var frameIndex by remember { mutableIntStateOf(initialFrame) }
 
@@ -91,7 +91,7 @@ fun YumaPixelMascotSprite(
         }
         if (safeSequence != null) {
             var seqIdx = 0
-            frameIndex = safeSequence[0].coerceIn(0, safeFrameCount - 1)
+            frameIndex = safeSequence[0].coerceIn(0, maxCells - 1)
             if (!isAnimating) {
                 return@LaunchedEffect
             }
@@ -105,14 +105,14 @@ fun YumaPixelMascotSprite(
                 if (nextSeqIdx >= safeSequence.size) {
                     if (loop) {
                         seqIdx = 0
-                        frameIndex = safeSequence[0].coerceIn(0, safeFrameCount - 1)
+                        frameIndex = safeSequence[0].coerceIn(0, maxCells - 1)
                     } else {
                         currentOnFinished?.invoke()
                         break
                     }
                 } else {
                     seqIdx = nextSeqIdx
-                    frameIndex = safeSequence[seqIdx].coerceIn(0, safeFrameCount - 1)
+                    frameIndex = safeSequence[seqIdx].coerceIn(0, maxCells - 1)
                 }
             }
             return@LaunchedEffect
@@ -149,7 +149,8 @@ fun YumaPixelMascotSprite(
         val dstH = size.height.toInt()
         if (frameW <= 0 || frameH <= 0 || dstW <= 0 || dstH <= 0) return@Canvas
 
-        val safeFrame = (safeFixedFrame ?: frameIndex).coerceIn(0, safeFrameCount - 1)
+        val maxFrameIndex = if (safeSequence != null) maxCells - 1 else safeFrameCount - 1
+        val safeFrame = (safeFixedFrame ?: frameIndex).coerceIn(0, maxFrameIndex)
         val col = safeFrame % columns
         val row = safeFrame / columns
 

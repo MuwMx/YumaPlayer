@@ -126,7 +126,9 @@ internal fun YumaMascotActionState.toSpriteSpec(): YumaMascotSpriteSpec = when (
         columns = 2,
         rows = 2,
         frameCount = 4,
-        frameDuration = 500.milliseconds,
+        frameDuration = 320.milliseconds,
+        holdFrameIndex = 0,
+        holdFrameDuration = 1400.milliseconds,
         loop = true,
     )
 
@@ -135,9 +137,9 @@ internal fun YumaMascotActionState.toSpriteSpec(): YumaMascotSpriteSpec = when (
         columns = 2,
         rows = 2,
         frameCount = 4,
-        frameSequence = listOf(0, 1, 3),
+        frameSequence = listOf(0, 1, 2),
         frameDuration = 500.milliseconds,
-        holdFrameIndex = 3,
+        holdFrameIndex = 2,
         holdFrameDuration = 1200.milliseconds,
         loop = true,
     )
@@ -147,8 +149,8 @@ internal fun YumaMascotActionState.toSpriteSpec(): YumaMascotSpriteSpec = when (
         columns = 2,
         rows = 2,
         frameCount = 4,
-        frameSequence = listOf(2),
-        frameDuration = 400.milliseconds,
+        frameSequence = listOf(3),
+        frameDuration = 550.milliseconds,
         loop = false,
     )
 
@@ -157,7 +159,7 @@ internal fun YumaMascotActionState.toSpriteSpec(): YumaMascotSpriteSpec = when (
         columns = 2,
         rows = 2,
         frameCount = 4,
-        frameDuration = 250.milliseconds,
+        frameDuration = 450.milliseconds,
         loop = false,
     )
 
@@ -166,7 +168,7 @@ internal fun YumaMascotActionState.toSpriteSpec(): YumaMascotSpriteSpec = when (
         columns = 2,
         rows = 2,
         frameCount = 4,
-        frameDuration = 250.milliseconds,
+        frameDuration = 550.milliseconds,
         loop = false,
     )
 }
