@@ -55,6 +55,7 @@ import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.utils.resize
 import kotlin.math.PI
 import kotlin.math.abs
@@ -272,10 +273,6 @@ internal fun HeroRollCard(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .height(36.dp)
-                            .yumaHardShadow(shape = actionPillShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
-                            .clip(actionPillShape)
-                            .yumaCoverBorder(shape = actionPillShape, tokens = tokens)
-                            .background(HeroCarouselTokens.ArtOverlayButtonSurface)
                             .clickable(
                                 enabled = !rolling,
                                 onClick = {
@@ -285,6 +282,25 @@ internal fun HeroRollCard(
                                         onRoll()
                                     }
                                 }
+                            )
+                            .yumaHardShadow(shape = actionPillShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
+                            .then(
+                                if (tokens.pixelCornersEnabled) {
+                                    Modifier.yumaPixelSurface(
+                                        backgroundColor = HeroCarouselTokens.ArtOverlayButtonSurface,
+                                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                        ),
+                                        borderWidth = tokens.borderWidthDp.dp,
+                                        cornerRadiusDp = 18f,
+                                        tokens = tokens,
+                                    )
+                                } else {
+                                    Modifier
+                                        .clip(actionPillShape)
+                                        .yumaCoverBorder(shape = actionPillShape, tokens = tokens)
+                                        .background(HeroCarouselTokens.ArtOverlayButtonSurface)
+                                },
                             )
                             .padding(horizontal = 16.dp)
                     ) {
@@ -320,11 +336,26 @@ internal fun HeroRollCard(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .height(36.dp)
-                                .yumaHardShadow(shape = actionPillShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
-                                .clip(actionPillShape)
-                                .yumaCoverBorder(shape = actionPillShape, tokens = tokens)
-                                .background(HeroCarouselTokens.ArtOverlayButtonSecondarySurface)
                                 .clickable(onClick = onRoll)
+                                .yumaHardShadow(shape = actionPillShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
+                                .then(
+                                    if (tokens.pixelCornersEnabled) {
+                                        Modifier.yumaPixelSurface(
+                                            backgroundColor = HeroCarouselTokens.ArtOverlayButtonSecondarySurface,
+                                            borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                                alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                            ),
+                                            borderWidth = tokens.borderWidthDp.dp,
+                                            cornerRadiusDp = 18f,
+                                            tokens = tokens,
+                                        )
+                                    } else {
+                                        Modifier
+                                            .clip(actionPillShape)
+                                            .yumaCoverBorder(shape = actionPillShape, tokens = tokens)
+                                            .background(HeroCarouselTokens.ArtOverlayButtonSecondarySurface)
+                                    },
+                                )
                                 .padding(horizontal = 16.dp)
                         ) {
                             HeroRollDie(spinning = false, animationsDisabled = animationsDisabled)

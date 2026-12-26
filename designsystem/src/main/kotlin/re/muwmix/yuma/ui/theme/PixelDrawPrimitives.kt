@@ -316,9 +316,10 @@ fun DrawScope.drawYumaPixelDynamicFill(
     cornerRadiusDp: Float,
     stepDp: Float,
     layoutDirection: LayoutDirection,
+    rectSize: Size = size,
 ) {
     val geometry = computePixelBoxGeometry(
-        size = size,
+        size = rectSize,
         density = this,
         layoutDirection = layoutDirection,
         stepDp = stepDp,
@@ -337,9 +338,10 @@ fun DrawScope.drawYumaPixelDynamicBorder(
     cornerRadiusDp: Float,
     stepDp: Float,
     layoutDirection: LayoutDirection,
+    rectSize: Size = size,
 ) {
     val geometry = computePixelBoxGeometry(
-        size = size,
+        size = rectSize,
         density = this,
         layoutDirection = layoutDirection,
         stepDp = stepDp,

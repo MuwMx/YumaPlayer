@@ -303,6 +303,7 @@ fun YouTubeGridItem(
     thumbnailHeight: Dp = GridThumbnailHeight,
     thumbnailCornerRadius: Dp = HomeShelfThumbnailCornerRadius,
     thumbnailModifier: Modifier = Modifier,
+    useTrueClip: Boolean = false,
     onPlayClick: (() -> Unit)? = null,
 ) = GridItem(
     title = {
@@ -346,6 +347,7 @@ fun YouTubeGridItem(
             isPlaying = isPlaying,
             shape = shape,
             thumbnailRatio = thumbnailRatio,
+            useTrueClip = useTrueClip,
             modifier = thumbnailModifier,
         )
 

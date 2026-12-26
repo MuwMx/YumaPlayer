@@ -67,6 +67,7 @@ fun ItemThumbnail(
     thumbnailRatio: Float = 1f,
     cropToSquare: Boolean? = null,
     thumbnailSize: Dp? = null,
+    useTrueClip: Boolean = false,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -88,7 +89,11 @@ fun ItemThumbnail(
     val isYouTubeThumb = thumbnailUrl?.contains("ytimg.com", ignoreCase = true) == true
     val shouldApplySquareCrop = cropThumbnailToSquare && isYouTubeThumb && kotlin.math.abs(thumbnailRatio - 1f) < 0.001f
     val tokens = LocalYumaDesignTokens.current
-    val coverBorderModifier = if (albumIndex == null) Modifier.yumaCoverBorder(shape = shape, tokens = tokens) else Modifier
+    val coverBorderModifier = if (albumIndex == null) {
+        Modifier.yumaCoverBorder(shape = shape, tokens = tokens, useTrueClip = useTrueClip)
+    } else {
+        Modifier
+    }
 
     Box(
         contentAlignment = Alignment.Center,

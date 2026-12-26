@@ -248,6 +248,7 @@ fun FloatingNavigationToolbar(
                         selected = selected,
                         pureBlack = pureBlack,
                         drawSelector = false,
+                        isDragging = gestureState.isDragging,
                         onClick = {
                             if (!selected) {
                                 haptics.segmentTick()

@@ -30,6 +30,7 @@ import kotlinx.coroutines.withContext
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import re.muwmix.yuma.utils.ImageBlurUtils
 
 @Composable
@@ -89,17 +90,31 @@ internal fun ProfileHeroAvatar(
         },
         modifier = modifier
             .size(88.dp)
-            .clip(avatarShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .then(
-                if (tokens.borderWidthDp > 0f && borderAlpha > 0f) {
-                    Modifier.border(
-                        width = tokens.borderWidthDp.dp,
-                        color = Color.White.copy(alpha = borderAlpha),
-                        shape = avatarShape,
-                    )
+                if (tokens.pixelCornersEnabled) {
+                    Modifier
+                        .yumaPixelClippedCover(
+                            cornerRadiusDp = tokens.artistCornerRadiusDp,
+                            borderColor = Color.White.copy(alpha = borderAlpha),
+                            borderWidth = tokens.borderWidthDp.dp,
+                            tokens = tokens,
+                        )
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 } else {
                     Modifier
+                        .clip(avatarShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .then(
+                            if (tokens.borderWidthDp > 0f && borderAlpha > 0f) {
+                                Modifier.border(
+                                    width = tokens.borderWidthDp.dp,
+                                    color = Color.White.copy(alpha = borderAlpha),
+                                    shape = avatarShape,
+                                )
+                            } else {
+                                Modifier
+                            },
+                        )
                 },
             )
     )

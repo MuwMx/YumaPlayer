@@ -62,6 +62,7 @@ internal fun RowScope.NavigationTabItem(
     onDoubleClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     drawSelector: Boolean = false,
+    isDragging: Boolean = false,
 ) {
     val selectionFactor by animateFloatAsState(
         targetValue = if (selected) 1f else 0f,
@@ -102,7 +103,7 @@ internal fun RowScope.NavigationTabItem(
             .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(tabShape)),
         contentAlignment = Alignment.Center,
     ) {
-        if (drawSelector && selectionFactor > NavigationTabSelectorVisibleThreshold) {
+        if (drawSelector && !isDragging && selectionFactor > NavigationTabSelectorVisibleThreshold) {
             if (tokens.pixelCornersEnabled) {
                 val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
                 val activeBg = rememberYumaPixelActiveSurfaceColor()

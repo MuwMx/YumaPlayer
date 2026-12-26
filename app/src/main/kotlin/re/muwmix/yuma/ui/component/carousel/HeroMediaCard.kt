@@ -63,6 +63,8 @@ import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.utils.resize
 
 @Composable
@@ -246,8 +248,18 @@ internal fun HeroMediaCard(
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .size(18.dp)
-                                    .clip(resolvedSeedShape)
-                                    .yumaCoverBorder(shape = resolvedSeedShape, tokens = tokens),
+                                    .then(
+                                        if (tokens.pixelCornersEnabled) {
+                                            Modifier.yumaPixelClippedCover(
+                                                cornerRadiusDp = if (isRoundSeed) tokens.artistCornerRadiusDp else 4f * shapeScale,
+                                                tokens = tokens,
+                                            )
+                                        } else {
+                                            Modifier
+                                                .clip(resolvedSeedShape)
+                                                .yumaCoverBorder(shape = resolvedSeedShape, tokens = tokens)
+                                        },
+                                    ),
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                         }
@@ -308,11 +320,26 @@ internal fun HeroMediaCard(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .height(36.dp)
-                        .yumaHardShadow(shape = actionPillShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
-                        .clip(actionPillShape)
-                        .background(HeroCarouselTokens.ArtOverlayButtonSurface)
-                        .yumaCoverBorder(shape = actionPillShape, tokens = tokens)
                         .combinedClickable(onClick = onPrimaryClick, onLongClick = onLongClick)
+                        .yumaHardShadow(shape = actionPillShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
+                        .then(
+                            if (tokens.pixelCornersEnabled) {
+                                Modifier.yumaPixelSurface(
+                                    backgroundColor = HeroCarouselTokens.ArtOverlayButtonSurface,
+                                    borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                        alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                    ),
+                                    borderWidth = tokens.borderWidthDp.dp,
+                                    cornerRadiusDp = 18f * shapeScale,
+                                    tokens = tokens,
+                                )
+                            } else {
+                                Modifier
+                                    .clip(actionPillShape)
+                                    .background(HeroCarouselTokens.ArtOverlayButtonSurface)
+                                    .yumaCoverBorder(shape = actionPillShape, tokens = tokens)
+                            },
+                        )
                         .padding(horizontal = 16.dp)
                 ) {
                     if (resolvedLeadingIcon != null) {

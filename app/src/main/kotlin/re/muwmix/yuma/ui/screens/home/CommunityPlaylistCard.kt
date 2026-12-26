@@ -80,13 +80,14 @@ import re.muwmix.yuma.ui.menu.YouTubeSongMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
-import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
+import re.muwmix.yuma.ui.theme.PixelCornerShape
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaHardShadow
-import re.muwmix.yuma.ui.theme.yumaPixelSurface
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import re.muwmix.yuma.ui.utils.resize
 
 // --- Community / Featured Card Geometry ---
@@ -366,9 +367,17 @@ internal fun CommunityPlaylistCard(
         raw.map { it.resize(544, 544) }
     }
 
-    val collageShape = remember(tokens.pixelCornersEnabled, cardRadius) {
+    val density = LocalDensity.current
+    val collageShape = remember(tokens.pixelCornersEnabled, cardRadius, tokens.pixelStepDp, density) {
         if (tokens.pixelCornersEnabled) {
-            RectangleShape
+            PixelCornerShape(
+                topStart = cardRadius.dp,
+                topEnd = cardRadius.dp,
+                bottomEnd = 0.dp,
+                bottomStart = 0.dp,
+                step = tokens.pixelStepDp.dp,
+                density = density,
+            )
         } else {
             RoundedCornerShape(
                 topStart = cardRadius.dp,
@@ -376,10 +385,6 @@ internal fun CommunityPlaylistCard(
             )
         }
     }
-
-    val collageMaskColor = LocalYumaSurfaceColor.current.takeOrElse { colorScheme.surface }
-    val isDark = colorScheme.surface.luminance() < 0.5f
-    val topHighlightColor = Color.White.copy(alpha = if (isDark) 0.10f else 0.22f)
 
     Box(
         modifier = modifier
@@ -395,16 +400,14 @@ internal fun CommunityPlaylistCard(
             )
             .then(
                 if (tokens.pixelCornersEnabled) {
-                    Modifier.yumaPixelSurface(
-                        backgroundColor = colorScheme.surfaceContainerHigh,
-                        borderColor = borderColor,
-                        borderWidth = borderWidth,
-                        cornerRadiusDp = cardRadius,
-                        topHighlightColor = topHighlightColor,
-                        maskColor = collageMaskColor,
-                        drawBorderOnTop = true,
-                        tokens = tokens,
-                    )
+                    Modifier
+                        .yumaPixelClippedCover(
+                            cornerRadiusDp = cardRadius,
+                            borderColor = borderColor,
+                            borderWidth = borderWidth,
+                            tokens = tokens,
+                        )
+                        .background(colorScheme.surfaceContainerHigh)
                 } else {
                     Modifier
                         .clip(cardShape)
@@ -429,13 +432,7 @@ internal fun CommunityPlaylistCard(
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .height(CommunityCollageAreaHeight)
-                .then(
-                    if (tokens.pixelCornersEnabled) {
-                        Modifier
-                    } else {
-                        Modifier.clip(collageShape)
-                    },
-                )
+                .clip(collageShape)
                 .containerTransformSource(
                     key = "playlist-${card.id}",
                     cornerRadius = cardRadius.dp,
@@ -542,7 +539,22 @@ private fun CollageCoverTile(
     offsetY: Dp,
 ) {
     val tokens = LocalYumaDesignTokens.current
-    val tileShape = rememberYumaCardShape(tokens)
+    val density = LocalDensity.current
+    val cardShape = rememberYumaCardShape(tokens)
+    val tileShape = remember(tokens.pixelCornersEnabled, tokens.cornerRadiusDp, tokens.pixelStepDp, density, cardShape) {
+        if (tokens.pixelCornersEnabled) {
+            PixelCornerShape(
+                corner = tokens.cornerRadiusDp.dp,
+                step = tokens.pixelStepDp.dp,
+                density = density,
+            )
+        } else {
+            cardShape
+        }
+    }
+    val borderColor = MaterialTheme.colorScheme.onSurface.copy(
+        alpha = (tokens.surfaceBorderAlpha * 0.64f).coerceIn(0f, 1f),
+    )
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -557,10 +569,18 @@ private fun CollageCoverTile(
             }
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .then(
-                if (tokens.borderWidthDp > 0f && tokens.surfaceBorderAlpha > 0f) {
+                if (tokens.pixelCornersEnabled) {
+                    Modifier.yumaCoverBorder(
+                        shape = cardShape,
+                        tokens = tokens,
+                        borderColor = borderColor,
+                        borderWidth = tokens.borderWidthDp.dp,
+                        useTrueClip = true,
+                    )
+                } else if (tokens.borderWidthDp > 0f && tokens.surfaceBorderAlpha > 0f) {
                     Modifier.border(
                         width = tokens.borderWidthDp.dp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = (tokens.surfaceBorderAlpha * 0.64f).coerceIn(0f, 1f)),
+                        color = borderColor,
                         shape = tileShape,
                     )
                 } else {

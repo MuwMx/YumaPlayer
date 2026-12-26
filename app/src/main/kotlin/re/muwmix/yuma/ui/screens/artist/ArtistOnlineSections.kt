@@ -175,6 +175,7 @@ fun LazyListScope.artistOnlineSections(
                                 fillMaxWidth = false,
                                 thumbnailRatio = 1f,
                                 thumbnailHeight = itemHeight,
+                                useTrueClip = true,
                                 coroutineScope = coroutineScope,
                                 modifier =
                                     Modifier

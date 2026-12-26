@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.modifier.modifierLocalConsumer
 import androidx.compose.ui.modifier.modifierLocalOf
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
@@ -264,6 +266,62 @@ fun Modifier.yumaHardShadow(
 }
 
 @Composable
+fun Modifier.yumaPixelClippedCover(
+    cornerRadiusDp: Float,
+    borderColor: Color = Color.Unspecified,
+    borderWidth: Dp = Dp.Unspecified,
+    tokens: YumaDesignTokens = LocalYumaDesignTokens.current,
+): Modifier {
+    val density = LocalDensity.current
+    val stepDp = tokens.pixelStepDp
+    val clippedShape = remember(cornerRadiusDp, stepDp, density) {
+        PixelCornerShape(
+            corner = cornerRadiusDp.dp,
+            step = stepDp.dp,
+            density = density,
+        )
+    }
+    val resolvedBorderWidth = if (borderWidth != Dp.Unspecified) borderWidth else tokens.borderWidthDp.dp
+    val resolvedBorderColor = if (borderColor != Color.Unspecified) {
+        borderColor
+    } else {
+        MaterialTheme.colorScheme.outlineVariant.copy(
+            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+        )
+    }
+    val hasBorder = resolvedBorderWidth > 0.dp && resolvedBorderColor.alpha > 0f &&
+        (borderColor != Color.Unspecified || tokens.surfaceBorderAlpha > 0f)
+
+    return this
+        .clip(clippedShape)
+        .then(
+            if (hasBorder) {
+                Modifier.drawWithCache {
+                    val geometry = computePixelBoxGeometry(
+                        size = size,
+                        density = this,
+                        layoutDirection = layoutDirection,
+                        stepDp = stepDp,
+                        topStartDp = cornerRadiusDp,
+                        topEndDp = cornerRadiusDp,
+                        bottomEndDp = cornerRadiusDp,
+                        bottomStartDp = cornerRadiusDp,
+                    )
+                    val borderPx = resolvedBorderWidth.toPx().roundToInt().coerceAtLeast(1)
+                    onDrawWithContent {
+                        drawContent()
+                        if (geometry != null && borderPx > 0) {
+                            drawPixelBorder(geometry, resolvedBorderColor, borderPx)
+                        }
+                    }
+                }
+            } else {
+                Modifier
+            },
+        )
+}
+
+@Composable
 fun Modifier.yumaCoverBorder(
     shape: Shape,
     tokens: YumaDesignTokens = LocalYumaDesignTokens.current,
@@ -271,6 +329,7 @@ fun Modifier.yumaCoverBorder(
     cornerRadiusDp: Float? = null,
     borderColor: Color = Color.Unspecified,
     borderWidth: Dp = Dp.Unspecified,
+    useTrueClip: Boolean = false,
 ): Modifier {
     val resolvedBorderWidth = if (borderWidth != Dp.Unspecified) borderWidth else tokens.borderWidthDp.dp
     val resolvedBorderColor = if (borderColor != Color.Unspecified) {
@@ -284,11 +343,61 @@ fun Modifier.yumaCoverBorder(
         (borderColor != Color.Unspecified || tokens.surfaceBorderAlpha > 0f)
 
     if (tokens.pixelCornersEnabled) {
+        val pixelStepDp = tokens.pixelStepDp
+        val fallbackRadiusDp = cornerRadiusDp ?: tokens.cornerRadiusDp
+        if (useTrueClip) {
+            val density = LocalDensity.current
+            val clippedShape = remember(shape, cornerRadiusDp, fallbackRadiusDp, pixelStepDp, density) {
+                val r = when {
+                    cornerRadiusDp != null -> floatArrayOf(cornerRadiusDp, cornerRadiusDp, cornerRadiusDp, cornerRadiusDp)
+                    shape is YumaPixelRectShape -> floatArrayOf(shape.topStartDp, shape.topEndDp, shape.bottomEndDp, shape.bottomStartDp)
+                    else -> floatArrayOf(fallbackRadiusDp, fallbackRadiusDp, fallbackRadiusDp, fallbackRadiusDp)
+                }
+                PixelCornerShape(
+                    topStart = r[0].dp,
+                    topEnd = r[1].dp,
+                    bottomEnd = r[2].dp,
+                    bottomStart = r[3].dp,
+                    step = pixelStepDp.dp,
+                    density = density,
+                )
+            }
+            return this
+                .clip(clippedShape)
+                .then(
+                    if (hasBorder) {
+                        Modifier.drawWithCache {
+                            val radii = if (cornerRadiusDp != null) {
+                                floatArrayOf(cornerRadiusDp, cornerRadiusDp, cornerRadiusDp, cornerRadiusDp)
+                            } else {
+                                resolvePixelCornerRadii(shape, size, this, fallbackRadiusDp)
+                            }
+                            val geometry = computePixelBoxGeometry(
+                                size = size,
+                                density = this,
+                                layoutDirection = layoutDirection,
+                                stepDp = pixelStepDp,
+                                topStartDp = radii[0],
+                                topEndDp = radii[1],
+                                bottomEndDp = radii[2],
+                                bottomStartDp = radii[3],
+                            )
+                            val borderPx = resolvedBorderWidth.toPx().roundToInt().coerceAtLeast(1)
+                            onDrawWithContent {
+                                drawContent()
+                                if (geometry != null && borderPx > 0) {
+                                    drawPixelBorder(geometry, resolvedBorderColor, borderPx)
+                                }
+                            }
+                        }
+                    } else {
+                        Modifier
+                    },
+                )
+        }
         val resolvedMaskColor = maskColor
             .takeOrElse { LocalYumaSurfaceColor.current }
             .takeOrElse { MaterialTheme.colorScheme.surface }
-        val pixelStepDp = tokens.pixelStepDp
-        val fallbackRadiusDp = cornerRadiusDp ?: tokens.cornerRadiusDp
         return this.drawWithCache {
             val radii = if (cornerRadiusDp != null) {
                 floatArrayOf(cornerRadiusDp, cornerRadiusDp, cornerRadiusDp, cornerRadiusDp)

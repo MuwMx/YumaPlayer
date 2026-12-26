@@ -15,7 +15,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import re.muwmix.yuma.constants.NavigationTabSlotPaddingVertical
@@ -23,7 +22,6 @@ import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.computePixelBoxGeometry
 import re.muwmix.yuma.ui.theme.drawPixelBorder
 import re.muwmix.yuma.ui.theme.drawPixelFill
-import re.muwmix.yuma.ui.theme.drawPixelTopHighlight
 import re.muwmix.yuma.ui.theme.rememberYumaPixelActiveSurfaceColor
 
 private const val PillFillAlpha = 0.15f
@@ -42,8 +40,6 @@ internal fun NavigationDragSelectorOverlay(
         val borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
             alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
         )
-        val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-        val topHighlightColor = Color.White.copy(alpha = if (isDark) 0.10f else 0.22f)
         val borderWidthDp = tokens.borderWidthDp.dp
         val stepDp = tokens.pixelStepDp
         val outerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(18f)
@@ -53,21 +49,26 @@ internal fun NavigationDragSelectorOverlay(
             modifier = modifier
                 .fillMaxSize()
                 .drawWithCache {
-                    val verticalPaddingPx = NavigationTabSlotPaddingVertical.toPx()
-                    val height = (size.height - (verticalPaddingPx * 2f)).coerceAtLeast(0f)
                     val borderPx = if (borderWidthDp > 0.dp && borderColor.alpha > 0f) {
                         borderWidthDp.toPx().roundToInt().coerceAtLeast(1)
                     } else {
                         0
                     }
+                    // Align vertically with the concentric 4dp corner inset so pixel edges never overlap the outer bar border.
+                    val verticalInsetPx = maxOf(
+                        NavigationTabSlotPaddingVertical.toPx().roundToInt(),
+                        4.dp.toPx().roundToInt(),
+                        borderPx + 1,
+                    )
+                    val heightPx = (size.height.roundToInt() - (verticalInsetPx * 2)).coerceAtLeast(0)
 
                     onDrawBehind {
                         if (selectorState.tabWidthPx > 0f && selectorState.selectorWidthAnimatable.value > 0f) {
-                            val currentWidth = selectorState.selectorWidthAnimatable.value
-                            val currentX = selectorState.selectorXAnimatable.value
-                            val left = currentX - currentWidth / 2f
+                            val widthPx = selectorState.selectorWidthAnimatable.value.roundToInt().coerceAtLeast(0)
+                            if (widthPx <= 0 || heightPx <= 0) return@onDrawBehind
+                            val leftPx = (selectorState.selectorXAnimatable.value - widthPx / 2f).roundToInt()
                             val geometry = computePixelBoxGeometry(
-                                size = Size(currentWidth, height),
+                                size = Size(widthPx.toFloat(), heightPx.toFloat()),
                                 density = this,
                                 layoutDirection = layoutDirection,
                                 stepDp = stepDp,
@@ -78,12 +79,9 @@ internal fun NavigationDragSelectorOverlay(
                             ) ?: return@onDrawBehind
 
                             drawContext.canvas.save()
-                            drawContext.canvas.translate(left, verticalPaddingPx)
+                            drawContext.canvas.translate(leftPx.toFloat(), verticalInsetPx.toFloat())
                             try {
                                 drawPixelFill(geometry, fillColor)
-                                if (topHighlightColor.alpha > 0f) {
-                                    drawPixelTopHighlight(geometry, topHighlightColor, borderPx)
-                                }
                                 if (borderPx > 0) {
                                     drawPixelBorder(geometry, borderColor, borderPx)
                                 }

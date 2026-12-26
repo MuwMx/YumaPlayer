@@ -184,8 +184,19 @@ private fun ArtistLatestReleaseCard(
             modifier =
                 Modifier
                     .size(74.dp)
-                    .clip(coverShape)
-                    .yumaCoverBorder(shape = coverShape, tokens = tokens),
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaCoverBorder(
+                                shape = coverShape,
+                                tokens = tokens,
+                                useTrueClip = true,
+                            )
+                        } else {
+                            Modifier
+                                .clip(coverShape)
+                                .yumaCoverBorder(shape = coverShape, tokens = tokens)
+                        },
+                    ),
         ) {
             item.thumbnail?.takeIf { it.isNotBlank() }?.let { thumbnailUrl ->
                 AsyncImage(

@@ -36,6 +36,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -53,8 +55,11 @@ import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaMotion
+import re.muwmix.yuma.ui.theme.drawYumaPixelDynamicBorder
+import re.muwmix.yuma.ui.theme.drawYumaPixelDynamicFill
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 private val SearchPillExpandedTop = 70.dp
 private val SearchPillAvatarReserve = 60.dp
@@ -88,6 +93,13 @@ internal fun SearchMorphingPill(
         basePillFillColor
     }
     val highlightColor = MaterialTheme.colorScheme.primary
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val pixelFillColor = (if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh).copy(alpha = 1f)
+    val pixelBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+        alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+    )
+    val pixelTopHighlightColor = Color.White.copy(alpha = if (isDark) 0.10f else 0.22f)
+    val pixelRadiusDp = tokens.cornerRadiusDp.coerceAtMost(18f)
     val pillClickModifier =
         if (!searchState.active) {
             Modifier.yumaClickable(onClick = { searchState.onActiveChange(true) })
@@ -125,38 +137,63 @@ internal fun SearchMorphingPill(
                 val active = activeProgress().coerceIn(0f, 1f)
                 val currentWidth = (size.width - avatarReservePx * collapse * (1f - active)).coerceAtLeast(0f)
                 if (currentWidth > 0f) {
-                    val radius = CornerRadius(size.height / 2f)
-                    drawRoundRect(
-                        color = pillFillColor,
-                        topLeft = Offset.Zero,
-                        size = Size(currentWidth, size.height),
-                        cornerRadius = radius,
-                    )
-                    if (active > 0f) {
+                    if (tokens.pixelCornersEnabled) {
+                        val pillSize = Size(currentWidth, size.height)
+                        val fillColor = if (active > 0f) {
+                            lerp(pixelFillColor, highlightColor, active * SearchPillActiveHighlightAlpha).copy(alpha = 1f)
+                        } else {
+                            pixelFillColor
+                        }
+                        drawYumaPixelDynamicFill(
+                            color = fillColor,
+                            cornerRadiusDp = pixelRadiusDp,
+                            stepDp = tokens.pixelStepDp,
+                            layoutDirection = layoutDirection,
+                            rectSize = pillSize,
+                        )
+                        drawYumaPixelDynamicBorder(
+                            borderColor = pixelBorderColor,
+                            borderWidthDp = tokens.borderWidthDp,
+                            topHighlightColor = pixelTopHighlightColor,
+                            cornerRadiusDp = pixelRadiusDp,
+                            stepDp = tokens.pixelStepDp,
+                            layoutDirection = layoutDirection,
+                            rectSize = pillSize,
+                        )
+                    } else {
+                        val radius = CornerRadius(size.height / 2f)
                         drawRoundRect(
-                            color = highlightColor.copy(alpha = active * SearchPillActiveHighlightAlpha),
+                            color = pillFillColor,
                             topLeft = Offset.Zero,
                             size = Size(currentWidth, size.height),
                             cornerRadius = radius,
                         )
-                    }
-                    val strokeWidthPx = (tokens.borderWidthDp * 0.7f).dp.toPx()
-                    val borderAlphaScale = (tokens.surfaceBorderAlpha / 0.22f).coerceIn(0f, 2f)
-                    if (strokeWidthPx > 0f && currentWidth > strokeWidthPx && tokens.surfaceBorderAlpha > 0f) {
-                        drawRoundRect(
-                            brush = Brush.verticalGradient(
-                                colors = listOf(
-                                    Color.White.copy(alpha = (SettingsDimensions.GlassBorderTopAlpha * borderAlphaScale).coerceIn(0f, 1f)),
-                                    Color.Black.copy(alpha = (SettingsDimensions.GlassBorderBottomAlpha * borderAlphaScale).coerceIn(0f, 1f)),
+                        if (active > 0f) {
+                            drawRoundRect(
+                                color = highlightColor.copy(alpha = active * SearchPillActiveHighlightAlpha),
+                                topLeft = Offset.Zero,
+                                size = Size(currentWidth, size.height),
+                                cornerRadius = radius,
+                            )
+                        }
+                        val strokeWidthPx = (tokens.borderWidthDp * 0.7f).dp.toPx()
+                        val borderAlphaScale = (tokens.surfaceBorderAlpha / 0.22f).coerceIn(0f, 2f)
+                        if (strokeWidthPx > 0f && currentWidth > strokeWidthPx && tokens.surfaceBorderAlpha > 0f) {
+                            drawRoundRect(
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color.White.copy(alpha = (SettingsDimensions.GlassBorderTopAlpha * borderAlphaScale).coerceIn(0f, 1f)),
+                                        Color.Black.copy(alpha = (SettingsDimensions.GlassBorderBottomAlpha * borderAlphaScale).coerceIn(0f, 1f)),
+                                    ),
+                                    startY = 0f,
+                                    endY = size.height,
                                 ),
-                                startY = 0f,
-                                endY = size.height,
-                            ),
-                            topLeft = Offset(strokeWidthPx / 2f, strokeWidthPx / 2f),
-                            size = Size(currentWidth - strokeWidthPx, size.height - strokeWidthPx),
-                            cornerRadius = CornerRadius((size.height - strokeWidthPx) / 2f),
-                            style = Stroke(strokeWidthPx),
-                        )
+                                topLeft = Offset(strokeWidthPx / 2f, strokeWidthPx / 2f),
+                                size = Size(currentWidth - strokeWidthPx, size.height - strokeWidthPx),
+                                cornerRadius = CornerRadius((size.height - strokeWidthPx) / 2f),
+                                style = Stroke(strokeWidthPx),
+                            )
+                        }
                     }
                 }
                 clipRect(left = 0f, top = 0f, right = currentWidth, bottom = size.height) {
@@ -452,8 +489,19 @@ private fun SearchProviderBadge(
     Box(
         modifier = modifier
             .size(28.dp)
-            .clip(badgeShape)
-            .background(containerColor),
+            .then(
+                if (tokens.pixelCornersEnabled) {
+                    Modifier.yumaPixelSurface(
+                        backgroundColor = containerColor,
+                        cornerRadiusDp = 10f,
+                        tokens = tokens,
+                    )
+                } else {
+                    Modifier
+                        .clip(badgeShape)
+                        .background(containerColor)
+                },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

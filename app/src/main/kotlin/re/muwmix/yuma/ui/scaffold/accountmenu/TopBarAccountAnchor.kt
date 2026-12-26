@@ -27,9 +27,8 @@ import coil3.compose.AsyncImage
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
-import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.yumaClickable
-import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 
 @Composable
 internal fun TopBarAccountAnchor(
@@ -39,7 +38,6 @@ internal fun TopBarAccountAnchor(
     modifier: Modifier = Modifier,
 ) {
     val tokens = LocalYumaDesignTokens.current
-    val avatarShape = rememberYumaArtistShape(tokens)
     val pixelAvatarRadiusDp = (tokens.cornerRadiusDp * 0.7f).coerceAtMost(10f)
 
     Box(
@@ -72,12 +70,11 @@ internal fun TopBarAccountAnchor(
                     .then(
                         if (tokens.pixelCornersEnabled) {
                             Modifier
-                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                                .yumaCoverBorder(
-                                    shape = avatarShape,
-                                    tokens = tokens,
+                                .yumaPixelClippedCover(
                                     cornerRadiusDp = pixelAvatarRadiusDp,
+                                    tokens = tokens,
                                 )
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         } else {
                             Modifier
                                 .clip(CircleShape)

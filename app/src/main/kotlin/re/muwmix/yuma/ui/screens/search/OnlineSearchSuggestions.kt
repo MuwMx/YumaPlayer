@@ -197,7 +197,7 @@ fun SuggestionItem(
                     shape = itemShape,
                     position = position,
                 )
-                .clip(itemShape)
+                .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(itemShape))
                 .heightIn(min = SearchRowMinHeight)
                 .padding(start = SettingsDimensions.SpaceM, end = SettingsDimensions.SpaceXS, top = SettingsDimensions.SpaceS, bottom = SettingsDimensions.SpaceS),
     ) {
@@ -277,7 +277,7 @@ internal fun RecentQueriesRow(
             modifier
                 .fillMaxWidth()
                 .horizontalScroll(scrollState)
-                .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding),
+                .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding, vertical = 2.dp),
     ) {
         queries.forEach { historyItem ->
             YumaChip(
