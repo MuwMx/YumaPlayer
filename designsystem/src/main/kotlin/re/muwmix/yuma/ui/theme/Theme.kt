@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.palette.graphics.Palette
@@ -192,22 +191,15 @@ fun ArchiveTuneTheme(
             }
         }
 
-    val density = LocalDensity.current
     val expressiveShapes =
         remember(
             designTokens.cornerRadiusDp,
             designTokens.pixelCornersEnabled,
-            designTokens.pixelStepDp,
-            density,
         ) {
             val scale = (designTokens.cornerRadiusDp / 16f).coerceIn(0f, 2f)
             fun shapeFor(baseDp: Float) =
                 if (designTokens.pixelCornersEnabled) {
-                    PixelCornerShape(
-                        corner = (baseDp * scale).dp,
-                        step = designTokens.pixelStepDp.dp,
-                        density = density,
-                    )
+                    RoundedCornerShape(0.dp)
                 } else {
                     RoundedCornerShape((baseDp * scale).dp)
                 }

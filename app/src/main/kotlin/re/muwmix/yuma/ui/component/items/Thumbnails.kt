@@ -95,7 +95,7 @@ fun ItemThumbnail(
             modifier
                 .fillMaxSize()
                 .aspectRatio(thumbnailRatio)
-                .clip(shape)
+                .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(shape))
                 .then(coverBorderModifier),
     ) {
         if (albumIndex == null) {
@@ -224,7 +224,7 @@ fun LocalThumbnail(
         modifier =
             modifier
                 .aspectRatio(thumbnailRatio)
-                .clip(shape)
+                .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(shape))
                 .yumaCoverBorder(shape = shape, tokens = tokens),
     ) {
         val cropThumbnailToSquare = LocalCropThumbnailToSquare.current
@@ -354,7 +354,7 @@ fun PlaylistThumbnail(
                 modifier =
                     modifier
                         .size(size)
-                        .clip(shape)
+                        .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(shape))
                         .background(MaterialTheme.colorScheme.surfaceContainer)
                         .yumaCoverBorder(shape = shape, tokens = tokens),
             ) {
@@ -379,7 +379,7 @@ fun PlaylistThumbnail(
                 modifier =
                     modifier
                         .size(size)
-                        .clip(shape)
+                        .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(shape))
                         .yumaCoverBorder(shape = shape, tokens = tokens),
             )
         }
@@ -389,7 +389,7 @@ fun PlaylistThumbnail(
                 modifier =
                     modifier
                         .size(size)
-                        .clip(shape)
+                        .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(shape))
                         .yumaCoverBorder(shape = shape, tokens = tokens),
             ) {
                 listOf(

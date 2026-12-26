@@ -9,26 +9,41 @@ import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.modifier.modifierLocalConsumer
+import androidx.compose.ui.modifier.modifierLocalOf
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
+
+val LocalYumaSurfaceColor = compositionLocalOf { Color.Unspecified }
+
+internal val ModifierLocalYumaPressOffset = modifierLocalOf<() -> Offset> { { Offset.Zero } }
+
+internal class YumaPressOffsetHolder {
+    var provider: () -> Offset = { Offset.Zero }
+}
 
 class PixelCornerShape(
     topStart: CornerSize,
@@ -205,7 +220,7 @@ class PixelCornerShape(
     }
 
     companion object {
-        private fun computeStepPx(step: Dp, density: Density?): Float =
+        internal fun computeStepPx(step: Dp, density: Density?): Float =
             (if (density != null) with(density) { step.toPx() } else step.value * 3f)
                 .roundToInt()
                 .coerceAtLeast(1)
@@ -216,7 +231,7 @@ class PixelCornerShape(
             if (steps <= 0) EmptyInsets else computeCornerInsets(steps)
         }
 
-        private fun cornerInsets(steps: Int): IntArray = when {
+        internal fun cornerInsets(steps: Int): IntArray = when {
             steps <= 0 -> EmptyInsets
             steps < InsetsCache.size -> InsetsCache[steps]
             else -> computeCornerInsets(steps)
@@ -242,6 +257,304 @@ class PixelCornerShape(
     }
 }
 
+internal class PixelBoxGeometry(
+    val widthPx: Int,
+    val heightPx: Int,
+    val stepPx: Int,
+    val tlSteps: Int,
+    val trSteps: Int,
+    val brSteps: Int,
+    val blSteps: Int,
+    val tlInsets: IntArray,
+    val trInsets: IntArray,
+    val brInsets: IntArray,
+    val blInsets: IntArray,
+)
+
+internal fun computePixelBoxGeometry(
+    size: Size,
+    density: Density,
+    layoutDirection: LayoutDirection,
+    stepDp: Float,
+    topStartDp: Float,
+    topEndDp: Float,
+    bottomEndDp: Float,
+    bottomStartDp: Float,
+): PixelBoxGeometry? {
+    val w = size.width.roundToInt()
+    val h = size.height.roundToInt()
+    if (w <= 0 || h <= 0) return null
+
+    val stepPx = with(density) { stepDp.dp.toPx() }.roundToInt().coerceAtLeast(1)
+    val maxRadiusPx = min(w, h) / 2
+    val maxSteps = maxRadiusPx / stepPx
+
+    fun dpToSteps(radiusDp: Float): Int {
+        if (radiusDp <= 0f || maxSteps <= 0) return 0
+        val rawPx = with(density) { radiusDp.dp.toPx() }.coerceIn(0f, maxRadiusPx.toFloat())
+        if (rawPx <= 0f) return 0
+        return (rawPx / stepPx).roundToInt().coerceIn(0, maxSteps)
+    }
+
+    val tlSteps: Int
+    val trSteps: Int
+    val brSteps: Int
+    val blSteps: Int
+    if (layoutDirection == LayoutDirection.Ltr) {
+        tlSteps = dpToSteps(topStartDp)
+        trSteps = dpToSteps(topEndDp)
+        brSteps = dpToSteps(bottomEndDp)
+        blSteps = dpToSteps(bottomStartDp)
+    } else {
+        tlSteps = dpToSteps(topEndDp)
+        trSteps = dpToSteps(topStartDp)
+        brSteps = dpToSteps(bottomStartDp)
+        blSteps = dpToSteps(bottomEndDp)
+    }
+
+    return PixelBoxGeometry(
+        widthPx = w,
+        heightPx = h,
+        stepPx = stepPx,
+        tlSteps = tlSteps,
+        trSteps = trSteps,
+        brSteps = brSteps,
+        blSteps = blSteps,
+        tlInsets = PixelCornerShape.cornerInsets(tlSteps),
+        trInsets = PixelCornerShape.cornerInsets(trSteps),
+        brInsets = PixelCornerShape.cornerInsets(brSteps),
+        blInsets = PixelCornerShape.cornerInsets(blSteps),
+    )
+}
+
+internal fun resolvePixelCornerRadii(
+    shape: Shape,
+    size: Size,
+    density: Density,
+    fallbackRadiusDp: Float,
+): FloatArray {
+    if (shape is CornerBasedShape) {
+        val densityPx = density.density.coerceAtLeast(0.001f)
+        val ts = shape.topStart.toPx(size, density) / densityPx
+        val te = shape.topEnd.toPx(size, density) / densityPx
+        val be = shape.bottomEnd.toPx(size, density) / densityPx
+        val bs = shape.bottomStart.toPx(size, density) / densityPx
+        return floatArrayOf(ts, te, be, bs)
+    }
+    return floatArrayOf(fallbackRadiusDp, fallbackRadiusDp, fallbackRadiusDp, fallbackRadiusDp)
+}
+
+internal fun DrawScope.drawPixelFill(
+    geometry: PixelBoxGeometry,
+    color: Color,
+) {
+    val w = geometry.widthPx
+    val h = geometry.heightPx
+    val s = geometry.stepPx
+    val topRows = max(geometry.tlSteps, geometry.trSteps)
+    val bottomRows = max(geometry.blSteps, geometry.brSteps)
+    val midTop = (topRows * s).coerceAtMost(h)
+    val midBottom = (h - bottomRows * s).coerceAtLeast(midTop)
+
+    for (i in 0 until topRows) {
+        val y0 = i * s
+        val y1 = ((i + 1) * s).coerceAtMost(midTop)
+        val left = if (i < geometry.tlSteps) geometry.tlInsets[i] * s else 0
+        val right = w - if (i < geometry.trSteps) geometry.trInsets[i] * s else 0
+        if (right > left && y1 > y0) {
+            drawRect(
+                color = color,
+                topLeft = Offset(left.toFloat(), y0.toFloat()),
+                size = Size((right - left).toFloat(), (y1 - y0).toFloat()),
+            )
+        }
+    }
+
+    if (midBottom > midTop) {
+        drawRect(
+            color = color,
+            topLeft = Offset(0f, midTop.toFloat()),
+            size = Size(w.toFloat(), (midBottom - midTop).toFloat()),
+        )
+    }
+
+    for (i in 0 until bottomRows) {
+        val y0 = (h - (i + 1) * s).coerceAtLeast(midBottom)
+        val y1 = h - i * s
+        val left = if (i < geometry.blSteps) geometry.blInsets[i] * s else 0
+        val right = w - if (i < geometry.brSteps) geometry.brInsets[i] * s else 0
+        if (right > left && y1 > y0) {
+            drawRect(
+                color = color,
+                topLeft = Offset(left.toFloat(), y0.toFloat()),
+                size = Size((right - left).toFloat(), (y1 - y0).toFloat()),
+            )
+        }
+    }
+}
+
+internal fun DrawScope.drawPixelCornerMasks(
+    geometry: PixelBoxGeometry,
+    maskColor: Color,
+) {
+    val w = geometry.widthPx
+    val h = geometry.heightPx
+    val s = geometry.stepPx
+
+    for (i in 0 until geometry.tlSteps) {
+        val inset = geometry.tlInsets[i] * s
+        if (inset > 0) {
+            drawRect(
+                color = maskColor,
+                topLeft = Offset(0f, (i * s).toFloat()),
+                size = Size(inset.toFloat(), s.toFloat()),
+            )
+        }
+    }
+    for (i in 0 until geometry.trSteps) {
+        val inset = geometry.trInsets[i] * s
+        if (inset > 0) {
+            drawRect(
+                color = maskColor,
+                topLeft = Offset((w - inset).toFloat(), (i * s).toFloat()),
+                size = Size(inset.toFloat(), s.toFloat()),
+            )
+        }
+    }
+    for (i in 0 until geometry.blSteps) {
+        val inset = geometry.blInsets[i] * s
+        if (inset > 0) {
+            drawRect(
+                color = maskColor,
+                topLeft = Offset(0f, (h - (i + 1) * s).toFloat()),
+                size = Size(inset.toFloat(), s.toFloat()),
+            )
+        }
+    }
+    for (i in 0 until geometry.brSteps) {
+        val inset = geometry.brInsets[i] * s
+        if (inset > 0) {
+            drawRect(
+                color = maskColor,
+                topLeft = Offset((w - inset).toFloat(), (h - (i + 1) * s).toFloat()),
+                size = Size(inset.toFloat(), s.toFloat()),
+            )
+        }
+    }
+}
+
+internal fun DrawScope.drawPixelTopHighlight(
+    geometry: PixelBoxGeometry,
+    highlightColor: Color,
+    borderPx: Int,
+) {
+    val w = geometry.widthPx
+    val s = geometry.stepPx
+    val highlightH = (s / 2).coerceAtLeast(1).coerceAtMost(borderPx.coerceAtLeast(1))
+    val y = borderPx.coerceAtLeast(0)
+    if (y + highlightH > geometry.heightPx) return
+    val rowIdx = y / s
+    val leftInset = if (rowIdx < geometry.tlSteps) geometry.tlInsets[rowIdx] * s else 0
+    val rightInset = if (rowIdx < geometry.trSteps) geometry.trInsets[rowIdx] * s else 0
+    val left = leftInset + borderPx
+    val right = w - rightInset - borderPx
+    if (right > left) {
+        drawRect(
+            color = highlightColor,
+            topLeft = Offset(left.toFloat(), y.toFloat()),
+            size = Size((right - left).toFloat(), highlightH.toFloat()),
+        )
+    }
+}
+
+internal fun DrawScope.drawPixelBorder(
+    geometry: PixelBoxGeometry,
+    borderColor: Color,
+    borderPx: Int,
+) {
+    if (borderPx <= 0 || borderColor.alpha <= 0f) return
+    val w = geometry.widthPx
+    val h = geometry.heightPx
+    val s = geometry.stepPx
+    val b = borderPx.coerceAtMost(min(w, h) / 2).coerceAtLeast(1)
+
+    val tl = geometry.tlSteps * s
+    val tr = geometry.trSteps * s
+    val br = geometry.brSteps * s
+    val bl = geometry.blSteps * s
+
+    // Straight edges
+    if (w - tl - tr > 0) {
+        drawRect(
+            color = borderColor,
+            topLeft = Offset(tl.toFloat(), 0f),
+            size = Size((w - tl - tr).toFloat(), b.toFloat()),
+        )
+    }
+    if (w - bl - br > 0) {
+        drawRect(
+            color = borderColor,
+            topLeft = Offset(bl.toFloat(), (h - b).toFloat()),
+            size = Size((w - bl - br).toFloat(), b.toFloat()),
+        )
+    }
+    if (h - tl - bl > 0) {
+        drawRect(
+            color = borderColor,
+            topLeft = Offset(0f, tl.toFloat()),
+            size = Size(b.toFloat(), (h - tl - bl).toFloat()),
+        )
+    }
+    if (h - tr - br > 0) {
+        drawRect(
+            color = borderColor,
+            topLeft = Offset((w - b).toFloat(), tr.toFloat()),
+            size = Size(b.toFloat(), (h - tr - br).toFloat()),
+        )
+    }
+
+    drawPixelCornerBorder(geometry.tlSteps, geometry.tlInsets, s, b, w, h, flipX = false, flipY = false, borderColor)
+    drawPixelCornerBorder(geometry.trSteps, geometry.trInsets, s, b, w, h, flipX = true, flipY = false, borderColor)
+    drawPixelCornerBorder(geometry.blSteps, geometry.blInsets, s, b, w, h, flipX = false, flipY = true, borderColor)
+    drawPixelCornerBorder(geometry.brSteps, geometry.brInsets, s, b, w, h, flipX = true, flipY = true, borderColor)
+}
+
+private fun DrawScope.drawPixelCornerBorder(
+    steps: Int,
+    insets: IntArray,
+    stepPx: Int,
+    borderPx: Int,
+    widthPx: Int,
+    heightPx: Int,
+    flipX: Boolean,
+    flipY: Boolean,
+    color: Color,
+) {
+    if (steps <= 0) return
+
+    fun emitRect(x: Int, y: Int, rectW: Int, rectH: Int) {
+        if (rectW <= 0 || rectH <= 0) return
+        val rx = if (flipX) widthPx - x - rectW else x
+        val ry = if (flipY) heightPx - y - rectH else y
+        drawRect(
+            color = color,
+            topLeft = Offset(rx.toFloat(), ry.toFloat()),
+            size = Size(rectW.toFloat(), rectH.toFloat()),
+        )
+    }
+
+    for (i in 0 until steps) {
+        val prevInset = if (i == 0) steps * stepPx else insets[i - 1] * stepPx
+        val currInset = insets[i] * stepPx
+        val y = i * stepPx
+        if (currInset < prevInset) {
+            val capW = (prevInset - currInset) + if (i > 0) borderPx else 0
+            emitRect(currInset, y, capW, borderPx)
+        }
+        emitRect(currInset, y, borderPx, stepPx)
+    }
+}
+
 @Composable
 fun rememberYumaCardShape(
     tokens: YumaDesignTokens = LocalYumaDesignTokens.current,
@@ -249,11 +562,9 @@ fun rememberYumaCardShape(
 ): Shape {
     val radius = radiusOverrideDp ?: tokens.cornerRadiusDp
     val pixelCorners = tokens.pixelCornersEnabled
-    val pixelStep = tokens.pixelStepDp
-    val density = LocalDensity.current
-    return remember(radius, pixelCorners, pixelStep, density) {
+    return remember(radius, pixelCorners) {
         if (pixelCorners) {
-            PixelCornerShape(corner = radius.dp, step = pixelStep.dp, density = density)
+            RectangleShape
         } else {
             RoundedCornerShape(radius.dp)
         }
@@ -266,12 +577,10 @@ fun rememberYumaArtistShape(
 ): Shape {
     val radius = tokens.artistCornerRadiusDp
     val pixelCorners = tokens.pixelCornersEnabled
-    val pixelStep = tokens.pixelStepDp
-    val density = LocalDensity.current
-    return remember(radius, pixelCorners, pixelStep, density) {
+    return remember(radius, pixelCorners) {
         when {
             !pixelCorners && radius >= YumaDesignTokens.ARTIST_CIRCLE_THRESHOLD_DP -> CircleShape
-            pixelCorners -> PixelCornerShape(corner = radius.dp, step = pixelStep.dp, density = density)
+            pixelCorners -> RectangleShape
             else -> RoundedCornerShape(radius.dp)
         }
     }
@@ -289,13 +598,14 @@ fun rememberYumaGroupedShape(
     val cornerRadiusDp = tokens.cornerRadiusDp
     val grouped = alwaysSegmented || tokens.cardSpacingDp <= 0.01f
     val pixelCorners = tokens.pixelCornersEnabled
-    val pixelStep = tokens.pixelStepDp
-    val density = LocalDensity.current
-    return remember(position, outer, cornerRadiusDp, grouped, alwaysSegmented, pixelCorners, pixelStep, horizontal, density) {
-        val inner = when {
-            !grouped -> outer
-            pixelCorners -> 0f
-            else -> (6f * (cornerRadiusDp / 16f)).coerceIn(0f, outer)
+    return remember(position, outer, cornerRadiusDp, grouped, alwaysSegmented, pixelCorners, horizontal) {
+        if (pixelCorners) {
+            return@remember RectangleShape
+        }
+        val inner = if (!grouped) {
+            outer
+        } else {
+            (6f * (cornerRadiusDp / 16f)).coerceIn(0f, outer)
         }
 
         val topStart: Float
@@ -364,22 +674,62 @@ fun rememberYumaGroupedShape(
             }
         }
 
-        if (pixelCorners) {
-            PixelCornerShape(
-                topStart = topStart.dp,
-                topEnd = topEnd.dp,
-                bottomEnd = bottomEnd.dp,
-                bottomStart = bottomStart.dp,
-                step = pixelStep.dp,
-                density = density,
-            )
+        RoundedCornerShape(
+            topStart = topStart.dp,
+            topEnd = topEnd.dp,
+            bottomEnd = bottomEnd.dp,
+            bottomStart = bottomStart.dp,
+        )
+    }
+}
+
+@Composable
+fun Modifier.yumaPixelSurface(
+    backgroundColor: Color,
+    borderColor: Color = Color.Unspecified,
+    borderWidth: Dp = Dp.Unspecified,
+    cornerRadiusDp: Float? = null,
+    topStartRadiusDp: Float? = null,
+    topEndRadiusDp: Float? = null,
+    bottomEndRadiusDp: Float? = null,
+    bottomStartRadiusDp: Float? = null,
+    topHighlightColor: Color = Color.Unspecified,
+    tokens: YumaDesignTokens = LocalYumaDesignTokens.current,
+): Modifier {
+    val defaultRadius = cornerRadiusDp ?: tokens.cornerRadiusDp
+    val ts = topStartRadiusDp ?: defaultRadius
+    val te = topEndRadiusDp ?: defaultRadius
+    val be = bottomEndRadiusDp ?: defaultRadius
+    val bs = bottomStartRadiusDp ?: defaultRadius
+    val stepDp = tokens.pixelStepDp
+    val resolvedBorderDp = if (borderWidth == Dp.Unspecified) tokens.borderWidthDp.dp else borderWidth
+    val solidBg = backgroundColor.copy(alpha = 1f)
+
+    return this.drawWithCache {
+        val geometry = computePixelBoxGeometry(
+            size = size,
+            density = this,
+            layoutDirection = layoutDirection,
+            stepDp = stepDp,
+            topStartDp = ts,
+            topEndDp = te,
+            bottomEndDp = be,
+            bottomStartDp = bs,
+        )
+        val borderPx = if (resolvedBorderDp > 0.dp && borderColor != Color.Unspecified && borderColor.alpha > 0f) {
+            resolvedBorderDp.toPx().roundToInt().coerceAtLeast(1)
         } else {
-            RoundedCornerShape(
-                topStart = topStart.dp,
-                topEnd = topEnd.dp,
-                bottomEnd = bottomEnd.dp,
-                bottomStart = bottomStart.dp,
-            )
+            0
+        }
+        onDrawBehind {
+            if (geometry == null) return@onDrawBehind
+            drawPixelFill(geometry, solidBg)
+            if (topHighlightColor != Color.Unspecified && topHighlightColor.alpha > 0f) {
+                drawPixelTopHighlight(geometry, topHighlightColor, borderPx)
+            }
+            if (borderPx > 0) {
+                drawPixelBorder(geometry, borderColor, borderPx)
+            }
         }
     }
 }
@@ -388,11 +738,12 @@ fun rememberYumaGroupedShape(
 fun Modifier.yumaHardShadow(
     shape: Shape,
     enabled: Boolean,
-    offsetX: Dp = 4.dp,
-    offsetY: Dp = 4.dp,
+    offsetX: Dp = 3.dp,
+    offsetY: Dp = 3.dp,
     color: Color = Color.Unspecified,
 ): Modifier {
     if (!enabled) return this
+    val tokens = LocalYumaDesignTokens.current
     val resolvedColor = if (color == Color.Unspecified) {
         val colorScheme = MaterialTheme.colorScheme
         val isDark = colorScheme.surface.luminance() < 0.5f
@@ -404,23 +755,95 @@ fun Modifier.yumaHardShadow(
     } else {
         color
     }
-    return this.drawWithCache {
-        val outline = shape.createOutline(size, layoutDirection, this)
-        val dx = offsetX.toPx()
-        val dy = offsetY.toPx()
-        onDrawBehind {
-            translate(left = dx, top = dy) {
-                drawOutline(outline = outline, color = resolvedColor)
+    val pressOffsetHolder = remember { YumaPressOffsetHolder() }
+    val pixelCorners = tokens.pixelCornersEnabled
+    val pixelStepDp = tokens.pixelStepDp
+    val fallbackRadiusDp = tokens.cornerRadiusDp
+
+    return this
+        .modifierLocalConsumer {
+            pressOffsetHolder.provider = ModifierLocalYumaPressOffset.current
+        }
+        .drawWithCache {
+            val dx = offsetX.toPx()
+            val dy = offsetY.toPx()
+            if (pixelCorners) {
+                val radii = resolvePixelCornerRadii(shape, size, this, fallbackRadiusDp)
+                val geometry = computePixelBoxGeometry(
+                    size = size,
+                    density = this,
+                    layoutDirection = layoutDirection,
+                    stepDp = pixelStepDp,
+                    topStartDp = radii[0],
+                    topEndDp = radii[1],
+                    bottomEndDp = radii[2],
+                    bottomStartDp = radii[3],
+                )
+                onDrawBehind {
+                    if (geometry == null) return@onDrawBehind
+                    val pressOffset = pressOffsetHolder.provider()
+                    translate(left = dx - pressOffset.x, top = dy - pressOffset.y) {
+                        drawPixelFill(geometry, resolvedColor)
+                    }
+                }
+            } else {
+                val outline = shape.createOutline(size, layoutDirection, this)
+                onDrawBehind {
+                    val pressOffset = pressOffsetHolder.provider()
+                    translate(left = dx - pressOffset.x, top = dy - pressOffset.y) {
+                        drawOutline(outline = outline, color = resolvedColor)
+                    }
+                }
             }
         }
-    }
 }
 
 @Composable
 fun Modifier.yumaCoverBorder(
     shape: Shape,
     tokens: YumaDesignTokens = LocalYumaDesignTokens.current,
+    maskColor: Color = Color.Unspecified,
+    cornerRadiusDp: Float? = null,
 ): Modifier {
+    if (tokens.pixelCornersEnabled) {
+        val resolvedMaskColor = maskColor
+            .takeOrElse { LocalYumaSurfaceColor.current }
+            .takeOrElse { MaterialTheme.colorScheme.surface }
+        val hasBorder = tokens.borderWidthDp > 0f && tokens.surfaceBorderAlpha > 0f
+        val borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+        )
+        val borderWidthDp = tokens.borderWidthDp.dp
+        val pixelStepDp = tokens.pixelStepDp
+        val fallbackRadiusDp = cornerRadiusDp ?: tokens.cornerRadiusDp
+        return this.drawWithCache {
+            val radii = if (cornerRadiusDp != null) {
+                floatArrayOf(cornerRadiusDp, cornerRadiusDp, cornerRadiusDp, cornerRadiusDp)
+            } else {
+                resolvePixelCornerRadii(shape, size, this, fallbackRadiusDp)
+            }
+            val geometry = computePixelBoxGeometry(
+                size = size,
+                density = this,
+                layoutDirection = layoutDirection,
+                stepDp = pixelStepDp,
+                topStartDp = radii[0],
+                topEndDp = radii[1],
+                bottomEndDp = radii[2],
+                bottomStartDp = radii[3],
+            )
+            val borderPx = if (hasBorder) borderWidthDp.toPx().roundToInt().coerceAtLeast(1) else 0
+            onDrawWithContent {
+                drawContent()
+                if (geometry == null) return@onDrawWithContent
+                drawPixelCornerMasks(geometry, resolvedMaskColor)
+                if (borderPx > 0) {
+                    drawPixelBorder(geometry, borderColor, borderPx)
+                }
+            }
+        }
+    }
+
     if (tokens.borderWidthDp <= 0f || tokens.surfaceBorderAlpha <= 0f) return this
     return this.border(
         width = tokens.borderWidthDp.dp,

@@ -30,18 +30,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.LocalAnimationLevel
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
-import re.muwmix.yuma.ui.theme.PixelCornerShape
 
 @Composable
 internal fun YumaPopupSheetScrim(
@@ -116,18 +115,10 @@ internal fun YumaPopupSheetCard(
             )
         }
         val tokens = LocalYumaDesignTokens.current
-        val density = LocalDensity.current
         val scaledRadius = (tokens.cornerRadiusDp * (SettingsDimensions.BottomSheetCornerRadius.value / 16f)).coerceAtMost(32f).dp
-        val sheetShape = remember(scaledRadius, tokens.pixelCornersEnabled, tokens.pixelStepDp, density) {
+        val sheetShape = remember(scaledRadius, tokens.pixelCornersEnabled) {
             if (tokens.pixelCornersEnabled) {
-                PixelCornerShape(
-                    topStart = scaledRadius,
-                    topEnd = scaledRadius,
-                    bottomEnd = 0.dp,
-                    bottomStart = 0.dp,
-                    step = tokens.pixelStepDp.dp,
-                    density = density,
-                )
+                RectangleShape
             } else {
                 RoundedCornerShape(scaledRadius)
             }
