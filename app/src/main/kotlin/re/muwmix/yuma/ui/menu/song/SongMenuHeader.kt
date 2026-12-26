@@ -25,6 +25,7 @@ import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoritePainter
 import re.muwmix.yuma.constants.LikeSource
 import re.muwmix.yuma.constants.SpotifySyncLikesKey
 import re.muwmix.yuma.db.MusicDatabase
@@ -80,7 +81,7 @@ internal fun SongMenuHeader(
                     },
                 ) {
                     Icon(
-                        painter = painterResource(if (isLiked) R.drawable.favorite else R.drawable.favorite_border),
+                        painter = yumaFavoritePainter(isLiked = isLiked),
                         tint = if (isLiked) MaterialTheme.colorScheme.error else LocalContentColor.current,
                         contentDescription = null,
                     )

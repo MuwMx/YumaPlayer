@@ -46,6 +46,7 @@ import re.muwmix.yuma.ui.main.LocalDatabase
 import re.muwmix.yuma.ui.main.LocalDownloadUtil
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoritePainter
 import re.muwmix.yuma.constants.ArtistSeparatorsKey
 import re.muwmix.yuma.constants.SpeedDialSongIdsKey
 import re.muwmix.yuma.db.entities.Song
@@ -176,7 +177,7 @@ fun YouTubeAlbumMenu(
                 },
             ) {
                 Icon(
-                    painter = painterResource(if (album?.album?.bookmarkedAt != null) R.drawable.favorite else R.drawable.favorite_border),
+                    painter = yumaFavoritePainter(isLiked = album?.album?.bookmarkedAt != null),
                     tint = if (album?.album?.bookmarkedAt != null) MaterialTheme.colorScheme.error else LocalContentColor.current,
                     contentDescription = null,
                 )

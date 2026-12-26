@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 internal object CapsuleDefaults {
     val Shape: Shape = RoundedCornerShape(24.dp)
@@ -54,6 +56,7 @@ internal fun OverlayCapsuleShell(
 ) {
     val capsuleColor = if (isBlurBackgroundEnabled) Color.Black else Color(darkMutedColor)
     val topPadding = CapsuleDefaults.topPadding()
+    val tokens = LocalYumaDesignTokens.current
 
     Box(
         modifier = modifier
@@ -72,11 +75,23 @@ internal fun OverlayCapsuleShell(
                     Modifier
                 }
             )
-            .background(capsuleColor, CapsuleDefaults.Shape)
+            .then(
+                if (tokens.pixelCornersEnabled) {
+                    Modifier.yumaPixelSurface(
+                        backgroundColor = capsuleColor,
+                        borderColor = if (isBlurBackgroundEnabled) Color(0x22FFFFFF) else Color.Unspecified,
+                        borderWidth = if (isBlurBackgroundEnabled) 1.dp else 0.dp,
+                        cornerRadiusDp = tokens.cornerRadiusDp,
+                        tokens = tokens,
+                    )
+                } else {
+                    Modifier.background(capsuleColor, CapsuleDefaults.Shape)
+                }
+            )
     ) {
         content()
 
-        if (isBlurBackgroundEnabled) {
+        if (isBlurBackgroundEnabled && !tokens.pixelCornersEnabled) {
             Box(
                 modifier = Modifier
                     .matchParentSize()

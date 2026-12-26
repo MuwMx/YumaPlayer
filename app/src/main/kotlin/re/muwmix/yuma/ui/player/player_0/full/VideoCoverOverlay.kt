@@ -40,7 +40,10 @@ import re.muwmix.yuma.ui.player.video.LocalResolvedTrackVideo
 import re.muwmix.yuma.ui.player.video.YouTubeVideoSurface
 import re.muwmix.yuma.ui.player.video.rememberResolvedTrackVideo
 import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 private const val VIDEO_FADE_MS = 350
 
@@ -111,6 +114,7 @@ internal fun VideoCoverOverlay(
 
     val context = LocalContext.current
     val autoCap = remember(context) { YouTubeVideoModeState.computeAutoCap(context) }
+    val tokens = LocalYumaDesignTokens.current
     val shape24 = remember { RoundedCornerShape(24.dp) }
     val canvasGlassState = LocalCanvasGlassState.current
     val isGlassSamplingActive by rememberUpdatedState(
@@ -120,7 +124,18 @@ internal fun VideoCoverOverlay(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .clip(shape24)
+            .then(
+                if (tokens.pixelCornersEnabled) {
+                    Modifier.yumaPixelClippedCover(
+                        cornerRadiusDp = tokens.cornerRadiusDp,
+                        borderColor = Color.Unspecified,
+                        borderWidth = 0.dp,
+                        tokens = tokens,
+                    )
+                } else {
+                    Modifier.clip(shape24)
+                },
+            )
             .graphicsLayer { alpha = if (isCoverSlotVisible) videoAlpha else 0f },
     ) {
         YouTubeVideoSurface(
@@ -162,8 +177,21 @@ internal fun VideoCoverOverlay(
                     .yumaClickable(pressedScale = 0.92f) {
                         YouTubeVideoModeState.enterFullscreen()
                     }
-                    .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.52f)),
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaPixelSurface(
+                                backgroundColor = Color(0xFF141414),
+                                borderColor = Color.White.copy(alpha = 0.24f),
+                                borderWidth = 1.dp,
+                                cornerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(6f),
+                                tokens = tokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(CircleShape)
+                                .background(Color.Black.copy(alpha = 0.52f))
+                        },
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(

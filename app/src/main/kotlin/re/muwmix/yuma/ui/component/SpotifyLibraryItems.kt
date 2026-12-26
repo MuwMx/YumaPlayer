@@ -226,7 +226,7 @@ fun SpotifyLikedSongsListCard(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                painter = painterResource(R.drawable.favorite),
+                painter = yumaFavoritePainter(isLiked = true),
                 contentDescription = null,
                 modifier = Modifier.size(28.dp),
                 tint = MaterialTheme.colorScheme.error,

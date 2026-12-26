@@ -424,7 +424,7 @@ fun YumaTrackRow(
                                     .clip(CircleShape),
                         ) {
                             Icon(
-                                painter = painterResource(if (isLiked) R.drawable.favorite else R.drawable.favorite_border),
+                                painter = yumaFavoritePainter(isLiked = isLiked),
                                 contentDescription = null,
                                 tint = if (isLiked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp),

@@ -39,7 +39,9 @@ import re.muwmix.yuma.ui.player.player_0.LocalCanvasPlaybackController
 import re.muwmix.yuma.ui.player.video.LocalResolvedTrackVideo
 import re.muwmix.yuma.ui.scaffold.YumaSnackbarVisuals
 import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.utils.rememberPreference
 
 private val ButtonClickAreaSize = 48.dp
@@ -140,6 +142,7 @@ private fun PlayerModeChip(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    val tokens = LocalYumaDesignTokens.current
     val surfaceColor = if (isVideoModeOn) {
         Color.White.copy(alpha = 0.14f)
     } else {
@@ -150,9 +153,22 @@ private fun PlayerModeChip(
         modifier = Modifier
             .height(32.dp)
             .yumaClickable(enabled = enabled, pressedScale = 0.94f, onClick = onClick)
-            .clip(ChipShape)
-            .background(surfaceColor)
-            .border(1.dp, Color.White.copy(alpha = 0.14f), ChipShape)
+            .then(
+                if (tokens.pixelCornersEnabled) {
+                    Modifier.yumaPixelSurface(
+                        backgroundColor = if (isVideoModeOn) Color(0xFF2E2E2E) else Color(0xFF141414),
+                        borderColor = Color.White.copy(alpha = 0.28f),
+                        borderWidth = 1.dp,
+                        cornerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(8f),
+                        tokens = tokens,
+                    )
+                } else {
+                    Modifier
+                        .clip(ChipShape)
+                        .background(surfaceColor)
+                        .border(1.dp, Color.White.copy(alpha = 0.14f), ChipShape)
+                }
+            )
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.LocalMarqueeEnabled
 import coil3.compose.AsyncImage
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoritePainter
 import re.muwmix.yuma.constants.LikeSource
 import re.muwmix.yuma.constants.ListThumbnailSize
 import re.muwmix.yuma.constants.ThumbnailCornerRadius
@@ -124,14 +125,7 @@ internal fun YouTubeSongMenuHeader(
                     },
                 ) {
                     Icon(
-                        painter =
-                            painterResource(
-                                if (isLiked) {
-                                    R.drawable.favorite
-                                } else {
-                                    R.drawable.favorite_border
-                                },
-                            ),
+                        painter = yumaFavoritePainter(isLiked = isLiked),
                         tint = if (isLiked) MaterialTheme.colorScheme.error else LocalContentColor.current,
                         contentDescription = null,
                     )

@@ -29,6 +29,7 @@ import kotlinx.coroutines.withContext
 import re.muwmix.yuma.ui.main.LocalDatabase
 import re.muwmix.yuma.ui.main.LocalPlayerConnection
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoritePainter
 import re.muwmix.yuma.constants.GridThumbnailHeight
 import re.muwmix.yuma.constants.HomeShelfThumbnailCornerRadius
 import re.muwmix.yuma.constants.ListThumbnailSize
@@ -250,7 +251,7 @@ fun YouTubeListItem(
                         modifier = Modifier.size(40.dp),
                     ) {
                         Icon(
-                            painter = painterResource(if (isFavorite) R.drawable.favorite else R.drawable.favorite_border),
+                            painter = yumaFavoritePainter(isLiked = isFavorite),
                             contentDescription = null,
                             tint = if (isFavorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp),

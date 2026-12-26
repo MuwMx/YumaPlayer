@@ -20,6 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoritePainter
 import re.muwmix.yuma.db.MusicDatabase
 import re.muwmix.yuma.db.entities.Playlist
 import re.muwmix.yuma.db.entities.PlaylistEntity
@@ -140,14 +141,7 @@ internal fun YouTubePlaylistMenuHeader(
                         },
                     ) {
                         Icon(
-                            painter =
-                                painterResource(
-                                    if (dbPlaylist?.playlist?.bookmarkedAt != null) {
-                                        R.drawable.favorite
-                                    } else {
-                                        R.drawable.favorite_border
-                                    },
-                                ),
+                            painter = yumaFavoritePainter(isLiked = dbPlaylist?.playlist?.bookmarkedAt != null),
                             tint =
                                 if (dbPlaylist?.playlist?.bookmarkedAt != null) {
                                     MaterialTheme.colorScheme.error

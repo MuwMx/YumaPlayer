@@ -39,6 +39,7 @@ import re.muwmix.yuma.ui.component.MarqueeText
 import re.muwmix.yuma.ui.player.player_0.CapsuleDefaults
 import re.muwmix.yuma.ui.player.player_0.OverlayCapsuleShell
 import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.SoftTextShadow
 import re.muwmix.yuma.ui.theme.yumaClickable
 
@@ -71,10 +72,11 @@ fun LyricsHeader(
         modifier = modifier,
         progressProvider = animateProgressProvider,
     ) {
+        val tokens = LocalYumaDesignTokens.current
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(CapsuleDefaults.Shape)
+                .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(CapsuleDefaults.Shape))
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

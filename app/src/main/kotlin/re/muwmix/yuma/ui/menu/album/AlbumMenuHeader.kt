@@ -23,6 +23,7 @@ import androidx.media3.exoplayer.offline.Download.STATE_COMPLETED
 import androidx.media3.exoplayer.offline.Download.STATE_DOWNLOADING
 import androidx.media3.exoplayer.offline.Download.STATE_QUEUED
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoritePainter
 import re.muwmix.yuma.db.entities.Album
 import re.muwmix.yuma.db.entities.Song
 import re.muwmix.yuma.extensions.toMediaItem
@@ -57,7 +58,7 @@ internal fun AlbumMenuHeader(
             trailingContent = {
                 YumaIconButton(onClick = onToggleBookmark) {
                     Icon(
-                        painter = painterResource(if (album.album.bookmarkedAt != null) R.drawable.favorite else R.drawable.favorite_border),
+                        painter = yumaFavoritePainter(isLiked = album.album.bookmarkedAt != null),
                         tint = if (album.album.bookmarkedAt != null) MaterialTheme.colorScheme.error else LocalContentColor.current,
                         contentDescription = null,
                     )

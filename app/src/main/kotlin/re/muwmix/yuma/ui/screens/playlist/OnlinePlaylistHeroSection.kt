@@ -41,6 +41,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoritePainter
 import re.muwmix.yuma.innertube.models.PlaylistItem
 import re.muwmix.yuma.ui.component.LocalArtworkAccentColor
 import re.muwmix.yuma.ui.component.YumaHeroHeaderContainer
@@ -194,14 +195,7 @@ fun OnlinePlaylistHeroSection(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            painter =
-                                painterResource(
-                                    if (isBookmarked) {
-                                        R.drawable.favorite
-                                    } else {
-                                        R.drawable.favorite_border
-                                    },
-                                ),
+                            painter = yumaFavoritePainter(isLiked = isBookmarked),
                             contentDescription = null,
                             tint =
                                 if (isBookmarked) {

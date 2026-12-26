@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoritePainter
 import re.muwmix.yuma.db.entities.AlbumWithSongs
 import re.muwmix.yuma.ui.component.LocalArtworkAccentColor
 import re.muwmix.yuma.ui.component.YumaPlayActionButton
@@ -114,10 +115,7 @@ internal fun AlbumHeroLikeButton(
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            painter =
-                painterResource(
-                    if (isBookmarked) R.drawable.favorite else R.drawable.favorite_border,
-                ),
+            painter = yumaFavoritePainter(isLiked = isBookmarked),
             contentDescription = null,
             tint = likeFg,
             modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),

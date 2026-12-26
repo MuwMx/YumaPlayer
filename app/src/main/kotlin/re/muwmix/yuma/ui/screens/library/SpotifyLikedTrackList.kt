@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoriteIconRes
 import re.muwmix.yuma.constants.SwipeToSongKey
 import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.spotify.SpotifyMapper
@@ -84,7 +85,7 @@ fun LazyListScope.spotifyLikedTrackList(
     if (!isLoading && error == null && filteredTracks.isEmpty()) {
         item(key = "empty") {
             LibraryEmptyState(
-                iconRes = R.drawable.favorite,
+                iconRes = yumaFavoriteIconRes(isLiked = true),
                 title =
                     stringResource(
                         if (isQueryBlank) {

@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoriteIconRes
 import re.muwmix.yuma.constants.HomeShelfThumbnailCornerRadius
 import re.muwmix.yuma.constants.ListThumbnailSize
 import re.muwmix.yuma.constants.YumaThumbnailCornerRadius
@@ -69,7 +70,7 @@ fun PlaylistListItem(
             placeHolder = {
                 val painter =
                     when (playlist.playlist.name) {
-                        stringResource(R.string.liked) -> R.drawable.favorite_border
+                        stringResource(R.string.liked) -> yumaFavoriteIconRes(isLiked = false)
                         stringResource(R.string.offline) -> R.drawable.offline
                         stringResource(R.string.cached_playlist) -> R.drawable.cached
                         else -> if (autoPlaylist) R.drawable.trending_up else R.drawable.queue_music
@@ -143,7 +144,7 @@ fun PlaylistGridItem(
             placeHolder = {
                 val painter =
                     when (playlist.playlist.name) {
-                        stringResource(R.string.liked) -> R.drawable.favorite_border
+                        stringResource(R.string.liked) -> yumaFavoriteIconRes(isLiked = false)
                         stringResource(R.string.offline) -> R.drawable.offline
                         stringResource(R.string.cached_playlist) -> R.drawable.cached
                         else -> if (autoPlaylist) R.drawable.trending_up else R.drawable.queue_music
@@ -230,7 +231,7 @@ internal fun playlistPlaceholderIcon(
     autoPlaylist: Boolean,
 ): Int =
     when (playlist.playlist.name) {
-        stringResource(R.string.liked) -> R.drawable.favorite_border
+        stringResource(R.string.liked) -> yumaFavoriteIconRes(isLiked = false)
         stringResource(R.string.offline) -> R.drawable.offline
         stringResource(R.string.cached_playlist) -> R.drawable.cached
         else -> if (autoPlaylist) R.drawable.trending_up else R.drawable.queue_music

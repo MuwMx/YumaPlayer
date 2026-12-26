@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import re.muwmix.yuma.R
+import re.muwmix.yuma.ui.component.yumaFavoritePainter
 import re.muwmix.yuma.constants.AppBarHeight
 import re.muwmix.yuma.db.entities.Playlist
 import re.muwmix.yuma.ui.component.ImmersiveArtworkTokens
@@ -405,10 +406,7 @@ fun LocalPlaylistHeroSection(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        painter =
-                            painterResource(
-                                if (liked) R.drawable.favorite else R.drawable.favorite_border,
-                            ),
+                        painter = yumaFavoritePainter(isLiked = liked),
                         contentDescription = null,
                         tint =
                             if (liked) {
