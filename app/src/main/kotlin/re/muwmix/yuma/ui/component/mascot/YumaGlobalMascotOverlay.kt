@@ -46,12 +46,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -59,6 +62,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import re.muwmix.yuma.designsystem.R
 import re.muwmix.yuma.ui.component.YumaPixelMascotSprite
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
@@ -88,6 +92,15 @@ fun YumaGlobalMascotOverlay(
 ) {
     val haptics = rememberYumaHaptics()
     val density = LocalDensity.current
+    val resources = LocalResources.current
+    val mascotBitmaps = remember(resources) {
+        mapOf(
+            R.drawable.yuma_dj to ImageBitmap.imageResource(resources, R.drawable.yuma_dj),
+            R.drawable.yuma_listen to ImageBitmap.imageResource(resources, R.drawable.yuma_listen),
+            R.drawable.yuma_drag to ImageBitmap.imageResource(resources, R.drawable.yuma_drag),
+            R.drawable.yuma_drop to ImageBitmap.imageResource(resources, R.drawable.yuma_drop),
+        )
+    }
     val scope = rememberCoroutineScope()
     val isImeVisible = WindowInsets.ime.getBottom(density) > 0
     val dismissedUntilMs by YumaMascotDismissStore.dismissedUntilMs.collectAsStateWithLifecycle()
@@ -496,6 +509,7 @@ fun YumaGlobalMascotOverlay(
                     YumaPixelMascotSprite(
                         isAnimating = true,
                         spriteRes = spriteSpec.spriteRes,
+                        preloadedBitmap = mascotBitmaps[spriteSpec.spriteRes],
                         columns = spriteSpec.columns,
                         rows = spriteSpec.rows,
                         frameCount = spriteSpec.frameCount,

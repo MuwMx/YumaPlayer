@@ -5,7 +5,6 @@
 package re.muwmix.yuma.ui.screens.artist
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,17 +49,16 @@ import re.muwmix.yuma.innertube.pages.ArtistSectionLayout
 import re.muwmix.yuma.models.toMediaMetadata
 import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.playback.queues.YouTubeQueue
+import re.muwmix.yuma.ui.component.YumaPixelPlayButton
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
-import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
-import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.utils.resize
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -236,50 +233,18 @@ private fun ArtistLatestReleaseCard(
             )
         }
 
-        Box(
-            modifier =
-                Modifier
-                    .size(40.dp)
-                    .yumaHardShadow(shape = playShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
-                    .then(
-                        if (tokens.pixelCornersEnabled) {
-                            Modifier.yumaPixelSurface(
-                                backgroundColor = MaterialTheme.colorScheme.primary,
-                                borderColor =
-                                    MaterialTheme.colorScheme.outlineVariant.copy(
-                                        alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
-                                    ),
-                                borderWidth = tokens.borderWidthDp.dp,
-                                cornerRadiusDp = playRadiusDp,
-                                tokens = tokens,
-                            )
-                        } else {
-                            Modifier
-                                .clip(playShape)
-                                .background(MaterialTheme.colorScheme.primary)
-                                .then(
-                                    if (tokens.hardShadowEnabled) {
-                                        Modifier.yumaCoverBorder(shape = playShape, tokens = tokens)
-                                    } else {
-                                        Modifier
-                                    },
-                                )
-                        },
-                    ),
-            contentAlignment = Alignment.Center,
-        ) {
-            val playTint = if (tokens.pixelCornersEnabled) {
-                rememberYumaPixelOnColor(MaterialTheme.colorScheme.primary)
-            } else {
-                MaterialTheme.colorScheme.onPrimary
-            }
-            Icon(
-                painter = painterResource(R.drawable.play),
-                contentDescription = null,
-                tint = playTint,
-                modifier = Modifier.size(24.dp),
-            )
-        }
+        YumaPixelPlayButton(
+            iconPainter = painterResource(R.drawable.play),
+            contentDescription = null,
+            size = 40.dp,
+            iconSize = 24.dp,
+            containerColor = MaterialTheme.colorScheme.primary,
+            standardContainerColor = MaterialTheme.colorScheme.primary,
+            standardContentColor = MaterialTheme.colorScheme.onPrimary,
+            standardShape = playShape,
+            cornerRadiusDpOverride = playRadiusDp,
+            hardShadowEnabled = tokens.hardShadowEnabled,
+        )
     }
 }
 

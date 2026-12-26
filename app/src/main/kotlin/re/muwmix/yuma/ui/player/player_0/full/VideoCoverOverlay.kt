@@ -184,7 +184,7 @@ internal fun VideoCoverOverlay(
                             Modifier.yumaPixelSurface(
                                 backgroundColor = colorScheme.surfaceContainerHigh,
                                 borderColor = colorScheme.outlineVariant.copy(alpha = tokens.surfaceBorderAlpha),
-                                borderWidth = 1.dp,
+                                borderWidth = tokens.borderWidthDp.dp,
                                 cornerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(6f),
                                 tokens = tokens,
                             )

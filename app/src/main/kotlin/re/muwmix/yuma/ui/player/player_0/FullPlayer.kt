@@ -49,7 +49,6 @@ import re.muwmix.yuma.constants.ShowInlineLyricsKey
 import re.muwmix.yuma.ui.component.LikeBurstState
 import re.muwmix.yuma.ui.component.YumaPixelMascotSprite
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
-import re.muwmix.yuma.ui.player.player_0.buttons.PlayerBottomBar
 import re.muwmix.yuma.ui.player.player_0.full.FullPlayerCoverSlot
 import re.muwmix.yuma.ui.player.player_0.full.FullPlayerToolbarSlot
 import re.muwmix.yuma.ui.player.player_0.sett.PlayerMenuScreen

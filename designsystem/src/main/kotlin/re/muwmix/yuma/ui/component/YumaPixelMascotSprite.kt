@@ -34,6 +34,7 @@ fun YumaPixelMascotSprite(
     isAnimating: Boolean,
     modifier: Modifier = Modifier,
     @DrawableRes spriteRes: Int = R.drawable.yuma_dj,
+    preloadedBitmap: ImageBitmap? = null,
     columns: Int = 3,
     rows: Int = 3,
     frameCount: Int = columns * rows,
@@ -46,8 +47,8 @@ fun YumaPixelMascotSprite(
     onFinished: (() -> Unit)? = null,
 ) {
     val resources = LocalResources.current
-    val sheet = remember(spriteRes, resources) {
-        ImageBitmap.imageResource(resources, spriteRes)
+    val sheet = remember(spriteRes, resources, preloadedBitmap) {
+        preloadedBitmap ?: ImageBitmap.imageResource(resources, spriteRes)
     }
     val currentOnFinished by rememberUpdatedState(onFinished)
 

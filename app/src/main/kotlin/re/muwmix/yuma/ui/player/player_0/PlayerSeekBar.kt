@@ -34,6 +34,7 @@ import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalArchiveTuneFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.utils.TimeUtils
@@ -268,6 +269,7 @@ private fun PlayerCodecBadge(
     val colorScheme = MaterialTheme.colorScheme
     val solidAccent = accentColor.copy(alpha = 1f)
     val pixelBg = lerp(colorScheme.surfaceContainerHigh, solidAccent, 0.22f).copy(alpha = 1f)
+    val pixelMixingFg = rememberYumaPixelOnColor(pixelBg)
     val pixelBorderColor = lerp(colorScheme.outlineVariant, solidAccent, 0.35f)
         .copy(alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f))
     Box(
@@ -311,7 +313,7 @@ private fun PlayerCodecBadge(
                 )
                 Text(
                     text = stringResource(R.string.mixing),
-                    color = if (tokens.pixelCornersEnabled) solidAccent else Color(0xCCFFFFFF),
+                    color = if (tokens.pixelCornersEnabled) pixelMixingFg else Color(0xCCFFFFFF),
                     fontFamily = LocalAccentFontFamily.current,
                     fontSize = 10.sp,
                     modifier = Modifier.graphicsLayer { alpha = pulseAlpha }
