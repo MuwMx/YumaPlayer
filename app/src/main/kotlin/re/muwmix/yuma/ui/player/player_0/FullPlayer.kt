@@ -7,11 +7,13 @@
 package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
@@ -21,6 +23,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
@@ -32,13 +35,16 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.StateFlow
 import re.muwmix.yuma.constants.ShowInlineLyricsKey
 import re.muwmix.yuma.ui.component.LikeBurstState
+import re.muwmix.yuma.ui.component.YumaPixelMascotSprite
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.player.player_0.buttons.PlayerBottomBar
 import re.muwmix.yuma.ui.player.player_0.full.FullPlayerCoverSlot
 import re.muwmix.yuma.ui.player.player_0.full.FullPlayerToolbarSlot
 import re.muwmix.yuma.ui.player.player_0.sett.PlayerMenuScreen
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.state.UpdateState
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
@@ -71,10 +77,14 @@ fun FullPlayer(
     )
 
     val localDensity = LocalDensity.current
+    val tokens = LocalYumaDesignTokens.current
     val capsuleHeaderHeightPx = with(localDensity) { CapsuleDefaults.totalHeaderHeight().roundToPx().toFloat() }
     val (showInlineLyrics) = rememberPreference(ShowInlineLyricsKey, defaultValue = true)
     val isInlineLyricsInteractive by remember {
         derivedStateOf { queueFractionProvider() < 0.30f }
+    }
+    val isMascotExpanded by remember {
+        derivedStateOf { queueFractionProvider() < 0.30f && lyricsFractionProvider() < 0.5f }
     }
 
     var rootCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -159,7 +169,7 @@ fun FullPlayer(
                     )
                 },
                 inlineLyrics = {
-                    Box(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = SettingsDimensions.PlayerControlsHorizontalPadding)
@@ -171,6 +181,15 @@ fun FullPlayer(
                                 translationY = motionState.controlsOffsetY.toPx() - p * 12.dp.toPx()
                             },
                     ) {
+                        if (tokens.pixelCornersEnabled) {
+                            YumaPixelMascotSprite(
+                                isAnimating = state.isPlaying && isVisible && isMascotExpanded,
+                                modifier = Modifier
+                                    .align(Alignment.CenterHorizontally)
+                                    .padding(bottom = 4.dp)
+                                    .size(60.dp),
+                            )
+                        }
                         PlayerInlineLyricsStrip(
                             trackId = state.trackUrl,
                             playbackProgress = playbackProgress,
