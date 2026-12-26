@@ -52,6 +52,7 @@ import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
+import re.muwmix.yuma.ui.utils.resize
 
 private val MoodAndGenresCoverCorner = 8.dp
 private val MoodAndGenresCoverShape = RoundedCornerShape(MoodAndGenresCoverCorner)
@@ -307,7 +308,7 @@ private fun rememberMoodAndGenresArtworkModel(
     return remember(context, artworkUrl, cacheKey, requestSizePx, cornerRadiusPx, pixelCorners) {
         ImageRequest
             .Builder(context)
-            .data(artworkUrl)
+            .data(artworkUrl.resize(requestSizePx, requestSizePx))
             .memoryCacheKey(cacheKey)
             .diskCacheKey(cacheKey)
             .diskCachePolicy(CachePolicy.ENABLED)

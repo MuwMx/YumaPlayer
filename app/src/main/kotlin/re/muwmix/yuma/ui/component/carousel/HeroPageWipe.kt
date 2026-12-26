@@ -130,6 +130,7 @@ private fun PageWipeCopy(
     blurPx: Float,
 ) {
     val edge = remember { PageWipeEdge() }
+    val maskCache = remember { PageWipeMaskCache() }
 
     HeroDownscaledBlur(
         radius = {
@@ -175,14 +176,15 @@ private fun PageWipeCopy(
         clipRect(left, 0f, right, h) { drawLayer(pageLayer) }
 
         if (maskRight > maskLeft) {
-            val center = Offset(edge.centerX, edge.centerY)
-            val stops = if (edge.incoming) {
-                featherStops(edge.inner / edge.outer, inside = Color.Transparent, outside = Color.Black)
-            } else {
-                featherStops(edge.inner / edge.outer, inside = Color.Black, outside = Color.Transparent)
-            }
+            val brush = maskCache.brushFor(
+                incoming = edge.incoming,
+                startRatio = edge.inner / edge.outer,
+                centerX = edge.centerX,
+                centerY = edge.centerY,
+                radius = edge.outer,
+            )
             drawRect(
-                brush = Brush.radialGradient(*stops, center = center, radius = edge.outer),
+                brush = brush,
                 topLeft = Offset(maskLeft, 0f),
                 size = Size(maskRight - maskLeft, h),
                 blendMode = BlendMode.DstOut,
@@ -191,11 +193,52 @@ private fun PageWipeCopy(
     }
 }
 
-private fun featherStops(start: Float, inside: Color, outside: Color): Array<Pair<Float, Color>> {
-    val s = start.coerceIn(0f, 0.999f)
-    return Array(FeatherEase.size) { i ->
-        val t = i / (FeatherEase.size - 1f)
-        (s + (1f - s) * t) to lerp(inside, outside, FeatherEase[i])
+private class PageWipeMaskCache {
+    private val stopsBuffer = Array(FeatherEase.size) { 0f to Color.Transparent }
+    private var lastIncoming = false
+    private var lastStart = Float.NaN
+    private var lastCenterX = Float.NaN
+    private var lastCenterY = Float.NaN
+    private var lastRadius = Float.NaN
+    private var cachedBrush: Brush? = null
+
+    fun brushFor(
+        incoming: Boolean,
+        startRatio: Float,
+        centerX: Float,
+        centerY: Float,
+        radius: Float,
+    ): Brush {
+        val s = startRatio.coerceIn(0f, 0.999f)
+        val existing = cachedBrush
+        if (existing != null &&
+            lastIncoming == incoming &&
+            lastStart == s &&
+            lastCenterX == centerX &&
+            lastCenterY == centerY &&
+            lastRadius == radius
+        ) {
+            return existing
+        }
+        val inside = if (incoming) Color.Transparent else Color.Black
+        val outside = if (incoming) Color.Black else Color.Transparent
+        val lastIndex = FeatherEase.size - 1f
+        for (i in FeatherEase.indices) {
+            val t = i / lastIndex
+            stopsBuffer[i] = (s + (1f - s) * t) to lerp(inside, outside, FeatherEase[i])
+        }
+        val brush = Brush.radialGradient(
+            colorStops = stopsBuffer,
+            center = Offset(centerX, centerY),
+            radius = radius,
+        )
+        lastIncoming = incoming
+        lastStart = s
+        lastCenterX = centerX
+        lastCenterY = centerY
+        lastRadius = radius
+        cachedBrush = brush
+        return brush
     }
 }
 

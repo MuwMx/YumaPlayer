@@ -6,11 +6,9 @@
 
 package re.muwmix.yuma.ui.component.carousel
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +27,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -53,10 +49,7 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
-import re.muwmix.yuma.ui.theme.yumaCoverBorder
-import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
-import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.utils.resize
 import kotlin.math.PI
 import kotlin.math.abs
@@ -66,6 +59,21 @@ import kotlin.math.sin
 private const val MAX_VISIBLE_SLOT_DELTA = 2
 private const val REEL_ALPHA_FALLOFF_ORIGIN = 2.7f
 private const val REEL_OPAQUE_ALPHA_THRESHOLD = 0.999f
+private const val REEL_CAMERA_DISTANCE = 14f
+private const val REEL_ROTATION_FACTOR = -18f
+private const val REEL_MAX_ROTATION = 50f
+private const val BLANK_COVER_ALPHA = 0.2f
+private const val TOP_SCRIM_TOP_ALPHA = 0.70f
+private const val TOP_SCRIM_MID_STOP = 0.16f
+private const val TOP_SCRIM_MID_ALPHA = 0.35f
+private const val TOP_SCRIM_END_STOP = 0.36f
+private val PointerKickOffset = 7.dp
+private const val PointerKickRotation = -9f
+private const val PointerBurstScale = 0.18f
+private val RollOverlayHorizontalPadding = 20.dp
+private val RollOverlayBottomPadding = 64.dp
+private val RollTitleVerticalPadding = 1.dp
+private val RollArtistBottomPadding = 8.dp
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -97,7 +105,7 @@ internal fun HeroRollCard(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .heroPageMediaDrift(pageOffset)
+                .heroPageMediaDrift(pageOffset),
         ) {
             val unit = maxHeight.value / HeroCarouselTokens.GachaDesignHeight
             val focus = (unit * HeroCarouselTokens.GachaFocusSize).dp
@@ -118,7 +126,7 @@ internal fun HeroRollCard(
                 modifier = Modifier.fillMaxSize(),
             )
 
-            val blankCover = remember { ColorPainter(Color.White.copy(alpha = 0.2f)) }
+            val blankCover = remember { ColorPainter(Color.White.copy(alpha = BLANK_COVER_ALPHA)) }
             val centerIndex by remember(count) {
                 derivedStateOf {
                     if (count == 0) 0 else ((state.reel.value.roundToInt() % count) + count) % count
@@ -154,7 +162,7 @@ internal fun HeroRollCard(
                             .align(Alignment.TopEnd)
                             .offset(
                                 x = (unit * HeroCarouselTokens.GachaOverhang).dp,
-                                y = (unit * HeroCarouselTokens.GachaCenterY).dp - focus / 2
+                                y = (unit * HeroCarouselTokens.GachaCenterY).dp - focus / 2,
                             )
                             .size(focus)
                             .graphicsLayer {
@@ -167,8 +175,8 @@ internal fun HeroRollCard(
                                 transformOrigin = TransformOrigin(1f, 0.5f)
                                 val slots = d * HeroCarouselTokens.GachaPitch + HeroCarouselTokens.GachaFocusGap * d.coerceIn(-1f, 1f)
                                 translationY = slots * unit * density
-                                rotationX = (-d * 18f).coerceIn(-50f, 50f)
-                                cameraDistance = 14f * density
+                                rotationX = (d * REEL_ROTATION_FACTOR).coerceIn(-REEL_MAX_ROTATION, REEL_MAX_ROTATION)
+                                cameraDistance = REEL_CAMERA_DISTANCE * density
                                 val slotAlpha = (REEL_ALPHA_FALLOFF_ORIGIN - abs(d)).coerceIn(0f, 1f)
                                 alpha = slotAlpha
                                 compositingStrategy = if (!rolling || slotAlpha >= REEL_OPAQUE_ALPHA_THRESHOLD) {
@@ -190,7 +198,7 @@ internal fun HeroRollCard(
                                 } else {
                                     Modifier
                                 },
-                            )
+                            ),
                     )
                 }
             }
@@ -201,15 +209,15 @@ internal fun HeroRollCard(
                     .drawWithCache {
                         val topScrim = Brush.verticalGradient(
                             colorStops = arrayOf(
-                                0f to Color.Black.copy(alpha = 0.70f),
-                                0.16f to Color.Black.copy(alpha = 0.35f),
-                                0.36f to Color.Transparent,
+                                0f to Color.Black.copy(alpha = TOP_SCRIM_TOP_ALPHA),
+                                TOP_SCRIM_MID_STOP to Color.Black.copy(alpha = TOP_SCRIM_MID_ALPHA),
+                                TOP_SCRIM_END_STOP to Color.Transparent,
                             ),
                             startY = 0f,
                             endY = size.height,
                         )
                         onDrawBehind { drawRect(topScrim) }
-                    }
+                    },
             )
 
             Icon(
@@ -223,17 +231,17 @@ internal fun HeroRollCard(
                     )
                     .size(
                         width = (unit * HeroCarouselTokens.GachaPointerWidth).dp,
-                        height = (unit * HeroCarouselTokens.GachaPointerHeight).dp
+                        height = (unit * HeroCarouselTokens.GachaPointerHeight).dp,
                     )
                     .graphicsLayer {
                         val kick = state.pointerKick.value
-                        translationX = -kick * 7.dp.toPx()
-                        rotationZ = -kick * 9f
+                        translationX = -kick * PointerKickOffset.toPx()
+                        rotationZ = kick * PointerKickRotation
                         val win = state.burst.value
-                        val pop = if (win > 0f) 1f + 0.18f * sin(win * PI.toFloat()) else 1f
+                        val pop = if (win > 0f) 1f + PointerBurstScale * sin(win * PI.toFloat()) else 1f
                         scaleX = pop
                         scaleY = pop
-                    }
+                    },
             )
 
             Box(
@@ -241,26 +249,30 @@ internal fun HeroRollCard(
                     .align(Alignment.TopEnd)
                     .offset(
                         x = (unit * HeroCarouselTokens.GachaOverhang).dp,
-                        y = (unit * HeroCarouselTokens.GachaCenterY).dp - focus / 2
+                        y = (unit * HeroCarouselTokens.GachaCenterY).dp - focus / 2,
                     )
                     .size(focus)
                     .yumaClickable(
                         enabled = !rolling,
                         onClick = onRoll,
-                    )
+                    ),
             )
         }
 
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .heroPageTextDrift(pageOffset)
+                .heroPageTextDrift(pageOffset),
         ) {
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, bottom = 64.dp)
+                    .padding(
+                        start = RollOverlayHorizontalPadding,
+                        end = RollOverlayHorizontalPadding,
+                        bottom = RollOverlayBottomPadding,
+                    ),
             ) {
                 Text(
                     text = when {
@@ -284,7 +296,7 @@ internal fun HeroRollCard(
                     color = HeroCarouselTokens.ArtOverlayTextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 1.dp, bottom = 1.dp),
+                    modifier = Modifier.padding(vertical = RollTitleVerticalPadding),
                 )
 
                 if (result != null && !rolling && result.artist.isNotBlank()) {
@@ -294,127 +306,20 @@ internal fun HeroRollCard(
                         color = HeroCarouselTokens.ArtOverlayTextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(bottom = 8.dp),
+                        modifier = Modifier.padding(bottom = RollArtistBottomPadding),
                     )
                 } else {
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(RollArtistBottomPadding))
                 }
 
-                val tokens = LocalYumaDesignTokens.current
-                val actionPillShape = rememberYumaCardShape(tokens, radiusOverrideDp = 18f)
-                val primaryButtonContentColor = if (tokens.pixelCornersEnabled) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
-                } else {
-                    HeroCarouselTokens.ArtOverlayButtonContent
-                }
-                val secondaryButtonContentColor = if (tokens.pixelCornersEnabled) {
-                    MaterialTheme.colorScheme.onSurface
-                } else {
-                    HeroCarouselTokens.ArtOverlayTextPrimary
-                }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .height(36.dp)
-                            .yumaClickable(
-                                enabled = !rolling,
-                                onClick = {
-                                    if (result != null && !isResultPlaying) {
-                                        onPlayResult(result.id)
-                                    } else {
-                                        onRoll()
-                                    }
-                                }
-                            )
-                            .yumaHardShadow(shape = actionPillShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
-                            .then(
-                                if (tokens.pixelCornersEnabled) {
-                                    Modifier.yumaPixelSurface(
-                                        backgroundColor = MaterialTheme.colorScheme.primaryContainer,
-                                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
-                                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
-                                        ),
-                                        borderWidth = tokens.borderWidthDp.dp,
-                                        cornerRadiusDp = 18f,
-                                        tokens = tokens,
-                                    )
-                                } else {
-                                    Modifier
-                                        .clip(actionPillShape)
-                                        .yumaCoverBorder(shape = actionPillShape, tokens = tokens)
-                                        .background(HeroCarouselTokens.ArtOverlayButtonSurface)
-                                },
-                            )
-                            .padding(horizontal = 16.dp)
-                    ) {
-                        if (rolling || result == null || isResultPlaying) {
-                            HeroRollDie(spinning = rolling && !animationsDisabled, animationsDisabled = animationsDisabled)
-                            Spacer(modifier = Modifier.width(6.dp))
-                        } else {
-                            Icon(
-                                painter = painterResource(R.drawable.play),
-                                contentDescription = null,
-                                tint = primaryButtonContentColor,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                        }
-
-                        Text(
-                            text = when {
-                                rolling -> stringResource(R.string.quick_picks_hero_rolling)
-                                result != null && !isResultPlaying -> stringResource(R.string.play)
-                                result != null && isResultPlaying -> stringResource(R.string.quick_picks_hero_roll_again)
-                                else -> stringResource(R.string.quick_picks_hero_roll_action)
-                            },
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = primaryButtonContentColor,
-                        )
-                    }
-
-                    if (result != null && !rolling && !isResultPlaying) {
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .height(36.dp)
-                                .yumaClickable(onClick = onRoll)
-                                .yumaHardShadow(shape = actionPillShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
-                                .then(
-                                    if (tokens.pixelCornersEnabled) {
-                                        Modifier.yumaPixelSurface(
-                                            backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                            borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
-                                                alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
-                                            ),
-                                            borderWidth = tokens.borderWidthDp.dp,
-                                            cornerRadiusDp = 18f,
-                                            tokens = tokens,
-                                        )
-                                    } else {
-                                        Modifier
-                                            .clip(actionPillShape)
-                                            .yumaCoverBorder(shape = actionPillShape, tokens = tokens)
-                                            .background(HeroCarouselTokens.ArtOverlayButtonSecondarySurface)
-                                    },
-                                )
-                                .padding(horizontal = 16.dp)
-                        ) {
-                            HeroRollDie(spinning = false, animationsDisabled = animationsDisabled)
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.quick_picks_hero_roll_again),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Medium,
-                                color = secondaryButtonContentColor,
-                            )
-                        }
-                    }
-                }
+                HeroRollActionPills(
+                    rolling = rolling,
+                    resultId = result?.id,
+                    isResultPlaying = isResultPlaying,
+                    animationsDisabled = animationsDisabled,
+                    onRoll = onRoll,
+                    onPlayResult = onPlayResult,
+                )
             }
         }
     }

@@ -20,8 +20,13 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.delay
 import re.muwmix.yuma.designsystem.R
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.ui.platform.LocalResources
+
+private val DEFAULT_FRAME_DURATION = 250.milliseconds
+private const val DEFAULT_HOLD_FRAME_INDEX = 4
+private val DEFAULT_HOLD_FRAME_DURATION = 550.milliseconds
 
 @Composable
 fun YumaPixelMascotSprite(
@@ -30,7 +35,9 @@ fun YumaPixelMascotSprite(
     @DrawableRes spriteRes: Int = R.drawable.yuma_dj,
     columns: Int = 3,
     rows: Int = 3,
-    frameDurationProvider: (frameIndex: Int) -> Long = { frame -> if (frame == 4) 550L else 250L },
+    frameDuration: Duration = DEFAULT_FRAME_DURATION,
+    holdFrameIndex: Int = DEFAULT_HOLD_FRAME_INDEX,
+    holdFrameDuration: Duration = DEFAULT_HOLD_FRAME_DURATION,
 ) {
     val resources = LocalResources.current
     val sheet = remember(spriteRes, resources) {
@@ -39,19 +46,19 @@ fun YumaPixelMascotSprite(
 
     var frameIndex by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(isAnimating, columns, rows, frameDurationProvider) {
+    LaunchedEffect(isAnimating, columns, rows, frameDuration, holdFrameIndex, holdFrameDuration) {
         val totalFrames = columns * rows
         if (!isAnimating || columns <= 0 || rows <= 0 || totalFrames <= 0) {
             frameIndex = 0
             return@LaunchedEffect
         }
         while (true) {
-            val durationMs = frameDurationProvider(frameIndex)
-            if (durationMs <= 0L) {
+            val nextDelay = if (frameIndex == holdFrameIndex) holdFrameDuration else frameDuration
+            if (nextDelay <= Duration.ZERO) {
                 frameIndex = 0
                 return@LaunchedEffect
             }
-            delay(durationMs.milliseconds)
+            delay(nextDelay)
             frameIndex = (frameIndex + 1) % totalFrames
         }
     }

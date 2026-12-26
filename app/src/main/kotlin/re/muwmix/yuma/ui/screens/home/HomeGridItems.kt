@@ -81,114 +81,142 @@ internal fun YouTubeGridItemWrapper(
             else -> cardWidth
         }
 
-    val currentMetadata = mediaMetadata()
-    val gridItemContent: @Composable () -> Unit = {
-        YouTubeGridItem(
-            item = item,
-            isActive = item.id in listOf(currentMetadata?.album?.id, currentMetadata?.id),
-            isPlaying = isPlaying(),
-            coroutineScope = scope,
-            thumbnailRatio = 1f,
-            thumbnailHeight = thumbnailHeight,
-            thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
-            thumbnailModifier =
-                Modifier.containerTransformSource(
-                    key =
+    val itemModifier =
+        modifier
+            .focusable()
+            .yumaClickable(
+                pressedScale = 0.96f,
+                onLongClick = {
+                    haptics.longPress()
+                    menuState.show {
                         when (item) {
-                            is AlbumItem -> "album-${item.id}"
-                            is ArtistItem -> "artist-${item.id}"
-                            is PlaylistItem -> "playlist-${item.id}"
-                            else -> null
-                        },
-                    cornerRadius = HomeShelfThumbnailCornerRadius,
-                    coverUrl = item.thumbnail,
-                    isCircle = item is ArtistItem && !tokens.pixelCornersEnabled,
-                ),
-            modifier =
-                modifier
-                    .focusable()
-                    .yumaClickable(
-                        pressedScale = 0.96f,
-                        onLongClick = {
-                            haptics.longPress()
-                            menuState.show {
-                                when (item) {
-                                    is SongItem -> {
-                                        YouTubeSongMenu(
-                                            song = item,
-                                            navController = navController,
-                                            onDismiss = menuState::dismiss,
-                                        )
-                                    }
-
-                                    is AlbumItem -> {
-                                        YouTubeAlbumMenu(
-                                            albumItem = item,
-                                            navController = navController,
-                                            onDismiss = menuState::dismiss,
-                                        )
-                                    }
-
-                                    is ArtistItem -> {
-                                        YouTubeArtistMenu(
-                                            artist = item,
-                                            onDismiss = menuState::dismiss,
-                                        )
-                                    }
-
-                                    is PlaylistItem -> {
-                                        YouTubePlaylistMenu(
-                                            playlist = item,
-                                            coroutineScope = scope,
-                                            onDismiss = menuState::dismiss,
-                                        )
-                                    }
-                                }
+                            is SongItem -> {
+                                YouTubeSongMenu(
+                                    song = item,
+                                    navController = navController,
+                                    onDismiss = menuState::dismiss,
+                                )
                             }
-                        },
-                        onClick = {
-                            when (item) {
-                                is SongItem -> {
-                                    playerConnection.playQueue(
-                                        YouTubeQueue(
-                                            item.endpoint ?: WatchEndpoint(videoId = item.id),
-                                            item.toMediaMetadata(),
-                                        ),
-                                    )
-                                }
 
-                                is AlbumItem -> {
-                                    navController.navigate("album/${item.id}")
-                                }
-
-                                is ArtistItem -> {
-                                    navController.navigate("artist/${item.id}")
-                                }
-
-                                is PlaylistItem -> {
-                                    navController.navigate("online_playlist/${item.id}")
-                                }
+                            is AlbumItem -> {
+                                YouTubeAlbumMenu(
+                                    albumItem = item,
+                                    navController = navController,
+                                    onDismiss = menuState::dismiss,
+                                )
                             }
-                        },
-                    )
-                    .then(
-                        if (tokens.pixelCornersEnabled) {
-                            Modifier
-                                .yumaGlassCard(shape = outerCardShape)
-                                .padding(8.dp)
-                        } else {
-                            Modifier
-                        },
-                    ),
+
+                            is ArtistItem -> {
+                                YouTubeArtistMenu(
+                                    artist = item,
+                                    onDismiss = menuState::dismiss,
+                                )
+                            }
+
+                            is PlaylistItem -> {
+                                YouTubePlaylistMenu(
+                                    playlist = item,
+                                    coroutineScope = scope,
+                                    onDismiss = menuState::dismiss,
+                                )
+                            }
+                        }
+                    }
+                },
+                onClick = {
+                    when (item) {
+                        is SongItem -> {
+                            playerConnection.playQueue(
+                                YouTubeQueue(
+                                    item.endpoint ?: WatchEndpoint(videoId = item.id),
+                                    item.toMediaMetadata(),
+                                ),
+                            )
+                        }
+
+                        is AlbumItem -> {
+                            navController.navigate("album/${item.id}")
+                        }
+
+                        is ArtistItem -> {
+                            navController.navigate("artist/${item.id}")
+                        }
+
+                        is PlaylistItem -> {
+                            navController.navigate("online_playlist/${item.id}")
+                        }
+                    }
+                },
+            )
+            .then(
+                if (tokens.pixelCornersEnabled) {
+                    Modifier
+                        .yumaGlassCard(shape = outerCardShape)
+                        .padding(8.dp)
+                } else {
+                    Modifier
+                },
+            )
+    val thumbnailModifier =
+        Modifier.containerTransformSource(
+            key =
+                when (item) {
+                    is AlbumItem -> "album-${item.id}"
+                    is ArtistItem -> "artist-${item.id}"
+                    is PlaylistItem -> "playlist-${item.id}"
+                    else -> null
+                },
+            cornerRadius = HomeShelfThumbnailCornerRadius,
+            coverUrl = item.thumbnail,
+            isCircle = item is ArtistItem && !tokens.pixelCornersEnabled,
         )
-    }
     if (tokens.pixelCornersEnabled) {
         CompositionLocalProvider(LocalYumaSurfaceColor provides pixelCardBg) {
-            gridItemContent()
+            YouTubeGridItemLeaf(
+                item = item,
+                mediaMetadata = mediaMetadata,
+                isPlaying = isPlaying,
+                scope = scope,
+                thumbnailHeight = thumbnailHeight,
+                thumbnailModifier = thumbnailModifier,
+                modifier = itemModifier,
+            )
         }
     } else {
-        gridItemContent()
+        YouTubeGridItemLeaf(
+            item = item,
+            mediaMetadata = mediaMetadata,
+            isPlaying = isPlaying,
+            scope = scope,
+            thumbnailHeight = thumbnailHeight,
+            thumbnailModifier = thumbnailModifier,
+            modifier = itemModifier,
+        )
     }
+}
+
+@Composable
+private fun YouTubeGridItemLeaf(
+    item: YTItem,
+    mediaMetadata: () -> MediaMetadata?,
+    isPlaying: () -> Boolean,
+    scope: CoroutineScope,
+    thumbnailHeight: Dp,
+    thumbnailModifier: Modifier,
+    modifier: Modifier,
+) {
+    val currentMetadata = mediaMetadata()
+    YouTubeGridItem(
+        item = item,
+        isActive = item.id == currentMetadata?.album?.id || item.id == currentMetadata?.id,
+        isPlaying = isPlaying(),
+        coroutineScope = scope,
+        thumbnailRatio = 1f,
+        thumbnailHeight = thumbnailHeight,
+        thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
+        thumbnailModifier = thumbnailModifier,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -207,10 +235,11 @@ internal fun LocalGridItem(
     val haptics = rememberYumaHaptics()
     when (item) {
         is Song -> {
-            SongGridItem(
+            LocalSongGridItemLeaf(
                 song = item,
-                thumbnailHeight = cardWidth,
-                thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
+                mediaMetadata = mediaMetadata,
+                isPlaying = isPlaying,
+                cardWidth = cardWidth,
                 modifier =
                     modifier
                         .fillMaxWidth()
@@ -235,19 +264,16 @@ internal fun LocalGridItem(
                                 }
                             },
                         ),
-                isActive = item.id == mediaMetadata()?.id,
-                isPlaying = isPlaying(),
             )
         }
 
         is Album -> {
-            AlbumGridItem(
+            LocalAlbumGridItemLeaf(
                 album = item,
-                isActive = item.id == mediaMetadata()?.album?.id,
-                isPlaying = isPlaying(),
-                coroutineScope = scope,
-                thumbnailHeight = cardWidth,
-                thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
+                mediaMetadata = mediaMetadata,
+                isPlaying = isPlaying,
+                scope = scope,
+                cardWidth = cardWidth,
                 thumbnailModifier =
                     Modifier.containerTransformSource(
                         key = "album-${item.id}",
@@ -308,4 +334,44 @@ internal fun LocalGridItem(
 
         is Playlist -> { /* Not displayed */ }
     }
+}
+
+@Composable
+private fun LocalSongGridItemLeaf(
+    song: Song,
+    mediaMetadata: () -> MediaMetadata?,
+    isPlaying: () -> Boolean,
+    cardWidth: Dp,
+    modifier: Modifier,
+) {
+    SongGridItem(
+        song = song,
+        thumbnailHeight = cardWidth,
+        thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
+        modifier = modifier,
+        isActive = song.id == mediaMetadata()?.id,
+        isPlaying = isPlaying(),
+    )
+}
+
+@Composable
+private fun LocalAlbumGridItemLeaf(
+    album: Album,
+    mediaMetadata: () -> MediaMetadata?,
+    isPlaying: () -> Boolean,
+    scope: CoroutineScope,
+    cardWidth: Dp,
+    thumbnailModifier: Modifier,
+    modifier: Modifier,
+) {
+    AlbumGridItem(
+        album = album,
+        isActive = album.id == mediaMetadata()?.album?.id,
+        isPlaying = isPlaying(),
+        coroutineScope = scope,
+        thumbnailHeight = cardWidth,
+        thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
+        thumbnailModifier = thumbnailModifier,
+        modifier = modifier,
+    )
 }
