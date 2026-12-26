@@ -29,7 +29,7 @@ fun YumaPixelMascotSprite(
     @DrawableRes spriteRes: Int = R.drawable.yuma_dj,
     columns: Int = 3,
     rows: Int = 3,
-    frameDurationMs: Long = 140L,
+    frameDurationProvider: (frameIndex: Int) -> Long = { frame -> if (frame == 2) 550L else 250L },
 ) {
     val resources = LocalContext.current.resources
     val sheet = remember(spriteRes, resources) {
@@ -38,14 +38,19 @@ fun YumaPixelMascotSprite(
 
     var frameIndex by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(isAnimating, columns, rows, frameDurationMs) {
+    LaunchedEffect(isAnimating, columns, rows, frameDurationProvider) {
         val totalFrames = columns * rows
-        if (!isAnimating || columns <= 0 || rows <= 0 || totalFrames <= 0 || frameDurationMs <= 0L) {
+        if (!isAnimating || columns <= 0 || rows <= 0 || totalFrames <= 0) {
             frameIndex = 0
             return@LaunchedEffect
         }
         while (true) {
-            delay(frameDurationMs)
+            val durationMs = frameDurationProvider(frameIndex)
+            if (durationMs <= 0L) {
+                frameIndex = 0
+                return@LaunchedEffect
+            }
+            delay(durationMs)
             frameIndex = (frameIndex + 1) % totalFrames
         }
     }

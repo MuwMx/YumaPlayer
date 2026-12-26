@@ -143,10 +143,16 @@ private fun PlayerModeChip(
     onClick: () -> Unit,
 ) {
     val tokens = LocalYumaDesignTokens.current
+    val colorScheme = MaterialTheme.colorScheme
     val surfaceColor = if (isVideoModeOn) {
         Color.White.copy(alpha = 0.14f)
     } else {
         Color.Black.copy(alpha = 0.24f)
+    }
+    val labelColor = if (tokens.pixelCornersEnabled) {
+        if (isVideoModeOn) colorScheme.onPrimaryContainer else colorScheme.onSurface
+    } else {
+        Color.White.copy(alpha = if (isVideoModeOn) 0.95f else 0.78f)
     }
 
     Box(
@@ -156,8 +162,8 @@ private fun PlayerModeChip(
             .then(
                 if (tokens.pixelCornersEnabled) {
                     Modifier.yumaPixelSurface(
-                        backgroundColor = if (isVideoModeOn) Color(0xFF2E2E2E) else Color(0xFF141414),
-                        borderColor = Color.White.copy(alpha = 0.28f),
+                        backgroundColor = if (isVideoModeOn) colorScheme.primaryContainer else colorScheme.surfaceContainerHigh,
+                        borderColor = colorScheme.outlineVariant.copy(alpha = tokens.surfaceBorderAlpha),
                         borderWidth = 1.dp,
                         cornerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(8f),
                         tokens = tokens,
@@ -179,7 +185,7 @@ private fun PlayerModeChip(
         ) { text ->
             Text(
                 text = text,
-                color = Color.White.copy(alpha = if (isVideoModeOn) 0.95f else 0.78f),
+                color = labelColor,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,

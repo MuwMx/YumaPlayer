@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -115,6 +116,7 @@ internal fun VideoCoverOverlay(
     val context = LocalContext.current
     val autoCap = remember(context) { YouTubeVideoModeState.computeAutoCap(context) }
     val tokens = LocalYumaDesignTokens.current
+    val colorScheme = MaterialTheme.colorScheme
     val shape24 = remember { RoundedCornerShape(24.dp) }
     val canvasGlassState = LocalCanvasGlassState.current
     val isGlassSamplingActive by rememberUpdatedState(
@@ -180,8 +182,8 @@ internal fun VideoCoverOverlay(
                     .then(
                         if (tokens.pixelCornersEnabled) {
                             Modifier.yumaPixelSurface(
-                                backgroundColor = Color(0xFF141414),
-                                borderColor = Color.White.copy(alpha = 0.24f),
+                                backgroundColor = colorScheme.surfaceContainerHigh,
+                                borderColor = colorScheme.outlineVariant.copy(alpha = tokens.surfaceBorderAlpha),
                                 borderWidth = 1.dp,
                                 cornerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(6f),
                                 tokens = tokens,
@@ -197,7 +199,7 @@ internal fun VideoCoverOverlay(
                 Icon(
                     painter = painterResource(R.drawable.ic_fullscreen),
                     contentDescription = stringResource(R.string.video_fullscreen),
-                    tint = Color.White,
+                    tint = if (tokens.pixelCornersEnabled) colorScheme.onSurface else Color.White,
                     modifier = Modifier.size(18.dp),
                 )
             }

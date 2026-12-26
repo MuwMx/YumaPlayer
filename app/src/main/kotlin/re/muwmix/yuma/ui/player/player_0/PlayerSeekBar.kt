@@ -10,6 +10,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -261,14 +262,15 @@ private fun PlayerCodecBadge(
     onClick: () -> Unit,
 ) {
     val tokens = LocalYumaDesignTokens.current
+    val colorScheme = MaterialTheme.colorScheme
     Box(
         modifier = Modifier
             .yumaClickable(enabled = enabled, onClick = onClick)
             .then(
                 if (tokens.pixelCornersEnabled) {
                     Modifier.yumaPixelSurface(
-                        backgroundColor = Color(0xFF1A1A1A),
-                        borderColor = Color.White.copy(alpha = 0.24f),
+                        backgroundColor = colorScheme.surfaceContainerHigh,
+                        borderColor = colorScheme.outlineVariant.copy(alpha = tokens.surfaceBorderAlpha),
                         borderWidth = 1.dp,
                         cornerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(6f),
                         tokens = tokens,
@@ -302,7 +304,7 @@ private fun PlayerCodecBadge(
                 )
                 Text(
                     text = stringResource(R.string.mixing),
-                    color = Color(0xCCFFFFFF),
+                    color = if (tokens.pixelCornersEnabled) colorScheme.primary else Color(0xCCFFFFFF),
                     fontFamily = LocalAccentFontFamily.current,
                     fontSize = 10.sp,
                     modifier = Modifier.graphicsLayer { alpha = pulseAlpha }
@@ -310,7 +312,7 @@ private fun PlayerCodecBadge(
             } else {
                 Text(
                     text = codecInfo,
-                    color = Color(0x80FFFFFF),
+                    color = if (tokens.pixelCornersEnabled) colorScheme.onSurfaceVariant else Color(0x80FFFFFF),
                     fontFamily = LocalAccentFontFamily.current,
                     fontSize = 10.sp
                 )

@@ -18,9 +18,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -79,7 +79,11 @@ internal fun OverlayCapsuleShell(
                 if (tokens.pixelCornersEnabled) {
                     Modifier.yumaPixelSurface(
                         backgroundColor = capsuleColor,
-                        borderColor = if (isBlurBackgroundEnabled) Color(0x22FFFFFF) else Color.Unspecified,
+                        borderColor = if (isBlurBackgroundEnabled) {
+                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = tokens.surfaceBorderAlpha)
+                        } else {
+                            Color.Unspecified
+                        },
                         borderWidth = if (isBlurBackgroundEnabled) 1.dp else 0.dp,
                         cornerRadiusDp = tokens.cornerRadiusDp,
                         tokens = tokens,

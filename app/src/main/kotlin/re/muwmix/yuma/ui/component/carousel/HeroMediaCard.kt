@@ -7,9 +7,7 @@
 package re.muwmix.yuma.ui.component.carousel
 
 import android.graphics.Shader
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -61,6 +59,7 @@ import re.muwmix.yuma.ui.screens.home.HomeLayoutConfig
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaCombinedClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
@@ -87,7 +86,7 @@ internal fun rememberHeroImageSizePx(): Pair<Int, Int> {
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun HeroMediaCard(
     item: HeroItem,
@@ -139,7 +138,7 @@ internal fun HeroMediaCard(
         curve = wipeCurve,
         blur = edgeBlur,
         blurFactor = blurFactor,
-        modifier = modifier.combinedClickable(
+        modifier = modifier.yumaCombinedClickable(
             onClick = onPrimaryClick,
             onLongClick = onLongClick,
         ),
@@ -316,16 +315,21 @@ internal fun HeroMediaCard(
                     if (isThisPlaying) R.string.widget_pause else R.string.play
                 )
 
+                val actionContentColor = if (tokens.pixelCornersEnabled) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    HeroCarouselTokens.ArtOverlayButtonContent
+                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .height(36.dp)
-                        .combinedClickable(onClick = onPrimaryClick, onLongClick = onLongClick)
+                        .yumaCombinedClickable(onClick = onPrimaryClick, onLongClick = onLongClick)
                         .yumaHardShadow(shape = actionPillShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
                         .then(
                             if (tokens.pixelCornersEnabled) {
                                 Modifier.yumaPixelSurface(
-                                    backgroundColor = HeroCarouselTokens.ArtOverlayButtonSurface,
+                                    backgroundColor = MaterialTheme.colorScheme.primaryContainer,
                                     borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
                                         alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
                                     ),
@@ -346,7 +350,7 @@ internal fun HeroMediaCard(
                         Icon(
                             painter = painterResource(resolvedLeadingIcon),
                             contentDescription = null,
-                            tint = HeroCarouselTokens.ArtOverlayButtonContent,
+                            tint = actionContentColor,
                             modifier = Modifier.size(20.dp),
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -355,14 +359,14 @@ internal fun HeroMediaCard(
                         text = resolvedActionLabel,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
-                        color = HeroCarouselTokens.ArtOverlayButtonContent,
+                        color = actionContentColor,
                     )
                     if (trailingIconRes != null) {
                         Spacer(modifier = Modifier.width(6.dp))
                         Icon(
                             painter = painterResource(trailingIconRes),
                             contentDescription = null,
-                            tint = HeroCarouselTokens.ArtOverlayButtonContent,
+                            tint = actionContentColor,
                             modifier = Modifier.size(16.dp),
                         )
                     }

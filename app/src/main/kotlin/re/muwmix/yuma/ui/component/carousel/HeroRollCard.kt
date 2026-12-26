@@ -7,7 +7,6 @@
 package re.muwmix.yuma.ui.component.carousel
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -20,8 +19,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +50,7 @@ import coil3.size.Scale
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
@@ -206,9 +204,7 @@ internal fun HeroRollCard(
                         y = (unit * HeroCarouselTokens.GachaCenterY).dp - focus / 2
                     )
                     .size(focus)
-                    .clickable(
-                        interactionSource = null,
-                        indication = null,
+                    .yumaClickable(
                         enabled = !rolling,
                         onClick = onRoll,
                     )
@@ -266,6 +262,16 @@ internal fun HeroRollCard(
 
                 val tokens = LocalYumaDesignTokens.current
                 val actionPillShape = rememberYumaCardShape(tokens, radiusOverrideDp = 18f)
+                val primaryButtonContentColor = if (tokens.pixelCornersEnabled) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    HeroCarouselTokens.ArtOverlayButtonContent
+                }
+                val secondaryButtonContentColor = if (tokens.pixelCornersEnabled) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    HeroCarouselTokens.ArtOverlayTextPrimary
+                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -273,7 +279,7 @@ internal fun HeroRollCard(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .height(36.dp)
-                            .clickable(
+                            .yumaClickable(
                                 enabled = !rolling,
                                 onClick = {
                                     if (result != null && !isResultPlaying) {
@@ -287,7 +293,7 @@ internal fun HeroRollCard(
                             .then(
                                 if (tokens.pixelCornersEnabled) {
                                     Modifier.yumaPixelSurface(
-                                        backgroundColor = HeroCarouselTokens.ArtOverlayButtonSurface,
+                                        backgroundColor = MaterialTheme.colorScheme.primaryContainer,
                                         borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
                                             alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
                                         ),
@@ -311,7 +317,7 @@ internal fun HeroRollCard(
                             Icon(
                                 painter = painterResource(R.drawable.play),
                                 contentDescription = null,
-                                tint = HeroCarouselTokens.ArtOverlayButtonContent,
+                                tint = primaryButtonContentColor,
                                 modifier = Modifier.size(20.dp),
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -326,7 +332,7 @@ internal fun HeroRollCard(
                             },
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
-                            color = HeroCarouselTokens.ArtOverlayButtonContent,
+                            color = primaryButtonContentColor,
                         )
                     }
 
@@ -336,12 +342,12 @@ internal fun HeroRollCard(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .height(36.dp)
-                                .clickable(onClick = onRoll)
+                                .yumaClickable(onClick = onRoll)
                                 .yumaHardShadow(shape = actionPillShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
                                 .then(
                                     if (tokens.pixelCornersEnabled) {
                                         Modifier.yumaPixelSurface(
-                                            backgroundColor = HeroCarouselTokens.ArtOverlayButtonSecondarySurface,
+                                            backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                             borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
                                                 alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
                                             ),
@@ -364,7 +370,7 @@ internal fun HeroRollCard(
                                 text = stringResource(R.string.quick_picks_hero_roll_again),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Medium,
-                                color = HeroCarouselTokens.ArtOverlayTextPrimary,
+                                color = secondaryButtonContentColor,
                             )
                         }
                     }

@@ -30,12 +30,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -56,7 +58,10 @@ import re.muwmix.yuma.LocalAnimationLevel
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 private val ContainerHorizontalPad = 0.dp
 
@@ -86,6 +91,13 @@ fun PlayerTransportControls(
     isLarge: Boolean = true,
     enabled: Boolean = true,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val colorScheme = MaterialTheme.colorScheme
+    val isPixel = tokens.pixelCornersEnabled
+    val islandShape = RoundedCornerShape(tokens.cornerRadiusDp.dp)
+    val buttonPixelRadius = tokens.cornerRadiusDp.coerceAtMost(8f)
+    val borderColor = colorScheme.outlineVariant.copy(alpha = tokens.surfaceBorderAlpha)
+
     val animatedAccentColor by animateColorAsState(
         targetValue = vibrantColor,
         animationSpec = tween(500),
@@ -93,20 +105,43 @@ fun PlayerTransportControls(
     )
 
     val playPauseIcon = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow
+    val playPausePixelIcon = if (isPlaying) R.drawable.ic_pause_pixel else R.drawable.ic_play_pixel
+    val centerContentColor = if (isPixel) colorScheme.onPrimaryContainer else Color(0xFF121212)
+    val sideIconColor = if (isPixel) colorScheme.onSurface else Color.White
 
     val isShuffleActive = state.shuffleState != "off"
-    val shuffleColor = if (isShuffleActive) animatedAccentColor else Color.White.copy(alpha = 0.5f)
-    val shuffleIcon = when (state.shuffleState) {
-        "smart" -> R.drawable.ic_shuffle_mix
-        else -> R.drawable.ic_shuffle
+    val shuffleColor = if (isPixel) {
+        if (isShuffleActive) colorScheme.primary else colorScheme.onSurfaceVariant
+    } else if (isShuffleActive) {
+        animatedAccentColor
+    } else {
+        Color.White.copy(alpha = 0.5f)
+    }
+    val shuffleIcon = if (isPixel) {
+        R.drawable.ic_shuffle_pixel
+    } else {
+        when (state.shuffleState) {
+            "smart" -> R.drawable.ic_shuffle_mix
+            else -> R.drawable.ic_shuffle
+        }
     }
 
     val isRepeatActive = state.repeatState != "off"
-    val repeatColor = if (isRepeatActive) animatedAccentColor else Color.White.copy(alpha = 0.5f)
-    val repeatIcon = when (state.repeatState) {
-        "one" -> R.drawable.ic_repeat_one
-        "all", "on" -> R.drawable.ic_repeat_on
-        else -> R.drawable.ic_repeat
+    val repeatColor = if (isPixel) {
+        if (isRepeatActive) colorScheme.primary else colorScheme.onSurfaceVariant
+    } else if (isRepeatActive) {
+        animatedAccentColor
+    } else {
+        Color.White.copy(alpha = 0.5f)
+    }
+    val repeatIcon = if (isPixel) {
+        if (state.repeatState == "one") R.drawable.ic_repeat_one_pixel else R.drawable.ic_repeat_pixel
+    } else {
+        when (state.repeatState) {
+            "one" -> R.drawable.ic_repeat_one
+            "all", "on" -> R.drawable.ic_repeat_on
+            else -> R.drawable.ic_repeat
+        }
     }
 
     Box(
@@ -134,7 +169,7 @@ fun PlayerTransportControls(
                         onAction(PlayerAction.Shuffle)
                     }
                     .size(OuterButtonSize)
-                    .clip(CircleShape),
+                    .clip(if (isPixel) RoundedCornerShape(buttonPixelRadius.dp) else CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Image(
@@ -151,19 +186,37 @@ fun PlayerTransportControls(
                 modifier = Modifier
                     .weight(1f)
                     .height(CapsuleHeight)
-                    .clip(CircleShape)
-                    .background(animatedAccentColor.copy(alpha = 0.12f))
-                    .border(
-                        BorderStroke(
-                            CapsuleBorderWidth,
-                            Brush.verticalGradient(
-                                listOf(
-                                    animatedAccentColor.copy(alpha = 0.18f),
-                                    animatedAccentColor.copy(alpha = 0.08f),
-                                ),
-                            ),
-                        ),
-                        CircleShape,
+                    .then(
+                        if (isPixel) {
+                            Modifier
+                                .yumaHardShadow(
+                                    shape = islandShape,
+                                    enabled = tokens.hardShadowEnabled,
+                                )
+                                .yumaPixelSurface(
+                                    backgroundColor = colorScheme.surfaceContainerHigh,
+                                    borderColor = borderColor,
+                                    borderWidth = tokens.borderWidthDp.dp,
+                                    cornerRadiusDp = tokens.cornerRadiusDp,
+                                    tokens = tokens,
+                                )
+                        } else {
+                            Modifier
+                                .clip(CircleShape)
+                                .background(animatedAccentColor.copy(alpha = 0.12f))
+                                .border(
+                                    BorderStroke(
+                                        CapsuleBorderWidth,
+                                        Brush.verticalGradient(
+                                            listOf(
+                                                animatedAccentColor.copy(alpha = 0.18f),
+                                                animatedAccentColor.copy(alpha = 0.08f),
+                                            ),
+                                        ),
+                                    ),
+                                    CircleShape,
+                                )
+                        }
                     )
                     .padding(horizontal = CapsulePadHorizontal),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -176,14 +229,18 @@ fun PlayerTransportControls(
                             onAction(PlayerAction.Previous())
                         }
                         .size(SkipButtonSize)
-                        .clip(CircleShape),
+                        .clip(if (isPixel) RoundedCornerShape(buttonPixelRadius.dp) else CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(
-                        painter = rememberVectorPainter(Icons.Rounded.SkipPrevious),
+                        painter = if (isPixel) {
+                            painterResource(id = R.drawable.ic_skip_previous_pixel)
+                        } else {
+                            rememberVectorPainter(Icons.Rounded.SkipPrevious)
+                        },
                         contentDescription = stringResource(R.string.previous_track),
                         modifier = Modifier.size(SkipIconSize),
-                        colorFilter = ColorFilter.tint(Color.White),
+                        colorFilter = ColorFilter.tint(sideIconColor),
                     )
                 }
 
@@ -196,25 +253,42 @@ fun PlayerTransportControls(
                             }
                         }
                         .size(CenterButtonSize)
-                        .clip(CircleShape)
-                        .drawBehind {
-                            drawCircle(animatedAccentColor)
-                        },
+                        .then(
+                            if (isPixel) {
+                                Modifier.yumaPixelSurface(
+                                    backgroundColor = colorScheme.primaryContainer,
+                                    borderColor = borderColor,
+                                    borderWidth = 1.dp,
+                                    cornerRadiusDp = buttonPixelRadius,
+                                    tokens = tokens,
+                                )
+                            } else {
+                                Modifier
+                                    .clip(CircleShape)
+                                    .drawBehind {
+                                        drawCircle(animatedAccentColor)
+                                    }
+                            }
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (state.isLoading) {
                         CircularWavyProgressIndicator(
                             modifier = Modifier.size(CenterIconSize - 12.dp),
-                            color = Color(0xFF121212),
+                            color = centerContentColor,
                         )
                     } else {
                         val animationLevel = LocalAnimationLevel.current
                         if (animationLevel == AnimationLevel.OFF) {
                             Image(
-                                painter = rememberVectorPainter(playPauseIcon),
+                                painter = if (isPixel) {
+                                    painterResource(id = playPausePixelIcon)
+                                } else {
+                                    rememberVectorPainter(playPauseIcon)
+                                },
                                 contentDescription = stringResource(R.string.play_pause),
                                 modifier = Modifier.size(CenterIconSize),
-                                colorFilter = ColorFilter.tint(Color(0xFF121212)),
+                                colorFilter = ColorFilter.tint(centerContentColor),
                             )
                         } else {
                             AnimatedContent(
@@ -234,7 +308,6 @@ fun PlayerTransportControls(
                                 },
                                 label = "TransportPlayPause",
                             ) { playing ->
-                                val icon = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow
                                 val iconRotation by transition.animateFloat(
                                     transitionSpec = { tween(180) },
                                     label = "TransportPlayPauseRotation",
@@ -248,12 +321,20 @@ fun PlayerTransportControls(
                                     }
                                 }
                                 Image(
-                                    painter = rememberVectorPainter(icon),
+                                    painter = if (isPixel) {
+                                        painterResource(
+                                            id = if (playing) R.drawable.ic_pause_pixel else R.drawable.ic_play_pixel,
+                                        )
+                                    } else {
+                                        rememberVectorPainter(
+                                            if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                        )
+                                    },
                                     contentDescription = stringResource(R.string.play_pause),
                                     modifier = Modifier
                                         .size(CenterIconSize)
                                         .graphicsLayer { rotationZ = iconRotation },
-                                    colorFilter = ColorFilter.tint(Color(0xFF121212)),
+                                    colorFilter = ColorFilter.tint(centerContentColor),
                                 )
                             }
                         }
@@ -267,14 +348,18 @@ fun PlayerTransportControls(
                             onAction(PlayerAction.Next)
                         }
                         .size(SkipButtonSize)
-                        .clip(CircleShape),
+                        .clip(if (isPixel) RoundedCornerShape(buttonPixelRadius.dp) else CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(
-                        painter = rememberVectorPainter(Icons.Rounded.SkipNext),
+                        painter = if (isPixel) {
+                            painterResource(id = R.drawable.ic_skip_next_pixel)
+                        } else {
+                            rememberVectorPainter(Icons.Rounded.SkipNext)
+                        },
                         contentDescription = stringResource(R.string.next_track),
                         modifier = Modifier.size(SkipIconSize),
-                        colorFilter = ColorFilter.tint(Color.White),
+                        colorFilter = ColorFilter.tint(sideIconColor),
                     )
                 }
             }
@@ -288,7 +373,7 @@ fun PlayerTransportControls(
                         onAction(PlayerAction.Repeat)
                     }
                     .size(OuterButtonSize)
-                    .clip(CircleShape),
+                    .clip(if (isPixel) RoundedCornerShape(buttonPixelRadius.dp) else CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Image(
