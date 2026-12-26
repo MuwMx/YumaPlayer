@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,7 +39,13 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
+import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
 internal fun TopBarAccountMenuContent(
@@ -54,87 +61,129 @@ internal fun TopBarAccountMenuContent(
     hasUnreadNews: Boolean = false,
     hasUpdate: Boolean = false,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val cardRadiusDp = if (tokens.pixelCornersEnabled) tokens.cornerRadiusDp.coerceAtMost(16f) else 16f
+    val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = cardRadiusDp)
+    val avatarShape = rememberYumaArtistShape(tokens)
+    val pixelAvatarRadiusDp = (tokens.cornerRadiusDp * 0.7f).coerceAtMost(10f)
     val gradientStart = accentColor?.copy(alpha = 0.35f)
         ?: MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+    val pixelCardBg = MaterialTheme.colorScheme.surfaceContainerLow
 
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 4.dp)
             .yumaClickable(pressedScale = 0.96f, onClick = onNavigateProfile),
-        shape = RoundedCornerShape(16.dp),
+        shape = cardShape,
         color = Color.Transparent,
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(
-                    Brush.horizontalGradient(
-                        colors = listOf(
-                            gradientStart,
-                            Color.Transparent,
-                        ),
-                    ),
-                )
-                .border(
-                    width = SettingsDimensions.GlassBorderThickness,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.30f),
-                    shape = RoundedCornerShape(16.dp),
+                .then(
+                    if (tokens.pixelCornersEnabled) {
+                        Modifier.yumaPixelSurface(
+                            backgroundColor = pixelCardBg,
+                            borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                            ),
+                            cornerRadiusDp = cardRadiusDp,
+                            tokens = tokens,
+                        )
+                    } else {
+                        Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(
+                                Brush.horizontalGradient(
+                                    colors = listOf(
+                                        gradientStart,
+                                        Color.Transparent,
+                                    ),
+                                ),
+                            )
+                            .border(
+                                width = SettingsDimensions.GlassBorderThickness,
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.30f),
+                                shape = RoundedCornerShape(16.dp),
+                            )
+                    },
                 )
                 .padding(horizontal = 12.dp, vertical = 10.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                AsyncImage(
-                    model = avatarUrl,
-                    placeholder = painterResource(R.drawable.person),
-                    error = painterResource(R.drawable.person),
-                    fallback = painterResource(R.drawable.person),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                        .border(
-                            width = SettingsDimensions.GlassBorderThickness,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.40f),
-                            shape = CircleShape,
-                        ),
-                )
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = accountName.ifBlank { stringResource(R.string.account) },
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+            val rowContent: @Composable () -> Unit = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    AsyncImage(
+                        model = avatarUrl,
+                        placeholder = painterResource(R.drawable.person),
+                        error = painterResource(R.drawable.person),
+                        fallback = painterResource(R.drawable.person),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .then(
+                                if (tokens.pixelCornersEnabled) {
+                                    Modifier
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                        .yumaCoverBorder(
+                                            shape = avatarShape,
+                                            tokens = tokens,
+                                            cornerRadiusDp = pixelAvatarRadiusDp,
+                                        )
+                                } else {
+                                    Modifier
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                        .border(
+                                            width = SettingsDimensions.GlassBorderThickness,
+                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.40f),
+                                            shape = CircleShape,
+                                        )
+                                },
+                            ),
                     )
-                    Text(
-                        text = if (accountName.isNotBlank()) {
-                            stringResource(R.string.account)
-                        } else {
-                            stringResource(R.string.not_logged_in)
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = accountName.ifBlank { stringResource(R.string.account) },
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = if (accountName.isNotBlank()) {
+                                stringResource(R.string.account)
+                            } else {
+                                stringResource(R.string.not_logged_in)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+
+                    Icon(
+                        painter = painterResource(R.drawable.ic_arrow_right),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = SettingsDimensions.RowChevronAlpha),
+                        modifier = Modifier.size(SettingsDimensions.ChevronSize),
                     )
                 }
-
-                Icon(
-                    painter = painterResource(R.drawable.ic_arrow_right),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = SettingsDimensions.RowChevronAlpha),
-                    modifier = Modifier.size(SettingsDimensions.ChevronSize),
-                )
+            }
+            if (tokens.pixelCornersEnabled) {
+                CompositionLocalProvider(LocalYumaSurfaceColor provides pixelCardBg) {
+                    rowContent()
+                }
+            } else {
+                rowContent()
             }
         }
     }

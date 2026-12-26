@@ -51,7 +51,6 @@ import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
-import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.joinByBullet
 
@@ -125,7 +124,6 @@ fun ArtistGridItem(
             modifier =
                 thumbnailModifier
                     .fillMaxSize()
-                    .yumaHardShadow(shape = artistShape, enabled = tokens.hardShadowEnabled)
                     .clip(artistShape)
                     .yumaCoverBorder(shape = artistShape, tokens = tokens),
         )
@@ -294,7 +292,7 @@ fun AlbumGridItem(
             isActive = isActive,
             isPlaying = isPlaying,
             shape = coverShape,
-            modifier = thumbnailModifier.yumaHardShadow(shape = coverShape, enabled = tokens.hardShadowEnabled),
+            modifier = thumbnailModifier,
         )
 
         AlbumPlayButton(
@@ -336,9 +334,7 @@ fun LocalAlbumsGrid(
             isActive = isActive,
             isPlaying = isPlaying,
             shape = coverShape,
-            modifier =
-                (if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier)
-                    .yumaHardShadow(shape = coverShape, enabled = tokens.hardShadowEnabled),
+            modifier = if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier,
             showCenterPlay = false,
             playButtonVisible = true,
         )
@@ -371,9 +367,7 @@ fun LocalArtistsGrid(
             isActive = false,
             isPlaying = false,
             shape = artistShape,
-            modifier =
-                (if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier)
-                    .yumaHardShadow(shape = artistShape, enabled = tokens.hardShadowEnabled),
+            modifier = if (fillMaxWidth) Modifier.fillMaxWidth() else Modifier,
             showCenterPlay = false,
             playButtonVisible = false,
         )

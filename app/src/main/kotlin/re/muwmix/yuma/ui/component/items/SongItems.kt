@@ -47,7 +47,6 @@ import re.muwmix.yuma.playback.queues.LocalAlbumRadio
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
-import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.makeTimeString
@@ -113,10 +112,7 @@ fun SongGridItem(
             isActive = isActive,
             isPlaying = isPlaying,
             shape = shape,
-            modifier =
-                Modifier
-                    .size(thumbnailHeight)
-                    .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled),
+            modifier = Modifier.size(thumbnailHeight),
         )
         if (!isActive) {
             OverlayPlayButton(
@@ -350,7 +346,7 @@ fun YouTubeGridItem(
             isPlaying = isPlaying,
             shape = shape,
             thumbnailRatio = thumbnailRatio,
-            modifier = thumbnailModifier.yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled),
+            modifier = thumbnailModifier,
         )
 
         if (item is SongItem && !isActive) {

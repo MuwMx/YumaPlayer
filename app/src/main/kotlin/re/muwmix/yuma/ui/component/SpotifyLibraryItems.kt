@@ -50,7 +50,6 @@ import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
-import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 fun SpotifyLibraryPlaylistListItem(
@@ -82,7 +81,6 @@ fun SpotifyLibraryPlaylistListItem(
                     onLongClick = onLongClick,
                     onClick = { navController.navigate("spotify_playlist/${playlist.id}") },
                 )
-                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
                     shape = cardShape,
                     backgroundColor = yumaColors.glassBackground,
@@ -204,7 +202,6 @@ fun SpotifyLikedSongsListCard(
                     pressedScale = SettingsAnimations.PressScale,
                     onClick = onClick,
                 )
-                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
                     shape = cardShape,
                     backgroundColor = yumaColors.glassBackground,

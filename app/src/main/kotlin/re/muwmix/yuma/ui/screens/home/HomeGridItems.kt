@@ -8,9 +8,13 @@ package re.muwmix.yuma.ui.screens.home
 
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
 import re.muwmix.yuma.constants.GridThumbnailHeight
@@ -45,7 +49,11 @@ import re.muwmix.yuma.ui.menu.YouTubeArtistMenu
 import re.muwmix.yuma.ui.menu.YouTubePlaylistMenu
 import re.muwmix.yuma.ui.menu.YouTubeSongMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 
 @Composable
 internal fun YouTubeGridItemWrapper(
@@ -64,6 +72,9 @@ internal fun YouTubeGridItemWrapper(
     artistSize: Dp = GridThumbnailHeight,
 ) {
     val haptics = rememberYumaHaptics()
+    val tokens = LocalYumaDesignTokens.current
+    val outerCardShape = rememberYumaCardShape(tokens = tokens)
+    val pixelCardBg = MaterialTheme.colorScheme.surfaceContainerLow
     val thumbnailHeight =
         when (item) {
             is ArtistItem -> artistSize
@@ -71,95 +82,113 @@ internal fun YouTubeGridItemWrapper(
         }
 
     val currentMetadata = mediaMetadata()
-    YouTubeGridItem(
-        item = item,
-        isActive = item.id in listOf(currentMetadata?.album?.id, currentMetadata?.id),
-        isPlaying = isPlaying(),
-        coroutineScope = scope,
-        thumbnailRatio = 1f,
-        thumbnailHeight = thumbnailHeight,
-        thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
-        thumbnailModifier =
-            Modifier.containerTransformSource(
-                key =
-                    when (item) {
-                        is AlbumItem -> "album-${item.id}"
-                        is ArtistItem -> "artist-${item.id}"
-                        is PlaylistItem -> "playlist-${item.id}"
-                        else -> null
-                    },
-                cornerRadius = HomeShelfThumbnailCornerRadius,
-                coverUrl = item.thumbnail,
-                isCircle = item is ArtistItem,
-            ),
-        modifier =
-            modifier
-                .focusable()
-                .yumaClickable(
-                    pressedScale = 0.96f,
-                    onLongClick = {
-                        haptics.longPress()
-                        menuState.show {
+    val gridItemContent: @Composable () -> Unit = {
+        YouTubeGridItem(
+            item = item,
+            isActive = item.id in listOf(currentMetadata?.album?.id, currentMetadata?.id),
+            isPlaying = isPlaying(),
+            coroutineScope = scope,
+            thumbnailRatio = 1f,
+            thumbnailHeight = thumbnailHeight,
+            thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
+            thumbnailModifier =
+                Modifier.containerTransformSource(
+                    key =
+                        when (item) {
+                            is AlbumItem -> "album-${item.id}"
+                            is ArtistItem -> "artist-${item.id}"
+                            is PlaylistItem -> "playlist-${item.id}"
+                            else -> null
+                        },
+                    cornerRadius = HomeShelfThumbnailCornerRadius,
+                    coverUrl = item.thumbnail,
+                    isCircle = item is ArtistItem && !tokens.pixelCornersEnabled,
+                ),
+            modifier =
+                modifier
+                    .focusable()
+                    .yumaClickable(
+                        pressedScale = 0.96f,
+                        onLongClick = {
+                            haptics.longPress()
+                            menuState.show {
+                                when (item) {
+                                    is SongItem -> {
+                                        YouTubeSongMenu(
+                                            song = item,
+                                            navController = navController,
+                                            onDismiss = menuState::dismiss,
+                                        )
+                                    }
+
+                                    is AlbumItem -> {
+                                        YouTubeAlbumMenu(
+                                            albumItem = item,
+                                            navController = navController,
+                                            onDismiss = menuState::dismiss,
+                                        )
+                                    }
+
+                                    is ArtistItem -> {
+                                        YouTubeArtistMenu(
+                                            artist = item,
+                                            onDismiss = menuState::dismiss,
+                                        )
+                                    }
+
+                                    is PlaylistItem -> {
+                                        YouTubePlaylistMenu(
+                                            playlist = item,
+                                            coroutineScope = scope,
+                                            onDismiss = menuState::dismiss,
+                                        )
+                                    }
+                                }
+                            }
+                        },
+                        onClick = {
                             when (item) {
                                 is SongItem -> {
-                                    YouTubeSongMenu(
-                                        song = item,
-                                        navController = navController,
-                                        onDismiss = menuState::dismiss,
+                                    playerConnection.playQueue(
+                                        YouTubeQueue(
+                                            item.endpoint ?: WatchEndpoint(videoId = item.id),
+                                            item.toMediaMetadata(),
+                                        ),
                                     )
                                 }
 
                                 is AlbumItem -> {
-                                    YouTubeAlbumMenu(
-                                        albumItem = item,
-                                        navController = navController,
-                                        onDismiss = menuState::dismiss,
-                                    )
+                                    navController.navigate("album/${item.id}")
                                 }
 
                                 is ArtistItem -> {
-                                    YouTubeArtistMenu(
-                                        artist = item,
-                                        onDismiss = menuState::dismiss,
-                                    )
+                                    navController.navigate("artist/${item.id}")
                                 }
 
                                 is PlaylistItem -> {
-                                    YouTubePlaylistMenu(
-                                        playlist = item,
-                                        coroutineScope = scope,
-                                        onDismiss = menuState::dismiss,
-                                    )
+                                    navController.navigate("online_playlist/${item.id}")
                                 }
                             }
-                        }
-                    },
-                    onClick = {
-                        when (item) {
-                            is SongItem -> {
-                                playerConnection.playQueue(
-                                    YouTubeQueue(
-                                        item.endpoint ?: WatchEndpoint(videoId = item.id),
-                                        item.toMediaMetadata(),
-                                    ),
-                                )
-                            }
-
-                            is AlbumItem -> {
-                                navController.navigate("album/${item.id}")
-                            }
-
-                            is ArtistItem -> {
-                                navController.navigate("artist/${item.id}")
-                            }
-
-                            is PlaylistItem -> {
-                                navController.navigate("online_playlist/${item.id}")
-                            }
-                        }
-                    },
-                ),
-    )
+                        },
+                    )
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier
+                                .yumaGlassCard(shape = outerCardShape)
+                                .padding(8.dp)
+                        } else {
+                            Modifier
+                        },
+                    ),
+        )
+    }
+    if (tokens.pixelCornersEnabled) {
+        CompositionLocalProvider(LocalYumaSurfaceColor provides pixelCardBg) {
+            gridItemContent()
+        }
+    } else {
+        gridItemContent()
+    }
 }
 
 @Composable

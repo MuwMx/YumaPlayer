@@ -91,6 +91,7 @@ import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import re.muwmix.yuma.ui.utils.SnapLayoutInfoProvider
@@ -344,6 +345,8 @@ internal fun SpotifyTrackCardSectionRow(
 ) {
     val tokens = LocalYumaDesignTokens.current
     val cardShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = HomeShelfThumbnailCornerRadius.value)
+    val outerCardShape = rememberYumaCardShape(tokens = tokens)
+    val pixelCardBg = MaterialTheme.colorScheme.surfaceContainerLow
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(15.dp),
@@ -357,69 +360,87 @@ internal fun SpotifyTrackCardSectionRow(
             val cleanTrackId = remember(track.id) { LikeSourceResolver.extractCleanSpotifyId(track.id) }
             val currentMetadata = mediaMetadataProvider()
             val isActive = resolveSpotifyTrackActive(track, currentMetadata, cleanTrackId)
-            GridItem(
-                title = track.name,
-                subtitle = track.artists.joinToString { it.name },
-                fillMaxWidth = true,
-                modifier = Modifier
-                    .width(150.dp)
-                    .revealOnAppear(
-                        key = "spotify_track_card_${track.id}_$index",
-                        seenState = revealSeenState,
-                        delayMillis = minOf(index, 4) * 60,
-                    )
-                    .yumaClickable(
-                        onLongClick = onTrackLongClick?.let { cb -> { cb(track) } },
-                        onClick = { onTrackClick(track) },
-                    ),
-                thumbnailContent = {
-                    ItemThumbnail(
-                        thumbnailUrl = SpotifyMapper.getTrackThumbnailMedium(track),
-                        isActive = isActive,
-                        isPlaying = isPlayingProvider(),
-                        shape = cardShape,
-                        modifier = Modifier.yumaCoverBorder(
-                            shape = cardShape,
-                            tokens = tokens,
-                            cornerRadiusDp = HomeShelfThumbnailCornerRadius.value,
+            val cardContent: @Composable () -> Unit = {
+                GridItem(
+                    title = track.name,
+                    subtitle = track.artists.joinToString { it.name },
+                    fillMaxWidth = true,
+                    modifier = Modifier
+                        .width(if (tokens.pixelCornersEnabled) 158.dp else 150.dp)
+                        .revealOnAppear(
+                            key = "spotify_track_card_${track.id}_$index",
+                            seenState = revealSeenState,
+                            delayMillis = minOf(index, 4) * 60,
+                        )
+                        .yumaClickable(
+                            onLongClick = onTrackLongClick?.let { cb -> { cb(track) } },
+                            onClick = { onTrackClick(track) },
+                        )
+                        .then(
+                            if (tokens.pixelCornersEnabled) {
+                                Modifier
+                                    .yumaGlassCard(shape = outerCardShape)
+                                    .padding(8.dp)
+                            } else {
+                                Modifier
+                            },
                         ),
-                    )
-                    OverlayPlayButton(visible = !isActive)
-                    if (track.durationMs > 0L) {
-                        val durationBadgeModifier = if (tokens.pixelCornersEnabled) {
-                            Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(8.dp)
-                                .yumaPixelSurface(
-                                    backgroundColor = Color.Black,
-                                    borderColor = Color.White.copy(alpha = 0.25f),
-                                    borderWidth = 1.dp,
-                                    cornerRadiusDp = 4f,
-                                    tokens = tokens,
+                    thumbnailContent = {
+                        ItemThumbnail(
+                            thumbnailUrl = SpotifyMapper.getTrackThumbnailMedium(track),
+                            isActive = isActive,
+                            isPlaying = isPlayingProvider(),
+                            shape = cardShape,
+                            modifier = Modifier.yumaCoverBorder(
+                                shape = cardShape,
+                                tokens = tokens,
+                                cornerRadiusDp = HomeShelfThumbnailCornerRadius.value,
+                            ),
+                        )
+                        OverlayPlayButton(visible = !isActive)
+                        if (track.durationMs > 0L) {
+                            val durationBadgeModifier = if (tokens.pixelCornersEnabled) {
+                                Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(8.dp)
+                                    .yumaPixelSurface(
+                                        backgroundColor = Color.Black,
+                                        borderColor = Color.White.copy(alpha = 0.25f),
+                                        borderWidth = 1.dp,
+                                        cornerRadiusDp = 4f,
+                                        tokens = tokens,
+                                    )
+                            } else {
+                                Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(8.dp)
+                                    .clip(RoundedCornerShape(50))
+                                    .background(Color.Black.copy(alpha = 0.68f), RoundedCornerShape(50))
+                            }
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = durationBadgeModifier,
+                            ) {
+                                Text(
+                                    text = makeTimeString(track.durationMs.toLong()),
+                                    fontFamily = LocalAccentFontFamily.current,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.White,
+                                    maxLines = 1,
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                                 )
-                        } else {
-                            Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(8.dp)
-                                .clip(RoundedCornerShape(50))
-                                .background(Color.Black.copy(alpha = 0.68f), RoundedCornerShape(50))
+                            }
                         }
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = durationBadgeModifier,
-                        ) {
-                            Text(
-                                text = makeTimeString(track.durationMs.toLong()),
-                                fontFamily = LocalAccentFontFamily.current,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White,
-                                maxLines = 1,
-                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
-                            )
-                        }
-                    }
-                },
-            )
+                    },
+                )
+            }
+            if (tokens.pixelCornersEnabled) {
+                CompositionLocalProvider(LocalYumaSurfaceColor provides pixelCardBg) {
+                    cardContent()
+                }
+            } else {
+                cardContent()
+            }
         }
     }
 }
@@ -437,6 +458,8 @@ internal fun SpotifyArtistSectionRow(
     val density = LocalDensity.current
     val tokens = LocalYumaDesignTokens.current
     val artistShape = rememberYumaArtistShape(tokens)
+    val outerCardShape = rememberYumaCardShape(tokens = tokens)
+    val pixelCardBg = MaterialTheme.colorScheme.surfaceContainerLow
     val artistImageSizePx = remember(density) { with(density) { 140.dp.roundToPx().coerceIn(160, 360) } }
 
     LazyRow(
@@ -463,7 +486,7 @@ internal fun SpotifyArtistSectionRow(
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
-                    .width(140.dp)
+                    .width(if (tokens.pixelCornersEnabled) 156.dp else 140.dp)
                     .revealOnAppear(
                         key = "spotify_artist_${artist.id}_$index",
                         seenState = revealSeenState,
@@ -473,30 +496,48 @@ internal fun SpotifyArtistSectionRow(
                     .yumaClickable(
                         onLongClick = onArtistLongClick?.let { cb -> { cb(artist) } },
                         onClick = { onArtistClick(artist) },
+                    )
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier
+                                .yumaGlassCard(shape = outerCardShape)
+                                .padding(8.dp)
+                        } else {
+                            Modifier
+                        },
                     ),
             ) {
-                AsyncImage(
-                    model = imageRequest,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(140.dp)
-                        .containerTransformSource(
-                            key = "artist-${artist.id}",
-                            coverUrl = thumbnail,
-                            isCircle = !tokens.pixelCornersEnabled,
-                        )
-                        .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(artistShape))
-                        .yumaCoverBorder(shape = artistShape, tokens = tokens),
-                )
-                Text(
-                    text = artist.name,
-                    style = MaterialTheme.typography.bodySmall,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
+                val innerContent: @Composable () -> Unit = {
+                    AsyncImage(
+                        model = imageRequest,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(140.dp)
+                            .containerTransformSource(
+                                key = "artist-${artist.id}",
+                                coverUrl = thumbnail,
+                                isCircle = !tokens.pixelCornersEnabled,
+                            )
+                            .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(artistShape))
+                            .yumaCoverBorder(shape = artistShape, tokens = tokens),
+                    )
+                    Text(
+                        text = artist.name,
+                        style = MaterialTheme.typography.bodySmall,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+                if (tokens.pixelCornersEnabled) {
+                    CompositionLocalProvider(LocalYumaSurfaceColor provides pixelCardBg) {
+                        innerContent()
+                    }
+                } else {
+                    innerContent()
+                }
             }
         }
     }
@@ -516,6 +557,9 @@ internal fun SpotifyAlbumSectionRow(
     onAlbumLongClick: ((SpotifyAlbum) -> Unit)? = null,
     revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val outerCardShape = rememberYumaCardShape(tokens = tokens)
+    val pixelCardBg = MaterialTheme.colorScheme.surfaceContainerLow
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(15.dp),
@@ -545,30 +589,48 @@ internal fun SpotifyAlbumSectionRow(
                     currentQueueOriginRoute == "spotify_album/${album.id}" ||
                     (currentQueueTitle != null && currentQueueTitle == album.name)
                 )
-            YouTubeGridItem(
-                item = albumItem,
-                isActive = isActive,
-                isPlaying = isPlayingProvider(),
-                fillMaxWidth = true,
-                thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
-                thumbnailModifier = Modifier.containerTransformSource(
-                    key = "album-${album.id}",
-                    cornerRadius = HomeShelfThumbnailCornerRadius,
-                    coverUrl = albumItem.thumbnail,
-                ),
-                onPlayClick = { onPlayAlbum(album) },
-                modifier = Modifier
-                    .width(150.dp)
-                    .revealOnAppear(
-                        key = "spotify_album_${album.id}_$index",
-                        seenState = revealSeenState,
-                        delayMillis = minOf(index, 4) * 60,
-                    )
-                    .yumaClickable(
-                        onLongClick = onAlbumLongClick?.let { cb -> { cb(album) } },
-                        onClick = { onAlbumClick(album) },
+            val cardContent: @Composable () -> Unit = {
+                YouTubeGridItem(
+                    item = albumItem,
+                    isActive = isActive,
+                    isPlaying = isPlayingProvider(),
+                    fillMaxWidth = true,
+                    thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
+                    thumbnailModifier = Modifier.containerTransformSource(
+                        key = "album-${album.id}",
+                        cornerRadius = HomeShelfThumbnailCornerRadius,
+                        coverUrl = albumItem.thumbnail,
                     ),
-            )
+                    onPlayClick = { onPlayAlbum(album) },
+                    modifier = Modifier
+                        .width(if (tokens.pixelCornersEnabled) 158.dp else 150.dp)
+                        .revealOnAppear(
+                            key = "spotify_album_${album.id}_$index",
+                            seenState = revealSeenState,
+                            delayMillis = minOf(index, 4) * 60,
+                        )
+                        .yumaClickable(
+                            onLongClick = onAlbumLongClick?.let { cb -> { cb(album) } },
+                            onClick = { onAlbumClick(album) },
+                        )
+                        .then(
+                            if (tokens.pixelCornersEnabled) {
+                                Modifier
+                                    .yumaGlassCard(shape = outerCardShape)
+                                    .padding(8.dp)
+                            } else {
+                                Modifier
+                            },
+                        ),
+                )
+            }
+            if (tokens.pixelCornersEnabled) {
+                CompositionLocalProvider(LocalYumaSurfaceColor provides pixelCardBg) {
+                    cardContent()
+                }
+            } else {
+                cardContent()
+            }
         }
     }
 }
@@ -587,6 +649,9 @@ internal fun SpotifyPlaylistSectionRow(
     onPlaylistLongClick: ((SpotifyPlaylist) -> Unit)? = null,
     revealSeenState: RevealSeenState = rememberRevealSeenState(),
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val outerCardShape = rememberYumaCardShape(tokens = tokens)
+    val pixelCardBg = MaterialTheme.colorScheme.surfaceContainerLow
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(15.dp),
@@ -617,30 +682,48 @@ internal fun SpotifyPlaylistSectionRow(
                     currentQueueOriginRoute == "spotify_playlist/${playlist.id}" ||
                     (currentQueueTitle != null && currentQueueTitle == playlist.name)
                 )
-            YouTubeGridItem(
-                item = playlistItem,
-                isActive = isActive,
-                isPlaying = isPlayingProvider(),
-                fillMaxWidth = true,
-                thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
-                thumbnailModifier = Modifier.containerTransformSource(
-                    key = "playlist-${playlist.id}",
-                    cornerRadius = HomeShelfThumbnailCornerRadius,
-                    coverUrl = playlistItem.thumbnail,
-                ),
-                onPlayClick = { onPlayPlaylist(playlist) },
-                modifier = Modifier
-                    .width(150.dp)
-                    .revealOnAppear(
-                        key = "spotify_playlist_${playlist.id}_$index",
-                        seenState = revealSeenState,
-                        delayMillis = minOf(index, 4) * 60,
-                    )
-                    .yumaClickable(
-                        onLongClick = onPlaylistLongClick?.let { cb -> { cb(playlist) } },
-                        onClick = { onPlaylistClick(playlist) },
+            val cardContent: @Composable () -> Unit = {
+                YouTubeGridItem(
+                    item = playlistItem,
+                    isActive = isActive,
+                    isPlaying = isPlayingProvider(),
+                    fillMaxWidth = true,
+                    thumbnailCornerRadius = HomeShelfThumbnailCornerRadius,
+                    thumbnailModifier = Modifier.containerTransformSource(
+                        key = "playlist-${playlist.id}",
+                        cornerRadius = HomeShelfThumbnailCornerRadius,
+                        coverUrl = playlistItem.thumbnail,
                     ),
-            )
+                    onPlayClick = { onPlayPlaylist(playlist) },
+                    modifier = Modifier
+                        .width(if (tokens.pixelCornersEnabled) 158.dp else 150.dp)
+                        .revealOnAppear(
+                            key = "spotify_playlist_${playlist.id}_$index",
+                            seenState = revealSeenState,
+                            delayMillis = minOf(index, 4) * 60,
+                        )
+                        .yumaClickable(
+                            onLongClick = onPlaylistLongClick?.let { cb -> { cb(playlist) } },
+                            onClick = { onPlaylistClick(playlist) },
+                        )
+                        .then(
+                            if (tokens.pixelCornersEnabled) {
+                                Modifier
+                                    .yumaGlassCard(shape = outerCardShape)
+                                    .padding(8.dp)
+                            } else {
+                                Modifier
+                            },
+                        ),
+                )
+            }
+            if (tokens.pixelCornersEnabled) {
+                CompositionLocalProvider(LocalYumaSurfaceColor provides pixelCardBg) {
+                    cardContent()
+                }
+            } else {
+                cardContent()
+            }
         }
     }
 }

@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -57,7 +58,11 @@ import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.player.player_0.buttons.MiniPlayerButtons
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.SoftTextShadow
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,6 +90,10 @@ internal fun MiniPlayerContentInternal(
 
     val coverMorphState = LocalCoverMorphState.current
     val isAudible = state.isPlaying && state.isReady
+    val tokens = LocalYumaDesignTokens.current
+    val miniCoverRadiusDp = (tokens.cornerRadiusDp * 0.7f).coerceAtMost(10f)
+    val miniCoverShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = miniCoverRadiusDp)
+    val miniCoverMaskColor = LocalYumaSurfaceColor.current.takeOrElse { MaterialTheme.colorScheme.surfaceContainer }
 
     Row(
         modifier = modifier
@@ -127,7 +136,18 @@ internal fun MiniPlayerContentInternal(
                         rotationZ = coverMorphState?.vinylRotationDeg?.invoke() ?: 0f
                         alpha = if (coverMorphState?.isMorphActive() == true) 0f else 1f
                     }
-                    .clip(CircleShape)
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaCoverBorder(
+                                shape = miniCoverShape,
+                                tokens = tokens,
+                                maskColor = miniCoverMaskColor,
+                                cornerRadiusDp = miniCoverRadiusDp,
+                            )
+                        } else {
+                            Modifier.clip(CircleShape)
+                        },
+                    )
             ) {
                 val targetUrl = state.coverUrl.takeIf { it.isNotBlank() }
                 Crossfade(

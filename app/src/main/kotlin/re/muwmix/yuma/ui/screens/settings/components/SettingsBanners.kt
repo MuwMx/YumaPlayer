@@ -43,6 +43,7 @@ import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
 fun SettingsPermissionBanner(
@@ -74,11 +75,24 @@ fun SettingsPermissionBanner(
             Box(
                 modifier = Modifier
                     .size(SettingsDimensions.BannerIconSize)
-                    .clip(CircleShape)
-                    .background(
-                        MaterialTheme.colorScheme.onSecondaryContainer.copy(
-                            alpha = SettingsDimensions.BannerIconBgAlpha,
-                        ),
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaPixelSurface(
+                                backgroundColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(
+                                    alpha = SettingsDimensions.BannerIconBgAlpha,
+                                ),
+                                cornerRadiusDp = (tokens.cornerRadiusDp * 0.6f).coerceAtMost(8f),
+                                tokens = tokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(CircleShape)
+                                .background(
+                                    MaterialTheme.colorScheme.onSecondaryContainer.copy(
+                                        alpha = SettingsDimensions.BannerIconBgAlpha,
+                                    ),
+                                )
+                        },
                     ),
                 contentAlignment = Alignment.Center,
             ) {
@@ -175,11 +189,24 @@ fun SettingsUpdateBanner(
             Box(
                 modifier = Modifier
                     .size(SettingsDimensions.BannerIconSize)
-                    .clip(CircleShape)
-                    .background(
-                        MaterialTheme.colorScheme.onPrimaryContainer.copy(
-                            alpha = SettingsDimensions.BannerIconBgAlphaSoft,
-                        ),
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaPixelSurface(
+                                backgroundColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(
+                                    alpha = SettingsDimensions.BannerIconBgAlphaSoft,
+                                ),
+                                cornerRadiusDp = (tokens.cornerRadiusDp * 0.6f).coerceAtMost(8f),
+                                tokens = tokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(CircleShape)
+                                .background(
+                                    MaterialTheme.colorScheme.onPrimaryContainer.copy(
+                                        alpha = SettingsDimensions.BannerIconBgAlphaSoft,
+                                    ),
+                                )
+                        },
                     ),
                 contentAlignment = Alignment.Center,
             ) {
