@@ -52,6 +52,7 @@ internal fun CustomizerAdvancedSection(
     importJsonInput: String,
     importError: String?,
     importSuccess: Boolean,
+    fontError: String? = null,
     onImportJsonInputChange: (String) -> Unit,
     onPasteText: (String) -> Unit,
     onApplyImport: () -> Unit,
@@ -104,6 +105,7 @@ internal fun CustomizerAdvancedSection(
                     importJsonInput = importJsonInput,
                     importError = importError,
                     importSuccess = importSuccess,
+                    fontError = fontError,
                     onImportJsonInputChange = onImportJsonInputChange,
                     onPasteText = onPasteText,
                     onApplyImport = onApplyImport,
@@ -225,6 +227,7 @@ internal fun CustomizerIoSection(
     importJsonInput: String,
     importError: String?,
     importSuccess: Boolean,
+    fontError: String? = null,
     onImportJsonInputChange: (String) -> Unit,
     onPasteText: (String) -> Unit,
     onApplyImport: () -> Unit,
@@ -299,6 +302,13 @@ internal fun CustomizerIoSection(
                 text = stringResource(R.string.ui_customizer_import_success),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        fontError?.let { msg ->
+            Text(
+                text = msg,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
             )
         }
 

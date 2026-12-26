@@ -3,8 +3,6 @@
 package re.muwmix.yuma.ui.screens.settings
 
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -19,16 +17,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.AppFontPreference
 import re.muwmix.yuma.constants.CustomFontNameKey
@@ -40,24 +34,19 @@ import re.muwmix.yuma.constants.FontPreferenceKey
 import re.muwmix.yuma.constants.UiDesignTokensKey
 import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
 import re.muwmix.yuma.ui.screens.settings.components.playerAwareBottomPadding
-import re.muwmix.yuma.ui.theme.CustomFontLoader
 import re.muwmix.yuma.ui.theme.YumaDesignPreset
 import re.muwmix.yuma.ui.theme.YumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaDesignTokensCodec
 import re.muwmix.yuma.ui.utils.backToMain
 import re.muwmix.yuma.utils.PreferenceStore
 import re.muwmix.yuma.utils.dataStore
-import re.muwmix.yuma.utils.rememberEnumPreference
 import re.muwmix.yuma.utils.rememberPreference
 
 @Composable
 fun UiTokensCustomizerScreen(navController: NavController) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
 
     val (rawTokens) = rememberPreference(UiDesignTokensKey, defaultValue = "")
-    val (fontPreference) = rememberEnumPreference(FontPreferenceKey, defaultValue = AppFontPreference.DEFAULT)
-    val (customFontName) = rememberPreference(CustomFontNameKey, defaultValue = "")
     val (dotMatrixAccents) = rememberPreference(DotMatrixAccentsKey, defaultValue = true)
 
     var draftTokens by remember {
@@ -65,17 +54,13 @@ fun UiTokensCustomizerScreen(navController: NavController) {
             YumaDesignTokensCodec.decodeOrDefault(rawTokens).copy(dotMatrixAccentsEnabled = dotMatrixAccents),
         )
     }
-    var hexInput by remember { mutableStateOf(draftTokens.customAccentHex.orEmpty()) }
-    var hexError by remember { mutableStateOf<String?>(null) }
     var fontError by remember { mutableStateOf<String?>(null) }
     var importJsonInput by remember { mutableStateOf("") }
     var importError by remember { mutableStateOf<String?>(null) }
     var importSuccess by remember { mutableStateOf(false) }
 
     LaunchedEffect(rawTokens, dotMatrixAccents) {
-        val decoded = YumaDesignTokensCodec.decodeOrDefault(rawTokens).copy(dotMatrixAccentsEnabled = dotMatrixAccents)
-        draftTokens = decoded
-        hexInput = decoded.customAccentHex.orEmpty()
+        draftTokens = YumaDesignTokensCodec.decodeOrDefault(rawTokens).copy(dotMatrixAccentsEnabled = dotMatrixAccents)
     }
 
     fun persistTokens(tokens: YumaDesignTokens) {
@@ -85,45 +70,11 @@ fun UiTokensCustomizerScreen(navController: NavController) {
         }
     }
 
-    fun applyAccentHex(hex: String) {
-        val updated = draftTokens.copy(customAccentHex = hex).sanitized()
-        draftTokens = updated
-        hexInput = hex
-        hexError = null
-        PreferenceStore.launchEdit(context.dataStore) {
-            this[UiDesignTokensKey] = YumaDesignTokensCodec.encode(updated)
-            this[DynamicThemeKey] = false
-            this[CustomThemeColorKey] = "#$hex"
-        }
-    }
-
     fun applyPreset(preset: YumaDesignPreset) {
-        val updated = preset.tokens.sanitized()
-        draftTokens = updated
-        hexInput = updated.customAccentHex.orEmpty()
-        hexError = null
+        draftTokens = applyYumaDesignPreset(context, preset)
         fontError = null
         importError = null
         importSuccess = false
-        PreferenceStore.launchEdit(context.dataStore) {
-            this[UiDesignTokensKey] = YumaDesignTokensCodec.encode(updated)
-            this[DotMatrixAccentsKey] = updated.dotMatrixAccentsEnabled
-            if (updated.customAccentHex != null) {
-                this[DynamicThemeKey] = false
-                this[CustomThemeColorKey] = "#${updated.customAccentHex}"
-            } else {
-                this[DynamicThemeKey] = true
-                this.remove(CustomThemeColorKey)
-            }
-            when (updated.fontId) {
-                "default", null -> {
-                    this[FontPreferenceKey] = AppFontPreference.DEFAULT.name
-                    this[CustomFontUriKey] = ""
-                    this[CustomFontNameKey] = ""
-                }
-                "system" -> this[FontPreferenceKey] = AppFontPreference.SYSTEM.name
-            }
-        }
     }
 
     fun applyImport() {
@@ -158,8 +109,6 @@ fun UiTokensCustomizerScreen(navController: NavController) {
             }
 
             draftTokens = resolvedTokens
-            hexInput = resolvedTokens.customAccentHex.orEmpty()
-            hexError = null
             importError = null
             importSuccess = true
 
@@ -186,53 +135,6 @@ fun UiTokensCustomizerScreen(navController: NavController) {
             importError = context.getString(
                 R.string.ui_customizer_import_error,
                 err.message ?: "malformed JSON",
-            )
-        }
-    }
-
-    val fontPickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument(),
-    ) { uri: Uri? ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val (displayName, result) = withContext(Dispatchers.IO) {
-                val name = CustomFontLoader.displayName(context, uri)
-                name to UiTokensFontStorage.copyAndValidateFont(context, uri, name)
-            }
-            result.onSuccess { destFile ->
-                val updated = draftTokens.copy(fontId = destFile.name).sanitized()
-                draftTokens = updated
-                fontError = null
-                PreferenceStore.launchEdit(context.dataStore) {
-                    this[CustomFontUriKey] = Uri.fromFile(destFile).toString()
-                    this[CustomFontNameKey] = displayName
-                    this[FontPreferenceKey] = AppFontPreference.CUSTOM.name
-                    this[UiDesignTokensKey] = YumaDesignTokensCodec.encode(updated)
-                }
-            }.onFailure {
-                val updated = draftTokens.copy(fontId = "system").sanitized()
-                draftTokens = updated
-                fontError = context.getString(R.string.ui_customizer_font_load_error)
-                PreferenceStore.launchEdit(context.dataStore) {
-                    this[FontPreferenceKey] = AppFontPreference.SYSTEM.name
-                    this[UiDesignTokensKey] = YumaDesignTokensCodec.encode(updated)
-                }
-            }
-        }
-    }
-
-    val launchFontPicker = {
-        runCatching {
-            fontPickerLauncher.launch(
-                arrayOf(
-                    "font/ttf",
-                    "font/otf",
-                    "font/opentype",
-                    "application/x-font-ttf",
-                    "application/x-font-otf",
-                    "application/font-sfnt",
-                    "application/octet-stream",
-                ),
             )
         }
     }
@@ -265,51 +167,6 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                     onApplyPreset = ::applyPreset,
                 )
 
-                CustomizerAccentSection(
-                    draftTokens = draftTokens,
-                    hexInput = hexInput,
-                    hexError = hexError,
-                    onHexInputChange = {
-                        hexInput = it
-                        hexError = null
-                    },
-                    onApplyAccentHex = ::applyAccentHex,
-                    onApplyHexInput = {
-                        val normalized = YumaDesignTokensCodec.normalizeHexOrNull(hexInput)
-                        if (normalized == null) {
-                            hexError = context.getString(R.string.ui_customizer_hex_error)
-                        } else {
-                            applyAccentHex(normalized)
-                        }
-                    },
-                )
-
-                CustomizerFontSection(
-                    draftTokens = draftTokens,
-                    fontPreference = fontPreference,
-                    customFontName = customFontName,
-                    fontError = fontError,
-                    onSelectFontPreference = { pref ->
-                        val fontId = if (pref == AppFontPreference.DEFAULT) "default" else "system"
-                        val updated = draftTokens.copy(fontId = fontId).sanitized()
-                        draftTokens = updated
-                        fontError = null
-                        PreferenceStore.launchEdit(context.dataStore) {
-                            this[FontPreferenceKey] = pref.name
-                            this[UiDesignTokensKey] = YumaDesignTokensCodec.encode(updated)
-                        }
-                    },
-                    onPickFont = { launchFontPicker() },
-                    onDotMatrixToggle = { enabled ->
-                        val updated = draftTokens.copy(dotMatrixAccentsEnabled = enabled).sanitized()
-                        draftTokens = updated
-                        PreferenceStore.launchEdit(context.dataStore) {
-                            this[DotMatrixAccentsKey] = enabled
-                            this[UiDesignTokensKey] = YumaDesignTokensCodec.encode(updated)
-                        }
-                    },
-                )
-
                 CustomizerStyleSection(
                     draftTokens = draftTokens,
                     onDraftChange = { draftTokens = it },
@@ -323,15 +180,18 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                     importJsonInput = importJsonInput,
                     importError = importError,
                     importSuccess = importSuccess,
+                    fontError = fontError,
                     onImportJsonInputChange = {
                         importJsonInput = it
                         importError = null
                         importSuccess = false
+                        fontError = null
                     },
                     onPasteText = { text ->
                         importJsonInput = text
                         importError = null
                         importSuccess = false
+                        fontError = null
                     },
                     onApplyImport = ::applyImport,
                 )

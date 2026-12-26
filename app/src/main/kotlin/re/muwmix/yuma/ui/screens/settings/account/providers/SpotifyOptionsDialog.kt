@@ -7,20 +7,21 @@
 package re.muwmix.yuma.ui.screens.settings.account.providers
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -28,9 +29,15 @@ import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.spotify.SpotifyAccountUiState
 import re.muwmix.yuma.ui.component.YumaAlertDialog
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.component.YumaGooSwitch
 import re.muwmix.yuma.ui.screens.settings.SpotifyLoginSheet
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 fun AccountSpotifyLoginSheet(
@@ -63,6 +70,9 @@ internal fun SpotifyOptionsDialog(
     onLogout: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val optionShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = 16f)
+
     YumaAlertDialog(
         onDismissRequest = onDismissRequest,
         title = {
@@ -70,118 +80,139 @@ internal fun SpotifyOptionsDialog(
         },
         text = {
             Column(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (!spotifyState.isAuthenticated) {
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    val primaryContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .yumaClickable(onClick = onConnectSpotify),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.spotify_icon),
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
+                            .yumaClickable(onClick = onConnectSpotify)
+                            .yumaHardShadow(shape = optionShape, enabled = tokens.hardShadowEnabled)
+                            .yumaGlassCard(
+                                shape = optionShape,
+                                backgroundColor = MaterialTheme.colorScheme.primaryContainer,
                             )
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = stringResource(R.string.spotify_connect),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.Bold,
+                            .clip(optionShape)
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                    ) {
+                        CompositionLocalProvider(LocalContentColor provides primaryContentColor) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.spotify_icon),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
                                 )
-                                Text(
-                                    text =
-                                        stringResource(
-                                            if (spotifyState.requiresRelogin) {
-                                                R.string.spotify_relogin_required
-                                            } else {
-                                                R.string.spotify_not_connected
-                                            },
-                                        ),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f),
-                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.spotify_connect),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                    Text(
+                                        text =
+                                            stringResource(
+                                                if (spotifyState.requiresRelogin) {
+                                                    R.string.spotify_relogin_required
+                                                } else {
+                                                    R.string.spotify_not_connected
+                                                },
+                                            ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = primaryContentColor.copy(alpha = 0.75f),
+                                    )
+                                }
                             }
                         }
                     }
                 } else {
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    val secondaryContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .yumaClickable(onClick = {
                                 onShowSpotifyPlaylistsChange(!showSpotifyPlaylists)
-                            }),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.spotify_icon),
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
+                            })
+                            .yumaHardShadow(shape = optionShape, enabled = tokens.hardShadowEnabled)
+                            .yumaGlassCard(
+                                shape = optionShape,
+                                backgroundColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                             )
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = stringResource(R.string.spotify_show_playlist),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.Bold,
+                            .clip(optionShape)
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                    ) {
+                        CompositionLocalProvider(LocalContentColor provides secondaryContentColor) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.spotify_icon),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
                                 )
-                                Text(
-                                    text = stringResource(R.string.spotify_show_playlist_desc),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.spotify_show_playlist),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.spotify_show_playlist_desc),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = secondaryContentColor.copy(alpha = 0.75f),
+                                    )
+                                }
+                                YumaGooSwitch(
+                                    checked = showSpotifyPlaylists,
+                                    onCheckedChange = onShowSpotifyPlaylistsChange,
                                 )
                             }
-                            YumaGooSwitch(
-                                checked = showSpotifyPlaylists,
-                                onCheckedChange = onShowSpotifyPlaylistsChange,
-                            )
                         }
                     }
 
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.30f),
-                        contentColor = MaterialTheme.colorScheme.error,
+                    val errorContentColor = MaterialTheme.colorScheme.error
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .yumaClickable(onClick = onLogout),
+                            .yumaClickable(onClick = onLogout)
+                            .yumaHardShadow(shape = optionShape, enabled = tokens.hardShadowEnabled)
+                            .yumaGlassCard(
+                                shape = optionShape,
+                                backgroundColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.30f),
+                            )
+                            .clip(optionShape)
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.logout),
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Text(
-                                text = stringResource(R.string.action_logout),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Bold,
-                            )
+                        CompositionLocalProvider(LocalContentColor provides errorContentColor) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.logout),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Text(
+                                    text = stringResource(R.string.action_logout),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
                         }
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismissRequest) {
+            YumaButton(
+                onClick = onDismissRequest,
+                variant = YumaButtonVariant.Secondary,
+            ) {
                 Text(text = stringResource(R.string.cancel))
             }
         },
