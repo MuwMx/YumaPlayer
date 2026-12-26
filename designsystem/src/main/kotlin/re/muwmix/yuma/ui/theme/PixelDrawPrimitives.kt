@@ -4,6 +4,7 @@ package re.muwmix.yuma.ui.theme
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.LayoutDirection
@@ -54,6 +55,55 @@ internal fun DrawScope.drawPixelFill(
         if (right > left && y1 > y0) {
             drawRect(
                 color = color,
+                topLeft = Offset(left.toFloat(), y0.toFloat()),
+                size = Size((right - left).toFloat(), (y1 - y0).toFloat()),
+            )
+        }
+    }
+}
+
+internal fun DrawScope.drawPixelFill(
+    geometry: PixelBoxGeometry,
+    brush: Brush,
+) {
+    val w = geometry.widthPx
+    val h = geometry.heightPx
+    val s = geometry.stepPx
+    val topRows = max(geometry.tlSteps, geometry.trSteps)
+    val bottomRows = max(geometry.blSteps, geometry.brSteps)
+    val midTop = (topRows * s).coerceAtMost(h)
+    val midBottom = (h - bottomRows * s).coerceAtLeast(midTop)
+
+    for (i in 0 until topRows) {
+        val y0 = i * s
+        val y1 = ((i + 1) * s).coerceAtMost(midTop)
+        val left = if (i < geometry.tlSteps) geometry.tlInsets[i] * s else 0
+        val right = w - if (i < geometry.trSteps) geometry.trInsets[i] * s else 0
+        if (right > left && y1 > y0) {
+            drawRect(
+                brush = brush,
+                topLeft = Offset(left.toFloat(), y0.toFloat()),
+                size = Size((right - left).toFloat(), (y1 - y0).toFloat()),
+            )
+        }
+    }
+
+    if (midBottom > midTop) {
+        drawRect(
+            brush = brush,
+            topLeft = Offset(0f, midTop.toFloat()),
+            size = Size(w.toFloat(), (midBottom - midTop).toFloat()),
+        )
+    }
+
+    for (i in 0 until bottomRows) {
+        val y0 = (h - (i + 1) * s).coerceAtLeast(midBottom)
+        val y1 = h - i * s
+        val left = if (i < geometry.blSteps) geometry.blInsets[i] * s else 0
+        val right = w - if (i < geometry.brSteps) geometry.brInsets[i] * s else 0
+        if (right > left && y1 > y0) {
+            drawRect(
+                brush = brush,
                 topLeft = Offset(left.toFloat(), y0.toFloat()),
                 size = Size((right - left).toFloat(), (y1 - y0).toFloat()),
             )
@@ -329,6 +379,26 @@ fun DrawScope.drawYumaPixelDynamicFill(
         bottomStartDp = cornerRadiusDp,
     ) ?: return
     drawPixelFill(geometry, color.copy(alpha = 1f))
+}
+
+fun DrawScope.drawYumaPixelDynamicFill(
+    brush: Brush,
+    cornerRadiusDp: Float,
+    stepDp: Float,
+    layoutDirection: LayoutDirection,
+    rectSize: Size = size,
+) {
+    val geometry = computePixelBoxGeometry(
+        size = rectSize,
+        density = this,
+        layoutDirection = layoutDirection,
+        stepDp = stepDp,
+        topStartDp = cornerRadiusDp,
+        topEndDp = cornerRadiusDp,
+        bottomEndDp = cornerRadiusDp,
+        bottomStartDp = cornerRadiusDp,
+    ) ?: return
+    drawPixelFill(geometry, brush)
 }
 
 fun DrawScope.drawYumaPixelDynamicBorder(

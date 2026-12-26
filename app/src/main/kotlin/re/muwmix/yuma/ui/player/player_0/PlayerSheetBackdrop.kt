@@ -121,12 +121,28 @@ internal fun Modifier.playerSheetBackdrop(
                     }
                 } else {
                     val radiusDp = collapsedRadiusDp * (1f - fraction)
-                    drawYumaPixelDynamicFill(
-                        color = solidBg,
-                        cornerRadiusDp = radiusDp,
-                        stepDp = stepDp,
-                        layoutDirection = layoutDirection,
-                    )
+                    if (pureBlack) {
+                        drawYumaPixelDynamicFill(
+                            color = Color.Black,
+                            cornerRadiusDp = radiusDp,
+                            stepDp = stepDp,
+                            layoutDirection = layoutDirection,
+                        )
+                    } else {
+                        // Opaque foundation prevents translucent brushes from leaking content behind the MiniPlayer.
+                        drawYumaPixelDynamicFill(
+                            color = solidBg,
+                            cornerRadiusDp = radiusDp,
+                            stepDp = stepDp,
+                            layoutDirection = layoutDirection,
+                        )
+                        drawYumaPixelDynamicFill(
+                            brush = backgroundBrush,
+                            cornerRadiusDp = radiusDp,
+                            stepDp = stepDp,
+                            layoutDirection = layoutDirection,
+                        )
+                    }
                 }
             }
         }

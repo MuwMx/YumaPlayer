@@ -36,7 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -59,7 +58,6 @@ import re.muwmix.yuma.ui.player.player_0.buttons.MiniPlayerButtons
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
-import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.SoftTextShadow
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
@@ -93,7 +91,6 @@ internal fun MiniPlayerContentInternal(
     val tokens = LocalYumaDesignTokens.current
     val miniCoverRadiusDp = (tokens.cornerRadiusDp * 0.7f).coerceAtMost(10f)
     val miniCoverShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = miniCoverRadiusDp)
-    val miniCoverMaskColor = LocalYumaSurfaceColor.current.takeOrElse { MaterialTheme.colorScheme.surfaceContainer }
 
     Row(
         modifier = modifier
@@ -141,8 +138,8 @@ internal fun MiniPlayerContentInternal(
                             Modifier.yumaCoverBorder(
                                 shape = miniCoverShape,
                                 tokens = tokens,
-                                maskColor = miniCoverMaskColor,
                                 cornerRadiusDp = miniCoverRadiusDp,
+                                useTrueClip = true,
                             )
                         } else {
                             Modifier.clip(CircleShape)

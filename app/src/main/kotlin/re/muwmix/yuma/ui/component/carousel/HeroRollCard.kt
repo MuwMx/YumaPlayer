@@ -53,6 +53,7 @@ import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.utils.resize
 import kotlin.math.PI
@@ -95,7 +96,8 @@ internal fun HeroRollCard(
             val unit = maxHeight.value / HeroCarouselTokens.GachaDesignHeight
             val focus = (unit * HeroCarouselTokens.GachaFocusSize).dp
             val tokens = LocalYumaDesignTokens.current
-            val coverShape = rememberYumaCardShape(tokens, radiusOverrideDp = unit * HeroCarouselTokens.GachaCornerRadius)
+            val coverCornerRadiusDp = unit * HeroCarouselTokens.GachaCornerRadius
+            val coverShape = rememberYumaCardShape(tokens, radiusOverrideDp = coverCornerRadiusDp)
             val context = LocalContext.current
             val focusPx = with(LocalDensity.current) { focus.toPx() }
             val coverSizePx = focusPx.roundToInt().coerceAtLeast(1)
@@ -148,9 +150,21 @@ internal fun HeroRollCard(
                                 cameraDistance = 14f * density
                                 alpha = (2.7f - abs(d)).coerceIn(0f, 1f)
                                 compositingStrategy = CompositingStrategy.ModulateAlpha
-                                shape = coverShape
-                                clip = true
+                                if (!tokens.pixelCornersEnabled) {
+                                    shape = coverShape
+                                    clip = true
+                                }
                             }
+                            .then(
+                                if (tokens.pixelCornersEnabled) {
+                                    Modifier.yumaPixelClippedCover(
+                                        cornerRadiusDp = coverCornerRadiusDp,
+                                        tokens = tokens,
+                                    )
+                                } else {
+                                    Modifier
+                                },
+                            )
                     )
                 }
             }
