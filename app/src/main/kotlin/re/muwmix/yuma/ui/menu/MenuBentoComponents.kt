@@ -83,15 +83,17 @@ internal fun MenuSecondaryTileGrid(
     items: List<MenuSecondaryTileItem>,
     modifier: Modifier = Modifier,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val gridSpacing = if (tokens.pixelCornersEnabled) 10.dp else SettingsDimensions.SpaceS
     val rows = remember(items) { items.chunked(2) }
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+        verticalArrangement = Arrangement.spacedBy(gridSpacing),
     ) {
         rows.forEach { rowItems ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(SettingsDimensions.SpaceS),
+                horizontalArrangement = Arrangement.spacedBy(gridSpacing),
             ) {
                 rowItems.forEach { item ->
                     MenuSecondaryGlassTile(
@@ -124,6 +126,7 @@ internal fun MenuSecondaryGlassTile(
         else -> colors.textPrimary
     }
     val containerColor = if (item.enabled) colors.buttonSecondary else colors.buttonSecondary.copy(alpha = colors.buttonSecondary.alpha * SettingsDimensions.AlphaDisabled)
+    val tileBorderColor = if (tokens.pixelCornersEnabled) colors.glassBorder else colors.glassBorder.copy(alpha = 0.35f)
 
     Column(
         modifier = modifier
@@ -136,10 +139,10 @@ internal fun MenuSecondaryGlassTile(
             .yumaGlassCard(
                 shape = shape,
                 backgroundColor = containerColor,
-                borderColor = colors.glassBorder.copy(alpha = 0.35f),
+                borderColor = tileBorderColor,
                 strokeWidth = SettingsDimensions.GlassBorderThickness,
             )
-            .clip(shape)
+            .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(shape))
             .padding(horizontal = SettingsDimensions.SpaceM, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),

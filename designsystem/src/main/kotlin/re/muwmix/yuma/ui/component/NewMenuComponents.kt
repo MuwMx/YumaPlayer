@@ -98,7 +98,7 @@ fun NewActionButton(
                     backgroundColor = containerColor,
                     borderColor = colors.glassBorder,
                 )
-                .clip(buttonShape)
+                .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(buttonShape))
                 .padding(horizontal = 8.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -237,17 +237,19 @@ fun NewActionGrid(
 ) {
     if (actions.isEmpty()) return
 
+    val tokens = LocalYumaDesignTokens.current
+    val gridSpacing = if (tokens.pixelCornersEnabled) 10.dp else 8.dp
     val columnCount = columns.coerceAtLeast(1)
     val rows = actions.chunked(columnCount)
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(gridSpacing),
     ) {
         rows.forEach { row ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(gridSpacing),
             ) {
                 row.forEach { action ->
                     NewActionButton(

@@ -64,6 +64,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -96,6 +97,7 @@ import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import kotlin.math.roundToInt
 
@@ -593,16 +595,36 @@ fun PreferenceSelectionOption(
 @Composable
 private fun PreferenceValueChip(text: String) {
     val tokens = LocalYumaDesignTokens.current
+    val chipRadiusDp = (tokens.cornerRadiusDp * (20f / 16f)).coerceAtMost(32f)
     val chipShape = rememberYumaCardShape(
         tokens = tokens,
-        radiusOverrideDp = (tokens.cornerRadiusDp * (20f / 16f)).coerceAtMost(32f),
+        radiusOverrideDp = chipRadiusDp,
     )
     Box(
         modifier =
             Modifier
                 .height(38.dp)
-                .clip(chipShape)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                .then(
+                    if (tokens.pixelCornersEnabled) {
+                        Modifier.yumaPixelSurface(
+                            backgroundColor = lerp(
+                                MaterialTheme.colorScheme.surfaceContainerLow,
+                                MaterialTheme.colorScheme.primary,
+                                0.22f,
+                            ).copy(alpha = 1f),
+                            borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                            ),
+                            borderWidth = tokens.borderWidthDp.dp,
+                            cornerRadiusDp = chipRadiusDp,
+                            tokens = tokens,
+                        )
+                    } else {
+                        Modifier
+                            .clip(chipShape)
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                    },
+                )
                 .padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {

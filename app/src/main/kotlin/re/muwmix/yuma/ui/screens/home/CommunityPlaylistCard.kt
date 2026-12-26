@@ -31,9 +31,7 @@ import androidx.compose.foundation.pager.PagerSnapDistance
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,6 +74,7 @@ import re.muwmix.yuma.innertube.models.WatchEndpoint
 import re.muwmix.yuma.innertube.pages.HomePage
 import re.muwmix.yuma.innertube.pages.toPlaylistItem
 import re.muwmix.yuma.playback.queues.YouTubeQueue
+import re.muwmix.yuma.ui.component.YumaIconButton
 import re.muwmix.yuma.ui.menu.YouTubePlaylistMenu
 import re.muwmix.yuma.ui.menu.YouTubeSongMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
@@ -484,14 +483,12 @@ internal fun CommunityPlaylistCard(
 
             Spacer(modifier = Modifier.width(SettingsDimensions.SpaceM))
 
-            FilledIconButton(
+            YumaIconButton(
                 onClick = onPlay,
+                containerColor = colorScheme.primary,
+                contentColor = colorScheme.onPrimary,
+                size = CommunityPlayButtonSize,
                 shape = playButtonShape,
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = colorScheme.primary,
-                    contentColor = colorScheme.onPrimary,
-                ),
-                modifier = Modifier.size(CommunityPlayButtonSize),
             ) {
                 Icon(
                     painter = painterResource(R.drawable.play),

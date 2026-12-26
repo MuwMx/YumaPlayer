@@ -29,16 +29,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -69,6 +65,9 @@ import re.muwmix.yuma.constants.DotMatrixAccentsKey
 import re.muwmix.yuma.constants.DynamicThemeKey
 import re.muwmix.yuma.constants.FontPreferenceKey
 import re.muwmix.yuma.constants.UiDesignTokensKey
+import re.muwmix.yuma.ui.component.YumaButton
+import re.muwmix.yuma.ui.component.YumaButtonVariant
+import re.muwmix.yuma.ui.component.YumaChip
 import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
 import re.muwmix.yuma.ui.screens.settings.components.playerAwareBottomPadding
 import re.muwmix.yuma.ui.theme.CustomFontLoader
@@ -263,13 +262,15 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                             onClick = { applyPreset(YumaDesignPreset.PASTEL_PIXEL) },
                         )
                     }
-                    OutlinedButton(onClick = { applyPreset(YumaDesignPreset.DEFAULT) }) {
+                    YumaButton(
+                        onClick = { applyPreset(YumaDesignPreset.DEFAULT) },
+                        variant = YumaButtonVariant.Secondary,
+                    ) {
                         Icon(
                             painter = painterResource(R.drawable.restore),
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
-                        Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.ui_customizer_reset))
                     }
                 }
@@ -330,7 +331,7 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                             singleLine = true,
                             modifier = Modifier.weight(1f),
                         )
-                        Button(
+                        YumaButton(
                             onClick = {
                                 val normalized = YumaDesignTokensCodec.normalizeHexOrNull(hexInput)
                                 if (normalized == null) {
@@ -339,6 +340,7 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                                     applyAccentHex(normalized)
                                 }
                             },
+                            variant = YumaButtonVariant.Primary,
                             modifier = Modifier.padding(top = 8.dp),
                         ) {
                             Text(stringResource(R.string.ui_customizer_apply))
@@ -352,7 +354,8 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        FilterChip(
+                        YumaChip(
+                            label = stringResource(R.string.font_preference_default),
                             selected = fontPreference == AppFontPreference.DEFAULT,
                             onClick = {
                                 val updated = draftTokens.copy(fontId = "default").sanitized()
@@ -363,9 +366,9 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                                     this[UiDesignTokensKey] = YumaDesignTokensCodec.encode(updated)
                                 }
                             },
-                            label = { Text(stringResource(R.string.font_preference_default)) },
                         )
-                        FilterChip(
+                        YumaChip(
+                            label = stringResource(R.string.font_preference_system),
                             selected = fontPreference == AppFontPreference.SYSTEM,
                             onClick = {
                                 val updated = draftTokens.copy(fontId = "system").sanitized()
@@ -376,12 +379,11 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                                     this[UiDesignTokensKey] = YumaDesignTokensCodec.encode(updated)
                                 }
                             },
-                            label = { Text(stringResource(R.string.font_preference_system)) },
                         )
-                        FilterChip(
+                        YumaChip(
+                            label = stringResource(R.string.font_preference_custom),
                             selected = fontPreference == AppFontPreference.CUSTOM,
                             onClick = { launchFontPicker() },
-                            label = { Text(stringResource(R.string.font_preference_custom)) },
                         )
                     }
 
@@ -399,7 +401,10 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
                         )
-                        TextButton(onClick = { launchFontPicker() }) {
+                        YumaButton(
+                            onClick = { launchFontPicker() },
+                            variant = YumaButtonVariant.Ghost,
+                        ) {
                             Text(stringResource(R.string.ui_customizer_pick_font))
                         }
                     }
@@ -514,14 +519,14 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                                 modifier = Modifier.weight(1f),
                             )
                             YumaDesignTokens.ALLOWED_PIXEL_STEPS.forEach { step ->
-                                FilterChip(
+                                YumaChip(
+                                    label = "${step.roundToInt()} dp",
                                     selected = draftTokens.pixelStepDp == step,
                                     onClick = {
                                         val updated = draftTokens.copy(pixelStepDp = step).sanitized()
                                         draftTokens = updated
                                         persistTokens(updated)
                                     },
-                                    label = { Text("${step.roundToInt()} dp") },
                                 )
                             }
                         }
@@ -544,13 +549,14 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        OutlinedButton(
+                        YumaButton(
                             onClick = {
                                 val encoded = YumaDesignTokensCodec.encode(draftTokens)
                                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                                 clipboard?.setPrimaryClip(ClipData.newPlainText("YumaDesignTokens", encoded))
                                 Toast.makeText(context, R.string.ui_customizer_copied, Toast.LENGTH_SHORT).show()
                             },
+                            variant = YumaButtonVariant.Secondary,
                             modifier = Modifier.weight(1f),
                         ) {
                             Icon(
@@ -558,11 +564,10 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                             )
-                            Spacer(Modifier.width(6.dp))
                             Text(stringResource(R.string.ui_customizer_copy_json))
                         }
 
-                        OutlinedButton(
+                        YumaButton(
                             onClick = {
                                 val encoded = YumaDesignTokensCodec.encode(draftTokens)
                                 val sendIntent = Intent(Intent.ACTION_SEND).apply {
@@ -573,6 +578,7 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                                     context.startActivity(Intent.createChooser(sendIntent, null))
                                 }
                             },
+                            variant = YumaButtonVariant.Secondary,
                             modifier = Modifier.weight(1f),
                         ) {
                             Icon(
@@ -580,7 +586,6 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                             )
-                            Spacer(Modifier.width(6.dp))
                             Text(stringResource(R.string.ui_customizer_share_json))
                         }
                     }
@@ -615,7 +620,7 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                     }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
+                        YumaButton(
                             onClick = {
                                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                                 val clip = clipboard?.primaryClip
@@ -630,10 +635,11 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                                     importSuccess = false
                                 }
                             },
+                            variant = YumaButtonVariant.Secondary,
                         ) {
                             Text(stringResource(R.string.ui_customizer_paste))
                         }
-                        Button(
+                        YumaButton(
                             onClick = {
                                 val parsed = YumaDesignTokensCodec.decodeResult(importJsonInput)
                                 parsed.onSuccess { decoded ->
@@ -697,6 +703,7 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                                     )
                                 }
                             },
+                            variant = YumaButtonVariant.Primary,
                         ) {
                             Text(stringResource(R.string.ui_customizer_import_apply))
                         }
@@ -732,10 +739,10 @@ private fun PresetChip(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    FilterChip(
+    YumaChip(
+        label = label,
         selected = selected,
         onClick = onClick,
-        label = { Text(label) },
     )
 }
 

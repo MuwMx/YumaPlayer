@@ -441,13 +441,29 @@ private fun BentoIconBadge(
     boxSize: androidx.compose.ui.unit.Dp,
     iconSize: androidx.compose.ui.unit.Dp,
 ) {
+    val tokens = LocalYumaDesignTokens.current
     val iconShape = rememberPreferenceIconShape(item.title)
     Box(modifier = Modifier.size(boxSize)) {
         Box(
             modifier = Modifier
                 .size(boxSize)
-                .clip(iconShape)
-                .background(effectiveAccent),
+                .then(
+                    if (tokens.pixelCornersEnabled) {
+                        Modifier.yumaPixelSurface(
+                            backgroundColor = effectiveAccent.copy(alpha = 1f),
+                            borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                            ),
+                            borderWidth = tokens.borderWidthDp.dp,
+                            cornerRadiusDp = (tokens.cornerRadiusDp * 0.65f).coerceAtMost(10f),
+                            tokens = tokens,
+                        )
+                    } else {
+                        Modifier
+                            .clip(iconShape)
+                            .background(effectiveAccent)
+                    },
+                ),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -473,15 +489,26 @@ private fun BentoIconBadge(
 private fun BentoStatusBadge(text: String) {
     val colors = LocalYumaColors.current
     val tokens = LocalYumaDesignTokens.current
-    val badgeShape = if (tokens.pixelCornersEnabled) {
-        rememberYumaCardShape(tokens = tokens, radiusOverrideDp = (tokens.cornerRadiusDp * 0.5f).coerceAtMost(12f))
-    } else {
-        RoundedCornerShape(SettingsDimensions.SegmentedBadgeCornerPercent)
-    }
+    val badgeShape = RoundedCornerShape(SettingsDimensions.SegmentedBadgeCornerPercent)
     Box(
         modifier = Modifier
-            .clip(badgeShape)
-            .background(colors.buttonSecondary)
+            .then(
+                if (tokens.pixelCornersEnabled) {
+                    Modifier.yumaPixelSurface(
+                        backgroundColor = colors.buttonSecondary.copy(alpha = 1f),
+                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                        ),
+                        borderWidth = tokens.borderWidthDp.dp,
+                        cornerRadiusDp = (tokens.cornerRadiusDp * 0.65f).coerceAtMost(10f),
+                        tokens = tokens,
+                    )
+                } else {
+                    Modifier
+                        .clip(badgeShape)
+                        .background(colors.buttonSecondary)
+                },
+            )
             .padding(
                 horizontal = SettingsDimensions.BadgePaddingH,
                 vertical = SettingsDimensions.BadgePaddingV,

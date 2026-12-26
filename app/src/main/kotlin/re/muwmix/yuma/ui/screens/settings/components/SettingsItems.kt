@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.MarqueeText
@@ -51,6 +52,7 @@ import re.muwmix.yuma.ui.theme.rememberYumaGroupedShape
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 @Composable
@@ -74,23 +76,40 @@ fun SettingsRow(
                 .padding(horizontal = SettingsDimensions.RowHorizontalPadding, vertical = SettingsDimensions.RowVerticalPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val tokens = LocalYumaDesignTokens.current
             val iconShape = rememberPreferenceIconShape(item.title)
             Box(
                 modifier = Modifier
                     .size(SettingsDimensions.RowIconSize)
-                    .clip(iconShape)
-                    .background(color = effectiveAccent.copy(alpha = SettingsDimensions.RowIconBgAlpha), shape = iconShape),
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaPixelSurface(
+                                backgroundColor = effectiveAccent.copy(alpha = 1f),
+                                borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                    alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                ),
+                                borderWidth = tokens.borderWidthDp.dp,
+                                cornerRadiusDp = (tokens.cornerRadiusDp * 0.65f).coerceAtMost(10f),
+                                tokens = tokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(iconShape)
+                                .background(color = effectiveAccent.copy(alpha = SettingsDimensions.RowIconBgAlpha), shape = iconShape)
+                        },
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
+                val iconTint = if (tokens.pixelCornersEnabled) contentColorFor(effectiveAccent) else effectiveAccent
                 val iconModifier = Modifier.size(SettingsDimensions.RowIconInnerSize)
                 if (item.showUpdateIndicator) {
                     BadgedBox(
                         badge = { Badge(containerColor = MaterialTheme.colorScheme.error, modifier = Modifier.size(SettingsDimensions.BadgeSize)) },
                     ) {
-                        Icon(painter = item.icon, contentDescription = null, tint = effectiveAccent, modifier = iconModifier)
+                        Icon(painter = item.icon, contentDescription = null, tint = iconTint, modifier = iconModifier)
                     }
                 } else {
-                    Icon(painter = item.icon, contentDescription = null, tint = effectiveAccent, modifier = iconModifier)
+                    Icon(painter = item.icon, contentDescription = null, tint = iconTint, modifier = iconModifier)
                 }
             }
 
@@ -116,7 +135,6 @@ fun SettingsRow(
             }
 
             item.badge?.let { badge ->
-                val tokens = LocalYumaDesignTokens.current
                 val badgeShape = rememberYumaCardShape(
                     tokens = tokens,
                     radiusOverrideDp = (tokens.cornerRadiusDp * (SettingsDimensions.BadgeCornerRadius.value / 16f)).coerceAtMost(32f),
@@ -212,8 +230,23 @@ fun SettingsSegmentedItem(
             Box(
                 modifier = Modifier
                     .size(SettingsDimensions.SegmentedIconBoxSize)
-                    .clip(iconShape)
-                    .background(effectiveAccent),
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaPixelSurface(
+                                backgroundColor = effectiveAccent.copy(alpha = 1f),
+                                borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                    alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                ),
+                                borderWidth = tokens.borderWidthDp.dp,
+                                cornerRadiusDp = (tokens.cornerRadiusDp * 0.65f).coerceAtMost(10f),
+                                tokens = tokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(iconShape)
+                                .background(effectiveAccent)
+                        },
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 val iconModifier = Modifier.size(SettingsDimensions.SegmentedIconSize)

@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,6 +39,7 @@ import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.rememberYumaGroupedShape
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
 internal fun UiTokensCustomizerPreview(
@@ -72,6 +74,7 @@ internal fun UiTokensCustomizerPreview(
 
     val borderColor = previewScheme.outline.copy(alpha = tokens.surfaceBorderAlpha)
     val hasBorder = tokens.borderWidthDp > 0.01f && tokens.surfaceBorderAlpha > 0.01f
+    val isPixel = tokens.pixelCornersEnabled
     val cardBorderModifier = if (hasBorder) {
         Modifier.border(tokens.borderWidthDp.dp, borderColor, cardShape)
     } else {
@@ -82,15 +85,31 @@ internal fun UiTokensCustomizerPreview(
     } else {
         Modifier
     }
+    val pixelCardBg = lerp(previewScheme.surfaceContainer, previewScheme.primary, tokens.bgEffectAlpha).copy(alpha = 1f)
+    val pixelBorderColor = if (hasBorder) borderColor else previewScheme.outlineVariant.copy(alpha = 0f)
+    val innerBtnRadius = if (tokens.cardSpacingDp < 6f) 4f else tokens.cornerRadiusDp
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
-            .clip(cardShape)
-            .background(previewScheme.surfaceContainer)
-            .background(previewScheme.primary.copy(alpha = tokens.bgEffectAlpha))
-            .then(cardBorderModifier)
+            .then(
+                if (isPixel) {
+                    Modifier.yumaPixelSurface(
+                        backgroundColor = pixelCardBg,
+                        borderColor = pixelBorderColor,
+                        borderWidth = tokens.borderWidthDp.dp,
+                        cornerRadiusDp = tokens.cornerRadiusDp,
+                        tokens = tokens,
+                    )
+                } else {
+                    Modifier
+                        .clip(cardShape)
+                        .background(previewScheme.surfaceContainer)
+                        .background(previewScheme.primary.copy(alpha = tokens.bgEffectAlpha))
+                        .then(cardBorderModifier)
+                },
+            )
             .padding(tokens.cardPaddingDp.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -102,9 +121,22 @@ internal fun UiTokensCustomizerPreview(
                 modifier = Modifier
                     .size(48.dp)
                     .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
-                    .clip(cardShape)
-                    .background(previewScheme.primaryContainer)
-                    .then(cardBorderModifier),
+                    .then(
+                        if (isPixel) {
+                            Modifier.yumaPixelSurface(
+                                backgroundColor = previewScheme.primaryContainer.copy(alpha = 1f),
+                                borderColor = pixelBorderColor,
+                                borderWidth = tokens.borderWidthDp.dp,
+                                cornerRadiusDp = tokens.cornerRadiusDp,
+                                tokens = tokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(cardShape)
+                                .background(previewScheme.primaryContainer)
+                                .then(cardBorderModifier)
+                        },
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -141,9 +173,22 @@ internal fun UiTokensCustomizerPreview(
                 modifier = Modifier
                     .size(40.dp)
                     .yumaHardShadow(shape = artistShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
-                    .clip(artistShape)
-                    .background(previewScheme.secondaryContainer)
-                    .then(artistBorderModifier),
+                    .then(
+                        if (isPixel) {
+                            Modifier.yumaPixelSurface(
+                                backgroundColor = previewScheme.secondaryContainer.copy(alpha = 1f),
+                                borderColor = pixelBorderColor,
+                                borderWidth = tokens.borderWidthDp.dp,
+                                cornerRadiusDp = tokens.artistCornerRadiusDp,
+                                tokens = tokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(artistShape)
+                                .background(previewScheme.secondaryContainer)
+                                .then(artistBorderModifier)
+                        },
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -164,9 +209,25 @@ internal fun UiTokensCustomizerPreview(
                     .weight(1f)
                     .height(36.dp)
                     .yumaHardShadow(shape = firstBtnShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
-                    .clip(firstBtnShape)
-                    .background(previewScheme.primary)
-                    .then(if (hasBorder) Modifier.border(tokens.borderWidthDp.dp, borderColor, firstBtnShape) else Modifier),
+                    .then(
+                        if (isPixel) {
+                            Modifier.yumaPixelSurface(
+                                backgroundColor = previewScheme.primary.copy(alpha = 1f),
+                                borderColor = pixelBorderColor,
+                                borderWidth = tokens.borderWidthDp.dp,
+                                topStartRadiusDp = tokens.cornerRadiusDp,
+                                bottomStartRadiusDp = tokens.cornerRadiusDp,
+                                topEndRadiusDp = innerBtnRadius,
+                                bottomEndRadiusDp = innerBtnRadius,
+                                tokens = tokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(firstBtnShape)
+                                .background(previewScheme.primary)
+                                .then(if (hasBorder) Modifier.border(tokens.borderWidthDp.dp, borderColor, firstBtnShape) else Modifier)
+                        },
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Row(
@@ -193,9 +254,25 @@ internal fun UiTokensCustomizerPreview(
                     .weight(1f)
                     .height(36.dp)
                     .yumaHardShadow(shape = lastBtnShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
-                    .clip(lastBtnShape)
-                    .background(previewScheme.secondaryContainer)
-                    .then(if (hasBorder) Modifier.border(tokens.borderWidthDp.dp, borderColor, lastBtnShape) else Modifier),
+                    .then(
+                        if (isPixel) {
+                            Modifier.yumaPixelSurface(
+                                backgroundColor = previewScheme.secondaryContainer.copy(alpha = 1f),
+                                borderColor = pixelBorderColor,
+                                borderWidth = tokens.borderWidthDp.dp,
+                                topStartRadiusDp = innerBtnRadius,
+                                bottomStartRadiusDp = innerBtnRadius,
+                                topEndRadiusDp = tokens.cornerRadiusDp,
+                                bottomEndRadiusDp = tokens.cornerRadiusDp,
+                                tokens = tokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(lastBtnShape)
+                                .background(previewScheme.secondaryContainer)
+                                .then(if (hasBorder) Modifier.border(tokens.borderWidthDp.dp, borderColor, lastBtnShape) else Modifier)
+                        },
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Row(
