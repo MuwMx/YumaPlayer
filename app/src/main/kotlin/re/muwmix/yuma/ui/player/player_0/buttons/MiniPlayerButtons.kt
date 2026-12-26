@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.stringResource
@@ -47,6 +48,7 @@ import re.muwmix.yuma.LocalAnimationLevel
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
@@ -88,28 +90,29 @@ fun MiniPlayerButtons(
 
     val colorScheme = MaterialTheme.colorScheme
     val isDark = colorScheme.surface.luminance() < 0.5f
+    val borderAlpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f)
     val pixelSideBg = colorScheme.surfaceContainerHigh
     val pixelCenterBg = colorScheme.primary
-    val pixelBorderColor = colorScheme.outlineVariant.copy(
-        alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
-    )
+    val pixelCenterOnColor = rememberYumaPixelOnColor(pixelCenterBg)
+    val pixelSideBorderColor = lerp(
+        pixelSideBg,
+        colorScheme.outlineVariant,
+        borderAlpha,
+    ).copy(alpha = 1f)
+    val pixelCenterBorderColor = lerp(
+        pixelCenterBg,
+        pixelCenterOnColor,
+        0.2f * borderAlpha,
+    ).copy(alpha = 1f)
     val pixelTopHighlight = Color.White.copy(alpha = if (isDark) 0.10f else 0.22f)
     val pixelRadiusDp = (tokens.cornerRadiusDp * 0.65f).coerceAtMost(10f)
     val sideIconTint = if (isPixelMode) colorScheme.onSurface else Color.White
-    val centerIconTint = if (isPixelMode) {
-        if (pixelCenterBg.luminance() > 0.45f) {
-            if (colorScheme.onPrimary.luminance() < 0.45f) colorScheme.onPrimary else colorScheme.scrim
-        } else {
-            colorScheme.onPrimary
-        }
-    } else {
-        Color.White
-    }
+    val centerIconTint = if (isPixelMode) pixelCenterOnColor else Color.White
 
     val sideButtonStyle: Modifier = if (isPixelMode) {
         Modifier.yumaPixelSurface(
             backgroundColor = pixelSideBg,
-            borderColor = pixelBorderColor,
+            borderColor = pixelSideBorderColor,
             borderWidth = tokens.borderWidthDp.dp,
             cornerRadiusDp = pixelRadiusDp,
             topHighlightColor = pixelTopHighlight,
@@ -125,7 +128,7 @@ fun MiniPlayerButtons(
     val centerButtonStyle: Modifier = if (isPixelMode) {
         Modifier.yumaPixelSurface(
             backgroundColor = pixelCenterBg,
-            borderColor = pixelBorderColor,
+            borderColor = pixelCenterBorderColor,
             borderWidth = tokens.borderWidthDp.dp,
             cornerRadiusDp = pixelRadiusDp,
             topHighlightColor = pixelTopHighlight,

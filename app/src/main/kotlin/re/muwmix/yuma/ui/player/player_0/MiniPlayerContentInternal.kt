@@ -110,7 +110,26 @@ internal fun MiniPlayerContentInternal(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            modifier = Modifier.size(48.dp),
+            modifier = Modifier
+                .size(48.dp)
+                .then(
+                    if (tokens.pixelCornersEnabled) {
+                        Modifier.miniPlayerPixelSnake(
+                            progressProvider = {
+                                val duration = state.durationMs
+                                if (duration > 0L) {
+                                    (progressMs.toFloat() / duration).coerceIn(0f, 1f)
+                                } else {
+                                    0f
+                                }
+                            },
+                            isPlaying = state.isPlaying,
+                            isVisible = isVisible,
+                        )
+                    } else {
+                        Modifier
+                    },
+                ),
             contentAlignment = Alignment.Center
         ) {
             if (!tokens.pixelCornersEnabled) {

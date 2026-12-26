@@ -57,6 +57,7 @@ import coil3.request.ImageRequest
 import kotlin.math.min
 import kotlin.math.roundToInt
 import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 
 internal val LocalCoverMorphState = staticCompositionLocalOf<CoverMorphState?> { null }
 
@@ -154,6 +155,7 @@ internal fun rememberCoverMorphState(
     statusBarTopPx: Float,
 ): CoverMorphState {
     val density = LocalDensity.current
+    val tokens = LocalYumaDesignTokens.current
     val endpoints = remember(
         screenWidthPx,
         screenHeightPx,
@@ -195,9 +197,9 @@ internal fun rememberCoverMorphState(
     }
     morphState.endpoints = endpoints
 
-    val isMiniSpinning by remember(isPlaying, isReady) {
+    val isMiniSpinning by remember(isPlaying, isReady, tokens.pixelCornersEnabled) {
         derivedStateOf {
-            isPlaying && isReady && expansionFraction() <= 0.01f
+            !tokens.pixelCornersEnabled && isPlaying && isReady && expansionFraction() <= 0.01f
         }
     }
 
@@ -255,6 +257,8 @@ internal fun CoverMorphLayer(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
+    val tokens = LocalYumaDesignTokens.current
+    val isPixelMode = tokens.pixelCornersEnabled
     val cardCornerRadiusPx = remember(density) { with(density) { 24.dp.toPx() } }
     val midImmersiveRadiusPx = remember(density) { with(density) { 28.dp.toPx() } }
     val morphShape = remember { MorphRoundedRectShape() }
@@ -359,7 +363,11 @@ internal fun CoverMorphLayer(
                     val t = p
 
                     val start = morphState.miniRect()
-                    val startRadius = min(start.width, start.height) / 2f
+                    val startRadius = if (isPixelMode) {
+                        tokens.cornerRadiusDp.coerceAtMost(8f).dp.toPx()
+                    } else {
+                        min(start.width, start.height) / 2f
+                    }
                     val midTargetRadius = if (immersive) midImmersiveRadiusPx else cardCornerRadiusPx
                     val targetRadius = if (immersive) 0f else cardCornerRadiusPx
                     val midRadius = lerp(startRadius, midTargetRadius, t)
@@ -369,11 +377,15 @@ internal fun CoverMorphLayer(
                     shape = morphShape
                     clip = true
 
-                    val angle = morphState.vinylRotationDeg()
-                    val norm = ((angle % 360f) + 540f) % 360f - 180f
-                    val alignT = (p / 0.30f).coerceIn(0f, 1f)
-                    val easedAlign = FastOutSlowInEasing.transform(alignT)
-                    rotationZ = norm * (1f - easedAlign)
+                    rotationZ = if (isPixelMode) {
+                        0f
+                    } else {
+                        val angle = morphState.vinylRotationDeg()
+                        val norm = ((angle % 360f) + 540f) % 360f - 180f
+                        val alignT = (p / 0.30f).coerceIn(0f, 1f)
+                        val easedAlign = FastOutSlowInEasing.transform(alignT)
+                        norm * (1f - easedAlign)
+                    }
 
                     val sideFade = sideEdgeFade(p)
                     val bottomFade = if (immersive) ((p - 0.5f) / 0.45f).coerceIn(0f, 1f) else 0f
