@@ -73,6 +73,7 @@ import re.muwmix.yuma.innertube.models.WatchEndpoint
 import re.muwmix.yuma.models.PlaylistSource
 import re.muwmix.yuma.models.playlistSource
 import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.YumaPixelPlayButton
 import re.muwmix.yuma.ui.menu.PlaylistMenu
 import re.muwmix.yuma.ui.menu.YouTubePlaylistMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
@@ -84,13 +85,11 @@ import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.PlayerColorExtractor
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
-import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCombinedClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
-import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.rememberPreference
 
@@ -729,30 +728,14 @@ fun PlaylistListCard(
 
         // Play Button
         if (tokens.pixelCornersEnabled) {
-            val playBg = MaterialTheme.colorScheme.primary.copy(alpha = 1f)
-            val playFg = rememberYumaPixelOnColor(playBg)
-            Box(
-                modifier = Modifier
-                    .size(SettingsDimensions.LibraryChipHeight)
-                    .yumaClickable(onClick = onPlay)
-                    .yumaPixelSurface(
-                        backgroundColor = playBg,
-                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
-                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
-                        ),
-                        borderWidth = tokens.borderWidthDp.dp,
-                        cornerRadiusDp = (tokens.cornerRadiusDp * 0.7f).coerceAtMost(10f),
-                        tokens = tokens,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.play),
-                    contentDescription = stringResource(R.string.play),
-                    tint = playFg,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
+            YumaPixelPlayButton(
+                iconPainter = painterResource(id = R.drawable.play),
+                contentDescription = stringResource(R.string.play),
+                size = SettingsDimensions.LibraryChipHeight,
+                iconSize = 18.dp,
+                containerColor = MaterialTheme.colorScheme.primary,
+                onClick = onPlay,
+            )
         } else {
             IconButton(
                 onClick = onPlay,
@@ -883,41 +866,18 @@ fun PlaylistGridCard(
                 modifier = Modifier.fillMaxSize(),
             )
             // Play overlay on bottom right of grid cover
-            val gridPlayBg = MaterialTheme.colorScheme.primary.copy(alpha = 1f)
-            val gridPlayFg = if (tokens.pixelCornersEnabled) rememberYumaPixelOnColor(gridPlayBg) else MaterialTheme.colorScheme.onPrimary
-            Box(
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(SettingsDimensions.SpaceS)
-                        .size(32.dp)
-                        .yumaClickable(onClick = onPlay)
-                        .then(
-                            if (tokens.pixelCornersEnabled) {
-                                Modifier.yumaPixelSurface(
-                                    backgroundColor = gridPlayBg,
-                                    borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
-                                        alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
-                                    ),
-                                    borderWidth = tokens.borderWidthDp.dp,
-                                    cornerRadiusDp = (tokens.cornerRadiusDp * 0.7f).coerceAtMost(10f),
-                                    tokens = tokens,
-                                )
-                            } else {
-                                Modifier
-                                    .clip(playShape)
-                                    .background(MaterialTheme.colorScheme.primary)
-                            },
-                        ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.play),
-                    contentDescription = stringResource(R.string.play),
-                    tint = gridPlayFg,
-                    modifier = Modifier.size(16.dp),
-                )
-            }
+            YumaPixelPlayButton(
+                iconPainter = painterResource(id = R.drawable.play),
+                contentDescription = stringResource(R.string.play),
+                size = 32.dp,
+                iconSize = 16.dp,
+                containerColor = MaterialTheme.colorScheme.primary,
+                standardShape = playShape,
+                onClick = onPlay,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(SettingsDimensions.SpaceS),
+            )
 
             if (playlist.playlist.isHidden) {
                 Icon(

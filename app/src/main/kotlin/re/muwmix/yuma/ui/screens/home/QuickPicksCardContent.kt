@@ -59,6 +59,7 @@ import re.muwmix.yuma.playback.PlayerConnection
 import re.muwmix.yuma.playback.queues.ListQueue
 import re.muwmix.yuma.playback.queues.YouTubeQueue
 import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.YumaPixelPlayButton
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.SongMenu
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
@@ -274,19 +275,31 @@ private fun QuickPickPlayingBadge(
 ) {
     if (songId != mediaMetadata()?.id || !isPlaying()) return
 
-    Surface(
-        color = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
-        shape = badgeShape,
-        tonalElevation = QuickPickBadgeElevation,
-        modifier = modifier.size(QuickPickBadgeSize),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                painter = painterResource(R.drawable.volume_up),
-                contentDescription = null,
-                modifier = Modifier.size(QuickPickBadgeIconSize),
-            )
+    val tokens = LocalYumaDesignTokens.current
+    if (tokens.pixelCornersEnabled) {
+        YumaPixelPlayButton(
+            iconPainter = painterResource(R.drawable.volume_up),
+            contentDescription = null,
+            size = QuickPickBadgeSize,
+            iconSize = QuickPickBadgeIconSize,
+            containerColor = MaterialTheme.colorScheme.primary,
+            modifier = modifier,
+        )
+    } else {
+        Surface(
+            color = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            shape = badgeShape,
+            tonalElevation = QuickPickBadgeElevation,
+            modifier = modifier.size(QuickPickBadgeSize),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(R.drawable.volume_up),
+                    contentDescription = null,
+                    modifier = Modifier.size(QuickPickBadgeIconSize),
+                )
+            }
         }
     }
 }

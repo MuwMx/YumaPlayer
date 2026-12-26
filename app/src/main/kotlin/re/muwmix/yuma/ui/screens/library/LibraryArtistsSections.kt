@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
+import re.muwmix.yuma.ui.component.YumaPixelPlayButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -59,7 +60,6 @@ import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
-import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCombinedClickable
@@ -67,7 +67,6 @@ import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
-import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
 fun SpotlightSection(
@@ -126,38 +125,15 @@ fun SpotlightSection(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val badgeBg = MaterialTheme.colorScheme.primary.copy(alpha = 1f)
-                    val badgeFg = if (tokens.pixelCornersEnabled) rememberYumaPixelOnColor(badgeBg) else MaterialTheme.colorScheme.onPrimary
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(SettingsDimensions.LibraryChipHeight)
-                                .then(
-                                    if (tokens.pixelCornersEnabled) {
-                                        Modifier.yumaPixelSurface(
-                                            backgroundColor = badgeBg,
-                                            borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
-                                                alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
-                                            ),
-                                            borderWidth = tokens.borderWidthDp.dp,
-                                            cornerRadiusDp = tokens.artistCornerRadiusDp.coerceAtMost(10f),
-                                            tokens = tokens,
-                                        )
-                                    } else {
-                                        Modifier
-                                            .clip(artistShape)
-                                            .background(MaterialTheme.colorScheme.primary)
-                                    },
-                                ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.person),
-                            contentDescription = null,
-                            tint = badgeFg,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
+                    YumaPixelPlayButton(
+                        iconPainter = painterResource(id = R.drawable.person),
+                        contentDescription = null,
+                        size = SettingsDimensions.LibraryChipHeight,
+                        iconSize = 16.dp,
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        standardShape = artistShape,
+                        cornerRadiusDpOverride = tokens.artistCornerRadiusDp.coerceAtMost(10f),
+                    )
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(
                         modifier = Modifier.weight(1f),
@@ -530,30 +506,14 @@ fun ArtistGridCard(
         }
 
         if (tokens.pixelCornersEnabled) {
-            val playBg = MaterialTheme.colorScheme.primary.copy(alpha = 1f)
-            val playFg = rememberYumaPixelOnColor(playBg)
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .yumaClickable(onClick = onPlayClick)
-                    .yumaPixelSurface(
-                        backgroundColor = playBg,
-                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
-                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
-                        ),
-                        borderWidth = tokens.borderWidthDp.dp,
-                        cornerRadiusDp = (tokens.cornerRadiusDp * 0.7f).coerceAtMost(10f),
-                        tokens = tokens,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.play),
-                    contentDescription = null,
-                    tint = playFg,
-                    modifier = Modifier.size(16.dp),
-                )
-            }
+            YumaPixelPlayButton(
+                iconPainter = painterResource(id = R.drawable.play),
+                contentDescription = null,
+                size = 32.dp,
+                iconSize = 16.dp,
+                containerColor = MaterialTheme.colorScheme.primary,
+                onClick = onPlayClick,
+            )
         } else {
             IconButton(
                 onClick = onPlayClick,

@@ -59,6 +59,7 @@ import re.muwmix.yuma.ui.component.ItemExplicitBadge
 import re.muwmix.yuma.ui.component.ItemThumbnail
 import re.muwmix.yuma.ui.component.LocalMenuState
 import re.muwmix.yuma.ui.component.MenuState
+import re.muwmix.yuma.ui.component.YumaPixelPlayButton
 import re.muwmix.yuma.ui.menu.YouTubeAlbumMenu
 import re.muwmix.yuma.ui.menu.YouTubeArtistMenu
 import re.muwmix.yuma.ui.menu.YouTubePlaylistMenu
@@ -70,13 +71,11 @@ import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
-import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
-import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.joinByBullet
 import re.muwmix.yuma.utils.makeTimeString
@@ -430,52 +429,18 @@ private fun TopResultQuickPlayButton(
 ) {
     val tokens = LocalYumaDesignTokens.current
     val shape = rememberYumaCardShape(tokens, radiusOverrideDp = 24f)
-    val pixelBg = MaterialTheme.colorScheme.primary.copy(alpha = 1f)
-    val pixelFg = rememberYumaPixelOnColor(pixelBg)
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier =
-            modifier
-                .size(TopResultQuickPlayButtonSize)
-                .yumaClickable(onClick = onClick)
-                .yumaHardShadow(
-                    shape = shape,
-                    enabled = tokens.hardShadowEnabled,
-                    offsetX = 2.dp,
-                    offsetY = 2.dp,
-                )
-                .then(
-                    if (tokens.pixelCornersEnabled) {
-                        Modifier.yumaPixelSurface(
-                            backgroundColor = pixelBg,
-                            borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
-                                alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
-                            ),
-                            borderWidth = tokens.borderWidthDp.dp,
-                            cornerRadiusDp = 12f,
-                            tokens = tokens,
-                        )
-                    } else {
-                        Modifier
-                            .yumaGlassCard(
-                                shape = shape,
-                                backgroundColor = MaterialTheme.colorScheme.primary,
-                                position = YumaSegmentPosition.Single,
-                            )
-                            .clip(shape)
-                    },
-                ),
-    ) {
-        Icon(
-            painter = painterResource(if (isPlaying) R.drawable.pause else R.drawable.play),
-            contentDescription =
-                stringResource(
-                    if (isPlaying) R.string.play_pause else R.string.play,
-                ),
-            tint = if (tokens.pixelCornersEnabled) pixelFg else MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier.size(26.dp),
-        )
-    }
+    YumaPixelPlayButton(
+        iconPainter = painterResource(if (isPlaying) R.drawable.pause else R.drawable.play),
+        contentDescription = stringResource(if (isPlaying) R.string.play_pause else R.string.play),
+        size = TopResultQuickPlayButtonSize,
+        iconSize = 26.dp,
+        containerColor = MaterialTheme.colorScheme.primary,
+        standardShape = shape,
+        cornerRadiusDpOverride = 12f,
+        hardShadowEnabled = tokens.hardShadowEnabled,
+        onClick = onClick,
+        modifier = modifier,
+    )
 }
 
 private val TopResultQuickPlayButtonSize = 48.dp

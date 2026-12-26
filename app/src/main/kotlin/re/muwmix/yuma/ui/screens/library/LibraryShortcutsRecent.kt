@@ -38,17 +38,16 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import re.muwmix.yuma.R
 import re.muwmix.yuma.db.entities.Song
+import re.muwmix.yuma.ui.component.YumaPixelPlayButton
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
-import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
-import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 fun LazyListScope.shortcutsSection(
     likedSongsCount: Int,
@@ -180,40 +179,19 @@ fun LazyListScope.recentlyPlayedSection(
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize(),
                                 )
-                                val playBg = MaterialTheme.colorScheme.primary.copy(alpha = 1f)
-                                val playFg = if (tokens.pixelCornersEnabled) rememberYumaPixelOnColor(playBg) else MaterialTheme.colorScheme.onPrimary
-                                Box(
-                                    modifier =
-                                        Modifier
-                                            .align(Alignment.BottomEnd)
-                                            .padding(8.dp)
-                                            .size(28.dp)
-                                            .then(
-                                                if (tokens.pixelCornersEnabled) {
-                                                    Modifier.yumaPixelSurface(
-                                                        backgroundColor = playBg,
-                                                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
-                                                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
-                                                        ),
-                                                        borderWidth = tokens.borderWidthDp.dp,
-                                                        cornerRadiusDp = (tokens.cornerRadiusDp * 0.6f).coerceAtMost(8f),
-                                                        tokens = tokens,
-                                                    )
-                                                } else {
-                                                    Modifier
-                                                        .clip(badgeShape)
-                                                        .background(MaterialTheme.colorScheme.primary)
-                                                },
-                                            ),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.play),
-                                        contentDescription = null,
-                                        tint = playFg,
-                                        modifier = Modifier.size(14.dp),
-                                    )
-                                }
+                                YumaPixelPlayButton(
+                                    iconPainter = painterResource(id = R.drawable.play),
+                                    contentDescription = null,
+                                    size = 28.dp,
+                                    iconSize = 14.dp,
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    standardShape = badgeShape,
+                                    cornerRadiusFactor = 0.6f,
+                                    maxCornerRadiusDp = 8f,
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .padding(8.dp),
+                                )
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(

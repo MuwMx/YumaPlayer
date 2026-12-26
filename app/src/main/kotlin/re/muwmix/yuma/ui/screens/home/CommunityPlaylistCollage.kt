@@ -33,6 +33,7 @@ import coil3.size.Scale
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import re.muwmix.yuma.ui.utils.resize
 
@@ -111,50 +112,47 @@ private fun CollageCoverTile(
                 translationX = offsetX.toPx()
                 translationY = offsetY.toPx()
             }
-            .drawWithCache {
+            .then(
                 if (tokens.pixelCornersEnabled) {
-                    val topLeft = Offset(
-                        x = CollagePixelShadowOffsetX.toPx(),
-                        y = CollagePixelShadowOffsetY.toPx(),
+                    Modifier.yumaHardShadow(
+                        shape = cardShape,
+                        enabled = true,
+                        offsetX = CollagePixelShadowOffsetX,
+                        offsetY = CollagePixelShadowOffsetY,
+                        color = shadowColor.copy(alpha = CollagePixelShadowAlpha),
                     )
-                    val pixelShadowColor = shadowColor.copy(alpha = CollagePixelShadowAlpha)
-                    onDrawBehind {
-                        drawRect(
-                            color = pixelShadowColor,
-                            topLeft = topLeft,
-                            size = size,
-                        )
-                    }
                 } else {
-                    val cornerRadiusPx = tokens.cornerRadiusDp.dp.toPx()
-                    val offsetYPx = CollageDropShadowOffsetY.toPx()
-                    val spreadPx = CollageDropShadowSpread.toPx()
-                    val haloTopLeft = Offset(x = -spreadPx, y = offsetYPx - spreadPx * 0.5f)
-                    val haloSize = Size(
-                        width = size.width + spreadPx * 2f,
-                        height = size.height + spreadPx * 2f,
-                    )
-                    val haloCornerRadius = CornerRadius(cornerRadiusPx + spreadPx)
-                    val haloColor = shadowColor.copy(alpha = CollageDropShadowHaloAlpha)
-                    val coreTopLeft = Offset(x = 0f, y = offsetYPx)
-                    val coreCornerRadius = CornerRadius(cornerRadiusPx)
-                    val coreColor = shadowColor.copy(alpha = CollageDropShadowCoreAlpha)
-                    onDrawBehind {
-                        drawRoundRect(
-                            color = haloColor,
-                            topLeft = haloTopLeft,
-                            size = haloSize,
-                            cornerRadius = haloCornerRadius,
+                    Modifier.drawWithCache {
+                        val cornerRadiusPx = tokens.cornerRadiusDp.dp.toPx()
+                        val offsetYPx = CollageDropShadowOffsetY.toPx()
+                        val spreadPx = CollageDropShadowSpread.toPx()
+                        val haloTopLeft = Offset(x = -spreadPx, y = offsetYPx - spreadPx * 0.5f)
+                        val haloSize = Size(
+                            width = size.width + spreadPx * 2f,
+                            height = size.height + spreadPx * 2f,
                         )
-                        drawRoundRect(
-                            color = coreColor,
-                            topLeft = coreTopLeft,
-                            size = size,
-                            cornerRadius = coreCornerRadius,
-                        )
+                        val haloCornerRadius = CornerRadius(cornerRadiusPx + spreadPx)
+                        val haloColor = shadowColor.copy(alpha = CollageDropShadowHaloAlpha)
+                        val coreTopLeft = Offset(x = 0f, y = offsetYPx)
+                        val coreCornerRadius = CornerRadius(cornerRadiusPx)
+                        val coreColor = shadowColor.copy(alpha = CollageDropShadowCoreAlpha)
+                        onDrawBehind {
+                            drawRoundRect(
+                                color = haloColor,
+                                topLeft = haloTopLeft,
+                                size = haloSize,
+                                cornerRadius = haloCornerRadius,
+                            )
+                            drawRoundRect(
+                                color = coreColor,
+                                topLeft = coreTopLeft,
+                                size = size,
+                                cornerRadius = coreCornerRadius,
+                            )
+                        }
                     }
-                }
-            }
+                },
+            )
             .then(
                 if (tokens.pixelCornersEnabled) {
                     Modifier

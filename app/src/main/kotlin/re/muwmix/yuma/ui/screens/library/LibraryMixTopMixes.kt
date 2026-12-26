@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
+import re.muwmix.yuma.ui.component.YumaPixelPlayButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,13 +49,11 @@ import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
-import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
-import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.screens.library.LibraryTopMixEmptyReason
 import re.muwmix.yuma.ui.screens.library.LibraryTopMixUiModel
 import re.muwmix.yuma.ui.screens.library.LibraryTopMixesUiState
@@ -369,30 +368,14 @@ private fun LibraryTopMixCard(
                 }
 
                 if (tokens.pixelCornersEnabled) {
-                    val playBg = MaterialTheme.colorScheme.primary.copy(alpha = 1f)
-                    val playFg = rememberYumaPixelOnColor(playBg)
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .yumaClickable(onClick = onPlay)
-                            .yumaPixelSurface(
-                                backgroundColor = playBg,
-                                borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
-                                    alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
-                                ),
-                                borderWidth = tokens.borderWidthDp.dp,
-                                cornerRadiusDp = (tokens.cornerRadiusDp * 0.7f).coerceAtMost(10f),
-                                tokens = tokens,
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.play),
-                            contentDescription = null,
-                            tint = playFg,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
+                    YumaPixelPlayButton(
+                        iconPainter = painterResource(id = R.drawable.play),
+                        contentDescription = null,
+                        size = 40.dp,
+                        iconSize = 20.dp,
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        onClick = onPlay,
+                    )
                 } else {
                     IconButton(
                         onClick = onPlay,

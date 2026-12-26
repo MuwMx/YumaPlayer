@@ -52,6 +52,7 @@ import re.muwmix.yuma.ui.theme.LocalYumaArtworkSurfaceColor
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
@@ -241,6 +242,12 @@ fun SpotifyLikedHeaderHero(
                         SettingsDimensions.AlphaDisabled,
                     )
                 }
+            val pixelPlayFgColor = rememberYumaPixelOnColor(pixelPlayBgColor)
+            val resolvedPlayContentColor = if (tokens.pixelCornersEnabled) {
+                if (hasTracks) pixelPlayFgColor else pixelPlayFgColor.copy(alpha = SettingsDimensions.AlphaDisabled)
+            } else {
+                if (hasTracks) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimary.copy(alpha = SettingsDimensions.AlphaDisabled)
+            }
             Box(
                 modifier =
                     Modifier
@@ -286,12 +293,7 @@ fun SpotifyLikedHeaderHero(
                     Icon(
                         painter = painterResource(R.drawable.play),
                         contentDescription = null,
-                        tint =
-                            if (hasTracks) {
-                                MaterialTheme.colorScheme.onPrimary
-                            } else {
-                                MaterialTheme.colorScheme.onPrimary.copy(alpha = SettingsDimensions.AlphaDisabled)
-                            },
+                        tint = resolvedPlayContentColor,
                         modifier = Modifier.size(SettingsDimensions.RowIconInnerSize),
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -299,12 +301,7 @@ fun SpotifyLikedHeaderHero(
                         text = stringResource(R.string.play),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
-                        color =
-                            if (hasTracks) {
-                                MaterialTheme.colorScheme.onPrimary
-                            } else {
-                                MaterialTheme.colorScheme.onPrimary.copy(alpha = SettingsDimensions.AlphaDisabled)
-                            },
+                        color = resolvedPlayContentColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
