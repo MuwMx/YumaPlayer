@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.modifier.modifierLocalProvider
 import androidx.compose.ui.platform.LocalDensity
@@ -241,6 +242,31 @@ fun Modifier.pseudoGlass(
 )
 
 @Composable
+private fun resolveOpaqueMatteBackground(
+    backgroundColor: Color,
+    defaultGlassBackground: Color,
+    artworkGlassBackground: Color,
+): Color {
+    if (backgroundColor == defaultGlassBackground) {
+        return MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 1f)
+    }
+    if (backgroundColor.alpha >= 0.99f) {
+        return backgroundColor.copy(alpha = 1f)
+    }
+    val localArtworkSurface = LocalYumaArtworkSurfaceColor.current
+    if (backgroundColor == artworkGlassBackground || localArtworkSurface != Color.Unspecified) {
+        val artSurface = localArtworkSurface.takeOrElse { MaterialTheme.colorScheme.surfaceContainerHigh }
+        val artAccent = LocalYumaArtworkAccentColor.current.takeOrElse { MaterialTheme.colorScheme.primary }
+        val vibrantBase = lerp(artSurface, artAccent, 0.24f).copy(alpha = 1f)
+        return lerp(vibrantBase, backgroundColor.copy(alpha = 1f), backgroundColor.alpha).copy(alpha = 1f)
+    }
+    val baseSurface = LocalYumaSurfaceColor.current
+        .takeOrElse { MaterialTheme.colorScheme.surfaceContainerLow }
+        .copy(alpha = 1f)
+    return lerp(baseSurface, backgroundColor.copy(alpha = 1f), backgroundColor.alpha).copy(alpha = 1f)
+}
+
+@Composable
 fun Modifier.yumaGlassCard(
     shape: Shape = rememberYumaCardShape(
         tokens = LocalYumaDesignTokens.current,
@@ -255,18 +281,19 @@ fun Modifier.yumaGlassCard(
     drawBorderOnTop: Boolean = false,
 ): Modifier {
     val tokens = LocalYumaDesignTokens.current
-    val defaultGlassBackground = LocalYumaColors.current.glassBackground
+    val yumaColors = LocalYumaColors.current
+    val defaultGlassBackground = yumaColors.glassBackground
     val effectiveBorderColor = borderColor.copy(
         alpha = (borderColor.alpha * (tokens.surfaceBorderAlpha / 0.22f)).coerceIn(0f, 1f),
     )
 
     // Mode 3: Pastel Pixel — 100% opaque matte surface via fast drawRect pixel strips.
     if (tokens.pixelCornersEnabled) {
-        val pixelBg = if (backgroundColor != defaultGlassBackground) {
-            backgroundColor.copy(alpha = 1f)
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 1f)
-        }
+        val pixelBg = resolveOpaqueMatteBackground(
+            backgroundColor = backgroundColor,
+            defaultGlassBackground = defaultGlassBackground,
+            artworkGlassBackground = yumaColors.artworkGlassBackground,
+        )
         val pixelBorderWidth = if (strokeWidth == SettingsDimensions.GlassBorderThickness) {
             tokens.borderWidthDp.dp
         } else {
@@ -293,11 +320,11 @@ fun Modifier.yumaGlassCard(
 
     // Mode 2: Strict Monochrome — solid opaque matte surface, no blur, no shadow, crisp thin border.
     if (tokens.bgEffectAlpha <= 0.001f) {
-        val monoBg = if (backgroundColor != defaultGlassBackground) {
-            backgroundColor.copy(alpha = 1f)
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 1f)
-        }
+        val monoBg = resolveOpaqueMatteBackground(
+            backgroundColor = backgroundColor,
+            defaultGlassBackground = defaultGlassBackground,
+            artworkGlassBackground = yumaColors.artworkGlassBackground,
+        )
         val monoBorderWidth = if (strokeWidth == SettingsDimensions.GlassBorderThickness) {
             tokens.borderWidthDp.dp
         } else {
@@ -525,7 +552,7 @@ private fun Modifier.yumaPressScale(
             },
             label = "yumaClickShift",
         )
-        val maxShiftPx = with(density) { 3.dp.toPx() }
+        val maxShiftPx = with(density) { 2.dp.toPx() }
         val pressOffsetProvider: () -> Offset = remember(pressProgressState, maxShiftPx) {
             {
                 val shift = maxShiftPx * pressProgressState.value
@@ -612,7 +639,7 @@ fun Modifier.yumaCombinedClickable(
             },
             label = "yumaCombinedClickShift",
         )
-        val maxShiftPx = with(density) { 3.dp.toPx() }
+        val maxShiftPx = with(density) { 2.dp.toPx() }
         val pressOffsetProvider: () -> Offset = remember(pressProgressState, maxShiftPx) {
             {
                 val shift = maxShiftPx * pressProgressState.value

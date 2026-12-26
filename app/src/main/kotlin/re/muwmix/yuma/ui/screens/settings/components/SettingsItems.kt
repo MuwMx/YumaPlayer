@@ -52,6 +52,7 @@ import re.muwmix.yuma.ui.theme.rememberYumaGroupedShape
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
@@ -216,6 +217,13 @@ fun SettingsSegmentedItem(
                 cornerRadius = SettingsDimensions.SegmentedCornerLarge,
             )
             .yumaClickable(pressedScale = 0.985f, onClick = item.onClick)
+            .yumaHardShadow(
+                shape = shape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+                segmentPosition = position,
+            )
             .yumaGlassCard(shape = shape, backgroundColor = colors.glassBackground, borderColor = colors.glassBorder, position = position)
             .clip(shape),
     ) {

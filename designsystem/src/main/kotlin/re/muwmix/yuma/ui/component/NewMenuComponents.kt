@@ -164,6 +164,13 @@ fun NewMenuItem(
             .fillMaxWidth()
             .padding(bottom = itemGap)
             .yumaClickable(enabled = enabled && onClick != null, pressedScale = 0.985f, onClick = onClick ?: {})
+            .yumaHardShadow(
+                shape = shape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+                segmentPosition = position,
+            )
             .yumaGlassCard(
                 shape = shape,
                 backgroundColor = itemBackgroundColor,
@@ -358,8 +365,14 @@ fun MenuSurfaceSection(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val tokens = LocalYumaDesignTokens.current
     Column(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(
+                end = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp,
+                bottom = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp,
+            ),
         content = content,
     )
 }

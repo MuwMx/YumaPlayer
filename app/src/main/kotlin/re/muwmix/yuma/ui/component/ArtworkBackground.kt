@@ -37,6 +37,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.ui.theme.LocalYumaArtworkAccentColor
+import re.muwmix.yuma.ui.theme.LocalYumaArtworkSurfaceColor
 import re.muwmix.yuma.ui.theme.extractSeedColor
 import re.muwmix.yuma.utils.reportException
 
@@ -212,6 +214,8 @@ fun ProvideArtworkSurface(
         CompositionLocalProvider(
             LocalArtworkSurfaceColor provides artworkBackground.animatedColor,
             LocalArtworkAccentColor provides accentState,
+            LocalYumaArtworkSurfaceColor provides artworkBackground.animatedColor.value,
+            LocalYumaArtworkAccentColor provides (accentState?.value ?: Color.Unspecified),
         ) {
             MaterialTheme(
                 colorScheme = MaterialTheme.colorScheme.copy(surface = artworkBackground.targetSurface),

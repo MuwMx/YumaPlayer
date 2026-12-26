@@ -280,7 +280,11 @@ fun SettingsScreen(
                                     ),
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = SettingsDimensions.SegmentedGroupHorizontalPadding),
+                                        .padding(horizontal = SettingsDimensions.SegmentedGroupHorizontalPadding)
+                                        .padding(
+                                            end = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp,
+                                            bottom = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp,
+                                        ),
                                 ) {
                                     group.items.forEachIndexed { index, settingsItem ->
                                         SettingsSegmentedItem(

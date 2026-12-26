@@ -61,6 +61,55 @@ internal fun DrawScope.drawPixelFill(
     }
 }
 
+internal fun DrawScope.drawPixelRightEdgeShadow(
+    geometry: PixelBoxGeometry,
+    offsetXPx: Float,
+    color: Color,
+) {
+    if (offsetXPx <= 0f || color.alpha <= 0f) return
+    val w = geometry.widthPx
+    val h = geometry.heightPx
+    val s = geometry.stepPx
+    val topRows = geometry.trSteps
+    val bottomRows = geometry.brSteps
+    val midTop = (topRows * s).coerceAtMost(h)
+    val midBottom = (h - bottomRows * s).coerceAtLeast(midTop)
+
+    for (i in 0 until topRows) {
+        val y0 = i * s
+        val y1 = ((i + 1) * s).coerceAtMost(midTop)
+        val rightEdge = w - geometry.trInsets[i] * s
+        if (y1 > y0) {
+            drawRect(
+                color = color,
+                topLeft = Offset(rightEdge.toFloat(), y0.toFloat()),
+                size = Size(offsetXPx, (y1 - y0).toFloat()),
+            )
+        }
+    }
+
+    if (midBottom > midTop) {
+        drawRect(
+            color = color,
+            topLeft = Offset(w.toFloat(), midTop.toFloat()),
+            size = Size(offsetXPx, (midBottom - midTop).toFloat()),
+        )
+    }
+
+    for (i in 0 until bottomRows) {
+        val y0 = (h - (i + 1) * s).coerceAtLeast(midBottom)
+        val y1 = h - i * s
+        val rightEdge = w - geometry.brInsets[i] * s
+        if (y1 > y0) {
+            drawRect(
+                color = color,
+                topLeft = Offset(rightEdge.toFloat(), y0.toFloat()),
+                size = Size(offsetXPx, (y1 - y0).toFloat()),
+            )
+        }
+    }
+}
+
 internal fun DrawScope.drawPixelCornerMasks(
     geometry: PixelBoxGeometry,
     maskColor: Color,

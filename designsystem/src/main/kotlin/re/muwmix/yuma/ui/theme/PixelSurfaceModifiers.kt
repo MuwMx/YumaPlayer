@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 val LocalYumaSurfaceColor = compositionLocalOf { Color.Unspecified }
+val LocalYumaArtworkSurfaceColor = compositionLocalOf { Color.Unspecified }
+val LocalYumaArtworkAccentColor = compositionLocalOf { Color.Unspecified }
 
 @Composable
 fun rememberYumaPixelActiveSurfaceColor(): Color {
@@ -178,9 +180,10 @@ fun Modifier.yumaPixelSheetSurface(
 fun Modifier.yumaHardShadow(
     shape: Shape,
     enabled: Boolean,
-    offsetX: Dp = 3.dp,
-    offsetY: Dp = 3.dp,
+    offsetX: Dp = 2.dp,
+    offsetY: Dp = 2.dp,
     color: Color = Color.Unspecified,
+    segmentPosition: YumaSegmentPosition = YumaSegmentPosition.Single,
 ): Modifier {
     if (!enabled) return this
     val tokens = LocalYumaDesignTokens.current
@@ -204,6 +207,7 @@ fun Modifier.yumaHardShadow(
     val pixelCorners = tokens.pixelCornersEnabled
     val pixelStepDp = tokens.pixelStepDp
     val fallbackRadiusDp = tokens.cornerRadiusDp
+    val isRightEdgeOnly = segmentPosition == YumaSegmentPosition.First || segmentPosition == YumaSegmentPosition.Middle
 
     return this
         .modifierLocalConsumer {
@@ -214,29 +218,45 @@ fun Modifier.yumaHardShadow(
             val dy = offsetY.toPx()
             if (pixelCorners) {
                 val radii = resolvePixelCornerRadii(shape, size, this, fallbackRadiusDp)
+                val ts = if (segmentPosition == YumaSegmentPosition.Single || segmentPosition == YumaSegmentPosition.First) radii[0] else 0f
+                val te = if (segmentPosition == YumaSegmentPosition.Single || segmentPosition == YumaSegmentPosition.First) radii[1] else 0f
+                val be = if (segmentPosition == YumaSegmentPosition.Single || segmentPosition == YumaSegmentPosition.Last) radii[2] else 0f
+                val bs = if (segmentPosition == YumaSegmentPosition.Single || segmentPosition == YumaSegmentPosition.Last) radii[3] else 0f
                 val geometry = computePixelBoxGeometry(
                     size = size,
                     density = this,
                     layoutDirection = layoutDirection,
                     stepDp = pixelStepDp,
-                    topStartDp = radii[0],
-                    topEndDp = radii[1],
-                    bottomEndDp = radii[2],
-                    bottomStartDp = radii[3],
+                    topStartDp = ts,
+                    topEndDp = te,
+                    bottomEndDp = be,
+                    bottomStartDp = bs,
                 )
                 onDrawBehind {
                     if (geometry == null) return@onDrawBehind
                     val pressOffset = pressOffsetHolder.provider()
-                    translate(left = dx - pressOffset.x, top = dy - pressOffset.y) {
-                        drawPixelFill(geometry, resolvedColor)
+                    val sx = (dx - pressOffset.x).coerceAtLeast(0f)
+                    val sy = (dy - pressOffset.y).coerceAtLeast(0f)
+                    if (isRightEdgeOnly) {
+                        if (sx > 0f) {
+                            drawPixelRightEdgeShadow(geometry, sx, resolvedColor)
+                        }
+                    } else if (sx > 0f || sy > 0f) {
+                        translate(left = sx, top = sy) {
+                            drawPixelFill(geometry, resolvedColor)
+                        }
                     }
                 }
             } else {
                 val outline = shape.createOutline(size, layoutDirection, this)
                 onDrawBehind {
                     val pressOffset = pressOffsetHolder.provider()
-                    translate(left = dx - pressOffset.x, top = dy - pressOffset.y) {
-                        drawOutline(outline = outline, color = resolvedColor)
+                    val sx = (dx - pressOffset.x).coerceAtLeast(0f)
+                    val sy = (dy - pressOffset.y).coerceAtLeast(0f)
+                    if (sx > 0f || sy > 0f) {
+                        translate(left = sx, top = sy) {
+                            drawOutline(outline = outline, color = resolvedColor)
+                        }
                     }
                 }
             }

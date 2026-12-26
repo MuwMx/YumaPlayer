@@ -57,6 +57,7 @@ import re.muwmix.yuma.ui.theme.rememberYumaPixelActiveSurfaceColor
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.LikeSourceResolver
 import re.muwmix.yuma.utils.joinByBullet
@@ -274,6 +275,13 @@ fun YumaTrackRow(
                         immediatePress = true,
                         onLongClick = onLongClick,
                         onClick = onClick,
+                    )
+                    .yumaHardShadow(
+                        shape = segmentedShape,
+                        enabled = tokens.hardShadowEnabled,
+                        offsetX = 2.dp,
+                        offsetY = 2.dp,
+                        segmentPosition = segmentPosition,
                     )
                     .yumaGlassCard(
                         shape = segmentedShape,

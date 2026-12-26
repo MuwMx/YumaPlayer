@@ -190,7 +190,13 @@ fun PreferenceEntry(
                 Modifier
             }
         )
-        .yumaHardShadow(shape = resolvedShape, enabled = tokens.hardShadowEnabled && !isInGroup)
+        .yumaHardShadow(
+            shape = resolvedShape,
+            enabled = tokens.hardShadowEnabled,
+            offsetX = 2.dp,
+            offsetY = 2.dp,
+            segmentPosition = segmentPosition,
+        )
         .yumaGlassCard(
             shape = resolvedShape,
             backgroundColor = colors.glassBackground,
@@ -1108,7 +1114,11 @@ fun PreferenceGroup(
             verticalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 3.dp else SettingsDimensions.SegmentedItemGap),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = horizontalPadding),
+                .padding(horizontal = horizontalPadding)
+                .padding(
+                    end = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp,
+                    bottom = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp,
+                ),
         ) {
             scope.items.forEachIndexed { index, itemContent ->
                 val position =

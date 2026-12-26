@@ -118,7 +118,12 @@ private fun HomeCompactLocalPage(
     val haptics = rememberYumaHaptics()
     val tokens = LocalYumaDesignTokens.current
     Column(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(
+                end = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp,
+                bottom = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp,
+            ),
         verticalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 3.dp else SettingsDimensions.SegmentGap),
     ) {
         pageItems.forEachIndexed { index, item ->
