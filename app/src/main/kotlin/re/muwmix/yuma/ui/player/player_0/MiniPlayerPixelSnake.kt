@@ -5,7 +5,7 @@
 package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -15,35 +15,36 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.dp
+import re.muwmix.yuma.ui.theme.LocalYumaArtworkSurfaceColor
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
+import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
+import kotlin.math.abs
 
 private const val SNAKE_SIDE_STEPS = 8
 private const val SNAKE_PIXEL_COUNT = SNAKE_SIDE_STEPS * 4
-private const val SNAKE_HALF_SIDE = SNAKE_SIDE_STEPS / 2
-private const val BREATH_HALF_CYCLE_MS = 1200
+private const val WAVE_CYCLE_MS = 1600
+private const val WAVE_HALF_WIDTH = 0.28f
 
-// Precomputed clockwise grid coordinates starting at top-center (4, 0) to avoid draw-phase allocations.
-private val SNAKE_GRID_X = IntArray(SNAKE_PIXEL_COUNT) { index ->
-    when {
-        index < SNAKE_HALF_SIDE -> SNAKE_HALF_SIDE + index
-        index < SNAKE_HALF_SIDE + SNAKE_SIDE_STEPS -> SNAKE_SIDE_STEPS
-        index < SNAKE_HALF_SIDE + SNAKE_SIDE_STEPS * 2 -> SNAKE_SIDE_STEPS - (index - (SNAKE_HALF_SIDE + SNAKE_SIDE_STEPS))
-        index < SNAKE_HALF_SIDE + SNAKE_SIDE_STEPS * 3 -> 0
-        else -> index - (SNAKE_HALF_SIDE + SNAKE_SIDE_STEPS * 3)
-    }
-}
+// Precomputed clockwise stepped-corner coordinates starting at top-center (4, 0) to match PixelCornerShape.
+private val SNAKE_GRID_X = intArrayOf(
+    4, 5, 6, 7, 7,
+    8, 8, 8, 8, 8, 8, 8, 7,
+    7, 6, 5, 4, 3, 2, 1, 1,
+    0, 0, 0, 0, 0, 0, 0, 1,
+    1, 2, 3,
+)
 
-private val SNAKE_GRID_Y = IntArray(SNAKE_PIXEL_COUNT) { index ->
-    when {
-        index < SNAKE_HALF_SIDE -> 0
-        index < SNAKE_HALF_SIDE + SNAKE_SIDE_STEPS -> index - SNAKE_HALF_SIDE
-        index < SNAKE_HALF_SIDE + SNAKE_SIDE_STEPS * 2 -> SNAKE_SIDE_STEPS
-        index < SNAKE_HALF_SIDE + SNAKE_SIDE_STEPS * 3 -> SNAKE_SIDE_STEPS - (index - (SNAKE_HALF_SIDE + SNAKE_SIDE_STEPS * 2))
-        else -> 0
-    }
-}
+private val SNAKE_GRID_Y = intArrayOf(
+    0, 0, 0, 0, 1,
+    1, 2, 3, 4, 5, 6, 7, 7,
+    8, 8, 8, 8, 8, 8, 8, 7,
+    7, 6, 5, 4, 3, 2, 1, 1,
+    0, 0, 0,
+)
 
 @Composable
 internal fun Modifier.miniPlayerPixelSnake(
@@ -52,22 +53,36 @@ internal fun Modifier.miniPlayerPixelSnake(
     isVisible: Boolean,
 ): Modifier {
     val colorScheme = MaterialTheme.colorScheme
-    val accentColor = colorScheme.primary
-    val tailColor = lerp(colorScheme.surfaceContainerHigh, accentColor, 0.35f)
-    val unfilledColor = colorScheme.onSurface.copy(alpha = 0.14f)
-    val breath = remember { Animatable(0f) }
+    val effectiveBg = LocalYumaArtworkSurfaceColor.current
+        .takeOrElse { LocalYumaSurfaceColor.current }
+        .takeOrElse { colorScheme.surfaceContainerHigh }
+        .copy(alpha = 1f)
+    val onBg = rememberYumaPixelOnColor(effectiveBg)
+    val rawAccent = colorScheme.primary
+    val contrastDiff = abs(rawAccent.luminance() - effectiveBg.luminance())
+    val accentColor = if (contrastDiff < 0.35f) {
+        lerp(rawAccent, onBg, 0.55f)
+    } else {
+        lerp(rawAccent, onBg, 0.20f)
+    }
+    val headColor = lerp(accentColor, onBg, 0.45f)
+    val tailColor = lerp(effectiveBg, accentColor, 0.42f)
+    val unfilledColor = onBg.copy(alpha = 0.28f)
+    val startIdleColor = onBg.copy(alpha = 0.50f)
+    val startAnchorColor = lerp(accentColor, onBg, 0.58f)
+    val wavePhase = remember { Animatable(0f) }
 
     LaunchedEffect(isPlaying, isVisible) {
         if (isPlaying && isVisible) {
             while (true) {
-                breath.animateTo(
+                wavePhase.animateTo(
                     targetValue = 1f,
-                    animationSpec = tween(durationMillis = BREATH_HALF_CYCLE_MS, easing = FastOutSlowInEasing),
+                    animationSpec = tween(
+                        durationMillis = WAVE_CYCLE_MS,
+                        easing = LinearEasing,
+                    ),
                 )
-                breath.animateTo(
-                    targetValue = 0f,
-                    animationSpec = tween(durationMillis = BREATH_HALF_CYCLE_MS, easing = FastOutSlowInEasing),
-                )
+                wavePhase.snapTo(0f)
             }
         }
     }
@@ -76,30 +91,63 @@ internal fun Modifier.miniPlayerPixelSnake(
         val progress = progressProvider().coerceIn(0f, 1f)
         val filledCount = (progress * SNAKE_PIXEL_COUNT).toInt().coerceIn(0, SNAKE_PIXEL_COUNT)
         val headIndex = if (filledCount > 0) filledCount - 1 else -1
-        val pulse = breath.value
+        val wavePos = wavePhase.value
 
-        val pixelPx = 3.dp.toPx()
-        val inset = ((4.dp.toPx() - pixelPx) * 0.5f).coerceAtLeast(0f)
-        val stepX = (size.width - inset * 2f - pixelPx).coerceAtLeast(1f) / SNAKE_SIDE_STEPS
-        val stepY = (size.height - inset * 2f - pixelPx).coerceAtLeast(1f) / SNAKE_SIDE_STEPS
-        val pixelSize = Size(pixelPx, pixelPx)
+        val basePx = 2.4.dp.toPx()
+        val maxPx = 3.8.dp.toPx()
+        val startMinPx = 3.1.dp.toPx()
+        val trackMarginPx = 4.dp.toPx()
+        val halfTrack = trackMarginPx * 0.5f
+        val stepX = (size.width - trackMarginPx).coerceAtLeast(1f) / SNAKE_SIDE_STEPS
+        val stepY = (size.height - trackMarginPx).coerceAtLeast(1f) / SNAKE_SIDE_STEPS
 
         for (i in 0 until SNAKE_PIXEL_COUNT) {
-            val left = inset + SNAKE_GRID_X[i] * stepX
-            val top = inset + SNAKE_GRID_Y[i] * stepY
-            val color = when {
-                i == headIndex -> lerp(accentColor, Color.White, 0.24f + 0.18f * pulse)
+            val centerX = halfTrack + SNAKE_GRID_X[i] * stepX
+            val centerY = halfTrack + SNAKE_GRID_Y[i] * stepY
+
+            val color: androidx.compose.ui.graphics.Color
+            val pixelPx: Float
+            when {
+                i == headIndex -> {
+                    val waveDist = abs(1f - wavePos)
+                    val wrapped = if (waveDist < 0.5f) waveDist else 1f - waveDist
+                    val t = (1f - wrapped / WAVE_HALF_WIDTH).coerceIn(0f, 1f)
+                    val wave = t * t * (3f - 2f * t)
+                    color = lerp(accentColor, headColor, 0.72f + 0.28f * wave)
+                    pixelPx = basePx + (maxPx - basePx) * (0.78f + 0.22f * wave)
+                }
+
                 i < headIndex -> {
                     val trailT = if (headIndex > 0) i.toFloat() / headIndex.toFloat() else 1f
-                    val breathBoost = 0.14f * pulse * trailT
-                    lerp(tailColor, accentColor, (0.25f + 0.75f * trailT + breathBoost).coerceIn(0f, 1f))
+                    val waveDist = abs(trailT - wavePos)
+                    val wrapped = if (waveDist < 0.5f) waveDist else 1f - waveDist
+                    val t = (1f - wrapped / WAVE_HALF_WIDTH).coerceIn(0f, 1f)
+                    val wave = t * t * (3f - 2f * t)
+                    val nearHead = ((i - (headIndex - 3)).toFloat() / 3f).coerceIn(0f, 1f)
+                    val crest = maxOf(wave, nearHead * 0.55f)
+                    val baseColor = lerp(tailColor, accentColor, (0.28f + 0.72f * trailT).coerceIn(0f, 1f))
+                    val waveColor = lerp(baseColor, headColor, crest * 0.55f)
+                    color = if (i == 0) lerp(waveColor, startAnchorColor, 0.50f) else waveColor
+                    val scaledPx = basePx + (maxPx - basePx) * crest
+                    pixelPx = if (i == 0) maxOf(scaledPx, startMinPx) else scaledPx
                 }
-                else -> unfilledColor
+
+                i == 0 -> {
+                    color = startIdleColor
+                    pixelPx = startMinPx
+                }
+
+                else -> {
+                    color = unfilledColor
+                    pixelPx = basePx
+                }
             }
+
+            val halfPx = pixelPx * 0.5f
             drawRect(
                 color = color,
-                topLeft = Offset(left, top),
-                size = pixelSize,
+                topLeft = Offset(centerX - halfPx, centerY - halfPx),
+                size = Size(pixelPx, pixelPx),
             )
         }
     }

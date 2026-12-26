@@ -473,6 +473,8 @@
     <string name="pixel_mascot_overlay_title">Pixel mascot overlay</string>
     <string name="pixel_mascot_overlay_subtitle">Floating companion while music plays; drag to X to hide for 5 min</string>
     <string name="pixel_mascot_restore_now">Restore mascot now</string>
+    <string name="pixel_mascot_hidden_toast">Mascot will be back in 5 min (´･ω･`)</string>
+    <string name="pixel_mascot_restore_action">Restore</string>
     <string name="ui_customizer_pixel_step">Pixel step</string>
     <string name="ui_customizer_hard_shadow">Hard shadow</string>
     <string name="ui_customizer_section_io">Import / Export Preset</string>

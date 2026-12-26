@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -61,10 +62,14 @@ import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.darkYumaColorScheme
 import re.muwmix.yuma.ui.theme.glassBorder
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.transparentIconShadow
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.utils.rememberPreference
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -104,11 +109,17 @@ fun LyricsContentCard(
         )
 
         if (showPlayerControls) {
+            val tokens = LocalYumaDesignTokens.current
             val animatedAccentColor by animateColorAsState(
                 targetValue = Color(state.vibrantColor),
                 animationSpec = tween(500),
                 label = "LyricsTransportAccent",
             )
+            val pixelIslandShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = tokens.cornerRadiusDp)
+            val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 2.dp else 0.dp
+            val baseSurface = if (state.darkMutedColor != 0) Color(state.darkMutedColor) else MaterialTheme.colorScheme.surfaceContainerLow
+            val pixelIslandBg = lerp(baseSurface, animatedAccentColor, 0.22f).copy(alpha = 1f)
+            val pixelIslandBorder = lerp(pixelIslandBg, animatedAccentColor, 0.58f).copy(alpha = 1f)
 
             Box(
                 modifier = Modifier
@@ -133,14 +144,35 @@ fun LyricsContentCard(
                         scaleY = 0.88f + (0.12f * progress)
                         translationY = 40f * (1f - progress)
                     }
-                    .clip(RoundedCornerShape(32.dp))
-                    .background(animatedAccentColor.copy(alpha = 0.12f))
-                    .glassBorder(
-                        shape = RoundedCornerShape(32.dp),
-                        strokeWidth = SettingsDimensions.GlassBorderThickness,
-                        topAlpha = 0.18f,
-                        bottomAlpha = 0.08f,
-                        baseColor = animatedAccentColor,
+                    .padding(end = shadowPad, bottom = shadowPad)
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier
+                                .yumaHardShadow(
+                                    shape = pixelIslandShape,
+                                    enabled = tokens.hardShadowEnabled,
+                                    offsetX = 2.dp,
+                                    offsetY = 2.dp,
+                                )
+                                .yumaPixelSurface(
+                                    backgroundColor = pixelIslandBg,
+                                    borderColor = pixelIslandBorder,
+                                    borderWidth = tokens.borderWidthDp.dp,
+                                    cornerRadiusDp = tokens.cornerRadiusDp,
+                                    tokens = tokens,
+                                )
+                        } else {
+                            Modifier
+                                .clip(RoundedCornerShape(32.dp))
+                                .background(animatedAccentColor.copy(alpha = 0.12f))
+                                .glassBorder(
+                                    shape = RoundedCornerShape(32.dp),
+                                    strokeWidth = SettingsDimensions.GlassBorderThickness,
+                                    topAlpha = 0.18f,
+                                    bottomAlpha = 0.08f,
+                                    baseColor = animatedAccentColor,
+                                )
+                        },
                     )
                     .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center,

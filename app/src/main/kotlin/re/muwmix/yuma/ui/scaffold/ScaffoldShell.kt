@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -36,11 +38,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.valentinilk.shimmer.LocalShimmerTheme
+import kotlinx.coroutines.launch
 import re.muwmix.yuma.AnimationLevel
+import re.muwmix.yuma.R
 import re.muwmix.yuma.LocalAnimationLevel
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.LocalBlurDisabled
@@ -78,6 +83,7 @@ import re.muwmix.yuma.ui.component.glass.GlassConfig
 import re.muwmix.yuma.ui.component.glass.LocalGlassConfig
 import re.muwmix.yuma.ui.component.glass.LocalGlassState
 import re.muwmix.yuma.ui.component.mascot.YumaGlobalMascotOverlay
+import re.muwmix.yuma.ui.component.mascot.YumaMascotDismissStore
 import re.muwmix.yuma.ui.component.sheet.yumaSheetBackdropRecession
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.utils.rememberEnumPreference
@@ -451,12 +457,26 @@ fun ScaffoldShell(
                             }
                         }
 
+                        val pixelMascotHiddenToast = stringResource(R.string.pixel_mascot_hidden_toast)
+                        val pixelMascotRestoreAction = stringResource(R.string.pixel_mascot_restore_action)
                         YumaGlobalMascotOverlay(
                             isPlaying = playerUiState.isPlaying,
                             isMixing = playerUiState.isMixing,
                             isFullscreenVideo = YouTubeVideoModeState.isFullscreen,
                             overlayEnabled = pixelMascotOverlayEnabled,
                             bottomClearanceDp = if (appState.shouldShowNavigationBar) appState.navVisibleHeight + 80.dp else 96.dp,
+                            onDismissedForFiveMinutes = {
+                                appState.coroutineScope.launch {
+                                    val result = snackbarHostState.showSnackbar(
+                                        message = pixelMascotHiddenToast,
+                                        actionLabel = pixelMascotRestoreAction,
+                                        duration = SnackbarDuration.Short,
+                                    )
+                                    if (result == SnackbarResult.ActionPerformed) {
+                                        YumaMascotDismissStore.restoreNow()
+                                    }
+                                }
+                            },
                             modifier = Modifier.fillMaxSize(),
                         )
 
