@@ -8,7 +8,9 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -47,16 +49,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.ui.component.YumaPixelMascotSprite
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
-import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -65,11 +69,11 @@ import kotlin.time.Duration.Companion.milliseconds
 private val MASCOT_SIZE = 72.dp
 private val MASCOT_EDGE_MARGIN = 12.dp
 private val MASCOT_TOP_MARGIN = 48.dp
-private val MASCOT_DROP_ZONE_HEIGHT = 120.dp
 private val DISMISS_BADGE_SIZE = 56.dp
 private val DISMISS_SCRIM_SIZE = 128.dp
 private val DISMISS_BOTTOM_PADDING = 28.dp
 private val DISMISS_CAPTURE_RADIUS = 72.dp
+private const val INERTIA_PROJECTION_SECONDS = 0.14f
 
 @Composable
 fun YumaGlobalMascotOverlay(
@@ -81,7 +85,6 @@ fun YumaGlobalMascotOverlay(
     onDismissedForFiveMinutes: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    val tokens = LocalYumaDesignTokens.current
     val haptics = rememberYumaHaptics()
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -100,8 +103,7 @@ fun YumaGlobalMascotOverlay(
     }
 
     val isDismissed = dismissedUntilMs > nowMs
-    val isVisible = tokens.pixelCornersEnabled &&
-        overlayEnabled &&
+    val isVisible = overlayEnabled &&
         isPlaying &&
         !isFullscreenVideo &&
         !isImeVisible &&
@@ -114,6 +116,21 @@ fun YumaGlobalMascotOverlay(
     var isDragging by remember { mutableStateOf(false) }
     var isInsideDismissZone by remember { mutableStateOf(false) }
     var hasInitializedPosition by remember { mutableStateOf(false) }
+    var settleJobX by remember { mutableStateOf<Job?>(null) }
+    var settleJobY by remember { mutableStateOf<Job?>(null) }
+
+    LaunchedEffect(isVisible) {
+        if (isVisible) {
+            isDragging = false
+            isInsideDismissZone = false
+            actionState = if (currentIsMixing) YumaMascotActionState.MIXING else YumaMascotActionState.LISTENING
+        } else {
+            settleJobX?.cancel()
+            settleJobY?.cancel()
+            settleJobX = null
+            settleJobY = null
+        }
+    }
 
     LaunchedEffect(isMixing) {
         if (!isDragging && actionState != YumaMascotActionState.FALLING && actionState != YumaMascotActionState.LANDING) {
@@ -133,7 +150,6 @@ fun YumaGlobalMascotOverlay(
             val mascotSizePx = with(density) { MASCOT_SIZE.toPx() }
             val edgeMarginPx = with(density) { MASCOT_EDGE_MARGIN.toPx() }
             val topMarginPx = with(density) { MASCOT_TOP_MARGIN.toPx() }
-            val dropZoneHeightPx = with(density) { MASCOT_DROP_ZONE_HEIGHT.toPx() }
             val bottomClearancePx = with(density) { bottomClearanceDp.toPx() }
             val navBottomPx = with(density) { WindowInsets.navigationBars.getBottom(density).toFloat() }
             val dismissBottomPx = with(density) { (DISMISS_BOTTOM_PADDING + DISMISS_SCRIM_SIZE / 2).toPx() }
@@ -155,9 +171,82 @@ fun YumaGlobalMascotOverlay(
                     offsetX.snapTo(maxX)
                     offsetY.snapTo(floorY)
                     hasInitializedPosition = true
-                } else if (!isDragging && actionState != YumaMascotActionState.FALLING) {
-                    offsetX.snapTo(offsetX.value.coerceIn(minX, maxX))
-                    offsetY.snapTo(offsetY.value.coerceIn(minY, floorY))
+                } else if (!isDragging && actionState == YumaMascotActionState.FALLING) {
+                    settleJobY?.cancel()
+                    settleJobY = null
+                    val clampedX = offsetX.value.coerceIn(minX, maxX)
+                    if (offsetX.value != clampedX) {
+                        settleJobX?.cancel()
+                        settleJobX = scope.launch {
+                            offsetX.animateTo(
+                                targetValue = clampedX,
+                                animationSpec = spring(
+                                    dampingRatio = 0.85f,
+                                    stiffness = Spring.StiffnessMediumLow,
+                                ),
+                            )
+                        }
+                    }
+                    val deltaY = floorY - offsetY.value
+                    when {
+                        deltaY > 4f -> {
+                            val fallDuration = (deltaY / 2.0f).roundToInt().coerceIn(180, 620).milliseconds
+                            settleJobY = scope.launch {
+                                offsetY.animateTo(
+                                    targetValue = floorY,
+                                    animationSpec = tween(
+                                        durationMillis = fallDuration.inWholeMilliseconds.toInt(),
+                                        easing = FastOutLinearInEasing,
+                                    ),
+                                )
+                                if (!isDragging && actionState == YumaMascotActionState.FALLING) {
+                                    actionState = YumaMascotActionState.LANDING
+                                }
+                            }
+                        }
+
+                        deltaY < -4f -> {
+                            actionState = if (currentIsMixing) {
+                                YumaMascotActionState.MIXING
+                            } else {
+                                YumaMascotActionState.LISTENING
+                            }
+                            settleJobY = scope.launch {
+                                offsetY.animateTo(
+                                    targetValue = floorY,
+                                    animationSpec = spring(
+                                        dampingRatio = 0.85f,
+                                        stiffness = Spring.StiffnessMediumLow,
+                                    ),
+                                )
+                            }
+                        }
+
+                        else -> {
+                            offsetY.snapTo(floorY)
+                            actionState = YumaMascotActionState.LANDING
+                        }
+                    }
+                } else if (!isDragging) {
+                    val clampedX = offsetX.value.coerceIn(minX, maxX)
+                    if (offsetX.value != clampedX) {
+                        offsetX.animateTo(
+                            targetValue = clampedX,
+                            animationSpec = spring(
+                                dampingRatio = 0.85f,
+                                stiffness = Spring.StiffnessMediumLow,
+                            ),
+                        )
+                    }
+                    if (offsetY.value != floorY) {
+                        offsetY.animateTo(
+                            targetValue = floorY,
+                            animationSpec = spring(
+                                dampingRatio = 0.85f,
+                                stiffness = Spring.StiffnessMediumLow,
+                            ),
+                        )
+                    }
                 }
             }
 
@@ -165,7 +254,6 @@ fun YumaGlobalMascotOverlay(
             val currentMaxX by rememberUpdatedState(maxX)
             val currentMinY by rememberUpdatedState(minY)
             val currentFloorY by rememberUpdatedState(floorY)
-            val currentDropZoneHeightPx by rememberUpdatedState(dropZoneHeightPx)
             val currentMaxDragY by rememberUpdatedState(maxDragY)
             val currentDismissCenterX by rememberUpdatedState(dismissCenterX)
             val currentDismissCenterY by rememberUpdatedState(dismissCenterY)
@@ -238,8 +326,14 @@ fun YumaGlobalMascotOverlay(
                     .offset { IntOffset(offsetX.value.roundToInt(), offsetY.value.roundToInt()) }
                     .size(MASCOT_SIZE)
                     .pointerInput(Unit) {
+                        val velocityTracker = VelocityTracker()
                         detectDragGestures(
                             onDragStart = {
+                                settleJobX?.cancel()
+                                settleJobY?.cancel()
+                                settleJobX = null
+                                settleJobY = null
+                                velocityTracker.resetTracking()
                                 scope.launch {
                                     offsetX.stop()
                                     offsetY.stop()
@@ -251,6 +345,7 @@ fun YumaGlobalMascotOverlay(
                             },
                             onDrag = { change, dragAmount ->
                                 change.consume()
+                                velocityTracker.addPointerInputChange(change)
                                 val targetX = (offsetX.value + dragAmount.x).coerceIn(currentMinX, currentMaxX)
                                 val targetY = (offsetY.value + dragAmount.y).coerceIn(currentMinY, currentMaxDragY)
                                 scope.launch {
@@ -269,10 +364,17 @@ fun YumaGlobalMascotOverlay(
                             },
                             onDragEnd = {
                                 val shouldDismiss = isInsideDismissZone
+                                val velocity = velocityTracker.calculateVelocity()
+                                val targetIdleState = if (currentIsMixing) {
+                                    YumaMascotActionState.MIXING
+                                } else {
+                                    YumaMascotActionState.LISTENING
+                                }
                                 isDragging = false
                                 isInsideDismissZone = false
                                 if (shouldDismiss) {
                                     haptics.confirm()
+                                    actionState = targetIdleState
                                     scope.launch {
                                         offsetX.snapTo(currentMaxX)
                                         offsetY.snapTo(currentFloorY)
@@ -280,62 +382,64 @@ fun YumaGlobalMascotOverlay(
                                     YumaMascotDismissStore.dismissForFiveMinutes()
                                     currentOnDismissedForFiveMinutes()
                                 } else {
-                                    val deltaY = currentFloorY - offsetY.value
-                                    val targetIdleState = if (currentIsMixing) {
-                                        YumaMascotActionState.MIXING
-                                    } else {
-                                        YumaMascotActionState.LISTENING
+                                    val midX = (currentMinX + currentMaxX) / 2f
+                                    val projectedX = offsetX.value + velocity.x * INERTIA_PROJECTION_SECONDS
+                                    val targetEdgeX = if (projectedX <= midX) currentMinX else currentMaxX
+                                    settleJobX = scope.launch {
+                                        offsetX.animateTo(
+                                            targetValue = targetEdgeX,
+                                            animationSpec = spring(
+                                                dampingRatio = 0.82f,
+                                                stiffness = Spring.StiffnessLow,
+                                            ),
+                                            initialVelocity = velocity.x,
+                                        )
                                     }
-                                    when {
-                                        offsetY.value < currentFloorY - currentDropZoneHeightPx -> {
-                                            val targetEdgeX = if (offsetX.value <= (currentMinX + currentMaxX) / 2f) {
-                                                currentMinX
-                                            } else {
-                                                currentMaxX
-                                            }
-                                            val clampedY = offsetY.value.coerceIn(currentMinY, currentFloorY)
-                                            actionState = targetIdleState
-                                            scope.launch {
-                                                offsetX.animateTo(
-                                                    targetValue = targetEdgeX,
-                                                    animationSpec = tween(durationMillis = 220),
-                                                )
-                                            }
-                                            if (offsetY.value != clampedY) {
-                                                scope.launch { offsetY.snapTo(clampedY) }
-                                            }
-                                        }
 
+                                    val deltaY = currentFloorY - offsetY.value
+                                    when {
                                         deltaY > 4f -> {
                                             actionState = YumaMascotActionState.FALLING
-                                            val durationMs = (deltaY / 2.2f).roundToInt().coerceIn(180, 520)
-                                            scope.launch {
+                                            val fallDuration = (deltaY / 2.0f).roundToInt().coerceIn(180, 620).milliseconds
+                                            settleJobY = scope.launch {
                                                 offsetY.animateTo(
                                                     targetValue = currentFloorY,
                                                     animationSpec = tween(
-                                                        durationMillis = durationMs,
+                                                        durationMillis = fallDuration.inWholeMilliseconds.toInt(),
                                                         easing = FastOutLinearInEasing,
                                                     ),
                                                 )
-                                                actionState = YumaMascotActionState.LANDING
+                                                if (!isDragging && actionState == YumaMascotActionState.FALLING) {
+                                                    actionState = YumaMascotActionState.LANDING
+                                                }
+                                            }
+                                        }
+
+                                        deltaY < -4f -> {
+                                            actionState = targetIdleState
+                                            settleJobY = scope.launch {
+                                                offsetY.animateTo(
+                                                    targetValue = currentFloorY,
+                                                    animationSpec = spring(
+                                                        dampingRatio = 0.85f,
+                                                        stiffness = Spring.StiffnessMediumLow,
+                                                    ),
+                                                    initialVelocity = velocity.y,
+                                                )
                                             }
                                         }
 
                                         else -> {
                                             actionState = targetIdleState
-                                            if (deltaY < -4f) {
-                                                scope.launch {
-                                                    offsetY.animateTo(
-                                                        targetValue = currentFloorY,
-                                                        animationSpec = tween(durationMillis = 220),
-                                                    )
-                                                }
-                                            }
                                         }
                                     }
                                 }
                             },
                             onDragCancel = {
+                                settleJobX?.cancel()
+                                settleJobY?.cancel()
+                                settleJobX = null
+                                settleJobY = null
                                 isDragging = false
                                 isInsideDismissZone = false
                                 actionState = if (currentIsMixing) {
@@ -343,7 +447,15 @@ fun YumaGlobalMascotOverlay(
                                 } else {
                                     YumaMascotActionState.LISTENING
                                 }
-                                scope.launch { offsetY.snapTo(currentFloorY) }
+                                settleJobY = scope.launch {
+                                    offsetY.animateTo(
+                                        targetValue = currentFloorY,
+                                        animationSpec = spring(
+                                            dampingRatio = 0.85f,
+                                            stiffness = Spring.StiffnessMediumLow,
+                                        ),
+                                    )
+                                }
                             },
                         )
                     },

@@ -25,24 +25,26 @@ import re.muwmix.yuma.ui.theme.rememberYumaPixelOnColor
 import kotlin.math.abs
 
 private const val SNAKE_SIDE_STEPS = 8
-private const val SNAKE_PIXEL_COUNT = SNAKE_SIDE_STEPS * 4
+private const val SNAKE_PIXEL_COUNT = 28
 private const val WAVE_CYCLE_MS = 1600
 private const val WAVE_HALF_WIDTH = 0.28f
 
-// Precomputed clockwise stepped-corner coordinates starting at top-center (4, 0) to match PixelCornerShape.
+// Precomputed clockwise stepped-corner coordinates starting at top-center (4, 0).
+// The 4 extreme corners (0,0), (8,0), (8,8), (0,8) are omitted so all pixels stay
+// strictly outside the 40.dp inner cover within the 4.dp outer margin.
 private val SNAKE_GRID_X = intArrayOf(
-    4, 5, 6, 7, 7,
-    8, 8, 8, 8, 8, 8, 8, 7,
-    7, 6, 5, 4, 3, 2, 1, 1,
-    0, 0, 0, 0, 0, 0, 0, 1,
+    4, 5, 6, 7,
+    8, 8, 8, 8, 8, 8, 8,
+    7, 6, 5, 4, 3, 2, 1,
+    0, 0, 0, 0, 0, 0, 0,
     1, 2, 3,
 )
 
 private val SNAKE_GRID_Y = intArrayOf(
-    0, 0, 0, 0, 1,
-    1, 2, 3, 4, 5, 6, 7, 7,
-    8, 8, 8, 8, 8, 8, 8, 7,
-    7, 6, 5, 4, 3, 2, 1, 1,
+    0, 0, 0, 0,
+    1, 2, 3, 4, 5, 6, 7,
+    8, 8, 8, 8, 8, 8, 8,
+    7, 6, 5, 4, 3, 2, 1,
     0, 0, 0,
 )
 
