@@ -30,7 +30,6 @@ import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerSnapDistance
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -367,25 +366,6 @@ internal fun CommunityPlaylistCard(
         raw.map { it.resize(544, 544) }
     }
 
-    val density = LocalDensity.current
-    val collageShape = remember(tokens.pixelCornersEnabled, cardRadius, tokens.pixelStepDp, density) {
-        if (tokens.pixelCornersEnabled) {
-            PixelCornerShape(
-                topStart = cardRadius.dp,
-                topEnd = cardRadius.dp,
-                bottomEnd = 0.dp,
-                bottomStart = 0.dp,
-                step = tokens.pixelStepDp.dp,
-                density = density,
-            )
-        } else {
-            RoundedCornerShape(
-                topStart = cardRadius.dp,
-                topEnd = cardRadius.dp,
-            )
-        }
-    }
-
     Box(
         modifier = modifier
             .size(width = CommunityCardWidth, height = CommunityCardHeight)
@@ -432,7 +412,6 @@ internal fun CommunityPlaylistCard(
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .height(CommunityCollageAreaHeight)
-                .clip(collageShape)
                 .containerTransformSource(
                     key = "playlist-${card.id}",
                     cornerRadius = cardRadius.dp,

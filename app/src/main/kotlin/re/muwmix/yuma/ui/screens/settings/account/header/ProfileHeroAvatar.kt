@@ -95,7 +95,6 @@ internal fun ProfileHeroAvatar(
                     Modifier
                         .yumaPixelClippedCover(
                             cornerRadiusDp = tokens.artistCornerRadiusDp,
-                            borderColor = Color.White.copy(alpha = borderAlpha),
                             borderWidth = tokens.borderWidthDp.dp,
                             tokens = tokens,
                         )

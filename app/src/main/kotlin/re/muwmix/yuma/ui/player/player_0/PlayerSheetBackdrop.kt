@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -46,7 +47,8 @@ import re.muwmix.yuma.utils.rememberPreference
 internal fun rememberBackgroundGradient(gradientColor: Int): Brush {
     val defaultContainer = MaterialTheme.colorScheme.surfaceContainer
     val color = remember(gradientColor, defaultContainer) {
-        if (gradientColor != 0) Color(gradientColor) else defaultContainer
+        val raw = if (gradientColor != 0) Color(gradientColor) else defaultContainer
+        if (raw.alpha < 1f) raw.compositeOver(defaultContainer) else raw
     }
 
     return remember(color) {
@@ -107,7 +109,6 @@ internal fun Modifier.playerSheetBackdrop(
 ): Modifier = this.composed {
     val tokens = LocalYumaDesignTokens.current
     if (tokens.pixelCornersEnabled) {
-        val solidBg = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 1f)
         val collapsedRadiusDp = (tokens.cornerRadiusDp * (20f / 16f)).coerceAtMost(24f)
         val stepDp = tokens.pixelStepDp
         return@composed Modifier.drawWithCache {
@@ -129,13 +130,6 @@ internal fun Modifier.playerSheetBackdrop(
                             layoutDirection = layoutDirection,
                         )
                     } else {
-                        // Opaque foundation prevents translucent brushes from leaking content behind the MiniPlayer.
-                        drawYumaPixelDynamicFill(
-                            color = solidBg,
-                            cornerRadiusDp = radiusDp,
-                            stepDp = stepDp,
-                            layoutDirection = layoutDirection,
-                        )
                         drawYumaPixelDynamicFill(
                             brush = backgroundBrush,
                             cornerRadiusDp = radiusDp,

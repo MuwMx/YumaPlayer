@@ -48,6 +48,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -103,15 +105,20 @@ fun PlayerTransportControls(
         animationSpec = tween(500),
         label = "AccentPaletteColor"
     )
+    val pixelAccent = animatedAccentColor.copy(alpha = 1f)
+    val pixelOnAccent = if (pixelAccent.luminance() > 0.5f) Color.Black else Color.White
+    val pixelIslandBg = lerp(colorScheme.surfaceContainerHigh, pixelAccent, 0.22f).copy(alpha = 1f)
+    val pixelIslandBorder = lerp(borderColor, pixelAccent, 0.35f).copy(alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f))
+    val pixelCenterBorder = lerp(pixelAccent, pixelOnAccent, 0.2f).copy(alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f))
 
     val playPauseIcon = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow
     val playPausePixelIcon = if (isPlaying) R.drawable.ic_pause_pixel else R.drawable.ic_play_pixel
-    val centerContentColor = if (isPixel) colorScheme.onPrimaryContainer else Color(0xFF121212)
+    val centerContentColor = if (isPixel) pixelOnAccent else Color(0xFF121212)
     val sideIconColor = if (isPixel) colorScheme.onSurface else Color.White
 
     val isShuffleActive = state.shuffleState != "off"
     val shuffleColor = if (isPixel) {
-        if (isShuffleActive) colorScheme.primary else colorScheme.onSurfaceVariant
+        if (isShuffleActive) pixelAccent else colorScheme.onSurfaceVariant
     } else if (isShuffleActive) {
         animatedAccentColor
     } else {
@@ -128,7 +135,7 @@ fun PlayerTransportControls(
 
     val isRepeatActive = state.repeatState != "off"
     val repeatColor = if (isPixel) {
-        if (isRepeatActive) colorScheme.primary else colorScheme.onSurfaceVariant
+        if (isRepeatActive) pixelAccent else colorScheme.onSurfaceVariant
     } else if (isRepeatActive) {
         animatedAccentColor
     } else {
@@ -194,8 +201,8 @@ fun PlayerTransportControls(
                                     enabled = tokens.hardShadowEnabled,
                                 )
                                 .yumaPixelSurface(
-                                    backgroundColor = colorScheme.surfaceContainerHigh,
-                                    borderColor = borderColor,
+                                    backgroundColor = pixelIslandBg,
+                                    borderColor = pixelIslandBorder,
                                     borderWidth = tokens.borderWidthDp.dp,
                                     cornerRadiusDp = tokens.cornerRadiusDp,
                                     tokens = tokens,
@@ -256,9 +263,9 @@ fun PlayerTransportControls(
                         .then(
                             if (isPixel) {
                                 Modifier.yumaPixelSurface(
-                                    backgroundColor = colorScheme.primaryContainer,
-                                    borderColor = borderColor,
-                                    borderWidth = 1.dp,
+                                    backgroundColor = pixelAccent,
+                                    borderColor = pixelCenterBorder,
+                                    borderWidth = tokens.borderWidthDp.dp,
                                     cornerRadiusDp = buttonPixelRadius,
                                     tokens = tokens,
                                 )

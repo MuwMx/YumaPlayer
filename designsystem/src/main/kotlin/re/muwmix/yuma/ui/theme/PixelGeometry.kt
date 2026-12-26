@@ -55,18 +55,17 @@ class PixelCornerShape(
         bottomStart: Float,
         layoutDirection: LayoutDirection,
     ): Outline {
-        val w = size.width
-        val h = size.height
-        val quantizedStep = stepPx.roundToInt().coerceAtLeast(1).toFloat()
-        val maxRadius = min(w, h) / 2f
+        val w = size.width.roundToInt()
+        val h = size.height.roundToInt()
+        if (w <= 0 || h <= 0) return Outline.Rectangle(Rect.Zero)
+        val stepPxInt = quantizePixelStepPx(stepPx)
+        val quantizedStep = stepPxInt.toFloat()
+        val maxRadiusPx = min(w, h) / 2
+        val wf = w.toFloat()
+        val hf = h.toFloat()
 
-        fun Float.toSnappedSteps(): Int {
-            val rawPx = coerceIn(0f, maxRadius)
-            if (rawPx <= 0f) return 0
-            val steps = (rawPx / quantizedStep).roundToInt()
-            val clampedPx = (steps * quantizedStep).coerceIn(0f, maxRadius)
-            return (clampedPx / quantizedStep).toInt()
-        }
+        fun Float.toSnappedSteps(): Int =
+            computeSnappedCornerSteps(this, stepPxInt, maxRadiusPx)
 
         val tlSteps: Int
         val trSteps: Int
@@ -91,44 +90,44 @@ class PixelCornerShape(
 
         val path = Path().apply {
             moveTo(tl, 0f)
-            lineTo(w - tr, 0f)
+            lineTo(wf - tr, 0f)
 
             if (trSteps > 0) {
                 val insets = cornerInsets(trSteps)
                 for (i in 0 until trSteps) {
-                    val x = w - insets[i] * quantizedStep
+                    val x = wf - insets[i] * quantizedStep
                     lineTo(x, i * quantizedStep)
                     lineTo(x, (i + 1) * quantizedStep)
                 }
-                lineTo(w, tr)
+                lineTo(wf, tr)
             }
 
-            lineTo(w, h - br)
+            lineTo(wf, hf - br)
 
             if (brSteps > 0) {
                 val insets = cornerInsets(brSteps)
                 for (i in brSteps - 1 downTo 0) {
-                    val x = w - insets[i] * quantizedStep
-                    val rowTop = h - (i + 1) * quantizedStep
-                    val rowBottom = h - i * quantizedStep
+                    val x = wf - insets[i] * quantizedStep
+                    val rowTop = hf - (i + 1) * quantizedStep
+                    val rowBottom = hf - i * quantizedStep
                     lineTo(x, rowTop)
                     lineTo(x, rowBottom)
                 }
-                lineTo(w - br, h)
+                lineTo(wf - br, hf)
             }
 
-            lineTo(bl, h)
+            lineTo(bl, hf)
 
             if (blSteps > 0) {
                 val insets = cornerInsets(blSteps)
                 for (i in 0 until blSteps) {
                     val x = insets[i] * quantizedStep
-                    val rowBottom = h - i * quantizedStep
-                    val rowTop = h - (i + 1) * quantizedStep
+                    val rowBottom = hf - i * quantizedStep
+                    val rowTop = hf - (i + 1) * quantizedStep
                     lineTo(x, rowBottom)
                     lineTo(x, rowTop)
                 }
-                lineTo(0f, h - bl)
+                lineTo(0f, hf - bl)
             }
 
             lineTo(0f, tl)
@@ -185,10 +184,7 @@ class PixelCornerShape(
 
     companion object {
         internal fun computeStepPx(step: Dp, density: Density?): Float =
-            (if (density != null) with(density) { step.toPx() } else step.value * 3f)
-                .roundToInt()
-                .coerceAtLeast(1)
-                .toFloat()
+            quantizePixelStepPx(if (density != null) with(density) { step.toPx() } else step.value * 3f).toFloat()
 
         private val EmptyInsets = IntArray(0)
         private val InsetsCache: Array<IntArray> = Array(65) { steps ->
@@ -230,6 +226,20 @@ internal class PixelBoxGeometry(
     val blInsets: IntArray,
 )
 
+internal fun quantizePixelStepPx(stepPx: Float): Int =
+    stepPx.roundToInt().coerceAtLeast(1)
+
+internal fun computeSnappedCornerSteps(
+    rawRadiusPx: Float,
+    stepPx: Int,
+    maxRadiusPx: Int,
+): Int {
+    val maxSteps = maxRadiusPx / stepPx
+    if (rawRadiusPx <= 0f || maxSteps <= 0) return 0
+    val clampedRaw = rawRadiusPx.coerceIn(0f, maxRadiusPx.toFloat())
+    return (clampedRaw / stepPx).roundToInt().coerceIn(0, maxSteps)
+}
+
 internal fun computePixelBoxGeometry(
     size: Size,
     density: Density,
@@ -244,16 +254,11 @@ internal fun computePixelBoxGeometry(
     val h = size.height.roundToInt()
     if (w <= 0 || h <= 0) return null
 
-    val stepPx = with(density) { stepDp.dp.toPx() }.roundToInt().coerceAtLeast(1)
+    val stepPx = quantizePixelStepPx(with(density) { stepDp.dp.toPx() })
     val maxRadiusPx = min(w, h) / 2
-    val maxSteps = maxRadiusPx / stepPx
 
-    fun dpToSteps(radiusDp: Float): Int {
-        if (radiusDp <= 0f || maxSteps <= 0) return 0
-        val rawPx = with(density) { radiusDp.dp.toPx() }.coerceIn(0f, maxRadiusPx.toFloat())
-        if (rawPx <= 0f) return 0
-        return (rawPx / stepPx).roundToInt().coerceIn(0, maxSteps)
-    }
+    fun dpToSteps(radiusDp: Float): Int =
+        computeSnappedCornerSteps(with(density) { radiusDp.dp.toPx() }, stepPx, maxRadiusPx)
 
     val tlSteps: Int
     val trSteps: Int

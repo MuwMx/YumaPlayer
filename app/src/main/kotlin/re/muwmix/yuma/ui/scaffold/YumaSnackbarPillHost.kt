@@ -322,8 +322,8 @@ private fun YumaSnackbarPill(
                         )
                         .yumaPixelSurface(
                             backgroundColor = baseSurface,
-                            borderColor = colorScheme.outlineVariant.copy(alpha = 0.6f),
-                            borderWidth = 1.dp,
+                            borderColor = colorScheme.outlineVariant.copy(alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f)),
+                            borderWidth = tokens.borderWidthDp.dp,
                             cornerRadiusDp = tokens.cornerRadiusDp,
                             tokens = tokens,
                         )
@@ -388,8 +388,8 @@ private fun YumaSnackbarPill(
                             if (isPixel) {
                                 Modifier.yumaPixelSurface(
                                     backgroundColor = colorScheme.primaryContainer,
-                                    borderColor = colorScheme.primary.copy(alpha = 0.4f),
-                                    borderWidth = 1.dp,
+                                    borderColor = colorScheme.primary.copy(alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f)),
+                                    borderWidth = tokens.borderWidthDp.dp,
                                     cornerRadiusDp = (tokens.cornerRadiusDp / 2f).coerceAtMost(6f),
                                     tokens = tokens,
                                 )
@@ -441,8 +441,8 @@ private fun YumaSnackbarPill(
                             if (isPixel) {
                                 Modifier.yumaPixelSurface(
                                     backgroundColor = colorScheme.primaryContainer,
-                                    borderColor = colorScheme.primary.copy(alpha = 0.5f),
-                                    borderWidth = 1.dp,
+                                    borderColor = colorScheme.primary.copy(alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f)),
+                                    borderWidth = tokens.borderWidthDp.dp,
                                     cornerRadiusDp = (tokens.cornerRadiusDp / 2f).coerceAtMost(6f),
                                     tokens = tokens,
                                 )

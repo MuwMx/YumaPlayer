@@ -215,6 +215,8 @@ internal fun DrawScope.drawPixelTopHighlight(
     highlightColor: Color,
     borderPx: Int,
 ) {
+    // Only apply inner top highlight on larger containers/sheets so small chips, buttons, and compact cards stay clean.
+    if (geometry.heightPx < 72.dp.toPx().roundToInt()) return
     val w = geometry.widthPx
     val s = geometry.stepPx
     val highlightH = (s / 2).coerceAtLeast(1).coerceAtMost(borderPx.coerceAtLeast(1))
@@ -356,8 +358,13 @@ private fun DrawScope.drawPixelCornerBorder(
         if (currInset < prevInset) {
             val capW = (prevInset - currInset) + if (i > 0) borderPx else 0
             emitRect(currInset, y, capW, borderPx)
+            val vertH = stepPx - borderPx
+            if (vertH > 0) {
+                emitRect(currInset, y + borderPx, borderPx, vertH)
+            }
+        } else {
+            emitRect(currInset, y, borderPx, stepPx)
         }
-        emitRect(currInset, y, borderPx, stepPx)
     }
 }
 

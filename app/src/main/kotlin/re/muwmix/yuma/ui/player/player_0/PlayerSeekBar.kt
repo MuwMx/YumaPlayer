@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -224,6 +225,7 @@ fun PlayerSeekBar(
                             PlayerCodecBadge(
                                 isMixing = state.isMixing || !showCodecInfo || codecInfo.isEmpty(),
                                 codecInfo = codecInfo,
+                                accentColor = animatedAccentColor,
                                 enabled = enabled,
                                 onClick = onBadgeClick,
                             )
@@ -258,20 +260,25 @@ fun PlayerSeekBar(
 private fun PlayerCodecBadge(
     isMixing: Boolean,
     codecInfo: String,
+    accentColor: Color,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
     val tokens = LocalYumaDesignTokens.current
     val colorScheme = MaterialTheme.colorScheme
+    val solidAccent = accentColor.copy(alpha = 1f)
+    val pixelBg = lerp(colorScheme.surfaceContainerHigh, solidAccent, 0.22f).copy(alpha = 1f)
+    val pixelBorderColor = lerp(colorScheme.outlineVariant, solidAccent, 0.35f)
+        .copy(alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f))
     Box(
         modifier = Modifier
             .yumaClickable(enabled = enabled, onClick = onClick)
             .then(
                 if (tokens.pixelCornersEnabled) {
                     Modifier.yumaPixelSurface(
-                        backgroundColor = colorScheme.surfaceContainerHigh,
-                        borderColor = colorScheme.outlineVariant.copy(alpha = tokens.surfaceBorderAlpha),
-                        borderWidth = 1.dp,
+                        backgroundColor = pixelBg,
+                        borderColor = pixelBorderColor,
+                        borderWidth = tokens.borderWidthDp.dp,
                         cornerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(6f),
                         tokens = tokens,
                     )
@@ -304,7 +311,7 @@ private fun PlayerCodecBadge(
                 )
                 Text(
                     text = stringResource(R.string.mixing),
-                    color = if (tokens.pixelCornersEnabled) colorScheme.primary else Color(0xCCFFFFFF),
+                    color = if (tokens.pixelCornersEnabled) solidAccent else Color(0xCCFFFFFF),
                     fontFamily = LocalAccentFontFamily.current,
                     fontSize = 10.sp,
                     modifier = Modifier.graphicsLayer { alpha = pulseAlpha }
@@ -312,7 +319,7 @@ private fun PlayerCodecBadge(
             } else {
                 Text(
                     text = codecInfo,
-                    color = if (tokens.pixelCornersEnabled) colorScheme.onSurfaceVariant else Color(0x80FFFFFF),
+                    color = if (tokens.pixelCornersEnabled) colorScheme.onSurface else Color(0x80FFFFFF),
                     fontFamily = LocalAccentFontFamily.current,
                     fontSize = 10.sp
                 )

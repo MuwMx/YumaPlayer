@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
@@ -57,6 +58,17 @@ internal fun OverlayCapsuleShell(
     val capsuleColor = if (isBlurBackgroundEnabled) Color.Black else Color(darkMutedColor)
     val topPadding = CapsuleDefaults.topPadding()
     val tokens = LocalYumaDesignTokens.current
+    val baseMuted = if (darkMutedColor != 0) Color(darkMutedColor).copy(alpha = 1f) else MaterialTheme.colorScheme.surfaceContainerHigh
+    val pixelCapsuleColor = if (isBlurBackgroundEnabled) {
+        lerp(MaterialTheme.colorScheme.surfaceContainerLowest, baseMuted, 0.72f).copy(alpha = 1f)
+    } else {
+        baseMuted
+    }
+    val pixelBorderColor = if (isBlurBackgroundEnabled) {
+        lerp(baseMuted, MaterialTheme.colorScheme.onSurface, 0.28f).copy(alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f))
+    } else {
+        Color.Unspecified
+    }
 
     Box(
         modifier = modifier
@@ -78,13 +90,9 @@ internal fun OverlayCapsuleShell(
             .then(
                 if (tokens.pixelCornersEnabled) {
                     Modifier.yumaPixelSurface(
-                        backgroundColor = capsuleColor,
-                        borderColor = if (isBlurBackgroundEnabled) {
-                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = tokens.surfaceBorderAlpha)
-                        } else {
-                            Color.Unspecified
-                        },
-                        borderWidth = if (isBlurBackgroundEnabled) 1.dp else 0.dp,
+                        backgroundColor = pixelCapsuleColor,
+                        borderColor = pixelBorderColor,
+                        borderWidth = if (isBlurBackgroundEnabled) tokens.borderWidthDp.dp else 0.dp,
                         cornerRadiusDp = tokens.cornerRadiusDp,
                         tokens = tokens,
                     )

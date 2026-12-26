@@ -15,12 +15,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.delay
 import re.muwmix.yuma.designsystem.R
+import kotlin.time.Duration.Companion.milliseconds
+import androidx.compose.ui.platform.LocalResources
 
 @Composable
 fun YumaPixelMascotSprite(
@@ -29,9 +30,9 @@ fun YumaPixelMascotSprite(
     @DrawableRes spriteRes: Int = R.drawable.yuma_dj,
     columns: Int = 3,
     rows: Int = 3,
-    frameDurationProvider: (frameIndex: Int) -> Long = { frame -> if (frame == 2) 550L else 250L },
+    frameDurationProvider: (frameIndex: Int) -> Long = { frame -> if (frame == 4) 550L else 250L },
 ) {
-    val resources = LocalContext.current.resources
+    val resources = LocalResources.current
     val sheet = remember(spriteRes, resources) {
         ImageBitmap.imageResource(resources, spriteRes)
     }
@@ -50,7 +51,7 @@ fun YumaPixelMascotSprite(
                 frameIndex = 0
                 return@LaunchedEffect
             }
-            delay(durationMs)
+            delay(durationMs.milliseconds)
             frameIndex = (frameIndex + 1) % totalFrames
         }
     }

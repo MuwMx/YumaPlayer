@@ -201,7 +201,6 @@ fun MoodAndGenresButton(
                                     Modifier
                                         .yumaPixelClippedCover(
                                             cornerRadiusDp = 6f,
-                                            borderColor = Color.White.copy(alpha = 0.25f),
                                             tokens = tokens,
                                         )
                                         .background(coverBrush)
