@@ -23,6 +23,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.LayoutAwareModifierNode
 import androidx.compose.ui.node.LayoutModifierNode
@@ -162,6 +163,8 @@ private class ScrollCurveItemNode :
                 if (coords == null || !coords.isAttached || viewportCoords == null || !viewportCoords.isAttached) {
                     return@placeWithLayer
                 }
+                // A dialog is a window of its own: its items have no position in the viewport of the screen.
+                if (coords.findRootCoordinates() !== viewportCoords.findRootCoordinates()) return@placeWithLayer
 
                 val viewportHeight = viewportCoords.size.height.toFloat()
                 if (viewportHeight <= 0f || spec.edgeFraction <= 0f) return@placeWithLayer
