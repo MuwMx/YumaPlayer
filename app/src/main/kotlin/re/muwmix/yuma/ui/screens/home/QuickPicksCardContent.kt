@@ -64,6 +64,7 @@ import re.muwmix.yuma.ui.menu.SongMenu
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -160,20 +161,27 @@ internal fun QuickPicksCardContent(
                             shape = cardShape,
                             enabled = tokens.hardShadowEnabled,
                         )
-                        .clip(cardShape)
                         .then(
-                            if (tokens.borderWidthDp > 0f && tokens.surfaceBorderAlpha > 0f) {
-                                Modifier.border(
-                                    BorderStroke(
-                                        tokens.borderWidthDp.dp,
-                                        MaterialTheme.colorScheme.outlineVariant.copy(
-                                            alpha = (0.72f * (tokens.surfaceBorderAlpha / 0.22f)).coerceIn(0f, 1f),
-                                        ),
-                                    ),
-                                    cardShape,
-                                )
+                            if (tokens.pixelCornersEnabled) {
+                                Modifier.yumaCoverBorder(shape = cardShape, tokens = tokens)
                             } else {
                                 Modifier
+                                    .clip(cardShape)
+                                    .then(
+                                        if (tokens.borderWidthDp > 0f && tokens.surfaceBorderAlpha > 0f) {
+                                            Modifier.border(
+                                                BorderStroke(
+                                                    tokens.borderWidthDp.dp,
+                                                    MaterialTheme.colorScheme.outlineVariant.copy(
+                                                        alpha = (0.72f * (tokens.surfaceBorderAlpha / 0.22f)).coerceIn(0f, 1f),
+                                                    ),
+                                                ),
+                                                cardShape,
+                                            )
+                                        } else {
+                                            Modifier
+                                        },
+                                    )
                             },
                         ),
             ) {

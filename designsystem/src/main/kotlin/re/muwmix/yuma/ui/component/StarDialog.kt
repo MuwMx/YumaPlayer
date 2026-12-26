@@ -41,6 +41,7 @@ import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
 fun StarDialog(
@@ -83,10 +84,12 @@ fun StarDialog(
             Spacer(modifier = Modifier.height(4.dp))
 
             val tokens = LocalYumaDesignTokens.current
+            val primaryRadiusDp = tokens.cornerRadiusDp
+            val secondaryRadiusDp = (tokens.cornerRadiusDp * (14f / 16f)).coerceAtMost(32f)
             val primaryShape = rememberYumaCardShape(tokens = tokens)
             val secondaryShape = rememberYumaCardShape(
                 tokens = tokens,
-                radiusOverrideDp = (tokens.cornerRadiusDp * (14f / 16f)).coerceAtMost(32f),
+                radiusOverrideDp = secondaryRadiusDp,
             )
             val secondaryBorderAlpha = (0.45f * (tokens.surfaceBorderAlpha / 0.22f)).coerceIn(0f, 1f)
 
@@ -100,8 +103,23 @@ fun StarDialog(
                         onSupport()
                     }
                     .yumaHardShadow(shape = primaryShape, enabled = tokens.hardShadowEnabled)
-                    .clip(primaryShape)
-                    .background(MaterialTheme.colorScheme.primary),
+                    .then(
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaPixelSurface(
+                                backgroundColor = MaterialTheme.colorScheme.primary,
+                                borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                                    alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                ),
+                                borderWidth = tokens.borderWidthDp.dp,
+                                cornerRadiusDp = primaryRadiusDp,
+                                tokens = tokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(primaryShape)
+                                .background(MaterialTheme.colorScheme.primary)
+                        },
+                    ),
             ) {
                 Row(
                     horizontalArrangement = Arrangement.Center,
@@ -131,16 +149,29 @@ fun StarDialog(
                     .height(48.dp)
                     .yumaClickable { onLater() }
                     .yumaHardShadow(shape = secondaryShape, enabled = tokens.hardShadowEnabled)
-                    .clip(secondaryShape)
                     .then(
-                        if (tokens.borderWidthDp > 0f && secondaryBorderAlpha > 0f) {
-                            Modifier.border(
-                                width = tokens.borderWidthDp.dp,
-                                color = MaterialTheme.colorScheme.outline.copy(alpha = secondaryBorderAlpha),
-                                shape = secondaryShape,
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaPixelSurface(
+                                backgroundColor = surfaceColor,
+                                borderColor = MaterialTheme.colorScheme.outline.copy(alpha = secondaryBorderAlpha),
+                                borderWidth = tokens.borderWidthDp.dp,
+                                cornerRadiusDp = secondaryRadiusDp,
+                                tokens = tokens,
                             )
                         } else {
                             Modifier
+                                .clip(secondaryShape)
+                                .then(
+                                    if (tokens.borderWidthDp > 0f && secondaryBorderAlpha > 0f) {
+                                        Modifier.border(
+                                            width = tokens.borderWidthDp.dp,
+                                            color = MaterialTheme.colorScheme.outline.copy(alpha = secondaryBorderAlpha),
+                                            shape = secondaryShape,
+                                        )
+                                    } else {
+                                        Modifier
+                                    },
+                                )
                         },
                     ),
             ) {

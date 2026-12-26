@@ -29,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -45,6 +47,7 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.ui.theme.LocalYumaArtworkSurfaceColor
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
@@ -52,6 +55,7 @@ import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.utils.makeTimeString
 
 @Composable
@@ -80,24 +84,45 @@ fun SpotifyLikedHeaderHero(
                 Modifier
                     .padding(top = SettingsDimensions.SpaceS, bottom = 20.dp),
         ) {
+            val coverMaskColor = LocalYumaArtworkSurfaceColor.current.takeOrElse { MaterialTheme.colorScheme.surface }
             Surface(
                 modifier =
                     Modifier
                         .size(240.dp)
                         .yumaHardShadow(shape = coverShape, enabled = tokens.hardShadowEnabled)
-                        .shadow(
-                            elevation = if (tokens.hardShadowEnabled) 0.dp else 24.dp,
-                            shape = coverShape,
-                            spotColor =
-                                gradientColors.getOrNull(0)?.copy(alpha = SettingsDimensions.AlphaLow)
-                                    ?: MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
-                        )
-                        .yumaCoverBorder(coverShape, tokens),
+                        .then(
+                            if (tokens.pixelCornersEnabled) {
+                                Modifier.yumaCoverBorder(
+                                    shape = coverShape,
+                                    tokens = tokens,
+                                    maskColor = coverMaskColor,
+                                )
+                            } else {
+                                Modifier
+                                    .shadow(
+                                        elevation = if (tokens.hardShadowEnabled) 0.dp else 24.dp,
+                                        shape = coverShape,
+                                        spotColor =
+                                            gradientColors.getOrNull(0)?.copy(alpha = SettingsDimensions.AlphaLow)
+                                                ?: MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+                                    )
+                                    .yumaCoverBorder(coverShape, tokens)
+                            },
+                        ),
                 shape = coverShape,
-                color = MaterialTheme.colorScheme.errorContainer,
+                color = if (tokens.pixelCornersEnabled) Color.Transparent else MaterialTheme.colorScheme.errorContainer,
             ) {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .then(
+                                if (tokens.pixelCornersEnabled) {
+                                    Modifier.background(MaterialTheme.colorScheme.errorContainer)
+                                } else {
+                                    Modifier
+                                },
+                            ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -199,6 +224,22 @@ fun SpotifyLikedHeaderHero(
                 )
             }
 
+            val playBgColor =
+                if (hasTracks) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.primary.copy(alpha = SettingsDimensions.AlphaDisabled)
+                }
+            val pixelPlayBgColor =
+                if (hasTracks) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    lerp(
+                        MaterialTheme.colorScheme.surface,
+                        MaterialTheme.colorScheme.primary,
+                        SettingsDimensions.AlphaDisabled,
+                    )
+                }
             Box(
                 modifier =
                     Modifier
@@ -210,16 +251,27 @@ fun SpotifyLikedHeaderHero(
                             onClick = onPlay,
                         )
                         .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
-                        .background(
-                            color =
-                                if (hasTracks) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.primary.copy(alpha = SettingsDimensions.AlphaDisabled)
-                                },
-                            shape = pillShape,
+                        .then(
+                            if (tokens.pixelCornersEnabled) {
+                                Modifier.yumaPixelSurface(
+                                    backgroundColor = pixelPlayBgColor,
+                                    borderColor =
+                                        MaterialTheme.colorScheme.outlineVariant.copy(
+                                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                        ),
+                                    borderWidth = tokens.borderWidthDp.dp,
+                                    cornerRadiusDp = 24f,
+                                    tokens = tokens,
+                                )
+                            } else {
+                                Modifier
+                                    .background(
+                                        color = playBgColor,
+                                        shape = pillShape,
+                                    )
+                                    .clip(pillShape)
+                            },
                         )
-                        .clip(pillShape)
                         .semantics(mergeDescendants = true) {
                             role = Role.Button
                         },

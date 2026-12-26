@@ -64,6 +64,7 @@ import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.localmedia.LocalSongsScanState
 
 @OptIn(
@@ -503,11 +504,27 @@ internal fun LocalSongScanSheet(
                                 onClick = onPrimaryAction,
                             )
                             .yumaHardShadow(shape = pillShape, enabled = tokens.hardShadowEnabled)
-                            .background(
-                                color = scanButtonBg,
-                                shape = pillShape,
+                            .then(
+                                if (tokens.pixelCornersEnabled) {
+                                    Modifier.yumaPixelSurface(
+                                        backgroundColor = scanButtonBg,
+                                        borderColor =
+                                            MaterialTheme.colorScheme.outlineVariant.copy(
+                                                alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                            ),
+                                        borderWidth = tokens.borderWidthDp.dp,
+                                        cornerRadiusDp = 28f,
+                                        tokens = tokens,
+                                    )
+                                } else {
+                                    Modifier
+                                        .background(
+                                            color = scanButtonBg,
+                                            shape = pillShape,
+                                        )
+                                        .clip(pillShape)
+                                },
                             )
-                            .clip(pillShape)
                             .semantics(mergeDescendants = true) {
                                 role = Role.Button
                             },

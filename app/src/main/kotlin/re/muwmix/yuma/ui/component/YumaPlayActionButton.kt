@@ -40,6 +40,7 @@ import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 @Composable
 fun YumaPlayActionButton(
@@ -53,7 +54,8 @@ fun YumaPlayActionButton(
     enabled: Boolean = true,
 ) {
     val tokens = LocalYumaDesignTokens.current
-    val playShape = rememberYumaCardShape(tokens, radiusOverrideDp = 24f)
+    val playRadiusDp = 24f
+    val playShape = rememberYumaCardShape(tokens, radiusOverrideDp = playRadiusDp)
 
     Box(
         modifier =
@@ -70,16 +72,32 @@ fun YumaPlayActionButton(
                     offsetX = 2.dp,
                     offsetY = 2.dp,
                 )
-                .clip(playShape)
-                .background(
-                    color = containerColor,
-                    shape = playShape,
-                )
                 .then(
-                    if (tokens.pixelCornersEnabled || tokens.hardShadowEnabled) {
-                        Modifier.yumaCoverBorder(shape = playShape, tokens = tokens)
+                    if (tokens.pixelCornersEnabled) {
+                        Modifier.yumaPixelSurface(
+                            backgroundColor = containerColor,
+                            borderColor =
+                                MaterialTheme.colorScheme.outlineVariant.copy(
+                                    alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                ),
+                            borderWidth = tokens.borderWidthDp.dp,
+                            cornerRadiusDp = playRadiusDp,
+                            tokens = tokens,
+                        )
                     } else {
                         Modifier
+                            .clip(playShape)
+                            .background(
+                                color = containerColor,
+                                shape = playShape,
+                            )
+                            .then(
+                                if (tokens.hardShadowEnabled) {
+                                    Modifier.yumaCoverBorder(shape = playShape, tokens = tokens)
+                                } else {
+                                    Modifier
+                                },
+                            )
                     },
                 )
                 .semantics(mergeDescendants = true) {

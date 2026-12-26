@@ -60,6 +60,7 @@ import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.utils.resize
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -151,7 +152,8 @@ private fun ArtistLatestReleaseCard(
     val tokens = LocalYumaDesignTokens.current
     val shape = rememberYumaCardShape(tokens, radiusOverrideDp = SettingsDimensions.SegmentedCornerLarge.value)
     val coverShape = rememberYumaCardShape(tokens, radiusOverrideDp = SettingsDimensions.LibraryCardRadius.value)
-    val playShape = rememberYumaCardShape(tokens, radiusOverrideDp = 20f)
+    val playRadiusDp = 20f
+    val playShape = rememberYumaCardShape(tokens, radiusOverrideDp = playRadiusDp)
     val subtitle =
         when (item) {
             is AlbumItem -> listOfNotNull(artistName, item.year?.toString()).joinToString(" • ")
@@ -227,13 +229,29 @@ private fun ArtistLatestReleaseCard(
                 Modifier
                     .size(40.dp)
                     .yumaHardShadow(shape = playShape, enabled = tokens.hardShadowEnabled, offsetX = 2.dp, offsetY = 2.dp)
-                    .clip(playShape)
-                    .background(MaterialTheme.colorScheme.primary)
                     .then(
-                        if (tokens.pixelCornersEnabled || tokens.hardShadowEnabled) {
-                            Modifier.yumaCoverBorder(shape = playShape, tokens = tokens)
+                        if (tokens.pixelCornersEnabled) {
+                            Modifier.yumaPixelSurface(
+                                backgroundColor = MaterialTheme.colorScheme.primary,
+                                borderColor =
+                                    MaterialTheme.colorScheme.outlineVariant.copy(
+                                        alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                    ),
+                                borderWidth = tokens.borderWidthDp.dp,
+                                cornerRadiusDp = playRadiusDp,
+                                tokens = tokens,
+                            )
                         } else {
                             Modifier
+                                .clip(playShape)
+                                .background(MaterialTheme.colorScheme.primary)
+                                .then(
+                                    if (tokens.hardShadowEnabled) {
+                                        Modifier.yumaCoverBorder(shape = playShape, tokens = tokens)
+                                    } else {
+                                        Modifier
+                                    },
+                                )
                         },
                     ),
             contentAlignment = Alignment.Center,

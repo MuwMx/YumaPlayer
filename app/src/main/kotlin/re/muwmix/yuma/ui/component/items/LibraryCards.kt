@@ -40,6 +40,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -63,6 +64,7 @@ import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.utils.joinByBullet
 
 private val LibraryCardThumbnailSize = 72.dp
@@ -80,16 +82,46 @@ fun LibraryPinnedCollectionTile(
 ) {
     val tokens = LocalYumaDesignTokens.current
     val scale = tokens.cornerRadiusDp / 16f
-    val cardShape = rememberYumaCardShape(tokens, radiusOverrideDp = 24f * scale)
+    val cardRadiusDp = 24f * scale
+    val cardShape = rememberYumaCardShape(tokens, radiusOverrideDp = cardRadiusDp)
     val iconShape = rememberYumaArtistShape(tokens)
     val cardPadding = (14f * (tokens.cardPaddingDp / 12f)).dp
+    val cardBg = MaterialTheme.colorScheme.surfaceContainerLow
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val topHighlightColor = Color.White.copy(alpha = if (isDark) 0.10f else 0.22f)
     Card(
         shape = cardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = if (tokens.pixelCornersEnabled) Color.Transparent else cardBg,
+            ),
+        elevation =
+            if (tokens.pixelCornersEnabled) {
+                CardDefaults.cardElevation(defaultElevation = 0.dp)
+            } else {
+                CardDefaults.cardElevation()
+            },
         modifier =
             modifier
                 .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
-                .yumaCoverBorder(shape = cardShape, tokens = tokens),
+                .then(
+                    if (tokens.pixelCornersEnabled) {
+                        Modifier.yumaPixelSurface(
+                            backgroundColor = cardBg,
+                            borderColor =
+                                MaterialTheme.colorScheme.outlineVariant.copy(
+                                    alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                ),
+                            borderWidth = tokens.borderWidthDp.dp,
+                            cornerRadiusDp = cardRadiusDp,
+                            topHighlightColor = topHighlightColor,
+                            drawBorderOnTop = true,
+                            tokens = tokens,
+                        )
+                    } else {
+                        Modifier.yumaCoverBorder(shape = cardShape, tokens = tokens)
+                    },
+                ),
     ) {
         Box(
             modifier =
@@ -185,13 +217,42 @@ fun LibraryPlaylistFeatureCard(
             }.getOrNull() ?: return@LaunchedEffect
         extractedGlowColor = withContext(Dispatchers.Default) { bitmap.extractThemeColor() }
     }
+    val cardBg = MaterialTheme.colorScheme.surfaceContainerLow
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val topHighlightColor = Color.White.copy(alpha = if (isDark) 0.10f else 0.22f)
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = if (tokens.pixelCornersEnabled) Color.Transparent else cardBg,
+            ),
+        elevation =
+            if (tokens.pixelCornersEnabled) {
+                CardDefaults.cardElevation(defaultElevation = 0.dp)
+            } else {
+                CardDefaults.cardElevation()
+            },
         shape = shape,
         modifier =
             modifier
                 .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled)
-                .yumaCoverBorder(shape = shape, tokens = tokens),
+                .then(
+                    if (tokens.pixelCornersEnabled) {
+                        Modifier.yumaPixelSurface(
+                            backgroundColor = cardBg,
+                            borderColor =
+                                MaterialTheme.colorScheme.outlineVariant.copy(
+                                    alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                ),
+                            borderWidth = tokens.borderWidthDp.dp,
+                            cornerRadiusDp = 26f * scale,
+                            topHighlightColor = topHighlightColor,
+                            drawBorderOnTop = true,
+                            tokens = tokens,
+                        )
+                    } else {
+                        Modifier.yumaCoverBorder(shape = shape, tokens = tokens)
+                    },
+                ),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -300,21 +361,47 @@ fun LibraryAlbumSpotlightCard(
         extractedGlowColor = withContext(Dispatchers.Default) { bitmap.extractThemeColor() }
     }
 
+    val cardBg =
+        if (isActive) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        }
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val topHighlightColor = Color.White.copy(alpha = if (isDark) 0.10f else 0.22f)
     Card(
         shape = shape,
         colors =
             CardDefaults.cardColors(
-                containerColor =
-                    if (isActive) {
-                        MaterialTheme.colorScheme.secondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerLow
-                    },
+                containerColor = if (tokens.pixelCornersEnabled) Color.Transparent else cardBg,
             ),
+        elevation =
+            if (tokens.pixelCornersEnabled) {
+                CardDefaults.cardElevation(defaultElevation = 0.dp)
+            } else {
+                CardDefaults.cardElevation()
+            },
         modifier =
             modifier
                 .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled)
-                .yumaCoverBorder(shape = shape, tokens = tokens),
+                .then(
+                    if (tokens.pixelCornersEnabled) {
+                        Modifier.yumaPixelSurface(
+                            backgroundColor = cardBg,
+                            borderColor =
+                                MaterialTheme.colorScheme.outlineVariant.copy(
+                                    alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                ),
+                            borderWidth = tokens.borderWidthDp.dp,
+                            cornerRadiusDp = 26f * scale,
+                            topHighlightColor = topHighlightColor,
+                            drawBorderOnTop = true,
+                            tokens = tokens,
+                        )
+                    } else {
+                        Modifier.yumaCoverBorder(shape = shape, tokens = tokens)
+                    },
+                ),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -393,6 +480,7 @@ fun LibraryArtistSpotlightCard(
     trailingContent: @Composable RowScope.() -> Unit = {},
 ) {
     val tokens = LocalYumaDesignTokens.current
+    val scale = tokens.cornerRadiusDp / 16f
     val avatarShape = rememberYumaArtistShape(tokens)
     val context = LocalContext.current
     var extractedGlowColor by remember(artist.artist.thumbnailUrl) { mutableStateOf(Color.Transparent) }
@@ -418,13 +506,42 @@ fun LibraryArtistSpotlightCard(
             }.getOrNull() ?: return@LaunchedEffect
         extractedGlowColor = withContext(Dispatchers.Default) { bitmap.extractThemeColor() }
     }
+    val cardBg = MaterialTheme.colorScheme.surfaceContainerLow
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val topHighlightColor = Color.White.copy(alpha = if (isDark) 0.10f else 0.22f)
     Card(
         shape = shape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = if (tokens.pixelCornersEnabled) Color.Transparent else cardBg,
+            ),
+        elevation =
+            if (tokens.pixelCornersEnabled) {
+                CardDefaults.cardElevation(defaultElevation = 0.dp)
+            } else {
+                CardDefaults.cardElevation()
+            },
         modifier =
             modifier
                 .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled)
-                .yumaCoverBorder(shape = shape, tokens = tokens),
+                .then(
+                    if (tokens.pixelCornersEnabled) {
+                        Modifier.yumaPixelSurface(
+                            backgroundColor = cardBg,
+                            borderColor =
+                                MaterialTheme.colorScheme.outlineVariant.copy(
+                                    alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                                ),
+                            borderWidth = tokens.borderWidthDp.dp,
+                            cornerRadiusDp = 26f * scale,
+                            topHighlightColor = topHighlightColor,
+                            drawBorderOnTop = true,
+                            tokens = tokens,
+                        )
+                    } else {
+                        Modifier.yumaCoverBorder(shape = shape, tokens = tokens)
+                    },
+                ),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
