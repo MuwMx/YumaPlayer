@@ -7,40 +7,111 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.delay
 import re.muwmix.yuma.R
-import re.muwmix.yuma.constants.PixelMascotOverlayEnabledKey
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.component.YumaChip
-import re.muwmix.yuma.ui.component.mascot.YumaMascotDismissStore
 import re.muwmix.yuma.ui.theme.YumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaDesignTokensCodec
-import re.muwmix.yuma.utils.rememberPreference
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import java.util.Locale
 import kotlin.math.roundToInt
-import kotlin.time.Duration.Companion.milliseconds
+
+@Composable
+internal fun CustomizerAdvancedSection(
+    draftTokens: YumaDesignTokens,
+    onDraftChange: (YumaDesignTokens) -> Unit,
+    onPersistTokens: (YumaDesignTokens) -> Unit,
+    importJsonInput: String,
+    importError: String?,
+    importSuccess: Boolean,
+    onImportJsonInputChange: (String) -> Unit,
+    onPasteText: (String) -> Unit,
+    onApplyImport: () -> Unit,
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val cardShape = rememberYumaCardShape(tokens = draftTokens)
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .yumaClickable { expanded = !expanded }
+                .yumaHardShadow(shape = cardShape, enabled = draftTokens.hardShadowEnabled)
+                .yumaGlassCard(shape = cardShape)
+                .clip(cardShape)
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.ui_customizer_section_advanced),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Icon(
+                painter = painterResource(
+                    if (expanded) R.drawable.expand_less else R.drawable.expand_more,
+                ),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
+
+        AnimatedVisibility(visible = expanded) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
+                CustomizerGeometrySection(
+                    draftTokens = draftTokens,
+                    onDraftChange = onDraftChange,
+                    onPersistTokens = onPersistTokens,
+                )
+
+                CustomizerIoSection(
+                    draftTokens = draftTokens,
+                    importJsonInput = importJsonInput,
+                    importError = importError,
+                    importSuccess = importSuccess,
+                    onImportJsonInputChange = onImportJsonInputChange,
+                    onPasteText = onPasteText,
+                    onApplyImport = onApplyImport,
+                )
+            }
+        }
+    }
+}
 
 @Composable
 internal fun CustomizerGeometrySection(
@@ -123,38 +194,6 @@ internal fun CustomizerGeometrySection(
             },
         )
         if (draftTokens.pixelCornersEnabled) {
-            var pixelMascotOverlayEnabled by rememberPreference(PixelMascotOverlayEnabledKey, defaultValue = true)
-            val dismissedUntilMs by YumaMascotDismissStore.dismissedUntilMs.collectAsStateWithLifecycle()
-            var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
-            LaunchedEffect(dismissedUntilMs) {
-                val current = System.currentTimeMillis()
-                nowMs = current
-                val remainingMs = dismissedUntilMs - current
-                if (remainingMs > 0L) {
-                    delay(remainingMs.milliseconds)
-                    nowMs = System.currentTimeMillis()
-                }
-            }
-            val isMascotDismissed = dismissedUntilMs > nowMs
-
-            CustomizerToggleRow(
-                label = stringResource(R.string.pixel_mascot_overlay_title),
-                checked = pixelMascotOverlayEnabled,
-                onCheckedChange = { pixelMascotOverlayEnabled = it },
-            )
-            Text(
-                text = stringResource(R.string.pixel_mascot_overlay_subtitle),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (isMascotDismissed) {
-                YumaButton(
-                    onClick = { YumaMascotDismissStore.restoreNow() },
-                    variant = YumaButtonVariant.Secondary,
-                ) {
-                    Text(stringResource(R.string.pixel_mascot_restore_now))
-                }
-            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -177,15 +216,6 @@ internal fun CustomizerGeometrySection(
                 }
             }
         }
-        CustomizerToggleRow(
-            label = stringResource(R.string.ui_customizer_hard_shadow),
-            checked = draftTokens.hardShadowEnabled,
-            onCheckedChange = { enabled ->
-                val updated = draftTokens.copy(hardShadowEnabled = enabled).sanitized()
-                onDraftChange(updated)
-                onPersistTokens(updated)
-            },
-        )
     }
 }
 

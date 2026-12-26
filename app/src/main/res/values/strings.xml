@@ -457,6 +457,8 @@
     <string name="ui_customizer_hex_error">Enter a valid 6-digit hex color (e.g. ED5564)</string>
     <string name="ui_customizer_apply">Apply</string>
     <string name="ui_customizer_section_font">Font &amp; Accents</string>
+    <string name="ui_customizer_section_style">Style &amp; Mascot</string>
+    <string name="ui_customizer_section_advanced">Advanced</string>
     <string name="ui_customizer_pick_font">Pick .ttf / .otf</string>
     <string name="ui_customizer_font_load_error">Failed to load font file. Switched to System font.</string>
     <string name="ui_customizer_font_missing">Font file not found. Switched to System font.</string>

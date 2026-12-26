@@ -237,6 +237,8 @@
     <string name="ui_customizer_hex_error">Введите 6-значный HEX-цвет (например, ED5564)</string>
     <string name="ui_customizer_apply">Применить</string>
     <string name="ui_customizer_section_font">Шрифт и акценты</string>
+    <string name="ui_customizer_section_style">Стиль и маскот</string>
+    <string name="ui_customizer_section_advanced">Тонкая настройка</string>
     <string name="ui_customizer_pick_font">Выбрать .ttf / .otf</string>
     <string name="ui_customizer_font_load_error">Не удалось загрузить шрифт. Выбран системный.</string>
     <string name="ui_customizer_font_missing">Файл шрифта не найден. Выбран системный.</string>

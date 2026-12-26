@@ -257,7 +257,7 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                     .verticalScroll(rememberScrollState())
                     .playerAwareBottomPadding()
                     .padding(horizontal = 16.dp)
-                    .padding(top = 8.dp, bottom = 24.dp),
+                    .padding(top = 4.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 CustomizerPresetsSection(
@@ -310,14 +310,16 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                     },
                 )
 
-                CustomizerGeometrySection(
+                CustomizerStyleSection(
                     draftTokens = draftTokens,
                     onDraftChange = { draftTokens = it },
                     onPersistTokens = ::persistTokens,
                 )
 
-                CustomizerIoSection(
+                CustomizerAdvancedSection(
                     draftTokens = draftTokens,
+                    onDraftChange = { draftTokens = it },
+                    onPersistTokens = ::persistTokens,
                     importJsonInput = importJsonInput,
                     importError = importError,
                     importSuccess = importSuccess,

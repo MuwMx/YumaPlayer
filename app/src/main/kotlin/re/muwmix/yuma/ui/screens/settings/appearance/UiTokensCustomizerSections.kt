@@ -4,7 +4,6 @@ package re.muwmix.yuma.ui.screens.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +19,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,16 +33,23 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.AppFontPreference
+import re.muwmix.yuma.constants.PixelMascotOverlayEnabledKey
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.component.YumaChip
 import re.muwmix.yuma.ui.component.YumaElasticSlider
 import re.muwmix.yuma.ui.component.YumaGooSwitch
+import re.muwmix.yuma.ui.component.mascot.YumaMascotDismissStore
 import re.muwmix.yuma.ui.theme.YumaDesignPreset
 import re.muwmix.yuma.ui.theme.YumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaDesignTokensCodec
+import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.utils.rememberPreference
+import kotlin.time.Duration.Companion.milliseconds
 
 internal val CustomizerAccentSwatches = listOf(
     "ED5564", // Yuma red
@@ -57,7 +68,33 @@ internal fun CustomizerPresetsSection(
     draftTokens: YumaDesignTokens,
     onApplyPreset: (YumaDesignPreset) -> Unit,
 ) {
-    CustomizerSection(title = stringResource(R.string.ui_customizer_section_presets)) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.ui_customizer_section_presets),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            YumaButton(
+                onClick = { onApplyPreset(YumaDesignPreset.DEFAULT) },
+                variant = YumaButtonVariant.Ghost,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.restore),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Text(stringResource(R.string.ui_customizer_reset))
+            }
+        }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -77,17 +114,6 @@ internal fun CustomizerPresetsSection(
                 selected = draftTokens == YumaDesignPreset.PASTEL_PIXEL.tokens,
                 onClick = { onApplyPreset(YumaDesignPreset.PASTEL_PIXEL) },
             )
-        }
-        YumaButton(
-            onClick = { onApplyPreset(YumaDesignPreset.DEFAULT) },
-            variant = YumaButtonVariant.Secondary,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.restore),
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-            )
-            Text(stringResource(R.string.ui_customizer_reset))
         }
     }
 }
@@ -113,6 +139,7 @@ internal fun CustomizerAccentSection(
                 Box(
                     modifier = Modifier
                         .size(36.dp)
+                        .yumaClickable { onApplyAccentHex(hex) }
                         .clip(CircleShape)
                         .background(color)
                         .border(
@@ -123,8 +150,7 @@ internal fun CustomizerAccentSection(
                                 MaterialTheme.colorScheme.outlineVariant
                             },
                             shape = CircleShape,
-                        )
-                        .clickable { onApplyAccentHex(hex) },
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (isSelected) {
@@ -237,6 +263,57 @@ internal fun CustomizerFontSection(
 }
 
 @Composable
+internal fun CustomizerStyleSection(
+    draftTokens: YumaDesignTokens,
+    onDraftChange: (YumaDesignTokens) -> Unit,
+    onPersistTokens: (YumaDesignTokens) -> Unit,
+) {
+    var pixelMascotOverlayEnabled by rememberPreference(PixelMascotOverlayEnabledKey, defaultValue = true)
+    val dismissedUntilMs by YumaMascotDismissStore.dismissedUntilMs.collectAsStateWithLifecycle()
+    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(dismissedUntilMs) {
+        val current = System.currentTimeMillis()
+        nowMs = current
+        val remainingMs = dismissedUntilMs - current
+        if (remainingMs > 0L) {
+            delay(remainingMs.milliseconds)
+            nowMs = System.currentTimeMillis()
+        }
+    }
+    val isMascotDismissed = dismissedUntilMs > nowMs
+
+    CustomizerSection(title = stringResource(R.string.ui_customizer_section_style)) {
+        CustomizerToggleRow(
+            label = stringResource(R.string.pixel_mascot_overlay_title),
+            checked = pixelMascotOverlayEnabled,
+            onCheckedChange = { pixelMascotOverlayEnabled = it },
+        )
+        Text(
+            text = stringResource(R.string.pixel_mascot_overlay_subtitle),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (isMascotDismissed) {
+            YumaButton(
+                onClick = { YumaMascotDismissStore.restoreNow() },
+                variant = YumaButtonVariant.Secondary,
+            ) {
+                Text(stringResource(R.string.pixel_mascot_restore_now))
+            }
+        }
+        CustomizerToggleRow(
+            label = stringResource(R.string.ui_customizer_hard_shadow),
+            checked = draftTokens.hardShadowEnabled,
+            onCheckedChange = { enabled ->
+                val updated = draftTokens.copy(hardShadowEnabled = enabled).sanitized()
+                onDraftChange(updated)
+                onPersistTokens(updated)
+            },
+        )
+    }
+}
+
+@Composable
 internal fun CustomizerSection(
     title: String,
     content: @Composable () -> Unit,
@@ -312,7 +389,7 @@ internal fun CustomizerToggleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
+            .yumaClickable { onCheckedChange(!checked) }
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
