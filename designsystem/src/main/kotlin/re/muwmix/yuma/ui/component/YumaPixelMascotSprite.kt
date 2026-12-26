@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
@@ -35,44 +36,86 @@ fun YumaPixelMascotSprite(
     @DrawableRes spriteRes: Int = R.drawable.yuma_dj,
     columns: Int = 3,
     rows: Int = 3,
+    frameCount: Int = columns * rows,
+    startFrameIndex: Int = 0,
+    fixedFrameIndex: Int? = null,
     frameDuration: Duration = DEFAULT_FRAME_DURATION,
     holdFrameIndex: Int = DEFAULT_HOLD_FRAME_INDEX,
     holdFrameDuration: Duration = DEFAULT_HOLD_FRAME_DURATION,
+    loop: Boolean = true,
+    onFinished: (() -> Unit)? = null,
 ) {
     val resources = LocalResources.current
     val sheet = remember(spriteRes, resources) {
         ImageBitmap.imageResource(resources, spriteRes)
     }
+    val currentOnFinished by rememberUpdatedState(onFinished)
 
-    var frameIndex by remember { mutableIntStateOf(0) }
+    val maxCells = columns * rows
+    val safeFrameCount = frameCount.coerceIn(0, maxCells)
+    val safeStartFrame = if (safeFrameCount > 0) startFrameIndex.coerceIn(0, safeFrameCount - 1) else 0
+    val safeFixedFrame = if (fixedFrameIndex != null && safeFrameCount > 0) {
+        fixedFrameIndex.coerceIn(0, safeFrameCount - 1)
+    } else {
+        null
+    }
 
-    LaunchedEffect(isAnimating, columns, rows, frameDuration, holdFrameIndex, holdFrameDuration) {
-        val totalFrames = columns * rows
-        if (!isAnimating || columns <= 0 || rows <= 0 || totalFrames <= 0) {
+    var frameIndex by remember { mutableIntStateOf(safeFixedFrame ?: safeStartFrame) }
+
+    LaunchedEffect(
+        isAnimating,
+        spriteRes,
+        columns,
+        rows,
+        frameCount,
+        startFrameIndex,
+        fixedFrameIndex,
+        frameDuration,
+        holdFrameIndex,
+        holdFrameDuration,
+        loop,
+    ) {
+        if (columns <= 0 || rows <= 0 || safeFrameCount <= 0) {
             frameIndex = 0
+            return@LaunchedEffect
+        }
+        if (safeFixedFrame != null) {
+            frameIndex = safeFixedFrame
+            return@LaunchedEffect
+        }
+        frameIndex = safeStartFrame
+        if (!isAnimating) {
             return@LaunchedEffect
         }
         while (true) {
             val nextDelay = if (frameIndex == holdFrameIndex) holdFrameDuration else frameDuration
             if (nextDelay <= Duration.ZERO) {
-                frameIndex = 0
                 return@LaunchedEffect
             }
             delay(nextDelay)
-            frameIndex = (frameIndex + 1) % totalFrames
+            val nextFrame = frameIndex + 1
+            if (nextFrame >= safeFrameCount) {
+                if (loop) {
+                    frameIndex = safeStartFrame
+                } else {
+                    currentOnFinished?.invoke()
+                    break
+                }
+            } else {
+                frameIndex = nextFrame
+            }
         }
     }
 
     Canvas(modifier = modifier) {
-        if (columns <= 0 || rows <= 0) return@Canvas
+        if (columns <= 0 || rows <= 0 || safeFrameCount <= 0) return@Canvas
         val frameW = sheet.width / columns
         val frameH = sheet.height / rows
         val dstW = size.width.toInt()
         val dstH = size.height.toInt()
         if (frameW <= 0 || frameH <= 0 || dstW <= 0 || dstH <= 0) return@Canvas
 
-        val totalFrames = columns * rows
-        val safeFrame = frameIndex.mod(totalFrames)
+        val safeFrame = (safeFixedFrame ?: frameIndex).coerceIn(0, safeFrameCount - 1)
         val col = safeFrame % columns
         val row = safeFrame / columns
 

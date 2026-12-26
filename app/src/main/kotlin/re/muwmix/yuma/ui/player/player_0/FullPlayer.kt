@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.StateFlow
 import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.constants.PixelMascotOverlayEnabledKey
 import re.muwmix.yuma.constants.ShowInlineLyricsKey
 import re.muwmix.yuma.ui.component.LikeBurstState
 import re.muwmix.yuma.ui.component.YumaPixelMascotSprite
@@ -92,6 +93,7 @@ fun FullPlayer(
     val animationsDisabled = LocalAnimationsDisabled.current
     val capsuleHeaderHeightPx = with(localDensity) { CapsuleDefaults.totalHeaderHeight().roundToPx().toFloat() }
     val (showInlineLyrics) = rememberPreference(ShowInlineLyricsKey, defaultValue = true)
+    val (pixelMascotOverlayEnabled) = rememberPreference(PixelMascotOverlayEnabledKey, defaultValue = true)
     val isInlineLyricsInteractive by remember {
         derivedStateOf { queueFractionProvider() < 0.30f }
     }
@@ -193,7 +195,7 @@ fun FullPlayer(
                                 translationY = motionState.controlsOffsetY.toPx() - p * 12.dp.toPx()
                             },
                     ) {
-                        if (tokens.pixelCornersEnabled) {
+                        if (tokens.pixelCornersEnabled && !pixelMascotOverlayEnabled) {
                             AnimatedVisibility(
                                 visible = state.isMixing,
                                 modifier = Modifier.align(Alignment.CenterHorizontally),

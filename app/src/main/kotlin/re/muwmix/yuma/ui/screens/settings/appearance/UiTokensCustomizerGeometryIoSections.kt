@@ -16,20 +16,31 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
 import re.muwmix.yuma.R
+import re.muwmix.yuma.constants.PixelMascotOverlayEnabledKey
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.component.YumaChip
+import re.muwmix.yuma.ui.component.mascot.YumaMascotDismissStore
 import re.muwmix.yuma.ui.theme.YumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaDesignTokensCodec
+import re.muwmix.yuma.utils.rememberPreference
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 internal fun CustomizerGeometrySection(
@@ -112,6 +123,38 @@ internal fun CustomizerGeometrySection(
             },
         )
         if (draftTokens.pixelCornersEnabled) {
+            var pixelMascotOverlayEnabled by rememberPreference(PixelMascotOverlayEnabledKey, defaultValue = true)
+            val dismissedUntilMs by YumaMascotDismissStore.dismissedUntilMs.collectAsStateWithLifecycle()
+            var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+            LaunchedEffect(dismissedUntilMs) {
+                val current = System.currentTimeMillis()
+                nowMs = current
+                val remainingMs = dismissedUntilMs - current
+                if (remainingMs > 0L) {
+                    delay(remainingMs.milliseconds)
+                    nowMs = System.currentTimeMillis()
+                }
+            }
+            val isMascotDismissed = dismissedUntilMs > nowMs
+
+            CustomizerToggleRow(
+                label = stringResource(R.string.pixel_mascot_overlay_title),
+                checked = pixelMascotOverlayEnabled,
+                onCheckedChange = { pixelMascotOverlayEnabled = it },
+            )
+            Text(
+                text = stringResource(R.string.pixel_mascot_overlay_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (isMascotDismissed) {
+                YumaButton(
+                    onClick = { YumaMascotDismissStore.restoreNow() },
+                    variant = YumaButtonVariant.Secondary,
+                ) {
+                    Text(stringResource(R.string.pixel_mascot_restore_now))
+                }
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

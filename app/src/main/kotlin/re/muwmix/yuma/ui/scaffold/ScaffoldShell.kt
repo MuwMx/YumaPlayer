@@ -52,6 +52,7 @@ import re.muwmix.yuma.SettingsLayout
 import re.muwmix.yuma.constants.CropThumbnailToSquareKey
 import re.muwmix.yuma.constants.DisableBlurKey
 import re.muwmix.yuma.constants.HomeBackgroundStyle
+import re.muwmix.yuma.constants.PixelMascotOverlayEnabledKey
 import re.muwmix.yuma.constants.SearchSource
 import re.muwmix.yuma.constants.SplashParticleTierCeilingKey
 import re.muwmix.yuma.constants.SplashParticleTierKey
@@ -76,6 +77,7 @@ import re.muwmix.yuma.ui.component.YumaPopupSheetHostState
 import re.muwmix.yuma.ui.component.glass.GlassConfig
 import re.muwmix.yuma.ui.component.glass.LocalGlassConfig
 import re.muwmix.yuma.ui.component.glass.LocalGlassState
+import re.muwmix.yuma.ui.component.mascot.YumaGlobalMascotOverlay
 import re.muwmix.yuma.ui.component.sheet.yumaSheetBackdropRecession
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.utils.rememberEnumPreference
@@ -239,6 +241,7 @@ fun ScaffoldShell(
         val (transitionBlur) = rememberPreference(TransitionBlurKey, true)
         val (swipeToSongEnabled) = rememberPreference(SwipeToSongKey, false)
         val (cropThumbnailToSquare) = rememberPreference(CropThumbnailToSquareKey, false)
+        val (pixelMascotOverlayEnabled) = rememberPreference(PixelMascotOverlayEnabledKey, defaultValue = true)
         val glassConfig = remember(disableBlur, appState.blurRadius, disableAnimations) {
             GlassConfig(
                 disableBlur = disableBlur,
@@ -447,6 +450,15 @@ fun ScaffoldShell(
                                 )
                             }
                         }
+
+                        YumaGlobalMascotOverlay(
+                            isPlaying = playerUiState.isPlaying,
+                            isMixing = playerUiState.isMixing,
+                            isFullscreenVideo = YouTubeVideoModeState.isFullscreen,
+                            overlayEnabled = pixelMascotOverlayEnabled,
+                            bottomClearanceDp = if (appState.shouldShowNavigationBar) appState.navVisibleHeight + 80.dp else 96.dp,
+                            modifier = Modifier.fillMaxSize(),
+                        )
 
                         CompositionLocalProvider(LocalGlassState provides scaffoldGlassState.effectiveGlassState) {
                             YumaPopupSheetHost(state = popupSheetHost, modifier = Modifier.fillMaxSize())

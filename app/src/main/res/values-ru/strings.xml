@@ -250,6 +250,9 @@
     <string name="ui_customizer_border_alpha">Прозрачность рамки</string>
     <string name="ui_customizer_bg_effect_alpha">Интенсивность фонового эффекта</string>
     <string name="ui_customizer_pixel_corners">Пиксельные углы</string>
+    <string name="pixel_mascot_overlay_title">Пиксельный маскот поверх экрана</string>
+    <string name="pixel_mascot_overlay_subtitle">Живой маскот во время воспроизведения; перетащите в крестик, чтобы скрыть на 5 мин</string>
+    <string name="pixel_mascot_restore_now">Вернуть маскота сейчас</string>
     <string name="ui_customizer_pixel_step">Шаг пикселя</string>
     <string name="ui_customizer_hard_shadow">Жёсткая тень</string>
     <string name="ui_customizer_section_io">Импорт / экспорт пресета</string>
