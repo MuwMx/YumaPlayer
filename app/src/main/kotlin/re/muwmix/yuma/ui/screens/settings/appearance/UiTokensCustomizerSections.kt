@@ -18,8 +18,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,6 +34,8 @@ import re.muwmix.yuma.constants.AppFontPreference
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.component.YumaChip
+import re.muwmix.yuma.ui.component.YumaElasticSlider
+import re.muwmix.yuma.ui.component.YumaGooSwitch
 import re.muwmix.yuma.ui.theme.YumaDesignPreset
 import re.muwmix.yuma.ui.theme.YumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaDesignTokensCodec
@@ -294,7 +294,7 @@ internal fun CustomizerSliderRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Slider(
+        YumaElasticSlider(
             value = value.coerceIn(valueRange.start, valueRange.endInclusive),
             onValueChange = onValueChange,
             valueRange = valueRange,
@@ -322,7 +322,7 @@ internal fun CustomizerToggleRow(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )
-        Switch(
+        YumaGooSwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,
         )

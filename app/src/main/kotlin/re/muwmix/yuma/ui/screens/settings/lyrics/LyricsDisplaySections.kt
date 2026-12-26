@@ -17,7 +17,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,6 +35,7 @@ import re.muwmix.yuma.ui.component.DefaultDialog
 import re.muwmix.yuma.ui.component.PreferenceEntry
 import re.muwmix.yuma.ui.component.PreferenceGroup
 import re.muwmix.yuma.ui.component.SwitchPreference
+import re.muwmix.yuma.ui.component.YumaElasticSlider
 
 @Composable
 internal fun LyricsTextSizeDialog(
@@ -95,7 +95,7 @@ internal fun LyricsTextSizeDialog(
                 modifier = Modifier.padding(bottom = 16.dp),
             )
 
-            Slider(
+            YumaElasticSlider(
                 value = tempTextSize,
                 onValueChange = { tempTextSize = it },
                 valueRange = 16f..36f,
@@ -164,7 +164,7 @@ internal fun LyricsLineSpacingDialog(
                 modifier = Modifier.padding(bottom = 16.dp),
             )
 
-            Slider(
+            YumaElasticSlider(
                 value = tempLineSpacing,
                 onValueChange = { tempLineSpacing = it },
                 valueRange = 1.0f..2.0f,

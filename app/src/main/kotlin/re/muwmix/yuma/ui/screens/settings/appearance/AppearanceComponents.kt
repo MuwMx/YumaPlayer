@@ -4,21 +4,14 @@
  * GPL-3.0 License | Contributors: see git history
  */
 
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
-
 package re.muwmix.yuma.ui.screens.settings
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,6 +27,7 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.HomeBackgroundStyle
 import re.muwmix.yuma.ui.component.EnumListPreference
 import re.muwmix.yuma.ui.component.PreferenceEntry
+import re.muwmix.yuma.ui.component.YumaElasticSlider
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 
 @Composable
@@ -96,30 +90,19 @@ internal fun BlurRadiusSliderItem(
     LaunchedEffect(value) { localValue = value }
 
     val steps = (SettingsDimensions.BlurRadiusMax - SettingsDimensions.BlurRadiusMin).roundToInt() - 1
-    val sliderState =
-        rememberSliderState(
-            value = localValue,
-            steps = steps,
-            valueRange = SettingsDimensions.BlurRadiusMin..SettingsDimensions.BlurRadiusMax,
-            onValueChangeFinished = { onValueChangeFinished(localValue.roundToInt().toFloat()) },
-        )
-    sliderState.onValueChange = { localValue = it.roundToInt().toFloat() }
-    sliderState.value = localValue
 
     PreferenceEntry(
         title = { Text("${stringResource(R.string.blur_radius)} — ${localValue.roundToInt()} dp") },
         description = stringResource(R.string.blur_radius_desc),
         content = {
             Spacer(Modifier.height(4.dp))
-            Slider(
-                state = sliderState,
+            YumaElasticSlider(
+                value = localValue,
+                onValueChange = { localValue = it.roundToInt().toFloat() },
+                valueRange = SettingsDimensions.BlurRadiusMin..SettingsDimensions.BlurRadiusMax,
+                steps = steps,
+                onValueChangeFinished = { onValueChangeFinished(localValue.roundToInt().toFloat()) },
                 modifier = Modifier.fillMaxWidth(),
-                track = {
-                    SliderDefaults.Track(
-                        sliderState = sliderState,
-                        trackCornerSize = 12.dp,
-                    )
-                },
             )
         },
     )
@@ -136,30 +119,18 @@ internal fun HomeBackgroundSliderItem(
     var localValue by remember { mutableFloatStateOf(value) }
     LaunchedEffect(value) { localValue = value }
 
-    val sliderState =
-        rememberSliderState(
-            value = localValue,
-            steps = 19,
-            valueRange = valueRange,
-            onValueChangeFinished = { onValueChangeFinished(localValue) },
-        )
-    sliderState.onValueChange = { localValue = it }
-    sliderState.value = localValue
-
     PreferenceEntry(
         title = { Text(title) },
         description = valueText(localValue),
         content = {
             Spacer(Modifier.height(4.dp))
-            Slider(
-                state = sliderState,
+            YumaElasticSlider(
+                value = localValue,
+                onValueChange = { localValue = it },
+                valueRange = valueRange,
+                steps = 19,
+                onValueChangeFinished = { onValueChangeFinished(localValue) },
                 modifier = Modifier.fillMaxWidth(),
-                track = {
-                    SliderDefaults.Track(
-                        sliderState = sliderState,
-                        trackCornerSize = 12.dp,
-                    )
-                },
             )
         },
     )

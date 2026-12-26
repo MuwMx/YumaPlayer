@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sign
 import kotlin.math.sin
 import kotlin.random.Random
@@ -83,6 +84,7 @@ fun YumaElasticSlider(
     stardust: Boolean = false,
     activeTrackColor: Color = MaterialTheme.colorScheme.primary,
     inactiveTrackColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    steps: Int = 0,
 ) {
     val haptics = LocalYumaHaptics.current
     val disableAnimations = LocalDisableAnimations.current
@@ -142,7 +144,7 @@ fun YumaElasticSlider(
         }
     }
 
-    val gestureModifier = if (!enabled) Modifier else Modifier.pointerInput(valueRange) {
+    val gestureModifier = if (!enabled) Modifier else Modifier.pointerInput(valueRange, steps) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             down.consume()
@@ -153,15 +155,25 @@ fun YumaElasticSlider(
                 val w = widthPx.toFloat().coerceAtLeast(1f)
                 val raw = x / w
                 val bounded = raw.coerceIn(0f, 1f)
+                val snapped = if (steps > 0) {
+                    val intervals = steps + 1
+                    (bounded * intervals).roundToInt() / intervals.toFloat()
+                } else {
+                    bounded
+                }
                 val over = if (raw < 0f) raw else if (raw > 1f) raw - 1f else 0f
                 stretchTargetPx = sign(over) * min(SettingsDimensions.SliderMaxStretch.toPx(), abs(over) * 0.45f * w)
-                val crossed = (prevBounded > 0f && bounded == 0f) ||
-                    (prevBounded < 1f && bounded == 1f) ||
-                    (prevBounded < 0.5f && bounded >= 0.5f) ||
-                    (prevBounded > 0.5f && bounded <= 0.5f)
+                val crossed = if (steps > 0) {
+                    snapped != prevBounded
+                } else {
+                    (prevBounded > 0f && bounded == 0f) ||
+                        (prevBounded < 1f && bounded == 1f) ||
+                        (prevBounded < 0.5f && bounded >= 0.5f) ||
+                        (prevBounded > 0.5f && bounded <= 0.5f)
+                }
                 if (crossed) haptics.segmentTick()
-                prevBounded = bounded
-                currentOnValueChange(valueRange.start + bounded * span)
+                prevBounded = snapped
+                currentOnValueChange(valueRange.start + snapped * span)
             }
 
             handlePointer(down.position.x)
@@ -179,7 +191,7 @@ fun YumaElasticSlider(
             .onSizeChanged { widthPx = it.width }
             .semantics(mergeDescendants = true) {
                 if (!enabled) disabled()
-                progressBarRangeInfo = ProgressBarRangeInfo(value, valueRange)
+                progressBarRangeInfo = ProgressBarRangeInfo(value, valueRange, steps)
                 setProgress { target ->
                     currentOnValueChange(target.coerceIn(valueRange.start, valueRange.endInclusive))
                     currentOnFinished?.invoke()

@@ -52,7 +52,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -62,6 +61,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import re.muwmix.yuma.ui.component.GlassDefaults
 import re.muwmix.yuma.ui.component.YumaChip
+import re.muwmix.yuma.ui.component.YumaIconButton
 import re.muwmix.yuma.ui.component.YumaMascot
 import re.muwmix.yuma.ui.component.YumaMood
 import re.muwmix.yuma.ui.component.YumaDropdownMenu
@@ -540,8 +540,11 @@ private fun LogViewerPanel() {
                 }
 
                 Box {
-                    FilledTonalIconButton(
+                    YumaIconButton(
                         onClick = { levelsMenuExpanded = true },
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        size = 40.dp,
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.filter_alt),

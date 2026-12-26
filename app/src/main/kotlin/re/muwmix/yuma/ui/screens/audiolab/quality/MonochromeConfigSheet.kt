@@ -21,7 +21,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
-import androidx.compose.material3.FilledTonalIconButton
+import re.muwmix.yuma.ui.component.YumaIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -200,7 +200,12 @@ internal fun MonochromeConfigSheet(
                 keyboardActions = KeyboardActions(onDone = { submitRelay() }),
             )
             Spacer(Modifier.width(8.dp))
-            FilledTonalIconButton(onClick = submitRelay) {
+            YumaIconButton(
+                onClick = submitRelay,
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                size = 40.dp,
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.add),
                     contentDescription = stringResource(R.string.monochrome_relay_add),

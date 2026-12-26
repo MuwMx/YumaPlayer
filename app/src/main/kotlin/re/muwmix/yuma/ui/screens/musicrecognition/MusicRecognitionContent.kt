@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
@@ -45,6 +44,7 @@ import re.muwmix.yuma.LocalPlayerAwareWindowInsets
 import re.muwmix.yuma.R
 import re.muwmix.yuma.musicrecognition.MusicRecognitionScreenState
 import re.muwmix.yuma.ui.component.YumaCollapsingScaffold
+import re.muwmix.yuma.ui.component.YumaIconButton
 import re.muwmix.yuma.ui.component.rememberCollapseProgress
 import re.muwmix.yuma.ui.screens.settings.components.playerAwareBottomInset
 
@@ -75,7 +75,12 @@ internal fun MusicRecognitionContent(
         onBack = onNavigateBack,
         progressProvider = { collapseProgressState.value },
         actions = {
-            FilledTonalIconButton(onClick = onShowHistory) {
+            YumaIconButton(
+                onClick = onShowHistory,
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                size = 40.dp,
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.history),
                     contentDescription = stringResource(R.string.music_recognition_history),

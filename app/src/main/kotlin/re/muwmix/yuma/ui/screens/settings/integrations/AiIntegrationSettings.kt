@@ -49,9 +49,9 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import re.muwmix.yuma.ui.component.YumaIconButton
 import re.muwmix.yuma.ui.component.YumaTextField
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
@@ -639,9 +639,12 @@ private fun ModelPickerPreference(
             if (isFetching) {
                 CircularWavyProgressIndicator(modifier = Modifier.size(24.dp))
             } else {
-                FilledTonalIconButton(
+                YumaIconButton(
                     onClick = onFetch,
                     enabled = canFetch,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    size = 40.dp,
                 ) {
                     Icon(
                         painterResource(R.drawable.sync),

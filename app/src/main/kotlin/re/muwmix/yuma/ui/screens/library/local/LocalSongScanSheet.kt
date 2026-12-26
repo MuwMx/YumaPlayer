@@ -35,7 +35,6 @@ import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -56,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import re.muwmix.yuma.R
 import re.muwmix.yuma.localmedia.LocalSongScanConfig
+import re.muwmix.yuma.ui.component.YumaElasticSlider
 import re.muwmix.yuma.ui.component.YumaPopupSheet
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
@@ -378,7 +378,7 @@ internal fun LocalSongScanSheet(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.secondary,
                         )
-                        Slider(
+                        YumaElasticSlider(
                             value = minimumDurationSeconds.toFloat(),
                             onValueChange = { onMinimumDurationSecondsChange(it.roundToInt()) },
                             valueRange = 0f..180f,

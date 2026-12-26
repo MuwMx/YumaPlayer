@@ -15,8 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.YumaChip
+import re.muwmix.yuma.ui.component.YumaElasticSlider
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -96,7 +95,7 @@ internal fun PitchControls(
     when (pitchMode) {
         PitchMode.Semitones -> {
             val currentSemitones = pitchToSemitones(pitch)
-            Slider(
+            YumaElasticSlider(
                 value = currentSemitones.toFloat(),
                 onValueChange = { slider ->
                     val semitones = slider.roundToInt().coerceIn(-12, 12)
@@ -109,7 +108,6 @@ internal fun PitchControls(
                 valueRange = -12f..12f,
                 steps = 23,
                 modifier = Modifier.fillMaxWidth(),
-                colors = SliderDefaults.colors(),
             )
 
             Row(
@@ -156,7 +154,7 @@ internal fun PitchControls(
                     )
                 }
 
-                Slider(
+                YumaElasticSlider(
                     value = multiplierToSlider(pitch),
                     onValueChange = { slider ->
                         val updated = sliderToMultiplier(slider).quantize(0.01f)
@@ -167,7 +165,6 @@ internal fun PitchControls(
                     },
                     valueRange = 0f..1f,
                     modifier = Modifier.weight(1f),
-                    colors = SliderDefaults.colors(),
                 )
 
                 IconButton(
