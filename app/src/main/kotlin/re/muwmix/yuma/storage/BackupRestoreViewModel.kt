@@ -697,15 +697,6 @@ class BackupRestoreViewModel
             }
         }
 
-        private fun normalizeCsvHeaderCell(value: String): String =
-            value
-                .trim()
-                .trimStart('\uFEFF')
-                .lowercase()
-                .replace(" ", "")
-                .replace("_", "")
-                .replace("-", "")
-
         suspend fun importPlaylistFromCsv(
             context: Context,
             uri: Uri,
@@ -716,51 +707,7 @@ class BackupRestoreViewModel
 
                     runCatching {
                         context.contentResolver.openInputStream(uri)?.use { stream ->
-                            val reader = PushbackReader(InputStreamReader(stream, Charsets.UTF_8), 1)
-                            val iterator = readCsvRecords(reader).iterator()
-                            if (!iterator.hasNext()) return@use
-
-                            val firstRecord = iterator.next()
-                            val normalizedHeader = firstRecord.map(::normalizeCsvHeaderCell)
-
-                            val titleIndex =
-                                normalizedHeader.indexOfFirst { it == "title" || it == "tracktitle" || it == "songtitle" }
-                            val artistIndex =
-                                normalizedHeader.indexOfFirst { it == "artist" || it == "artists" || it == "artistname" }
-
-                            val hasHeader = titleIndex >= 0 && artistIndex >= 0
-                            val resolvedTitleIndex = if (hasHeader) titleIndex else 0
-                            val resolvedArtistIndex = if (hasHeader) artistIndex else 1
-
-                            fun addFromRecord(record: List<String>) {
-                                val titleRaw = record.getOrNull(resolvedTitleIndex).orEmpty()
-                                val artistRaw = record.getOrNull(resolvedArtistIndex).orEmpty()
-
-                                val title = titleRaw.trim().trimStart('\uFEFF')
-                                if (title.isBlank()) return
-
-                                val artistStr = artistRaw.trim()
-                                val artists =
-                                    artistStr
-                                        .split(';', '|')
-                                        .map { it.trim() }
-                                        .filter { it.isNotEmpty() }
-                                        .map { ArtistEntity(id = "", name = it) }
-
-                                out.add(
-                                    Song(
-                                        song = SongEntity(id = "", title = title),
-                                        artists = if (artists.isEmpty()) listOf(ArtistEntity("", "")) else artists,
-                                    ),
-                                )
-                            }
-
-                            if (!hasHeader) {
-                                addFromRecord(firstRecord)
-                            }
-                            while (iterator.hasNext()) {
-                                addFromRecord(iterator.next())
-                            }
+                            out.addAll(parsePlaylistCsv(InputStreamReader(stream, Charsets.UTF_8)))
                         }
                     }.onFailure {
                         reportException(it)
