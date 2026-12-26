@@ -69,6 +69,7 @@ import kotlin.time.Duration.Companion.milliseconds
 private val MASCOT_SIZE = 72.dp
 private val MASCOT_EDGE_MARGIN = 12.dp
 private val MASCOT_TOP_MARGIN = 48.dp
+private val MASCOT_DROP_ZONE_HEIGHT = 120.dp
 private val DISMISS_BADGE_SIZE = 56.dp
 private val DISMISS_SCRIM_SIZE = 128.dp
 private val DISMISS_BOTTOM_PADDING = 28.dp
@@ -116,6 +117,7 @@ fun YumaGlobalMascotOverlay(
     var isDragging by remember { mutableStateOf(false) }
     var isInsideDismissZone by remember { mutableStateOf(false) }
     var hasInitializedPosition by remember { mutableStateOf(false) }
+    var isRestingOnFloor by remember { mutableStateOf(true) }
     var settleJobX by remember { mutableStateOf<Job?>(null) }
     var settleJobY by remember { mutableStateOf<Job?>(null) }
 
@@ -151,6 +153,7 @@ fun YumaGlobalMascotOverlay(
             val edgeMarginPx = with(density) { MASCOT_EDGE_MARGIN.toPx() }
             val topMarginPx = with(density) { MASCOT_TOP_MARGIN.toPx() }
             val bottomClearancePx = with(density) { bottomClearanceDp.toPx() }
+            val dropZoneHeightPx = with(density) { MASCOT_DROP_ZONE_HEIGHT.toPx() }
             val navBottomPx = with(density) { WindowInsets.navigationBars.getBottom(density).toFloat() }
             val dismissBottomPx = with(density) { (DISMISS_BOTTOM_PADDING + DISMISS_SCRIM_SIZE / 2).toPx() }
             val captureRadiusPx = with(density) { DISMISS_CAPTURE_RADIUS.toPx() }
@@ -170,6 +173,7 @@ fun YumaGlobalMascotOverlay(
                 if (!hasInitializedPosition) {
                     offsetX.snapTo(maxX)
                     offsetY.snapTo(floorY)
+                    isRestingOnFloor = true
                     hasInitializedPosition = true
                 } else if (!isDragging && actionState == YumaMascotActionState.FALLING) {
                     settleJobY?.cancel()
@@ -187,6 +191,7 @@ fun YumaGlobalMascotOverlay(
                             )
                         }
                     }
+                    isRestingOnFloor = true
                     val deltaY = floorY - offsetY.value
                     when {
                         deltaY > 4f -> {
@@ -206,11 +211,7 @@ fun YumaGlobalMascotOverlay(
                         }
 
                         deltaY < -4f -> {
-                            actionState = if (currentIsMixing) {
-                                YumaMascotActionState.MIXING
-                            } else {
-                                YumaMascotActionState.LISTENING
-                            }
+                            actionState = YumaMascotActionState.LANDING
                             settleJobY = scope.launch {
                                 offsetY.animateTo(
                                     targetValue = floorY,
@@ -238,14 +239,18 @@ fun YumaGlobalMascotOverlay(
                             ),
                         )
                     }
-                    if (offsetY.value != floorY) {
+                    val targetY = if (isRestingOnFloor) floorY else offsetY.value.coerceIn(minY, floorY)
+                    if (offsetY.value != targetY) {
                         offsetY.animateTo(
-                            targetValue = floorY,
+                            targetValue = targetY,
                             animationSpec = spring(
                                 dampingRatio = 0.85f,
                                 stiffness = Spring.StiffnessMediumLow,
                             ),
                         )
+                    }
+                    if (targetY == floorY) {
+                        isRestingOnFloor = true
                     }
                 }
             }
@@ -254,6 +259,7 @@ fun YumaGlobalMascotOverlay(
             val currentMaxX by rememberUpdatedState(maxX)
             val currentMinY by rememberUpdatedState(minY)
             val currentFloorY by rememberUpdatedState(floorY)
+            val currentDropZoneHeightPx by rememberUpdatedState(dropZoneHeightPx)
             val currentMaxDragY by rememberUpdatedState(maxDragY)
             val currentDismissCenterX by rememberUpdatedState(dismissCenterX)
             val currentDismissCenterY by rememberUpdatedState(dismissCenterY)
@@ -375,6 +381,7 @@ fun YumaGlobalMascotOverlay(
                                 if (shouldDismiss) {
                                     haptics.confirm()
                                     actionState = targetIdleState
+                                    isRestingOnFloor = true
                                     scope.launch {
                                         offsetX.snapTo(currentMaxX)
                                         offsetY.snapTo(currentFloorY)
@@ -398,7 +405,8 @@ fun YumaGlobalMascotOverlay(
 
                                     val deltaY = currentFloorY - offsetY.value
                                     when {
-                                        deltaY > 4f -> {
+                                        deltaY in 4f..currentDropZoneHeightPx -> {
+                                            isRestingOnFloor = true
                                             actionState = YumaMascotActionState.FALLING
                                             val fallDuration = (deltaY / 2.0f).roundToInt().coerceIn(180, 620).milliseconds
                                             settleJobY = scope.launch {
@@ -415,8 +423,14 @@ fun YumaGlobalMascotOverlay(
                                             }
                                         }
 
+                                        deltaY > currentDropZoneHeightPx -> {
+                                            isRestingOnFloor = false
+                                            actionState = YumaMascotActionState.LANDING
+                                        }
+
                                         deltaY < -4f -> {
-                                            actionState = targetIdleState
+                                            isRestingOnFloor = true
+                                            actionState = YumaMascotActionState.LANDING
                                             settleJobY = scope.launch {
                                                 offsetY.animateTo(
                                                     targetValue = currentFloorY,
@@ -430,7 +444,8 @@ fun YumaGlobalMascotOverlay(
                                         }
 
                                         else -> {
-                                            actionState = targetIdleState
+                                            isRestingOnFloor = true
+                                            actionState = YumaMascotActionState.LANDING
                                         }
                                     }
                                 }
@@ -442,6 +457,7 @@ fun YumaGlobalMascotOverlay(
                                 settleJobY = null
                                 isDragging = false
                                 isInsideDismissZone = false
+                                isRestingOnFloor = true
                                 actionState = if (currentIsMixing) {
                                     YumaMascotActionState.MIXING
                                 } else {
