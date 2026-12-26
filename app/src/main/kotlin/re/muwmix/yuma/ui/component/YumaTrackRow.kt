@@ -49,7 +49,9 @@ import re.muwmix.yuma.ui.main.LocalSwipeToSong
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
+import re.muwmix.yuma.ui.theme.rememberYumaPixelActiveSurfaceColor
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
@@ -208,6 +210,7 @@ fun YumaTrackRow(
     val pureBlack = LocalPureBlack.current
     val animationsDisabled = LocalAnimationsDisabled.current
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
     val context = LocalContext.current
 
     val durationText =
@@ -233,6 +236,7 @@ fun YumaTrackRow(
 
     val segmentedBgColor =
         when {
+            (isSelected || isActive) && tokens.pixelCornersEnabled -> rememberYumaPixelActiveSurfaceColor()
             isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (pureBlack) 0.30f else 0.45f)
             isActive -> yumaColors.glassBorder.copy(alpha = if (pureBlack) 0.26f else 0.22f)
             pureBlack -> Color.Black

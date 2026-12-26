@@ -87,13 +87,16 @@ import re.muwmix.yuma.constants.HISTORY_DURATION_RANGE
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaInPixelGroup
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.rememberYumaGroupedShape
+import re.muwmix.yuma.ui.theme.rememberYumaPixelActiveSurfaceColor
 import re.muwmix.yuma.ui.theme.scrollCurveItem
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelGroupContainer
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import kotlin.math.roundToInt
 
@@ -186,7 +189,7 @@ fun PreferenceEntry(
                 Modifier
             }
         )
-        .yumaHardShadow(shape = resolvedShape, enabled = tokens.hardShadowEnabled)
+        .yumaHardShadow(shape = resolvedShape, enabled = tokens.hardShadowEnabled && !isInGroup)
         .yumaGlassCard(
             shape = resolvedShape,
             backgroundColor = colors.glassBackground,
@@ -466,7 +469,9 @@ private fun <T> PreferenceSelectionBottomSheet(
             }
         }
 
+        val tokens = LocalYumaDesignTokens.current
         LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 0.dp else SettingsDimensions.SegmentedItemGap),
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -479,14 +484,12 @@ private fun <T> PreferenceSelectionBottomSheet(
             ) { index, value ->
                 val shape = rememberSegmentedPreferenceItemShape(index, values.size)
                 val position = yumaSegmentPosition(index, values.size)
-                val isLast = index == values.lastIndex
                 PreferenceSelectionOption(
                     text = valueText(value),
                     description = valueDescription?.invoke(value),
                     selected = value == selectedValue,
                     shape = shape,
                     position = position,
-                    modifier = Modifier.padding(bottom = if (isLast) 0.dp else SettingsDimensions.SegmentedItemGap),
                     onClick = { onValueSelected(value) },
                 )
             }
@@ -512,7 +515,11 @@ fun PreferenceSelectionOption(
         if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
 
     val backgroundColor =
-        if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.24f) else colors.glassBackground
+        when {
+            selected && tokens.pixelCornersEnabled -> rememberYumaPixelActiveSurfaceColor()
+            selected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
+            else -> colors.glassBackground
+        }
     val borderColor =
         if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f) else colors.glassBorder
 
@@ -521,7 +528,6 @@ fun PreferenceSelectionOption(
             modifier
                 .fillMaxWidth()
                 .yumaClickable(pressedScale = 0.985f, onClick = onClick)
-                .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled)
                 .yumaGlassCard(
                     shape = shape,
                     backgroundColor = backgroundColor,
@@ -1068,6 +1074,10 @@ fun PreferenceGroup(
 
     if (itemCount == 0) return
 
+    val tokens = LocalYumaDesignTokens.current
+    val colors = LocalYumaColors.current
+    val groupCornerDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
+
     Column(modifier = modifier) {
         if (title != null) {
             PreferenceGroupTitle(
@@ -1076,25 +1086,33 @@ fun PreferenceGroup(
         }
 
         Column(
-            verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
+            verticalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 0.dp else SettingsDimensions.SegmentedItemGap),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = horizontalPadding),
+                .padding(horizontal = horizontalPadding)
+                .yumaPixelGroupContainer(
+                    backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    borderColor = colors.glassBorder,
+                    cornerRadiusDp = groupCornerDp,
+                    tokens = tokens,
+                ),
         ) {
-            scope.items.forEachIndexed { index, itemContent ->
-                val position =
-                    when {
-                        itemCount == 1 -> PreferenceGroupPosition.Single
-                        index == 0 -> PreferenceGroupPosition.First
-                        index == itemCount - 1 -> PreferenceGroupPosition.Last
-                        else -> PreferenceGroupPosition.Middle
+            CompositionLocalProvider(LocalYumaInPixelGroup provides tokens.pixelCornersEnabled) {
+                scope.items.forEachIndexed { index, itemContent ->
+                    val position =
+                        when {
+                            itemCount == 1 -> PreferenceGroupPosition.Single
+                            index == 0 -> PreferenceGroupPosition.First
+                            index == itemCount - 1 -> PreferenceGroupPosition.Last
+                            else -> PreferenceGroupPosition.Middle
+                        }
+                    CompositionLocalProvider(
+                        LocalPreferenceInGroup provides true,
+                        LocalPreferenceGroupPosition provides position,
+                        LocalPreferenceItemIndex provides index,
+                    ) {
+                        itemContent()
                     }
-                CompositionLocalProvider(
-                    LocalPreferenceInGroup provides true,
-                    LocalPreferenceGroupPosition provides position,
-                    LocalPreferenceItemIndex provides index,
-                ) {
-                    itemContent()
                 }
             }
         }

@@ -24,11 +24,13 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -72,9 +74,14 @@ import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
 import re.muwmix.yuma.ui.screens.settings.components.settingsLayoutMorphElement
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.state.UpdateState
+import androidx.compose.runtime.CompositionLocalProvider
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaInPixelGroup
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
+import re.muwmix.yuma.ui.theme.yumaPixelGroupContainer
 import re.muwmix.yuma.ui.utils.backToMain
 import re.muwmix.yuma.utils.Updater
 import re.muwmix.yuma.utils.rememberEnumPreference
@@ -256,6 +263,9 @@ fun SettingsScreen(
                 val layoutAnimScope = this
                 when (targetLayout) {
                     SettingsLayout.LIST -> {
+                        val tokens = LocalYumaDesignTokens.current
+                        val yumaColors = LocalYumaColors.current
+                        val groupCornerDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
                         Column(modifier = Modifier.fillMaxWidth()) {
                             settingsGroups.forEachIndexed { groupIndex, group ->
                                 SettingsSectionLabel(
@@ -268,27 +278,36 @@ fun SettingsScreen(
                                         .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding),
                                 )
 
-                                group.items.forEachIndexed { index, settingsItem ->
-                                    SettingsSegmentedItem(
-                                        item = settingsItem,
-                                        index = index,
-                                        count = group.items.size,
-                                        modifier = Modifier
-                                            .padding(horizontal = SettingsDimensions.SegmentedGroupHorizontalPadding)
-                                            .padding(
-                                                bottom = if (index < group.items.lastIndex) {
-                                                    SettingsDimensions.SegmentedItemGap
-                                                } else {
-                                                    0.dp
-                                                },
+                                Column(
+                                    verticalArrangement = Arrangement.spacedBy(
+                                        if (tokens.pixelCornersEnabled) 0.dp else SettingsDimensions.SegmentedItemGap,
+                                    ),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = SettingsDimensions.SegmentedGroupHorizontalPadding)
+                                        .yumaPixelGroupContainer(
+                                            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                            borderColor = yumaColors.glassBorder,
+                                            cornerRadiusDp = groupCornerDp,
+                                            tokens = tokens,
+                                        ),
+                                ) {
+                                    CompositionLocalProvider(LocalYumaInPixelGroup provides tokens.pixelCornersEnabled) {
+                                        group.items.forEachIndexed { index, settingsItem ->
+                                            SettingsSegmentedItem(
+                                                item = settingsItem,
+                                                index = index,
+                                                count = group.items.size,
+                                                modifier = Modifier
+                                                    .settingsLayoutMorphElement(
+                                                        itemKey = settingsItem.key,
+                                                        sharedTransitionScope = layoutSharedScope,
+                                                        animatedVisibilityScope = layoutAnimScope,
+                                                        animationLevel = animationLevel,
+                                                    ),
                                             )
-                                            .settingsLayoutMorphElement(
-                                                itemKey = settingsItem.key,
-                                                sharedTransitionScope = layoutSharedScope,
-                                                animatedVisibilityScope = layoutAnimScope,
-                                                animationLevel = animationLevel,
-                                            ),
-                                    )
+                                        }
+                                    }
                                 }
                             }
                         }

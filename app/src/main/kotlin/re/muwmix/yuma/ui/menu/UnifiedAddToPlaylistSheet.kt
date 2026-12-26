@@ -92,10 +92,10 @@ import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.rememberYumaGroupedShape
+import re.muwmix.yuma.ui.theme.rememberYumaPixelActiveSurfaceColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
-import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import re.muwmix.yuma.ui.utils.resize
 import re.muwmix.yuma.utils.LikeSourceResolver
@@ -460,8 +460,11 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                         )
                                     }
                                     else -> {
+                                        val listTokens = LocalYumaDesignTokens.current
                                         LazyColumn(
-                                            verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
+                                            verticalArrangement = Arrangement.spacedBy(
+                                                if (listTokens.pixelCornersEnabled) 0.dp else SettingsDimensions.SegmentedItemGap,
+                                            ),
                                             modifier =
                                                 Modifier
                                                     .fillMaxWidth()
@@ -502,14 +505,13 @@ internal fun UnifiedAddToPlaylistSheetContent(
                                                                         selectedKeys + target.selectionKey
                                                                     }
                                                             }
-                                                            .yumaHardShadow(shape = rowShape, enabled = tokens.hardShadowEnabled)
                                                             .yumaGlassCard(
                                                                 shape = rowShape,
                                                                 backgroundColor =
-                                                                    if (isSelected) {
-                                                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                                                                    } else {
-                                                                        yumaColors.glassBackground
+                                                                    when {
+                                                                        isSelected && tokens.pixelCornersEnabled -> rememberYumaPixelActiveSurfaceColor()
+                                                                        isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                                                                        else -> yumaColors.glassBackground
                                                                     },
                                                                 borderColor =
                                                                     if (isSelected) {

@@ -192,7 +192,6 @@ internal fun MenuSegmentedGlassRow(
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .yumaClickable(pressedScale = 0.98f, onClick = onClick)
-            .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled)
             .yumaGlassCard(
                 shape = shape,
                 backgroundColor = colors.glassBackground,

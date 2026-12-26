@@ -235,8 +235,11 @@ fun PlaylistCopyDialog(
                         modifier = Modifier.fillMaxWidth(),
                     )
 
+                    val listTokens = LocalYumaDesignTokens.current
                     LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
+                        verticalArrangement = Arrangement.spacedBy(
+                            if (listTokens.pixelCornersEnabled) 0.dp else SettingsDimensions.SegmentedItemGap,
+                        ),
                         modifier =
                             Modifier
                                 .fillMaxWidth()
@@ -266,7 +269,6 @@ fun PlaylistCopyDialog(
                                             Modifier
                                                 .fillMaxWidth()
                                                 .yumaClickable(onClick = item.onClick)
-                                                .yumaHardShadow(shape = rowShape, enabled = tokens.hardShadowEnabled)
                                                 .yumaGlassCard(
                                                     shape = rowShape,
                                                     backgroundColor = yumaColors.glassBackground,
@@ -330,7 +332,6 @@ fun PlaylistCopyDialog(
                                                         PlaylistCopyRequest(source, PlaylistCopyDestination.Existing(target.id)),
                                                     )
                                                 }
-                                                .yumaHardShadow(shape = rowShape, enabled = tokens.hardShadowEnabled)
                                                 .yumaGlassCard(
                                                     shape = rowShape,
                                                     backgroundColor = yumaColors.glassBackground,

@@ -51,10 +51,10 @@ import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaArtistShape
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaPixelActiveSurfaceColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
-import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 internal fun HomeCompactLocalItemRow(
@@ -176,17 +176,13 @@ internal fun HomeCompactLocalItemRow(
                     onLongClick = onLongClick,
                     onClick = onClick,
                 )
-                .yumaHardShadow(
-                    shape = shape,
-                    enabled = tokens.hardShadowEnabled,
-                )
                 .yumaGlassCard(
                     shape = shape,
                     backgroundColor =
-                        if (isActive) {
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                        } else {
-                            colors.glassBackground
+                        when {
+                            isActive && tokens.pixelCornersEnabled -> rememberYumaPixelActiveSurfaceColor()
+                            isActive -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                            else -> colors.glassBackground
                         },
                     borderColor =
                         if (isActive) {

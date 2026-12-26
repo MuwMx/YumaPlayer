@@ -41,6 +41,7 @@ import re.muwmix.yuma.LocalAnimationLevel
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 
 @Composable
 internal fun YumaPopupSheetScrim(
@@ -181,6 +182,7 @@ internal fun YumaPopupSheetCard(
                 CompositionLocalProvider(
                     LocalYumaColors provides sheetYumaColors,
                     LocalContentColor provides resolvedContentColor,
+                    LocalYumaSurfaceColor provides resolvedContainerColor,
                 ) {
                     Column(
                         modifier = Modifier

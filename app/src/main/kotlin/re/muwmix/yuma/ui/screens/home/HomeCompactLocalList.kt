@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +37,10 @@ import re.muwmix.yuma.ui.component.revealOnAppear
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
 import re.muwmix.yuma.ui.menu.SongMenu
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaInPixelGroup
+import re.muwmix.yuma.ui.theme.yumaPixelGroupContainer
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 private const val HOME_COMPACT_PAGE_SIZE = 4
@@ -114,11 +120,22 @@ private fun HomeCompactLocalPage(
 ) {
     val count = pageItems.size
     val haptics = rememberYumaHaptics()
+    val tokens = LocalYumaDesignTokens.current
+    val colors = LocalYumaColors.current
+    val groupCornerDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
 
     Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentGap),
+        modifier = modifier
+            .fillMaxWidth()
+            .yumaPixelGroupContainer(
+                backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                borderColor = colors.glassBorder,
+                cornerRadiusDp = groupCornerDp,
+                tokens = tokens,
+            ),
+        verticalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 0.dp else SettingsDimensions.SegmentGap),
     ) {
+        CompositionLocalProvider(LocalYumaInPixelGroup provides tokens.pixelCornersEnabled) {
         pageItems.forEachIndexed { index, item ->
             val globalIndex = pageIndex * HOME_COMPACT_PAGE_SIZE + index
             val position = yumaSegmentPosition(index, count)
@@ -201,6 +218,7 @@ private fun HomeCompactLocalPage(
                     )
                 }
             }
+        }
         }
     }
 }

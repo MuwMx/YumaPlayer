@@ -12,9 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.db.entities.Album
 import re.muwmix.yuma.db.entities.Song
@@ -25,6 +27,10 @@ import re.muwmix.yuma.ui.component.MenuSurfaceSection
 import re.muwmix.yuma.ui.component.NewMenuItem
 import re.muwmix.yuma.ui.menu.MenuSegmentedGlassRow
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaInPixelGroup
+import re.muwmix.yuma.ui.theme.yumaPixelGroupContainer
 
 @Composable
 internal fun AlbumMenuSecondaryNavigationSection(
@@ -34,28 +40,40 @@ internal fun AlbumMenuSecondaryNavigationSection(
     onRefetch: () -> Unit,
 ) {
     val itemCount = if (!isLocalAlbum) 2 else 1
+    val tokens = LocalYumaDesignTokens.current
+    val colors = LocalYumaColors.current
+    val groupCornerDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
     Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(SettingsDimensions.SegmentedItemGap),
+        modifier = Modifier
+            .fillMaxWidth()
+            .yumaPixelGroupContainer(
+                backgroundColor = colors.glassBackground,
+                borderColor = colors.glassBorder.copy(alpha = 0.35f),
+                cornerRadiusDp = groupCornerDp,
+                tokens = tokens,
+            ),
+        verticalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 0.dp else SettingsDimensions.SegmentedItemGap),
     ) {
-        MenuSegmentedGlassRow(
-            title = stringResource(R.string.view_artist),
-            iconResId = R.drawable.artist,
-            onClick = onViewArtist,
-            index = 0,
-            count = itemCount,
-        )
-
-        if (!isLocalAlbum) {
+        CompositionLocalProvider(LocalYumaInPixelGroup provides tokens.pixelCornersEnabled) {
             MenuSegmentedGlassRow(
-                title = stringResource(R.string.refetch),
-                iconResId = R.drawable.sync,
-                iconRotationZ = rotationAnimation,
-                showArrow = false,
-                onClick = onRefetch,
-                index = 1,
+                title = stringResource(R.string.view_artist),
+                iconResId = R.drawable.artist,
+                onClick = onViewArtist,
+                index = 0,
                 count = itemCount,
             )
+
+            if (!isLocalAlbum) {
+                MenuSegmentedGlassRow(
+                    title = stringResource(R.string.refetch),
+                    iconResId = R.drawable.sync,
+                    iconRotationZ = rotationAnimation,
+                    showArrow = false,
+                    onClick = onRefetch,
+                    index = 1,
+                    count = itemCount,
+                )
+            }
         }
     }
 }

@@ -52,9 +52,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.AnimationLevel
+import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
-import re.muwmix.yuma.ui.theme.yumaCoverBorder
-import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSheetSurface
 
 // Spring constants are unchanged from the sheet implementation.
 internal val SheetSpring = spring<Float>(
@@ -372,44 +372,58 @@ internal fun sheetCardModifier(
     } else {
         topGlowAlpha
     }
-    sheetModifier = sheetModifier
-        .then(
-            if (tokens.hardShadowEnabled) {
-                Modifier.yumaHardShadow(shape = sheetShape, enabled = true)
-            } else {
-                Modifier.shadow(elevation = 10.dp, shape = sheetShape, clip = false)
-            },
-        )
-        .clip(sheetShape)
-        .background(containerColor, sheetShape)
-        .then(
-            if (tokens.pixelCornersEnabled) {
-                Modifier.yumaCoverBorder(shape = sheetShape, tokens = tokens)
-            } else {
-                Modifier
-            },
-        )
-        .drawWithContent {
-            drawContent()
-            val stackFraction = effectiveDepthAboveProvider().coerceIn(0f, 2f)
-            if (stackFraction > 0f) {
-                drawRect(
-                    Color.Black.copy(
-                        alpha = (YumaSheetTokens.StackDimAlpha * stackFraction).coerceIn(0f, 1f),
-                    ),
-                )
-            }
-        }
-        .drawWithCache {
-            val glowBrush = Brush.verticalGradient(
-                0.0f to primaryGlowColor.copy(alpha = effectiveTopGlowAlpha),
-                0.5f to Color.Transparent,
-                startY = 0f,
-                endY = size.height,
+    sheetModifier = if (tokens.pixelCornersEnabled) {
+        val scaledRadiusDp = (tokens.cornerRadiusDp * (SettingsDimensions.BottomSheetCornerRadius.value / 16f)).coerceAtMost(32f)
+        sheetModifier
+            .yumaPixelSheetSurface(
+                containerColor = containerColor,
+                cornerRadiusDp = scaledRadiusDp,
+                tokens = tokens,
             )
-            onDrawBehind {
-                drawRect(brush = glowBrush)
+            .drawWithContent {
+                drawContent()
+                val stackFraction = effectiveDepthAboveProvider().coerceIn(0f, 2f)
+                if (stackFraction > 0f) {
+                    drawRect(
+                        Color.Black.copy(
+                            alpha = (YumaSheetTokens.StackDimAlpha * stackFraction).coerceIn(0f, 1f),
+                        ),
+                    )
+                }
             }
-        }
+    } else {
+        sheetModifier
+            .then(
+                if (tokens.hardShadowEnabled) {
+                    Modifier
+                } else {
+                    Modifier.shadow(elevation = 10.dp, shape = sheetShape, clip = false)
+                },
+            )
+            .clip(sheetShape)
+            .background(containerColor, sheetShape)
+            .drawWithContent {
+                drawContent()
+                val stackFraction = effectiveDepthAboveProvider().coerceIn(0f, 2f)
+                if (stackFraction > 0f) {
+                    drawRect(
+                        Color.Black.copy(
+                            alpha = (YumaSheetTokens.StackDimAlpha * stackFraction).coerceIn(0f, 1f),
+                        ),
+                    )
+                }
+            }
+            .drawWithCache {
+                val glowBrush = Brush.verticalGradient(
+                    0.0f to primaryGlowColor.copy(alpha = effectiveTopGlowAlpha),
+                    0.5f to Color.Transparent,
+                    startY = 0f,
+                    endY = size.height,
+                )
+                onDrawBehind {
+                    drawRect(brush = glowBrush)
+                }
+            }
+    }
     return sheetModifier
 }

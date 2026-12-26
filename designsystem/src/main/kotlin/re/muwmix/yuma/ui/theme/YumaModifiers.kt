@@ -27,7 +27,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -40,6 +42,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import re.muwmix.yuma.ui.haptics.LocalYumaHaptics
@@ -258,10 +261,33 @@ fun Modifier.yumaGlassCard(
 
     // Mode 3: Pastel Pixel — 100% opaque matte surface via fast drawRect pixel strips.
     if (tokens.pixelCornersEnabled) {
+        val inPixelGroup = LocalYumaInPixelGroup.current
         val pixelBg = if (backgroundColor != defaultGlassBackground) {
             backgroundColor.copy(alpha = 1f)
         } else {
             MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 1f)
+        }
+        val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(
+            alpha = (tokens.surfaceBorderAlpha * 0.65f).coerceIn(0.12f, 0.6f),
+        )
+        if (inPixelGroup) {
+            val drawDivider = position == YumaSegmentPosition.First || position == YumaSegmentPosition.Middle
+            val hasCustomBg = backgroundColor != defaultGlassBackground
+            return this.drawWithCache {
+                val dividerPx = 1.dp.toPx().roundToInt().coerceAtLeast(1).toFloat()
+                onDrawBehind {
+                    if (hasCustomBg) {
+                        drawRect(color = pixelBg)
+                    }
+                    if (drawDivider && dividerColor.alpha > 0f && size.height > dividerPx) {
+                        drawRect(
+                            color = dividerColor,
+                            topLeft = Offset(0f, size.height - dividerPx),
+                            size = Size(size.width, dividerPx),
+                        )
+                    }
+                }
+            }
         }
         val pixelBorderWidth = if (strokeWidth == SettingsDimensions.GlassBorderThickness) {
             tokens.borderWidthDp.dp
@@ -277,6 +303,9 @@ fun Modifier.yumaGlassCard(
             borderWidth = pixelBorderWidth,
             cornerRadiusDp = pixelRadiusDp,
             topHighlightColor = topHighlight,
+            segmentPosition = position,
+            dividerColor = dividerColor,
+            dividerWidth = 1.dp,
             tokens = tokens,
         )
     }
