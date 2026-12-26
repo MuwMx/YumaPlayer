@@ -47,7 +47,6 @@ import re.muwmix.yuma.LocalAnimationLevel
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
-import re.muwmix.yuma.ui.theme.rememberYumaPixelActiveSurfaceColor
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
@@ -87,16 +86,25 @@ fun MiniPlayerButtons(
     val centerIconSize: Dp = if (isLarge) CenterIconLarge else CenterIconNormal
     val playOffset    : Dp = if (!state.isPlaying && isLarge) PlayOffsetLarge else 0.dp
 
-    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val pixelSideBg = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 1f)
-    val pixelCenterBg = rememberYumaPixelActiveSurfaceColor()
-    val pixelBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = colorScheme.surface.luminance() < 0.5f
+    val pixelSideBg = colorScheme.surfaceContainerHigh
+    val pixelCenterBg = colorScheme.primary
+    val pixelBorderColor = colorScheme.outlineVariant.copy(
         alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
     )
     val pixelTopHighlight = Color.White.copy(alpha = if (isDark) 0.10f else 0.22f)
     val pixelRadiusDp = (tokens.cornerRadiusDp * 0.65f).coerceAtMost(10f)
-    val sideIconTint = if (isPixelMode) MaterialTheme.colorScheme.onSurface else Color.White
-    val centerIconTint = if (isPixelMode) MaterialTheme.colorScheme.onPrimaryContainer else Color.White
+    val sideIconTint = if (isPixelMode) colorScheme.onSurface else Color.White
+    val centerIconTint = if (isPixelMode) {
+        if (pixelCenterBg.luminance() > 0.45f) {
+            if (colorScheme.onPrimary.luminance() < 0.45f) colorScheme.onPrimary else colorScheme.scrim
+        } else {
+            colorScheme.onPrimary
+        }
+    } else {
+        Color.White
+    }
 
     val sideButtonStyle: Modifier = if (isPixelMode) {
         Modifier.yumaPixelSurface(

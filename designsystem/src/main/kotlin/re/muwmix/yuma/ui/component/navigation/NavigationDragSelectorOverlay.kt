@@ -54,21 +54,27 @@ internal fun NavigationDragSelectorOverlay(
                     } else {
                         0
                     }
-                    // Align vertically with the concentric 4dp corner inset so pixel edges never overlap the outer bar border.
+                    // Keep a clean gap on both axes so pixel edges never overlap the outer bar border.
                     val verticalInsetPx = maxOf(
                         NavigationTabSlotPaddingVertical.toPx().roundToInt(),
                         4.dp.toPx().roundToInt(),
+                        borderPx + 2,
+                    )
+                    val horizontalInsetPx = maxOf(
                         borderPx + 1,
+                        2.dp.toPx().roundToInt(),
                     )
                     val heightPx = (size.height.roundToInt() - (verticalInsetPx * 2)).coerceAtLeast(0)
 
                     onDrawBehind {
                         if (selectorState.tabWidthPx > 0f && selectorState.selectorWidthAnimatable.value > 0f) {
                             val widthPx = selectorState.selectorWidthAnimatable.value.roundToInt().coerceAtLeast(0)
-                            if (widthPx <= 0 || heightPx <= 0) return@onDrawBehind
+                            val drawWidthPx = (widthPx - horizontalInsetPx * 2).coerceAtLeast(0)
+                            if (drawWidthPx <= 0 || heightPx <= 0) return@onDrawBehind
                             val leftPx = (selectorState.selectorXAnimatable.value - widthPx / 2f).roundToInt()
+                            val drawLeftPx = leftPx + horizontalInsetPx
                             val geometry = computePixelBoxGeometry(
-                                size = Size(widthPx.toFloat(), heightPx.toFloat()),
+                                size = Size(drawWidthPx.toFloat(), heightPx.toFloat()),
                                 density = this,
                                 layoutDirection = layoutDirection,
                                 stepDp = stepDp,
@@ -79,7 +85,7 @@ internal fun NavigationDragSelectorOverlay(
                             ) ?: return@onDrawBehind
 
                             drawContext.canvas.save()
-                            drawContext.canvas.translate(leftPx.toFloat(), verticalInsetPx.toFloat())
+                            drawContext.canvas.translate(drawLeftPx.toFloat(), verticalInsetPx.toFloat())
                             try {
                                 drawPixelFill(geometry, fillColor)
                                 if (borderPx > 0) {

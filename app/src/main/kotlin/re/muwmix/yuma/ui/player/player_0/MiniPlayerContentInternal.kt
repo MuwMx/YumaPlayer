@@ -35,7 +35,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -111,19 +113,21 @@ internal fun MiniPlayerContentInternal(
             modifier = Modifier.size(48.dp),
             contentAlignment = Alignment.Center
         ) {
-            CircularWavyProgressIndicator(
-                progress = {
-                    val duration = state.durationMs
-                    if (duration > 0L) {
-                        (progressMs.toFloat() / duration).coerceIn(0f, 1f)
-                    } else {
-                        0f
-                    }
-                },
-                modifier = Modifier.fillMaxSize(),
-                trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-                waveSpeed = if (isAudible && isVisible) WavyProgressIndicatorDefaults.CircularWavelength else 0.dp,
-            )
+            if (!tokens.pixelCornersEnabled) {
+                CircularWavyProgressIndicator(
+                    progress = {
+                        val duration = state.durationMs
+                        if (duration > 0L) {
+                            (progressMs.toFloat() / duration).coerceIn(0f, 1f)
+                        } else {
+                            0f
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                    trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                    waveSpeed = if (isAudible && isVisible) WavyProgressIndicatorDefaults.CircularWavelength else 0.dp,
+                )
+            }
 
             Box(
                 modifier = Modifier
@@ -191,13 +195,42 @@ internal fun MiniPlayerContentInternal(
                 .padding(start = 16.dp, end = 12.dp),
             verticalArrangement = Arrangement.Center
         ) {
+            val colorScheme = MaterialTheme.colorScheme
+            val pixelRealBg = if (tokens.pixelCornersEnabled) {
+                val baseContainer = colorScheme.surfaceContainer
+                val raw = if (state.gradientColor != 0) Color(state.gradientColor) else baseContainer
+                if (raw.alpha < 1f) raw.compositeOver(baseContainer) else raw
+            } else {
+                Color.Unspecified
+            }
+            val isPixelLightBg = tokens.pixelCornersEnabled && pixelRealBg.luminance() > 0.45f
+            val titleColor = if (tokens.pixelCornersEnabled) {
+                if (isPixelLightBg) {
+                    if (colorScheme.onSurface.luminance() < 0.45f) colorScheme.onSurface else colorScheme.scrim
+                } else {
+                    Color.White
+                }
+            } else {
+                Color.White
+            }
+            val artistColor = if (tokens.pixelCornersEnabled) {
+                if (isPixelLightBg) {
+                    if (colorScheme.onSurfaceVariant.luminance() < 0.45f) colorScheme.onSurfaceVariant else colorScheme.scrim.copy(alpha = 0.72f)
+                } else {
+                    Color.White.copy(alpha = 0.9f)
+                }
+            } else {
+                Color(0xE6FFFFFF)
+            }
+            val textShadow = if (isPixelLightBg) null else SoftTextShadow
+
             MarqueeText(
                 text = state.title,
                 style = TextStyle(
-                    color = Color.White,
+                    color = titleColor,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    shadow = SoftTextShadow
+                    shadow = textShadow
                 ),
                 maxLines = 1,
                 isVisible = isVisible
@@ -206,9 +239,9 @@ internal fun MiniPlayerContentInternal(
             MarqueeText(
                 text = state.artist,
                 style = TextStyle(
-                    color = Color(0xE6FFFFFF),
+                    color = artistColor,
                     fontSize = 12.sp,
-                    shadow = SoftTextShadow
+                    shadow = textShadow
                 ),
                 maxLines = 1,
                 isVisible = isVisible

@@ -110,9 +110,18 @@ internal fun RowScope.NavigationTabItem(
                 )
                 val outerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(18f)
                 val selectorRadiusDp = (outerRadiusDp - 4f).coerceAtLeast(tokens.pixelStepDp)
+                val selectorHorizontalInsetDp = maxOf(tokens.borderWidthDp.dp + 1.dp, 2.dp)
+                val extraVerticalInsetDp = maxOf(
+                    (4.dp - NavigationTabSlotPaddingVertical).coerceAtLeast(0.dp),
+                    (tokens.borderWidthDp.dp + 2.dp - NavigationTabSlotPaddingVertical).coerceAtLeast(0.dp),
+                )
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .padding(
+                            horizontal = selectorHorizontalInsetDp,
+                            vertical = extraVerticalInsetDp,
+                        )
                         .graphicsLayer {
                             val scale = lerp(NavigationTabSelectorInitialScale, 1.0f, selectionFactor)
                             scaleX = scale
