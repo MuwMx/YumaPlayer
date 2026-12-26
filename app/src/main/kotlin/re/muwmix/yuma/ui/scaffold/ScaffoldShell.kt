@@ -112,6 +112,7 @@ import re.muwmix.yuma.ui.system.SystemBarController
 import re.muwmix.yuma.ui.system.rememberBarScrollVisibility
 import re.muwmix.yuma.ui.theme.LocalScrollCurveSpec
 import re.muwmix.yuma.ui.theme.LocalScrollCurveViewport
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.ScrollCurveSpec
 import re.muwmix.yuma.ui.theme.rememberScrollCurveViewport
 import re.muwmix.yuma.ui.theme.scrollCurveViewport
@@ -261,6 +262,7 @@ fun ScaffoldShell(
         val scrollCurveSpec = remember(scrollCurveEnabled) { ScrollCurveSpec(enabled = scrollCurveEnabled) }
         val scrollCurveViewport = rememberScrollCurveViewport()
 
+        val tokens = LocalYumaDesignTokens.current
         CompositionLocalProvider(
             LocalYumaHaptics provides appState.yumaHaptics,
             LocalHapticFeedback provides appState.customHaptic,
@@ -271,7 +273,7 @@ fun ScaffoldShell(
             LocalSwipeToSong provides swipeToSongEnabled,
             LocalCropThumbnailToSquare provides cropThumbnailToSquare,
             LocalBlurDisabled provides (scaffoldGlassState.effectiveGlassState == null),
-            LocalTransitionBlurEnabled provides (transitionBlur && !disableBlur && !disableAnimations),
+            LocalTransitionBlurEnabled provides (transitionBlur && !disableBlur && !disableAnimations && !tokens.pixelCornersEnabled),
             LocalGlassConfig provides glassConfig,
             LocalMarqueeEnabled provides marqueeEnabled,
             LocalScrollCurveSpec provides scrollCurveSpec,
