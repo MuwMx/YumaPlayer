@@ -59,7 +59,10 @@ import re.muwmix.yuma.ui.scaffold.HeaderGlassBackdrop
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import re.muwmix.yuma.about.AboutDialog
 import re.muwmix.yuma.about.AboutUiModel
 
@@ -214,15 +217,27 @@ internal fun SegmentedListItemSurface(
     content: @Composable () -> Unit,
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val shape = segmentedListItemShape(index = index, itemCount = itemCount)
+    val position = remember(index, itemCount) { yumaSegmentPosition(index, itemCount) }
     
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .padding(end = shadowPad, bottom = shadowPad)
+            .yumaHardShadow(
+                shape = shape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+                segmentPosition = position,
+            )
             .yumaGlassCard(
                 shape = shape,
                 backgroundColor = colors.glassBackground,
                 borderColor = colors.glassBorder,
+                position = position,
             )
             .clip(shape),
     ) {

@@ -81,10 +81,18 @@ internal fun MetadataChip(
 ) {
     val yumaColors = LocalYumaColors.current
     val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val chipShape = rememberYumaCardShape(tokens, radiusOverrideDp = SettingsDimensions.LibraryCardRadius.value)
     Row(
         modifier =
             modifier
+                .padding(end = shadowPad, bottom = shadowPad)
+                .yumaHardShadow(
+                    shape = chipShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                )
                 .yumaGlassCard(
                     shape = chipShape,
                     backgroundColor = yumaColors.artworkGlassBackground,

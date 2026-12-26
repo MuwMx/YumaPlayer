@@ -49,7 +49,9 @@ import re.muwmix.yuma.ui.component.rememberPreferenceIconShape
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 private val RowIconSize = 42.dp
@@ -64,7 +66,15 @@ fun ExpressiveSegmentedRow(
 ) {
     val colors = LocalYumaColors.current
     val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val groupPosition = LocalPreferenceGroupPosition.current
+    val segmentPosition = when (groupPosition) {
+        null,
+        PreferenceGroupPosition.Single -> YumaSegmentPosition.Single
+        PreferenceGroupPosition.First -> YumaSegmentPosition.First
+        PreferenceGroupPosition.Middle -> YumaSegmentPosition.Middle
+        PreferenceGroupPosition.Last -> YumaSegmentPosition.Last
+    }
 
     val shape = when (groupPosition) {
         null,
@@ -88,10 +98,19 @@ fun ExpressiveSegmentedRow(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .padding(end = shadowPad, bottom = shadowPad)
+                .yumaHardShadow(
+                    shape = shape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                    segmentPosition = segmentPosition,
+                )
                 .yumaGlassCard(
                     shape = shape,
                     backgroundColor = colors.glassBackground,
                     borderColor = colors.glassBorder,
+                    position = segmentPosition,
                 )
                 .clip(shape)
                 .padding(

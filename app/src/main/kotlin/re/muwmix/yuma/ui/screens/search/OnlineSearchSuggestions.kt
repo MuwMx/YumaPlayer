@@ -48,6 +48,7 @@ import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 internal fun LazyListScope.onlineSearchSuggestions(
@@ -169,6 +170,7 @@ fun SuggestionItem(
 ) {
     val colors = LocalYumaColors.current
     val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val itemShape = segmentedSearchItemShape(position)
     val iconShape = rememberYumaCardShape(tokens, radiusOverrideDp = SettingsDimensions.SegmentedCornerSmall.value)
     val bgScale = if (tokens.bgEffectAlpha != 0.12f) tokens.bgEffectAlpha / 0.12f else 1f
@@ -192,7 +194,15 @@ fun SuggestionItem(
             modifier
                 .fillMaxWidth()
                 .padding(horizontal = SettingsDimensions.ScreenHorizontalPadding)
+                .padding(end = shadowPad, bottom = shadowPad)
                 .yumaClickable(onClick = onClick)
+                .yumaHardShadow(
+                    shape = itemShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                    segmentPosition = position,
+                )
                 .yumaGlassCard(
                     shape = itemShape,
                     position = position,

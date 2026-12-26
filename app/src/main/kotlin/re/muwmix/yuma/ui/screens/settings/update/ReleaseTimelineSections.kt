@@ -55,8 +55,10 @@ import re.muwmix.yuma.ui.component.MarkdownText
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.utils.ReleaseNoteCategory
 
 @Composable
@@ -69,6 +71,8 @@ internal fun ReleaseTimelineSection(
     val title = section.title ?: stringResource(sectionTitleRes(section.category))
     val categoryColors = releaseCategoryColors(section.category)
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val sectionShape = RoundedCornerShape(SettingsDimensions.LibrarySmallRadius)
 
     val stateLabel =
@@ -91,6 +95,13 @@ internal fun ReleaseTimelineSection(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .padding(end = shadowPad, bottom = shadowPad)
+                .yumaHardShadow(
+                    shape = sectionShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                )
                 .yumaGlassCard(
                     shape = sectionShape,
                     backgroundColor = colors.glassBackground,
@@ -227,6 +238,8 @@ internal fun ReleaseTimelineSection(
 @Composable
 internal fun ReleaseTimelineFallback(markdown: String?) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val sectionShape = RoundedCornerShape(SettingsDimensions.LibrarySmallRadius)
 
     if (markdown.isNullOrBlank()) {
@@ -241,6 +254,13 @@ internal fun ReleaseTimelineFallback(markdown: String?) {
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .padding(end = shadowPad, bottom = shadowPad)
+                    .yumaHardShadow(
+                        shape = sectionShape,
+                        enabled = tokens.hardShadowEnabled,
+                        offsetX = 2.dp,
+                        offsetY = 2.dp,
+                    )
                     .yumaGlassCard(
                         shape = sectionShape,
                         backgroundColor = colors.glassBackground,

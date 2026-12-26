@@ -18,8 +18,10 @@ import androidx.compose.ui.unit.sp
 import re.muwmix.yuma.ui.component.YumaGooSwitch
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 @Composable
@@ -45,11 +47,21 @@ fun SettingsSwitchRow(
     }
     val position = remember(index, count) { yumaSegmentPosition(index, count) }
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
 
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .padding(end = shadowPad, bottom = shadowPad)
             .yumaClickable(pressedScale = 0.96f, onClick = { onCheckedChange(!checked) })
+            .yumaHardShadow(
+                shape = shape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+                segmentPosition = position,
+            )
             .yumaGlassCard(
                 shape = shape,
                 backgroundColor = colors.glassBackground,

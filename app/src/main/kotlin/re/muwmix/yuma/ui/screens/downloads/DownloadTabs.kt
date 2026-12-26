@@ -52,6 +52,7 @@ import re.muwmix.yuma.ui.theme.YumaSegmentPosition
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.viewmodels.DownloadLibraryTab
 import kotlin.math.roundToInt
@@ -67,6 +68,7 @@ internal fun DownloadTabs(
 
     val colors = LocalYumaColors.current
     val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val animationsDisabled = LocalAnimationsDisabled.current
     val selectedIndex = pagerState.currentPage.coerceIn(0, tabs.lastIndex)
 
@@ -95,6 +97,13 @@ internal fun DownloadTabs(
             .padding(
                 horizontal = SettingsDimensions.ScreenHorizontalPadding,
                 vertical = 6.dp,
+            )
+            .padding(end = shadowPad, bottom = shadowPad)
+            .yumaHardShadow(
+                shape = outerShape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
             )
             .yumaGlassCard(
                 shape = outerShape,

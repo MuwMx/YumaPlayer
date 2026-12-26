@@ -30,8 +30,10 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 
 @Composable
@@ -60,13 +62,23 @@ fun CompactMenuRow(
     }
     val position = remember(index, count) { yumaSegmentPosition(index, count) }
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val containerBg = if (isActive) activeIconTint.copy(alpha = 0.15f) else colors.glassBackground
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 44.dp)
+            .padding(end = shadowPad, bottom = shadowPad)
             .yumaClickable(pressedScale = 0.96f, onClick = onClick)
+            .yumaHardShadow(
+                shape = shape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+                segmentPosition = position,
+            )
             .yumaGlassCard(
                 shape = shape,
                 backgroundColor = containerBg,
@@ -136,6 +148,9 @@ internal fun MenuRowButton(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val buttonShape = RoundedCornerShape(SettingsDimensions.RadiusL)
     val contentColor = if (isActive) {
         if (vibrantColor.luminance() > 0.5f) Color.Black else Color.White
     } else {
@@ -147,9 +162,16 @@ internal fun MenuRowButton(
     Box(
         modifier = modifier
             .height(48.dp)
+            .padding(end = shadowPad, bottom = shadowPad)
             .yumaClickable(pressedScale = 0.96f, onClick = onClick)
+            .yumaHardShadow(
+                shape = buttonShape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
             .yumaGlassCard(
-                shape = RoundedCornerShape(SettingsDimensions.RadiusL),
+                shape = buttonShape,
                 backgroundColor = backgroundColor,
                 borderColor = borderColor,
                 strokeWidth = SettingsDimensions.GlassBorderThickness,
@@ -185,6 +207,8 @@ internal fun MiniBentoTile(
     activeColor: Color = Color.Unspecified,
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val shape = remember { RoundedCornerShape(SettingsDimensions.RadiusL) }
     val resolvedAccent = if (activeColor.isSpecified) activeColor else colors.textPrimary
     val backgroundColor = if (isActive) resolvedAccent else colors.glassBackground
@@ -203,7 +227,14 @@ internal fun MiniBentoTile(
 
     Column(
         modifier = modifier
+            .padding(end = shadowPad, bottom = shadowPad)
             .yumaClickable(pressedScale = 0.96f, onClick = onClick)
+            .yumaHardShadow(
+                shape = shape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
             .yumaGlassCard(
                 shape = shape,
                 backgroundColor = backgroundColor,
@@ -258,6 +289,8 @@ internal fun MenuQuickActionButton(
     activeColor: Color = Color.Unspecified,
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val shape = remember { RoundedCornerShape(SettingsDimensions.RadiusL) }
     val resolvedAccent = if (activeColor.isSpecified) activeColor else colors.textPrimary
     val backgroundColor = if (isActive) resolvedAccent.copy(alpha = 0.18f) else colors.glassBackground
@@ -266,7 +299,14 @@ internal fun MenuQuickActionButton(
 
     Column(
         modifier = modifier
+            .padding(end = shadowPad, bottom = shadowPad)
             .yumaClickable(pressedScale = 0.96f, onClick = onClick)
+            .yumaHardShadow(
+                shape = shape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
             .yumaGlassCard(
                 shape = shape,
                 backgroundColor = backgroundColor,
@@ -323,6 +363,8 @@ internal fun SegmentedGlassMenuRow(
     }
     val position = remember(index, count) { yumaSegmentPosition(index, count) }
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val containerBg = if (isActive) activeIconTint.copy(alpha = 0.15f) else colors.glassBackground
     val borderColor = if (isActive) activeIconTint.copy(alpha = 0.3f) else colors.glassBorder.copy(alpha = 0.35f)
 
@@ -330,7 +372,15 @@ internal fun SegmentedGlassMenuRow(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
+            .padding(end = shadowPad, bottom = shadowPad)
             .yumaClickable(pressedScale = 0.98f, onClick = onClick)
+            .yumaHardShadow(
+                shape = shape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+                segmentPosition = position,
+            )
             .yumaGlassCard(
                 shape = shape,
                 backgroundColor = containerBg,

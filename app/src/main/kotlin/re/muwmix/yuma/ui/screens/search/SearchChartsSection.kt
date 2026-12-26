@@ -56,6 +56,7 @@ import re.muwmix.yuma.ui.theme.rememberYumaSegmentShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaSegmentPosition
 import re.muwmix.yuma.ui.utils.SnapLayoutInfoProvider as buildSnapLayoutInfoProvider
 
@@ -159,6 +160,7 @@ private fun SearchChartCard(
 ) {
     val colors = LocalYumaColors.current
     val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val thumbShape = rememberYumaCardShape(tokens, radiusOverrideDp = YumaThumbnailCornerRadius.value)
     val cardBackground =
         remember(colors.glassBackground) {
@@ -189,9 +191,17 @@ private fun SearchChartCard(
             Modifier
                 .width(SearchChartCardWidth)
                 .height(SearchChartCardHeight)
+                .padding(end = shadowPad, bottom = shadowPad)
                 .yumaClickable(
                     pressedScale = 0.985f,
                     onClick = onClick,
+                )
+                .yumaHardShadow(
+                    shape = shape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                    segmentPosition = position,
                 )
                 .yumaGlassCard(
                     shape = shape,

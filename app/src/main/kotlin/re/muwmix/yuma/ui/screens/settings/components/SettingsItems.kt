@@ -207,10 +207,12 @@ fun SettingsSegmentedItem(
 
     val colors = LocalYumaColors.current
     val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     Box(
         modifier = modifier
             .fillMaxWidth()
             .scrollCurveItem()
+            .padding(end = shadowPad, bottom = shadowPad)
             .focusable()
             .containerTransformSource(
                 key = item.transformKey,

@@ -40,8 +40,10 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.utils.GitCommit
 
 @Composable
@@ -55,6 +57,8 @@ internal fun CommitHistorySection(
     onCommitClick: (GitCommit) -> Unit,
 ) {
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val cardRadius = RoundedCornerShape(SettingsDimensions.GlassCornerRadius)
 
     Column(
@@ -65,9 +69,16 @@ internal fun CommitHistorySection(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .padding(end = shadowPad, bottom = shadowPad)
                     .yumaClickable(
                         pressedScale = SettingsAnimations.PressScale,
                         onClick = onToggleExpanded,
+                    )
+                    .yumaHardShadow(
+                        shape = cardRadius,
+                        enabled = tokens.hardShadowEnabled,
+                        offsetX = 2.dp,
+                        offsetY = 2.dp,
                     )
                     .yumaGlassCard(
                         shape = cardRadius,
@@ -120,6 +131,13 @@ internal fun CommitHistorySection(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
+                                .padding(end = shadowPad, bottom = shadowPad)
+                                .yumaHardShadow(
+                                    shape = cardRadius,
+                                    enabled = tokens.hardShadowEnabled,
+                                    offsetX = 2.dp,
+                                    offsetY = 2.dp,
+                                )
                                 .yumaGlassCard(
                                     shape = cardRadius,
                                     backgroundColor = colors.glassBackground,
@@ -148,6 +166,13 @@ internal fun CommitHistorySection(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
+                                .padding(end = shadowPad, bottom = shadowPad)
+                                .yumaHardShadow(
+                                    shape = cardRadius,
+                                    enabled = tokens.hardShadowEnabled,
+                                    offsetX = 2.dp,
+                                    offsetY = 2.dp,
+                                )
                                 .yumaGlassCard(
                                     shape = cardRadius,
                                     backgroundColor = colors.glassBackground,

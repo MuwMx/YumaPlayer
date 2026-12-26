@@ -72,9 +72,11 @@ import re.muwmix.yuma.ui.screens.settings.components.playerAwareBottomPadding
 import re.muwmix.yuma.ui.screens.settings.rememberSupportedHighestFps
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.backToMain
 import re.muwmix.yuma.utils.isLowRamDevice
 import re.muwmix.yuma.utils.rememberEnumPreference
@@ -375,7 +377,20 @@ internal fun DeviceLoadHudCard(
         label = "DeviceLoadColor",
     )
 
-    Box(modifier = modifier.yumaGlassCard()) {
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val cardShape = RoundedCornerShape(16.dp)
+    Box(
+        modifier = modifier
+            .padding(end = shadowPad, bottom = shadowPad)
+            .yumaHardShadow(
+                shape = cardShape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
+            .yumaGlassCard(shape = cardShape),
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()

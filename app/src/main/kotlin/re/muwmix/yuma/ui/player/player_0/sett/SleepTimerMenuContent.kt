@@ -26,8 +26,10 @@ import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 
 @Composable
 fun SleepTimerMenuContent(
@@ -45,6 +47,10 @@ fun SleepTimerMenuContent(
         selectedMinutes
     }
     val colors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val stepButtonShape = RoundedCornerShape(50)
+    val actionButtonShape = RoundedCornerShape(SettingsDimensions.RadiusL)
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
@@ -65,6 +71,7 @@ fun SleepTimerMenuContent(
             Box(
                 modifier = Modifier
                     .size(48.dp)
+                    .padding(end = shadowPad, bottom = shadowPad)
                     .yumaClickable(pressedScale = 0.96f) {
                         if (isTimerActive) {
                             onAction(PlayerAction.AdjustSleepTimer(-5))
@@ -72,8 +79,14 @@ fun SleepTimerMenuContent(
                             if (selectedMinutes > 5) selectedMinutes -= 5
                         }
                     }
+                    .yumaHardShadow(
+                        shape = stepButtonShape,
+                        enabled = tokens.hardShadowEnabled,
+                        offsetX = 2.dp,
+                        offsetY = 2.dp,
+                    )
                     .yumaGlassCard(
-                        shape = RoundedCornerShape(50),
+                        shape = stepButtonShape,
                         backgroundColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         borderColor = colors.glassBorder.copy(alpha = 0.35f),
                         strokeWidth = SettingsDimensions.GlassBorderThickness,
@@ -104,6 +117,7 @@ fun SleepTimerMenuContent(
             Box(
                 modifier = Modifier
                     .size(48.dp)
+                    .padding(end = shadowPad, bottom = shadowPad)
                     .yumaClickable(pressedScale = 0.96f) {
                         if (isTimerActive) {
                             onAction(PlayerAction.AdjustSleepTimer(5))
@@ -111,8 +125,14 @@ fun SleepTimerMenuContent(
                             if (selectedMinutes < 120) selectedMinutes += 5
                         }
                     }
+                    .yumaHardShadow(
+                        shape = stepButtonShape,
+                        enabled = tokens.hardShadowEnabled,
+                        offsetX = 2.dp,
+                        offsetY = 2.dp,
+                    )
                     .yumaGlassCard(
-                        shape = RoundedCornerShape(50),
+                        shape = stepButtonShape,
                         backgroundColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         borderColor = colors.glassBorder.copy(alpha = 0.35f),
                         strokeWidth = SettingsDimensions.GlassBorderThickness,
@@ -132,6 +152,7 @@ fun SleepTimerMenuContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
+                .padding(end = shadowPad, bottom = shadowPad)
                 .yumaClickable(pressedScale = 0.96f) {
                     if (isTimerActive) {
                         onAction(PlayerAction.StopSleepTimer)
@@ -140,8 +161,14 @@ fun SleepTimerMenuContent(
                     }
                     onBackClick()
                 }
+                .yumaHardShadow(
+                    shape = actionButtonShape,
+                    enabled = tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                )
                 .yumaGlassCard(
-                    shape = RoundedCornerShape(SettingsDimensions.RadiusL),
+                    shape = actionButtonShape,
                     backgroundColor = actionColor,
                     borderColor = actionBorderColor,
                     strokeWidth = SettingsDimensions.GlassBorderThickness,

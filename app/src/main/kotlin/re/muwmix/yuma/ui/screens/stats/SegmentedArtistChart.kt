@@ -39,7 +39,9 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.db.entities.Artist
 import re.muwmix.yuma.ui.screens.settings.components.segmentedSettingsItemShape
 import re.muwmix.yuma.ui.theme.LocalAccentFontFamily
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.utils.makeTimeString
 
 @Composable
@@ -92,10 +94,20 @@ internal fun SegmentedArtistChart(
             )
         }
     val remainingColor = MaterialTheme.colorScheme.surfaceVariant
+    val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
+    val cardShape = segmentedSettingsItemShape(0, 1)
 
     Box(
         modifier = modifier
-            .yumaGlassCard(shape = segmentedSettingsItemShape(0, 1)),
+            .padding(end = shadowPad, bottom = shadowPad)
+            .yumaHardShadow(
+                shape = cardShape,
+                enabled = tokens.hardShadowEnabled,
+                offsetX = 2.dp,
+                offsetY = 2.dp,
+            )
+            .yumaGlassCard(shape = cardShape),
     ) {
         Row(
             modifier =

@@ -237,6 +237,7 @@ internal fun OnlineSearchTopResultCard(
 
     val colors = LocalYumaColors.current
     val tokens = LocalYumaDesignTokens.current
+    val shadowPad = if (tokens.pixelCornersEnabled && tokens.hardShadowEnabled) 3.dp else 0.dp
     val cardRadiusDp = (tokens.cornerRadiusDp * (SettingsDimensions.SegmentedCornerLarge.value / 16f)).coerceAtMost(32f)
     val cardShape = rememberYumaCardShape(
         tokens,
@@ -253,6 +254,7 @@ internal fun OnlineSearchTopResultCard(
                     horizontal = SettingsDimensions.ScreenHorizontalPadding,
                     vertical = SettingsDimensions.SpaceXS,
                 )
+                .padding(end = shadowPad, bottom = shadowPad)
                 .heightIn(min = 104.dp)
                 .containerTransformSource(
                     key =
