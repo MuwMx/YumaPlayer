@@ -24,7 +24,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -36,7 +38,9 @@ import re.muwmix.yuma.ui.screens.Screens
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaMotion
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.rememberYumaPixelActiveSurfaceColor
 import re.muwmix.yuma.ui.theme.yumaCombinedClickable
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 import re.muwmix.yuma.constants.NavigationTabContentPaddingVertical
 import re.muwmix.yuma.constants.NavigationTabIconSize
@@ -95,24 +99,51 @@ internal fun RowScope.NavigationTabItem(
                 onClick = onClick,
                 onDoubleClick = onDoubleClick,
             )
-            .clip(tabShape),
+            .then(if (tokens.pixelCornersEnabled) Modifier else Modifier.clip(tabShape)),
         contentAlignment = Alignment.Center,
     ) {
         if (drawSelector && selectionFactor > NavigationTabSelectorVisibleThreshold) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        val scale = lerp(NavigationTabSelectorInitialScale, 1.0f, selectionFactor)
-                        scaleX = scale
-                        scaleY = scale
-                        alpha = selectionFactor
-                    }
-                    .background(
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = NavigationTabSelectorAlpha),
-                        shape = tabShape,
-                    ),
-            )
+            if (tokens.pixelCornersEnabled) {
+                val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+                val activeBg = rememberYumaPixelActiveSurfaceColor()
+                val borderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+                    alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                )
+                val topHighlightColor = Color.White.copy(alpha = if (isDark) 0.10f else 0.22f)
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            val scale = lerp(NavigationTabSelectorInitialScale, 1.0f, selectionFactor)
+                            scaleX = scale
+                            scaleY = scale
+                            alpha = selectionFactor
+                        }
+                        .yumaPixelSurface(
+                            backgroundColor = activeBg,
+                            borderColor = borderColor,
+                            borderWidth = tokens.borderWidthDp.dp,
+                            cornerRadiusDp = (tokens.cornerRadiusDp * 0.75f).coerceAtMost(12f),
+                            topHighlightColor = topHighlightColor,
+                            tokens = tokens,
+                        ),
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            val scale = lerp(NavigationTabSelectorInitialScale, 1.0f, selectionFactor)
+                            scaleX = scale
+                            scaleY = scale
+                            alpha = selectionFactor
+                        }
+                        .background(
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = NavigationTabSelectorAlpha),
+                            shape = tabShape,
+                        ),
+                )
+            }
         }
 
         Column(

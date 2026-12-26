@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -36,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -44,7 +46,10 @@ import re.muwmix.yuma.AnimationLevel
 import re.muwmix.yuma.LocalAnimationLevel
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.state.PlayerUiState
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaPixelActiveSurfaceColor
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 // ─── Design tokens (tweak everything from here) ──────────────────────────────
 private val SideBoxNormal   = 36.dp
@@ -74,11 +79,56 @@ fun MiniPlayerButtons(
     modifier: Modifier = Modifier,
     isLarge: Boolean = false,
 ) {
+    val tokens = LocalYumaDesignTokens.current
+    val isPixelMode = tokens.pixelCornersEnabled
     val sideBoxSize   : Dp = if (isLarge) SideBoxLarge   else SideBoxNormal
     val sideIconSize  : Dp = if (isLarge) SideIconLarge  else SideIconNormal
     val centerBoxSize : Dp = if (isLarge) CenterBoxLarge else CenterBoxNormal
     val centerIconSize: Dp = if (isLarge) CenterIconLarge else CenterIconNormal
     val playOffset    : Dp = if (!state.isPlaying && isLarge) PlayOffsetLarge else 0.dp
+
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val pixelSideBg = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 1f)
+    val pixelCenterBg = rememberYumaPixelActiveSurfaceColor()
+    val pixelBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(
+        alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+    )
+    val pixelTopHighlight = Color.White.copy(alpha = if (isDark) 0.10f else 0.22f)
+    val pixelRadiusDp = (tokens.cornerRadiusDp * 0.65f).coerceAtMost(10f)
+    val sideIconTint = if (isPixelMode) MaterialTheme.colorScheme.onSurface else Color.White
+    val centerIconTint = if (isPixelMode) MaterialTheme.colorScheme.onPrimaryContainer else Color.White
+
+    val sideButtonStyle: Modifier = if (isPixelMode) {
+        Modifier.yumaPixelSurface(
+            backgroundColor = pixelSideBg,
+            borderColor = pixelBorderColor,
+            borderWidth = tokens.borderWidthDp.dp,
+            cornerRadiusDp = pixelRadiusDp,
+            topHighlightColor = pixelTopHighlight,
+            tokens = tokens,
+        )
+    } else {
+        Modifier
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = SideBgAlpha), CircleShape)
+            .border(1.dp, Color.White.copy(alpha = SideBorderAlpha), CircleShape)
+    }
+
+    val centerButtonStyle: Modifier = if (isPixelMode) {
+        Modifier.yumaPixelSurface(
+            backgroundColor = pixelCenterBg,
+            borderColor = pixelBorderColor,
+            borderWidth = tokens.borderWidthDp.dp,
+            cornerRadiusDp = pixelRadiusDp,
+            topHighlightColor = pixelTopHighlight,
+            tokens = tokens,
+        )
+    } else {
+        Modifier
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = CenterBgAlpha), CircleShape)
+            .border(1.dp, Color.White.copy(alpha = CenterBorderAlpha), CircleShape)
+    }
 
     Row(
         modifier = modifier,
@@ -92,16 +142,14 @@ fun MiniPlayerButtons(
                 .yumaClickable(pressedScale = PressedScale) {
                     onAction(PlayerAction.Previous())
                 }
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = SideBgAlpha), CircleShape)
-                .border(1.dp, Color.White.copy(alpha = SideBorderAlpha), CircleShape),
+                .then(sideButtonStyle),
             contentAlignment = Alignment.Center,
         ) {
             Image(
                 painter = rememberVectorPainter(Icons.Rounded.SkipPrevious),
                 contentDescription = stringResource(R.string.prev),
                 modifier = Modifier.size(sideIconSize),
-                colorFilter = ColorFilter.tint(Color.White),
+                colorFilter = ColorFilter.tint(sideIconTint),
             )
         }
 
@@ -112,9 +160,7 @@ fun MiniPlayerButtons(
                 .yumaClickable(pressedScale = PressedScale) {
                     onAction(PlayerAction.PlayPause)
                 }
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = CenterBgAlpha), CircleShape)
-                .border(1.dp, Color.White.copy(alpha = CenterBorderAlpha), CircleShape),
+                .then(centerButtonStyle),
             contentAlignment = Alignment.Center,
         ) {
             val animationLevel = LocalAnimationLevel.current
@@ -126,7 +172,7 @@ fun MiniPlayerButtons(
                     modifier = Modifier
                         .size(centerIconSize)
                         .offset(x = playOffset),
-                    colorFilter = ColorFilter.tint(Color.White),
+                    colorFilter = ColorFilter.tint(centerIconTint),
                 )
             } else {
                 AnimatedContent(
@@ -167,7 +213,7 @@ fun MiniPlayerButtons(
                             .size(centerIconSize)
                             .offset(x = offset)
                             .graphicsLayer { rotationZ = iconRotation },
-                        colorFilter = ColorFilter.tint(Color.White),
+                        colorFilter = ColorFilter.tint(centerIconTint),
                     )
                 }
             }
@@ -180,16 +226,14 @@ fun MiniPlayerButtons(
                 .yumaClickable(pressedScale = PressedScale) {
                     onAction(PlayerAction.Next)
                 }
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = SideBgAlpha), CircleShape)
-                .border(1.dp, Color.White.copy(alpha = SideBorderAlpha), CircleShape),
+                .then(sideButtonStyle),
             contentAlignment = Alignment.Center,
         ) {
             Image(
                 painter = rememberVectorPainter(Icons.Rounded.SkipNext),
                 contentDescription = stringResource(R.string.next),
                 modifier = Modifier.size(sideIconSize),
-                colorFilter = ColorFilter.tint(Color.White),
+                colorFilter = ColorFilter.tint(sideIconTint),
             )
         }
     }

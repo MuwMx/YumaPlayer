@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -44,7 +45,13 @@ import coil3.request.ImageRequest
 import re.muwmix.yuma.R
 import re.muwmix.yuma.innertube.models.SongItem
 import re.muwmix.yuma.innertube.models.YTItem
+import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.scrollCurveItem
+import re.muwmix.yuma.ui.theme.yumaCoverBorder
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.utils.resize
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -79,9 +86,13 @@ fun SpeedDialGridItem(
         animationSpec = motionScheme.fastSpatialSpec(),
         label = "speedDialPlayingScale",
     )
-    val shape = if (isActive) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.large
+    val tokens = LocalYumaDesignTokens.current
+    val yumaColors = LocalYumaColors.current
+    val shape = rememberYumaCardShape(
+        tokens = tokens,
+        radiusOverrideDp = if (tokens.pixelCornersEnabled) null else if (isActive) 28f else 16f,
+    )
     val foregroundColor = Color.White
-    val pinnedIconColor = Color.Black.copy(alpha = 0.86f)
     val labelGradient =
         Brush.verticalGradient(
             colors =
@@ -92,19 +103,7 @@ fun SpeedDialGridItem(
                 ),
         )
 
-    Surface(
-        color = containerColor,
-        contentColor = foregroundColor,
-        shape = shape,
-        tonalElevation = if (isActive) 8.dp else 2.dp,
-        border = BorderStroke(borderWidth, MaterialTheme.colorScheme.inverseOnSurface),
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .scrollCurveItem()
-                .scale(playingScale),
-    ) {
+    val tileContent: @Composable () -> Unit = {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val widthPx = with(density) { maxWidth.roundToPx().coerceAtLeast(1) }
             val heightPx = with(density) { maxHeight.roundToPx().coerceAtLeast(1) }
@@ -172,6 +171,52 @@ fun SpeedDialGridItem(
                             .size(24.dp),
                 )
             }
+        }
+    }
+
+    if (tokens.pixelCornersEnabled) {
+        Box(
+            modifier =
+                modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+                    .scrollCurveItem()
+                    .scale(playingScale)
+                    .yumaHardShadow(shape = shape, enabled = tokens.hardShadowEnabled)
+                    .yumaGlassCard(
+                        shape = shape,
+                        backgroundColor = containerColor,
+                        borderColor = if (isActive) MaterialTheme.colorScheme.primary else yumaColors.glassBorder,
+                        strokeWidth = if (isActive) 3.dp else tokens.borderWidthDp.dp,
+                    )
+                    .yumaCoverBorder(shape = shape, tokens = tokens),
+        ) {
+            tileContent()
+        }
+    } else {
+        val defaultShape = if (isActive) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.large
+        Surface(
+            color = containerColor,
+            contentColor = foregroundColor,
+            shape = defaultShape,
+            tonalElevation = if (isActive) 8.dp else 2.dp,
+            border = BorderStroke(borderWidth, MaterialTheme.colorScheme.inverseOnSurface),
+            modifier =
+                modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+                    .scrollCurveItem()
+                    .scale(playingScale)
+                    .yumaHardShadow(shape = defaultShape, enabled = tokens.hardShadowEnabled)
+                    .yumaGlassCard(
+                        shape = defaultShape,
+                        backgroundColor = containerColor,
+                        borderColor = if (isActive) MaterialTheme.colorScheme.inverseOnSurface else Color.Transparent,
+                        strokeWidth = borderWidth,
+                    )
+                    .clip(defaultShape),
+        ) {
+            tileContent()
         }
     }
 }

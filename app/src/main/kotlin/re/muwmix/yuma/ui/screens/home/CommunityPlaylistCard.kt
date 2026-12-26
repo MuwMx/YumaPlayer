@@ -45,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -52,6 +53,8 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -79,11 +82,14 @@ import re.muwmix.yuma.ui.menu.YouTubeSongMenu
 import re.muwmix.yuma.ui.navigation.containerTransformSource
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
+import re.muwmix.yuma.ui.theme.drawYumaPixelTopCornerMasks
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.ui.utils.resize
 
 // --- Community / Featured Card Geometry ---
@@ -374,6 +380,10 @@ internal fun CommunityPlaylistCard(
         }
     }
 
+    val collageMaskColor = LocalYumaSurfaceColor.current.takeOrElse { colorScheme.surface }
+    val isDark = colorScheme.surface.luminance() < 0.5f
+    val topHighlightColor = Color.White.copy(alpha = if (isDark) 0.10f else 0.22f)
+
     Box(
         modifier = modifier
             .size(width = CommunityCardWidth, height = CommunityCardHeight)
@@ -386,17 +396,31 @@ internal fun CommunityPlaylistCard(
                 shape = cardShape,
                 enabled = tokens.hardShadowEnabled,
             )
-            .clip(cardShape)
-            .background(brush = surfaceBrush, shape = cardShape)
             .then(
-                if (tokens.borderWidthDp > 0f && tokens.surfaceBorderAlpha > 0f) {
-                    Modifier.border(
-                        width = borderWidth,
-                        color = borderColor,
-                        shape = cardShape,
+                if (tokens.pixelCornersEnabled) {
+                    Modifier.yumaPixelSurface(
+                        backgroundColor = colorScheme.surfaceContainerHigh,
+                        borderColor = borderColor,
+                        borderWidth = borderWidth,
+                        cornerRadiusDp = cardRadius,
+                        topHighlightColor = topHighlightColor,
+                        tokens = tokens,
                     )
                 } else {
                     Modifier
+                        .clip(cardShape)
+                        .background(brush = surfaceBrush, shape = cardShape)
+                        .then(
+                            if (tokens.borderWidthDp > 0f && tokens.surfaceBorderAlpha > 0f) {
+                                Modifier.border(
+                                    width = borderWidth,
+                                    color = borderColor,
+                                    shape = cardShape,
+                                )
+                            } else {
+                                Modifier
+                            },
+                        )
                 },
             ),
     ) {
@@ -406,7 +430,23 @@ internal fun CommunityPlaylistCard(
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .height(CommunityCollageAreaHeight)
-                .clip(collageShape)
+                .then(
+                    if (tokens.pixelCornersEnabled) {
+                        Modifier.drawWithCache {
+                            onDrawWithContent {
+                                drawContent()
+                                drawYumaPixelTopCornerMasks(
+                                    maskColor = collageMaskColor,
+                                    cornerRadiusDp = cardRadius,
+                                    stepDp = tokens.pixelStepDp,
+                                    layoutDirection = layoutDirection,
+                                )
+                            }
+                        }
+                    } else {
+                        Modifier.clip(collageShape)
+                    },
+                )
                 .containerTransformSource(
                     key = "playlist-${card.id}",
                     cornerRadius = cardRadius.dp,

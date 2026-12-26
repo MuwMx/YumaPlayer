@@ -1115,3 +1115,72 @@ fun Modifier.yumaCoverBorder(
         shape = shape,
     )
 }
+
+fun DrawScope.drawYumaPixelDynamicFill(
+    color: Color,
+    cornerRadiusDp: Float,
+    stepDp: Float,
+    layoutDirection: LayoutDirection,
+) {
+    val geometry = computePixelBoxGeometry(
+        size = size,
+        density = this,
+        layoutDirection = layoutDirection,
+        stepDp = stepDp,
+        topStartDp = cornerRadiusDp,
+        topEndDp = cornerRadiusDp,
+        bottomEndDp = cornerRadiusDp,
+        bottomStartDp = cornerRadiusDp,
+    ) ?: return
+    drawPixelFill(geometry, color.copy(alpha = 1f))
+}
+
+fun DrawScope.drawYumaPixelDynamicBorder(
+    borderColor: Color,
+    borderWidthDp: Float,
+    topHighlightColor: Color,
+    cornerRadiusDp: Float,
+    stepDp: Float,
+    layoutDirection: LayoutDirection,
+) {
+    val geometry = computePixelBoxGeometry(
+        size = size,
+        density = this,
+        layoutDirection = layoutDirection,
+        stepDp = stepDp,
+        topStartDp = cornerRadiusDp,
+        topEndDp = cornerRadiusDp,
+        bottomEndDp = cornerRadiusDp,
+        bottomStartDp = cornerRadiusDp,
+    ) ?: return
+    val borderPx = if (borderWidthDp > 0f && borderColor.alpha > 0f) {
+        borderWidthDp.dp.toPx().roundToInt().coerceAtLeast(1)
+    } else {
+        0
+    }
+    if (topHighlightColor.alpha > 0f) {
+        drawPixelTopHighlight(geometry, topHighlightColor, borderPx)
+    }
+    if (borderPx > 0) {
+        drawPixelBorder(geometry, borderColor, borderPx)
+    }
+}
+
+fun DrawScope.drawYumaPixelTopCornerMasks(
+    maskColor: Color,
+    cornerRadiusDp: Float,
+    stepDp: Float,
+    layoutDirection: LayoutDirection,
+) {
+    val geometry = computePixelBoxGeometry(
+        size = size,
+        density = this,
+        layoutDirection = layoutDirection,
+        stepDp = stepDp,
+        topStartDp = cornerRadiusDp,
+        topEndDp = cornerRadiusDp,
+        bottomEndDp = 0f,
+        bottomStartDp = 0f,
+    ) ?: return
+    drawPixelCornerMasks(geometry, maskColor)
+}

@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import re.muwmix.yuma.constants.NavigationBarCornerRadius
@@ -43,8 +44,8 @@ import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaMotion
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
-import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 
 internal const val ChromeGlassTintAlpha = 0.48f
 
@@ -94,8 +95,9 @@ fun FloatingNavigationToolbar(
         ChromeGlassTintAlpha
     }
     val chromeOutlineAlpha = (tokens.surfaceBorderAlpha / 0.22f).coerceIn(0f, 1f)
+    val navCornerRadiusDp = (tokens.cornerRadiusDp * (NavigationBarCornerRadius.value / 16f)).coerceAtMost(32f)
 
-    val isGlassActive = glassState != null && blurNavBar && blurEnabled
+    val isGlassActive = glassState != null && blurNavBar && blurEnabled && !tokens.pixelCornersEnabled
 
     val shadowPaint = rememberNavigationShadowPaint()
 
@@ -154,35 +156,55 @@ fun FloatingNavigationToolbar(
                     Modifier.navigationShapeShadow(capsuleShape, shadowPaint)
                 },
             )
-            .clip(capsuleShape)
             .then(
-                if (isGlassActive) {
-                    Modifier
-                } else {
-                    Modifier.background(fallbackContainerColor)
-                },
-            )
-            .then(
-                if (showBorder && tokens.pixelCornersEnabled) {
-                    Modifier.yumaCoverBorder(shape = capsuleShape, tokens = tokens)
-                } else if (showBorder && tokens.borderWidthDp > 0f && tokens.surfaceBorderAlpha > 0f) {
-                    Modifier.drawWithCache {
-                        val cornerRadiusPx = when (val outline = capsuleShape.createOutline(size, layoutDirection, this)) {
-                            is Outline.Rounded -> outline.roundRect.topLeftCornerRadius.x
-                            else -> NavigationBarCornerRadius.toPx()
-                        }
-                        onDrawWithContent {
-                            drawContent()
-                            drawChromeOutline(
-                                topLeft = Offset.Zero,
-                                size = size,
-                                cornerRadius = cornerRadiusPx,
-                                alpha = chromeOutlineAlpha,
-                            )
-                        }
+                if (tokens.pixelCornersEnabled) {
+                    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+                    val pixelBorderColor = if (showBorder) {
+                        MaterialTheme.colorScheme.outlineVariant.copy(
+                            alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+                        )
+                    } else {
+                        Color.Unspecified
                     }
+                    Modifier.yumaPixelSurface(
+                        backgroundColor = fallbackContainerColor,
+                        borderColor = pixelBorderColor,
+                        borderWidth = tokens.borderWidthDp.dp,
+                        cornerRadiusDp = navCornerRadiusDp,
+                        topHighlightColor = Color.White.copy(alpha = if (isDark) 0.10f else 0.22f),
+                        tokens = tokens,
+                    )
                 } else {
                     Modifier
+                        .clip(capsuleShape)
+                        .then(
+                            if (isGlassActive) {
+                                Modifier
+                            } else {
+                                Modifier.background(fallbackContainerColor)
+                            },
+                        )
+                        .then(
+                            if (showBorder && tokens.borderWidthDp > 0f && tokens.surfaceBorderAlpha > 0f) {
+                                Modifier.drawWithCache {
+                                    val cornerRadiusPx = when (val outline = capsuleShape.createOutline(size, layoutDirection, this)) {
+                                        is Outline.Rounded -> outline.roundRect.topLeftCornerRadius.x
+                                        else -> NavigationBarCornerRadius.toPx()
+                                    }
+                                    onDrawWithContent {
+                                        drawContent()
+                                        drawChromeOutline(
+                                            topLeft = Offset.Zero,
+                                            size = size,
+                                            cornerRadius = cornerRadiusPx,
+                                            alpha = chromeOutlineAlpha,
+                                        )
+                                    }
+                                }
+                            } else {
+                                Modifier
+                            },
+                        )
                 },
             ),
         contentAlignment = Alignment.Center,
