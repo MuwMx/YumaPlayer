@@ -104,7 +104,7 @@ enum class YumaDesignPreset(
             hardShadowEnabled = true,
             surfaceBorderAlpha = 0.45f,
             bgEffectAlpha = 0.08f,
-            customAccentHex = "F4B8D4",
+            customAccentHex = null,
             dotMatrixAccentsEnabled = false,
             fontId = "default",
         ),

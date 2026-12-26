@@ -29,6 +29,7 @@ import androidx.compose.ui.modifier.modifierLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import re.muwmix.yuma.ui.haptics.LocalYumaHaptics
 import re.muwmix.yuma.ui.settings.SettingsAnimations
 
@@ -206,7 +207,7 @@ private fun Modifier.yumaPressScale(
         val maxShiftPx = with(density) { 2.dp.toPx() }
         val pressOffsetProvider: () -> Offset = remember(pressProgressState, maxShiftPx) {
             {
-                val shift = maxShiftPx * pressProgressState.value
+                val shift = (maxShiftPx * pressProgressState.value).roundToInt().toFloat()
                 Offset(shift, shift)
             }
         }
@@ -215,8 +216,8 @@ private fun Modifier.yumaPressScale(
                 val offset = pressOffsetProvider()
                 scaleX = 1f
                 scaleY = 1f
-                translationX = offset.x
-                translationY = offset.y
+                translationX = offset.x.roundToInt().toFloat()
+                translationY = offset.y.roundToInt().toFloat()
             }
             .modifierLocalProvider(ModifierLocalYumaPressOffset) { pressOffsetProvider }
     } else {
@@ -293,7 +294,7 @@ fun Modifier.yumaCombinedClickable(
         val maxShiftPx = with(density) { 2.dp.toPx() }
         val pressOffsetProvider: () -> Offset = remember(pressProgressState, maxShiftPx) {
             {
-                val shift = maxShiftPx * pressProgressState.value
+                val shift = (maxShiftPx * pressProgressState.value).roundToInt().toFloat()
                 Offset(shift, shift)
             }
         }
@@ -302,8 +303,8 @@ fun Modifier.yumaCombinedClickable(
                 val offset = pressOffsetProvider()
                 scaleX = 1f
                 scaleY = 1f
-                translationX = offset.x
-                translationY = offset.y
+                translationX = offset.x.roundToInt().toFloat()
+                translationY = offset.y.roundToInt().toFloat()
             }
             .modifierLocalProvider(ModifierLocalYumaPressOffset) { pressOffsetProvider }
     } else {

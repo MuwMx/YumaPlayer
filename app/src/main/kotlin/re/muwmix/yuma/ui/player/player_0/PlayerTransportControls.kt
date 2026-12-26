@@ -109,7 +109,11 @@ fun PlayerTransportControls(
     val pixelOnAccent = if (pixelAccent.luminance() > 0.5f) Color.Black else Color.White
     val pixelIslandBg = lerp(colorScheme.surfaceContainerHigh, pixelAccent, 0.22f).copy(alpha = 1f)
     val pixelIslandBorder = lerp(borderColor, pixelAccent, 0.35f).copy(alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f))
-    val pixelCenterBorder = lerp(pixelAccent, pixelOnAccent, 0.2f).copy(alpha = tokens.surfaceBorderAlpha.coerceIn(0f, 1f))
+    val pixelCenterBorder = lerp(
+        pixelAccent,
+        pixelOnAccent,
+        0.2f * tokens.surfaceBorderAlpha.coerceIn(0f, 1f),
+    ).copy(alpha = 1f)
 
     val playPauseIcon = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow
     val playPausePixelIcon = if (isPlaying) R.drawable.ic_pause_pixel else R.drawable.ic_play_pixel

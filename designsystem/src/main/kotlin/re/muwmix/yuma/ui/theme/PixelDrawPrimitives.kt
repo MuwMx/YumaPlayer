@@ -13,9 +13,9 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-internal fun DrawScope.drawPixelFill(
+private inline fun forEachPixelFillRect(
     geometry: PixelBoxGeometry,
-    color: Color,
+    draw: (left: Float, top: Float, width: Float, height: Float) -> Unit,
 ) {
     val w = geometry.widthPx
     val h = geometry.heightPx
@@ -24,41 +24,73 @@ internal fun DrawScope.drawPixelFill(
     val bottomRows = max(geometry.blSteps, geometry.brSteps)
     val midTop = (topRows * s).coerceAtMost(h)
     val midBottom = (h - bottomRows * s).coerceAtLeast(midTop)
+    val hasMiddle = midBottom > midTop
 
     for (i in 0 until topRows) {
         val y0 = i * s
-        val y1 = ((i + 1) * s).coerceAtMost(midTop)
+        val baseY1 = ((i + 1) * s).coerceAtMost(midTop)
+        // Overlap 1px downward into the wider row below (or full-width middle) to avoid AA seams.
+        val y1 = when {
+            i < topRows - 1 -> (baseY1 + 1).coerceAtMost(midTop)
+            hasMiddle -> (baseY1 + 1).coerceAtMost(midBottom)
+            else -> baseY1
+        }
         val left = if (i < geometry.tlSteps) geometry.tlInsets[i] * s else 0
         val right = w - if (i < geometry.trSteps) geometry.trInsets[i] * s else 0
         if (right > left && y1 > y0) {
-            drawRect(
-                color = color,
-                topLeft = Offset(left.toFloat(), y0.toFloat()),
-                size = Size((right - left).toFloat(), (y1 - y0).toFloat()),
-            )
+            draw(left.toFloat(), y0.toFloat(), (right - left).toFloat(), (y1 - y0).toFloat())
         }
     }
 
-    if (midBottom > midTop) {
-        drawRect(
-            color = color,
-            topLeft = Offset(0f, midTop.toFloat()),
-            size = Size(w.toFloat(), (midBottom - midTop).toFloat()),
-        )
+    if (hasMiddle) {
+        draw(0f, midTop.toFloat(), w.toFloat(), (midBottom - midTop).toFloat())
     }
 
     for (i in 0 until bottomRows) {
-        val y0 = (h - (i + 1) * s).coerceAtLeast(midBottom)
+        val baseY0 = (h - (i + 1) * s).coerceAtLeast(midBottom)
+        // Overlap 1px upward into the wider row above (or full-width middle) to avoid AA seams.
+        val y0 = when {
+            i < bottomRows - 1 -> (baseY0 - 1).coerceAtLeast(midBottom)
+            hasMiddle -> (baseY0 - 1).coerceAtLeast(midTop)
+            else -> baseY0
+        }
         val y1 = h - i * s
         val left = if (i < geometry.blSteps) geometry.blInsets[i] * s else 0
         val right = w - if (i < geometry.brSteps) geometry.brInsets[i] * s else 0
         if (right > left && y1 > y0) {
-            drawRect(
-                color = color,
-                topLeft = Offset(left.toFloat(), y0.toFloat()),
-                size = Size((right - left).toFloat(), (y1 - y0).toFloat()),
-            )
+            draw(left.toFloat(), y0.toFloat(), (right - left).toFloat(), (y1 - y0).toFloat())
         }
+    }
+
+    if (!hasMiddle && topRows > 0 && bottomRows > 0) {
+        val lastTop = topRows - 1
+        val lastBot = bottomRows - 1
+        val seamLeft = max(
+            if (lastTop < geometry.tlSteps) geometry.tlInsets[lastTop] * s else 0,
+            if (lastBot < geometry.blSteps) geometry.blInsets[lastBot] * s else 0,
+        )
+        val seamRight = min(
+            w - if (lastTop < geometry.trSteps) geometry.trInsets[lastTop] * s else 0,
+            w - if (lastBot < geometry.brSteps) geometry.brInsets[lastBot] * s else 0,
+        )
+        val seamTop = (midTop - 1).coerceAtLeast(0)
+        val seamBottom = (midTop + 1).coerceAtMost(h)
+        if (seamRight > seamLeft && seamBottom > seamTop) {
+            draw(seamLeft.toFloat(), seamTop.toFloat(), (seamRight - seamLeft).toFloat(), (seamBottom - seamTop).toFloat())
+        }
+    }
+}
+
+internal fun DrawScope.drawPixelFill(
+    geometry: PixelBoxGeometry,
+    color: Color,
+) {
+    forEachPixelFillRect(geometry) { left, top, width, height ->
+        drawRect(
+            color = color,
+            topLeft = Offset(left, top),
+            size = Size(width, height),
+        )
     }
 }
 
@@ -66,48 +98,12 @@ internal fun DrawScope.drawPixelFill(
     geometry: PixelBoxGeometry,
     brush: Brush,
 ) {
-    val w = geometry.widthPx
-    val h = geometry.heightPx
-    val s = geometry.stepPx
-    val topRows = max(geometry.tlSteps, geometry.trSteps)
-    val bottomRows = max(geometry.blSteps, geometry.brSteps)
-    val midTop = (topRows * s).coerceAtMost(h)
-    val midBottom = (h - bottomRows * s).coerceAtLeast(midTop)
-
-    for (i in 0 until topRows) {
-        val y0 = i * s
-        val y1 = ((i + 1) * s).coerceAtMost(midTop)
-        val left = if (i < geometry.tlSteps) geometry.tlInsets[i] * s else 0
-        val right = w - if (i < geometry.trSteps) geometry.trInsets[i] * s else 0
-        if (right > left && y1 > y0) {
-            drawRect(
-                brush = brush,
-                topLeft = Offset(left.toFloat(), y0.toFloat()),
-                size = Size((right - left).toFloat(), (y1 - y0).toFloat()),
-            )
-        }
-    }
-
-    if (midBottom > midTop) {
+    forEachPixelFillRect(geometry) { left, top, width, height ->
         drawRect(
             brush = brush,
-            topLeft = Offset(0f, midTop.toFloat()),
-            size = Size(w.toFloat(), (midBottom - midTop).toFloat()),
+            topLeft = Offset(left, top),
+            size = Size(width, height),
         )
-    }
-
-    for (i in 0 until bottomRows) {
-        val y0 = (h - (i + 1) * s).coerceAtLeast(midBottom)
-        val y1 = h - i * s
-        val left = if (i < geometry.blSteps) geometry.blInsets[i] * s else 0
-        val right = w - if (i < geometry.brSteps) geometry.brInsets[i] * s else 0
-        if (right > left && y1 > y0) {
-            drawRect(
-                brush = brush,
-                topLeft = Offset(left.toFloat(), y0.toFloat()),
-                size = Size((right - left).toFloat(), (y1 - y0).toFloat()),
-            )
-        }
     }
 }
 
