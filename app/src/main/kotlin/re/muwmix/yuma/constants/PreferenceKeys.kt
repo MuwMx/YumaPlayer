@@ -177,6 +177,7 @@ enum class SliderStyle {
     Circular,
     Simple,
     Stardust,
+    Pixel,
 }
 
 const val SYSTEM_DEFAULT = "SYSTEM_DEFAULT"

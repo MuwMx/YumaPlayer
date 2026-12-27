@@ -637,6 +637,7 @@
     <string name="slider_style_circular">Circular</string>
     <string name="slider_style_simple">Simple</string>
     <string name="slider_style_stardust">Stardust</string>
+    <string name="slider_style_pixel">Pixel</string>
     <string name="misc">Misc</string>
     <string name="marquee_enabled">Scrolling text</string>
     <string name="marquee_enabled_desc">Enable automatic scrolling for long titles</string>

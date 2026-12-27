@@ -7,6 +7,7 @@ package re.muwmix.yuma.ui.player.player_0
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -45,6 +46,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.isActive
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.sin
 import re.muwmix.yuma.constants.SliderStyle
 import re.muwmix.yuma.constants.SliderStyleKey
@@ -53,6 +55,15 @@ import re.muwmix.yuma.utils.rememberEnumPreference
 import kotlin.random.Random
 
 private const val StardustParticleCount = 48
+private const val PixelWaveCycleMs = 1600
+private const val PixelWaveHalfWidth = 0.28f
+
+private fun pixelWaveStrength(position: Float, wavePos: Float): Float {
+    val waveDist = abs(position - wavePos)
+    val wrapped = if (waveDist < 0.5f) waveDist else 1f - waveDist
+    val t = (1f - wrapped / PixelWaveHalfWidth).coerceIn(0f, 1f)
+    return t * t * (3f - 2f * t)
+}
 
 private class StardustDriftParticle(
     var normX: Float,
@@ -97,12 +108,36 @@ internal fun PlayerProgressSlider(
 ) {
     val sliderStyle by rememberEnumPreference(SliderStyleKey, defaultValue = SliderStyle.Stardust)
     val isStardust = sliderStyle == SliderStyle.Stardust
+    val isPixel = sliderStyle == SliderStyle.Pixel
     val disableAnimations = LocalDisableAnimations.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
     var isPressed by remember { mutableStateOf(false) }
     var isDragged by remember { mutableStateOf(false) }
     val isInteracting = isPressed || isDragged
+
+    val pixelInteractionScale by animateFloatAsState(
+        targetValue = if (isInteracting) 1.25f else 1f,
+        animationSpec = tween(durationMillis = 200),
+        label = "PlayerProgressSliderPixelScale",
+    )
+
+    val pixelWavePhase = remember { Animatable(0f) }
+    LaunchedEffect(lifecycleOwner, isPixel, disableAnimations, isPlaying) {
+        if (!isPixel || disableAnimations || !isPlaying) return@LaunchedEffect
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (isActive) {
+                pixelWavePhase.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(
+                        durationMillis = PixelWaveCycleMs,
+                        easing = LinearEasing,
+                    ),
+                )
+                pixelWavePhase.snapTo(0f)
+            }
+        }
+    }
 
     val trackHeight by animateDpAsState(
         targetValue = if (isStardust) {
@@ -246,6 +281,71 @@ internal fun PlayerProgressSlider(
                 } else Modifier
             ),
     ) {
+        val animatedMarkerStart = markerStartAnimatable.value
+
+        if (isPixel) {
+            if (size.width <= 0f) return@Canvas
+            val fraction = progressFractionProvider().coerceIn(0f, 1f)
+            val wavePos = pixelWavePhase.value
+            val centerY = size.height * 0.5f
+
+            val scale = pixelInteractionScale
+            val basePx = 3.dp.toPx() * scale
+            val maxPx = 4.6.dp.toPx() * scale
+            val thumbBasePx = 6.5.dp.toPx() * scale
+            val pitchPx = 6.5.dp.toPx()
+
+            val edgeInset = maxPx * 0.5f
+            val usableWidth = (size.width - maxPx).coerceAtLeast(0f)
+            val count = ((usableWidth / pitchPx).toInt() + 1).coerceAtLeast(1)
+            val stepX = if (count > 1) usableWidth / (count - 1) else 0f
+
+            val rawProgressX = fraction * size.width
+            val markerStartX = size.width * animatedMarkerStart
+            val hasMarker = animatedMarkerStart < 0.999f
+
+            val headColor = lerp(accentColor, Color.White, 0.45f)
+            val tailColor = accentColor.copy(alpha = 0.42f)
+            val unfilledColor = Color.White.copy(alpha = 0.22f)
+            val markerUnfilledColor = accentColor.copy(alpha = 0.45f)
+
+            for (i in 0 until count) {
+                val cx = edgeInset + i * stepX
+                val color: Color
+                val pixelPx: Float
+                if (cx <= rawProgressX) {
+                    val trailT = if (rawProgressX > 0f) (cx / rawProgressX).coerceIn(0f, 1f) else 0f
+                    val wave = pixelWaveStrength(trailT, wavePos)
+                    val nearHead = ((trailT - 0.85f) / 0.15f).coerceIn(0f, 1f)
+                    val crest = maxOf(wave, nearHead * 0.55f)
+                    val baseColor = lerp(tailColor, accentColor, (0.28f + 0.72f * trailT).coerceIn(0f, 1f))
+                    color = lerp(baseColor, headColor, crest * 0.50f)
+                    pixelPx = basePx + (maxPx - basePx) * crest
+                } else {
+                    color = if (hasMarker && cx >= markerStartX) markerUnfilledColor else unfilledColor
+                    pixelPx = basePx
+                }
+                val halfPx = pixelPx * 0.5f
+                drawRect(
+                    color = color,
+                    topLeft = Offset(cx - halfPx, centerY - halfPx),
+                    size = Size(pixelPx, pixelPx),
+                )
+            }
+
+            val thumbWave = pixelWaveStrength(1f, wavePos)
+            val thumbPx = thumbBasePx * (0.94f + 0.06f * thumbWave)
+            val thumbHalf = thumbPx * 0.5f
+            val thumbX = rawProgressX.coerceIn(thumbHalf, (size.width - thumbHalf).coerceAtLeast(thumbHalf))
+            val thumbColor = lerp(accentColor, headColor, 0.72f + 0.28f * thumbWave)
+            drawRect(
+                color = thumbColor,
+                topLeft = Offset(thumbX - thumbHalf, centerY - thumbHalf),
+                size = Size(thumbPx, thumbPx),
+            )
+            return@Canvas
+        }
+
         val trackHeightPx = trackHeight.toPx()
         val top = (size.height - trackHeightPx) / 2f
 
@@ -256,7 +356,6 @@ internal fun PlayerProgressSlider(
             cornerRadius = CornerRadius(trackHeightPx / 2f, trackHeightPx / 2f),
         )
 
-        val animatedMarkerStart = markerStartAnimatable.value
         if (animatedMarkerStart < 0.999f) {
             val startX = size.width * animatedMarkerStart
             drawRoundRect(

@@ -734,6 +734,7 @@
     <string name="slider_style_thick">Толстый</string>
     <string name="slider_style_circular">Круговой</string>
     <string name="slider_style_simple">Простой</string>
+    <string name="slider_style_pixel">Пиксельный</string>
     <string name="stream_bypass_proxy">Не использовать прокси для потоков</string>
     <string name="stream_bypass_proxy_desc">Поток напрямую</string>
     <string name="pause_on_device_mute">Пауза при нулевой громкости</string>

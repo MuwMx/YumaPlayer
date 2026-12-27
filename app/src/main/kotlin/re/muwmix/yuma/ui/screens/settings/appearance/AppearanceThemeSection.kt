@@ -251,10 +251,11 @@ fun AppearanceThemeSection(
                 title = { Text(stringResource(R.string.player_slider_style)) },
                 icon = { Icon(painterResource(R.drawable.tune), null, modifier = Modifier.size(24.dp)) },
                 selectedValue = sliderStyle,
-                values = listOf(SliderStyle.Standard, SliderStyle.Stardust),
+                values = listOf(SliderStyle.Standard, SliderStyle.Stardust, SliderStyle.Pixel),
                 valueText = {
                     when (it) {
                         SliderStyle.Stardust -> stringResource(R.string.slider_style_stardust)
+                        SliderStyle.Pixel -> stringResource(R.string.slider_style_pixel)
                         else -> stringResource(R.string.slider_style_standard)
                     }
                 },
