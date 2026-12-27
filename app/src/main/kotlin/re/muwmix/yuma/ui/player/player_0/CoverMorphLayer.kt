@@ -465,14 +465,16 @@ internal fun CoverMorphLayer(
                         val nodeHeight = glassNodeHeight(node).toFloat()
                         if (nodeWidth <= 0f || nodeHeight <= 0f) return@drawWithContent
 
-                        val scaleX = size.width / nodeWidth
-                        val scaleY = size.height / nodeHeight
+                        val scale = maxOf(size.width / nodeWidth, size.height / nodeHeight)
+                        val dx = (size.width - nodeWidth * scale) * 0.5f
+                        val dy = (size.height - nodeHeight * scale) * 0.5f
                         if (liveAlpha < 0.999f) {
                             val alphaInt = (liveAlpha * 255f).roundToInt().coerceIn(0, 255)
                             drawIntoCanvas { canvas ->
                                 val native = canvas.nativeCanvas
                                 val saveCount = native.saveLayerAlpha(0f, 0f, size.width, size.height, alphaInt)
-                                native.scale(scaleX, scaleY, 0f, 0f)
+                                native.translate(dx, dy)
+                                native.scale(scale, scale)
                                 native.drawGlassNode(node)
                                 native.restoreToCount(saveCount)
                             }
@@ -480,7 +482,8 @@ internal fun CoverMorphLayer(
                             drawIntoCanvas { canvas ->
                                 val native = canvas.nativeCanvas
                                 val saveCount = native.save()
-                                native.scale(scaleX, scaleY, 0f, 0f)
+                                native.translate(dx, dy)
+                                native.scale(scale, scale)
                                 native.drawGlassNode(node)
                                 native.restoreToCount(saveCount)
                             }

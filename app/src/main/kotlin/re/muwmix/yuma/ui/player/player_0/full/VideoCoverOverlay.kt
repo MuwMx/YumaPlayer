@@ -71,7 +71,7 @@ internal fun VideoCoverOverlay(
         derivedStateOf {
             !state.isImmersiveEnabled &&
                 !isCoverOverlayVisible &&
-                slideOffset() > 0.15f &&
+                slideOffset() > 0.01f &&
                 queueFractionProvider().coerceIn(0f, 1f) < 0.95f &&
                 lyricsFractionProvider().coerceIn(0f, 1f) < 0.05f
         }
@@ -86,7 +86,7 @@ internal fun VideoCoverOverlay(
         derivedStateOf {
             hasLiveBackdrop &&
                 !state.isImmersiveEnabled &&
-                slideOffset() > 0.15f
+                slideOffset() > 0.01f
         }
     }
 

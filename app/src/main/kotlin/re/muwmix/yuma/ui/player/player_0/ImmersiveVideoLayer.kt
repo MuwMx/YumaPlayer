@@ -52,7 +52,7 @@ internal fun ImmersiveVideoLayer(
         derivedStateOf {
             state.isImmersiveEnabled &&
                 !isOverlayVisible &&
-                expansionFractionProvider() > 0.15f &&
+                expansionFractionProvider() > 0.01f &&
                 queueFractionProvider().coerceIn(0f, 1f) < 0.05f &&
                 lyricsFractionProvider().coerceIn(0f, 1f) < 0.05f
         }
@@ -67,7 +67,7 @@ internal fun ImmersiveVideoLayer(
         derivedStateOf {
             hasLiveBackdrop &&
                 state.isImmersiveEnabled &&
-                expansionFractionProvider() > 0.15f
+                expansionFractionProvider() > 0.01f
         }
     }
 
