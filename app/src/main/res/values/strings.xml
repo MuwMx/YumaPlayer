@@ -437,7 +437,7 @@
     <string name="custom_font_desc">Pick a .ttf file</string>
     <string name="custom_font_invalid">Pick a .ttf font file</string>
     <string name="dot_matrix_accents">Dot-Matrix Accents</string>
-    <string name="dot_matrix_accents_desc">Use monospace accent typography for headers and counters</string>
+    <string name="dot_matrix_accents_desc">Monospace headers and counters</string>
     <string name="color_palette">Color Palette</string>
     <string name="customize_theme_colors">Choose theme colors</string>
     <string name="ui_customizer">UI Customizer</string>
@@ -473,7 +473,7 @@
     <string name="ui_customizer_bg_effect_alpha">Background effect alpha</string>
     <string name="ui_customizer_pixel_corners">Pixel corners</string>
     <string name="pixel_mascot_overlay_title">Pixel mascot overlay</string>
-    <string name="pixel_mascot_overlay_subtitle">Floating companion while music plays; drag to X to hide for 5 min</string>
+    <string name="pixel_mascot_overlay_subtitle">Floating companion during playback</string>
     <string name="pixel_mascot_restore_now">Restore mascot now</string>
     <string name="pixel_mascot_hidden_toast">Mascot will be back in 5 min (´･ω･`)</string>
     <string name="pixel_mascot_restore_action">Restore</string>
