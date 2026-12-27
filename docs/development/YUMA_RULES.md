@@ -180,3 +180,35 @@ If a rule conflicts with an implementation, the rule takes precedence.
 - **Adaptive Coil RAM Profile:** Scale image memory cache ratio by `memoryClass` / `isLowRamDevice` (`0.08–0.15`, within `§10` `<= 0.30` ceiling), enable `allowRgb565(true)`, and initialize `diskCache` lazily.
 - **Unified `durationScale` & Clock Suspension:** Compose animations and custom frame loops (`withFrameNanos`, tickers) must respect system `ANIMATOR_DURATION_SCALE` (target `WindowRecomposer` `durationScale`) and stop completely when paused or off-screen.
 - **Quantization & Pre-Allocation of Expensive Objects:** Quantize `RenderEffect` blur radii into buckets (`0.5 / 1 / 2 / 4 px`), cache `RuntimeShader` instances per surface, and pre-allocate or cache animated `RoundedCornerShape` instances instead of allocating per frame.
+
+---
+
+## 12. Performance & Architecture Guardrails (YumaPlayer)
+
+### 1. Память, ассеты и буферы
+- **Крупные `nodpi`-спрайты и ассеты:** не предзагружать все PNG через `remember { mapOf(...) }` в `ARGB_8888`. Декодировать лениво через `inSampleSize` под фактический `dp * density` слота с ограниченным LRU-кэшем (пример: `YumaGlobalMascotOverlay.kt`, срез ~46 MiB → 1.4–6.6 MiB).
+- **ExoPlayer `DefaultLoadControl`:** всегда явно задавать `setTargetBufferBytes(...)` для основного и crossfade-плеера (ориентир: `8 MB` / `12 MB`), не полагаться на дефолтные лимиты времени без потолка по байтам.
+- **Тяжёлые словари и кэши (`kuromoji`):** освобождать в `App.onTrimMemory` при `TRIM_MEMORY_UI_HIDDEN`, `TRIM_MEMORY_BACKGROUND` и low-RAM сигналах, до раннего выхода по `memoryCache ?: return`.
+- **BitmapLoader для уведомлений и MediaSession:** ставить `.memoryCachePolicy(CachePolicy.DISABLED)`, не задавать отдельный `memoryCacheKey("notification:...")`, копировать в immutable `ARGB_8888` только при `config != ARGB_8888 || isMutable`. Для HTTP/HTTPS указывать общий `diskCacheKey`.
+
+### 2. GPU, offscreen-слои и Compose-дерево
+- **`CompositingStrategy.Offscreen`:** не держать включённым в покое ради редких переходов или масок (пример: `CoverMorphLayer`, `FadingEdge`, `MarqueeText`). Для `BlendMode.DstIn` (как `PlayerArtworkFade`) отключать `Offscreen` нельзя, иначе вместо градиента вылезет чёрный прямоугольник.
+- **Полноэкранные блюры и `glassRoot`:** на каждый `Modifier.glassRoot(...)` передавать `isActive = { ... }`. Не рендерить статичный `PlayerBlurBackdrop` под полностью непрозрачным `CanvasLiveBlurLayer` (`alpha >= 0.995f`) и не рисовать резкое изображение под непрозрачным `GlassPillBackground` (`blurDisabled` / API < 31 оставлять как фолбэк).
+- **Скрытое дерево под Full Player:** не читать высокочастотные стейты (`playerUiState`, `playbackState`, `isPlaying`, `error`) наверху в `ScaffoldShell` — опускать подписки в листья (`PlayerOverlayScope`, `MascotOverlayScope`). При `LocalAppContentObscured == true` навешивать `Modifier.clearAndSetSemantics {}` на фоновый `NavigationHost` и перекрытый тулбар.
+
+### 3. Жизненный цикл плееров, скипов и визуальных переходов
+- **Canvas `ExoPlayer`:** не оборачивать `rememberCanvasPlaybackController(...)` в `if` по открытию/закрытию шторки (`>= 0.995f` / `<= 0.005f`). Держать контроллер на стабильном уровне с немедленной паузой/`stop()`/`clearVideoSurface()` при сворачивании и отложенным `release()` по таймауту простоя (45 с).
+- **Без урезания качества как «быстрого фикса»:** не снижать разрешение/битрейт видео-Canvas (`setMaxVideoSize` / `setMaxVideoBitrate`) и не ухудшать чёткость маскота/обложек ради обхода архитектурных тормозов — сначала убирать лишние пересоздания, GC и offscreen-слои.
+- **Быстрые скипы:** тяжёлые побочные задачи (`YouTubeVideoSession`, видео-декодер, `Crossmix`-анализ, пересчёт полноэкранного блюра и темы) откладывать за settle-debounce / окончание анимации прокрутки карусели, чтобы промежуточные треки не вызывали шторм `c2.qti.avc.decoder` и паузы GC.
+- **Удержание кадра и обложки:** до `onRenderedFirstFrame` (видео/Canvas) или готовности новой обложки удерживать текущую обложку/последний валидный кадр без сброса в заглушку маскота. Заглушку показывать только при отсутствии URL или реальной ошибке загрузки.
+
+### 4. Сеть, резолверы и логи
+- **Ожидаемые сетевые ошибки и промахи:** не пропускать ожидаемые промахи (`Could not find format url`, `BetterLyricsTransientException` с `401`/`429`/`5xx`, `get_transcript`) через `reportException()` / `printStackTrace()` в `System.err`. Логировать через `Timber.d`, сохраняя классификацию `TransientFailure`, чтобы временные ошибки не попадали в долгий `negativeCache`.
+- **Дедупликация запросов:** кэшировать и дедуплицировать in-flight запросы `base.js` (`PlayerScriptClient`) и повторяющиеся `albumId` / пустые промахи в `AppleMusicProvider` внутри одного поиска и сессии.
+- **Провайдеры лирики:** в `orderedProviders()` обязательно фильтровать через `provider.isEnabled(context)`.
+
+### 5. Baseline Profile и порядок измерений
+- **Сгенерированные профили:** файлы `app/src/fossMobileArm64{Profile,Release}/generated/baselineProfiles/{baseline-prof,startup-prof}.txt` держать в git (при `automaticGenerationDuringBuild = false` и `saveInSrc = true` без них сборка теряет AOT-правила для Compose/Media3/Coil). Переснимать после крупных апдейтов библиотек или заметной переделки плеера/старта.
+- **Протокол замера (`gfxinfo` / `meminfo` / `logcat`):** делать строго `logcat -c` + `dumpsys gfxinfo ... reset` → сценарий (отдельно ручные свайпы и отдельно серия нажатий Next/Prev) → снятие всех 3 файлов. Прогон без переключений треков в `logcat` для оценки свайпов не засчитывать.
+- **Сравнение с peer-репами:** не опираться на сигнатуры/индексы (вроде XERJ без тела функций) — проверять реальные файлы на диске (`путь:строка`).
+- **Диагностика перед правками:** сначала локализовать первопричину по дампу/логам и `файл:строка`, потом менять код отдельными логическими коммитами по одной теме.
