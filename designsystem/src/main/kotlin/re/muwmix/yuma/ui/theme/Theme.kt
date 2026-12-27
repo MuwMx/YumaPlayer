@@ -264,6 +264,11 @@ fun ColorScheme.pureBlack(apply: Boolean) =
         copy(
             surface = Color.Black,
             background = Color.Black,
+            surfaceContainerLowest = Color.Black,
+            surfaceContainerLow = Color(0xFF0A0A0C),
+            surfaceContainer = Color(0xFF121215),
+            surfaceContainerHigh = Color(0xFF19191D),
+            surfaceContainerHighest = Color(0xFF222227),
         )
     } else {
         this
