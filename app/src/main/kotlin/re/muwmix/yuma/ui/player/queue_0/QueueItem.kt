@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -282,7 +283,7 @@ private fun QueueItemThumbnail(
                     .fillMaxSize()
                     .background(
                         color = Color.Black.copy(alpha = ActiveBoxAlpha),
-                        shape = QueueThumbnailShape,
+                        shape = if (tokens.pixelCornersEnabled) RectangleShape else QueueThumbnailShape,
                     ),
         )
     }

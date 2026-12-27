@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -46,8 +47,10 @@ import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.ListThumbnailSize
+import re.muwmix.yuma.constants.YumaThumbnailCornerRadius
 import re.muwmix.yuma.ui.main.LocalCropThumbnailToSquare
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.PixelCornerShape
 import re.muwmix.yuma.ui.theme.yumaCoverBorder
 import re.muwmix.yuma.ui.utils.resize
 
@@ -179,6 +182,20 @@ fun ItemThumbnail(
             }
         }
 
+        val activeOverlayShape = if (tokens.pixelCornersEnabled && albumIndex == null) {
+            val cornerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(YumaThumbnailCornerRadius.value)
+            val stepDp = tokens.pixelStepDp
+            remember(cornerRadiusDp, stepDp, density) {
+                PixelCornerShape(
+                    corner = cornerRadiusDp.dp,
+                    step = stepDp.dp,
+                    density = density,
+                )
+            }
+        } else {
+            null
+        }
+
         PlayingIndicatorBox(
             isActive = isActive,
             playWhenReady = isPlaying,
@@ -195,6 +212,7 @@ fun ItemThumbnail(
             modifier =
                 Modifier
                     .fillMaxSize()
+                    .then(if (activeOverlayShape != null) Modifier.clip(activeOverlayShape) else Modifier)
                     .background(
                         color =
                             if (albumIndex != null) {
@@ -202,7 +220,7 @@ fun ItemThumbnail(
                             } else {
                                 Color.Black.copy(alpha = ActiveBoxAlpha)
                             },
-                        shape = shape,
+                        shape = if (activeOverlayShape != null) RectangleShape else shape,
                     ),
         )
     }
@@ -260,12 +278,29 @@ fun LocalThumbnail(
             enter = fadeIn(tween(500)),
             exit = fadeOut(tween(500)),
         ) {
+            val activeOverlayShape = if (tokens.pixelCornersEnabled) {
+                val cornerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(YumaThumbnailCornerRadius.value)
+                val stepDp = tokens.pixelStepDp
+                remember(cornerRadiusDp, stepDp, density) {
+                    PixelCornerShape(
+                        corner = cornerRadiusDp.dp,
+                        step = stepDp.dp,
+                        density = density,
+                    )
+                }
+            } else {
+                null
+            }
             Box(
                 contentAlignment = Alignment.Center,
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.4f), shape),
+                        .then(if (activeOverlayShape != null) Modifier.clip(activeOverlayShape) else Modifier)
+                        .background(
+                            color = Color.Black.copy(alpha = 0.4f),
+                            shape = if (activeOverlayShape != null) RectangleShape else shape,
+                        ),
             ) {
                 if (isPlaying) {
                     PlayingIndicator(
