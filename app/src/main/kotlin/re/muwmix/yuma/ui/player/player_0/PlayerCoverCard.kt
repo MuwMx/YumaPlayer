@@ -9,7 +9,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -30,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -185,7 +185,11 @@ fun PlayerCoverCard(
             .aspectRatio(aspectRatio, matchHeightConstraintsFirst = true)
             .graphicsLayer {
                 val isDraggingCover = if (carousel != null) carousel.dragging else abs(offsetX.value) > 1f
-                shadowElevation = if (isDraggingCover) 6.dp.toPx() else 14.dp.toPx()
+                shadowElevation = when {
+                    coverMorphState?.isMorphActive() == true -> 0f
+                    isDraggingCover -> 6.dp.toPx()
+                    else -> 14.dp.toPx()
+                }
                 shape = shape24
                 clip = false
                 ambientShadowColor = shadowColor.copy(alpha = 0.5f)
@@ -269,7 +273,11 @@ fun PlayerCoverCard(
                 }
             )
             .clip(shape24)
-            .background(surfaceColor),
+            .drawBehind {
+                if (coverMorphState?.isMorphActive() != true) {
+                    drawRect(surfaceColor)
+                }
+            },
         contentAlignment = Alignment.Center
     ) {
         val placeholder = painterResource(id = placeholderResId)
