@@ -33,6 +33,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flowOf
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.AppFontPreference
 import re.muwmix.yuma.constants.CustomFontNameKey
@@ -83,12 +84,10 @@ fun UiTokensCustomizerScreen(navController: NavController) {
     val resolvedAvatarUrl = if (showSpotifyProfile) spotifyAvatarUrl.ifBlank { accountImageUrl } else accountImageUrl
     val resolvedAccountName = if (showSpotifyProfile) spotifyAccountName.ifBlank { accountName } else accountName
 
-    val mediaMetadata = if (playerConnection != null) {
-        val state by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
-        state
-    } else {
-        null
+    val mediaMetadataFlow = remember(playerConnection) {
+        playerConnection?.mediaMetadata ?: flowOf(null)
     }
+    val mediaMetadata by mediaMetadataFlow.collectAsStateWithLifecycle(initialValue = null)
     val trackTitle = mediaMetadata?.title
     val trackSubtitle = remember(mediaMetadata) {
         mediaMetadata?.artists?.joinToString { it.name }?.takeIf { it.isNotBlank() }

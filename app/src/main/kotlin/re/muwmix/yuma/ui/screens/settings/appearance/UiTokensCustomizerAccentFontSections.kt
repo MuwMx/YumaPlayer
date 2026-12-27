@@ -36,8 +36,14 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import java.util.Locale
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.YumaButton
@@ -115,7 +121,7 @@ internal fun CustomizerAccentSection(
                 onClick = { onApplyAccentHex(null) },
             )
             TargetAccentColors.forEach { color ->
-                val hex = String.format("%06X", 0xFFFFFF and color.toArgb())
+                val hex = String.format(Locale.US, "%06X", 0xFFFFFF and color.toArgb())
                 val selected = draftTokens.customAccentHex.equals(hex, ignoreCase = true)
                 val swatchBorderWidth = if (selected) 2.5.dp else 1.dp
                 val swatchBorderColor = if (selected) {
@@ -126,6 +132,11 @@ internal fun CustomizerAccentSection(
                 Box(
                     modifier = Modifier
                         .size(32.dp)
+                        .semantics {
+                            contentDescription = "#$hex"
+                            role = Role.RadioButton
+                            this.selected = selected
+                        }
                         .yumaClickable { onApplyAccentHex(hex) }
                         .yumaHardShadow(
                             shape = swatchShape,

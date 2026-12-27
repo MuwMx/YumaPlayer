@@ -157,6 +157,7 @@ fun YumaGlobalMascotOverlay(
     var prevTrackId by remember { mutableStateOf(currentTrackId) }
     var prevIsLiked by remember { mutableStateOf(isLiked) }
     var isDragging by remember { mutableStateOf(false) }
+    var hasDraggedThisSession by remember { mutableStateOf(false) }
     var isInsideDismissZone by remember { mutableStateOf(false) }
     var hasInitializedPosition by remember { mutableStateOf(false) }
     var isRestingOnFloor by remember { mutableStateOf(YumaMascotPositionStore.isRestingOnFloor) }
@@ -261,6 +262,7 @@ fun YumaGlobalMascotOverlay(
 
             val hasValidBounds = minX.isFinite() && maxX.isFinite() && maxX > minX &&
                 minY.isFinite() && floorY.isFinite() && floorY > minY
+            var justReentered by remember { mutableStateOf(true) }
             val initialResting = YumaMascotPositionStore.isRestingOnFloor
             val offsetX = remember {
                 val initialX = if (hasValidBounds) {
@@ -280,7 +282,7 @@ fun YumaGlobalMascotOverlay(
             }
 
             LaunchedEffect(maxX, floorY, hasInitializedPosition) {
-                if (!hasInitializedPosition) {
+                if (!hasInitializedPosition || justReentered) {
                     if (!hasValidBounds) return@LaunchedEffect
                     YumaMascotPositionStore.hydrateIfNeeded()
                     val restoredResting = YumaMascotPositionStore.isRestingOnFloor
@@ -290,6 +292,7 @@ fun YumaGlobalMascotOverlay(
                     offsetY.snapTo(initialY)
                     isRestingOnFloor = restoredResting || (floorY > minY && initialY == floorY)
                     hasInitializedPosition = true
+                    justReentered = false
                 } else if (!isDragging && actionState == YumaMascotActionState.FALLING) {
                     settleJobY?.cancel()
                     settleJobY = null
@@ -393,6 +396,22 @@ fun YumaGlobalMascotOverlay(
             val currentDismissCenterX by rememberUpdatedState(dismissCenterX)
             val currentDismissCenterY by rememberUpdatedState(dismissCenterY)
 
+            LaunchedEffect(dataStore, hasValidBounds) {
+                if (!hasValidBounds) return@LaunchedEffect
+                dataStore.data.collect { prefs ->
+                    if (isDragging || hasDraggedThisSession) return@collect
+                    if (!YumaMascotPositionStore.hydrateFrom(prefs)) return@collect
+                    val restoredResting = YumaMascotPositionStore.isRestingOnFloor
+                    val targetX = YumaMascotPositionStore.restoreX(currentMinX, currentMaxX)
+                    val targetY = YumaMascotPositionStore.restoreY(currentMinY, currentFloorY, restoredResting)
+                    offsetX.snapTo(targetX)
+                    offsetY.snapTo(targetY)
+                    isRestingOnFloor = restoredResting || (currentFloorY > currentMinY && targetY == currentFloorY)
+                    hasInitializedPosition = true
+                    justReentered = false
+                }
+            }
+
             AnimatedVisibility(
                 visible = isDragging,
                 modifier = Modifier
@@ -483,6 +502,7 @@ fun YumaGlobalMascotOverlay(
                                     offsetY.stop()
                                 }
                                 isDragging = true
+                                hasDraggedThisSession = true
                                 isInsideDismissZone = false
                                 actionState = YumaMascotActionState.DRAG
                                 haptics.gestureStart()

@@ -61,6 +61,21 @@ object YumaMascotPositionStore {
         return true
     }
 
+    fun hydrateFrom(prefs: Preferences): Boolean {
+        if (hydrated) return false
+        val persistedX = prefs[PixelMascotPosXFractionKey]?.toValidFraction()
+        val persistedY = prefs[PixelMascotPosYFractionKey]?.toValidFraction()
+        val persistedResting = prefs[PixelMascotRestingOnFloorKey]
+        if (persistedX == null && persistedY == null && persistedResting == null) {
+            return false
+        }
+        savedXFraction = persistedX
+        savedYFraction = persistedY
+        isRestingOnFloor = persistedResting ?: true
+        hydrated = true
+        return true
+    }
+
     fun saveNormalized(
         dataStore: DataStore<Preferences>,
         x: Float,
