@@ -8,7 +8,6 @@
 
 package re.muwmix.yuma.ui.player.canvas.playback
 
-import android.app.ActivityManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -28,12 +27,8 @@ import re.muwmix.yuma.ui.player.canvas.network.createOkHttpClient
 import re.muwmix.yuma.ui.player.canvas.network.resolveCanvasCache
 import timber.log.Timber
 
-private const val CanvasMaxVideoWidth = 1_280
-private const val CanvasMaxVideoHeight = 1_280
-private const val CanvasLowRamMaxVideoSize = 720
-private const val CanvasMinVideoSize = 480
-private const val CanvasMaxBitrate = 8_000_000
-private const val CanvasLowRamMaxBitrate = 2_200_000
+private const val CanvasMaxVideoWidth = 4_096
+private const val CanvasMaxVideoHeight = 4_096
 
 @Composable
 internal fun rememberCanvasPlaybackController(
@@ -68,21 +63,6 @@ internal fun rememberCanvasPlaybackController(
                 canvasCache = canvasCache,
             )
         }
-    val (maxVideoSize, maxBitrate) =
-        remember(context) {
-            val isLowRam =
-                runCatching {
-                    context.getSystemService(ActivityManager::class.java)?.isLowRamDevice == true
-                }.getOrDefault(false)
-            val displayMetrics = context.resources.displayMetrics
-            val displayShortSide =
-                minOf(displayMetrics.widthPixels, displayMetrics.heightPixels)
-                    .coerceIn(CanvasMinVideoSize, 1_440)
-            val baseCap = if (isLowRam) minOf(CanvasMaxVideoWidth, CanvasLowRamMaxVideoSize) else CanvasMaxVideoWidth
-            val maxSize = minOf(baseCap, displayShortSide).coerceAtLeast(CanvasMinVideoSize)
-            val bitrate = if (maxSize <= CanvasLowRamMaxVideoSize || isLowRam) CanvasLowRamMaxBitrate else CanvasMaxBitrate
-            maxSize to bitrate
-        }
     val exoPlayer =
         remember(mediaSourceFactory) {
             val renderersFactory =
@@ -98,12 +78,7 @@ internal fun rememberCanvasPlaybackController(
                             .buildUpon()
                             .setForceHighestSupportedBitrate(true)
                             .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true)
-                            .setMaxVideoSize(
-                                minOf(maxVideoSize, CanvasMaxVideoWidth),
-                                minOf(maxVideoSize, CanvasMaxVideoHeight),
-                            )
-                            .setMaxVideoBitrate(maxBitrate)
-                            .setViewportSizeToPhysicalDisplaySize(true)
+                            .setMaxVideoSize(CanvasMaxVideoWidth, CanvasMaxVideoHeight)
                             .build()
                     volume = 0f
                     repeatMode = Player.REPEAT_MODE_ONE
