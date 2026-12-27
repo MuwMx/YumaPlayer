@@ -218,6 +218,7 @@
     <string name="enable_dynamic_theme">Включить динамическую тему</string>
     <string name="random_theme_on_startup">Случайная тема при запуске</string>
     <string name="random_theme_on_startup_desc">Применять случайную цветовую схему при каждом запуске приложения</string>
+    <string name="dot_matrix_accents">Акценты Dot-Matrix</string>
     <string name="dot_matrix_accents_desc">Моноширинные заголовки и счётчики</string>
     <string name="color_palette">Цветовая схема</string>
     <string name="customize_theme_colors">Цвета темы</string>

@@ -42,6 +42,7 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.YumaChip
 import re.muwmix.yuma.ui.component.YumaGooSwitch
 import re.muwmix.yuma.ui.component.YumaPixelPlayButton
+import re.muwmix.yuma.ui.component.yumaFavoritePainter
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaDesignTokensCodec
@@ -300,9 +301,7 @@ internal fun UiTokensCustomizerPreview(
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                painter = painterResource(
-                                    if (isLiked) R.drawable.favorite else R.drawable.favorite_border,
-                                ),
+                                painter = yumaFavoritePainter(isLiked = isLiked),
                                 contentDescription = stringResource(R.string.ui_customizer_preview_like),
                                 tint = if (isLiked) previewScheme.primary else previewScheme.onSecondaryContainer,
                                 modifier = Modifier.size(18.dp),
