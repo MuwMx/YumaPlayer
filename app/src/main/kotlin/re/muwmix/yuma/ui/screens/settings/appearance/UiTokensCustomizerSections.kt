@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -35,10 +36,16 @@ import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.component.YumaChip
 import re.muwmix.yuma.ui.component.YumaElasticSlider
 import re.muwmix.yuma.ui.component.YumaGooSwitch
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.YumaDesignPreset
 import re.muwmix.yuma.ui.theme.YumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaDesignTokensCodec
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
+import re.muwmix.yuma.ui.theme.yumaGlassCard
+import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import re.muwmix.yuma.utils.PreferenceStore
 import re.muwmix.yuma.utils.dataStore
 
@@ -141,12 +148,16 @@ internal fun CustomizerStyleSection(
     draftTokens: YumaDesignTokens,
     onDraftChange: (YumaDesignTokens) -> Unit,
     onPersistTokens: (YumaDesignTokens) -> Unit,
+    onDotMatrixAccentsChange: (Boolean) -> Unit,
     pixelMascotOverlayEnabled: Boolean,
     onPixelMascotOverlayEnabledChange: (Boolean) -> Unit,
     isMascotDismissed: Boolean,
     onRestoreMascotNow: () -> Unit,
 ) {
-    CustomizerSection(title = stringResource(R.string.ui_customizer_section_style)) {
+    CustomizerSection(
+        title = stringResource(R.string.ui_customizer_section_style),
+        tokens = draftTokens,
+    ) {
         CustomizerToggleRow(
             label = stringResource(R.string.ui_customizer_hard_shadow),
             checked = draftTokens.hardShadowEnabled,
@@ -154,6 +165,16 @@ internal fun CustomizerStyleSection(
                 val updated = draftTokens.copy(hardShadowEnabled = enabled).sanitized()
                 onDraftChange(updated)
                 onPersistTokens(updated)
+            },
+        )
+        CustomizerToggleRow(
+            label = stringResource(R.string.dot_matrix_accents),
+            subtitle = stringResource(R.string.dot_matrix_accents_desc),
+            checked = draftTokens.dotMatrixAccentsEnabled,
+            onCheckedChange = { enabled ->
+                val updated = draftTokens.copy(dotMatrixAccentsEnabled = enabled).sanitized()
+                onDraftChange(updated)
+                onDotMatrixAccentsChange(enabled)
             },
         )
         CustomizerToggleRow(
@@ -182,19 +203,51 @@ internal fun CustomizerStyleSection(
 @Composable
 internal fun CustomizerSection(
     title: String,
+    tokens: YumaDesignTokens = LocalYumaDesignTokens.current,
     content: @Composable () -> Unit,
 ) {
+    val cardShape = rememberYumaCardShape(tokens = tokens)
+    val isPixel = tokens.pixelCornersEnabled
+    val hasBorder = tokens.borderWidthDp > 0.01f && tokens.surfaceBorderAlpha > 0.01f
+    val borderColor = MaterialTheme.colorScheme.outline.copy(alpha = tokens.surfaceBorderAlpha)
+    val surfaceBg = LocalYumaSurfaceColor.current
+        .takeOrElse { MaterialTheme.colorScheme.surfaceContainer }
+        .copy(alpha = 1f)
+
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 4.dp),
         )
-        content()
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(end = 2.dp, bottom = 2.dp)
+                .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
+                .then(
+                    if (isPixel) {
+                        Modifier.yumaPixelSurface(
+                            backgroundColor = surfaceBg,
+                            borderColor = if (hasBorder) borderColor else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0f),
+                            borderWidth = tokens.borderWidthDp.dp,
+                            cornerRadiusDp = tokens.cornerRadiusDp,
+                            tokens = tokens,
+                        )
+                    } else {
+                        Modifier.yumaGlassCard(shape = cardShape)
+                    },
+                )
+                .padding(tokens.cardPaddingDp.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            content()
+        }
     }
 }
 

@@ -69,15 +69,33 @@ internal fun CustomizerAdvancedSection(
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val cardShape = rememberYumaCardShape(tokens = draftTokens)
+    val isPixel = draftTokens.pixelCornersEnabled
+    val hasBorder = draftTokens.borderWidthDp > 0.01f && draftTokens.surfaceBorderAlpha > 0.01f
+    val borderColor = MaterialTheme.colorScheme.outline.copy(alpha = draftTokens.surfaceBorderAlpha)
+    val surfaceBg = LocalYumaSurfaceColor.current
+        .takeOrElse { MaterialTheme.colorScheme.surfaceContainer }
+        .copy(alpha = 1f)
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(end = 2.dp, bottom = 2.dp)
                 .yumaClickable { expanded = !expanded }
                 .yumaHardShadow(shape = cardShape, enabled = draftTokens.hardShadowEnabled)
-                .yumaGlassCard(shape = cardShape)
-                .clip(cardShape)
+                .then(
+                    if (isPixel) {
+                        Modifier.yumaPixelSurface(
+                            backgroundColor = surfaceBg,
+                            borderColor = if (hasBorder) borderColor else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0f),
+                            borderWidth = draftTokens.borderWidthDp.dp,
+                            cornerRadiusDp = draftTokens.cornerRadiusDp,
+                            tokens = draftTokens,
+                        )
+                    } else {
+                        Modifier.yumaGlassCard(shape = cardShape)
+                    },
+                )
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
@@ -131,7 +149,10 @@ internal fun CustomizerGeometrySection(
     onDraftChange: (YumaDesignTokens) -> Unit,
     onPersistTokens: (YumaDesignTokens) -> Unit,
 ) {
-    CustomizerSection(title = stringResource(R.string.ui_customizer_section_geometry)) {
+    CustomizerSection(
+        title = stringResource(R.string.ui_customizer_section_geometry),
+        tokens = draftTokens,
+    ) {
         CustomizerSliderRow(
             label = stringResource(R.string.ui_customizer_card_spacing),
             value = draftTokens.cardSpacingDp,
@@ -196,35 +217,41 @@ internal fun CustomizerGeometrySection(
             onValueChange = { onDraftChange(draftTokens.copy(bgEffectAlpha = it)) },
             onValueChangeFinished = { onPersistTokens(draftTokens) },
         )
-        CustomizerToggleRow(
-            label = stringResource(R.string.ui_customizer_pixel_corners),
-            checked = draftTokens.pixelCornersEnabled,
-            onCheckedChange = { enabled ->
-                val updated = draftTokens.copy(pixelCornersEnabled = enabled).sanitized()
-                onDraftChange(updated)
-                onPersistTokens(updated)
-            },
-        )
-        if (draftTokens.pixelCornersEnabled) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.ui_customizer_pixel_step),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                YumaDesignTokens.ALLOWED_PIXEL_STEPS.forEach { step ->
-                    YumaChip(
-                        label = "${step.roundToInt()} dp",
-                        selected = draftTokens.pixelStepDp == step,
-                        onClick = {
-                            val updated = draftTokens.copy(pixelStepDp = step).sanitized()
-                            onDraftChange(updated)
-                            onPersistTokens(updated)
-                        },
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            CustomizerToggleRow(
+                label = stringResource(R.string.ui_customizer_pixel_corners),
+                checked = draftTokens.pixelCornersEnabled,
+                onCheckedChange = { enabled ->
+                    val updated = draftTokens.copy(pixelCornersEnabled = enabled).sanitized()
+                    onDraftChange(updated)
+                    onPersistTokens(updated)
+                },
+            )
+            AnimatedVisibility(visible = draftTokens.pixelCornersEnabled) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.ui_customizer_pixel_step),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
                     )
+                    YumaDesignTokens.ALLOWED_PIXEL_STEPS.forEach { step ->
+                        YumaChip(
+                            label = "${step.roundToInt()} dp",
+                            selected = draftTokens.pixelStepDp == step,
+                            onClick = {
+                                val updated = draftTokens.copy(pixelStepDp = step).sanitized()
+                                onDraftChange(updated)
+                                onPersistTokens(updated)
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -244,7 +271,10 @@ internal fun CustomizerIoSection(
 ) {
     val context = LocalContext.current
 
-    CustomizerSection(title = stringResource(R.string.ui_customizer_section_io)) {
+    CustomizerSection(
+        title = stringResource(R.string.ui_customizer_section_io),
+        tokens = draftTokens,
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
