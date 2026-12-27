@@ -58,9 +58,7 @@ internal fun PlayerCanvasArtworkHost(
     if ((!requireImmersive || state.isImmersiveEnabled) && canvasState.isCanvasEnabled && canvasState.artwork != null) {
         var isLocalVideoReady by remember { mutableStateOf(false) }
         LaunchedEffect(state.trackUrl, sharedController) {
-            if (sharedController == null) {
-                isLocalVideoReady = false
-            }
+            isLocalVideoReady = false
         }
         CanvasArtworkPlayer(
             primaryUrl = canvasState.primaryUrl,
