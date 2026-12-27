@@ -127,7 +127,7 @@ class LyricsHelper
         }
         private val negativeCache = LruCache<RequestKey, Long>(NEGATIVE_CACHE_MAX_ENTRIES)
         private val inFlight = mutableMapOf<RequestKey, InFlightEntry<String>>()
-        private val allInFlight = mutableMapOf<RequestKey, InFlightEntry<List<LyricsResult>>>()
+        private val allInFlight = mutableMapOf<RequestKey, AllLyricsInFlight>()
         private val providerPermits = Semaphore(MAX_CONCURRENT_PROVIDERS)
 
         suspend fun getLyrics(
@@ -275,8 +275,9 @@ class LyricsHelper
             if (forceRefresh) invalidateCache(request)
             while (true) {
                 currentCoroutineContext().ensureActive()
-                val existing: InFlightEntry<List<LyricsResult>>?
-                var entry: InFlightEntry<List<LyricsResult>>? = null
+                val existing: AllLyricsInFlight?
+                var entry: AllLyricsInFlight? = null
+                var subscription: WaiterSubscription? = null
                 val cached: CachedResults?
                 synchronized(cacheLock) {
                     cached = cache.get(request)?.takeIf { SystemClock.elapsedRealtime() < it.expiresAt }
@@ -285,14 +286,22 @@ class LyricsHelper
                     } else {
                         val generation = cacheGeneration
                         existing = allInFlight[request]
+                        val waiter = WaiterSubscription(callback)
                         if (existing != null) {
                             existing.waiters.incrementAndGet()
+                            synchronized(existing.callbacksLock) {
+                                existing.callbacks.add(waiter)
+                            }
                             entry = existing
                         } else {
-                            val created = createAllInFlight(request, providers, generation, callback)
+                            val created = createAllInFlight(request, providers, generation)
+                            synchronized(created.callbacksLock) {
+                                created.callbacks.add(waiter)
+                            }
                             allInFlight[request] = created
                             entry = created
                         }
+                        subscription = waiter
                     }
                 }
                 if (cached != null) {
@@ -300,26 +309,25 @@ class LyricsHelper
                     return@withContext
                 }
                 val activeEntry = entry ?: continue
+                val activeSubscription = subscription ?: continue
                 if (existing == null) {
                     activeEntry.job.start()
                 }
                 var decremented = false
                 try {
-                    val results = activeEntry.job.await()
-                    if (existing != null) {
-                        results.forEach(callback)
-                    }
+                    activeSubscription.drainFrom(activeEntry)
+                    activeEntry.job.await()
                     return@withContext
                 } catch (e: CancellationException) {
                     withContext(NonCancellable) {
-                        releaseWaiter(allInFlight, request, activeEntry)
+                        detachAndReleaseAllWaiter(request, activeEntry, activeSubscription)
                     }
                     decremented = true
                     currentCoroutineContext().ensureActive()
                     continue
                 } finally {
                     if (!decremented) {
-                        releaseWaiter(allInFlight, request, activeEntry)
+                        detachAndReleaseAllWaiter(request, activeEntry, activeSubscription)
                     }
                 }
             }
@@ -329,12 +337,11 @@ class LyricsHelper
             request: RequestKey,
             providers: List<LyricsProvider>,
             generation: Long,
-            callback: (LyricsResult) -> Unit,
-        ): InFlightEntry<List<LyricsResult>> {
-            lateinit var entry: InFlightEntry<List<LyricsResult>>
+        ): AllLyricsInFlight {
+            lateinit var entry: AllLyricsInFlight
             val job = scope.async(start = CoroutineStart.LAZY) {
                 if (!isNetworkAvailable()) return@async emptyList()
-                val results = fetchAllLyricsResults(request, providers, callback)
+                val results = fetchAllLyricsResults(request, providers, entry)
                 val sorted = results
                     .sortedWith(
                         compareByDescending<IndexedLyrics> { lyricsQuality(it.result.lyrics) }
@@ -356,7 +363,7 @@ class LyricsHelper
                 }
                 sorted
             }
-            entry = InFlightEntry(job)
+            entry = AllLyricsInFlight(job)
             job.invokeOnCompletion {
                 synchronized(cacheLock) {
                     if (allInFlight[request] === entry) {
@@ -367,10 +374,35 @@ class LyricsHelper
             return entry
         }
 
+        private fun detachAndReleaseAllWaiter(
+            request: RequestKey,
+            entry: AllLyricsInFlight,
+            subscription: WaiterSubscription,
+        ) {
+            subscription.active = false
+            synchronized(entry.callbacksLock) {
+                entry.callbacks.remove(subscription)
+            }
+            val shouldCancel = synchronized(cacheLock) {
+                val remaining = entry.waiters.decrementAndGet()
+                if (remaining <= 0) {
+                    if (allInFlight[request] === entry) {
+                        allInFlight.remove(request)
+                    }
+                    true
+                } else {
+                    false
+                }
+            }
+            if (shouldCancel) {
+                entry.job.cancel()
+            }
+        }
+
         private suspend fun fetchAllLyricsResults(
             request: RequestKey,
             providers: List<LyricsProvider>,
-            callback: (LyricsResult) -> Unit,
+            inFlightEntry: AllLyricsInFlight,
         ): List<IndexedLyrics> {
             val results = mutableListOf<IndexedLyrics>()
             coroutineScope {
@@ -422,7 +454,11 @@ class LyricsHelper
                         val entry = result.copy(result = result.result.copy(lyrics = normalized))
                         if (results.any { it.result == entry.result }) continue
                         results += entry
-                        callback(entry.result)
+                        val targets = synchronized(inFlightEntry.callbacksLock) {
+                            inFlightEntry.emitted.add(entry.result)
+                            inFlightEntry.callbacks.toList()
+                        }
+                        targets.forEach { it.drainFrom(inFlightEntry) }
                     }
                 } finally {
                     producer.cancel()
@@ -610,6 +646,45 @@ class LyricsHelper
             val job: Deferred<T>,
             val waiters: AtomicInteger = AtomicInteger(1),
         )
+
+        private class AllLyricsInFlight(
+            val job: Deferred<List<LyricsResult>>,
+            val waiters: AtomicInteger = AtomicInteger(1),
+        ) {
+            val callbacksLock = Any()
+            val callbacks = linkedSetOf<WaiterSubscription>()
+            val emitted = mutableListOf<LyricsResult>()
+        }
+
+        private class WaiterSubscription(
+            private val callback: (LyricsResult) -> Unit,
+        ) {
+            @Volatile
+            var active: Boolean = true
+            private val deliverLock = Any()
+            private var nextIndex = 0
+
+            fun drainFrom(entry: AllLyricsInFlight) {
+                if (!active) return
+                synchronized(deliverLock) {
+                    while (active) {
+                        val batch = synchronized(entry.callbacksLock) {
+                            if (nextIndex >= entry.emitted.size) {
+                                emptyList()
+                            } else {
+                                entry.emitted.subList(nextIndex, entry.emitted.size).toList()
+                            }
+                        }
+                        if (batch.isEmpty()) return
+                        for (item in batch) {
+                            if (!active) return
+                            callback(item)
+                            nextIndex++
+                        }
+                    }
+                }
+            }
+        }
 
         private data class RequestKey(
             val mediaId: String,

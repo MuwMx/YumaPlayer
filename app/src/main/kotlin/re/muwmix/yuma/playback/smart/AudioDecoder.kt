@@ -21,7 +21,6 @@ import java.io.FileDescriptor
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import timber.log.Timber
-import kotlin.math.roundToInt
 
 object AudioDecoder {
     private const val TIMEOUT_US = 10_000L
@@ -31,7 +30,6 @@ object AudioDecoder {
     const val MAX_HEAD_DECODE_MS: Long = 45_000L
     const val TAIL_WINDOW_MS: Long = 45_000L
     const val DECODE_WATCHDOG_MS: Long = 45_000L
-    const val MAX_FULL_DECODE_MS: Long = 720_000L
 
     data class DecodedAudio(
         val samples: FloatArray,
@@ -232,19 +230,12 @@ object AudioDecoder {
         return decode(cache, cacheKey, startMs = durationMs - TAIL_WINDOW_MS, endMs = durationMs)
     }
 
-    fun canDoFullPass(durationMs: Long?): Boolean =
-        durationMs != null && durationMs > TAIL_WINDOW_MS && durationMs <= MAX_FULL_DECODE_MS
-
-    fun fullPassWatchdogMs(durationMs: Long): Long =
-        (durationMs / 2 + 30_000L).coerceIn(DECODE_WATCHDOG_MS, 300_000L)
-
     private fun decodeInternal(
         setDataSource: (MediaExtractor) -> Unit,
         startMs: Long,
         endMs: Long,
         maxWindowMs: Long = MAX_HEAD_DECODE_MS,
         watchdogMs: Long = DECODE_WATCHDOG_MS,
-        decimateToTargetRate: Boolean = false,
     ): DecodedAudio? {
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
@@ -320,7 +311,6 @@ object AudioDecoder {
                         startUs = startUs,
                         endUs = endUs,
                         watchdogMs = watchdogMs,
-                        decimateToTargetRate = decimateToTargetRate,
                         decodeStartMs = decodeStartMs,
                     )
                 }.getOrNull()
@@ -353,18 +343,6 @@ object AudioDecoder {
             var sawOutputEOS = false
             var consecutiveTimeouts = 0
             val collector = FloatChunkList()
-            val decimateTargetRate = if (decimateToTargetRate) {
-                runCatching { TrackFeatures.sampleRate() }
-                    .getOrDefault(TARGET_SAMPLE_RATE)
-                    .takeIf { it.isFinite() && it > 0.0 } ?: TARGET_SAMPLE_RATE
-            } else {
-                Double.NaN
-            }
-            val decimateSink = if (decimateToTargetRate) {
-                DecimatingSink(collector, strideFor(sampleRate, decimateTargetRate))
-            } else {
-                null
-            }
             var wallClockAborted = false
 
             while (!sawOutputEOS) {
@@ -418,31 +396,17 @@ object AudioDecoder {
                             outputBuffer.limit(bufferInfo.offset + bufferInfo.size)
                             outputBuffer.order(ByteOrder.LITTLE_ENDIAN)
 
-                            val stopped = if (decimateSink != null) {
-                                extractMonoSamplesDecimated(
-                                    buffer = outputBuffer,
-                                    bufferSize = bufferInfo.size,
-                                    presentationTimeUs = bufferInfo.presentationTimeUs,
-                                    channelCount = channelCount,
-                                    sampleRate = sampleRate,
-                                    pcmEncoding = pcmEncoding,
-                                    startUs = startUs,
-                                    endUs = endUs,
-                                    sink = decimateSink,
-                                )
-                            } else {
-                                extractMonoSamples(
-                                    buffer = outputBuffer,
-                                    bufferSize = bufferInfo.size,
-                                    presentationTimeUs = bufferInfo.presentationTimeUs,
-                                    channelCount = channelCount,
-                                    sampleRate = sampleRate,
-                                    pcmEncoding = pcmEncoding,
-                                    startUs = startUs,
-                                    endUs = endUs,
-                                    collector = collector,
-                                )
-                            }
+                            val stopped = extractMonoSamples(
+                                buffer = outputBuffer,
+                                bufferSize = bufferInfo.size,
+                                presentationTimeUs = bufferInfo.presentationTimeUs,
+                                channelCount = channelCount,
+                                sampleRate = sampleRate,
+                                pcmEncoding = pcmEncoding,
+                                startUs = startUs,
+                                endUs = endUs,
+                                collector = collector,
+                            )
                             if (stopped) {
                                 sawOutputEOS = true
                             }
@@ -464,9 +428,6 @@ object AudioDecoder {
                         if (newFormat.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
                             pcmEncoding = newFormat.getInteger(MediaFormat.KEY_PCM_ENCODING)
                         }
-                        if (decimateSink != null) {
-                            decimateSink.retune(strideFor(sampleRate, decimateTargetRate))
-                        }
                     }
 
                     outputIndex == MediaCodec.INFO_TRY_AGAIN_LATER -> {
@@ -478,7 +439,6 @@ object AudioDecoder {
                 }
             }
 
-            decimateSink?.flush()
             var monoSamples: FloatArray? = collector.toFloatArray()
             if (wallClockAborted) {
                 Timber.tag("AudioDecoder").w("Decode stopped by watchdog, keeping ${monoSamples?.size ?: 0} decoded samples")
@@ -486,12 +446,6 @@ object AudioDecoder {
             if (monoSamples == null || monoSamples.isEmpty()) {
                 monoSamples = null
                 return null
-            }
-            if (decimateSink != null) {
-                val decimated = monoSamples
-                monoSamples = null
-                Timber.tag("AudioDecoder").d("decode ${android.os.SystemClock.elapsedRealtime() - decodeStartMs}ms via $decoderName (mono, ${decimated.size} samples)")
-                return DecodedAudio(decimated, formatDurationSeconds)
             }
 
             val targetRate = runCatching { TrackFeatures.sampleRate() }.getOrDefault(TARGET_SAMPLE_RATE)
@@ -560,7 +514,6 @@ object AudioDecoder {
         startUs: Long,
         endUs: Long,
         watchdogMs: Long,
-        decimateToTargetRate: Boolean,
         decodeStartMs: Long,
     ): FloatArray? {
         val validChannels = if (channelCount > 0) channelCount else 1
@@ -568,18 +521,6 @@ object AudioDecoder {
         val decoder = openOpusDecoder(opusSampleRate, validChannels) ?: return null
 
         val collector = FloatChunkList()
-        val decimateTargetRate = if (decimateToTargetRate) {
-            runCatching { TrackFeatures.sampleRate() }
-                .getOrDefault(TARGET_SAMPLE_RATE)
-                .takeIf { it.isFinite() && it > 0.0 } ?: TARGET_SAMPLE_RATE
-        } else {
-            Double.NaN
-        }
-        val decimateSink = if (decimateToTargetRate) {
-            DecimatingSink(collector, strideFor(opusSampleRate, decimateTargetRate))
-        } else {
-            null
-        }
 
         val inputBuffer = ByteBuffer.allocateDirect(32768)
         var reusableData = ByteArray(32768)
@@ -629,11 +570,7 @@ object AudioDecoder {
                                 sum += outPcm[base + c]
                             }
                             val mono = (sum * invChannels).coerceIn(-1.0f, 1.0f)
-                            if (decimateSink != null) {
-                                decimateSink.push(mono)
-                            } else {
-                                collector.add(mono)
-                            }
+                            collector.add(mono)
                         }
                         if (reachedEnd) break
                     }
@@ -649,18 +586,9 @@ object AudioDecoder {
             runCatching { decoder.close() }
         }
 
-        decimateSink?.flush()
         var monoSamples: FloatArray? = collector.toFloatArray()
         if (monoSamples == null || monoSamples.isEmpty()) {
             return null
-        }
-
-        if (decimateSink != null) {
-            val decimated = monoSamples
-            Timber.tag("AudioDecoder").d(
-                "decode ${android.os.SystemClock.elapsedRealtime() - decodeStartMs}ms via Kopus (mono, ${decimated.size} samples)"
-            )
-            return decimated
         }
 
         val targetRate = runCatching { TrackFeatures.sampleRate() }.getOrDefault(TARGET_SAMPLE_RATE)
@@ -680,129 +608,6 @@ object AudioDecoder {
             "decode ${android.os.SystemClock.elapsedRealtime() - decodeStartMs}ms via Kopus (mono, ${resampled.size} samples)"
         )
         return resampled
-    }
-
-    private fun strideFor(nativeRate: Int, targetRate: Double): Int {
-        if (!targetRate.isFinite() || targetRate <= 0.0 || nativeRate <= 0) return 1
-        return (nativeRate / targetRate).roundToInt().coerceAtLeast(1)
-    }
-
-    private class DecimatingSink(
-        private val out: FloatChunkList,
-        var stride: Int,
-    ) {
-        private var acc = 0.0
-        private var count = 0
-
-        fun push(value: Float) {
-            acc += value
-            count++
-            if (count >= stride) {
-                out.add((acc / stride).toFloat())
-                acc = 0.0
-                count = 0
-            }
-        }
-
-        fun retune(newStride: Int) {
-            if (count > 0) {
-                out.add((acc / count).toFloat())
-                acc = 0.0
-                count = 0
-            }
-            stride = newStride.coerceAtLeast(1)
-        }
-
-        fun flush() {
-            if (count > 0) {
-                out.add((acc / count).toFloat())
-                acc = 0.0
-                count = 0
-            }
-        }
-    }
-
-    private fun extractMonoSamplesDecimated(
-        buffer: java.nio.ByteBuffer,
-        bufferSize: Int,
-        presentationTimeUs: Long,
-        channelCount: Int,
-        sampleRate: Int,
-        pcmEncoding: Int,
-        startUs: Long,
-        endUs: Long,
-        sink: DecimatingSink,
-    ): Boolean {
-        val validChannels = if (channelCount > 0) channelCount else 1
-        val bytesPerSample = when (pcmEncoding) {
-            AudioFormat.ENCODING_PCM_FLOAT, AudioFormat.ENCODING_PCM_32BIT -> 4
-            AudioFormat.ENCODING_PCM_24BIT_PACKED -> 3
-            AudioFormat.ENCODING_PCM_8BIT -> 1
-            else -> 2
-        }
-        val bytesPerFrame = validChannels * bytesPerSample
-        val frameCount = bufferSize / bytesPerFrame
-        if (frameCount <= 0) return false
-
-        val frameDurationUs = 1_000_000.0 / sampleRate
-        if (presentationTimeUs >= 0L) {
-            val bufferEndUs = presentationTimeUs + (frameCount * frameDurationUs).toLong()
-            if (bufferEndUs < startUs) {
-                return false
-            }
-            if (presentationTimeUs > endUs) {
-                return true
-            }
-        }
-
-        for (i in 0 until frameCount) {
-            if (presentationTimeUs >= 0L) {
-                val frameTimeUs = presentationTimeUs + (i * frameDurationUs).toLong()
-                if (frameTimeUs < startUs) {
-                    buffer.position(buffer.position() + bytesPerFrame)
-                    continue
-                }
-                if (frameTimeUs > endUs) {
-                    return true
-                }
-            }
-
-            var sum = 0f
-            when (pcmEncoding) {
-                AudioFormat.ENCODING_PCM_FLOAT -> {
-                    for (ch in 0 until validChannels) {
-                        sum += buffer.float
-                    }
-                }
-                AudioFormat.ENCODING_PCM_8BIT -> {
-                    for (ch in 0 until validChannels) {
-                        val b = buffer.get().toInt() and 0xFF
-                        sum += (b - 128) / 128.0f
-                    }
-                }
-                AudioFormat.ENCODING_PCM_24BIT_PACKED -> {
-                    for (ch in 0 until validChannels) {
-                        val b0 = buffer.get().toInt() and 0xFF
-                        val b1 = buffer.get().toInt() and 0xFF
-                        val b2 = buffer.get().toInt()
-                        val sample = (b2 shl 16) or (b1 shl 8) or b0
-                        sum += sample / 8388608.0f
-                    }
-                }
-                AudioFormat.ENCODING_PCM_32BIT -> {
-                    for (ch in 0 until validChannels) {
-                        sum += (buffer.int.toDouble() / 2147483648.0).toFloat()
-                    }
-                }
-                else -> {
-                    for (ch in 0 until validChannels) {
-                        sum += buffer.short / 32768.0f
-                    }
-                }
-            }
-            sink.push(((sum / validChannels).coerceIn(-1.0f, 1.0f)))
-        }
-        return false
     }
 
     private fun extractMonoSamples(

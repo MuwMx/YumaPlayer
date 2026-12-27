@@ -429,6 +429,13 @@ internal class PlayerTransitionHandler(
                 scrobbleDurationMs = scrobbleDurationMs,
             ),
         )
+        scope.launch(Dispatchers.IO) {
+            if (dataStore.get(PersistentQueueKey, true)) {
+                withContext(Dispatchers.Main.immediate) {
+                    queueDelegate.saveQueueToDisk()
+                }
+            }
+        }
         metadataDelegate.ensurePresenceManager()
         if (!crossfadeHooks.isCrossfading) {
             crossfadeHooks.scheduleCrossfade()
@@ -466,12 +473,6 @@ internal class PlayerTransitionHandler(
             widgetDelegate.update()
             if (effect.shouldScrobbleStart) {
                 metadataDelegate.onScrobbleSongStart(effect.scrobbleMetadata, durationMs = effect.scrobbleDurationMs)
-            }
-        }
-        val shouldSave = withContext(Dispatchers.IO) { dataStore.get(PersistentQueueKey, true) }
-        if (shouldSave) {
-            withContext(Dispatchers.Main.immediate) {
-                queueDelegate.saveQueueToDisk()
             }
         }
     }
