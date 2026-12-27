@@ -183,7 +183,7 @@ fun ItemThumbnail(
         }
 
         val activeOverlayShape = if (tokens.pixelCornersEnabled && albumIndex == null) {
-            val cornerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(YumaThumbnailCornerRadius.value)
+            val cornerRadiusDp = (YumaThumbnailCornerRadius.value * (tokens.cornerRadiusDp / 16f)).coerceAtMost(YumaThumbnailCornerRadius.value)
             val stepDp = tokens.pixelStepDp
             remember(cornerRadiusDp, stepDp, density) {
                 PixelCornerShape(
@@ -279,7 +279,7 @@ fun LocalThumbnail(
             exit = fadeOut(tween(500)),
         ) {
             val activeOverlayShape = if (tokens.pixelCornersEnabled) {
-                val cornerRadiusDp = tokens.cornerRadiusDp.coerceAtMost(YumaThumbnailCornerRadius.value)
+                val cornerRadiusDp = (YumaThumbnailCornerRadius.value * (tokens.cornerRadiusDp / 16f)).coerceAtMost(YumaThumbnailCornerRadius.value)
                 val stepDp = tokens.pixelStepDp
                 remember(cornerRadiusDp, stepDp, density) {
                     PixelCornerShape(
