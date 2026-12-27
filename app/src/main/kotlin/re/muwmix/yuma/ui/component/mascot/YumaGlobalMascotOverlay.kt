@@ -2,6 +2,10 @@
 
 package re.muwmix.yuma.ui.component.mascot
 
+import android.content.res.Resources
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -48,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
@@ -56,14 +61,15 @@ import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import re.muwmix.yuma.designsystem.R
 import re.muwmix.yuma.ui.component.YumaPixelMascotSprite
 import re.muwmix.yuma.ui.haptics.rememberYumaHaptics
@@ -85,6 +91,62 @@ private val DISMISS_BOTTOM_PADDING = 28.dp
 private val DISMISS_CAPTURE_RADIUS = 72.dp
 private const val INERTIA_PROJECTION_SECONDS = 0.14f
 private val SLEEP_DELAY = 15.seconds
+private const val MAX_CACHED_SPRITE_SHEETS = 2
+
+private data class MascotSpriteCacheKey(
+    @DrawableRes val spriteRes: Int,
+    val columns: Int,
+    val rows: Int,
+    val targetFramePx: Int,
+)
+
+private fun calculateInSampleSize(
+    outWidth: Int,
+    outHeight: Int,
+    targetWidth: Int,
+    targetHeight: Int,
+): Int {
+    var inSampleSize = 1
+    if (outWidth > targetWidth || outHeight > targetHeight) {
+        val halfWidth = outWidth / 2
+        val halfHeight = outHeight / 2
+        while (halfWidth / inSampleSize >= targetWidth && halfHeight / inSampleSize >= targetHeight) {
+            inSampleSize *= 2
+        }
+    }
+    return inSampleSize
+}
+
+private fun decodeSampledMascotSheet(
+    resources: Resources,
+    spec: YumaMascotSpriteSpec,
+    targetFramePx: Int,
+): ImageBitmap? {
+    val safeTargetFramePx = targetFramePx.coerceAtLeast(1)
+    val boundsOptions = BitmapFactory.Options().apply {
+        inJustDecodeBounds = true
+        inScaled = false
+    }
+    BitmapFactory.decodeResource(resources, spec.spriteRes, boundsOptions)
+    val outWidth = boundsOptions.outWidth
+    val outHeight = boundsOptions.outHeight
+    if (outWidth <= 0 || outHeight <= 0) return null
+
+    // Scale against full sheet dimensions (frame slot * grid) so each sliced frame stays sharp.
+    val targetSheetWidth = (safeTargetFramePx * spec.columns).coerceAtMost(outWidth)
+    val targetSheetHeight = (safeTargetFramePx * spec.rows).coerceAtMost(outHeight)
+    val decodeOptions = BitmapFactory.Options().apply {
+        inScaled = false
+        inPreferredConfig = Bitmap.Config.ARGB_8888
+        inSampleSize = calculateInSampleSize(
+            outWidth = outWidth,
+            outHeight = outHeight,
+            targetWidth = targetSheetWidth,
+            targetHeight = targetSheetHeight,
+        )
+    }
+    return BitmapFactory.decodeResource(resources, spec.spriteRes, decodeOptions)?.asImageBitmap()
+}
 
 private fun idleActionState(isPlaying: Boolean, isMixing: Boolean): YumaMascotActionState =
     when {
@@ -116,17 +178,12 @@ fun YumaGlobalMascotOverlay(
     YumaMascotPositionStore.hydrateIfNeeded()
     val density = LocalDensity.current
     val resources = LocalResources.current
-    val mascotBitmaps = remember(resources) {
-        mapOf(
-            R.drawable.yuma_dj to ImageBitmap.imageResource(resources, R.drawable.yuma_dj),
-            R.drawable.yuma_listen to ImageBitmap.imageResource(resources, R.drawable.yuma_listen),
-            R.drawable.yuma_drag to ImageBitmap.imageResource(resources, R.drawable.yuma_drag),
-            R.drawable.yuma_drop to ImageBitmap.imageResource(resources, R.drawable.yuma_drop),
-            R.drawable.yuma_pause to ImageBitmap.imageResource(resources, R.drawable.yuma_pause),
-            R.drawable.yuma_sleep to ImageBitmap.imageResource(resources, R.drawable.yuma_sleep),
-            R.drawable.yuma_like to ImageBitmap.imageResource(resources, R.drawable.yuma_like),
-            R.drawable.yuma_tap to ImageBitmap.imageResource(resources, R.drawable.yuma_tap),
-        )
+    val targetFramePx = with(density) { MASCOT_SIZE.roundToPx() }.coerceAtLeast(1)
+    val mascotBitmapCache = remember(resources, targetFramePx) {
+        java.util.LinkedHashMap<MascotSpriteCacheKey, ImageBitmap>(MAX_CACHED_SPRITE_SHEETS + 1, 0.75f, true)
+    }
+    var displayedSprite by remember(resources, targetFramePx) {
+        mutableStateOf<Pair<YumaMascotActionState, ImageBitmap>?>(null)
     }
     val scope = rememberCoroutineScope()
     val isImeVisible = WindowInsets.ime.getBottom(density) > 0
@@ -163,6 +220,35 @@ fun YumaGlobalMascotOverlay(
     var isRestingOnFloor by remember { mutableStateOf(YumaMascotPositionStore.isRestingOnFloor) }
     var settleJobX by remember { mutableStateOf<Job?>(null) }
     var settleJobY by remember { mutableStateOf<Job?>(null) }
+
+    LaunchedEffect(isVisible, actionState, resources, targetFramePx) {
+        if (!isVisible) return@LaunchedEffect
+        val targetSpec = actionState.toSpriteSpec()
+        val targetKey = MascotSpriteCacheKey(
+            spriteRes = targetSpec.spriteRes,
+            columns = targetSpec.columns,
+            rows = targetSpec.rows,
+            targetFramePx = targetFramePx,
+        )
+        val cached = mascotBitmapCache[targetKey]
+        if (cached != null) {
+            displayedSprite = actionState to cached
+            return@LaunchedEffect
+        }
+        val decoded = withContext(Dispatchers.IO) {
+            decodeSampledMascotSheet(
+                resources = resources,
+                spec = targetSpec,
+                targetFramePx = targetFramePx,
+            )
+        } ?: return@LaunchedEffect
+        mascotBitmapCache[targetKey] = decoded
+        while (mascotBitmapCache.size > MAX_CACHED_SPRITE_SHEETS) {
+            val eldestKey = mascotBitmapCache.entries.firstOrNull()?.key ?: break
+            mascotBitmapCache.remove(eldestKey)
+        }
+        displayedSprite = actionState to decoded
+    }
 
     LaunchedEffect(isVisible) {
         if (isVisible) {
@@ -668,52 +754,56 @@ fun YumaGlobalMascotOverlay(
                         )
                     },
             ) {
-                AnimatedContent(
-                    targetState = actionState,
-                    transitionSpec = {
-                        val isIdleSwap =
-                            (initialState == YumaMascotActionState.MIXING && targetState == YumaMascotActionState.LISTENING) ||
-                                (initialState == YumaMascotActionState.LISTENING && targetState == YumaMascotActionState.MIXING)
-                        if (isIdleSwap) {
-                            (fadeIn(tween(200)) + scaleIn(initialScale = 0.94f, animationSpec = tween(200)))
-                                .togetherWith(fadeOut(tween(200)))
-                        } else {
-                            EnterTransition.None togetherWith ExitTransition.None
-                        }
-                    },
-                    label = "mascotActionState",
-                    modifier = Modifier.fillMaxSize(),
-                ) { state ->
-                    val spriteSpec = state.toSpriteSpec()
-                    YumaPixelMascotSprite(
-                        isAnimating = true,
-                        spriteRes = spriteSpec.spriteRes,
-                        preloadedBitmap = mascotBitmaps[spriteSpec.spriteRes],
-                        columns = spriteSpec.columns,
-                        rows = spriteSpec.rows,
-                        frameCount = spriteSpec.frameCount,
-                        frameSequence = spriteSpec.frameSequence,
-                        startFrameIndex = spriteSpec.startFrameIndex,
-                        fixedFrameIndex = spriteSpec.fixedFrameIndex,
-                        frameDuration = spriteSpec.frameDuration,
-                        holdFrameIndex = spriteSpec.holdFrameIndex,
-                        holdFrameDuration = spriteSpec.holdFrameDuration,
-                        loop = spriteSpec.loop,
-                        onFinished = {
-                            if (state == actionState) {
-                                when (state) {
-                                    YumaMascotActionState.LANDING,
-                                    YumaMascotActionState.WAKE,
-                                    YumaMascotActionState.LIKE,
-                                    YumaMascotActionState.DOUBLE_TAP,
-                                    -> actionState = idleActionState(currentIsPlaying, currentIsMixing)
-
-                                    else -> Unit
-                                }
+                val currentDisplayed = displayedSprite
+                if (currentDisplayed != null) {
+                    AnimatedContent(
+                        targetState = currentDisplayed,
+                        contentKey = { it.first },
+                        transitionSpec = {
+                            val isIdleSwap =
+                                (initialState.first == YumaMascotActionState.MIXING && targetState.first == YumaMascotActionState.LISTENING) ||
+                                    (initialState.first == YumaMascotActionState.LISTENING && targetState.first == YumaMascotActionState.MIXING)
+                            if (isIdleSwap) {
+                                (fadeIn(tween(200)) + scaleIn(initialScale = 0.94f, animationSpec = tween(200)))
+                                    .togetherWith(fadeOut(tween(200)))
+                            } else {
+                                EnterTransition.None togetherWith ExitTransition.None
                             }
                         },
+                        label = "mascotActionState",
                         modifier = Modifier.fillMaxSize(),
-                    )
+                    ) { (state, bitmap) ->
+                        val spriteSpec = state.toSpriteSpec()
+                        YumaPixelMascotSprite(
+                            isAnimating = true,
+                            spriteRes = spriteSpec.spriteRes,
+                            preloadedBitmap = bitmap,
+                            columns = spriteSpec.columns,
+                            rows = spriteSpec.rows,
+                            frameCount = spriteSpec.frameCount,
+                            frameSequence = spriteSpec.frameSequence,
+                            startFrameIndex = spriteSpec.startFrameIndex,
+                            fixedFrameIndex = spriteSpec.fixedFrameIndex,
+                            frameDuration = spriteSpec.frameDuration,
+                            holdFrameIndex = spriteSpec.holdFrameIndex,
+                            holdFrameDuration = spriteSpec.holdFrameDuration,
+                            loop = spriteSpec.loop,
+                            onFinished = {
+                                if (state == actionState) {
+                                    when (state) {
+                                        YumaMascotActionState.LANDING,
+                                        YumaMascotActionState.WAKE,
+                                        YumaMascotActionState.LIKE,
+                                        YumaMascotActionState.DOUBLE_TAP,
+                                        -> actionState = idleActionState(currentIsPlaying, currentIsMixing)
+
+                                        else -> Unit
+                                    }
+                                }
+                            },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
                 }
             }
         }

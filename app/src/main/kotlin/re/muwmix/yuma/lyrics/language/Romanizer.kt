@@ -361,9 +361,18 @@ object Romanizer {
                 ),
         )
 
-    // Lazy initialized Tokenizer
-    private val kuromojiTokenizer: Tokenizer by lazy {
-        Tokenizer()
+    // Built on demand and dropped on memory trims so the Japanese IPADIC tables do not stay pinned in RAM.
+    @Volatile
+    private var kuromojiInstance: Tokenizer? = null
+    private val kuromojiLock = Any()
+
+    private fun getKuromojiTokenizer(): Tokenizer =
+        kuromojiInstance ?: synchronized(kuromojiLock) {
+            kuromojiInstance ?: Tokenizer().also { kuromojiInstance = it }
+        }
+
+    fun releaseKuromoji() {
+        synchronized(kuromojiLock) { kuromojiInstance = null }
     }
 
     private val romanizationCache = LruCache<String, String>(200)
@@ -417,8 +426,7 @@ object Romanizer {
      */
     suspend fun romanizeJapanese(text: String): String =
         withContext(Dispatchers.Default) {
-            // Use the lazily initialized tokenizer
-            val tokens = kuromojiTokenizer.tokenize(text)
+            val tokens = getKuromojiTokenizer().tokenize(text)
 
             val romanizedTokens =
                 tokens.mapIndexed { index, token ->

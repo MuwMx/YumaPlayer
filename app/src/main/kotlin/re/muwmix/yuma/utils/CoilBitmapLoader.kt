@@ -12,6 +12,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.media3.common.util.BitmapLoader
 import coil3.imageLoader
+import coil3.request.CachePolicy
 import coil3.request.ErrorResult
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
@@ -56,7 +57,12 @@ class CoilBitmapLoader(
                         .data(uri)
                         .allowHardware(false)
                         .size(1080, 1080)
-                        .memoryCacheKey("notification:$uri")
+                        .memoryCachePolicy(CachePolicy.DISABLED)
+                        .apply {
+                            if (uri.scheme == "http" || uri.scheme == "https") {
+                                diskCacheKey(uri.toString())
+                            }
+                        }
                         .build()
 
                 when (val result = context.imageLoader.execute(request)) {
