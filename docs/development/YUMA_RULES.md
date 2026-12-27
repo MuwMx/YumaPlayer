@@ -13,7 +13,7 @@ If a rule conflicts with an implementation, the rule takes precedence.
 - **No Shortcuts or Placeholders:** Never use `TODO`, `FIXME`, mock code, or temporary hacks as a final solution.
 - **Single Source of Truth:** Every state or piece of data must have one unambiguous owner (StateFlow, Repository cache, or MediaSession).
 - **Single Responsibility:** Classes, functions, and modules must have one clear responsibility.
-- **Root Cause First:** Fix the underlying cause of an issue instead of introducing workarounds.
+- **Root Cause First (No Rushed Band-Aids):** Fix the underlying cause of an issue instead of introducing quick patches, workarounds, or symptom-level band-aids. If a defect requires an architectural fix, design and implement it from the root cause up (using device logs when needed), even if it takes longer.
 - **No Duplicate Implementations:** Reuse existing abstractions, helpers, and components before creating new ones.
 - **Fail Gracefully:** Errors must be mapped to structured UI states (`Error`), never swallowed silently or causing unhandled crashes.
 - **File Length Limit:** Production source files should generally target under 250 lines. Large or multi-responsibility files must be decomposed into SRP-compliant subcomponents, coordinators, and state holders without compromising architecture (see §1.1 for split vs cohesion criteria).
@@ -93,6 +93,7 @@ If a rule conflicts with an implementation, the rule takes precedence.
 - **Keep Specs Updated:** Update documentation whenever architecture, APIs, workflows, or design rules change.
 - **No Hidden Conventions:** Do not introduce undocumented conventions.
 - **Centralized Decisions:** Long-term project decisions belong in `docs/`, not in pull request discussions or commit messages.
+- **Doc Hygiene (Keep Entry Docs Lean):** Keep overview and onboarding docs concise with short pointers; place detailed rules, thresholds, and examples in topic docs under `docs/` and avoid duplicating rules across files.
 
 ---
 
