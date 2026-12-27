@@ -448,9 +448,9 @@
     <string name="ui_customizer_preview_play">Play</string>
     <string name="ui_customizer_preview_like">Like</string>
     <string name="ui_customizer_section_presets">Presets</string>
-    <string name="ui_customizer_preset_default">Default</string>
-    <string name="ui_customizer_preset_monochrome">Strict Monochrome</string>
-    <string name="ui_customizer_preset_pastel_pixel">Pastel Pixel</string>
+    <string name="ui_customizer_preset_default">Yuma</string>
+    <string name="ui_customizer_preset_monochrome">Monochrome</string>
+    <string name="ui_customizer_preset_pastel_pixel">Pixel</string>
     <string name="ui_customizer_reset">Reset to default</string>
     <string name="ui_customizer_section_accent">Accent Color</string>
     <string name="ui_customizer_hex_label">HEX color (RRGGBB)</string>

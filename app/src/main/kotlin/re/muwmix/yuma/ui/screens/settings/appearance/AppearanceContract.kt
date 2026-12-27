@@ -14,7 +14,6 @@ import re.muwmix.yuma.constants.PlayerBackgroundStyle
 import re.muwmix.yuma.constants.PlayerDesignStyle
 import re.muwmix.yuma.constants.QuickPicksDisplayMode
 import re.muwmix.yuma.constants.ScreenOrientation
-import re.muwmix.yuma.constants.SliderStyle
 import re.muwmix.yuma.constants.SplashShapePreference
 import re.muwmix.yuma.constants.ThumbnailCornerRadius
 import re.muwmix.yuma.ui.component.SongSwipeAction
@@ -59,7 +58,6 @@ data class AppearanceSettingsUiState(
     val customFontUri: String = "",
     val customFontName: String = "",
     val dotMatrixAccents: Boolean = true,
-    val sliderStyle: SliderStyle = SliderStyle.Stardust,
     val quickPicksDisplayMode: QuickPicksDisplayMode = QuickPicksDisplayMode.HERO,
     val heroCarouselRichCards: Boolean = true,
     val defaultOpenTab: NavigationTab = NavigationTab.HOME,
@@ -98,7 +96,6 @@ data class AppearanceSettingsUiActions(
     val onFontPreferenceChange: (AppFontPreference) -> Unit = {},
     val onPickCustomFont: () -> Unit = {},
     val onDotMatrixAccentsChange: (Boolean) -> Unit = {},
-    val onSliderStyleChange: (SliderStyle) -> Unit = {},
     val onQuickPicksDisplayModeChange: (QuickPicksDisplayMode) -> Unit = {},
     val onHeroCarouselRichCardsChange: (Boolean) -> Unit = {},
     val onDefaultOpenTabChange: (NavigationTab) -> Unit = {},

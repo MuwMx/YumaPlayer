@@ -30,6 +30,8 @@ import re.muwmix.yuma.constants.CustomThemeColorKey
 import re.muwmix.yuma.constants.DotMatrixAccentsKey
 import re.muwmix.yuma.constants.DynamicThemeKey
 import re.muwmix.yuma.constants.FontPreferenceKey
+import re.muwmix.yuma.constants.SliderStyle
+import re.muwmix.yuma.constants.SliderStyleKey
 import re.muwmix.yuma.constants.UiDesignTokensKey
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
@@ -72,6 +74,12 @@ internal fun applyYumaDesignPreset(
             }
             "system" -> this[FontPreferenceKey] = AppFontPreference.SYSTEM.name
         }
+        this[SliderStyleKey] =
+            when (preset) {
+                YumaDesignPreset.DEFAULT -> SliderStyle.Stardust.name
+                YumaDesignPreset.STRICT_MONOCHROME -> SliderStyle.Standard.name
+                YumaDesignPreset.PASTEL_PIXEL -> SliderStyle.Pixel.name
+            }
     }
     return updated
 }

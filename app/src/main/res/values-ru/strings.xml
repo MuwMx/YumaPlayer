@@ -228,9 +228,9 @@
     <string name="ui_customizer_preview_play">Играть</string>
     <string name="ui_customizer_preview_like">Нравится</string>
     <string name="ui_customizer_section_presets">Пресеты</string>
-    <string name="ui_customizer_preset_default">По умолчанию</string>
-    <string name="ui_customizer_preset_monochrome">Строгий монохром</string>
-    <string name="ui_customizer_preset_pastel_pixel">Пастельный пиксель</string>
+    <string name="ui_customizer_preset_default">Юма</string>
+    <string name="ui_customizer_preset_monochrome">Монохром</string>
+    <string name="ui_customizer_preset_pastel_pixel">Пиксель</string>
     <string name="ui_customizer_reset">Сбросить</string>
     <string name="ui_customizer_section_accent">Акцентный цвет</string>
     <string name="ui_customizer_hex_label">HEX-цвет (RRGGBB)</string>
@@ -734,6 +734,7 @@
     <string name="slider_style_thick">Толстый</string>
     <string name="slider_style_circular">Круговой</string>
     <string name="slider_style_simple">Простой</string>
+    <string name="slider_style_stardust">Звёздная пыль</string>
     <string name="slider_style_pixel">Пиксельный</string>
     <string name="stream_bypass_proxy">Не использовать прокси для потоков</string>
     <string name="stream_bypass_proxy_desc">Поток напрямую</string>

@@ -21,11 +21,9 @@ import re.muwmix.yuma.constants.AppFontPreference
 import re.muwmix.yuma.constants.HomeBackgroundStyle
 import re.muwmix.yuma.constants.PlayerBackgroundStyle
 import re.muwmix.yuma.constants.PlayerDesignStyle
-import re.muwmix.yuma.constants.SliderStyle
 import re.muwmix.yuma.constants.SplashShapePreference
 import re.muwmix.yuma.constants.ThumbnailCornerRadius
 import re.muwmix.yuma.ui.component.EnumListPreference
-import re.muwmix.yuma.ui.component.ListPreference
 import re.muwmix.yuma.ui.component.PreferenceEntry
 import re.muwmix.yuma.ui.component.PreferenceGroup
 import re.muwmix.yuma.ui.component.SwitchPreference
@@ -61,8 +59,6 @@ fun AppearanceThemeSection(
         onPickCustomFont = actions.onPickCustomFont,
         dotMatrixAccents = state.dotMatrixAccents,
         onDotMatrixAccentsChange = actions.onDotMatrixAccentsChange,
-        sliderStyle = state.sliderStyle,
-        onSliderStyleChange = actions.onSliderStyleChange,
         thumbnailCornerRadius = state.thumbnailCornerRadius,
         playerBackgroundStyle = state.playerBackgroundStyle,
         playerDesignStyle = state.playerDesignStyle,
@@ -98,8 +94,6 @@ fun AppearanceThemeSection(
     onPickCustomFont: () -> Unit,
     dotMatrixAccents: Boolean,
     onDotMatrixAccentsChange: (Boolean) -> Unit,
-    sliderStyle: SliderStyle,
-    onSliderStyleChange: (SliderStyle) -> Unit,
     modifier: Modifier = Modifier,
     thumbnailCornerRadius: Float = ThumbnailCornerRadius.value,
     playerBackgroundStyle: PlayerBackgroundStyle = PlayerBackgroundStyle.DEFAULT,
@@ -243,23 +237,6 @@ fun AppearanceThemeSection(
                 icon = { Icon(painterResource(R.drawable.text_fields), null, modifier = Modifier.size(24.dp)) },
                 checked = dotMatrixAccents,
                 onCheckedChange = onDotMatrixAccentsChange,
-            )
-        }
-
-        item {
-            ListPreference(
-                title = { Text(stringResource(R.string.player_slider_style)) },
-                icon = { Icon(painterResource(R.drawable.tune), null, modifier = Modifier.size(24.dp)) },
-                selectedValue = sliderStyle,
-                values = listOf(SliderStyle.Standard, SliderStyle.Stardust, SliderStyle.Pixel),
-                valueText = {
-                    when (it) {
-                        SliderStyle.Stardust -> stringResource(R.string.slider_style_stardust)
-                        SliderStyle.Pixel -> stringResource(R.string.slider_style_pixel)
-                        else -> stringResource(R.string.slider_style_standard)
-                    }
-                },
-                onValueSelected = onSliderStyleChange,
             )
         }
         }
