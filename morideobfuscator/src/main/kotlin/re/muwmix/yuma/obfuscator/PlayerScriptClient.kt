@@ -9,8 +9,13 @@
 package re.muwmix.yuma.obfuscator
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -39,16 +44,26 @@ internal class PlayerScriptCache(
         val fetchedAtMillis: Long,
     )
 
+    private class ActiveFetch(
+        val deferred: CompletableDeferred<PlayerScript>,
+        val isForced: Boolean,
+        val generation: Long,
+    )
+
     @Volatile
     private var entry: Entry? = null
     private val mutex = Mutex()
-    private var activeFetch: CompletableDeferred<PlayerScript>? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var activeFetch: ActiveFetch? = null
+    private var nextGeneration: Long = 0L
+    private var latestStoredGeneration: Long = 0L
 
     suspend fun getOrFetch(
         force: Boolean,
         refreshIntervalMillis: Long,
         loader: suspend () -> PlayerScript,
     ): PlayerScript {
+        currentCoroutineContext().ensureActive()
         if (!force) {
             val now = clock()
             entry?.takeIf { now - it.fetchedAtMillis < refreshIntervalMillis }?.let {
@@ -56,7 +71,7 @@ internal class PlayerScriptCache(
             }
         }
 
-        val (deferred, isInitiator) =
+        val (fetch, isInitiator) =
             mutex.withLock {
                 if (!force) {
                     val currentNow = clock()
@@ -64,31 +79,45 @@ internal class PlayerScriptCache(
                         return it.script
                     }
                 }
-                activeFetch?.takeIf { !it.isCompleted }?.let { return@withLock it to false }
-                CompletableDeferred<PlayerScript>().also { activeFetch = it } to true
+                activeFetch
+                    ?.takeIf { !it.deferred.isCompleted && (!force || it.isForced) }
+                    ?.let { return@withLock it to false }
+                ActiveFetch(
+                    deferred = CompletableDeferred(),
+                    isForced = force,
+                    generation = ++nextGeneration,
+                ).also { activeFetch = it } to true
             }
 
-        if (!isInitiator) {
-            return deferred.await()
-        }
-
-        return try {
-            val script = loader()
-            entry = Entry(script = script, fetchedAtMillis = clock())
-            deferred.complete(script)
-            script
-        } catch (throwable: Throwable) {
-            deferred.completeExceptionally(throwable)
-            throw throwable
-        } finally {
-            withContext(NonCancellable) {
-                mutex.withLock {
-                    if (activeFetch === deferred) {
-                        activeFetch = null
+        if (isInitiator) {
+            scope.launch {
+                try {
+                    val script = loader()
+                    mutex.withLock {
+                        if (fetch.generation > latestStoredGeneration) {
+                            entry = Entry(script = script, fetchedAtMillis = clock())
+                            latestStoredGeneration = fetch.generation
+                        }
+                        if (activeFetch === fetch) {
+                            activeFetch = null
+                        }
+                    }
+                    fetch.deferred.complete(script)
+                } catch (throwable: Throwable) {
+                    fetch.deferred.completeExceptionally(throwable)
+                } finally {
+                    withContext(NonCancellable) {
+                        mutex.withLock {
+                            if (activeFetch === fetch) {
+                                activeFetch = null
+                            }
+                        }
                     }
                 }
             }
         }
+
+        return fetch.deferred.await()
     }
 }
 

@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -220,6 +221,21 @@ fun YumaGlobalMascotOverlay(
     var isRestingOnFloor by remember { mutableStateOf(YumaMascotPositionStore.isRestingOnFloor) }
     var settleJobX by remember { mutableStateOf<Job?>(null) }
     var settleJobY by remember { mutableStateOf<Job?>(null) }
+
+    DisposableEffect(mascotBitmapCache) {
+        onDispose {
+            mascotBitmapCache.clear()
+            displayedSprite = null
+        }
+    }
+
+    LaunchedEffect(isVisible, mascotBitmapCache) {
+        if (!isVisible) {
+            delay(5_000L)
+            mascotBitmapCache.clear()
+            displayedSprite = null
+        }
+    }
 
     LaunchedEffect(isVisible, actionState, resources, targetFramePx) {
         if (!isVisible) return@LaunchedEffect

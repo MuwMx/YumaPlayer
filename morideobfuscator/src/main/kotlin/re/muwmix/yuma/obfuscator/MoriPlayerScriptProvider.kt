@@ -8,8 +8,13 @@
 package re.muwmix.yuma.obfuscator
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -49,10 +54,19 @@ class MoriPlayerScriptProvider internal constructor(
         val fetchedAtMillis: Long,
     )
 
+    private class ActiveFetch(
+        val deferred: CompletableDeferred<RawPlayerScript>,
+        val isForced: Boolean,
+        val generation: Long,
+    )
+
     @Volatile
     private var memoryEntry: CachedEntry? = null
     private val mutex = Mutex()
-    private var activeFetch: CompletableDeferred<RawPlayerScript>? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var activeFetch: ActiveFetch? = null
+    private var nextGeneration: Long = 0L
+    private var latestStoredGeneration: Long = 0L
 
     override suspend fun getPlayerScript(videoId: String): RawPlayerScript =
         getPlayerScript(videoId = videoId, force = false)
@@ -60,70 +74,92 @@ class MoriPlayerScriptProvider internal constructor(
     suspend fun getPlayerScript(
         videoId: String,
         force: Boolean,
-    ): RawPlayerScript =
-        withContext(Dispatchers.IO) {
+    ): RawPlayerScript {
+        currentCoroutineContext().ensureActive()
+        if (!force) {
+            val now = clock()
+            memoryEntry?.takeIf { now - it.fetchedAtMillis < refreshIntervalMillis }?.let {
+                return it.script
+            }
+        }
+
+        val (fetch, isInitiator) = mutex.withLock {
             if (!force) {
-                val now = clock()
-                memoryEntry?.takeIf { now - it.fetchedAtMillis < refreshIntervalMillis }?.let {
-                    return@withContext it.script
+                val currentNow = clock()
+                memoryEntry?.takeIf { currentNow - it.fetchedAtMillis < refreshIntervalMillis }?.let {
+                    return it.script
                 }
             }
+            activeFetch
+                ?.takeIf { !it.deferred.isCompleted && (!force || it.isForced) }
+                ?.let { return@withLock it to false }
+            ActiveFetch(
+                deferred = CompletableDeferred(),
+                isForced = force,
+                generation = ++nextGeneration,
+            ).also { activeFetch = it } to true
+        }
 
-            val (deferred, isInitiator) = mutex.withLock {
-                if (!force) {
-                    val currentNow = clock()
-                    memoryEntry?.takeIf { currentNow - it.fetchedAtMillis < refreshIntervalMillis }?.let {
-                        return@withContext it.script
+        if (isInitiator) {
+            scope.launch {
+                try {
+                    if (!force) {
+                        val artifact = store.read()
+                        val diskNow = clock()
+                        if (
+                            artifact != null &&
+                            artifact.playerJavaScript.isNotBlank() &&
+                            diskNow - artifact.plan.createdAtMillis < refreshIntervalMillis
+                        ) {
+                            val script = RawPlayerScript(
+                                playerId = artifact.plan.playerId,
+                                source = artifact.playerJavaScript,
+                                url = artifact.plan.playerUrl,
+                            )
+                            storeMemoryEntryAndClear(fetch, script, artifact.plan.createdAtMillis)
+                            fetch.deferred.complete(script)
+                            return@launch
+                        }
                     }
-                }
-                activeFetch?.takeIf { !it.isCompleted }?.let { return@withLock it to false }
-                CompletableDeferred<RawPlayerScript>().also { activeFetch = it } to true
-            }
 
-            if (!isInitiator) {
-                return@withContext deferred.await()
-            }
-
-            try {
-                if (!force) {
-                    val artifact = store.read()
-                    val diskNow = clock()
-                    if (
-                        artifact != null &&
-                        artifact.playerJavaScript.isNotBlank() &&
-                        diskNow - artifact.plan.createdAtMillis < refreshIntervalMillis
-                    ) {
-                        val script = RawPlayerScript(
-                            playerId = artifact.plan.playerId,
-                            source = artifact.playerJavaScript,
-                            url = artifact.plan.playerUrl,
-                        )
-                        memoryEntry = CachedEntry(script, artifact.plan.createdAtMillis)
-                        deferred.complete(script)
-                        return@withContext script
-                    }
-                }
-
-                val fetched = fetcher(videoId, force)
-                val script = RawPlayerScript(
-                    playerId = fetched.playerId,
-                    source = fetched.source,
-                    url = fetched.url,
-                )
-                memoryEntry = CachedEntry(script, clock())
-                deferred.complete(script)
-                script
-            } catch (throwable: Throwable) {
-                deferred.completeExceptionally(throwable)
-                throw throwable
-            } finally {
-                withContext(NonCancellable) {
-                    mutex.withLock {
-                        if (activeFetch === deferred) {
-                            activeFetch = null
+                    val fetched = fetcher(videoId, force)
+                    val script = RawPlayerScript(
+                        playerId = fetched.playerId,
+                        source = fetched.source,
+                        url = fetched.url,
+                    )
+                    storeMemoryEntryAndClear(fetch, script, clock())
+                    fetch.deferred.complete(script)
+                } catch (throwable: Throwable) {
+                    fetch.deferred.completeExceptionally(throwable)
+                } finally {
+                    withContext(NonCancellable) {
+                        mutex.withLock {
+                            if (activeFetch === fetch) {
+                                activeFetch = null
+                            }
                         }
                     }
                 }
             }
         }
+
+        return fetch.deferred.await()
+    }
+
+    private suspend fun storeMemoryEntryAndClear(
+        fetch: ActiveFetch,
+        script: RawPlayerScript,
+        fetchedAtMillis: Long,
+    ) {
+        mutex.withLock {
+            if (fetch.generation > latestStoredGeneration) {
+                memoryEntry = CachedEntry(script, fetchedAtMillis)
+                latestStoredGeneration = fetch.generation
+            }
+            if (activeFetch === fetch) {
+                activeFetch = null
+            }
+        }
+    }
 }

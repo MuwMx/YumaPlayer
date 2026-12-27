@@ -285,8 +285,9 @@ fun PlayerBackgroundLayers(
             return@Box
         }
 
+        val currentEffectiveCanvasMirrorAlpha by rememberUpdatedState(effectiveCanvasMirrorAlpha)
         val isBlurBackdropVisible by remember {
-            derivedStateOf { (1f - effectiveCanvasMirrorAlpha()) > 0.005f }
+            derivedStateOf { (1f - currentEffectiveCanvasMirrorAlpha()) > 0.005f }
         }
 
         if (!effectiveLiveBackground && isBlurBackdropVisible) {
