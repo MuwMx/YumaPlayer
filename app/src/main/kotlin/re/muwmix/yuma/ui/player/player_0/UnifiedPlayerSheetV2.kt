@@ -299,7 +299,7 @@ fun UnifiedPlayerSheetV2(
         }
 
         val canvasGlassState = rememberGlassState()
-        LaunchedEffect(state.trackUrl) {
+        LaunchedEffect(state.trackUrl, hasVideoCandidate, isCanvasHostActive) {
             canvasGlassState.discard()
         }
         val ambientColors = rememberAmbientColors()

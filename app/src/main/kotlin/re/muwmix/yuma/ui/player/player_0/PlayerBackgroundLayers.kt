@@ -188,7 +188,8 @@ fun PlayerBackgroundLayers(
         if (!isCanvasBlurMode) {
             0f
         } else {
-            val sheetFade = canvasSheetFade(currentExpansionProvider())
+            val expansion = currentExpansionProvider().coerceIn(0f, 1f)
+            val sheetFade = FastOutSlowInEasing.transform(((expansion - 0.25f) / 0.55f).coerceIn(0f, 1f))
             val overlayFade = (1f - mirrorOverlayFraction()).coerceIn(0f, 1f)
             (currentCanvasMirrorVideoAlpha * sheetFade * overlayFade).coerceIn(0f, 1f)
         }
