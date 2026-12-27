@@ -6,6 +6,7 @@ package re.muwmix.yuma.ui.player.player_0
 
 import android.graphics.Shader
 import android.os.Build
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
@@ -43,7 +44,7 @@ internal val LocalCanvasGlassState = staticCompositionLocalOf<GlassState?> { nul
 private const val CanvasBlurRadiusPx = 120f
 
 internal fun canvasSheetFade(expansionFraction: Float): Float =
-    (expansionFraction / 0.20f).coerceIn(0f, 1f)
+    FastOutSlowInEasing.transform(((expansionFraction - 0.25f) / 0.55f).coerceIn(0f, 1f))
 
 @Composable
 internal fun CanvasLiveBlurLayer(
