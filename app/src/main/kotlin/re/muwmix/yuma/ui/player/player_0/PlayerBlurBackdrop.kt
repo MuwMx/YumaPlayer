@@ -93,7 +93,7 @@ internal fun PlayerBlurBackdrop(
 
         val currentConfig = LocalGlassConfig.current
         val fixedConfig = remember(currentConfig) {
-            currentConfig.copy(blurStrengthPx = 55f)
+            currentConfig.copy(blurStrengthPx = 55f, allowBlurInPixelMode = true)
         }
         CompositionLocalProvider(LocalGlassConfig provides fixedConfig) {
             GlassPillBackground(

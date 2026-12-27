@@ -79,6 +79,7 @@ data class GlassConfig(
     val blurStrengthPx: Float = 25f,
     val enableProgressiveBlur: Boolean = true,
     val quality: GlassBlurQuality = DefaultGlassBlurQuality,
+    val allowBlurInPixelMode: Boolean = false,
 )
 
 val LocalGlassConfig = staticCompositionLocalOf { GlassConfig() }
@@ -302,12 +303,12 @@ fun DownscaledBlur(
     obscured: (() -> Boolean)? = null,
     draw: DrawScope.(fullSize: Size) -> Unit,
 ) {
-    val pixelMode = LocalYumaDesignTokens.current.pixelCornersEnabled
+    val config = LocalGlassConfig.current
+    val pixelMode = LocalYumaDesignTokens.current.pixelCornersEnabled && !config.allowBlurInPixelMode
     if (!pixelMode && growDown != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         ProgressiveBlurBands(radius, mask, modifier, offscreen, growDown, growAcross, growRamp, obscured, draw)
         return
     }
-    val config = LocalGlassConfig.current
     val blurDisabled = config.disableBlur || pixelMode
     val currentRadius by rememberUpdatedState(radius)
     val currentOffscreen by rememberUpdatedState(offscreen)
@@ -408,7 +409,8 @@ fun GlassPillBackground(
     modifier: Modifier = Modifier,
 ) {
     val config = LocalGlassConfig.current
-    val blurDisabled = config.disableBlur || LocalYumaDesignTokens.current.pixelCornersEnabled
+    val pixelMode = LocalYumaDesignTokens.current.pixelCornersEnabled && !config.allowBlurInPixelMode
+    val blurDisabled = config.disableBlur || pixelMode
     var position by remember { mutableStateOf(Offset.Zero) }
     val currentBlurRadius by rememberUpdatedState(blurRadius)
 
@@ -493,7 +495,8 @@ fun ProgressiveGlassBackground(
     obscured: (() -> Boolean)? = null,
 ) {
     val config = LocalGlassConfig.current
-    val blurDisabled = config.disableBlur || LocalYumaDesignTokens.current.pixelCornersEnabled
+    val pixelMode = LocalYumaDesignTokens.current.pixelCornersEnabled && !config.allowBlurInPixelMode
+    val blurDisabled = config.disableBlur || pixelMode
 
     if (!config.enableProgressiveBlur || blurDisabled) {
         Box(
