@@ -293,7 +293,7 @@ fun PlayerBackgroundLayers(
                 isVideoReady = isVideoOrCanvasReady,
                 expansionFractionProvider = expansionFractionProvider,
                 overlayFractionProvider = mirrorOverlayFraction,
-                upright = state.isImmersiveEnabled || coverMorphState != null,
+                upright = state.isImmersiveEnabled,
                 coverRectProvider = { coverMorphState?.immersiveRect() },
                 magnifyProvider = { 1f },
                 videoAlphaProvider = { currentCanvasMirrorVideoAlpha },
@@ -301,11 +301,13 @@ fun PlayerBackgroundLayers(
             )
         }
 
-        if (!effectiveLiveBackground && needsBlur) {
+        if (needsBlur || isCanvasBlurMode) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .graphicsLayer { alpha = blurOverlayAlpha }
+                    .graphicsLayer {
+                        alpha = maxOf(blurOverlayAlpha, effectiveCanvasMirrorAlpha()).coerceIn(0f, 1f)
+                    }
                     .background(Color.Black.copy(alpha = 0.35f)),
             )
         }

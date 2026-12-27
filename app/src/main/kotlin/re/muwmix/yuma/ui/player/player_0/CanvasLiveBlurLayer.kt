@@ -43,7 +43,7 @@ internal val LocalCanvasGlassState = staticCompositionLocalOf<GlassState?> { nul
 private const val CanvasBlurRadiusPx = 120f
 
 internal fun canvasSheetFade(expansionFraction: Float): Float =
-    ((expansionFraction - 0.6f) / 0.35f).coerceIn(0f, 1f)
+    (expansionFraction / 0.20f).coerceIn(0f, 1f)
 
 @Composable
 internal fun CanvasLiveBlurLayer(

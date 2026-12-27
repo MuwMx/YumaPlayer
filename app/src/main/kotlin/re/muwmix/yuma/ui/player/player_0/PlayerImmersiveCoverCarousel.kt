@@ -196,8 +196,7 @@ internal fun PlayerImmersiveCoverCarousel(
                             .fillMaxSize()
                             .graphicsLayer {
                                 val o = carousel.offsetOf(slot)
-                                val morphFade = liveMediaMorphFade(expansionFractionProvider().coerceIn(0f, 1f))
-                                alpha = if (abs(o) >= 1f) 0f else videoAlpha * immersiveTransitionAlpha * queueArtworkFade * morphFade
+                                alpha = if (abs(o) >= 1f) 0f else videoAlpha * immersiveTransitionAlpha * queueArtworkFade
                                 translationX = o * size.width
                                 clip = true
                             }
@@ -222,6 +221,7 @@ internal fun PlayerImmersiveCoverCarousel(
                                         Modifier.glassRoot(
                                             state = canvasGlassState,
                                             isActive = { isCurrent && state.isImmersiveEnabled && hasValidVideoFrame },
+                                            drawOnScreen = { coverMorphState?.isMorphActive() != true },
                                         )
                                     } else {
                                         Modifier
@@ -239,9 +239,7 @@ internal fun PlayerImmersiveCoverCarousel(
                     .fillMaxSize()
                     .graphicsLayer {
                         val o = carousel.playingOffset
-                        val f = expansionFractionProvider().coerceIn(0f, 1f)
-                        val canvasFade = liveMediaMorphFade(f)
-                        alpha = if (abs(o) >= 1f) 0f else (1f - abs(o)).coerceIn(0f, 1f) * canvasFade
+                        alpha = if (abs(o) >= 1f) 0f else (1f - abs(o)).coerceIn(0f, 1f)
                         translationX = o * size.width
                         clip = true
                     }

@@ -83,6 +83,7 @@ fun PlayerCoverCard(
     videoOverlay: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
+    val coverMorphState = LocalCoverMorphState.current
     val shadowColor = MaterialTheme.colorScheme.scrim
     val surfaceColor: Color = MaterialTheme.colorScheme.surface
 
@@ -315,7 +316,11 @@ fun PlayerCoverCard(
                         Image(
                             painter = slotPainter,
                             contentDescription = if (isCurrent) stringResource(R.string.album_art_large) else null,
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    alpha = if (coverMorphState?.isMorphActive() == true) 0f else 1f
+                                },
                             contentScale = ContentScale.Crop,
                         )
 
@@ -337,6 +342,7 @@ fun PlayerCoverCard(
                                                         slot.step == carousel.step &&
                                                         (sharedCanvasController?.isVideoReady ?: isSlotCanvasReady)
                                                 },
+                                                drawOnScreen = { coverMorphState?.isMorphActive() != true },
                                             )
                                         } else {
                                             Modifier
@@ -364,7 +370,11 @@ fun PlayerCoverCard(
             Image(
                 painter = bgPainter,
                 contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = if (coverMorphState?.isMorphActive() == true) 0f else 1f
+                    },
                 contentScale = ContentScale.Crop,
             )
 
@@ -375,7 +385,7 @@ fun PlayerCoverCard(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
-                            alpha = newArtAlpha.value
+                            alpha = if (coverMorphState?.isMorphActive() == true) 0f else newArtAlpha.value
                         },
                     contentScale = ContentScale.Crop,
                 )
@@ -398,6 +408,7 @@ fun PlayerCoverCard(
                                         isPlaying &&
                                             (sharedCanvasController?.isVideoReady ?: isLocalCanvasReady)
                                     },
+                                    drawOnScreen = { coverMorphState?.isMorphActive() != true },
                                 )
                             } else {
                                 Modifier

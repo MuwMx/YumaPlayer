@@ -37,7 +37,7 @@ import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.playback.video.YouTubeVideoSessions
 import re.muwmix.yuma.ui.component.glass.glassRoot
 import re.muwmix.yuma.ui.player.player_0.LocalCanvasGlassState
-import re.muwmix.yuma.ui.player.player_0.liveMediaMorphFade
+import re.muwmix.yuma.ui.player.player_0.LocalCoverMorphState
 import re.muwmix.yuma.ui.player.video.LocalResolvedTrackVideo
 import re.muwmix.yuma.ui.player.video.YouTubeVideoSurface
 import re.muwmix.yuma.ui.player.video.rememberResolvedTrackVideo
@@ -71,7 +71,7 @@ internal fun VideoCoverOverlay(
         derivedStateOf {
             !state.isImmersiveEnabled &&
                 !isCoverOverlayVisible &&
-                slideOffset() > 0.65f &&
+                slideOffset() > 0.15f &&
                 queueFractionProvider().coerceIn(0f, 1f) < 0.95f &&
                 lyricsFractionProvider().coerceIn(0f, 1f) < 0.05f
         }
@@ -86,7 +86,7 @@ internal fun VideoCoverOverlay(
         derivedStateOf {
             hasLiveBackdrop &&
                 !state.isImmersiveEnabled &&
-                slideOffset() > 0.65f
+                slideOffset() > 0.15f
         }
     }
 
@@ -120,6 +120,7 @@ internal fun VideoCoverOverlay(
     val colorScheme = MaterialTheme.colorScheme
     val shape24 = remember { RoundedCornerShape(24.dp) }
     val canvasGlassState = LocalCanvasGlassState.current
+    val coverMorphState = LocalCoverMorphState.current
     val isGlassSamplingActive by rememberUpdatedState(
         !state.isImmersiveEnabled && hasValidFrame && isCoverSlotVisible
     )
@@ -140,11 +141,7 @@ internal fun VideoCoverOverlay(
                 },
             )
             .graphicsLayer {
-                alpha = if (isCoverSlotVisible) {
-                    videoAlpha * liveMediaMorphFade(slideOffset().coerceIn(0f, 1f))
-                } else {
-                    0f
-                }
+                alpha = if (isCoverSlotVisible) videoAlpha else 0f
             },
     ) {
         YouTubeVideoSurface(
@@ -166,6 +163,7 @@ internal fun VideoCoverOverlay(
                         Modifier.glassRoot(
                             state = canvasGlassState,
                             isActive = { isGlassSamplingActive },
+                            drawOnScreen = { coverMorphState?.isMorphActive() != true },
                         )
                     } else {
                         Modifier
@@ -174,7 +172,7 @@ internal fun VideoCoverOverlay(
         )
 
         AnimatedVisibility(
-            visible = showFullscreenButton && hasValidFrame,
+            visible = showFullscreenButton && hasValidFrame && coverMorphState?.isMorphActive() != true,
             enter = fadeIn(tween(200)),
             exit = fadeOut(tween(200)),
             modifier = Modifier.align(Alignment.BottomEnd),

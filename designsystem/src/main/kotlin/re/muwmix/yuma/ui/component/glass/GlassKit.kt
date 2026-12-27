@@ -189,7 +189,11 @@ fun Modifier.damageBoundary(): Modifier =
             .graphicsLayer()
     }
 
-fun Modifier.glassRoot(state: GlassState, isActive: () -> Boolean = { true }): Modifier = this
+fun Modifier.glassRoot(
+    state: GlassState,
+    isActive: () -> Boolean = { true },
+    drawOnScreen: () -> Boolean = { true },
+): Modifier = this
     .onGloballyPositioned { state.rootPosition = it.positionOnScreen() }
     .drawWithCache {
         val width = size.width.toInt()
@@ -224,12 +228,14 @@ fun Modifier.glassRoot(state: GlassState, isActive: () -> Boolean = { true }): M
                     state.hasContent = true
                 }
 
-                if (glassNodeHasContent(node)) {
+                if (drawOnScreen() && glassNodeHasContent(node)) {
                     drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
                 }
             } else {
                 state.hasContent = hasDisplayList
-                drawContent()
+                if (drawOnScreen()) {
+                    drawContent()
+                }
             }
         }
     }

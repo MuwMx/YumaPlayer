@@ -6,6 +6,7 @@
 
 package re.muwmix.yuma.ui.player.player_0
 
+import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -39,7 +40,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
@@ -57,6 +60,10 @@ import coil3.request.ImageRequest
 import kotlin.math.min
 import kotlin.math.roundToInt
 import re.muwmix.yuma.playback.video.YouTubeVideoSessions
+import re.muwmix.yuma.ui.component.glass.drawGlassNode
+import re.muwmix.yuma.ui.component.glass.glassNodeHasContent
+import re.muwmix.yuma.ui.component.glass.glassNodeHeight
+import re.muwmix.yuma.ui.component.glass.glassNodeWidth
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 
@@ -347,6 +354,7 @@ internal fun CoverMorphLayer(
             }
     ) {
         val hasMountedCanvas = LocalCanvasPlaybackController.current != null
+        val canvasGlassState = LocalCanvasGlassState.current
         val activeVideo = YouTubeVideoSessions.showing
         val hasActiveVideo = activeVideo != null && activeVideo.hasFrame && activeVideo.failures == 0
         val hasLiveMedia = hasMountedCanvas || hasActiveVideo
@@ -361,11 +369,7 @@ internal fun CoverMorphLayer(
                     }
                     val p = morphState.expansionFraction().coerceIn(0f, 1f)
                     val immersive = morphState.isImmersive()
-                    alpha = if (hasLiveMedia) {
-                        1f - liveMediaMorphFade(p)
-                    } else {
-                        1f
-                    }
+                    alpha = 1f
                     val t = p
 
                     val start = morphState.miniRect()
@@ -439,10 +443,69 @@ internal fun CoverMorphLayer(
                     }
                 }
         ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .drawWithContent {
+                        if (!morphState.isMorphActive()) return@drawWithContent
+                        val node = canvasGlassState?.renderNode
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                            !hasLiveMedia ||
+                            node == null ||
+                            !glassNodeHasContent(node)
+                        ) {
+                            return@drawWithContent
+                        }
+                        val p = morphState.expansionFraction().coerceIn(0f, 1f)
+                        val coverAlpha = (1f - (p / 0.25f)).coerceIn(0f, 1f)
+                        val liveAlpha = 1f - coverAlpha
+                        if (liveAlpha <= 0.01f) return@drawWithContent
+
+                        val nodeWidth = glassNodeWidth(node).toFloat()
+                        val nodeHeight = glassNodeHeight(node).toFloat()
+                        if (nodeWidth <= 0f || nodeHeight <= 0f) return@drawWithContent
+
+                        val scaleX = size.width / nodeWidth
+                        val scaleY = size.height / nodeHeight
+                        if (liveAlpha < 0.999f) {
+                            val alphaInt = (liveAlpha * 255f).roundToInt().coerceIn(0, 255)
+                            drawIntoCanvas { canvas ->
+                                val native = canvas.nativeCanvas
+                                val saveCount = native.saveLayerAlpha(0f, 0f, size.width, size.height, alphaInt)
+                                native.scale(scaleX, scaleY, 0f, 0f)
+                                native.drawGlassNode(node)
+                                native.restoreToCount(saveCount)
+                            }
+                        } else {
+                            drawIntoCanvas { canvas ->
+                                val native = canvas.nativeCanvas
+                                val saveCount = native.save()
+                                native.scale(scaleX, scaleY, 0f, 0f)
+                                native.drawGlassNode(node)
+                                native.restoreToCount(saveCount)
+                            }
+                        }
+                    }
+            )
             Image(
                 painter = displayPainter,
                 contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        if (!morphState.isMorphActive()) {
+                            alpha = 0f
+                            return@graphicsLayer
+                        }
+                        val node = canvasGlassState?.renderNode
+                        val canDrawLiveNode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                            hasLiveMedia &&
+                            node != null &&
+                            glassNodeHasContent(node)
+                        val p = morphState.expansionFraction().coerceIn(0f, 1f)
+                        val coverAlpha = if (canDrawLiveNode) (1f - (p / 0.25f)).coerceIn(0f, 1f) else 1f
+                        alpha = if (coverAlpha > 0.01f) coverAlpha else 0f
+                    },
                 contentScale = ContentScale.Crop,
                 alignment = if (state.isImmersiveEnabled) Alignment.TopCenter else Alignment.Center,
             )

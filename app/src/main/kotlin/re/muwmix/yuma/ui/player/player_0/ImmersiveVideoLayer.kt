@@ -52,7 +52,7 @@ internal fun ImmersiveVideoLayer(
         derivedStateOf {
             state.isImmersiveEnabled &&
                 !isOverlayVisible &&
-                expansionFractionProvider() > 0.65f &&
+                expansionFractionProvider() > 0.15f &&
                 queueFractionProvider().coerceIn(0f, 1f) < 0.05f &&
                 lyricsFractionProvider().coerceIn(0f, 1f) < 0.05f
         }
@@ -67,7 +67,7 @@ internal fun ImmersiveVideoLayer(
         derivedStateOf {
             hasLiveBackdrop &&
                 state.isImmersiveEnabled &&
-                expansionFractionProvider() > 0.65f
+                expansionFractionProvider() > 0.15f
         }
     }
 
@@ -93,14 +93,14 @@ internal fun ImmersiveVideoLayer(
     val context = LocalContext.current
     val autoCap = remember(context) { YouTubeVideoModeState.computeAutoCap(context) }
     val canvasGlassState = LocalCanvasGlassState.current
+    val coverMorphState = LocalCoverMorphState.current
     val isGlassActive by rememberUpdatedState(state.isImmersiveEnabled && hasValidFrame)
 
     Box(
         modifier = modifier
             .fillMaxSize()
             .graphicsLayer {
-                val morphFade = liveMediaMorphFade(expansionFractionProvider().coerceIn(0f, 1f))
-                alpha = (videoAlpha * immersiveAlphaProvider() * queueArtworkFadeProvider() * morphFade).coerceIn(0f, 1f)
+                alpha = (videoAlpha * immersiveAlphaProvider() * queueArtworkFadeProvider()).coerceIn(0f, 1f)
             },
     ) {
         Box(
@@ -129,6 +129,7 @@ internal fun ImmersiveVideoLayer(
                             Modifier.glassRoot(
                                 state = canvasGlassState,
                                 isActive = { isGlassActive },
+                                drawOnScreen = { coverMorphState?.isMorphActive() != true },
                             )
                         } else {
                             Modifier

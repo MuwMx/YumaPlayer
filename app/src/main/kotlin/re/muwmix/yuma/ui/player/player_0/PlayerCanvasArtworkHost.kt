@@ -38,6 +38,7 @@ internal fun PlayerCanvasArtworkHost(
 ) {
     val sharedController = LocalCanvasPlaybackController.current
     val canvasGlassState = LocalCanvasGlassState.current
+    val coverMorphState = LocalCoverMorphState.current
     DisposableEffect(canvasGlassState) {
         onDispose { canvasGlassState?.discard() }
     }
@@ -72,6 +73,7 @@ internal fun PlayerCanvasArtworkHost(
                             isActive = {
                                 canPlayCanvas && (sharedController?.isVideoReady ?: isLocalVideoReady)
                             },
+                            drawOnScreen = { coverMorphState?.isMorphActive() != true },
                         )
                     } else {
                         Modifier
