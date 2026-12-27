@@ -61,10 +61,23 @@ internal class SheetVerticalDragGestureHandler(
     private var initialLyricsFractionOnDragStart = 0f
     private var initialQueueFractionOnDragStart = 0f
     private var accumulatedDragYSinceStart = 0f
+    @Volatile
+    internal var isDragging: Boolean = false
+        private set
     private var dragSnapJob: Job? = null
+    private var settleJob: Job? = null
     private var activeDragSheet: ActiveDragSheet = ActiveDragSheet.LYRICS
 
+    init {
+        sheetMotionController.isTransitionActiveProvider = {
+            isDragging || settleJob?.isActive == true
+        }
+    }
+
     fun onDragStart(position: Offset = Offset.Zero) {
+        isDragging = true
+        settleJob?.cancel()
+        settleJob = null
         dragSnapJob?.cancel()
         dragSnapJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             sheetMotionController.stop()
@@ -192,6 +205,9 @@ internal class SheetVerticalDragGestureHandler(
     fun onDragEnd(customVelocity: Float? = null) {
         dragSnapJob?.cancel()
         dragSnapJob = null
+        settleJob?.cancel()
+        settleJob = null
+        isDragging = false
         onDraggingChange(false)
         onDraggingPlayerAreaChange(false)
 
@@ -220,7 +236,7 @@ internal class SheetVerticalDragGestureHandler(
         val onExpandTarget = if (activeSheet == ActiveDragSheet.LYRICS) onExpandLyrics else onExpandQueue
         val onCollapseTarget = if (activeSheet == ActiveDragSheet.LYRICS) onCollapseLyrics else onCollapseQueue
 
-        if (currentTargetFraction > 0f) {
+        val newSettleJob = if (currentTargetFraction > 0f) {
             val targetFraction = if (activeSheet == ActiveDragSheet.QUEUE) {
                 when {
                     verticalVelocity < -velocityThreshold -> {
@@ -416,6 +432,14 @@ internal class SheetVerticalDragGestureHandler(
                     }
                     onCollapseLyrics()
                     onCollapseQueue()
+                }
+            }
+        }
+        if (newSettleJob.isActive) {
+            settleJob = newSettleJob
+            newSettleJob.invokeOnCompletion {
+                if (settleJob === newSettleJob) {
+                    settleJob = null
                 }
             }
         }
