@@ -291,18 +291,25 @@ internal fun PlayerProgressSlider(
             val centerY = size.height * 0.5f
 
             val scale = pixelInteractionScale
-            val basePx = 5.dp.toPx() * scale
-            val maxPx = 8.dp.toPx() * scale
-            val pitchPx = 11.dp.toPx()
-
-            val edgeInset = maxPx * 0.5f
-            val usableWidth = (size.width - maxPx).coerceAtLeast(0f)
-            val count = ((usableWidth / pitchPx).toInt() + 1).coerceAtLeast(1)
+            val targetPitchPx = 11.dp.toPx()
+            val count = (size.width / targetPitchPx).roundToInt().coerceIn(22, 44)
+            val approxStep = if (count > 1) size.width / count else size.width
+            val maxBasePx = (approxStep * 0.72f).coerceIn(5.dp.toPx(), 10.dp.toPx())
+            val edgeInset = maxBasePx * 0.5f
+            val usableWidth = (size.width - maxBasePx).coerceAtLeast(0f)
             val stepX = if (count > 1) usableWidth / (count - 1) else 0f
+            val maxPx = (maxBasePx * scale).coerceAtMost(
+                minOf(
+                    stepX.takeIf { it > 0f }?.times(0.88f) ?: (maxBasePx * scale),
+                    size.height * 0.85f,
+                ),
+            )
+            val basePx = maxPx * 0.625f
 
-            val filledCount = (fraction * count)
-                .roundToInt()
-                .coerceIn(if (fraction > 0.001f) 1 else 0, count)
+            val hasProgress = fraction > 0.001f
+            val rawPos = fraction * (count - 1).coerceAtLeast(1)
+            val fullIdx = rawPos.toInt().coerceIn(0, count - 1)
+            val slotFrac = (rawPos - fullIdx).coerceIn(0f, 1f)
             val markerStartX = size.width * animatedMarkerStart
             val hasMarker = animatedMarkerStart < 0.999f
 
@@ -315,20 +322,29 @@ internal fun PlayerProgressSlider(
                 val cx = edgeInset + i * stepX
                 val color: Color
                 val pixelPx: Float
-                if (i < filledCount) {
-                    val isHead = i == filledCount - 1
-                    val trailT = if (filledCount > 1) i.toFloat() / (filledCount - 1) else 1f
+                if (!hasProgress) {
+                    color = if (hasMarker && cx >= markerStartX) markerUnfilledColor else unfilledColor
+                    pixelPx = basePx
+                } else if (i < fullIdx) {
+                    val trailT = if (fullIdx > 0) i.toFloat() / fullIdx else 1f
                     val wave = pixelWaveStrength(trailT, wavePos)
-                    if (isHead) {
-                        color = lerp(accentColor, headColor, 0.72f + 0.28f * wave)
-                        pixelPx = maxPx * (0.94f + 0.06f * wave)
-                    } else {
-                        val nearHead = ((trailT - 0.85f) / 0.15f).coerceIn(0f, 1f)
-                        val crest = maxOf(wave, nearHead * 0.55f)
-                        val baseColor = lerp(tailColor, accentColor, (0.28f + 0.72f * trailT).coerceIn(0f, 1f))
-                        color = lerp(baseColor, headColor, crest * 0.50f)
-                        pixelPx = basePx + (maxPx - basePx) * crest
-                    }
+                    val nearHead = ((trailT - 0.85f) / 0.15f).coerceIn(0f, 1f)
+                    val crest = maxOf(wave, nearHead * 0.55f)
+                    val baseColor = lerp(tailColor, accentColor, (0.28f + 0.72f * trailT).coerceIn(0f, 1f))
+                    color = lerp(baseColor, headColor, crest * 0.50f)
+                    pixelPx = basePx + (maxPx - basePx) * crest
+                } else if (i == fullIdx) {
+                    val wave = pixelWaveStrength(1f, wavePos)
+                    val handoff = ((slotFrac - 0.5f) / 0.5f).coerceIn(0f, 1f)
+                    val headBaseColor = lerp(accentColor, headColor, 0.72f + 0.28f * wave)
+                    color = lerp(headBaseColor, accentColor, handoff * 0.45f)
+                    val headBasePx = maxPx * (0.94f + 0.06f * wave)
+                    val settledPx = basePx + (maxPx - basePx) * maxOf(wave, 0.55f)
+                    pixelPx = headBasePx + (settledPx - headBasePx) * handoff
+                } else if (i == fullIdx + 1 && slotFrac > 0.02f) {
+                    val targetUnfilled = if (hasMarker && cx >= markerStartX) markerUnfilledColor else unfilledColor
+                    color = lerp(targetUnfilled, headColor, slotFrac)
+                    pixelPx = basePx + (maxPx - basePx) * slotFrac
                 } else {
                     color = if (hasMarker && cx >= markerStartX) markerUnfilledColor else unfilledColor
                     pixelPx = basePx
