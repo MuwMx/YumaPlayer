@@ -3,10 +3,16 @@
 package re.muwmix.yuma.ui.component.mascot
 
 import androidx.annotation.DrawableRes
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import re.muwmix.yuma.constants.PixelMascotPosXFractionKey
+import re.muwmix.yuma.constants.PixelMascotPosYFractionKey
+import re.muwmix.yuma.constants.PixelMascotRestingOnFloorKey
 import re.muwmix.yuma.designsystem.R
+import re.muwmix.yuma.utils.PreferenceStore
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -29,15 +35,90 @@ object YumaMascotDismissStore {
 }
 
 object YumaMascotPositionStore {
-    var savedX: Float? = null
-    var savedY: Float? = null
+    private const val MIN_FRACTION = 0f
+    private const val MAX_FRACTION = 1f
+
+    var savedXFraction: Float? = null
+    var savedYFraction: Float? = null
     var isRestingOnFloor: Boolean = true
 
-    fun save(x: Float, y: Float, restingOnFloor: Boolean) {
-        savedX = x
-        savedY = y
-        isRestingOnFloor = restingOnFloor
+    @Volatile
+    private var hydrated: Boolean = false
+
+    fun hydrateIfNeeded(): Boolean {
+        if (hydrated) return true
+        val persistedX = PreferenceStore.get(PixelMascotPosXFractionKey)?.toValidFraction()
+        val persistedY = PreferenceStore.get(PixelMascotPosYFractionKey)?.toValidFraction()
+        val persistedResting = PreferenceStore.get(PixelMascotRestingOnFloorKey)
+        // Wait until DataStore emits at least one persisted key before locking hydration.
+        if (persistedX == null && persistedY == null && persistedResting == null) {
+            return false
+        }
+        savedXFraction = persistedX
+        savedYFraction = persistedY
+        isRestingOnFloor = persistedResting ?: true
+        hydrated = true
+        return true
     }
+
+    fun saveNormalized(
+        dataStore: DataStore<Preferences>,
+        x: Float,
+        y: Float,
+        minX: Float,
+        maxX: Float,
+        minY: Float,
+        floorY: Float,
+        restingOnFloor: Boolean,
+    ) {
+        val xFraction = normalize(x, minX, maxX)
+        val yFraction = if (restingOnFloor) MAX_FRACTION else normalize(y, minY, floorY)
+        val nextX = xFraction ?: savedXFraction
+        val nextY = yFraction ?: savedYFraction
+        savedXFraction = nextX
+        savedYFraction = nextY
+        isRestingOnFloor = restingOnFloor
+        hydrated = true
+
+        PreferenceStore.launchEdit(dataStore) {
+            if (nextX != null) {
+                this[PixelMascotPosXFractionKey] = nextX
+            }
+            if (nextY != null) {
+                this[PixelMascotPosYFractionKey] = nextY
+            }
+            this[PixelMascotRestingOnFloorKey] = restingOnFloor
+        }
+    }
+
+    fun restoreX(minX: Float, maxX: Float): Float {
+        val fraction = savedXFraction?.toValidFraction()
+        return if (fraction != null && minX.isFinite() && maxX.isFinite() && maxX > 0f && maxX > minX) {
+            (minX + (maxX - minX) * fraction).coerceIn(minX, maxX)
+        } else {
+            maxX
+        }
+    }
+
+    fun restoreY(minY: Float, floorY: Float, restingOnFloor: Boolean): Float {
+        if (restingOnFloor) return floorY
+        val fraction = savedYFraction?.toValidFraction()
+        return if (fraction != null && minY.isFinite() && floorY.isFinite() && floorY > 0f && floorY > minY) {
+            (minY + (floorY - minY) * fraction).coerceIn(minY, floorY)
+        } else {
+            floorY
+        }
+    }
+
+    private fun normalize(value: Float, min: Float, max: Float): Float? {
+        if (!value.isFinite() || !min.isFinite() || !max.isFinite() || max <= 0f || max <= min) {
+            return null
+        }
+        return ((value - min) / (max - min)).toValidFraction()
+    }
+
+    private fun Float.toValidFraction(): Float? =
+        if (isFinite()) coerceIn(MIN_FRACTION, MAX_FRACTION) else null
 }
 
 enum class YumaMascotActionState {

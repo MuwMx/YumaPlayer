@@ -41,8 +41,11 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
 import androidx.navigation.NavHostController
 import com.valentinilk.shimmer.LocalShimmerTheme
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.AnimationLevel
 import re.muwmix.yuma.R
@@ -461,8 +464,19 @@ fun ScaffoldShell(
 
                         val pixelMascotHiddenToast = stringResource(R.string.pixel_mascot_hidden_toast)
                         val pixelMascotRestoreAction = stringResource(R.string.pixel_mascot_restore_action)
+                        val emptyErrorFlow = remember { MutableStateFlow<PlaybackException?>(null) }
+                        val idlePlaybackStateFlow = remember { MutableStateFlow(Player.STATE_IDLE) }
+                        val falsePlayingFlow = remember { MutableStateFlow(false) }
+                        val playerError by (playerConnection?.error ?: emptyErrorFlow).collectAsStateWithLifecycle()
+                        val playerPlaybackState by (playerConnection?.playbackState ?: idlePlaybackStateFlow).collectAsStateWithLifecycle()
+                        val playerIsPlaying by (playerConnection?.isPlaying ?: falsePlayingFlow).collectAsStateWithLifecycle()
+                        val isMascotActuallyPlaying =
+                            playerError == null &&
+                                playerIsPlaying &&
+                                playerPlaybackState != Player.STATE_IDLE &&
+                                playerPlaybackState != Player.STATE_ENDED
                         YumaGlobalMascotOverlay(
-                            isPlaying = playerUiState.isPlaying,
+                            isPlaying = isMascotActuallyPlaying,
                             isMixing = playerUiState.isMixing,
                             isFullscreenVideo = YouTubeVideoModeState.isFullscreen,
                             overlayEnabled = pixelMascotOverlayEnabled,
