@@ -47,6 +47,7 @@ import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.isActive
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import re.muwmix.yuma.constants.SliderStyle
 import re.muwmix.yuma.constants.SliderStyleKey
@@ -117,7 +118,7 @@ internal fun PlayerProgressSlider(
     val isInteracting = isPressed || isDragged
 
     val pixelInteractionScale by animateFloatAsState(
-        targetValue = if (isInteracting) 1.25f else 1f,
+        targetValue = if (isInteracting) 1.2f else 1f,
         animationSpec = tween(durationMillis = 200),
         label = "PlayerProgressSliderPixelScale",
     )
@@ -290,17 +291,18 @@ internal fun PlayerProgressSlider(
             val centerY = size.height * 0.5f
 
             val scale = pixelInteractionScale
-            val basePx = 3.dp.toPx() * scale
-            val maxPx = 4.6.dp.toPx() * scale
-            val thumbBasePx = 6.5.dp.toPx() * scale
-            val pitchPx = 6.5.dp.toPx()
+            val basePx = 5.dp.toPx() * scale
+            val maxPx = 8.dp.toPx() * scale
+            val pitchPx = 11.dp.toPx()
 
             val edgeInset = maxPx * 0.5f
             val usableWidth = (size.width - maxPx).coerceAtLeast(0f)
             val count = ((usableWidth / pitchPx).toInt() + 1).coerceAtLeast(1)
             val stepX = if (count > 1) usableWidth / (count - 1) else 0f
 
-            val rawProgressX = fraction * size.width
+            val filledCount = (fraction * count)
+                .roundToInt()
+                .coerceIn(if (fraction > 0.001f) 1 else 0, count)
             val markerStartX = size.width * animatedMarkerStart
             val hasMarker = animatedMarkerStart < 0.999f
 
@@ -313,14 +315,20 @@ internal fun PlayerProgressSlider(
                 val cx = edgeInset + i * stepX
                 val color: Color
                 val pixelPx: Float
-                if (cx <= rawProgressX) {
-                    val trailT = if (rawProgressX > 0f) (cx / rawProgressX).coerceIn(0f, 1f) else 0f
+                if (i < filledCount) {
+                    val isHead = i == filledCount - 1
+                    val trailT = if (filledCount > 1) i.toFloat() / (filledCount - 1) else 1f
                     val wave = pixelWaveStrength(trailT, wavePos)
-                    val nearHead = ((trailT - 0.85f) / 0.15f).coerceIn(0f, 1f)
-                    val crest = maxOf(wave, nearHead * 0.55f)
-                    val baseColor = lerp(tailColor, accentColor, (0.28f + 0.72f * trailT).coerceIn(0f, 1f))
-                    color = lerp(baseColor, headColor, crest * 0.50f)
-                    pixelPx = basePx + (maxPx - basePx) * crest
+                    if (isHead) {
+                        color = lerp(accentColor, headColor, 0.72f + 0.28f * wave)
+                        pixelPx = maxPx * (0.94f + 0.06f * wave)
+                    } else {
+                        val nearHead = ((trailT - 0.85f) / 0.15f).coerceIn(0f, 1f)
+                        val crest = maxOf(wave, nearHead * 0.55f)
+                        val baseColor = lerp(tailColor, accentColor, (0.28f + 0.72f * trailT).coerceIn(0f, 1f))
+                        color = lerp(baseColor, headColor, crest * 0.50f)
+                        pixelPx = basePx + (maxPx - basePx) * crest
+                    }
                 } else {
                     color = if (hasMarker && cx >= markerStartX) markerUnfilledColor else unfilledColor
                     pixelPx = basePx
@@ -332,17 +340,6 @@ internal fun PlayerProgressSlider(
                     size = Size(pixelPx, pixelPx),
                 )
             }
-
-            val thumbWave = pixelWaveStrength(1f, wavePos)
-            val thumbPx = thumbBasePx * (0.94f + 0.06f * thumbWave)
-            val thumbHalf = thumbPx * 0.5f
-            val thumbX = rawProgressX.coerceIn(thumbHalf, (size.width - thumbHalf).coerceAtLeast(thumbHalf))
-            val thumbColor = lerp(accentColor, headColor, 0.72f + 0.28f * thumbWave)
-            drawRect(
-                color = thumbColor,
-                topLeft = Offset(thumbX - thumbHalf, centerY - thumbHalf),
-                size = Size(thumbPx, thumbPx),
-            )
             return@Canvas
         }
 
