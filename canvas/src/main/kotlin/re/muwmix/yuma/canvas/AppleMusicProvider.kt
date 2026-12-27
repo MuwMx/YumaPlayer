@@ -321,6 +321,7 @@ object AppleMusicProvider {
 
             Log.d("Found ${scoredResults.size} scored results for term '$term'")
 
+            val attemptedAlbumIds = HashSet<String>()
             for ((score, obj) in scoredResults) {
                 if (score < 12) {
                     Log.d("skipping result with low score: $score")
@@ -335,6 +336,11 @@ object AppleMusicProvider {
                 val targetAlbumId = resolveAlbumId(obj, attributes, itemType, resultName)
                 if (targetAlbumId == null || targetAlbumId.startsWith("pl.")) {
                     Log.d("skipping null or playlist albumId ($targetAlbumId) for $resultName ($resultArtistName)")
+                    continue
+                }
+
+                if (!attemptedAlbumIds.add(targetAlbumId)) {
+                    Log.d("skipping duplicate albumId $targetAlbumId (from $itemType)")
                     continue
                 }
 

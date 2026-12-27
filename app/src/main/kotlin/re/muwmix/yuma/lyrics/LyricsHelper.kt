@@ -53,6 +53,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import re.muwmix.yuma.betterlyrics.BetterLyrics
+import re.muwmix.yuma.betterlyrics.BetterLyricsTransientException
 import re.muwmix.yuma.constants.EnableBetterLyricsKey
 import re.muwmix.yuma.constants.EnableKugouKey
 import re.muwmix.yuma.constants.EnableLrcLibKey
@@ -615,6 +616,10 @@ class LyricsHelper
                 statusCode == HttpStatusCode.NotFound.value -> {
                     Timber.d("Lyrics miss (404) from %s: %s", provider.name, error.message)
                     ProviderOutcome.ConfirmedMiss
+                }
+                error is BetterLyricsTransientException -> {
+                    Timber.d("Transient lyrics failure from %s: %s", provider.name, error.message)
+                    ProviderOutcome.TransientFailure
                 }
                 statusCode == HttpStatusCode.Unauthorized.value ||
                     statusCode == HttpStatusCode.TooManyRequests.value ||
