@@ -102,6 +102,6 @@ internal object PlayerMetadataOps {
                         .trim('♪')
                         .trim(' ')
                 "[%02d:%02d.%03d]$text".format(time / 60000, (time / 1000) % 60, time % 1000)
-            }!!
+            } ?: return@runCatching ""
     }
 }

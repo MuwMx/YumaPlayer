@@ -27,7 +27,6 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.util.concurrent.ConcurrentHashMap
 
-const val PALETTE_FETCH_RESIZE_PX = 256
 const val PALETTE_DECODE_SIZE_PX = 112
 const val PALETTE_CACHE_MAX_SIZE = 96
 const val PALETTE_TRIM_BACKGROUND_SIZE = 32
@@ -110,7 +109,7 @@ object ArtworkPaletteRepository {
             .data(url)
             .size(PALETTE_DECODE_SIZE_PX, PALETTE_DECODE_SIZE_PX)
             .memoryCacheKey(key)
-            .diskCacheKey(key)
+            .diskCacheKey(url)
             .allowHardware(false)
             .build()
 

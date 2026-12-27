@@ -42,6 +42,7 @@ internal object BetterLyricsClient {
     private sealed class EndpointResult {
         data class Found(val lyrics: String) : EndpointResult()
         data object Miss : EndpointResult()
+        data object TransientError : EndpointResult()
         data object Unauthorized : EndpointResult()
         data object RateLimited : EndpointResult()
     }
@@ -104,18 +105,18 @@ internal object BetterLyricsClient {
             ) {
                 is EndpointResult.Found -> return result.lyrics
                 EndpointResult.Unauthorized -> {
-                    if (endpoint == TTML_LYRICS_PATH) {
-                        // Server runs in x-auth-mode: cache — 401 means cache-miss / X-API-Key required.
-                        // Short-circuit this track to spare rate-limit quota, but keep trying other tracks.
-                        logger?.invoke("$endpoint cache-miss / X-API-Key required (401); skipping fallback endpoints for this track")
-                        return null
-                    }
+                    // Server runs in x-auth-mode: cache — 401 means cache-miss / X-API-Key required.
+                    // Short-circuit this track to spare rate-limit quota, but keep trying other tracks.
+                    logger?.invoke("$endpoint cache-miss / X-API-Key required (401); skipping remaining endpoints for this track")
+                    return null
                 }
                 EndpointResult.RateLimited -> {
                     enterRateLimitCooldown(endpoint)
                     return null
                 }
-                EndpointResult.Miss -> Unit
+                EndpointResult.Miss,
+                EndpointResult.TransientError,
+                -> Unit
             }
         }
 
@@ -168,7 +169,11 @@ internal object BetterLyricsClient {
             val responseText = response.bodyAsText()
             if (!response.status.isSuccess()) {
                 logger?.invoke("$endpoint request failed with status: ${response.status}")
-                return EndpointResult.Miss
+                return if (response.status.value >= 500) {
+                    EndpointResult.TransientError
+                } else {
+                    EndpointResult.Miss
+                }
             }
 
             val decoded =
@@ -189,7 +194,7 @@ internal object BetterLyricsClient {
             throw e
         } catch (e: Exception) {
             logger?.invoke("$endpoint error fetching lyrics: ${e.stackTraceToString()}")
-            EndpointResult.Miss
+            EndpointResult.TransientError
         }
     }
 

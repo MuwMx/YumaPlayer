@@ -105,7 +105,7 @@ fun PlayerCoverGlow(
                 ImageRequest.Builder(context)
                     .data(coverUrl)
                     .memoryCacheKey("cover-glow:$coverUrl")
-                    .diskCacheKey("palette:$coverUrl")
+                    .diskCacheKey(coverUrl)
                     .size(GLOW_TEXTURE_SIZE, GLOW_TEXTURE_SIZE)
                     .allowHardware(true)
                     .build()

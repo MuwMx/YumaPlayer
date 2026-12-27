@@ -513,7 +513,8 @@ internal class PlayerTransitionHandler(
         private const val TAG = "PlayerTransitionHandler"
         private const val DEBOUNCE_MS = 250L
         private const val LYRICS_WINDOW_BEFORE = 3
-        private const val LYRICS_WINDOW_AFTER = 5
+        // Matches UI QueueLyricsPreloadCountKey maxValue = 10 in LyricsSections.kt.
+        private const val LYRICS_WINDOW_AFTER = 10
     }
 
     fun onMediaItemTransitionInternal() {

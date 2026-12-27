@@ -44,15 +44,16 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.rememberAsyncImagePainter
-import coil3.request.ImageRequest
 import kotlinx.coroutines.delay
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import re.muwmix.yuma.R
 import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.playback.video.YouTubeVideoSessions
@@ -89,10 +90,24 @@ internal fun PlayerImmersiveCoverCarousel(
     val canvasGlassState = LocalCanvasGlassState.current
     val autoCap = remember(context) { YouTubeVideoModeState.computeAutoCap(context) }
 
-    PrefetchAlbumNeighbors(carousel = carousel)
-
+    val configuration = LocalConfiguration.current
+    val fallbackScreenWidthPx = with(density) { configuration.screenWidthDp.dp.roundToPx() }
     var isCanvasReady by remember(state.trackUrl) { mutableStateOf(false) }
     var artworkWidthPx by remember { mutableFloatStateOf(0f) }
+    val measuredWidthPx = artworkWidthPx.roundToInt()
+    val (targetWidthPx, targetHeightPx) = remember(measuredWidthPx, fallbackScreenWidthPx) {
+        computeCoverTargetSize(
+            widthPx = measuredWidthPx,
+            fallbackScreenWidthPx = fallbackScreenWidthPx,
+            aspectRatio = ImmersiveCoverAspectRatio,
+        )
+    }
+
+    PrefetchAlbumNeighbors(
+        carousel = carousel,
+        widthPx = measuredWidthPx,
+        aspectRatio = ImmersiveCoverAspectRatio,
+    )
 
     val currentIsLyricsVisible by rememberUpdatedState(state.isLyricsVisible)
     val isOverlayVisible by remember(lyricsFractionProvider) {
@@ -141,19 +156,14 @@ internal fun PlayerImmersiveCoverCarousel(
                         holdOverUrl = slotUrl
                     }
                 }
-                val slotRequest = remember(slotUrl, holdOverUrl) {
-                    ImageRequest.Builder(context)
-                        .data(slotUrl)
-                        .apply {
-                            if (slotUrl != null) {
-                                memoryCacheKey(slotUrl)
-                                diskCacheKey(slotUrl)
-                            }
-                            if (holdOverUrl != null && holdOverUrl != slotUrl) {
-                                placeholderMemoryCacheKey(holdOverUrl)
-                            }
-                        }
-                        .build()
+                val slotRequest = remember(slotUrl, holdOverUrl, targetWidthPx, targetHeightPx) {
+                    buildCoverImageRequest(
+                        context = context,
+                        url = slotUrl,
+                        targetWidthPx = targetWidthPx,
+                        targetHeightPx = targetHeightPx,
+                        holdOverUrl = holdOverUrl,
+                    )
                 }
                 val slotPainter = rememberAsyncImagePainter(model = slotRequest)
                 val isCurrent = slot.step == carousel.step

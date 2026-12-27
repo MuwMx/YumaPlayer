@@ -22,6 +22,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,6 +40,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -48,10 +51,7 @@ import androidx.compose.ui.util.lerp
 import androidx.media3.ui.AspectRatioFrameLayout
 import coil3.compose.AsyncImagePainter
 import coil3.compose.rememberAsyncImagePainter
-import coil3.request.ImageRequest
 import coil3.request.crossfade
-import coil3.request.error
-import coil3.request.placeholder
 import kotlinx.coroutines.launch
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.glass.glassRoot
@@ -90,6 +90,16 @@ fun PlayerCoverCard(
     val haptics = LocalYumaHaptics.current
     val coroutineScope = rememberCoroutineScope()
     val density = LocalDensity.current
+    val configuration = LocalConfiguration.current
+    val fallbackScreenWidthPx = with(density) { configuration.screenWidthDp.dp.roundToPx() }
+    var cardWidthPx by remember { mutableIntStateOf(0) }
+    val (targetWidthPx, targetHeightPx) = remember(cardWidthPx, fallbackScreenWidthPx, aspectRatio) {
+        computeCoverTargetSize(
+            widthPx = cardWidthPx,
+            fallbackScreenWidthPx = fallbackScreenWidthPx,
+            aspectRatio = aspectRatio,
+        )
+    }
 
     val offsetX = remember { Animatable(0f) }
     var accumulatedDragX by remember { mutableFloatStateOf(0f) }
@@ -109,19 +119,14 @@ fun PlayerCoverCard(
         }
     }
 
-    val request = remember(cleanUrl, holdOverCleanUrl) {
-        ImageRequest.Builder(context)
-            .data(cleanUrl)
-            .apply {
-                if (cleanUrl != null) {
-                    memoryCacheKey(cleanUrl)
-                    diskCacheKey(cleanUrl)
-                }
-                if (holdOverCleanUrl != null && holdOverCleanUrl != cleanUrl) {
-                    placeholderMemoryCacheKey(holdOverCleanUrl)
-                }
-            }
-            .build()
+    val request = remember(cleanUrl, holdOverCleanUrl, targetWidthPx, targetHeightPx) {
+        buildCoverImageRequest(
+            context = context,
+            url = cleanUrl,
+            targetWidthPx = targetWidthPx,
+            targetHeightPx = targetHeightPx,
+            holdOverUrl = holdOverCleanUrl,
+        )
     }
 
     val painter = rememberAsyncImagePainter(model = request)
@@ -183,6 +188,7 @@ fun PlayerCoverCard(
     Box(
         modifier = modifier
             .aspectRatio(aspectRatio, matchHeightConstraintsFirst = true)
+            .onSizeChanged { cardWidthPx = it.width }
             .graphicsLayer {
                 val isDraggingCover = if (carousel != null) carousel.dragging else abs(offsetX.value) > 1f
                 shadowElevation = when {
@@ -292,21 +298,15 @@ fun PlayerCoverCard(
                             holdOverSlotUrl = slotUrl
                         }
                     }
-                    val slotRequest = remember(slotUrl, holdOverSlotUrl) {
-                        ImageRequest.Builder(context)
-                            .data(slotUrl)
-                            .placeholder(placeholderResId)
-                            .error(placeholderResId)
-                            .apply {
-                                if (slotUrl != null) {
-                                    memoryCacheKey(slotUrl)
-                                    diskCacheKey(slotUrl)
-                                }
-                                if (holdOverSlotUrl != null && holdOverSlotUrl != slotUrl) {
-                                    placeholderMemoryCacheKey(holdOverSlotUrl)
-                                }
-                            }
-                            .build()
+                    val slotRequest = remember(slotUrl, holdOverSlotUrl, placeholderResId, targetWidthPx, targetHeightPx) {
+                        buildCoverImageRequest(
+                            context = context,
+                            url = slotUrl,
+                            targetWidthPx = targetWidthPx,
+                            targetHeightPx = targetHeightPx,
+                            holdOverUrl = holdOverSlotUrl,
+                            placeholderResId = placeholderResId,
+                        )
                     }
                     val slotPainter = rememberAsyncImagePainter(model = slotRequest)
                     val isCurrent = slot.step == carousel.step

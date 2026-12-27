@@ -4,6 +4,7 @@
 
 package re.muwmix.yuma.ui.component
 
+import android.net.Uri
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.snap
@@ -71,7 +72,11 @@ fun rememberArtworkBackground(
     val context = LocalContext.current
 
     val artworkKey = remember(artworkModel) {
-        artworkModel?.toString()?.trim()?.takeIf(String::isNotBlank)
+        when (artworkModel) {
+            is String -> artworkModel.trim().takeIf(String::isNotBlank)
+            is Uri -> artworkModel.toString().trim().takeIf(String::isNotBlank)
+            else -> null
+        }
     }
 
     val defaultPrimary = MaterialTheme.colorScheme.primary

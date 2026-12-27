@@ -14,7 +14,8 @@ import re.muwmix.yuma.innertube.YouTube
 object YouTubeSubtitleLyricsProvider : LyricsProvider {
     override val name = "YouTube Subtitle"
 
-    override fun isEnabled(context: Context) = true
+    // Disabled: YouTube get_transcript returns 400 FAILED_PRECONDITION for both bare and ytClient(WEB) requests.
+    override fun isEnabled(context: Context) = false
 
     override suspend fun getLyrics(
         id: String,

@@ -47,7 +47,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import re.muwmix.yuma.betterlyrics.BetterLyrics
@@ -70,8 +72,10 @@ import re.muwmix.yuma.utils.reportException
 import okhttp3.Credentials
 import okhttp3.OkHttpClient
 import timber.log.Timber
+import java.io.IOException
 import java.net.Proxy
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -207,17 +211,17 @@ class LyricsHelper
             lateinit var entry: InFlightEntry<String>
             val job = scope.async(start = CoroutineStart.LAZY) {
                 val online = isNetworkAvailable()
-                val lyrics = if (online) {
+                val outcome = if (online) {
                     fetchPriorityLyrics(providers, request)
                 } else {
-                    LYRICS_NOT_FOUND
+                    PriorityLyricsOutcome(LYRICS_NOT_FOUND, isConfirmedMiss = false)
                 }
                 synchronized(cacheLock) {
                     if (generation == cacheGeneration) {
-                        if (lyrics != LYRICS_NOT_FOUND) {
-                            singleLyricsCache.put(request, lyrics)
+                        if (outcome.lyrics != LYRICS_NOT_FOUND) {
+                            singleLyricsCache.put(request, outcome.lyrics)
                             negativeCache.remove(request)
-                        } else if (online) {
+                        } else if (online && outcome.isConfirmedMiss) {
                             negativeCache.put(request, System.currentTimeMillis())
                         }
                     }
@@ -225,7 +229,7 @@ class LyricsHelper
                         inFlight.remove(request)
                     }
                 }
-                lyrics
+                outcome.lyrics
             }
             entry = InFlightEntry(job)
             job.invokeOnCompletion {
@@ -275,37 +279,49 @@ class LyricsHelper
             if (forceRefresh) invalidateCache(request)
             while (true) {
                 currentCoroutineContext().ensureActive()
+                val now = System.currentTimeMillis()
                 val existing: AllLyricsInFlight?
                 var entry: AllLyricsInFlight? = null
                 var subscription: WaiterSubscription? = null
                 val cached: CachedResults?
+                var isNegativeHit = false
                 synchronized(cacheLock) {
                     cached = cache.get(request)?.takeIf { SystemClock.elapsedRealtime() < it.expiresAt }
                     if (cached != null) {
                         existing = null
                     } else {
-                        val generation = cacheGeneration
-                        existing = allInFlight[request]
-                        val waiter = WaiterSubscription(callback)
-                        if (existing != null) {
-                            existing.waiters.incrementAndGet()
-                            synchronized(existing.callbacksLock) {
-                                existing.callbacks.add(waiter)
-                            }
-                            entry = existing
+                        val missedAt = if (!forceRefresh) negativeCache.get(request) else null
+                        if (missedAt != null && now - missedAt < NEGATIVE_CACHE_TTL_MS) {
+                            isNegativeHit = true
+                            existing = null
                         } else {
-                            val created = createAllInFlight(request, providers, generation)
-                            synchronized(created.callbacksLock) {
-                                created.callbacks.add(waiter)
+                            if (missedAt != null) negativeCache.remove(request)
+                            val generation = cacheGeneration
+                            existing = allInFlight[request]
+                            val waiter = WaiterSubscription(callback)
+                            if (existing != null) {
+                                existing.waiters.incrementAndGet()
+                                synchronized(existing.callbacksLock) {
+                                    existing.callbacks.add(waiter)
+                                }
+                                entry = existing
+                            } else {
+                                val created = createAllInFlight(request, providers, generation)
+                                synchronized(created.callbacksLock) {
+                                    created.callbacks.add(waiter)
+                                }
+                                allInFlight[request] = created
+                                entry = created
                             }
-                            allInFlight[request] = created
-                            entry = created
+                            subscription = waiter
                         }
-                        subscription = waiter
                     }
                 }
                 if (cached != null) {
                     cached.results.forEach(callback)
+                    return@withContext
+                }
+                if (isNegativeHit) {
                     return@withContext
                 }
                 val activeEntry = entry ?: continue
@@ -340,17 +356,18 @@ class LyricsHelper
         ): AllLyricsInFlight {
             lateinit var entry: AllLyricsInFlight
             val job = scope.async(start = CoroutineStart.LAZY) {
-                if (!isNetworkAvailable()) return@async emptyList()
-                val results = fetchAllLyricsResults(request, providers, entry)
-                val sorted = results
+                val online = isNetworkAvailable()
+                if (!online) return@async emptyList()
+                val fetchResult = fetchAllLyricsResults(request, providers, entry)
+                val sorted = fetchResult.results
                     .sortedWith(
                         compareByDescending<IndexedLyrics> { lyricsQuality(it.result.lyrics) }
                             .thenBy { it.index },
                     )
                     .map { it.result }
-                if (sorted.isNotEmpty()) {
-                    synchronized(cacheLock) {
-                        if (generation == cacheGeneration) {
+                synchronized(cacheLock) {
+                    if (generation == cacheGeneration) {
+                        if (sorted.isNotEmpty()) {
                             cache.put(
                                 request,
                                 CachedResults(
@@ -358,6 +375,9 @@ class LyricsHelper
                                     SystemClock.elapsedRealtime() + SEARCH_CACHE_TTL_MS,
                                 ),
                             )
+                            negativeCache.remove(request)
+                        } else if (online && !fetchResult.sawTransientFailure && providers.isNotEmpty()) {
+                            negativeCache.put(request, System.currentTimeMillis())
                         }
                     }
                 }
@@ -403,8 +423,9 @@ class LyricsHelper
             request: RequestKey,
             providers: List<LyricsProvider>,
             inFlightEntry: AllLyricsInFlight,
-        ): List<IndexedLyrics> {
+        ): AllLyricsFetchResult {
             val results = mutableListOf<IndexedLyrics>()
+            val sawTransientFailure = AtomicBoolean(false)
             coroutineScope {
                 val channel = Channel<IndexedLyrics>(Channel.UNLIMITED)
                 val producer = launch {
@@ -427,14 +448,15 @@ class LyricsHelper
                                                 currentCoroutineContext().ensureActive()
                                                 true
                                             }
-                                            if (completed == null) logTimeout(provider)
+                                            if (completed == null) {
+                                                logTimeout(provider)
+                                                sawTransientFailure.set(true)
+                                            }
                                         } catch (e: CancellationException) {
                                             throw e
                                         } catch (e: Exception) {
-                                            if (isExpectedLyricsMiss(e)) {
-                                                Timber.d("Lyrics miss from %s: %s", provider.name, e.message)
-                                            } else {
-                                                reportException(e)
+                                            if (classifyFailure(provider, e) is ProviderOutcome.TransientFailure) {
+                                                sawTransientFailure.set(true)
                                             }
                                         }
                                     }
@@ -465,21 +487,29 @@ class LyricsHelper
                     channel.cancel()
                 }
             }
-            return results
+            return AllLyricsFetchResult(results, sawTransientFailure.get())
         }
 
         private suspend fun fetchPriorityLyrics(
             providers: List<LyricsProvider>,
             request: RequestKey,
-        ): String = supervisorScope {
-            if (providers.isEmpty()) return@supervisorScope LYRICS_NOT_FOUND
+        ): PriorityLyricsOutcome = supervisorScope {
+            if (providers.isEmpty()) {
+                return@supervisorScope PriorityLyricsOutcome(LYRICS_NOT_FOUND, isConfirmedMiss = false)
+            }
             val pending = providers.mapIndexed { index, provider ->
                 async(Dispatchers.IO) {
                     providerPermits.withPermit {
-                        fetchProviderLyrics(provider, request)?.let { lyrics ->
-                            withContext(Dispatchers.Default) {
-                                Candidate(index, lyrics, lyricsQuality(lyrics))
+                        when (val outcome = fetchProviderLyrics(provider, request)) {
+                            is ProviderOutcome.Found -> {
+                                val candidate = withContext(Dispatchers.Default) {
+                                    Candidate(index, outcome.lyrics, lyricsQuality(outcome.lyrics))
+                                }
+                                ProviderResult(outcome, candidate)
                             }
+                            ProviderOutcome.ConfirmedMiss,
+                            ProviderOutcome.TransientFailure,
+                            -> ProviderResult(outcome, null)
                         }
                     }
                 }
@@ -487,13 +517,14 @@ class LyricsHelper
             val jobs = pending.toList()
             val completed = BooleanArray(providers.size)
             var best: Candidate? = null
+            var sawTransientFailure = false
             var deadline = SystemClock.elapsedRealtime() + FETCH_TIMEOUT_MS
             try {
                 while (pending.isNotEmpty()) {
                     val remaining = deadline - SystemClock.elapsedRealtime()
                     if (remaining <= 0L) break
                     val (finished, result) = withTimeoutOrNull(remaining) {
-                        select<Pair<Deferred<Candidate?>, Candidate?>> {
+                        select<Pair<Deferred<ProviderResult>, ProviderResult>> {
                             pending.forEach { deferred ->
                                 deferred.onAwait { deferred to it }
                             }
@@ -501,26 +532,40 @@ class LyricsHelper
                     } ?: break
                     completed[jobs.indexOf(finished)] = true
                     pending.remove(finished)
-                    if (result != null) {
-                        val previous = best
-                        if (previous == null || result.quality > previous.quality ||
-                            (result.quality == previous.quality && result.index < previous.index)
-                        ) {
-                            best = result
+                    when (result.outcome) {
+                        ProviderOutcome.TransientFailure -> sawTransientFailure = true
+                        ProviderOutcome.ConfirmedMiss -> Unit
+                        is ProviderOutcome.Found -> {
+                            val candidate = result.candidate ?: continue
+                            val previous = best
+                            if (previous == null || candidate.quality > previous.quality ||
+                                (candidate.quality == previous.quality && candidate.index < previous.index)
+                            ) {
+                                best = candidate
+                            }
+                            val grace = if (best.quality == WORD_SYNCED_QUALITY) {
+                                PROVIDER_PRIORITY_GRACE_MS
+                            } else {
+                                QUALITY_GRACE_MS
+                            }
+                            deadline = minOf(deadline, SystemClock.elapsedRealtime() + grace)
                         }
-                        val grace = if (best.quality == WORD_SYNCED_QUALITY) {
-                            PROVIDER_PRIORITY_GRACE_MS
-                        } else {
-                            QUALITY_GRACE_MS
-                        }
-                        deadline = minOf(deadline, SystemClock.elapsedRealtime() + grace)
                     }
                     val selected = best
                     if (selected?.quality == WORD_SYNCED_QUALITY &&
                         (0 until selected.index).all { completed[it] }
                     ) break
                 }
-                best?.lyrics ?: LYRICS_NOT_FOUND
+                val selected = best
+                if (selected != null) {
+                    PriorityLyricsOutcome(selected.lyrics, isConfirmedMiss = false)
+                } else {
+                    val allCompleted = completed.all { it }
+                    PriorityLyricsOutcome(
+                        lyrics = LYRICS_NOT_FOUND,
+                        isConfirmedMiss = allCompleted && !sawTransientFailure,
+                    )
+                }
             } finally {
                 jobs.forEach { it.cancel() }
             }
@@ -529,7 +574,7 @@ class LyricsHelper
         private suspend fun fetchProviderLyrics(
             provider: LyricsProvider,
             request: RequestKey,
-        ): String? =
+        ): ProviderOutcome =
             try {
                 val result = withTimeoutOrNull(PROVIDER_TIMEOUT_MS) {
                     provider.getLyrics(
@@ -538,35 +583,56 @@ class LyricsHelper
                 }
                 if (result == null) {
                     logTimeout(provider)
-                    null
+                    ProviderOutcome.TransientFailure
                 } else {
                     result.fold(
                         onSuccess = { lyrics ->
-                            withContext(Dispatchers.Default) {
-                                LrcParser.lyricsOrNotFound(lyrics).takeIf { it != LYRICS_NOT_FOUND }
+                            val normalized = withContext(Dispatchers.Default) {
+                                LrcParser.lyricsOrNotFound(lyrics)
                             }
-                        },
-                        onFailure = {
-                            if (it is CancellationException) throw it
-                            if (isExpectedLyricsMiss(it)) {
-                                Timber.d("Lyrics miss from %s: %s", provider.name, it.message)
+                            if (normalized != LYRICS_NOT_FOUND) {
+                                ProviderOutcome.Found(normalized)
                             } else {
-                                reportException(it)
+                                ProviderOutcome.ConfirmedMiss
                             }
-                            null
                         },
+                        onFailure = { error -> classifyFailure(provider, error) },
                     )
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if (isExpectedLyricsMiss(e)) {
-                    Timber.d("Lyrics miss from %s: %s", provider.name, e.message)
-                } else {
-                    reportException(e)
-                }
-                null
+                classifyFailure(provider, e)
             }
+
+        private fun classifyFailure(
+            provider: LyricsProvider,
+            error: Throwable,
+        ): ProviderOutcome {
+            if (error is CancellationException) throw error
+            val statusCode = (error as? ResponseException)?.response?.status?.value
+            return when {
+                statusCode == HttpStatusCode.NotFound.value -> {
+                    Timber.d("Lyrics miss (404) from %s: %s", provider.name, error.message)
+                    ProviderOutcome.ConfirmedMiss
+                }
+                statusCode == HttpStatusCode.Unauthorized.value ||
+                    statusCode == HttpStatusCode.TooManyRequests.value ||
+                    (statusCode != null && statusCode in 500..599) ||
+                    error is IOException -> {
+                    reportException(error)
+                    ProviderOutcome.TransientFailure
+                }
+                isExpectedLyricsMiss(error) -> {
+                    Timber.d("Lyrics miss from %s: %s", provider.name, error.message)
+                    ProviderOutcome.ConfirmedMiss
+                }
+                else -> {
+                    reportException(error)
+                    ProviderOutcome.TransientFailure
+                }
+            }
+        }
 
         private fun isExpectedLyricsMiss(error: Throwable): Boolean {
             val message = error.message ?: return false
@@ -709,6 +775,29 @@ class LyricsHelper
             val index: Int,
             val lyrics: String,
             val quality: Int,
+        )
+
+        private sealed interface ProviderOutcome {
+            data class Found(val lyrics: String) : ProviderOutcome
+
+            data object ConfirmedMiss : ProviderOutcome
+
+            data object TransientFailure : ProviderOutcome
+        }
+
+        private data class ProviderResult(
+            val outcome: ProviderOutcome,
+            val candidate: Candidate?,
+        )
+
+        private data class PriorityLyricsOutcome(
+            val lyrics: String,
+            val isConfirmedMiss: Boolean,
+        )
+
+        private data class AllLyricsFetchResult(
+            val results: List<IndexedLyrics>,
+            val sawTransientFailure: Boolean,
         )
 
         companion object {
