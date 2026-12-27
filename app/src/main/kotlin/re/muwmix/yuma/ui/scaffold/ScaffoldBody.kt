@@ -10,6 +10,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.navigation.NavHostController
 import re.muwmix.yuma.LocalAnimationsDisabled
 import re.muwmix.yuma.constants.UpdateChannel
@@ -18,6 +19,7 @@ import re.muwmix.yuma.ui.component.LocalYumaPopupSheetHost
 import re.muwmix.yuma.ui.component.sheet.yumaSheetBackdropRecession
 import re.muwmix.yuma.ui.navigation.NavigationHost
 import re.muwmix.yuma.ui.screens.recap.RecapTransitionState
+import re.muwmix.yuma.ui.utils.LocalAppContentObscured
 import re.muwmix.yuma.ui.utils.homeBackdropFadeAlpha
 
 @Composable
@@ -40,6 +42,8 @@ internal fun ScaffoldBody(
         }
     }
 
+    val isObscured = LocalAppContentObscured.current.value
+
     NavigationHost(
         navController = navController,
         topAppBarScrollBehavior = appState.scrollController.topAppBarScrollBehavior,
@@ -55,6 +59,7 @@ internal fun ScaffoldBody(
         updateState = appState.updateState,
         modifier = modifier
             .fillMaxSize()
+            .then(if (isObscured) Modifier.clearAndSetSemantics {} else Modifier)
             .yumaSheetBackdropRecession(
                 progressProvider = {
                     val playerProgress = if (disableAnimations) 0f else playerExpansionFraction().coerceIn(0f, 1f)

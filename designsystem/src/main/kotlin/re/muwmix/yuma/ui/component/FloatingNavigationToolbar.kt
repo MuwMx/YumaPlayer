@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import re.muwmix.yuma.constants.NavigationBarCornerRadius
@@ -75,6 +76,7 @@ fun FloatingNavigationToolbar(
     blurEnabled: Boolean = true,
     blurNavBar: Boolean = true,
     visibilityFactor: Float = 1f,
+    isObscured: Boolean = false,
     onShuffleClick: (() -> Unit)? = null,
     shuffleIconRes: Int? = null,
     shuffleContentDescription: String = "",
@@ -141,6 +143,7 @@ fun FloatingNavigationToolbar(
 
     Box(
         modifier = modifier
+            .then(if (isObscured) Modifier.clearAndSetSemantics {} else Modifier)
             .graphicsLayer {
                 val hideOffsetY = NavigationBarHideOffsetY.toPx() * (1f - animatedVisibilityFactor)
                 translationY = hideOffsetY + gestureState.barTranslationYAnimatable.value
@@ -214,7 +217,7 @@ fun FloatingNavigationToolbar(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        if (isGlassActive) {
+        if (isGlassActive && !isObscured) {
             FrostedChromeGlass(
                 state = glassState,
                 pureBlack = pureBlack,

@@ -27,6 +27,7 @@ import re.muwmix.yuma.ui.component.glass.GlassState
 import re.muwmix.yuma.ui.screens.Screens
 import re.muwmix.yuma.ui.navigation.findTabForRoute
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.utils.LocalAppContentObscured
 
 @Composable
 internal fun BoxScope.NavigationToolbarBridge(
@@ -50,6 +51,7 @@ internal fun BoxScope.NavigationToolbarBridge(
     onSearchItemDoubleClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isObscured = LocalAppContentObscured.current.value
     FloatingNavigationToolbar(
         items = navigationItems,
         pureBlack = pureBlack,
@@ -61,6 +63,7 @@ internal fun BoxScope.NavigationToolbarBridge(
         blurEnabled = bottomNavigationBarHeight != 0.dp &&
             playerExpansionAnimatable.value < bottomNavigationBarHeight.coerceAtMost(navVisibleHeight) / navVisibleHeight,
         visibilityFactor = scrollVisibilityFactor * (1f - playerExpansionAnimatable.value.coerceIn(0f, 1f)),
+        isObscured = isObscured,
         modifier =
             modifier
                 .fillMaxWidth()
