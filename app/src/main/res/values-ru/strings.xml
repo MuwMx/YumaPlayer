@@ -221,7 +221,7 @@
     <string name="color_palette">Цветовая схема</string>
     <string name="customize_theme_colors">Цвета темы</string>
     <string name="ui_customizer">Кастомайзер интерфейса</string>
-    <string name="ui_customizer_desc">Токены, геометрия, пресеты и экспорт</string>
+    <string name="ui_customizer_desc">Токены, геометрия и пресеты</string>
     <string name="ui_customizer_preview_label">Предпросмотр</string>
     <string name="ui_customizer_preview_title">Пример Yuma</string>
     <string name="ui_customizer_preview_subtitle">Альбом · Исполнитель</string>

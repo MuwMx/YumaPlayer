@@ -7,48 +7,29 @@
 package re.muwmix.yuma.ui.screens.settings
 
 import android.os.Build
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.delay
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.AppFontPreference
 import re.muwmix.yuma.constants.HomeBackgroundStyle
-import re.muwmix.yuma.constants.PixelMascotOverlayEnabledKey
 import re.muwmix.yuma.constants.PlayerBackgroundStyle
 import re.muwmix.yuma.constants.PlayerDesignStyle
 import re.muwmix.yuma.constants.SliderStyle
 import re.muwmix.yuma.constants.SplashShapePreference
 import re.muwmix.yuma.constants.ThumbnailCornerRadius
-import re.muwmix.yuma.constants.UiDesignTokensKey
 import re.muwmix.yuma.ui.component.EnumListPreference
 import re.muwmix.yuma.ui.component.ListPreference
 import re.muwmix.yuma.ui.component.PreferenceEntry
 import re.muwmix.yuma.ui.component.PreferenceGroup
 import re.muwmix.yuma.ui.component.SwitchPreference
-import re.muwmix.yuma.ui.component.mascot.YumaMascotDismissStore
 import re.muwmix.yuma.ui.settings.SettingsDimensions
-import re.muwmix.yuma.ui.theme.YumaDesignTokensCodec
-import re.muwmix.yuma.utils.rememberPreference
-import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun AppearanceThemeSection(
@@ -129,44 +110,7 @@ fun AppearanceThemeSection(
     disableBlur: Boolean = false,
     homeBackgroundStyle: HomeBackgroundStyle = HomeBackgroundStyle.PARTICLES,
 ) {
-    val context = LocalContext.current
-    val (rawTokens) = rememberPreference(UiDesignTokensKey, defaultValue = "")
-    val currentTokens = remember(rawTokens, dotMatrixAccents) {
-        YumaDesignTokensCodec.decodeOrDefault(rawTokens).copy(dotMatrixAccentsEnabled = dotMatrixAccents)
-    }
-    var pixelMascotOverlayEnabled by rememberPreference(PixelMascotOverlayEnabledKey, defaultValue = true)
-    val dismissedUntilMs by YumaMascotDismissStore.dismissedUntilMs.collectAsStateWithLifecycle()
-    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(dismissedUntilMs) {
-        val current = System.currentTimeMillis()
-        nowMs = current
-        val remainingMs = dismissedUntilMs - current
-        if (remainingMs > 0L) {
-            delay(remainingMs.milliseconds)
-            nowMs = System.currentTimeMillis()
-        }
-    }
-    val isMascotDismissed = dismissedUntilMs > nowMs
-
     Column(modifier = modifier) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.ui_customizer_section_presets),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            PresetChipRow(
-                selectedTokens = currentTokens,
-                onApplyPreset = { preset -> applyYumaDesignPreset(context, preset) },
-            )
-        }
-
         PreferenceGroup(
             title = stringResource(R.string.theme),
         ) {
@@ -311,24 +255,6 @@ fun AppearanceThemeSection(
                 icon = { Icon(painterResource(R.drawable.text_fields), null, modifier = Modifier.size(24.dp)) },
                 checked = dotMatrixAccents,
                 onCheckedChange = onDotMatrixAccentsChange,
-            )
-        }
-
-        item {
-            SwitchPreference(
-                title = { Text(stringResource(R.string.pixel_mascot_overlay_title)) },
-                description = stringResource(R.string.pixel_mascot_overlay_subtitle),
-                icon = { Icon(painterResource(R.drawable.auto_awesome), null, modifier = Modifier.size(24.dp)) },
-                checked = pixelMascotOverlayEnabled,
-                onCheckedChange = { pixelMascotOverlayEnabled = it },
-            )
-        }
-
-        item(visible = isMascotDismissed) {
-            PreferenceEntry(
-                title = { Text(stringResource(R.string.pixel_mascot_restore_now)) },
-                icon = { Icon(painterResource(R.drawable.auto_awesome), null, modifier = Modifier.size(24.dp)) },
-                onClick = { YumaMascotDismissStore.restoreNow() },
             )
         }
 

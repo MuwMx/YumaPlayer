@@ -141,6 +141,10 @@ internal fun CustomizerStyleSection(
     draftTokens: YumaDesignTokens,
     onDraftChange: (YumaDesignTokens) -> Unit,
     onPersistTokens: (YumaDesignTokens) -> Unit,
+    pixelMascotOverlayEnabled: Boolean,
+    onPixelMascotOverlayEnabledChange: (Boolean) -> Unit,
+    isMascotDismissed: Boolean,
+    onRestoreMascotNow: () -> Unit,
 ) {
     CustomizerSection(title = stringResource(R.string.ui_customizer_section_style)) {
         CustomizerToggleRow(
@@ -152,6 +156,26 @@ internal fun CustomizerStyleSection(
                 onPersistTokens(updated)
             },
         )
+        CustomizerToggleRow(
+            label = stringResource(R.string.pixel_mascot_overlay_title),
+            subtitle = stringResource(R.string.pixel_mascot_overlay_subtitle),
+            checked = pixelMascotOverlayEnabled,
+            onCheckedChange = onPixelMascotOverlayEnabledChange,
+        )
+        if (isMascotDismissed) {
+            YumaButton(
+                onClick = onRestoreMascotNow,
+                variant = YumaButtonVariant.Secondary,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.auto_awesome),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(stringResource(R.string.pixel_mascot_restore_now))
+            }
+        }
     }
 }
 
@@ -227,20 +251,30 @@ internal fun CustomizerToggleRow(
     label: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    subtitle: String? = null,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .yumaClickable { onCheckedChange(!checked) }
             .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         YumaGooSwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,

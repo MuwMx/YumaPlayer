@@ -8,39 +8,49 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.component.YumaChip
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.YumaDesignTokens
 import re.muwmix.yuma.ui.theme.YumaDesignTokensCodec
 import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaGlassCard
 import re.muwmix.yuma.ui.theme.yumaHardShadow
+import re.muwmix.yuma.ui.theme.yumaPixelSurface
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -280,15 +290,85 @@ internal fun CustomizerIoSection(
             }
         }
 
-        OutlinedTextField(
-            value = importJsonInput,
-            onValueChange = onImportJsonInputChange,
-            label = { Text(stringResource(R.string.ui_customizer_import_label)) },
-            isError = importError != null,
-            minLines = 3,
-            maxLines = 6,
+        val fieldShape = rememberYumaCardShape(tokens = draftTokens)
+        var isFocused by rememberSaveable { mutableStateOf(false) }
+        val isPixel = draftTokens.pixelCornersEnabled
+        val surfaceBg = LocalYumaSurfaceColor.current
+            .takeOrElse { MaterialTheme.colorScheme.surfaceContainer }
+            .copy(alpha = 1f)
+        val fieldBorderColor = when {
+            importError != null -> MaterialTheme.colorScheme.error
+            isFocused -> MaterialTheme.colorScheme.primary
+            else -> MaterialTheme.colorScheme.outline.copy(
+                alpha = draftTokens.surfaceBorderAlpha.coerceAtLeast(0.35f),
+            )
+        }
+        val fieldBorderWidth = remember(draftTokens.borderWidthDp, isFocused, importError) {
+            if (isFocused || importError != null) {
+                draftTokens.borderWidthDp.coerceAtLeast(1.5f).dp
+            } else {
+                draftTokens.borderWidthDp.coerceAtLeast(1f).dp
+            }
+        }
+
+        Column(
             modifier = Modifier.fillMaxWidth(),
-        )
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.ui_customizer_import_label),
+                style = MaterialTheme.typography.labelMedium,
+                color = if (importError != null) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .yumaHardShadow(shape = fieldShape, enabled = draftTokens.hardShadowEnabled)
+                    .then(
+                        if (isPixel) {
+                            Modifier.yumaPixelSurface(
+                                backgroundColor = surfaceBg,
+                                borderColor = fieldBorderColor,
+                                borderWidth = fieldBorderWidth,
+                                cornerRadiusDp = draftTokens.cornerRadiusDp,
+                                tokens = draftTokens,
+                            )
+                        } else {
+                            Modifier
+                                .clip(fieldShape)
+                                .background(surfaceBg)
+                                .border(fieldBorderWidth, fieldBorderColor, fieldShape)
+                        },
+                    )
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+            ) {
+                if (importJsonInput.isEmpty()) {
+                    Text(
+                        text = "{ ... }",
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    )
+                }
+                BasicTextField(
+                    value = importJsonInput,
+                    onValueChange = onImportJsonInputChange,
+                    textStyle = MaterialTheme.typography.bodySmall.copy(
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontFamily = FontFamily.Monospace,
+                    ),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    minLines = 3,
+                    maxLines = 6,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onFocusChanged { isFocused = it.isFocused },
+                )
+            }
+        }
 
         importError?.let { msg ->
             Text(
@@ -312,7 +392,10 @@ internal fun CustomizerIoSection(
             )
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             YumaButton(
                 onClick = {
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
@@ -327,12 +410,14 @@ internal fun CustomizerIoSection(
                     }
                 },
                 variant = YumaButtonVariant.Secondary,
+                modifier = Modifier.weight(1f),
             ) {
                 Text(stringResource(R.string.ui_customizer_paste))
             }
             YumaButton(
                 onClick = onApplyImport,
                 variant = YumaButtonVariant.Primary,
+                modifier = Modifier.weight(1f),
             ) {
                 Text(stringResource(R.string.ui_customizer_import_apply))
             }

@@ -92,6 +92,7 @@ internal fun UiTokensCustomizerPreview(
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .padding(end = 2.dp, bottom = 2.dp)
             .yumaHardShadow(shape = cardShape, enabled = tokens.hardShadowEnabled)
             .then(
                 if (isPixel) {

@@ -441,7 +441,7 @@
     <string name="color_palette">Color Palette</string>
     <string name="customize_theme_colors">Choose theme colors</string>
     <string name="ui_customizer">UI Customizer</string>
-    <string name="ui_customizer_desc">Tokens, geometry, presets &amp; export</string>
+    <string name="ui_customizer_desc">Tokens, geometry &amp; presets</string>
     <string name="ui_customizer_preview_label">Live preview</string>
     <string name="ui_customizer_preview_title">Yuma Sample</string>
     <string name="ui_customizer_preview_subtitle">Album · Artist</string>

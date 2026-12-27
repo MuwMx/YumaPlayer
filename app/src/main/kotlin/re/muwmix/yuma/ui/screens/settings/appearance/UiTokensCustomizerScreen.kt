@@ -15,14 +15,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import kotlinx.coroutines.delay
 import re.muwmix.yuma.R
 import re.muwmix.yuma.constants.AppFontPreference
 import re.muwmix.yuma.constants.CustomFontNameKey
@@ -31,7 +35,9 @@ import re.muwmix.yuma.constants.CustomThemeColorKey
 import re.muwmix.yuma.constants.DotMatrixAccentsKey
 import re.muwmix.yuma.constants.DynamicThemeKey
 import re.muwmix.yuma.constants.FontPreferenceKey
+import re.muwmix.yuma.constants.PixelMascotOverlayEnabledKey
 import re.muwmix.yuma.constants.UiDesignTokensKey
+import re.muwmix.yuma.ui.component.mascot.YumaMascotDismissStore
 import re.muwmix.yuma.ui.screens.settings.components.YumaSettingsScaffold
 import re.muwmix.yuma.ui.screens.settings.components.playerAwareBottomPadding
 import re.muwmix.yuma.ui.theme.YumaDesignPreset
@@ -41,6 +47,7 @@ import re.muwmix.yuma.ui.utils.backToMain
 import re.muwmix.yuma.utils.PreferenceStore
 import re.muwmix.yuma.utils.dataStore
 import re.muwmix.yuma.utils.rememberPreference
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun UiTokensCustomizerScreen(navController: NavController) {
@@ -48,6 +55,19 @@ fun UiTokensCustomizerScreen(navController: NavController) {
 
     val (rawTokens) = rememberPreference(UiDesignTokensKey, defaultValue = "")
     val (dotMatrixAccents) = rememberPreference(DotMatrixAccentsKey, defaultValue = true)
+    var pixelMascotOverlayEnabled by rememberPreference(PixelMascotOverlayEnabledKey, defaultValue = true)
+    val dismissedUntilMs by YumaMascotDismissStore.dismissedUntilMs.collectAsStateWithLifecycle()
+    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(dismissedUntilMs) {
+        val current = System.currentTimeMillis()
+        nowMs = current
+        val remainingMs = dismissedUntilMs - current
+        if (remainingMs > 0L) {
+            delay(remainingMs.milliseconds)
+            nowMs = System.currentTimeMillis()
+        }
+    }
+    val isMascotDismissed = dismissedUntilMs > nowMs
 
     var draftTokens by remember {
         mutableStateOf(
@@ -150,12 +170,13 @@ fun UiTokensCustomizerScreen(navController: NavController) {
 
             UiTokensCustomizerPreview(
                 tokens = draftTokens,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp),
             )
 
             Column(
                 modifier = Modifier
                     .weight(1f)
+                    .clipToBounds()
                     .verticalScroll(rememberScrollState())
                     .playerAwareBottomPadding()
                     .padding(horizontal = 16.dp)
@@ -171,6 +192,10 @@ fun UiTokensCustomizerScreen(navController: NavController) {
                     draftTokens = draftTokens,
                     onDraftChange = { draftTokens = it },
                     onPersistTokens = ::persistTokens,
+                    pixelMascotOverlayEnabled = pixelMascotOverlayEnabled,
+                    onPixelMascotOverlayEnabledChange = { pixelMascotOverlayEnabled = it },
+                    isMascotDismissed = isMascotDismissed,
+                    onRestoreMascotNow = YumaMascotDismissStore::restoreNow,
                 )
 
                 CustomizerAdvancedSection(
