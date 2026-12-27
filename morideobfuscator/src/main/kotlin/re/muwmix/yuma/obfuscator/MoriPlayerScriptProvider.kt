@@ -23,7 +23,13 @@ class MoriPlayerScriptProvider internal constructor(
     private val store: CipherArtifactStore,
     private val refreshIntervalMillis: Long = MORI_CIPHER_REFRESH_INTERVAL_MILLIS,
     private val clock: () -> Long = System::currentTimeMillis,
-    private val fetcher: suspend (String?) -> PlayerScript = { vid -> client.fetch(vid) {} },
+    private val fetcher: suspend (String?, Boolean) -> PlayerScript = { vid, force ->
+        client.fetch(
+            videoId = vid,
+            force = force,
+            refreshIntervalMillis = refreshIntervalMillis,
+        ) {}
+    },
 ) : PlayerScriptProvider {
 
     constructor(
@@ -49,16 +55,26 @@ class MoriPlayerScriptProvider internal constructor(
     private var activeFetch: CompletableDeferred<RawPlayerScript>? = null
 
     override suspend fun getPlayerScript(videoId: String): RawPlayerScript =
+        getPlayerScript(videoId = videoId, force = false)
+
+    suspend fun getPlayerScript(
+        videoId: String,
+        force: Boolean,
+    ): RawPlayerScript =
         withContext(Dispatchers.IO) {
-            val now = clock()
-            memoryEntry?.takeIf { now - it.fetchedAtMillis < refreshIntervalMillis }?.let {
-                return@withContext it.script
+            if (!force) {
+                val now = clock()
+                memoryEntry?.takeIf { now - it.fetchedAtMillis < refreshIntervalMillis }?.let {
+                    return@withContext it.script
+                }
             }
 
             val (deferred, isInitiator) = mutex.withLock {
-                val currentNow = clock()
-                memoryEntry?.takeIf { currentNow - it.fetchedAtMillis < refreshIntervalMillis }?.let {
-                    return@withContext it.script
+                if (!force) {
+                    val currentNow = clock()
+                    memoryEntry?.takeIf { currentNow - it.fetchedAtMillis < refreshIntervalMillis }?.let {
+                        return@withContext it.script
+                    }
                 }
                 activeFetch?.takeIf { !it.isCompleted }?.let { return@withLock it to false }
                 CompletableDeferred<RawPlayerScript>().also { activeFetch = it } to true
@@ -69,24 +85,26 @@ class MoriPlayerScriptProvider internal constructor(
             }
 
             try {
-                val artifact = store.read()
-                val diskNow = clock()
-                if (
-                    artifact != null &&
-                    artifact.playerJavaScript.isNotBlank() &&
-                    diskNow - artifact.plan.createdAtMillis < refreshIntervalMillis
-                ) {
-                    val script = RawPlayerScript(
-                        playerId = artifact.plan.playerId,
-                        source = artifact.playerJavaScript,
-                        url = artifact.plan.playerUrl,
-                    )
-                    memoryEntry = CachedEntry(script, artifact.plan.createdAtMillis)
-                    deferred.complete(script)
-                    return@withContext script
+                if (!force) {
+                    val artifact = store.read()
+                    val diskNow = clock()
+                    if (
+                        artifact != null &&
+                        artifact.playerJavaScript.isNotBlank() &&
+                        diskNow - artifact.plan.createdAtMillis < refreshIntervalMillis
+                    ) {
+                        val script = RawPlayerScript(
+                            playerId = artifact.plan.playerId,
+                            source = artifact.playerJavaScript,
+                            url = artifact.plan.playerUrl,
+                        )
+                        memoryEntry = CachedEntry(script, artifact.plan.createdAtMillis)
+                        deferred.complete(script)
+                        return@withContext script
+                    }
                 }
 
-                val fetched = fetcher(videoId)
+                val fetched = fetcher(videoId, force)
                 val script = RawPlayerScript(
                     playerId = fetched.playerId,
                     source = fetched.source,

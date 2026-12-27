@@ -8,7 +8,11 @@
 
 package re.muwmix.yuma.obfuscator
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -27,10 +31,85 @@ internal enum class PlayerScriptFetchStage {
     DOWNLOADING,
 }
 
+internal class PlayerScriptCache(
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
+    private class Entry(
+        val script: PlayerScript,
+        val fetchedAtMillis: Long,
+    )
+
+    @Volatile
+    private var entry: Entry? = null
+    private val mutex = Mutex()
+    private var activeFetch: CompletableDeferred<PlayerScript>? = null
+
+    suspend fun getOrFetch(
+        force: Boolean,
+        refreshIntervalMillis: Long,
+        loader: suspend () -> PlayerScript,
+    ): PlayerScript {
+        if (!force) {
+            val now = clock()
+            entry?.takeIf { now - it.fetchedAtMillis < refreshIntervalMillis }?.let {
+                return it.script
+            }
+        }
+
+        val (deferred, isInitiator) =
+            mutex.withLock {
+                if (!force) {
+                    val currentNow = clock()
+                    entry?.takeIf { currentNow - it.fetchedAtMillis < refreshIntervalMillis }?.let {
+                        return it.script
+                    }
+                }
+                activeFetch?.takeIf { !it.isCompleted }?.let { return@withLock it to false }
+                CompletableDeferred<PlayerScript>().also { activeFetch = it } to true
+            }
+
+        if (!isInitiator) {
+            return deferred.await()
+        }
+
+        return try {
+            val script = loader()
+            entry = Entry(script = script, fetchedAtMillis = clock())
+            deferred.complete(script)
+            script
+        } catch (throwable: Throwable) {
+            deferred.completeExceptionally(throwable)
+            throw throwable
+        } finally {
+            withContext(NonCancellable) {
+                mutex.withLock {
+                    if (activeFetch === deferred) {
+                        activeFetch = null
+                    }
+                }
+            }
+        }
+    }
+}
+
 internal class PlayerScriptClient(
     private val proxyProvider: () -> Proxy?,
+    private val cache: PlayerScriptCache = sharedCache,
 ) {
     suspend fun fetch(
+        videoId: String?,
+        force: Boolean = false,
+        refreshIntervalMillis: Long = MORI_CIPHER_REFRESH_INTERVAL_MILLIS,
+        onStageChanged: (PlayerScriptFetchStage) -> Unit,
+    ): PlayerScript =
+        cache.getOrFetch(
+            force = force,
+            refreshIntervalMillis = refreshIntervalMillis,
+        ) {
+            fetchFromNetwork(videoId, onStageChanged)
+        }
+
+    private suspend fun fetchFromNetwork(
         videoId: String?,
         onStageChanged: (PlayerScriptFetchStage) -> Unit,
     ): PlayerScript =
@@ -154,7 +233,8 @@ internal class PlayerScriptClient(
         }
     }
 
-    private companion object {
+    internal companion object {
+        val sharedCache = PlayerScriptCache()
         const val YOUTUBE_ORIGIN = "https://www.youtube.com"
         const val IFRAME_API_URL = "$YOUTUBE_ORIGIN/iframe_api"
         const val MAX_DISCOVERY_BYTES = 1_000_000

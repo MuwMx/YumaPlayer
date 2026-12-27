@@ -95,7 +95,11 @@ object MoriCipherRuntime : MoriCipherResolver {
                             refreshProgressPercent = REFRESH_DISCOVERY_PROGRESS,
                         )
                     val script =
-                        currentEngine.client.fetch(videoId) { stage ->
+                        currentEngine.client.fetch(
+                            videoId = videoId,
+                            force = force,
+                            refreshIntervalMillis = currentEngine.config.refreshIntervalMillis,
+                        ) { stage ->
                             updateRefreshProgress(
                                 when (stage) {
                                     PlayerScriptFetchStage.DISCOVERING -> REFRESH_DISCOVERY_PROGRESS
@@ -240,8 +244,8 @@ object MoriCipherRuntime : MoriCipherResolver {
         val firstPlan =
             currentEngine.artifact?.plan
                 ?: run {
-                    println("MoriDebug: 3a. Calling refresh(force=true)...")
-                    refresh(force = true, videoId = videoId)
+                    println("MoriDebug: 3a. Calling refresh(force=false)...")
+                    refresh(force = false, videoId = videoId)
                         .also { println("MoriDebug: 3b. Refresh result: $it") }
                         .getOrElse { return Result.failure(it) }
                         .let { currentEngine.artifact?.plan }

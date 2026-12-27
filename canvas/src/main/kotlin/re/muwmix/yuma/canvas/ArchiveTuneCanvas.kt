@@ -19,6 +19,14 @@ import io.ktor.client.request.parameter
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import re.muwmix.yuma.canvas.models.CanvasArtwork
@@ -30,6 +38,8 @@ object ArchiveTuneCanvas {
     private const val BASE_URL = "https://artwork.boidu.dev/"
     private const val PROVIDER_TIMEOUT_MS = 20_000L
     private const val CACHE_TTL_MS = 60_000L
+    private const val NEGATIVE_CACHE_SIZE = 64
+    private const val NEGATIVE_CACHE_TTL_MS = 60_000L
 
     @Volatile
     private var bearerToken: String? = null
@@ -74,7 +84,97 @@ object ArchiveTuneCanvas {
         val expiresAtMs: Long,
     )
 
+    private data class NegativeCacheEntry(
+        val expiresAtMs: Long,
+    )
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val cache = ConcurrentHashMap<String, CacheEntry>()
+    private val negativeCacheLock = Any()
+    private val negativeCache =
+        object : LinkedHashMap<String, NegativeCacheEntry>(NEGATIVE_CACHE_SIZE, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, NegativeCacheEntry>?): Boolean =
+                size > NEGATIVE_CACHE_SIZE
+        }
+    private val inFlight = ConcurrentHashMap<String, Deferred<CanvasArtwork?>>()
+
+    private fun getValidNegativeEntry(
+        key: String,
+        now: Long,
+    ): Boolean {
+        synchronized(negativeCacheLock) {
+            val entry = negativeCache[key] ?: return false
+            if (now >= entry.expiresAtMs) {
+                negativeCache.remove(key)
+                return false
+            }
+            return true
+        }
+    }
+
+    private fun putNegativeCache(
+        key: String,
+        expiresAtMs: Long,
+    ) {
+        synchronized(negativeCacheLock) {
+            negativeCache[key] = NegativeCacheEntry(expiresAtMs = expiresAtMs)
+        }
+    }
+
+    private fun removeNegativeCache(key: String) {
+        synchronized(negativeCacheLock) {
+            negativeCache.remove(key)
+        }
+    }
+
+    internal fun clearCaches() {
+        cache.clear()
+        synchronized(negativeCacheLock) {
+            negativeCache.clear()
+        }
+        inFlight.clear()
+    }
+
+    internal suspend fun resolveCached(
+        key: String,
+        clock: () -> Long = System::currentTimeMillis,
+        positiveTtlMs: Long = CACHE_TTL_MS,
+        negativeTtlMs: Long = NEGATIVE_CACHE_TTL_MS,
+        loader: suspend () -> CanvasArtwork?,
+    ): CanvasArtwork? {
+        currentCoroutineContext().ensureActive()
+        val now = clock()
+        cache[key]?.let { entry ->
+            if (entry.expiresAtMs > now) return entry.value
+            cache.remove(key)
+        }
+        if (getValidNegativeEntry(key, now)) return null
+
+        val deferred =
+            inFlight.computeIfAbsent(key) {
+                lateinit var job: Deferred<CanvasArtwork?>
+                job =
+                    scope.async(start = CoroutineStart.LAZY) {
+                        try {
+                            val result = loader()
+                            val completedAt = clock()
+                            if (result != null) {
+                                if (cache.size >= 128) cache.clear()
+                                cache[key] = CacheEntry(result, completedAt + positiveTtlMs)
+                                removeNegativeCache(key)
+                            } else {
+                                putNegativeCache(key, completedAt + negativeTtlMs)
+                            }
+                            result
+                        } finally {
+                            inFlight.remove(key, job)
+                        }
+                    }
+                job
+            }
+        deferred.start()
+        return deferred.await()
+    }
 
     internal suspend fun executeProviderAttempt(
         provider: CanvasSource,
@@ -126,47 +226,42 @@ object ArchiveTuneCanvas {
         requireVertical: Boolean = false,
     ): CanvasArtwork? {
         val key = cacheKey("sa", song, artist, storefront, source.name, requireVertical.toString())
-        cache[key]?.let { entry ->
-            if (entry.expiresAtMs > System.currentTimeMillis()) return entry.value
-            cache.remove(key)
-        }
-
-        val providersToTry =
-            when (source) {
-                CanvasSource.SPOTIFY -> listOf(CanvasSource.SPOTIFY)
-                CanvasSource.BETTER_LYRICS -> listOf(CanvasSource.BETTER_LYRICS)
-                CanvasSource.APPLE_MUSIC -> listOf(CanvasSource.APPLE_MUSIC)
-                CanvasSource.TIDAL -> listOf(CanvasSource.TIDAL)
-                CanvasSource.ALL ->
-                    listOf(
-                        CanvasSource.SPOTIFY,
-                        CanvasSource.BETTER_LYRICS,
-                        CanvasSource.APPLE_MUSIC,
-                        CanvasSource.TIDAL,
-                    )
-            }
-
-        for (provider in providersToTry) {
-            val result =
-                executeProviderAttempt(provider, requireVertical) {
-                    when (provider) {
-                        CanvasSource.SPOTIFY -> SpotifyCanvasProvider.getBySongArtist(song, artist)
-                        CanvasSource.BETTER_LYRICS -> fetchBetterLyricsSong(song, artist, storefront)
-                        CanvasSource.APPLE_MUSIC -> AppleMusicProvider.getBySongArtist(song, artist, null, storefront)
-                        CanvasSource.TIDAL -> TidalCanvasProvider.getBySongArtist(song, artist, storefront)
-                        CanvasSource.ALL -> null
-                    }
+        return resolveCached(key) {
+            val providersToTry =
+                when (source) {
+                    CanvasSource.SPOTIFY -> listOf(CanvasSource.SPOTIFY)
+                    CanvasSource.BETTER_LYRICS -> listOf(CanvasSource.BETTER_LYRICS)
+                    CanvasSource.APPLE_MUSIC -> listOf(CanvasSource.APPLE_MUSIC)
+                    CanvasSource.TIDAL -> listOf(CanvasSource.TIDAL)
+                    CanvasSource.ALL ->
+                        listOf(
+                            CanvasSource.SPOTIFY,
+                            CanvasSource.BETTER_LYRICS,
+                            CanvasSource.APPLE_MUSIC,
+                            CanvasSource.TIDAL,
+                        )
                 }
 
-            val attributed = acceptSongCandidate(result, provider, song, artist, requireVertical)
-            if (attributed != null) {
-                if (cache.size >= 128) cache.clear()
-                cache[key] = CacheEntry(attributed, System.currentTimeMillis() + CACHE_TTL_MS)
-                return attributed
-            }
-        }
+            for (provider in providersToTry) {
+                val result =
+                    executeProviderAttempt(provider, requireVertical) {
+                        when (provider) {
+                            CanvasSource.SPOTIFY -> SpotifyCanvasProvider.getBySongArtist(song, artist)
+                            CanvasSource.BETTER_LYRICS -> fetchBetterLyricsSong(song, artist, storefront)
+                            CanvasSource.APPLE_MUSIC -> AppleMusicProvider.getBySongArtist(song, artist, null, storefront)
+                            CanvasSource.TIDAL -> TidalCanvasProvider.getBySongArtist(song, artist, storefront)
+                            CanvasSource.ALL -> null
+                        }
+                    }
 
-        return null
+                val attributed = acceptSongCandidate(result, provider, song, artist, requireVertical)
+                if (attributed != null) {
+                    return@resolveCached attributed
+                }
+            }
+
+            null
+        }
     }
 
     suspend fun getByAlbumId(
@@ -176,38 +271,32 @@ object ArchiveTuneCanvas {
         requireVertical: Boolean = false,
     ): CanvasArtwork? {
         val key = cacheKey("id", albumId, storefront, source.name, requireVertical.toString())
-        cache[key]?.let { entry ->
-            if (entry.expiresAtMs > System.currentTimeMillis()) return entry.value
-            cache.remove(key)
-        }
-
-        val providersToTry =
-            when (source) {
-                CanvasSource.BETTER_LYRICS -> listOf(CanvasSource.BETTER_LYRICS)
-                CanvasSource.APPLE_MUSIC -> listOf(CanvasSource.APPLE_MUSIC)
-                CanvasSource.ALL -> listOf(CanvasSource.BETTER_LYRICS, CanvasSource.APPLE_MUSIC)
-                CanvasSource.TIDAL, CanvasSource.SPOTIFY -> emptyList()
-            }
-
-        for (provider in providersToTry) {
-            val result =
-                executeProviderAttempt(provider, requireVertical) {
-                    when (provider) {
-                        CanvasSource.BETTER_LYRICS -> fetchBetterLyricsAlbumId(albumId)
-                        CanvasSource.APPLE_MUSIC -> AppleMusicProvider.getByAlbumId(albumId, storefront)
-                        else -> null
-                    }
+        return resolveCached(key) {
+            val providersToTry =
+                when (source) {
+                    CanvasSource.BETTER_LYRICS -> listOf(CanvasSource.BETTER_LYRICS)
+                    CanvasSource.APPLE_MUSIC -> listOf(CanvasSource.APPLE_MUSIC)
+                    CanvasSource.ALL -> listOf(CanvasSource.BETTER_LYRICS, CanvasSource.APPLE_MUSIC)
+                    CanvasSource.TIDAL, CanvasSource.SPOTIFY -> emptyList()
                 }
 
-            if (result != null && result.hasUsableCanvasAnimation(requireVertical)) {
-                val attributed = result.copy(source = provider)
-                if (cache.size >= 128) cache.clear()
-                cache[key] = CacheEntry(attributed, System.currentTimeMillis() + CACHE_TTL_MS)
-                return attributed
-            }
-        }
+            for (provider in providersToTry) {
+                val result =
+                    executeProviderAttempt(provider, requireVertical) {
+                        when (provider) {
+                            CanvasSource.BETTER_LYRICS -> fetchBetterLyricsAlbumId(albumId)
+                            CanvasSource.APPLE_MUSIC -> AppleMusicProvider.getByAlbumId(albumId, storefront)
+                            else -> null
+                        }
+                    }
 
-        return null
+                if (result != null && result.hasUsableCanvasAnimation(requireVertical)) {
+                    return@resolveCached result.copy(source = provider)
+                }
+            }
+
+            null
+        }
     }
 
     suspend fun getByAlbumUrl(
@@ -216,41 +305,35 @@ object ArchiveTuneCanvas {
         requireVertical: Boolean = false,
     ): CanvasArtwork? {
         val key = cacheKey("url", url, source.name, requireVertical.toString())
-        cache[key]?.let { entry ->
-            if (entry.expiresAtMs > System.currentTimeMillis()) return entry.value
-            cache.remove(key)
-        }
-
-        val providersToTry =
-            when (source) {
-                CanvasSource.BETTER_LYRICS -> listOf(CanvasSource.BETTER_LYRICS)
-                CanvasSource.APPLE_MUSIC -> listOf(CanvasSource.APPLE_MUSIC)
-                CanvasSource.ALL -> listOf(CanvasSource.BETTER_LYRICS, CanvasSource.APPLE_MUSIC)
-                CanvasSource.TIDAL, CanvasSource.SPOTIFY -> emptyList()
-            }
-
-        for (provider in providersToTry) {
-            val result =
-                executeProviderAttempt(provider, requireVertical) {
-                    when (provider) {
-                        CanvasSource.BETTER_LYRICS -> fetchBetterLyricsAlbumUrl(url)
-                        CanvasSource.APPLE_MUSIC ->
-                            parseAppleMusicAlbumUrl(url)?.let { (albumId, storefront) ->
-                                AppleMusicProvider.getByAlbumId(albumId, storefront)
-                            }
-                        else -> null
-                    }
+        return resolveCached(key) {
+            val providersToTry =
+                when (source) {
+                    CanvasSource.BETTER_LYRICS -> listOf(CanvasSource.BETTER_LYRICS)
+                    CanvasSource.APPLE_MUSIC -> listOf(CanvasSource.APPLE_MUSIC)
+                    CanvasSource.ALL -> listOf(CanvasSource.BETTER_LYRICS, CanvasSource.APPLE_MUSIC)
+                    CanvasSource.TIDAL, CanvasSource.SPOTIFY -> emptyList()
                 }
 
-            if (result != null && result.hasUsableCanvasAnimation(requireVertical)) {
-                val attributed = result.copy(source = provider)
-                if (cache.size >= 128) cache.clear()
-                cache[key] = CacheEntry(attributed, System.currentTimeMillis() + CACHE_TTL_MS)
-                return attributed
-            }
-        }
+            for (provider in providersToTry) {
+                val result =
+                    executeProviderAttempt(provider, requireVertical) {
+                        when (provider) {
+                            CanvasSource.BETTER_LYRICS -> fetchBetterLyricsAlbumUrl(url)
+                            CanvasSource.APPLE_MUSIC ->
+                                parseAppleMusicAlbumUrl(url)?.let { (albumId, storefront) ->
+                                    AppleMusicProvider.getByAlbumId(albumId, storefront)
+                                }
+                            else -> null
+                        }
+                    }
 
-        return null
+                if (result != null && result.hasUsableCanvasAnimation(requireVertical)) {
+                    return@resolveCached result.copy(source = provider)
+                }
+            }
+
+            null
+        }
     }
 
     suspend fun isHealthy(): Boolean =

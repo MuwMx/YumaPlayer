@@ -73,12 +73,11 @@ internal suspend fun fetchCanvasArtworkForPlayback(
 ): CanvasArtwork? {
     val songTitle = normalizeCanvasSongTitle(songTitleRaw)
     val artistName = normalizeCanvasArtistName(artistNameRaw)
+    val primaryArtist = artistName.ifBlank { artistNameRaw }
     val candidates =
         linkedSetOf(
-            songTitle to artistName,
-            songTitleRaw to artistName,
-            songTitle to artistNameRaw,
-            songTitleRaw to artistNameRaw,
+            songTitle to primaryArtist,
+            songTitleRaw to primaryArtist,
         ).filter { (song, artist) ->
             song.isNotBlank() && artist.isNotBlank()
         }
