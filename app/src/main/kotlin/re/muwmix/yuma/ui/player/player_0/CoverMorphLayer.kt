@@ -429,7 +429,7 @@ internal fun CoverMorphLayer(
 
                     val sideFade = sideEdgeFade(p)
                     val bottomFade = if (immersive) ((p - 0.5f) / 0.45f).coerceIn(0f, 1f) else 0f
-                    compositingStrategy = if (sideFade > 0.001f || bottomFade > 0.001f) {
+                    compositingStrategy = if (morphState.isMorphActive() && (sideFade > 0.001f || bottomFade > 0.001f)) {
                         CompositingStrategy.Offscreen
                     } else {
                         CompositingStrategy.Auto

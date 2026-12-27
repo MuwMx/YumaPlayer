@@ -285,7 +285,11 @@ fun PlayerBackgroundLayers(
             return@Box
         }
 
-        if (!effectiveLiveBackground) {
+        val isBlurBackdropVisible by remember {
+            derivedStateOf { (1f - effectiveCanvasMirrorAlpha()) > 0.005f }
+        }
+
+        if (!effectiveLiveBackground && isBlurBackdropVisible) {
             PlayerBlurBackdrop(
                 carousel = carousel,
                 targetUrl = targetUrl,
