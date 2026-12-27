@@ -79,6 +79,7 @@ internal class CanvasPlaybackController(
         }
         player?.stop()
         player?.clearMediaItems()
+        player?.clearVideoSurface()
         currentUrl = null
         primaryUrl = null
         fallbackUrl = null

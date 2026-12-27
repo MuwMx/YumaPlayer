@@ -289,7 +289,24 @@ fun UnifiedPlayerSheetV2(
                                     motionScope.queueFractionProvider() <= 0.80f))
             }
         }
-        val sharedCanvasController = if (isCanvasPlayerMounted) {
+        var shouldKeepCanvasController by remember {
+            mutableStateOf(isCanvasPlayerMounted)
+        }
+        LaunchedEffect(isCanvasPlayerMounted, canvasState.isCanvasEnabled) {
+            when {
+                !canvasState.isCanvasEnabled -> {
+                    shouldKeepCanvasController = false
+                }
+                isCanvasPlayerMounted -> {
+                    shouldKeepCanvasController = true
+                }
+                shouldKeepCanvasController -> {
+                    delay(45_000L)
+                    shouldKeepCanvasController = false
+                }
+            }
+        }
+        val sharedCanvasController = if (shouldKeepCanvasController && canvasState.isCanvasEnabled) {
             rememberCanvasPlaybackController(
                 primaryUrl = if (isCanvasHostActive) canvasState.primaryUrl else null,
                 fallbackUrl = if (isCanvasHostActive) canvasState.fallbackUrl else null,
