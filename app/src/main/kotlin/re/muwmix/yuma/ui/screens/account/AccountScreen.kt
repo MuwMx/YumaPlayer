@@ -110,8 +110,8 @@ fun AccountScreen(
         horizontalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 8.dp else 0.dp),
         verticalArrangement = Arrangement.spacedBy(if (tokens.pixelCornersEnabled) 8.dp else 0.dp),
         contentPadding = PaddingValues(
-            start = playerInsets.calculateStartPadding(layoutDirection) + if (tokens.pixelCornersEnabled) 8.dp else 0.dp,
-            end = playerInsets.calculateEndPadding(layoutDirection) + if (tokens.pixelCornersEnabled) 8.dp else 0.dp,
+            start = playerInsets.calculateStartPadding(layoutDirection),
+            end = playerInsets.calculateEndPadding(layoutDirection),
             top = 0.dp,
             bottom = playerInsets.calculateBottomPadding(),
         ),

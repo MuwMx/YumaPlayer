@@ -42,7 +42,6 @@ fun AppearanceThemeSection(
         onDynamicThemeChange = actions.onDynamicThemeChange,
         randomThemeOnStartup = state.randomThemeOnStartup,
         onRandomThemeOnStartupChange = actions.onRandomThemeOnStartupChange,
-        onNavigatePalettePicker = actions.onNavigatePalettePicker,
         onNavigateThemeCreator = actions.onNavigateThemeCreator,
         onNavigateGraphics = actions.onNavigateGraphics,
         darkMode = state.darkMode,
@@ -80,7 +79,6 @@ fun AppearanceThemeSection(
     onDynamicThemeChange: (Boolean) -> Unit,
     randomThemeOnStartup: Boolean,
     onRandomThemeOnStartupChange: (Boolean) -> Unit,
-    onNavigatePalettePicker: () -> Unit,
     onNavigateThemeCreator: () -> Unit = {},
     onNavigateGraphics: () -> Unit,
     darkMode: DarkMode,
@@ -129,16 +127,6 @@ fun AppearanceThemeSection(
                 icon = { Icon(painterResource(R.drawable.shuffle), null, modifier = Modifier.size(24.dp)) },
                 checked = randomThemeOnStartup,
                 onCheckedChange = onRandomThemeOnStartupChange,
-            )
-        }
-
-        item(visible = !dynamicTheme || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            PreferenceEntry(
-                title = { Text(stringResource(R.string.color_palette)) },
-                description = stringResource(R.string.customize_theme_colors),
-                icon = { Icon(painterResource(R.drawable.format_paint), null, modifier = Modifier.size(24.dp)) },
-                onClick = onNavigatePalettePicker,
-                showChevron = true,
             )
         }
 
