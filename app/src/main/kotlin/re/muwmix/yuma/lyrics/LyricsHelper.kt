@@ -23,10 +23,11 @@ import re.muwmix.yuma.lyrics.providers.YouTubeLyricsProvider
 import re.muwmix.yuma.lyrics.providers.YouTubeSubtitleLyricsProvider
 import re.muwmix.yuma.network.SharedHttpClients
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -68,8 +69,10 @@ import re.muwmix.yuma.utils.dataStore
 import re.muwmix.yuma.utils.reportException
 import okhttp3.Credentials
 import okhttp3.OkHttpClient
+import timber.log.Timber
 import java.net.Proxy
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -122,7 +125,9 @@ class LyricsHelper
             override fun sizeOf(key: RequestKey, value: String): Int =
                 (value.length.toLong() * 2L).coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
         }
-        private val inFlight = mutableMapOf<RequestKey, CompletableDeferred<String>>()
+        private val negativeCache = LruCache<RequestKey, Long>(NEGATIVE_CACHE_MAX_ENTRIES)
+        private val inFlight = mutableMapOf<RequestKey, InFlightEntry<String>>()
+        private val allInFlight = mutableMapOf<RequestKey, InFlightEntry<List<LyricsResult>>>()
         private val providerPermits = Semaphore(MAX_CONCURRENT_PROVIDERS)
 
         suspend fun getLyrics(
@@ -150,48 +155,107 @@ class LyricsHelper
         ): String {
             while (true) {
                 currentCoroutineContext().ensureActive()
-                val candidate = CompletableDeferred<String>()
-                val generation: Long
-                val shared: CompletableDeferred<String>
+                val now = System.currentTimeMillis()
+                val existing: InFlightEntry<String>?
+                val entry: InFlightEntry<String>
                 synchronized(cacheLock) {
                     singleLyricsCache.get(request)?.let { return it }
-                    generation = cacheGeneration
-                    shared = inFlight.getOrPut(request) { candidate }
-                }
-                if (shared !== candidate) {
-                    try {
-                        return shared.await()
-                    } catch (e: CancellationException) {
-                        currentCoroutineContext().ensureActive()
-                        continue
-                    }
-                }
-
-                try {
-                    val lyrics = if (isNetworkAvailable()) {
-                        fetchPriorityLyrics(providers, request)
-                    } else {
-                        LYRICS_NOT_FOUND
-                    }
-                    currentCoroutineContext().ensureActive()
-                    synchronized(cacheLock) {
-                        if (generation == cacheGeneration && lyrics != LYRICS_NOT_FOUND) {
-                            singleLyricsCache.put(request, lyrics)
+                    val missedAt = negativeCache.get(request)
+                    if (missedAt != null) {
+                        if (now - missedAt < NEGATIVE_CACHE_TTL_MS) {
+                            return LYRICS_NOT_FOUND
+                        } else {
+                            negativeCache.remove(request)
                         }
                     }
-                    shared.complete(lyrics)
-                    return lyrics
-                } catch (e: Throwable) {
-                    synchronized(cacheLock) {
-                        if (inFlight[request] === shared) inFlight.remove(request)
-                    }
-                    shared.completeExceptionally(e)
-                    throw e
-                } finally {
-                    synchronized(cacheLock) {
-                        if (inFlight[request] === shared) inFlight.remove(request)
+                    val generation = cacheGeneration
+                    existing = inFlight[request]
+                    if (existing != null) {
+                        existing.waiters.incrementAndGet()
+                        entry = existing
+                    } else {
+                        entry = createSingleInFlight(request, providers, generation)
+                        inFlight[request] = entry
                     }
                 }
+                if (existing == null) {
+                    entry.job.start()
+                }
+                var decremented = false
+                try {
+                    return entry.job.await()
+                } catch (e: CancellationException) {
+                    withContext(NonCancellable) {
+                        releaseWaiter(inFlight, request, entry)
+                    }
+                    decremented = true
+                    currentCoroutineContext().ensureActive()
+                    continue
+                } finally {
+                    if (!decremented) {
+                        releaseWaiter(inFlight, request, entry)
+                    }
+                }
+            }
+        }
+
+        private fun createSingleInFlight(
+            request: RequestKey,
+            providers: List<LyricsProvider>,
+            generation: Long,
+        ): InFlightEntry<String> {
+            lateinit var entry: InFlightEntry<String>
+            val job = scope.async(start = CoroutineStart.LAZY) {
+                val online = isNetworkAvailable()
+                val lyrics = if (online) {
+                    fetchPriorityLyrics(providers, request)
+                } else {
+                    LYRICS_NOT_FOUND
+                }
+                synchronized(cacheLock) {
+                    if (generation == cacheGeneration) {
+                        if (lyrics != LYRICS_NOT_FOUND) {
+                            singleLyricsCache.put(request, lyrics)
+                            negativeCache.remove(request)
+                        } else if (online) {
+                            negativeCache.put(request, System.currentTimeMillis())
+                        }
+                    }
+                    if (inFlight[request] === entry) {
+                        inFlight.remove(request)
+                    }
+                }
+                lyrics
+            }
+            entry = InFlightEntry(job)
+            job.invokeOnCompletion {
+                synchronized(cacheLock) {
+                    if (inFlight[request] === entry) {
+                        inFlight.remove(request)
+                    }
+                }
+            }
+            return entry
+        }
+
+        private fun <T> releaseWaiter(
+            map: MutableMap<RequestKey, InFlightEntry<T>>,
+            request: RequestKey,
+            entry: InFlightEntry<T>,
+        ) {
+            val shouldCancel = synchronized(cacheLock) {
+                val remaining = entry.waiters.decrementAndGet()
+                if (remaining <= 0) {
+                    if (map[request] === entry) {
+                        map.remove(request)
+                    }
+                    true
+                } else {
+                    false
+                }
+            }
+            if (shouldCancel) {
+                entry.job.cancel()
             }
         }
 
@@ -209,18 +273,105 @@ class LyricsHelper
                 mediaId, songTitle, songArtists, songAlbum, duration, providers.map { it.name },
             )
             if (forceRefresh) invalidateCache(request)
-            val generation: Long
-            val cached: CachedResults?
-            synchronized(cacheLock) {
-                generation = cacheGeneration
-                cached = cache.get(request)?.takeIf { SystemClock.elapsedRealtime() < it.expiresAt }
+            while (true) {
+                currentCoroutineContext().ensureActive()
+                val existing: InFlightEntry<List<LyricsResult>>?
+                var entry: InFlightEntry<List<LyricsResult>>? = null
+                val cached: CachedResults?
+                synchronized(cacheLock) {
+                    cached = cache.get(request)?.takeIf { SystemClock.elapsedRealtime() < it.expiresAt }
+                    if (cached != null) {
+                        existing = null
+                    } else {
+                        val generation = cacheGeneration
+                        existing = allInFlight[request]
+                        if (existing != null) {
+                            existing.waiters.incrementAndGet()
+                            entry = existing
+                        } else {
+                            val created = createAllInFlight(request, providers, generation, callback)
+                            allInFlight[request] = created
+                            entry = created
+                        }
+                    }
+                }
+                if (cached != null) {
+                    cached.results.forEach(callback)
+                    return@withContext
+                }
+                val activeEntry = entry ?: continue
+                if (existing == null) {
+                    activeEntry.job.start()
+                }
+                var decremented = false
+                try {
+                    val results = activeEntry.job.await()
+                    if (existing != null) {
+                        results.forEach(callback)
+                    }
+                    return@withContext
+                } catch (e: CancellationException) {
+                    withContext(NonCancellable) {
+                        releaseWaiter(allInFlight, request, activeEntry)
+                    }
+                    decremented = true
+                    currentCoroutineContext().ensureActive()
+                    continue
+                } finally {
+                    if (!decremented) {
+                        releaseWaiter(allInFlight, request, activeEntry)
+                    }
+                }
             }
-            if (cached != null) {
-                cached.results.forEach(callback)
-                return@withContext
-            }
-            if (!isNetworkAvailable()) return@withContext
+        }
 
+        private fun createAllInFlight(
+            request: RequestKey,
+            providers: List<LyricsProvider>,
+            generation: Long,
+            callback: (LyricsResult) -> Unit,
+        ): InFlightEntry<List<LyricsResult>> {
+            lateinit var entry: InFlightEntry<List<LyricsResult>>
+            val job = scope.async(start = CoroutineStart.LAZY) {
+                if (!isNetworkAvailable()) return@async emptyList()
+                val results = fetchAllLyricsResults(request, providers, callback)
+                val sorted = results
+                    .sortedWith(
+                        compareByDescending<IndexedLyrics> { lyricsQuality(it.result.lyrics) }
+                            .thenBy { it.index },
+                    )
+                    .map { it.result }
+                if (sorted.isNotEmpty()) {
+                    synchronized(cacheLock) {
+                        if (generation == cacheGeneration) {
+                            cache.put(
+                                request,
+                                CachedResults(
+                                    sorted,
+                                    SystemClock.elapsedRealtime() + SEARCH_CACHE_TTL_MS,
+                                ),
+                            )
+                        }
+                    }
+                }
+                sorted
+            }
+            entry = InFlightEntry(job)
+            job.invokeOnCompletion {
+                synchronized(cacheLock) {
+                    if (allInFlight[request] === entry) {
+                        allInFlight.remove(request)
+                    }
+                }
+            }
+            return entry
+        }
+
+        private suspend fun fetchAllLyricsResults(
+            request: RequestKey,
+            providers: List<LyricsProvider>,
+            callback: (LyricsResult) -> Unit,
+        ): List<IndexedLyrics> {
             val results = mutableListOf<IndexedLyrics>()
             coroutineScope {
                 val channel = Channel<IndexedLyrics>(Channel.UNLIMITED)
@@ -233,7 +384,11 @@ class LyricsHelper
                                         try {
                                             val completed = withTimeoutOrNull(PROVIDER_TIMEOUT_MS) {
                                                 provider.getAllLyrics(
-                                                    mediaId, songTitle, songArtists, songAlbum, duration,
+                                                    request.mediaId,
+                                                    request.title,
+                                                    request.artists,
+                                                    request.album,
+                                                    request.duration,
                                                 ) { lyrics ->
                                                     channel.trySend(IndexedLyrics(index, LyricsResult(provider.name, lyrics)))
                                                 }
@@ -244,7 +399,11 @@ class LyricsHelper
                                         } catch (e: CancellationException) {
                                             throw e
                                         } catch (e: Exception) {
-                                            reportException(e)
+                                            if (isExpectedLyricsMiss(e)) {
+                                                Timber.d("Lyrics miss from %s: %s", provider.name, e.message)
+                                            } else {
+                                                reportException(e)
+                                            }
                                         }
                                     }
                                 }
@@ -270,24 +429,7 @@ class LyricsHelper
                     channel.cancel()
                 }
             }
-            if (results.isNotEmpty()) {
-                synchronized(cacheLock) {
-                    if (generation == cacheGeneration) {
-                        cache.put(
-                            request,
-                            CachedResults(
-                                results
-                                    .sortedWith(
-                                        compareByDescending<IndexedLyrics> { lyricsQuality(it.result.lyrics) }
-                                            .thenBy { it.index },
-                                    )
-                                    .map { it.result },
-                                SystemClock.elapsedRealtime() + SEARCH_CACHE_TTL_MS,
-                            ),
-                        )
-                    }
-                }
-            }
+            return results
         }
 
         private suspend fun fetchPriorityLyrics(
@@ -370,7 +512,11 @@ class LyricsHelper
                         },
                         onFailure = {
                             if (it is CancellationException) throw it
-                            reportException(it)
+                            if (isExpectedLyricsMiss(it)) {
+                                Timber.d("Lyrics miss from %s: %s", provider.name, it.message)
+                            } else {
+                                reportException(it)
+                            }
                             null
                         },
                     )
@@ -378,9 +524,22 @@ class LyricsHelper
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                reportException(e)
+                if (isExpectedLyricsMiss(e)) {
+                    Timber.d("Lyrics miss from %s: %s", provider.name, e.message)
+                } else {
+                    reportException(e)
+                }
                 null
             }
+
+        private fun isExpectedLyricsMiss(error: Throwable): Boolean {
+            val message = error.message ?: return false
+            return message.contains("Lyrics unavailable", ignoreCase = true) ||
+                message.contains("No lyrics candidate", ignoreCase = true) ||
+                message.contains("Lyrics endpoint not found", ignoreCase = true) ||
+                message.contains("Lyrics not found", ignoreCase = true) ||
+                message.contains("No lyrics found", ignoreCase = true)
+        }
 
         private fun lyricsQuality(lyrics: String): Int = when {
             LrcParser.hasWordSyncedLyrics(lyrics) -> WORD_SYNCED_QUALITY
@@ -430,7 +589,9 @@ class LyricsHelper
                 cacheGeneration++
                 cache.evictAll()
                 singleLyricsCache.evictAll()
+                negativeCache.evictAll()
                 inFlight.clear()
+                allInFlight.clear()
             }
         }
 
@@ -439,9 +600,16 @@ class LyricsHelper
                 cacheGeneration++
                 cache.remove(request)
                 singleLyricsCache.remove(request)
+                negativeCache.remove(request)
                 inFlight.remove(request)
+                allInFlight.remove(request)
             }
         }
+
+        private class InFlightEntry<T>(
+            val job: Deferred<T>,
+            val waiters: AtomicInteger = AtomicInteger(1),
+        )
 
         private data class RequestKey(
             val mediaId: String,
@@ -471,6 +639,8 @@ class LyricsHelper
         companion object {
             private const val SEARCH_CACHE_BYTES = 8 * 1024 * 1024
             private const val SINGLE_CACHE_BYTES = 4 * 1024 * 1024
+            private const val NEGATIVE_CACHE_MAX_ENTRIES = 256
+            internal const val NEGATIVE_CACHE_TTL_MS = 7L * 24 * 60 * 60 * 1000
             private const val MAX_CONCURRENT_PROVIDERS = 6
             private const val FETCH_TIMEOUT_MS = 12_000L
             private const val PROVIDER_TIMEOUT_MS = 8_000L

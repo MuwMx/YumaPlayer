@@ -7,7 +7,6 @@
 package re.muwmix.yuma.innertube.browse
 
 import io.ktor.client.request.get
-import io.ktor.client.request.headers
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -182,14 +181,13 @@ internal class InnerTubeBrowse(private val http: InnerTubeHttp) {
         authState: PlaybackAuthState,
         locale: YouTubeLocale,
     ): HttpResponse = http.withRetry {
-        http.client.post("https://music.youtube.com/youtubei/v1/get_transcript") {
-            parameter("key", "AIzaSyC9XL3ZjWddXya6X74dJoCTL-WEYFDNX3")
-            headers {
-                append("Content-Type", "application/json")
+        http.client.post(client.requestApiUrl("get_transcript")) {
+            with(http) {
+                ytClient(client, setLogin = true, authState = authState, locale = locale)
             }
             setBody(
                 GetTranscriptBody(
-                    context = client.toContext(locale, null, null),
+                    context = client.toContext(locale, authState.visitorData, authState.dataSyncId),
                     params =
                         Base64.Default.encode(
                             "\n${11.toChar()}$videoId".encodeToByteArray(),

@@ -4,7 +4,6 @@
 
 package re.muwmix.yuma.ui.component
 
-import android.util.LruCache
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.snap
@@ -27,20 +26,10 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.graphics.ColorUtils
-import coil3.imageLoader
-import coil3.request.ErrorResult
-import coil3.request.ImageRequest
-import coil3.request.SuccessResult
-import coil3.request.allowHardware
-import coil3.toBitmap
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import re.muwmix.yuma.LocalAnimationsDisabled
+import re.muwmix.yuma.ui.theme.ArtworkPaletteRepository
 import re.muwmix.yuma.ui.theme.LocalYumaArtworkAccentColor
 import re.muwmix.yuma.ui.theme.LocalYumaArtworkSurfaceColor
-import re.muwmix.yuma.ui.theme.extractSeedColor
-import re.muwmix.yuma.utils.reportException
 
 val LocalArtworkSurfaceColor = compositionLocalOf<State<Color>?> { null }
 val LocalArtworkAccentColor = compositionLocalOf<State<Color>?> { null }
@@ -56,13 +45,6 @@ data class ArtworkBackgroundState(
     val backgroundColor: Color get() = animatedColor.value
     val surfaceColor: Color get() = targetSurface
 }
-
-private data class CachedArtworkColors(
-    val surface: Color,
-    val accent: Color,
-)
-
-private val artworkSurfaceCache = LruCache<String, CachedArtworkColors>(64)
 
 private fun deriveMutedBackgroundColor(seedColor: Color, isDarkTheme: Boolean): Color {
     val hsl = FloatArray(3)
@@ -88,76 +70,40 @@ fun rememberArtworkBackground(
     val animationsDisabled = LocalAnimationsDisabled.current
     val context = LocalContext.current
 
-    val cacheKey = remember(artworkModel, isDarkTheme) {
-        if (artworkModel != null) {
-            "muted_v1_${if (isDarkTheme) "d" else "l"}:$artworkModel"
-        } else {
-            null
-        }
+    val artworkKey = remember(artworkModel) {
+        artworkModel?.toString()?.trim()?.takeIf(String::isNotBlank)
     }
 
     val defaultPrimary = MaterialTheme.colorScheme.primary
-    val initialColors = remember(cacheKey, enabled, defaultSurface) {
-        if (enabled && cacheKey != null) {
-            artworkSurfaceCache.get(cacheKey)
+    val initialSeed = remember(artworkKey, enabled) {
+        if (enabled && artworkKey != null) {
+            ArtworkPaletteRepository.getCached(artworkKey)?.let { Color(it.seedColor) }
         } else {
             null
         }
     }
-
-    var targetSurface by remember(artworkModel, enabled, isDarkTheme, defaultSurface) {
-        mutableStateOf(initialColors?.surface ?: defaultSurface)
-    }
-    var targetAccent by remember(artworkModel, enabled, isDarkTheme, defaultSurface) {
-        mutableStateOf(initialColors?.accent ?: Color.Unspecified)
+    val initialSurface = remember(initialSeed, isDarkTheme, defaultSurface) {
+        initialSeed?.let { deriveMutedBackgroundColor(it, isDarkTheme) } ?: defaultSurface
     }
 
-    LaunchedEffect(artworkModel, enabled, isDarkTheme, defaultSurface, context) {
-        if (!enabled || artworkModel == null) {
+    var targetSurface by remember(artworkKey, enabled, isDarkTheme, defaultSurface) {
+        mutableStateOf(initialSurface)
+    }
+    var targetAccent by remember(artworkKey, enabled, isDarkTheme, defaultSurface) {
+        mutableStateOf(initialSeed ?: Color.Unspecified)
+    }
+
+    LaunchedEffect(artworkKey, enabled, isDarkTheme, defaultSurface, context) {
+        if (!enabled || artworkKey == null) {
             return@LaunchedEffect
         }
-        val cached = cacheKey?.let(artworkSurfaceCache::get)
-        if (cached != null) {
-            targetSurface = cached.surface
-            targetAccent = cached.accent
-            return@LaunchedEffect
-        }
-        try {
-            val result = withContext(Dispatchers.IO) {
-                val request = ImageRequest.Builder(context)
-                    .data(artworkModel)
-                    .size(128, 128)
-                    .allowHardware(false)
-                    .build()
-                context.imageLoader.execute(request)
-            }
-            when (result) {
-                is SuccessResult -> {
-                    val seedColor = withContext(Dispatchers.Default) {
-                        extractSeedColor(result.image.toBitmap())
-                    }
-                    val mutedColor = withContext(Dispatchers.Default) {
-                        deriveMutedBackgroundColor(seedColor, isDarkTheme)
-                    }
-                    if (cacheKey != null) {
-                        artworkSurfaceCache.put(
-                            cacheKey,
-                            CachedArtworkColors(surface = mutedColor, accent = seedColor),
-                        )
-                    }
-                    targetSurface = mutedColor
-                    targetAccent = seedColor
-                }
-                is ErrorResult -> {
-                    reportException(result.throwable)
-                    targetSurface = defaultSurface
-                    targetAccent = Color.Unspecified
-                }
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            reportException(e)
+        val bundle = ArtworkPaletteRepository.getCached(artworkKey)
+            ?: ArtworkPaletteRepository.getOrLoad(context, artworkKey)
+        if (bundle != null) {
+            val seedColor = Color(bundle.seedColor)
+            targetSurface = deriveMutedBackgroundColor(seedColor, isDarkTheme)
+            targetAccent = seedColor
+        } else {
             targetSurface = defaultSurface
             targetAccent = Color.Unspecified
         }

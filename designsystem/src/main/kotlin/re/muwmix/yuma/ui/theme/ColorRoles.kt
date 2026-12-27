@@ -83,13 +83,11 @@ fun getCachedSeedColor(
  */
 fun extractSeedColor(
     bitmap: Bitmap,
+    cacheKey: String,
     config: ColorExtractionConfig = ColorExtractionConfig(),
-    cacheKey: String? = null,
 ): Color {
-    val resolvedCacheKey = cacheKey?.let { "$it:${config.hashCode()}" }
-    if (resolvedCacheKey != null) {
-        extractedColorCache.get(resolvedCacheKey)?.let { return it }
-    }
+    val resolvedCacheKey = "$cacheKey:${config.hashCode()}"
+    extractedColorCache.get(resolvedCacheKey)?.let { return it }
 
     val workingBitmap = resizeForExtraction(bitmap, config.downscaleMaxDimension)
 
@@ -105,9 +103,7 @@ fun extractSeedColor(
         }
     }
 
-    if (resolvedCacheKey != null) {
-        extractedColorCache.put(resolvedCacheKey, seedColor)
-    }
+    extractedColorCache.put(resolvedCacheKey, seedColor)
     return seedColor
 }
 

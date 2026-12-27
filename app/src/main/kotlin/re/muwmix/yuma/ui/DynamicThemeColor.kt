@@ -16,21 +16,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.graphics.Color
-import coil3.imageLoader
-import coil3.request.ImageRequest
-import coil3.request.allowHardware
-import coil3.toBitmap
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.withContext
 import re.muwmix.yuma.playback.PlayerConnection
+import re.muwmix.yuma.ui.theme.ArtworkPaletteRepository
 import re.muwmix.yuma.ui.theme.ColorSaver
 import re.muwmix.yuma.ui.theme.DefaultThemeColor
 import re.muwmix.yuma.ui.theme.ThemeSeedPalette
 import re.muwmix.yuma.ui.theme.ThemeSeedPaletteCodec
-import re.muwmix.yuma.ui.theme.extractSeedColor
-import re.muwmix.yuma.ui.theme.getCachedSeedColor
+import kotlin.time.Duration.Companion.milliseconds
 
 data class DynamicThemeColorState(
     val themeColor: Color,
@@ -111,37 +105,17 @@ fun rememberDynamicThemeColor(
             return@LaunchedEffect
         }
         playerConnection.service.currentMediaMetadata.collectLatest { song ->
+            delay(300.milliseconds)
             if (song != null) {
                 val thumbnailUrl = song.thumbnailUrl?.trim()?.takeIf(String::isNotBlank)
                 val resolvedColor =
-                    withContext(Dispatchers.Default) {
-                        if (thumbnailUrl == null) {
-                            null
-                        } else {
-                            getCachedSeedColor(thumbnailUrl) ?: try {
-                                val result =
-                                    activity.imageLoader.execute(
-                                        ImageRequest
-                                            .Builder(activity.applicationContext)
-                                            .data(thumbnailUrl)
-                                            .size(128, 128)
-                                            .memoryCacheKey("dynamic-theme:$thumbnailUrl")
-                                            .diskCacheKey(thumbnailUrl)
-                                            .allowHardware(false)
-                                            .build(),
-                                    )
-                                val bitmap = result.image?.toBitmap()
-                                if (bitmap != null) {
-                                    extractSeedColor(bitmap, cacheKey = thumbnailUrl)
-                                } else {
-                                    null
-                                }
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                null
-                            }
-                        }
+                    if (thumbnailUrl == null) {
+                        null
+                    } else {
+                        val bundle =
+                            ArtworkPaletteRepository.getCached(thumbnailUrl)
+                                ?: ArtworkPaletteRepository.getOrLoad(activity.applicationContext, thumbnailUrl)
+                        bundle?.let { Color(it.seedColor) }
                     }
                 withFrameNanos { }
                 if (resolvedColor != null) {

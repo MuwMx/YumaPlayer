@@ -43,6 +43,7 @@ import re.muwmix.yuma.spotify.SpotifyHashRefresher
 import re.muwmix.yuma.spotify.sync.SpotifyTokenManager
 import re.muwmix.yuma.ui.player.CanvasArtworkPlaybackCache
 import re.muwmix.yuma.ui.screens.settings.graphics.DeviceGraphicsClassifier
+import re.muwmix.yuma.ui.theme.ArtworkPaletteRepository
 import re.muwmix.yuma.utils.PreferenceStore
 import re.muwmix.yuma.utils.ProxyAuth
 import re.muwmix.yuma.utils.SyncUtils
@@ -118,6 +119,7 @@ class App :
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         if (currentProcessName()?.endsWith(":crash") == true) return
+        ArtworkPaletteRepository.onTrimMemory(level)
         val memoryCache = SingletonImageLoader.get(this).memoryCache ?: return
         when (level) {
             TRIM_MEMORY_BACKGROUND -> memoryCache.clear()

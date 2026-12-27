@@ -18,10 +18,16 @@ import androidx.media3.common.Player.STATE_ENDED
 import androidx.media3.common.Player.STATE_IDLE
 import androidx.media3.common.Player.STATE_READY
 import androidx.media3.common.util.UnstableApi
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -31,8 +37,8 @@ import re.muwmix.yuma.constants.HideVideoKey
 import re.muwmix.yuma.constants.PersistentQueueKey
 import re.muwmix.yuma.extensions.SilentHandler
 import re.muwmix.yuma.extensions.currentMetadata
-import re.muwmix.yuma.extensions.mediaItems
 import re.muwmix.yuma.extensions.metadata
+import re.muwmix.yuma.models.MediaMetadata
 import re.muwmix.yuma.playback.listeners.MusicServicePlayerListeners
 import re.muwmix.yuma.playback.queues.Queue
 import re.muwmix.yuma.playback.queues.filterBlockedArtists
@@ -96,6 +102,51 @@ internal class PlayerTransitionHandler(
     private var pagingJob: Job? = null
     private var pagingQueue: Queue? = null
     private var previousTransitionIndex: Int = C.INDEX_UNSET
+
+    private val transitionSideEffects =
+        MutableSharedFlow<TransitionSideEffect>(
+            extraBufferCapacity = 1,
+            onBufferOverflow = BufferOverflow.DROP_OLDEST,
+        )
+    private val internalSyncEffects =
+        MutableSharedFlow<TransitionInternalSyncEffect>(
+            extraBufferCapacity = 1,
+            onBufferOverflow = BufferOverflow.DROP_OLDEST,
+        )
+
+    init {
+        launchDebouncedCollectors()
+    }
+
+    @kotlin.OptIn(FlowPreview::class)
+    private fun launchDebouncedCollectors() {
+        scope.launch {
+            transitionSideEffects
+                .debounce(DEBOUNCE_MS)
+                .collectLatest { effect ->
+                    try {
+                        handleDebouncedTransitionSideEffect(effect)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Timber.tag(TAG).e(e, "Failed to process debounced transition side effect")
+                    }
+                }
+        }
+        scope.launch {
+            internalSyncEffects
+                .debounce(DEBOUNCE_MS)
+                .collectLatest { effect ->
+                    try {
+                        handleDebouncedInternalSyncEffect(effect)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Timber.tag(TAG).e(e, "Failed to process debounced internal sync effect")
+                    }
+                }
+        }
+    }
 
     fun triggerPagination(isPlaybackEnded: Boolean = false) {
         val targetQueue = queueDelegate.currentQueue
@@ -280,16 +331,8 @@ internal class PlayerTransitionHandler(
             }
         }
 
-        historyDelegate.beginHistorySession(mediaItem?.mediaId, forceNew = true)
-
         val currentIndex = player.currentMediaItemIndex
-        val queue = player.mediaItems.mapNotNull { it.metadata }
-        if (queue.isNotEmpty()) {
-            metadataDelegate.onLyricsSongChanged(currentIndex, queue)
-        }
-        metadataDelegate.prefetchAround(currentIndex)
-        metadataDelegate.kickOffUpcomingTrackAnalysis(currentIndex)
-        metadataDelegate.kickOffTrackAnalysis(mediaItem)
+        val (lyricsWindowIndex, lyricsWindow) = snapshotLyricsWindow(currentIndex)
         metadataDelegate.registerCacheListenersForMediaItem(mediaItem)
         val nextIdx = player.nextMediaItemIndex
         if (nextIdx != C.INDEX_UNSET && nextIdx in 0 until player.mediaItemCount) {
@@ -325,10 +368,9 @@ internal class PlayerTransitionHandler(
         }
 
         val timelineEmpty = player.currentTimeline.isEmpty || player.mediaItemCount == 0 || player.currentMediaItem == null
-        metadataDelegate.updateCurrentMediaMetadata(if (timelineEmpty) null else (mediaItem?.metadata ?: player.currentMetadata))
+        val currentMeta = if (timelineEmpty) null else (mediaItem?.metadata ?: player.currentMetadata)
+        metadataDelegate.updateCurrentMediaMetadata(currentMeta)
         notificationDelegate.updateNotification()
-
-        widgetDelegate.update()
 
         metadataDelegate.onScrobbleSongStop()
 
@@ -371,24 +413,106 @@ internal class PlayerTransitionHandler(
             queueDelegate.onInfiniteQueueEnabled()
         }
 
-        if (player.playWhenReady && player.playbackState == STATE_READY) {
-            metadataDelegate.onScrobbleSongStart(player.currentMetadata, durationMs = player.duration)
-        }
+        val shouldScrobbleStart = player.playWhenReady && player.playbackState == STATE_READY
+        val scrobbleMetadata = if (shouldScrobbleStart) player.currentMetadata else null
+        val scrobbleDurationMs = if (shouldScrobbleStart) player.duration else 0L
 
-        scope.launch {
-            val shouldSave = withContext(Dispatchers.IO) { dataStore.get(PersistentQueueKey, true) }
-            if (shouldSave) {
-                queueDelegate.saveQueueToDisk()
-            }
-        }
+        transitionSideEffects.tryEmit(
+            TransitionSideEffect(
+                mediaItem = mediaItem,
+                mediaId = mediaItem?.mediaId,
+                currentIndex = currentIndex,
+                lyricsWindowIndex = lyricsWindowIndex,
+                lyricsWindow = lyricsWindow,
+                shouldScrobbleStart = shouldScrobbleStart,
+                scrobbleMetadata = scrobbleMetadata,
+                scrobbleDurationMs = scrobbleDurationMs,
+            ),
+        )
         metadataDelegate.ensurePresenceManager()
         if (!crossfadeHooks.isCrossfading) {
             crossfadeHooks.scheduleCrossfade()
         }
     }
 
+    private fun snapshotLyricsWindow(currentIndex: Int): Pair<Int, List<MediaMetadata>> {
+        val count = player.mediaItemCount
+        if (count <= 0 || currentIndex !in 0 until count) return -1 to emptyList()
+        val windowStart = maxOf(0, currentIndex - LYRICS_WINDOW_BEFORE)
+        val windowEnd = minOf(count - 1, currentIndex + LYRICS_WINDOW_AFTER)
+        val window = ArrayList<MediaMetadata>(windowEnd - windowStart + 1)
+        var mappedCurrentIndex = -1
+        for (i in windowStart..windowEnd) {
+            val meta = runCatching { player.getMediaItemAt(i).metadata }.getOrNull()
+            if (meta != null) {
+                if (i == currentIndex) {
+                    mappedCurrentIndex = window.size
+                }
+                window.add(meta)
+            }
+        }
+        return mappedCurrentIndex to window
+    }
+
+    private suspend fun handleDebouncedTransitionSideEffect(effect: TransitionSideEffect) {
+        withContext(Dispatchers.Main.immediate) {
+            historyDelegate.beginHistorySession(effect.mediaId, forceNew = true)
+            if (effect.lyricsWindowIndex >= 0 && effect.lyricsWindow.isNotEmpty()) {
+                metadataDelegate.onLyricsSongChanged(effect.lyricsWindowIndex, effect.lyricsWindow)
+            }
+            metadataDelegate.prefetchAround(effect.currentIndex)
+            metadataDelegate.kickOffUpcomingTrackAnalysis(effect.currentIndex)
+            metadataDelegate.kickOffTrackAnalysis(effect.mediaItem)
+            widgetDelegate.update()
+            if (effect.shouldScrobbleStart) {
+                metadataDelegate.onScrobbleSongStart(effect.scrobbleMetadata, durationMs = effect.scrobbleDurationMs)
+            }
+        }
+        val shouldSave = withContext(Dispatchers.IO) { dataStore.get(PersistentQueueKey, true) }
+        if (shouldSave) {
+            withContext(Dispatchers.Main.immediate) {
+                queueDelegate.saveQueueToDisk()
+            }
+        }
+    }
+
+    private suspend fun handleDebouncedInternalSyncEffect(effect: TransitionInternalSyncEffect) {
+        metadataDelegate.requestDiscordSync(
+            reason = "media_item_transition",
+            force = false,
+        )
+        metadataDelegate.submitPlayingNow(
+            mediaId = effect.mediaId,
+            mediaMetadata = effect.mediaMetadata,
+            durationMs = effect.durationMs,
+            positionMs = effect.positionMs,
+            reason = "media_item_transition",
+        )
+    }
+
+    private data class TransitionSideEffect(
+        val mediaItem: MediaItem?,
+        val mediaId: String?,
+        val currentIndex: Int,
+        val lyricsWindowIndex: Int,
+        val lyricsWindow: List<MediaMetadata>,
+        val shouldScrobbleStart: Boolean,
+        val scrobbleMetadata: MediaMetadata?,
+        val scrobbleDurationMs: Long,
+    )
+
+    private data class TransitionInternalSyncEffect(
+        val mediaId: String?,
+        val mediaMetadata: MediaMetadata?,
+        val durationMs: Long,
+        val positionMs: Long,
+    )
+
     private companion object {
         private const val TAG = "PlayerTransitionHandler"
+        private const val DEBOUNCE_MS = 250L
+        private const val LYRICS_WINDOW_BEFORE = 3
+        private const val LYRICS_WINDOW_AFTER = 5
     }
 
     fun onMediaItemTransitionInternal() {
@@ -409,18 +533,13 @@ internal class PlayerTransitionHandler(
             }
         }
 
-        metadataDelegate.requestDiscordSync(
-            reason = "media_item_transition",
-            force = true,
-        )
-        scope.launch {
-            metadataDelegate.submitPlayingNow(
+        internalSyncEffects.tryEmit(
+            TransitionInternalSyncEffect(
                 mediaId = player.currentMediaItem?.mediaId,
                 mediaMetadata = player.currentMetadata,
                 durationMs = player.duration,
                 positionMs = player.currentPosition,
-                reason = "media_item_transition",
-            )
-        }
+            ),
+        )
     }
 }

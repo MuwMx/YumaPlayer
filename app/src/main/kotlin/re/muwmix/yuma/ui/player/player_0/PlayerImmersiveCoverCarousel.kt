@@ -89,6 +89,8 @@ internal fun PlayerImmersiveCoverCarousel(
     val canvasGlassState = LocalCanvasGlassState.current
     val autoCap = remember(context) { YouTubeVideoModeState.computeAutoCap(context) }
 
+    PrefetchAlbumNeighbors(carousel = carousel)
+
     var isCanvasReady by remember(state.trackUrl) { mutableStateOf(false) }
     var artworkWidthPx by remember { mutableFloatStateOf(0f) }
 

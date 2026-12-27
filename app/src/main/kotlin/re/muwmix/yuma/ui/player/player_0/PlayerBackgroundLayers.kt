@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -137,17 +138,27 @@ fun PlayerBackgroundLayers(
                 ?.takeIf(String::isNotBlank)
         }
     }
+    val prevTargetUrl by remember(carousel) {
+        derivedStateOf {
+            carousel?.slots
+                ?.firstOrNull { it.step == carousel.step - 1 }
+                ?.artworkUri
+                ?.trim()
+                ?.takeIf(String::isNotBlank)
+        }
+    }
 
     key(state.trackUrl) {
         PlayerPaletteExtractor(
             targetUrl = targetUrl,
             trackUrl = state.trackUrl,
             nextUrl = nextTargetUrl,
+            prevUrl = prevTargetUrl,
             onColorsExtracted = onColorsExtracted
         )
     }
 
-    val animatedBgColor by animateColorAsState(
+    val animatedBgColorState: State<Color> = animateColorAsState(
         targetValue = gradientColor,
         animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
         label = "VibrantGradientColor"
@@ -203,7 +214,7 @@ fun PlayerBackgroundLayers(
         if (!effectiveLiveBackground) {
             PlayerGradientBackdrop(
                 carousel = carousel,
-                animatedBgColor = animatedBgColor,
+                colorProvider = { animatedBgColorState.value },
                 glowTransition = glowTransition
             )
         }

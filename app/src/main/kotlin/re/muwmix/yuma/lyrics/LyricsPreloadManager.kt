@@ -134,7 +134,11 @@ class LyricsPreloadManager
         private suspend fun preloadLyrics(songs: List<MediaMetadata>) {
             songs.forEach { song ->
                 val existingLyrics = database.lyrics(song.id).first()
-                if (existingLyrics != null && existingLyrics.lyrics != LyricsEntity.LYRICS_NOT_FOUND) {
+                val isRecentNegativeCache =
+                    existingLyrics != null &&
+                        existingLyrics.lyrics == LyricsEntity.LYRICS_NOT_FOUND &&
+                        System.currentTimeMillis() - existingLyrics.updatedAt < LyricsHelper.NEGATIVE_CACHE_TTL_MS
+                if (existingLyrics != null && (existingLyrics.lyrics != LyricsEntity.LYRICS_NOT_FOUND || isRecentNegativeCache)) {
                     Log.d(TAG, "Lyrics already cached for: ${song.title}")
                     return@forEach
                 }
@@ -165,6 +169,8 @@ class LyricsPreloadManager
         private suspend fun fetchLyricsForSong(song: MediaMetadata): String? =
             try {
                 lyricsHelper.getLyrics(song)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Error fetching lyrics for ${song.title}: ${e.message}")
                 null

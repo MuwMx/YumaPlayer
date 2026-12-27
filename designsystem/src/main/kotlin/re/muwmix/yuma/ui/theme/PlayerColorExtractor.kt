@@ -42,8 +42,15 @@ object PlayerColorExtractor {
     private val targets = listOf(25f, -25f, 55f, -55f, 120f, -120f, 180f, 150f, -150f)
     private val valueTargets = floatArrayOf(0.82f, 0.74f, 0.68f, 0.6f, 0.86f, 0.7f)
 
-    fun extractColors(bitmap: Bitmap): ExtractedColors {
-        val seedColor = extractSeedColor(bitmap)
+    fun extractColors(
+        bitmap: Bitmap,
+        cacheKey: String,
+    ): ExtractedColors {
+        val seedColor = extractSeedColor(bitmap, cacheKey = cacheKey)
+        return extractColorsFromSeed(seedColor)
+    }
+
+    fun extractColorsFromSeed(seedColor: Color): ExtractedColors {
         val scheme = generateDarkColorSchemeFromSeed(seedColor)
         return ExtractedColors(
             vibrant = scheme.primary.toArgb(),

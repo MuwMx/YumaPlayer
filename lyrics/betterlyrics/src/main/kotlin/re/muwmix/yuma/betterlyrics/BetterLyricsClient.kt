@@ -9,9 +9,12 @@ package re.muwmix.yuma.betterlyrics
 
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
@@ -21,15 +24,27 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import re.muwmix.yuma.betterlyrics.models.TTMLResponse
+import java.util.concurrent.atomic.AtomicLong
 
 internal object BetterLyricsClient {
     private const val API_BASE_URL = "https://lyrics-api.boidu.dev/"
     const val TTML_LYRICS_PATH = "getLyrics"
     const val KUGOU_LYRICS_PATH = "kugou/getLyrics"
     const val PORTATO_LYRICS_PATH = "qq/getLyrics"
+    private const val USER_AGENT =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
+    private const val RATE_LIMIT_COOLDOWN_MS = 60_000L
     private const val MAX_RESPONSE_UNWRAP_DEPTH = 2
     private const val MAX_TTML_ROOT_SCAN_LENGTH = 4096
     private val ttmlRootRegex = Regex("""<(?:[A-Za-z_][\w.-]*:)?tt(?:\s|>)""", RegexOption.IGNORE_CASE)
+    private val rateLimitedUntilMs = AtomicLong(0L)
+
+    private sealed class EndpointResult {
+        data class Found(val lyrics: String) : EndpointResult()
+        data object Miss : EndpointResult()
+        data object Unauthorized : EndpointResult()
+        data object RateLimited : EndpointResult()
+    }
 
     private data class DecodedLyrics(
         val content: String,
@@ -71,19 +86,51 @@ internal object BetterLyricsClient {
 
         if (cleanTitle.isBlank() || cleanArtist.isBlank()) return null
 
+        val blockedUntil = rateLimitedUntilMs.get()
+        if (blockedUntil > System.currentTimeMillis()) {
+            return null
+        }
+
         for (endpoint in endpoints) {
-            fetchLyricsFromEndpoint(
-                endpoint = endpoint,
-                title = cleanTitle,
-                artist = cleanArtist,
-                album = cleanAlbum,
-                durationSeconds = durationSeconds,
-            )?.let { lyrics ->
-                return lyrics
+            when (
+                val result =
+                    fetchLyricsFromEndpoint(
+                        endpoint = endpoint,
+                        title = cleanTitle,
+                        artist = cleanArtist,
+                        album = cleanAlbum,
+                        durationSeconds = durationSeconds,
+                    )
+            ) {
+                is EndpointResult.Found -> return result.lyrics
+                EndpointResult.Unauthorized -> {
+                    if (endpoint == TTML_LYRICS_PATH) {
+                        // Server runs in x-auth-mode: cache — 401 means cache-miss / X-API-Key required.
+                        // Short-circuit this track to spare rate-limit quota, but keep trying other tracks.
+                        logger?.invoke("$endpoint cache-miss / X-API-Key required (401); skipping fallback endpoints for this track")
+                        return null
+                    }
+                }
+                EndpointResult.RateLimited -> {
+                    enterRateLimitCooldown(endpoint)
+                    return null
+                }
+                EndpointResult.Miss -> Unit
             }
         }
 
         return null
+    }
+
+    private fun enterRateLimitCooldown(endpoint: String) {
+        val now = System.currentTimeMillis()
+        val previous = rateLimitedUntilMs.get()
+        if (previous <= now) {
+            val until = now + RATE_LIMIT_COOLDOWN_MS
+            if (rateLimitedUntilMs.compareAndSet(previous, until)) {
+                logger?.invoke("Rate limited (429) from $endpoint; pausing BetterLyrics requests for ${RATE_LIMIT_COOLDOWN_MS / 1000}s")
+            }
+        }
     }
 
     private fun resolveUrl(endpoint: String): String =
@@ -95,12 +142,14 @@ internal object BetterLyricsClient {
         artist: String,
         album: String,
         durationSeconds: Int,
-    ): String? {
+    ): EndpointResult {
         logger?.invoke(buildRequestLog(endpoint, title, artist, album, durationSeconds))
 
         return try {
             val response: HttpResponse =
                 client.get(resolveUrl(endpoint)) {
+                    header(HttpHeaders.UserAgent, USER_AGENT)
+                    header(HttpHeaders.Accept, "application/json")
                     parameter("s", title)
                     parameter("a", artist)
                     if (album.isNotBlank()) parameter("al", album)
@@ -109,10 +158,17 @@ internal object BetterLyricsClient {
 
             logger?.invoke("$endpoint response status: ${response.status}")
 
+            if (response.status == HttpStatusCode.Unauthorized) {
+                return EndpointResult.Unauthorized
+            }
+            if (response.status == HttpStatusCode.TooManyRequests) {
+                return EndpointResult.RateLimited
+            }
+
             val responseText = response.bodyAsText()
             if (!response.status.isSuccess()) {
                 logger?.invoke("$endpoint request failed with status: ${response.status}")
-                return null
+                return EndpointResult.Miss
             }
 
             val decoded =
@@ -127,12 +183,13 @@ internal object BetterLyricsClient {
                 logger?.invoke("$endpoint match score: $score")
             }
             logger?.invoke("$endpoint lyrics length: ${decoded?.content?.length ?: 0}")
-            decoded?.content?.takeIf { it.isNotBlank() }
+            val content = decoded?.content?.takeIf { it.isNotBlank() }
+            if (content != null) EndpointResult.Found(content) else EndpointResult.Miss
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             logger?.invoke("$endpoint error fetching lyrics: ${e.stackTraceToString()}")
-            null
+            EndpointResult.Miss
         }
     }
 
