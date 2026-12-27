@@ -99,7 +99,7 @@ internal fun PlayerBlurBackdrop(
             GlassPillBackground(
                 state = playerGlassState,
                 blurRadius = { 54f },
-                tint = Color.Black.copy(alpha = 0.35f),
+                tint = Color.Transparent,
                 tileMode = Shader.TileMode.CLAMP,
                 bleed = true,
                 modifier = Modifier.fillMaxSize(),

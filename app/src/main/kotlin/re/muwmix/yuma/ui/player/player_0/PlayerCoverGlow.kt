@@ -45,7 +45,6 @@ import re.muwmix.yuma.ui.component.glass.drawGlassNode
 import re.muwmix.yuma.ui.component.glass.glassNodeHasContent
 import re.muwmix.yuma.ui.component.glass.glassNodeHeight
 import re.muwmix.yuma.ui.component.glass.glassNodeWidth
-import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val GLOW_TEXTURE_SIZE = 80
@@ -58,7 +57,7 @@ fun PlayerCoverGlow(
     modifier: Modifier = Modifier,
     preferLiveGlass: Boolean = false,
 ) {
-    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.S || LocalYumaDesignTokens.current.pixelCornersEnabled) return
+    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
     val canvasGlassState = LocalCanvasGlassState.current
     val useLiveGlass = preferLiveGlass && canvasGlassState != null

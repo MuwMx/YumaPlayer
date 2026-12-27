@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -102,20 +103,25 @@ internal fun BoxScope.VideoPaneBackdrop(
             .graphicsLayer { alpha = smooth(((state.pane.value - 0.90f) / 0.10f).coerceIn(0f, 1f)) },
     ) {
         if (blur) {
-            DownscaledBlur(
-                radius = { BlurEffectCache.effectiveRadius(PANE_BLUR_PX, disableBlur = blurDisabled) },
-                tileMode = Shader.TileMode.CLAMP,
-                mask = rampMask,
-                growDown = if (progressive) true else null,
-                growAcross = true,
-                growRamp = PANE_BLUR_RAMP,
-                modifier = Modifier.fillMaxSize(),
-            ) { _ ->
-                val node = glass.renderNode ?: return@DownscaledBlur
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !glassNodeHasContent(node)) return@DownscaledBlur
-                val videoLeft = -slidePx * state.pane.value
-                translate(left = videoLeft - paneLeftPx) {
-                    drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
+            val fixedConfig = remember(glassConfig) {
+                glassConfig.copy(allowBlurInPixelMode = true)
+            }
+            CompositionLocalProvider(LocalGlassConfig provides fixedConfig) {
+                DownscaledBlur(
+                    radius = { BlurEffectCache.effectiveRadius(PANE_BLUR_PX, disableBlur = blurDisabled) },
+                    tileMode = Shader.TileMode.CLAMP,
+                    mask = rampMask,
+                    growDown = if (progressive) true else null,
+                    growAcross = true,
+                    growRamp = PANE_BLUR_RAMP,
+                    modifier = Modifier.fillMaxSize(),
+                ) { _ ->
+                    val node = glass.renderNode ?: return@DownscaledBlur
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !glassNodeHasContent(node)) return@DownscaledBlur
+                    val videoLeft = -slidePx * state.pane.value
+                    translate(left = videoLeft - paneLeftPx) {
+                        drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
+                    }
                 }
             }
         }

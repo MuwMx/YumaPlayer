@@ -30,6 +30,7 @@ import re.muwmix.yuma.ui.component.glass.GlassFadeDirection
 import re.muwmix.yuma.ui.component.glass.GlassState
 import re.muwmix.yuma.ui.component.glass.ProgressiveGlassBackground
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.YdsInsets
 import re.muwmix.yuma.ui.utils.LocalPlayerBackdropAlpha
 import re.muwmix.yuma.utils.rememberPreference
@@ -54,8 +55,10 @@ fun HeaderGlassBackdrop(
     val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val effectivePureBlack = (pureBlack ?: pureBlackPref) && isDarkTheme
 
+    val pixelMode = LocalYumaDesignTokens.current.pixelCornersEnabled
     val isBlurActive = blurNavBar && !disableBlur &&
         !animationsDisabled &&
+        !pixelMode &&
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
         glassState != null
 
