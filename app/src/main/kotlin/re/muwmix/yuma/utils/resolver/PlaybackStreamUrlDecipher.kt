@@ -42,17 +42,27 @@ object PlaybackStreamUrlDecipher {
         client: YouTubeClient? = null,
         authState: PlaybackAuthState,
     ): String? {
+        if (format.url.isNullOrBlank() && format.signatureCipher.isNullOrBlank() && format.cipher.isNullOrBlank()) {
+            Timber.tag(logTag).d("Skipping format ${format.mimeType} for $videoId: no url or cipher")
+            return null
+        }
         Timber.tag(logTag).i("Finding stream URL for format: ${format.mimeType}, videoId: $videoId")
         var url =
             NewPipeUtils
                 .getStreamUrl(format, videoId, client, authState)
                 .onSuccess { Timber.tag(logTag).i("Stream URL obtained successfully") }
                 .onFailure {
-                    if (it.isJavaScriptPlayerExtractorFailure()) {
-                        Timber.tag(logTag).w(it, "Skipping stream candidate because YouTube JavaScript decipher failed")
-                    } else {
-                        Timber.tag(logTag).e(it, "Failed to get stream URL")
-                        reportException(it)
+                    when {
+                        it.isJavaScriptPlayerExtractorFailure() -> {
+                            Timber.tag(logTag).w(it, "Skipping stream candidate because YouTube JavaScript decipher failed")
+                        }
+                        it.message == "Could not find format url" -> {
+                            Timber.tag(logTag).d("Skipping unresolvable format candidate for $videoId: ${it.message}")
+                        }
+                        else -> {
+                            Timber.tag(logTag).e(it, "Failed to get stream URL")
+                            reportException(it)
+                        }
                     }
                 }.getOrNull() ?: return null
 
