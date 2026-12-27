@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -174,6 +175,29 @@ internal fun FullPlayerCoverSlot(
                     .aspectRatio(cardAspectRatio)
                     .onSizeChanged { size ->
                         cardWidthPx = if (size.width > 0) size.width.toFloat() else 0f
+                    }
+                    .onGloballyPositioned { cardCoords ->
+                        if (!state.isImmersiveEnabled &&
+                            coverMorphState != null &&
+                            !coverMorphState.isMorphActive() &&
+                            rootCoordinates != null &&
+                            rootCoordinates.isAttached &&
+                            cardCoords.isAttached
+                        ) {
+                            val topLeft = rootCoordinates.localPositionOf(cardCoords, Offset.Zero)
+                            val w = cardCoords.size.width.toFloat()
+                            val h = cardCoords.size.height.toFloat()
+                            if (w > 0f && h > 0f) {
+                                coverMorphState.updateCardRect(
+                                    Rect(
+                                        left = topLeft.x,
+                                        top = topLeft.y,
+                                        right = topLeft.x + w,
+                                        bottom = topLeft.y + h,
+                                    )
+                                )
+                            }
+                        }
                     }
                     .graphicsLayer {
                         val isCoverVisible = !state.isImmersiveEnabled && !motionState.isOverlayVisible

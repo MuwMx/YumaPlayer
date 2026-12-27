@@ -118,6 +118,8 @@ internal class CoverMorphState(
     var endpoints by mutableStateOf(endpoints)
     var cardTopPx by mutableFloatStateOf(0f)
         private set
+    var cardRectOverride by mutableStateOf<Rect?>(null)
+        private set
     var fullCardScale by mutableFloatStateOf(1f)
         private set
 
@@ -133,6 +135,19 @@ internal class CoverMorphState(
         }
     }
 
+    fun updateCardRect(rect: Rect) {
+        if (rect.width.isFinite() &&
+            rect.height.isFinite() &&
+            rect.left.isFinite() &&
+            rect.top.isFinite() &&
+            rect.width > 0f &&
+            rect.height > 0f &&
+            cardRectOverride != rect
+        ) {
+            cardRectOverride = rect
+        }
+    }
+
     fun miniRect(): Rect = endpoints.miniRect(collapsedYProvider())
 
     fun immersiveRect(): Rect = endpoints.immersiveRect
@@ -141,7 +156,22 @@ internal class CoverMorphState(
         return if (isImmersive()) {
             endpoints.immersiveRect
         } else {
-            endpoints.cardRect(cardTopPxOverride = cardTopPx, scale = fullCardScale)
+            val override = cardRectOverride
+            if (override != null) {
+                val scale = fullCardScale
+                val scaledW = override.width * scale
+                val scaledH = override.height * scale
+                val left = override.left + override.width * (1f - scale) / 2f
+                val top = override.top
+                Rect(
+                    left = left,
+                    top = top,
+                    right = left + scaledW,
+                    bottom = top + scaledH,
+                )
+            } else {
+                endpoints.cardRect(cardTopPxOverride = cardTopPx, scale = fullCardScale)
+            }
         }
     }
 
