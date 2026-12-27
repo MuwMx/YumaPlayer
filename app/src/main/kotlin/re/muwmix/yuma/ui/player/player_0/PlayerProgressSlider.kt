@@ -46,7 +46,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.isActive
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import re.muwmix.yuma.constants.SliderStyle
@@ -56,15 +55,6 @@ import re.muwmix.yuma.utils.rememberEnumPreference
 import kotlin.random.Random
 
 private const val StardustParticleCount = 48
-private const val PixelWaveCycleMs = 1600
-private const val PixelWaveHalfWidth = 0.28f
-
-private fun pixelWaveStrength(position: Float, wavePos: Float): Float {
-    val waveDist = abs(position - wavePos)
-    val wrapped = if (waveDist < 0.5f) waveDist else 1f - waveDist
-    val t = (1f - wrapped / PixelWaveHalfWidth).coerceIn(0f, 1f)
-    return t * t * (3f - 2f * t)
-}
 
 private class StardustDriftParticle(
     var normX: Float,
@@ -307,9 +297,9 @@ internal fun PlayerProgressSlider(
             val basePx = maxPx * 0.625f
 
             val hasProgress = fraction > 0.001f
-            val rawPos = fraction * (count - 1).coerceAtLeast(1)
-            val fullIdx = rawPos.toInt().coerceIn(0, count - 1)
-            val slotFrac = (rawPos - fullIdx).coerceIn(0f, 1f)
+            val rawPos = pixelRawPosition(fraction, count)
+            val fullIdx = pixelFullIndex(rawPos, count)
+            val slotFrac = pixelSlotFraction(rawPos, fullIdx)
             val markerStartX = size.width * animatedMarkerStart
             val hasMarker = animatedMarkerStart < 0.999f
 
@@ -335,7 +325,7 @@ internal fun PlayerProgressSlider(
                     pixelPx = basePx + (maxPx - basePx) * crest
                 } else if (i == fullIdx) {
                     val wave = pixelWaveStrength(1f, wavePos)
-                    val handoff = ((slotFrac - 0.5f) / 0.5f).coerceIn(0f, 1f)
+                    val handoff = pixelHeadHandoff(slotFrac)
                     val headBaseColor = lerp(accentColor, headColor, 0.72f + 0.28f * wave)
                     color = lerp(headBaseColor, accentColor, handoff * 0.45f)
                     val headBasePx = maxPx * (0.94f + 0.06f * wave)

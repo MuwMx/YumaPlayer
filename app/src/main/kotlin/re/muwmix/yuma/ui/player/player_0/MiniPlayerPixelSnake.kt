@@ -26,8 +26,6 @@ import kotlin.math.abs
 
 private const val SNAKE_SIDE_STEPS = 8
 private const val SNAKE_PIXEL_COUNT = 28
-private const val WAVE_CYCLE_MS = 1600
-private const val WAVE_HALF_WIDTH = 0.28f
 
 // Precomputed clockwise stepped-corner coordinates starting at top-center (4, 0).
 // The 4 extreme corners (0,0), (8,0), (8,8), (0,8) are omitted so all pixels stay
@@ -80,7 +78,7 @@ internal fun Modifier.miniPlayerPixelSnake(
                 wavePhase.animateTo(
                     targetValue = 1f,
                     animationSpec = tween(
-                        durationMillis = WAVE_CYCLE_MS,
+                        durationMillis = PixelWaveCycleMs,
                         easing = LinearEasing,
                     ),
                 )
@@ -91,8 +89,10 @@ internal fun Modifier.miniPlayerPixelSnake(
 
     return this.drawBehind {
         val progress = progressProvider().coerceIn(0f, 1f)
-        val filledCount = (progress * SNAKE_PIXEL_COUNT).toInt().coerceIn(0, SNAKE_PIXEL_COUNT)
-        val headIndex = if (filledCount > 0) filledCount - 1 else -1
+        val hasProgress = progress > 0.001f
+        val rawPos = pixelRawPosition(progress, SNAKE_PIXEL_COUNT)
+        val fullIdx = pixelFullIndex(rawPos, SNAKE_PIXEL_COUNT)
+        val slotFrac = pixelSlotFraction(rawPos, fullIdx)
         val wavePos = wavePhase.value
 
         val basePx = 2.4.dp.toPx()
@@ -110,22 +110,15 @@ internal fun Modifier.miniPlayerPixelSnake(
             val color: androidx.compose.ui.graphics.Color
             val pixelPx: Float
             when {
-                i == headIndex -> {
-                    val waveDist = abs(1f - wavePos)
-                    val wrapped = if (waveDist < 0.5f) waveDist else 1f - waveDist
-                    val t = (1f - wrapped / WAVE_HALF_WIDTH).coerceIn(0f, 1f)
-                    val wave = t * t * (3f - 2f * t)
-                    color = lerp(accentColor, headColor, 0.72f + 0.28f * wave)
-                    pixelPx = basePx + (maxPx - basePx) * (0.78f + 0.22f * wave)
+                !hasProgress -> {
+                    color = if (i == 0) startIdleColor else unfilledColor
+                    pixelPx = if (i == 0) startMinPx else basePx
                 }
 
-                i < headIndex -> {
-                    val trailT = if (headIndex > 0) i.toFloat() / headIndex.toFloat() else 1f
-                    val waveDist = abs(trailT - wavePos)
-                    val wrapped = if (waveDist < 0.5f) waveDist else 1f - waveDist
-                    val t = (1f - wrapped / WAVE_HALF_WIDTH).coerceIn(0f, 1f)
-                    val wave = t * t * (3f - 2f * t)
-                    val nearHead = ((i - (headIndex - 3)).toFloat() / 3f).coerceIn(0f, 1f)
+                i < fullIdx -> {
+                    val trailT = if (fullIdx > 0) i.toFloat() / fullIdx.toFloat() else 1f
+                    val wave = pixelWaveStrength(trailT, wavePos)
+                    val nearHead = ((i - (fullIdx - 3)).toFloat() / 3f).coerceIn(0f, 1f)
                     val crest = maxOf(wave, nearHead * 0.55f)
                     val baseColor = lerp(tailColor, accentColor, (0.28f + 0.72f * trailT).coerceIn(0f, 1f))
                     val waveColor = lerp(baseColor, headColor, crest * 0.55f)
@@ -134,9 +127,21 @@ internal fun Modifier.miniPlayerPixelSnake(
                     pixelPx = if (i == 0) maxOf(scaledPx, startMinPx) else scaledPx
                 }
 
-                i == 0 -> {
-                    color = startIdleColor
-                    pixelPx = startMinPx
+                i == fullIdx -> {
+                    val wave = pixelWaveStrength(1f, wavePos)
+                    val handoff = pixelHeadHandoff(slotFrac)
+                    val headBaseColor = lerp(accentColor, headColor, 0.72f + 0.28f * wave)
+                    val blendedHeadColor = lerp(headBaseColor, accentColor, handoff * 0.45f)
+                    color = if (i == 0) lerp(blendedHeadColor, startAnchorColor, 0.50f * handoff) else blendedHeadColor
+                    val headBasePx = basePx + (maxPx - basePx) * (0.78f + 0.22f * wave)
+                    val settledPx = basePx + (maxPx - basePx) * maxOf(wave, 0.55f)
+                    val scaledPx = headBasePx + (settledPx - headBasePx) * handoff
+                    pixelPx = if (i == 0) maxOf(scaledPx, startMinPx) else scaledPx
+                }
+
+                i == fullIdx + 1 && slotFrac > 0.02f -> {
+                    color = lerp(unfilledColor, headColor, slotFrac)
+                    pixelPx = basePx + (maxPx - basePx) * slotFrac
                 }
 
                 else -> {
