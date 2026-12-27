@@ -17,12 +17,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import kotlin.math.abs
@@ -30,9 +32,15 @@ import kotlin.math.max
 import kotlin.math.min
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalDisableAnimations
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.LocalYumaSurfaceColor
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
 import re.muwmix.yuma.ui.theme.YumaMotion
+import re.muwmix.yuma.ui.theme.drawYumaPixelDynamicBorder
+import re.muwmix.yuma.ui.theme.drawYumaPixelDynamicFill
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
+import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaToggleable
 
 private object GooSwitchDefaults {
@@ -58,6 +66,8 @@ fun YumaGooSwitch(
     checkedThumbColor: Color = Color.White,
 ) {
     val disableAnimations = LocalDisableAnimations.current
+    val tokens = LocalYumaDesignTokens.current
+    val pixelCorners = tokens.pixelCornersEnabled
     val targetFraction = if (checked) 1f else 0f
 
     val leadFraction by animateFloatAsState(
@@ -67,7 +77,7 @@ fun YumaGooSwitch(
     )
     val trailFraction by animateFloatAsState(
         targetValue = targetFraction,
-        animationSpec = if (disableAnimations) {
+        animationSpec = if (disableAnimations || pixelCorners) {
             snap()
         } else {
             spring(
@@ -78,9 +88,13 @@ fun YumaGooSwitch(
         label = "GooSwitchTrail",
     )
 
-    val uncheckedTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = SettingsDimensions.SwitchUncheckedTrackAlpha)
+    val colorScheme = MaterialTheme.colorScheme
+    val surfaceColor = LocalYumaSurfaceColor.current
+        .takeOrElse { colorScheme.surface }
+        .copy(alpha = 1f)
+    val uncheckedTrackColor = colorScheme.onSurface.copy(alpha = SettingsDimensions.SwitchUncheckedTrackAlpha)
     val checkedTintedTrackColor = checkedTrackColor.copy(alpha = SettingsDimensions.SwitchCheckedTrackAlpha)
-    val outlineVariantColor = MaterialTheme.colorScheme.outlineVariant
+    val outlineVariantColor = colorScheme.outlineVariant
     val checkedBorderColor = checkedTrackColor.copy(alpha = SettingsDimensions.SwitchCheckedBorderAlpha)
     val uncheckedDotColor = GooSwitchDefaults.UncheckedDotBaseColor.copy(alpha = SettingsDimensions.SwitchUncheckedDotAlpha)
 
@@ -93,6 +107,114 @@ fun YumaGooSwitch(
         )
     } else {
         Modifier
+    }
+
+    if (pixelCorners) {
+        val pixelTrackRadiusDp = tokens.cornerRadiusDp.coerceIn(0f, SettingsDimensions.SwitchHeight.value / 2f)
+        val pixelThumbRadiusDp = (pixelTrackRadiusDp * 0.5f).coerceAtMost(
+            (SettingsDimensions.SwitchHeight.value / 2f - SettingsDimensions.SwitchThumbInset.value).coerceAtLeast(0f),
+        )
+        val pixelStepDp = tokens.pixelStepDp
+        val pixelBorderWidthDp = tokens.borderWidthDp.coerceAtLeast(1f)
+        val pixelTrackShape = rememberYumaCardShape(tokens, radiusOverrideDp = pixelTrackRadiusDp)
+
+        val pixelUncheckedTrack = lerp(surfaceColor, colorScheme.onSurface, SettingsDimensions.SwitchUncheckedTrackAlpha).copy(alpha = 1f)
+        val pixelCheckedTrack = lerp(surfaceColor, checkedTrackColor.copy(alpha = 1f), 0.35f).copy(alpha = 1f)
+        val pixelUncheckedBorder = lerp(
+            surfaceColor,
+            outlineVariantColor.copy(alpha = 1f),
+            tokens.surfaceBorderAlpha.coerceIn(0.45f, 1f),
+        ).copy(alpha = 1f)
+        val pixelCheckedBorder = lerp(surfaceColor, checkedTrackColor.copy(alpha = 1f), 0.78f).copy(alpha = 1f)
+        val pixelUncheckedThumb = GooSwitchDefaults.UncheckedThumbColor
+        val pixelCheckedThumb = checkedTrackColor.copy(alpha = 1f)
+        val pixelCheckedThumbBorder = lerp(pixelCheckedThumb, Color.Black, 0.2f).copy(alpha = 1f)
+        val pixelUncheckedDot = lerp(
+            pixelUncheckedThumb,
+            GooSwitchDefaults.UncheckedDotBaseColor,
+            SettingsDimensions.SwitchUncheckedDotAlpha,
+        ).copy(alpha = 1f)
+        val pixelCheckedDot = checkedThumbColor.copy(alpha = 1f)
+
+        Box(
+            modifier = modifier
+                .then(interactiveModifier)
+                .size(width = SettingsDimensions.SwitchWidth, height = SettingsDimensions.SwitchHeight)
+                .yumaHardShadow(
+                    shape = pixelTrackShape,
+                    enabled = enabled && tokens.hardShadowEnabled,
+                    offsetX = 2.dp,
+                    offsetY = 2.dp,
+                )
+                .drawWithCache {
+                    val thumbInsetPx = SettingsDimensions.SwitchThumbInset.toPx()
+                    val thumbSizePx = (size.height - thumbInsetPx * 2f).coerceAtLeast(1f)
+                    val thumbSize = Size(thumbSizePx, thumbSizePx)
+                    val maxThumbLeft = (size.width - thumbInsetPx - thumbSizePx).coerceAtLeast(thumbInsetPx)
+                    val ledDotSizePx = SettingsDimensions.SwitchLedDotDiameter.toPx()
+                    val dotOffsetPx = (thumbSizePx - ledDotSizePx) / 2f
+                    val dotTopLeft = Offset(dotOffsetPx, dotOffsetPx)
+                    val dotSize = Size(ledDotSizePx, ledDotSizePx)
+
+                    onDrawBehind {
+                        val alphaMultiplier = if (enabled) 1f else SettingsDimensions.SwitchDisabledAlpha
+                        val colorProgress = leadFraction.coerceIn(0f, 1f)
+
+                        val trackFill = lerp(pixelUncheckedTrack, pixelCheckedTrack, colorProgress)
+                            .let { if (enabled) it else lerp(surfaceColor, it, alphaMultiplier) }
+                        val trackBorder = lerp(pixelUncheckedBorder, pixelCheckedBorder, colorProgress)
+                            .let { if (enabled) it else lerp(surfaceColor, it, alphaMultiplier) }
+
+                        drawYumaPixelDynamicFill(
+                            color = trackFill,
+                            cornerRadiusDp = pixelTrackRadiusDp,
+                            stepDp = pixelStepDp,
+                            layoutDirection = layoutDirection,
+                        )
+                        drawYumaPixelDynamicBorder(
+                            borderColor = trackBorder,
+                            borderWidthDp = pixelBorderWidthDp,
+                            topHighlightColor = Color.Transparent,
+                            cornerRadiusDp = pixelTrackRadiusDp,
+                            stepDp = pixelStepDp,
+                            layoutDirection = layoutDirection,
+                        )
+
+                        val thumbLeft = lerp(thumbInsetPx, maxThumbLeft, leadFraction)
+                        val thumbFill = lerp(pixelUncheckedThumb, pixelCheckedThumb, colorProgress)
+                            .let { if (enabled) it else lerp(trackFill, it, alphaMultiplier) }
+                        val thumbBorder = lerp(pixelUncheckedBorder, pixelCheckedThumbBorder, colorProgress)
+                            .let { if (enabled) it else lerp(trackFill, it, alphaMultiplier) }
+                        val dotColor = lerp(pixelUncheckedDot, pixelCheckedDot, colorProgress)
+                            .let { if (enabled) it else lerp(thumbFill, it, alphaMultiplier) }
+
+                        translate(left = thumbLeft, top = thumbInsetPx) {
+                            drawYumaPixelDynamicFill(
+                                color = thumbFill,
+                                cornerRadiusDp = pixelThumbRadiusDp,
+                                stepDp = pixelStepDp,
+                                layoutDirection = layoutDirection,
+                                rectSize = thumbSize,
+                            )
+                            drawYumaPixelDynamicBorder(
+                                borderColor = thumbBorder,
+                                borderWidthDp = pixelBorderWidthDp,
+                                topHighlightColor = Color.Transparent,
+                                cornerRadiusDp = pixelThumbRadiusDp,
+                                stepDp = pixelStepDp,
+                                layoutDirection = layoutDirection,
+                                rectSize = thumbSize,
+                            )
+                            drawRect(
+                                color = dotColor,
+                                topLeft = dotTopLeft,
+                                size = dotSize,
+                            )
+                        }
+                    }
+                },
+        )
+        return
     }
 
     Box(
