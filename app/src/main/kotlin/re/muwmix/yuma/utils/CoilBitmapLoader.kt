@@ -60,7 +60,14 @@ class CoilBitmapLoader(
                         .build()
 
                 when (val result = context.imageLoader.execute(request)) {
-                    is SuccessResult -> result.image.toBitmap().copy(Bitmap.Config.ARGB_8888, false)
+                    is SuccessResult -> {
+                        val bitmap = result.image.toBitmap()
+                        if (bitmap.config == Bitmap.Config.ARGB_8888 && !bitmap.isMutable) {
+                            bitmap
+                        } else {
+                            bitmap.copy(Bitmap.Config.ARGB_8888, false)
+                        }
+                    }
                     is ErrorResult -> throw result.throwable
                 }
             } catch (e: CancellationException) {

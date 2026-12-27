@@ -7,9 +7,9 @@
 package re.muwmix.yuma.ui.player.player_0
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -56,37 +56,40 @@ internal fun PlayerCanvasArtworkHost(
     }
 
     if ((!requireImmersive || state.isImmersiveEnabled) && canvasState.isCanvasEnabled && canvasState.artwork != null) {
-        key(state.trackUrl) {
-            var isLocalVideoReady by remember { mutableStateOf(false) }
-            CanvasArtworkPlayer(
-                primaryUrl = canvasState.primaryUrl,
-                fallbackUrl = canvasState.fallbackUrl,
-                isPlaying = canPlayCanvas,
-                modifier = modifier.then(
-                    if (canvasGlassState != null) {
-                        Modifier.glassRoot(
-                            state = canvasGlassState,
-                            isActive = {
-                                canPlayCanvas && (sharedController?.isVideoReady ?: isLocalVideoReady)
-                            },
-                            drawOnScreen = { coverMorphState?.isMorphActive() != true },
-                        )
-                    } else {
-                        Modifier
-                    }
-                ),
-                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
-                onReadyChange = { ready ->
-                    isLocalVideoReady = ready
-                    onReadyChange(ready)
-                },
-                externalController = sharedController,
-                onFrameColors = if (hasLiveBackdrop && state.isPlaying) {
-                    ambientColors?.let { it::live }
-                } else {
-                    null
-                },
-            )
+        var isLocalVideoReady by remember { mutableStateOf(false) }
+        LaunchedEffect(state.trackUrl, sharedController) {
+            if (sharedController == null) {
+                isLocalVideoReady = false
+            }
         }
+        CanvasArtworkPlayer(
+            primaryUrl = canvasState.primaryUrl,
+            fallbackUrl = canvasState.fallbackUrl,
+            isPlaying = canPlayCanvas,
+            modifier = modifier.then(
+                if (canvasGlassState != null) {
+                    Modifier.glassRoot(
+                        state = canvasGlassState,
+                        isActive = {
+                            canPlayCanvas && (sharedController?.isVideoReady ?: isLocalVideoReady)
+                        },
+                        drawOnScreen = { coverMorphState?.isMorphActive() != true },
+                    )
+                } else {
+                    Modifier
+                }
+            ),
+            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
+            onReadyChange = { ready ->
+                isLocalVideoReady = ready
+                onReadyChange(ready)
+            },
+            externalController = sharedController,
+            onFrameColors = if (hasLiveBackdrop && state.isPlaying) {
+                ambientColors?.let { it::live }
+            } else {
+                null
+            },
+        )
     }
 }

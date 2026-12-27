@@ -679,7 +679,7 @@ class LyricsHelper
             val userOrdered = orderedEnums.mapNotNull { providerMap[it] }
             val rest = baseProviders.filterNot { it in userOrdered }
             return (userOrdered + rest).distinct().filter { provider ->
-                providerPreferenceKeys[provider]?.let { preferences[it] } ?: true
+                provider.isEnabled(context) && (providerPreferenceKeys[provider]?.let { preferences[it] } ?: true)
             }
         }
 

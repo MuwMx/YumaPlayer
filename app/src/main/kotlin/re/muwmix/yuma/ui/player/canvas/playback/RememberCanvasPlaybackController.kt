@@ -27,8 +27,8 @@ import re.muwmix.yuma.ui.player.canvas.network.createOkHttpClient
 import re.muwmix.yuma.ui.player.canvas.network.resolveCanvasCache
 import timber.log.Timber
 
-private const val CanvasMaxVideoWidth = 4_096
-private const val CanvasMaxVideoHeight = 4_096
+private const val CanvasMaxVideoWidth = 1_280
+private const val CanvasMaxVideoHeight = 1_280
 
 @Composable
 internal fun rememberCanvasPlaybackController(

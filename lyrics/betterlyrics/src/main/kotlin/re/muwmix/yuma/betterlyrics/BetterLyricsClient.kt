@@ -24,7 +24,10 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import re.muwmix.yuma.betterlyrics.models.TTMLResponse
+import java.io.IOException
 import java.util.concurrent.atomic.AtomicLong
+
+class BetterLyricsTransientException(message: String) : IOException(message)
 
 internal object BetterLyricsClient {
     private const val API_BASE_URL = "https://lyrics-api.boidu.dev/"
@@ -89,9 +92,10 @@ internal object BetterLyricsClient {
 
         val blockedUntil = rateLimitedUntilMs.get()
         if (blockedUntil > System.currentTimeMillis()) {
-            return null
+            throw BetterLyricsTransientException("BetterLyrics rate-limited (cooldown active)")
         }
 
+        var sawTransientError = false
         for (endpoint in endpoints) {
             when (
                 val result =
@@ -108,16 +112,21 @@ internal object BetterLyricsClient {
                     // Server runs in x-auth-mode: cache — 401 means cache-miss / X-API-Key required.
                     // Short-circuit this track to spare rate-limit quota, but keep trying other tracks.
                     logger?.invoke("$endpoint cache-miss / X-API-Key required (401); skipping remaining endpoints for this track")
-                    return null
+                    throw BetterLyricsTransientException("$endpoint returned 401 Unauthorized")
                 }
                 EndpointResult.RateLimited -> {
                     enterRateLimitCooldown(endpoint)
-                    return null
+                    throw BetterLyricsTransientException("$endpoint returned 429 Too Many Requests")
                 }
-                EndpointResult.Miss,
-                EndpointResult.TransientError,
-                -> Unit
+                EndpointResult.TransientError -> {
+                    sawTransientError = true
+                }
+                EndpointResult.Miss -> Unit
             }
+        }
+
+        if (sawTransientError) {
+            throw BetterLyricsTransientException("BetterLyrics request failed with transient error")
         }
 
         return null
