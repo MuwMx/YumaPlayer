@@ -61,6 +61,7 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+import re.muwmix.yuma.ui.theme.rememberYumaCardShape
 import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
@@ -96,8 +97,9 @@ fun PlayerTransportControls(
     val tokens = LocalYumaDesignTokens.current
     val colorScheme = MaterialTheme.colorScheme
     val isPixel = tokens.pixelCornersEnabled
-    val islandShape = RoundedCornerShape(tokens.cornerRadiusDp.dp)
+    val islandShape = rememberYumaCardShape(tokens = tokens)
     val buttonPixelRadius = tokens.cornerRadiusDp.coerceAtMost(8f)
+    val buttonPixelShape = rememberYumaCardShape(tokens = tokens, radiusOverrideDp = buttonPixelRadius)
     val borderColor = colorScheme.outlineVariant.copy(alpha = tokens.surfaceBorderAlpha)
 
     val animatedAccentColor by animateColorAsState(
@@ -180,7 +182,7 @@ fun PlayerTransportControls(
                         onAction(PlayerAction.Shuffle)
                     }
                     .size(OuterButtonSize)
-                    .clip(if (isPixel) RoundedCornerShape(buttonPixelRadius.dp) else CircleShape),
+                    .clip(if (isPixel) buttonPixelShape else CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Image(
@@ -240,7 +242,7 @@ fun PlayerTransportControls(
                             onAction(PlayerAction.Previous())
                         }
                         .size(SkipButtonSize)
-                        .clip(if (isPixel) RoundedCornerShape(buttonPixelRadius.dp) else CircleShape),
+                        .clip(if (isPixel) buttonPixelShape else CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(
@@ -359,7 +361,7 @@ fun PlayerTransportControls(
                             onAction(PlayerAction.Next)
                         }
                         .size(SkipButtonSize)
-                        .clip(if (isPixel) RoundedCornerShape(buttonPixelRadius.dp) else CircleShape),
+                        .clip(if (isPixel) buttonPixelShape else CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(
@@ -384,7 +386,7 @@ fun PlayerTransportControls(
                         onAction(PlayerAction.Repeat)
                     }
                     .size(OuterButtonSize)
-                    .clip(if (isPixel) RoundedCornerShape(buttonPixelRadius.dp) else CircleShape),
+                    .clip(if (isPixel) buttonPixelShape else CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Image(

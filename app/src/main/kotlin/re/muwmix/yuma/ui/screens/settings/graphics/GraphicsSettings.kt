@@ -10,6 +10,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -409,15 +411,33 @@ internal fun DeviceLoadHudCard(
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                LinearProgressIndicator(
-                    progress = { animatedFraction },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(4.dp)),
-                    color = animatedColor,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                )
+                if (tokens.pixelCornersEnabled) {
+                    val trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(8.dp),
+                    ) {
+                        drawRect(color = trackColor)
+                        val fillWidth = size.width * animatedFraction.coerceIn(0f, 1f)
+                        if (fillWidth > 0f) {
+                            drawRect(
+                                color = animatedColor,
+                                size = Size(fillWidth, size.height),
+                            )
+                        }
+                    }
+                } else {
+                    LinearProgressIndicator(
+                        progress = { animatedFraction },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(8.dp)
+                            .clip(RoundedCornerShape(4.dp)),
+                        color = animatedColor,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    )
+                }
 
                 val percentage = (animatedFraction.coerceIn(0f, 1f) * 100f).roundToInt()
                 Text(

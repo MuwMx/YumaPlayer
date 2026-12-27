@@ -285,7 +285,6 @@ fun AppearanceSettings(navController: NavController) {
             AppearanceUiActions(
                 onNavigateUp = navController::navigateUp,
                 onNavigateHome = navController::backToMain,
-                onNavigatePalettePicker = { navController.navigate(AppearanceContract.PALETTE_PICKER_ROUTE) },
                 onNavigateThemeCreator = { navController.navigate(AppearanceContract.THEME_CREATOR_ROUTE) },
                 onNavigateGraphics = { navController.navigate(AppearanceContract.GRAPHICS_ROUTE) },
                 onDynamicThemeChange = onDynamicThemeChange,

@@ -14,6 +14,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -50,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -62,6 +64,7 @@ import re.muwmix.yuma.R
 import re.muwmix.yuma.download.DownloadBatchSummary
 import re.muwmix.yuma.ui.settings.SettingsDimensions
 import re.muwmix.yuma.ui.theme.LocalYumaColors
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.theme.TestThemeWrapper
 import re.muwmix.yuma.ui.theme.ThemePreviews
 import re.muwmix.yuma.ui.theme.YumaSegmentPosition
@@ -157,6 +160,7 @@ private fun DownloadBatchBannerCard(
     val cardShape = RoundedCornerShape(SettingsDimensions.SegmentedCornerLarge)
     val badgeShape = MaterialTheme.shapes.medium
     val yumaColors = LocalYumaColors.current
+    val tokens = LocalYumaDesignTokens.current
     val disableAnimations = LocalAnimationsDisabled.current
     val motionScheme = MaterialTheme.motionScheme
 
@@ -383,16 +387,36 @@ private fun DownloadBatchBannerCard(
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Spacer(modifier = Modifier.height(8.dp))
-                LinearProgressIndicator(
-                    progress = { animatedProgress },
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .height(4.dp)
-                            .clip(CircleShape),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                )
+                if (tokens.pixelCornersEnabled) {
+                    val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                    val barColor = MaterialTheme.colorScheme.primary
+                    Canvas(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(4.dp),
+                    ) {
+                        drawRect(color = trackColor)
+                        val fillWidth = size.width * animatedProgress.coerceIn(0f, 1f)
+                        if (fillWidth > 0f) {
+                            drawRect(
+                                color = barColor,
+                                size = Size(fillWidth, size.height),
+                            )
+                        }
+                    }
+                } else {
+                    LinearProgressIndicator(
+                        progress = { animatedProgress },
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(4.dp)
+                                .clip(CircleShape),
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    )
+                }
             }
         }
     }

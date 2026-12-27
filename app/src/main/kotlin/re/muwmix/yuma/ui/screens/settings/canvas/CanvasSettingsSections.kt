@@ -7,6 +7,13 @@
 
 package re.muwmix.yuma.ui.screens.settings.canvas
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,9 +22,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -31,6 +42,7 @@ import re.muwmix.yuma.ui.component.SwitchPreference
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.settings.SettingsDimensions
+import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
 import re.muwmix.yuma.ui.utils.formatFileSize
 
 internal val SupportedCanvasSources = listOf(
@@ -206,8 +218,56 @@ internal fun CanvasCacheSection(
                 icon = { Icon(painterResource(R.drawable.storage), null, modifier = Modifier.size(SettingsDimensions.RowIconSize)) },
                 content = {
                     if (isBusy || cacheLimitMb > 0) {
+                        val tokens = LocalYumaDesignTokens.current
                         Spacer(modifier = Modifier.padding(top = 8.dp))
-                        if (isBusy) {
+                        if (tokens.pixelCornersEnabled) {
+                            val trackColor = MaterialTheme.colorScheme.surfaceVariant
+                            val barColor = MaterialTheme.colorScheme.primary
+                            if (isBusy) {
+                                val infiniteTransition = rememberInfiniteTransition(label = "canvasCachePixelProgress")
+                                val headFraction by infiniteTransition.animateFloat(
+                                    initialValue = -0.35f,
+                                    targetValue = 1.0f,
+                                    animationSpec = infiniteRepeatable(
+                                        animation = tween(durationMillis = 1100, easing = LinearEasing),
+                                        repeatMode = RepeatMode.Restart,
+                                    ),
+                                    label = "canvasCachePixelOffset",
+                                )
+                                Canvas(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(4.dp),
+                                ) {
+                                    drawRect(color = trackColor)
+                                    val barWidth = size.width * 0.35f
+                                    val startX = (headFraction * size.width).coerceIn(0f, size.width)
+                                    val endX = (headFraction * size.width + barWidth).coerceIn(0f, size.width)
+                                    if (endX > startX) {
+                                        drawRect(
+                                            color = barColor,
+                                            topLeft = Offset(startX, 0f),
+                                            size = Size(endX - startX, size.height),
+                                        )
+                                    }
+                                }
+                            } else {
+                                Canvas(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(4.dp),
+                                ) {
+                                    drawRect(color = trackColor)
+                                    val fillWidth = size.width * progress.coerceIn(0f, 1f)
+                                    if (fillWidth > 0f) {
+                                        drawRect(
+                                            color = barColor,
+                                            size = Size(fillWidth, size.height),
+                                        )
+                                    }
+                                }
+                            }
+                        } else if (isBusy) {
                             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                         } else {
                             LinearProgressIndicator(
