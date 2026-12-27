@@ -15,9 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,10 +23,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.lerp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -68,7 +64,6 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun UiTokensCustomizerScreen(navController: NavController) {
     val context = LocalContext.current
-    val density = LocalDensity.current
     val homeViewModel: HomeViewModel = hiltViewModel()
     val playerConnection = LocalPlayerConnection.current
 
@@ -256,40 +251,19 @@ fun UiTokensCustomizerScreen(navController: NavController) {
     }
 
     val scrollState = rememberScrollState()
-    var collapseRangePx by remember { mutableFloatStateOf(0f) }
-    val scrollProgress: () -> Float = remember(scrollState) {
-        {
-            val range = collapseRangePx
-            if (range > 0f) (scrollState.value / range).coerceIn(0f, 1f) else 0f
-        }
-    }
 
     YumaSettingsScaffold(
         title = { Text(stringResource(R.string.ui_customizer)) },
         onBackClick = navController::navigateUp,
         onBackLongClick = navController::backToMain,
         scrollable = false,
-        scrollProgress = scrollProgress,
-    ) { headerPadding ->
-        val expandedTopPadding = headerPadding.calculateTopPadding()
-        val collapsedTopPadding = settingsHeaderHeight()
-        val computedRangePx = remember(density, expandedTopPadding, collapsedTopPadding) {
-            with(density) { (expandedTopPadding - collapsedTopPadding).toPx().coerceAtLeast(0f) }
-        }
-        SideEffect {
-            if (collapseRangePx != computedRangePx) {
-                collapseRangePx = computedRangePx
-            }
-        }
-        val progress = scrollProgress()
-        val currentTopPadding = lerp(expandedTopPadding, collapsedTopPadding, progress)
-
+        scrollProgress = { 1f },
+    ) { _ ->
         Column(modifier = Modifier.fillMaxSize()) {
-            Spacer(Modifier.height(currentTopPadding))
+            Spacer(Modifier.height(settingsHeaderHeight()))
 
             UiTokensCustomizerPreview(
                 tokens = draftTokens,
-                collapseProgress = progress,
                 avatarUrl = resolvedAvatarUrl,
                 accountName = resolvedAccountName,
                 trackTitle = trackTitle,

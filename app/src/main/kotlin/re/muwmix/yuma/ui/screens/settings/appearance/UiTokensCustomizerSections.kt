@@ -33,6 +33,8 @@ import re.muwmix.yuma.constants.FontPreferenceKey
 import re.muwmix.yuma.constants.SliderStyle
 import re.muwmix.yuma.constants.SliderStyleKey
 import re.muwmix.yuma.constants.UiDesignTokensKey
+import re.muwmix.yuma.ui.component.PreferenceGroup
+import re.muwmix.yuma.ui.component.SwitchPreference
 import re.muwmix.yuma.ui.component.YumaButton
 import re.muwmix.yuma.ui.component.YumaButtonVariant
 import re.muwmix.yuma.ui.component.YumaChip
@@ -162,35 +164,50 @@ internal fun CustomizerStyleSection(
     isMascotDismissed: Boolean,
     onRestoreMascotNow: () -> Unit,
 ) {
-    CustomizerSection(
-        title = stringResource(R.string.ui_customizer_section_style),
-        tokens = draftTokens,
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        CustomizerToggleRow(
-            label = stringResource(R.string.ui_customizer_hard_shadow),
-            checked = draftTokens.hardShadowEnabled,
-            onCheckedChange = { enabled ->
-                val updated = draftTokens.copy(hardShadowEnabled = enabled).sanitized()
-                onDraftChange(updated)
-                onPersistTokens(updated)
-            },
+        Text(
+            text = stringResource(R.string.ui_customizer_section_style),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 4.dp),
         )
-        CustomizerToggleRow(
-            label = stringResource(R.string.dot_matrix_accents),
-            subtitle = stringResource(R.string.dot_matrix_accents_desc),
-            checked = draftTokens.dotMatrixAccentsEnabled,
-            onCheckedChange = { enabled ->
-                val updated = draftTokens.copy(dotMatrixAccentsEnabled = enabled).sanitized()
-                onDraftChange(updated)
-                onDotMatrixAccentsChange(enabled)
-            },
-        )
-        CustomizerToggleRow(
-            label = stringResource(R.string.pixel_mascot_overlay_title),
-            subtitle = stringResource(R.string.pixel_mascot_overlay_subtitle),
-            checked = pixelMascotOverlayEnabled,
-            onCheckedChange = onPixelMascotOverlayEnabledChange,
-        )
+        PreferenceGroup(horizontalPadding = 0.dp) {
+            item {
+                SwitchPreference(
+                    title = { Text(stringResource(R.string.ui_customizer_hard_shadow)) },
+                    checked = draftTokens.hardShadowEnabled,
+                    onCheckedChange = { enabled ->
+                        val updated = draftTokens.copy(hardShadowEnabled = enabled).sanitized()
+                        onDraftChange(updated)
+                        onPersistTokens(updated)
+                    },
+                )
+            }
+            item {
+                SwitchPreference(
+                    title = { Text(stringResource(R.string.dot_matrix_accents)) },
+                    description = stringResource(R.string.dot_matrix_accents_desc),
+                    checked = draftTokens.dotMatrixAccentsEnabled,
+                    onCheckedChange = { enabled ->
+                        val updated = draftTokens.copy(dotMatrixAccentsEnabled = enabled).sanitized()
+                        onDraftChange(updated)
+                        onDotMatrixAccentsChange(enabled)
+                    },
+                )
+            }
+            item {
+                SwitchPreference(
+                    title = { Text(stringResource(R.string.pixel_mascot_overlay_title)) },
+                    description = stringResource(R.string.pixel_mascot_overlay_subtitle),
+                    checked = pixelMascotOverlayEnabled,
+                    onCheckedChange = onPixelMascotOverlayEnabledChange,
+                )
+            }
+        }
         if (isMascotDismissed) {
             YumaButton(
                 onClick = onRestoreMascotNow,

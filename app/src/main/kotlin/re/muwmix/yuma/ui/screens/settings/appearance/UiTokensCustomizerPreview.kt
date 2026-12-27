@@ -27,20 +27,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.lerp
 import coil3.compose.AsyncImage
 import re.muwmix.yuma.R
 import re.muwmix.yuma.ui.component.YumaChip
@@ -58,12 +54,10 @@ import re.muwmix.yuma.ui.theme.yumaClickable
 import re.muwmix.yuma.ui.theme.yumaHardShadow
 import re.muwmix.yuma.ui.theme.yumaPixelClippedCover
 import re.muwmix.yuma.ui.theme.yumaPixelSurface
-import kotlin.math.roundToInt
 
 @Composable
 internal fun UiTokensCustomizerPreview(
     tokens: YumaDesignTokens,
-    collapseProgress: Float = 0f,
     avatarUrl: String? = null,
     accountName: String? = null,
     trackTitle: String? = null,
@@ -110,13 +104,6 @@ internal fun UiTokensCustomizerPreview(
     val pixelCardBg = lerp(previewScheme.surfaceContainer, previewScheme.primary, tokens.bgEffectAlpha).copy(alpha = 1f)
     val pixelBorderColor = if (hasBorder) borderColor else previewScheme.outlineVariant.copy(alpha = 0f)
 
-    val clampedProgress = collapseProgress.coerceIn(0f, 1f)
-    val row1Factor = (1f - clampedProgress).coerceIn(0f, 1f)
-    val verticalPadding = lerp(
-        tokens.cardPaddingDp.dp,
-        tokens.cardPaddingDp.dp.coerceAtMost(8.dp),
-        clampedProgress,
-    )
     val rowGap = tokens.sectionSpacingDp.dp.coerceAtMost(24.dp)
     val controlSpacing = tokens.cardSpacingDp.dp.coerceAtMost(16.dp)
 
@@ -155,157 +142,110 @@ internal fun UiTokensCustomizerPreview(
                                 .then(cardBorderModifier)
                         },
                     )
-                    .padding(horizontal = tokens.cardPaddingDp.dp, vertical = verticalPadding),
+                    .padding(tokens.cardPaddingDp.dp),
             ) {
-                if (row1Factor > 0.001f) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clipToBounds()
-                            .layout { measurable, constraints ->
-                                val placeable = measurable.measure(constraints)
-                                val collapsedHeight = (placeable.height * row1Factor).roundToInt()
-                                layout(placeable.width, collapsedHeight) {
-                                    placeable.placeRelative(0, 0)
-                                }
-                            }
-                            .graphicsLayer { alpha = row1Factor },
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            PreviewAvatarBox(
-                                avatarUrl = avatarUrl,
-                                tokens = tokens,
-                                artistShape = artistShape,
-                                artistBorderModifier = artistBorderModifier,
-                                isPixel = isPixel,
-                                pixelBorderColor = pixelBorderColor,
-                                containerColor = previewScheme.secondaryContainer,
-                                iconTint = previewScheme.onSecondaryContainer,
-                            )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    PreviewAvatarBox(
+                        avatarUrl = avatarUrl,
+                        tokens = tokens,
+                        artistShape = artistShape,
+                        artistBorderModifier = artistBorderModifier,
+                        isPixel = isPixel,
+                        pixelBorderColor = pixelBorderColor,
+                        containerColor = previewScheme.secondaryContainer,
+                        iconTint = previewScheme.onSecondaryContainer,
+                    )
 
-                            Text(
-                                text = profileLabel,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = previewScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
-                            )
+                    Text(
+                        text = profileLabel,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = previewScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
 
-                            YumaChip(
-                                label = stringResource(R.string.ui_customizer_preview_label),
-                                selected = chipSelected,
-                                onClick = { chipSelected = !chipSelected },
-                            )
+                    YumaChip(
+                        label = stringResource(R.string.ui_customizer_preview_label),
+                        selected = chipSelected,
+                        onClick = { chipSelected = !chipSelected },
+                    )
 
-                            YumaGooSwitch(
-                                checked = switchChecked,
-                                onCheckedChange = { switchChecked = it },
-                            )
-                        }
-                        Spacer(Modifier.height(rowGap))
-                    }
+                    YumaGooSwitch(
+                        checked = switchChecked,
+                        onCheckedChange = { switchChecked = it },
+                    )
                 }
+
+                Spacer(Modifier.height(rowGap))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(controlSpacing),
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .yumaHardShadow(
+                                shape = cardShape,
+                                enabled = tokens.hardShadowEnabled,
+                                offsetX = 2.dp,
+                                offsetY = 2.dp,
+                            )
+                            .then(
+                                if (isPixel) {
+                                    Modifier.yumaPixelSurface(
+                                        backgroundColor = previewScheme.primaryContainer.copy(alpha = 1f),
+                                        borderColor = pixelBorderColor,
+                                        borderWidth = tokens.borderWidthDp.dp,
+                                        cornerRadiusDp = tokens.cornerRadiusDp,
+                                        tokens = tokens,
+                                    )
+                                } else {
+                                    Modifier
+                                        .clip(cardShape)
+                                        .background(previewScheme.primaryContainer)
+                                        .then(cardBorderModifier)
+                                },
+                            ),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        if (clampedProgress > 0.001f) {
-                            Row(
+                        if (!artworkUrl.isNullOrBlank()) {
+                            AsyncImage(
+                                model = artworkUrl,
+                                placeholder = painterResource(R.drawable.music_note),
+                                error = painterResource(R.drawable.music_note),
+                                fallback = painterResource(R.drawable.music_note),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
                                 modifier = Modifier
-                                    .clipToBounds()
-                                    .layout { measurable, constraints ->
-                                        val placeable = measurable.measure(constraints)
-                                        val expandedWidth = (placeable.width * clampedProgress).roundToInt()
-                                        layout(expandedWidth, placeable.height) {
-                                            placeable.placeRelative(0, 0)
-                                        }
-                                    }
-                                    .graphicsLayer { alpha = clampedProgress },
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                PreviewAvatarBox(
-                                    avatarUrl = avatarUrl,
-                                    tokens = tokens,
-                                    artistShape = artistShape,
-                                    artistBorderModifier = artistBorderModifier,
-                                    isPixel = isPixel,
-                                    pixelBorderColor = pixelBorderColor,
-                                    containerColor = previewScheme.secondaryContainer,
-                                    iconTint = previewScheme.onSecondaryContainer,
-                                )
-                                Spacer(Modifier.width(controlSpacing))
-                            }
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .yumaHardShadow(
-                                    shape = cardShape,
-                                    enabled = tokens.hardShadowEnabled,
-                                    offsetX = 2.dp,
-                                    offsetY = 2.dp,
-                                )
-                                .then(
-                                    if (isPixel) {
-                                        Modifier.yumaPixelSurface(
-                                            backgroundColor = previewScheme.primaryContainer.copy(alpha = 1f),
-                                            borderColor = pixelBorderColor,
-                                            borderWidth = tokens.borderWidthDp.dp,
-                                            cornerRadiusDp = tokens.cornerRadiusDp,
-                                            tokens = tokens,
-                                        )
-                                    } else {
-                                        Modifier
-                                            .clip(cardShape)
-                                            .background(previewScheme.primaryContainer)
-                                            .then(cardBorderModifier)
-                                    },
-                                ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (!artworkUrl.isNullOrBlank()) {
-                                AsyncImage(
-                                    model = artworkUrl,
-                                    placeholder = painterResource(R.drawable.music_note),
-                                    error = painterResource(R.drawable.music_note),
-                                    fallback = painterResource(R.drawable.music_note),
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .then(
-                                            if (isPixel) {
-                                                Modifier.yumaPixelClippedCover(
-                                                    cornerRadiusDp = tokens.cornerRadiusDp,
-                                                    borderColor = pixelBorderColor,
-                                                    borderWidth = tokens.borderWidthDp.dp,
-                                                    tokens = tokens,
-                                                )
-                                            } else {
-                                                Modifier.clip(cardShape)
-                                            },
-                                        ),
-                                )
-                            } else {
-                                Icon(
-                                    painter = painterResource(R.drawable.music_note),
-                                    contentDescription = null,
-                                    tint = previewScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(22.dp),
-                                )
-                            }
+                                    .fillMaxSize()
+                                    .then(
+                                        if (isPixel) {
+                                            Modifier.yumaPixelClippedCover(
+                                                cornerRadiusDp = tokens.cornerRadiusDp,
+                                                borderColor = pixelBorderColor,
+                                                borderWidth = tokens.borderWidthDp.dp,
+                                                tokens = tokens,
+                                            )
+                                        } else {
+                                            Modifier.clip(cardShape)
+                                        },
+                                    ),
+                            )
+                        } else {
+                            Icon(
+                                painter = painterResource(R.drawable.music_note),
+                                contentDescription = null,
+                                tint = previewScheme.onPrimaryContainer,
+                                modifier = Modifier.size(22.dp),
+                            )
                         }
                     }
 
