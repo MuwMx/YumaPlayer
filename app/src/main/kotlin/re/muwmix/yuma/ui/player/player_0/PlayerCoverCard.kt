@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -292,28 +293,22 @@ fun PlayerCoverCard(
             var lastValidCarouselPainter by remember { mutableStateOf<Painter?>(null) }
             var lastValidCarouselUrl by remember { mutableStateOf<String?>(null) }
 
+            DisposableEffect(Unit) {
+                onDispose {
+                    lastValidCarouselPainter = null
+                    lastValidCarouselUrl = null
+                }
+            }
+
             for (slot in carousel.slots) {
                 key(slot.uid) {
                     val slotUrl = slot.artworkUri?.trim()?.takeIf(String::isNotBlank)
                     val isCurrent = slot.step == carousel.step
-                    var slotCurrentPainter by remember { mutableStateOf<Painter?>(null) }
-                    var slotPreviousPainter by remember { mutableStateOf<Painter?>(null) }
-                    var slotLoadedUrl by remember { mutableStateOf<String?>(null) }
-                    var slotPreviousUrl by remember { mutableStateOf<String?>(null) }
-
-                    LaunchedEffect(slotUrl) {
-                        if (slotUrl != slotLoadedUrl) {
-                            if (slotCurrentPainter != null) {
-                                slotPreviousPainter = slotCurrentPainter
-                                slotPreviousUrl = slotLoadedUrl
-                            }
-                            slotCurrentPainter = null
-                        }
-                    }
+                    val isCanvasActive = isCurrent && canvasHostEnabled && canvasState.isCanvasEnabled && canvasState.artwork != null
+                    var isSlotCanvasReady by remember(mediaId, slot.uid) { mutableStateOf(false) }
 
                     val requestHoldOverUrl = remember(slotUrl) {
-                        val candidate = slotPreviousUrl ?: if (isCurrent) lastValidCarouselUrl else null
-                        candidate?.takeIf { it != slotUrl }
+                        if (isCurrent) lastValidCarouselUrl?.takeIf { it != slotUrl } else null
                     }
                     val slotRequest = remember(slotUrl, requestHoldOverUrl, placeholderResId, targetWidthPx, targetHeightPx) {
                         buildCoverImageRequest(
@@ -329,24 +324,34 @@ fun PlayerCoverCard(
                     val slotPainter = rememberAsyncImagePainter(model = slotRequest)
                     val slotPainterState by slotPainter.state.collectAsState()
 
-                    LaunchedEffect(slotPainterState, slotUrl, isCurrent) {
+                    LaunchedEffect(slotPainterState, slotUrl, isCurrent, isCanvasActive, isSlotCanvasReady) {
+                        if (!isCanvasActive && isSlotCanvasReady) {
+                            isSlotCanvasReady = false
+                        }
+                        if (isCurrent && slotUrl == null) {
+                            lastValidCarouselPainter = null
+                            lastValidCarouselUrl = null
+                            return@LaunchedEffect
+                        }
                         when (val currentState = slotPainterState) {
                             is AsyncImagePainter.State.Success -> {
-                                slotCurrentPainter = currentState.painter
-                                slotLoadedUrl = slotUrl
-                                slotPreviousPainter = null
-                                slotPreviousUrl = null
                                 if (isCurrent && slotUrl != null) {
                                     lastValidCarouselPainter = currentState.painter
                                     lastValidCarouselUrl = slotUrl
                                 }
                             }
                             is AsyncImagePainter.State.Error -> {
-                                slotCurrentPainter = null
-                                slotPreviousPainter = null
-                                slotPreviousUrl = null
+                                if (isCurrent) {
+                                    lastValidCarouselPainter = null
+                                    lastValidCarouselUrl = null
+                                }
                             }
-                            else -> {}
+                            else -> {
+                                if (isCurrent && isCanvasActive && isSlotCanvasReady && lastValidCarouselUrl != slotUrl) {
+                                    lastValidCarouselPainter = null
+                                    lastValidCarouselUrl = null
+                                }
+                            }
                         }
                     }
 
@@ -355,9 +360,8 @@ fun PlayerCoverCard(
                         slotPainterState is AsyncImagePainter.State.Error -> placeholder
                         slotPainterState is AsyncImagePainter.State.Success ->
                             (slotPainterState as AsyncImagePainter.State.Success).painter
-                        else -> slotCurrentPainter ?: slotPreviousPainter ?: if (isCurrent) lastValidCarouselPainter else null
+                        else -> if (isCurrent) lastValidCarouselPainter else null
                     }
-                    val isCanvasActive = isCurrent && canvasHostEnabled && canvasState.isCanvasEnabled && canvasState.artwork != null
 
                     Box(
                         modifier = Modifier
@@ -382,7 +386,6 @@ fun PlayerCoverCard(
                         }
 
                         if (isCanvasActive) {
-                            var isSlotCanvasReady by remember(mediaId, slot.uid) { mutableStateOf(false) }
                             CanvasArtworkPlayer(
                                 primaryUrl = canvasState.primaryUrl,
                                 fallbackUrl = canvasState.fallbackUrl,

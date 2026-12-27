@@ -181,71 +181,67 @@ internal fun PlayerImmersiveCoverCarousel(
                     (isCanvasActive && isCanvasReady) || isVideoFullyVisible
                 )
 
-                if (!hideCoverBehindLiveMedia) {
+                val showCover = !hideCoverBehindLiveMedia
+                val showVideo = isVideoActive && omv != null && streams != null
+                if (showCover || showVideo) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .graphicsLayer {
                                 val o = carousel.offsetOf(slot)
-                                val hideForMorph = isCurrent && state.isImmersiveEnabled && (coverMorphState?.isMorphActive() == true)
-                                alpha = if (abs(o) >= 1f || hideForMorph) 0f else immersiveTransitionAlpha * queueArtworkFade
+                                alpha = if (abs(o) >= 1f) 0f else immersiveTransitionAlpha * queueArtworkFade
                                 translationX = o * size.width
                                 clip = true
                             }
                             .artworkBottomFade(immersiveTransitionAlpha * queueArtworkFade)
                     ) {
-                        Image(
-                            painter = slotPainter,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .graphicsLayer {
-                                    val o = carousel.offsetOf(slot)
-                                    translationX = -o * size.width * CoverParallax
-                                },
-                            contentScale = ContentScale.Crop,
-                            alignment = Alignment.TopCenter
-                        )
-                    }
-                }
-                if (isVideoActive && omv != null && streams != null) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .graphicsLayer {
-                                val o = carousel.offsetOf(slot)
-                                alpha = if (abs(o) >= 1f) 0f else videoAlphaState.value * immersiveTransitionAlpha * queueArtworkFade
-                                translationX = o * size.width
-                                clip = true
-                            }
-                            .artworkBottomFade(immersiveTransitionAlpha * queueArtworkFade)
-                    ) {
-                        YouTubeVideoSurface(
-                            videoId = omv.targetVideoId,
-                            streams = streams,
-                            positionMap = omv.positionMap,
-                            lyricsOffsetMs = state.lyricsSyncOffset.toLong(),
-                            isPlaying = state.isPlaying,
-                            isOverlayVisible = isOverlayVisible,
-                            slideOffset = expansionFractionProvider,
-                            queueFractionProvider = queueFractionProvider,
-                            lyricsFractionProvider = lyricsFractionProvider,
-                            autoCap = autoCap,
-                            liveBackgroundEnabled = state.isBlurBackgroundEnabled || state.isLiveBackgroundEnabled,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .then(
-                                    if (canvasGlassState != null) {
-                                        Modifier.glassRoot(
-                                            state = canvasGlassState,
-                                            isActive = { isCurrent && state.isImmersiveEnabled && hasValidVideoFrame },
-                                            drawOnScreen = { coverMorphState?.isMorphActive() != true },
-                                        )
-                                    } else {
-                                        Modifier
+                        if (showCover) {
+                            Image(
+                                painter = slotPainter,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer {
+                                        val o = carousel.offsetOf(slot)
+                                        val hideForMorph = isCurrent && state.isImmersiveEnabled && (coverMorphState?.isMorphActive() == true)
+                                        alpha = if (hideForMorph) 0f else 1f
+                                        translationX = -o * size.width * CoverParallax
+                                    },
+                                contentScale = ContentScale.Crop,
+                                alignment = Alignment.TopCenter
+                            )
+                        }
+                        if (showVideo) {
+                            YouTubeVideoSurface(
+                                videoId = omv.targetVideoId,
+                                streams = streams,
+                                positionMap = omv.positionMap,
+                                lyricsOffsetMs = state.lyricsSyncOffset.toLong(),
+                                isPlaying = state.isPlaying,
+                                isOverlayVisible = isOverlayVisible,
+                                slideOffset = expansionFractionProvider,
+                                queueFractionProvider = queueFractionProvider,
+                                lyricsFractionProvider = lyricsFractionProvider,
+                                autoCap = autoCap,
+                                liveBackgroundEnabled = state.isBlurBackgroundEnabled || state.isLiveBackgroundEnabled,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer {
+                                        alpha = videoAlphaState.value
                                     }
-                                ),
-                        )
+                                    .then(
+                                        if (canvasGlassState != null) {
+                                            Modifier.glassRoot(
+                                                state = canvasGlassState,
+                                                isActive = { isCurrent && state.isImmersiveEnabled && hasValidVideoFrame },
+                                                drawOnScreen = { coverMorphState?.isMorphActive() != true },
+                                            )
+                                        } else {
+                                            Modifier
+                                        }
+                                    ),
+                            )
+                        }
                     }
                 }
             }
