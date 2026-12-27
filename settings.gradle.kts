@@ -47,6 +47,7 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 rootProject.name = "YumaPlayer"
 include(":app")
+include(":baselineprofile")
 include(":designsystem")
 include(":database")
 include(":core")

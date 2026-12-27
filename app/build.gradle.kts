@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.aboutlibraries.android)
+    alias(libs.plugins.baselineprofile)
 }
 
 val localProperties = Properties()
@@ -314,6 +315,12 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+baselineProfile {
+    automaticGenerationDuringBuild = false
+    saveInSrc = true
+    dexLayoutOptimization = true
+}
+
 dependencies {
 implementation(libs.androidx.foundation.layout)
     implementation(libs.animation.core)
@@ -326,6 +333,7 @@ implementation(libs.androidx.foundation.layout)
     implementation(libs.activity)
     implementation(libs.core.splashscreen)
     implementation(libs.androidx.profileinstaller)
+    "baselineProfile"(project(":baselineprofile"))
     implementation(libs.navigation)
     implementation(libs.hilt.navigation)
     implementation(libs.datastore)
