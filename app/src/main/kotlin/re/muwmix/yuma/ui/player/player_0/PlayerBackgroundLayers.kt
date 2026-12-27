@@ -301,6 +301,15 @@ fun PlayerBackgroundLayers(
             )
         }
 
+        if (!effectiveLiveBackground && needsBlur) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = blurOverlayAlpha }
+                    .background(Color.Black.copy(alpha = 0.35f)),
+            )
+        }
+
         val queueArtworkFade by remember {
             derivedStateOf {
                 (1f - (currentQueueProvider() - 0.45f) / (0.85f - 0.45f)).coerceIn(0f, 1f)
@@ -373,7 +382,7 @@ fun PlayerBackgroundLayers(
                         .align(Alignment.TopCenter)
                         .graphicsLayer {
                             val f = currentExpansionProvider().coerceIn(0f, 1f)
-                            alpha = ((f - 0.60f) / 0.35f).coerceIn(0f, 1f)
+                            alpha = liveMediaMorphFade(f)
                         }
                         .artworkBottomFade(immersiveTransitionAlpha * queueArtworkFade)
                 )

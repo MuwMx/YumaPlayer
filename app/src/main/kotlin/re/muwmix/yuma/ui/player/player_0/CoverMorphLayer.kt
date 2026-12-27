@@ -56,8 +56,12 @@ import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
 import kotlin.math.min
 import kotlin.math.roundToInt
+import re.muwmix.yuma.playback.video.YouTubeVideoSessions
 import re.muwmix.yuma.ui.state.PlayerUiState
 import re.muwmix.yuma.ui.theme.LocalYumaDesignTokens
+
+internal fun liveMediaMorphFade(expansionFraction: Float): Float =
+    ((expansionFraction - 0.65f) / 0.35f).coerceIn(0f, 1f)
 
 internal val LocalCoverMorphState = staticCompositionLocalOf<CoverMorphState?> { null }
 
@@ -343,6 +347,9 @@ internal fun CoverMorphLayer(
             }
     ) {
         val hasMountedCanvas = LocalCanvasPlaybackController.current != null
+        val activeVideo = YouTubeVideoSessions.showing
+        val hasActiveVideo = activeVideo != null && activeVideo.hasFrame && activeVideo.failures == 0
+        val hasLiveMedia = hasMountedCanvas || hasActiveVideo
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -354,9 +361,8 @@ internal fun CoverMorphLayer(
                     }
                     val p = morphState.expansionFraction().coerceIn(0f, 1f)
                     val immersive = morphState.isImmersive()
-                    alpha = if (hasMountedCanvas && immersive) {
-                        val canvasFade = ((p - 0.65f) / 0.35f).coerceIn(0f, 1f)
-                        1f - canvasFade
+                    alpha = if (hasLiveMedia) {
+                        1f - liveMediaMorphFade(p)
                     } else {
                         1f
                     }

@@ -37,6 +37,7 @@ import re.muwmix.yuma.playback.video.YouTubeVideoModeState
 import re.muwmix.yuma.playback.video.YouTubeVideoSessions
 import re.muwmix.yuma.ui.component.glass.glassRoot
 import re.muwmix.yuma.ui.player.player_0.LocalCanvasGlassState
+import re.muwmix.yuma.ui.player.player_0.liveMediaMorphFade
 import re.muwmix.yuma.ui.player.video.LocalResolvedTrackVideo
 import re.muwmix.yuma.ui.player.video.YouTubeVideoSurface
 import re.muwmix.yuma.ui.player.video.rememberResolvedTrackVideo
@@ -70,7 +71,7 @@ internal fun VideoCoverOverlay(
         derivedStateOf {
             !state.isImmersiveEnabled &&
                 !isCoverOverlayVisible &&
-                slideOffset() > 0.95f &&
+                slideOffset() > 0.65f &&
                 queueFractionProvider().coerceIn(0f, 1f) < 0.95f &&
                 lyricsFractionProvider().coerceIn(0f, 1f) < 0.05f
         }
@@ -85,7 +86,7 @@ internal fun VideoCoverOverlay(
         derivedStateOf {
             hasLiveBackdrop &&
                 !state.isImmersiveEnabled &&
-                slideOffset() > 0.95f
+                slideOffset() > 0.65f
         }
     }
 
@@ -138,7 +139,13 @@ internal fun VideoCoverOverlay(
                     Modifier.clip(shape24)
                 },
             )
-            .graphicsLayer { alpha = if (isCoverSlotVisible) videoAlpha else 0f },
+            .graphicsLayer {
+                alpha = if (isCoverSlotVisible) {
+                    videoAlpha * liveMediaMorphFade(slideOffset().coerceIn(0f, 1f))
+                } else {
+                    0f
+                }
+            },
     ) {
         YouTubeVideoSurface(
             videoId = omv.targetVideoId,

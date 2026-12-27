@@ -44,6 +44,7 @@ import re.muwmix.yuma.ui.player.player_0.PlayerCoverCard
 import re.muwmix.yuma.ui.component.LikeBurstState
 import re.muwmix.yuma.ui.player.player_0.PlayerCoverGlow
 import re.muwmix.yuma.ui.player.player_0.buttons.PlayerAction
+import re.muwmix.yuma.ui.player.player_0.liveMediaMorphFade
 import re.muwmix.yuma.ui.player.player_0.playerArtworkFade
 import re.muwmix.yuma.ui.player.video.LocalResolvedTrackVideo
 import re.muwmix.yuma.ui.player.video.rememberResolvedTrackVideo
@@ -193,12 +194,21 @@ internal fun FullPlayerCoverSlot(
                             extraLiftPx = 40.dp.toPx(),
                             gapPx = 16.dp.toPx(),
                         )
-                        val hideForMorph = !state.isImmersiveEnabled && (coverMorphState?.isMorphActive() == true)
+                        val activeMorphState = coverMorphState?.takeIf { !state.isImmersiveEnabled && it.isMorphActive() }
+                        val hasLiveMediaCard = isSharedCanvasMounted || hasValidVideoAspect
                         transformOrigin = TransformOrigin(0.5f, 0f)
                         scaleX = kinematics.scale
                         scaleY = kinematics.scale
                         translationY = kinematics.translationY
-                        alpha = if (hideForMorph) 0f else kinematics.alpha
+                        alpha = if (activeMorphState != null) {
+                            if (hasLiveMediaCard) {
+                                kinematics.alpha * liveMediaMorphFade(activeMorphState.expansionFraction().coerceIn(0f, 1f))
+                            } else {
+                                0f
+                            }
+                        } else {
+                            kinematics.alpha
+                        }
                     }
             ) {
                 Box(

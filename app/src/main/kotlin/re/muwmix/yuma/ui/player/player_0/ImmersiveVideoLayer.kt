@@ -52,7 +52,7 @@ internal fun ImmersiveVideoLayer(
         derivedStateOf {
             state.isImmersiveEnabled &&
                 !isOverlayVisible &&
-                expansionFractionProvider() > 0.95f &&
+                expansionFractionProvider() > 0.65f &&
                 queueFractionProvider().coerceIn(0f, 1f) < 0.05f &&
                 lyricsFractionProvider().coerceIn(0f, 1f) < 0.05f
         }
@@ -67,7 +67,7 @@ internal fun ImmersiveVideoLayer(
         derivedStateOf {
             hasLiveBackdrop &&
                 state.isImmersiveEnabled &&
-                expansionFractionProvider() > 0.95f
+                expansionFractionProvider() > 0.65f
         }
     }
 
@@ -99,7 +99,8 @@ internal fun ImmersiveVideoLayer(
         modifier = modifier
             .fillMaxSize()
             .graphicsLayer {
-                alpha = (videoAlpha * immersiveAlphaProvider() * queueArtworkFadeProvider()).coerceIn(0f, 1f)
+                val morphFade = liveMediaMorphFade(expansionFractionProvider().coerceIn(0f, 1f))
+                alpha = (videoAlpha * immersiveAlphaProvider() * queueArtworkFadeProvider() * morphFade).coerceIn(0f, 1f)
             },
     ) {
         Box(
